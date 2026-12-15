@@ -1,0 +1,27 @@
+﻿Order,Dataset,Variable Name,Variable Label,Role,Core,Type,Length,Codelist,Origin,Derivation,Comment
+1,DM,STUDYID,Study Identifier,Identifier,Req,Char,20,,Protocol,取项目宏变量 &STUDYID,研究唯一标识
+2,DM,DOMAIN,Domain Abbreviation,Identifier,Req,Char,2,C66734,Assigned,常量 'DM',域名
+3,DM,USUBJID,Unique Subject Identifier,Identifier,Req,Char,40,,Derived,catx('-', STUDYID, SITEID, SUBJID),见 Method M1
+4,DM,SUBJID,Subject Identifier for the Study,Topic,Req,Char,20,,Collected,CRF 人口学表单-受试者编号,必须保持字符以保留前导零
+5,DM,RFSTDTC,Subject Reference Start Date/Time,Record Qualifier,Exp,Char,25,,Derived,随机化日期时间,见 Method M2
+6,DM,RFENDTC,Subject Reference End Date/Time,Record Qualifier,Exp,Char,25,,Derived,见 Method M3,申办方定义
+7,DM,RFXSTDTC,Date/Time of First Study Treatment,Record Qualifier,Exp,Char,25,,Derived,min(EXSTDTC),见 Method M4
+8,DM,RFXENDTC,Date/Time of Last Study Treatment,Record Qualifier,Exp,Char,25,,Derived,"max(EXENDTC)，缺失时回退 max(EXSTDTC)",见 Method M5
+9,DM,RFICDTC,Date/Time of Informed Consent,Record Qualifier,Exp,Char,25,,Collected,CRF 知情同意日期时间,多次签署取最早
+10,DM,RFPENDTC,Date/Time of End of Participation,Record Qualifier,Exp,Char,25,,Derived,见 Method M6,最后已知日期
+11,DM,DTHDTC,Date/Time of Death,Record Qualifier,Exp,Char,25,,Collected,CRF 死亡日期,无死亡时留空
+12,DM,DTHFL,Subject Death Flag,Record Qualifier,Exp,Char,1,C66742,Derived,"DTHDTC 非空或原始死亡标记为 Y 时取 'Y'，否则留空",只允许 Y 或空
+13,DM,SITEID,Study Site Identifier,Identifier,Req,Char,10,,Collected,CRF 中心编号,
+14,DM,BRTHDTC,Date/Time of Birth,Record Qualifier,Perm,Char,25,,Collected,CRF 出生日期,收集了就必须纳入（Permissible 规则）
+15,DM,AGE,Age,Record Qualifier,Exp,Num,8,,Derived,见 Method M7,单位见 AGEU
+16,DM,AGEU,Age Units,Variable Qualifier,Exp,Char,10,C66781,Derived,见 Method M7,AGE 为空时 AGEU 必须留空
+17,DM,SEX,Sex,Record Qualifier,Req,Char,2,C66731,Collected,CRF 性别并映射到 CT,映射不到留空
+18,DM,RACE,Race,Record Qualifier,Exp,Char,40,C74457,Collected,CRF 种族并映射到 CT,OTHER 的自由文本放 SUPPDM
+19,DM,ETHNIC,Ethnicity,Record Qualifier,Perm,Char,40,C66790,Collected,CRF 族裔并映射到 CT,
+20,DM,ARMCD,Planned Arm Code,Record Qualifier,Exp,Char,20,,Derived,随机化记录中的组别代码,必须存在于 TA
+21,DM,ARM,Description of Planned Arm,Synonym Qualifier,Exp,Char,40,,Derived,按 ARMCD 从 TA 取 ARM,不得自行拼接
+22,DM,ACTARMCD,Actual Arm Code,Record Qualifier,Exp,Char,20,,Derived,见 Method M8,必须存在于 TA
+23,DM,ACTARM,Description of Actual Arm,Synonym Qualifier,Exp,Char,40,,Derived,见 Method M8,
+24,DM,ARMNRS,Reason Arm and/or Actual Arm is Null,Record Qualifier,Exp,Char,30,C142179,Derived,见 Method M9,ARM/ACTARM 为空时必填
+25,DM,ACTARMUD,Description of Unplanned Actual Arm,Record Qualifier,Exp,Char,40,,Derived,见 Method M9,仅 UNPLANNED TREATMENT 时填
+26,DM,COUNTRY,Country,Record Qualifier,Req,Char,3,C66785,Collected,CRF 国家并映射到 ISO 3166-1 Alpha-3,

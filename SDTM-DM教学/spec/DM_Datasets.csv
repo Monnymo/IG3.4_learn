@@ -1,0 +1,3 @@
+﻿Dataset,Label,Class,Structure,Purpose,Keys,Location
+DM,Demographics,SPECIAL PURPOSE,One record per subject,Tabulation,"STUDYID, USUBJID",dm.xpt
+SUPPDM,Supplemental Qualifiers for DM,RELATIONSHIP,One record per subject per QNAM,Tabulation,"STUDYID, RDOMAIN, USUBJID, QNAM",suppdm.xpt

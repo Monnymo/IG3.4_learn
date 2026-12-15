@@ -1,0 +1,26 @@
+﻿Codelist ID,Codelist Name,Submission Value,Decode,Extensible,Comment
+C66734,Domain Abbreviation,DM,Demographics,Yes,DOMAIN 变量的取值
+C66731,Sex,M,Male,No,SEX
+C66731,Sex,F,Female,No,SEX
+C66731,Sex,U,Unknown,No,SEX
+C66731,Sex,UNDIFFERENTIATED,Undifferentiated,No,SEX
+C74457,Race,ASIAN,Asian,Yes,RACE
+C74457,Race,BLACK OR AFRICAN AMERICAN,Black or African American,Yes,RACE
+C74457,Race,AMERICAN INDIAN OR ALASKA NATIVE,American Indian or Alaska Native,Yes,RACE
+C74457,Race,NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER,Native Hawaiian or Other Pacific Islander,Yes,RACE
+C74457,Race,WHITE,White,Yes,RACE
+C74457,Race,OTHER,Other,Yes,申办方扩展值；自由文本放 SUPPDM
+C66790,Ethnicity,HISPANIC OR LATINO,Hispanic or Latino,No,ETHNIC
+C66790,Ethnicity,NOT HISPANIC OR LATINO,Not Hispanic or Latino,No,ETHNIC
+C66781,Age Unit,DAYS,Days,No,AGEU
+C66781,Age Unit,HOURS,Hours,No,AGEU
+C66781,Age Unit,MONTHS,Months,No,AGEU
+C66781,Age Unit,WEEKS,Weeks,No,AGEU
+C66781,Age Unit,YEARS,Years,No,AGEU
+C66785,Country,CHN,China,Yes,ISO 3166-1 Alpha-3
+C66785,Country,USA,United States,Yes,ISO 3166-1 Alpha-3
+C66742,No Yes Response,Y,Yes,No,DTHFL；空值表示未死亡
+C142179,Reason Arm and/or Actual Arm is Null,SCREEN FAILURE,Screen Failure,Yes,ARMNRS
+C142179,Reason Arm and/or Actual Arm is Null,NOT ASSIGNED,Not Assigned,Yes,ARMNRS
+C142179,Reason Arm and/or Actual Arm is Null,"ASSIGNED, NOT TREATED",Assigned Not Treated,Yes,ARMNRS
+C142179,Reason Arm and/or Actual Arm is Null,UNPLANNED TREATMENT,Unplanned Treatment,Yes,ARMNRS
