@@ -1,0 +1,105 @@
+/* ============================================================================
+ * wide-table.css — Obsidian 全宽表格自适应样式片段
+ * 作用：
+ *   1. 保持普通正文段落遵循 Obsidian 原生「缩减行宽（--file-line-width）」舒适排版；
+ *   2. 让表格在阅读视图（Reading View）与实时预览视图（Live Preview）中自动扩宽至
+ *      窗口可用宽度（最高 1600px），并支持单元格紧凑排版与自动换行；
+ *   3. 对极端超多列表（如 22 列示例表）保留容器内平滑横向滚动，避免单字竖排；
+ *   4. 可选：在任意笔记 Frontmatter 添加 `cssclasses: [wide-page]` 可让整页宽屏展示。
+ * ============================================================================ */
+
+/* ---------- 一、阅读视图（Reading View）：正文窄栏，表格全宽 ---------- */
+.markdown-preview-view.is-readable-line-width .markdown-preview-sizer {
+  max-width: 100% !important;
+}
+
+.markdown-preview-view.is-readable-line-width .markdown-preview-sizer > *:not(:has(> table)):not(:has(> .table-wrapper)):not(.el-table) {
+  max-width: var(--file-line-width);
+  margin-inline: auto;
+}
+
+.markdown-preview-view.is-readable-line-width .markdown-preview-sizer > div:has(> table),
+.markdown-preview-view.is-readable-line-width .markdown-preview-sizer > div:has(> .table-wrapper),
+.markdown-preview-view.is-readable-line-width .markdown-preview-sizer > .el-table {
+  max-width: min(96%, 1600px) !important;
+  width: min(96%, 1600px) !important;
+  margin-inline: auto !important;
+  overflow-x: auto;
+}
+
+/* ---------- 二、实时预览视图（Live Preview / CM6）：正文窄栏，表格全宽 ---------- */
+.markdown-source-view.mod-cm6.is-readable-line-width .cm-sizer {
+  max-width: 100% !important;
+}
+
+.markdown-source-view.mod-cm6.is-readable-line-width .cm-contentContainer {
+  max-width: 100% !important;
+}
+
+.markdown-source-view.mod-cm6.is-readable-line-width .cm-content > *:not(.cm-table-widget) {
+  max-width: var(--file-line-width);
+  margin-inline: auto;
+}
+
+.markdown-source-view.mod-cm6.is-readable-line-width .cm-content > .cm-table-widget {
+  max-width: min(96%, 1600px) !important;
+  width: min(96%, 1600px) !important;
+  margin-inline: auto !important;
+  overflow-x: auto;
+}
+
+/* ---------- 三、表格内部排版与防单字竖排优化 ---------- */
+.markdown-preview-view .table-wrapper,
+.markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.markdown-preview-view table,
+.markdown-source-view.mod-cm6 .cm-table-widget table {
+  width: 100%;
+  font-size: 0.88em;
+  line-height: 1.45;
+  border-collapse: collapse;
+}
+
+.markdown-preview-view th,
+.markdown-preview-view td,
+.markdown-source-view.mod-cm6 .cm-table-widget th,
+.markdown-source-view.mod-cm6 .cm-table-widget td {
+  padding: 5px 8px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  vertical-align: top;
+}
+
+/* 表头保持短词尽量不断碎，并增强层级区分 */
+.markdown-preview-view th,
+.markdown-source-view.mod-cm6 .cm-table-widget th {
+  word-break: keep-all;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* 避免行内代码在宽表中死板撑开列宽 */
+.markdown-preview-view td code,
+.markdown-source-view.mod-cm6 .cm-table-widget td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.92em;
+}
+
+/* 极端超多列表（如 22 列 Example 1）保持表头可读，交给外层平滑滚动 */
+.markdown-preview-view table:has(th:nth-child(10)),
+.markdown-source-view.mod-cm6 .cm-table-widget table:has(th:nth-child(10)) {
+  width: max-content;
+  min-width: 100%;
+}
+
+/* ---------- 四、可选整页宽屏类：Frontmatter 添加 cssclasses: [wide-page] ---------- */
+.wide-page.markdown-preview-view.is-readable-line-width .markdown-preview-sizer > *,
+.wide-page.markdown-source-view.mod-cm6.is-readable-line-width .cm-content > * {
+  max-width: min(96%, 1600px) !important;
+  margin-inline: auto;
+}

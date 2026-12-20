@@ -223,6 +223,23 @@ created: 2026-12-06
 | DI | [[DI_器械标识]] | 器械标识（外部标准 SDTMIG-MD，不在 v3.4 主 IG） |
 | PB | [[PB_药物基因组生物标志物标识]] | 药物基因组标识（历史 PGx 标准；v3.4 用 GF/CP/BS 等） |
 
+### 10.1 受控术语配套库（按域外链）
+
+> 大体积受控术语/外部码表拆分至 `10_受控术语库/`，由各域文档按需双链引用，方便写 Spec 时集中查询。
+
+| 配套文档 | 关联域 | 内容范围 |
+|---|---|---|
+| [[CT_DM_国家与细分种族民族]] | [[DM_人口学]] | `COUNTRY` ISO 3166-1 Alpha-3（65+ 国家/地区）、`(RACEC)` 细分种族、中国 56 个民族 `SUPPDM` 映射参考 |
+
+### 10.2 Spec 模板库（Excel 可直接复制 CSV）
+
+> 采用 **UTF-8 with BOM** 编码，Windows Excel 双击零乱码，方便写 Spec 时整列复制粘贴。
+
+| CSV 文件 | 关联域 | 内容范围 |
+|---|---|---|
+| [DM_Variables_IG34.csv](11_Spec模板库/DM_Variables_IG34.csv) | [[DM_人口学]] | DM 32 个标准变量 + Assumption 8 允许追加的 4 个变量（含建议长度与 Notes） |
+| [DM_CodeLists_IG34.csv](11_Spec模板库/DM_CodeLists_IG34.csv) | [[DM_人口学]] | DM 直接绑定的 7 个 CDISC 官方代码表全量值及约束备注 |
+
 ---
 
 ## 11. 一张纸的全局规则
