@@ -1,0 +1,11 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,TA,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 全研究唯一标识，必须与 DM、TE、TS、SE、TV 等所有域完全一致。
+2,TA,DOMAIN,Domain Abbreviation,Char,2,TA,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""TA""。"
+3,TA,ARMCD,Planned Arm Code,Char,20,*,Topic,Req,Assigned / Protocol,Standard,最长 20 字符，无特殊字符限制（较一般短代码更宽以容纳如 7 周期交叉试验 A-B-C-D-E-F-G 拼接码）。TA 中为 Topic，与 ARM 一一对应；被 DM.ARMCD 原样引用（除多阶段截短例外）。
+4,TA,ARM,Description of Planned Arm,Char,200,*,Synonym Qualifier,Req,Assigned / Protocol,Standard,Name given to an arm or treatment group. 计划试验臂名称，与 ARMCD 保持严格 1:1 映射；被 DM.ARM 逐字引用。
+5,TA,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Req,Assigned,Standard,Number that gives the order of the element within the arm. 整数，通常从 1 开始递增；允许跳号对齐（如 Ex6），但同一臂内不可重复且大小必须反映实际顺序。
+6,TA,ETCD,Element Code,Char,8,*,Record Qualifier,Req,Assigned,Standard,最长 8 字符，无特殊字符限制。注意在 TA 中角色为 Record Qualifier（TE/SE 中为 Topic）。必须来自 TE.ETCD；同一元素可在同一臂内重复出现（每次占一行并配不同 TAETORD）。
+7,TA,ELEMENT,Description of Element,Char,200,*,Synonym Qualifier,Perm,Assigned,Standard,The name of the element. The same element may occur more than once within an arm. 若填则应与 TE.ELEMENT 逐字一致；虽为 Perm，但项目实践通常与 ETCD 同步填充以便审阅。
+8,TA,TABRANCH,Branch,Char,200,,Rule,Exp,Protocol,Standard,"元素结束处存在臂间分叉点时，描述受试者进入本条臂的条件结果（如 ""Randomized to DRUG X""）。仅陈述进入本臂的结果，不含 if 选择语句；v3.4 Role 为 Rule。见 Assumption 3–5。"
+9,TA,TATRANS,Transition Rule,Char,200,,Rule,Exp,Protocol,Standard,"同一臂内允许跳过后续元素时填写带条件（含 if）的跳转规则（如 ""If condition X is true, then go to epoch Y"" 或 ""go to element with TAETORD = 'Z'""）；为空表示默认去下一 TAETORD。见 Assumption 6–7。"
+10,TA,EPOCH,Epoch,Char,40,(EPOCH),Timing,Req,Assigned / Protocol,Standard,Name of the trial epoch with which this element of the arm is associated. 绑定 (EPOCH) C99079（Extensible=Yes）。相同 ARMCD+EPOCH 构成 Study Cell；多个类似阶段推荐加序号（如 TREATMENT 1/2）或使用更具体词（BLINDED TREATMENT / OPEN LABEL TREATMENT）。

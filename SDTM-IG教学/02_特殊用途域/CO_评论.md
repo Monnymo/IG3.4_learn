@@ -5,237 +5,436 @@ tags:
   - SDTMIG34
   - 特殊用途域
   - CO
+  - Spec参考
 category: 特殊用途域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
   - "[[DM_人口学]]"
+  - "[[SV_受试者访视]]"
+  - "[[AE_不良事件]]"
+  - "[[CM_合并用药]]"
+  - "[[EX_暴露]]"
+  - "[[VS_生命体征]]"
+  - "[[PE_体格检查]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
-  - "[[SV_受试者访视]]"
+  - "[[CT_通用_基础受控术语]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # CO 评论（Comments）
 
-> 一句话：CO 专门装“自由文本评论”——不是 CRF 上某个问题的答案，而是研究者、审阅者、仲裁委员会等顺带写下的说明；每条评论通过 `RDOMAIN`/`IDVAR`/`IDVARVAL` 挂到父域的一条或多条记录上。
->
-> 读者定位：零基础。读完能看懂 CO 的 spec，能判断一条评论是“受试者级”“域级”还是“记录级”，并能正确写出挂接键。
+> [!summary] 定位：写 CO Spec 的单点参考手册（无需再翻 IG 3.4）
+> - CO 是专门存放**非结构化、主动填报自由文本评论**的特殊用途域（Special Purpose），通过 `RDOMAIN` / `IDVAR` / `IDVARVAL` 实现**受试者级、域级、记录/记录组级**三层挂接。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.1（PDF 第 60–62 页）** 及引用章节（3.2.1 / 4.5.3 / 8.5 / Appendix E p.454）的全部元数据、**13 个标准变量逐字规范**、**受控术语速查**、**6 条官方 Assumptions（含 SDTM vs SDTMIG 结构差异与 `COVAL1..n` 拆分规则）**、**官方 Example 1 全部 8 行精编解读**、**Spec/SAS 实战与 P21 核查对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[CO_Variables_IG34.csv](../11_Spec模板库/CO_Variables_IG34.csv)（13 标准变量 + 4 常见动态/追加变量：`COVAL1`、`VISITNUM`、`VISIT`、`VISITDY`，UTF-8 with BOM）。
 
-分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]、[[SV_受试者访视]]
-
----
-
-## 1. 用途与适用场景
-
-CO 是 **Special Purpose** 域，回答一个很具体的问题：**那些不属于任何标准变量、又不适合放进 SUPP 的自由文本，放哪里？**
-
-它的典型来源有三类：
-
-1. **受试者级评论**：CRF 上单独一页“Comments”，或者研究者对受试者整体情况的一段说明。它不针对某个具体的 AE、CM 或化验记录。
-2. **域级评论**：评论写在某张 CRF 页面的底部，明确属于某个域（例如 PE 页、LB 页），但没有指明具体是哪一条记录。
-3. **记录级评论**：评论明确针对某一条 AE（如 `AESEQ = 7`）、某一组 EX（如 `EXGRPID = COMBO1`）或某几条 VS（如 `VSGRPID = VS2`）。
-
-**什么时候用 CO：**
-
-- CRF 上有专门的评论栏/评论页，内容是自由文本。
-- 研究者对某条不良事件、某次给药、某次访视写了补充说明，且没有对应的标准变量可装。
-- 数据清理过程中需要保留“为什么这样改”“这个值来自哪里”的说明（但注意：这类信息是否提交要与申办方/监管要求确认，很多项目放在 define 或数据管理文档里，不一定进 CO）。
-
-**什么时候不用 CO：**
-
-- **能用标准变量表达的结构化信息**：AE 的严重程度进 `AESEV`，与试验药的关系进 `AEREL`，结局进 `AEOUT`；不要把这些写进 `COVAL`。
-- **方案偏离**：进 [[DV_方案偏离]]，不要用 CO 代替。
-- **处置/里程碑**：筛选失败、随机、完成、退出、失访进 [[DS_处置]]；知情同意日期进 DM 的 `RFICDTC` 和/或 DS。
-- **病史**：进 [[MH_病史]]；既往病史不是“评论”。
-- **非标准变量值对**：如果是一个“变量名 + 值”的结构化补充，例如某个 CRF 字段没有标准变量，应优先考虑 [[SUPP_补充限定]]（SUPP--），而不是 CO。CO 装的是“一段话”，SUPP 装的是“一个非标准字段”。
-- **AE 叙述、患者叙述**：通常是独立文档或外部文件，不是 CO 的典型内容。
-
-还有一个容易忽略的边界：**CO 不是数据管理内部备注的仓库**。如果某段说明只是项目组内部使用、不会随数据集提交，就不要放进 CO；一旦放进 CO，它就是监管审阅可见的提交内容。翻译文本、编码说明、CRF 注释也不属于 CO 的典型用途，除非它们确实是 CRF 上收集的自由文本评论。
-
-> **零基础提示：CO 不是“什么都能装的垃圾桶”**
-> 判断标准很简单：**如果这句话是对某个问题的回答，先找标准变量；如果这句话是“顺带说明”，才考虑 CO。** CO 的 Topic 变量是 `COVAL`，也就是评论正文本身——这说明 CO 的主题就是“一段文字”，而不是某个测量或事件。
+分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套术语：[[CT_通用_基础受控术语]] ｜ 相关：[[DM_人口学]]、[[SV_受试者访视]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 2. 数据集结构
+## 1. CO 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准**：放进 CO 的必须是 **“非针对特定问题答案的、自愿/主动填报的自由文本说明（voluntary free-text or unsolicited observations）”**，且无法由标准变量表达。CO 的 Topic 变量是 `COVAL`——它的主题就是一段文字本身。
+
+| ✅ 放 CO | ❌ 不放 CO（应放哪里） |
 |---|---|
-| 所属类别 | Special Purpose（特殊用途域） |
-| 数据集文件 | `co.xpt` |
-| 数据集 Label | Comments — Special Purpose, Version 3.4 |
-| 结构（one record per …） | **One record per comment per subject**（每个受试者的每条评论一行） |
-| Key | `STUDYID, RDOMAIN, USUBJID, COSEQ` |
-| 是否有 `--SEQ` | **有**，`COSEQ` 为 Req。CO 需要序号保证同一受试者内记录唯一 |
-| 典型记录量级 | 通常很少；一个受试者 0～几条，整个研究几十到几百条都很常见 |
-| 排序 | 一般按 `USUBJID, COSEQ` 排序 |
-| 变量前缀 | `CO`（特殊用途域，除标识变量外使用两字母前缀） |
+| 独立“Comments / Additional Information”CRF 页上的自由文本评论 | 能映射到标准变量的结构化答案（如 AE 严重程度 `AESEV`、因果关系 `AEREL`、结局 `AEOUT`）→ 对应标准域 |
+| 写在某个域 CRF 页底部、但未指定具体记录的域级说明 | “非标准字段名 + 值”的结构化补充（可被程序读取/转置的键值对）→ [[SUPP_补充限定]]（`SUPP--`） |
+| 明确针对某条父记录（如 `AESEQ=7`）或某组父记录（如 `EXGRPID=COMBO1`、`VSGRPID=VS2`）的备注 | 两条独立临床记录之间的因果/关联关系（如 AE 与 CM 的治疗关系）→ [[RELREC_记录关系]] |
+| 独立访视评论页上的说明（可挂 `SV`、写 `COREF` 或加 `VISITNUM`） | 方案偏离 → [[DV_方案偏离]]；研究处置里程碑 → [[DS_处置]]；既往病史 → [[MH_病史]] |
+| 研究者、中央审阅者、仲裁委员会对特定数据留下的自由文本批注 | 内部数据管理清理备注（如“按 Query 12345 修改”）→ 仅限内部文档，通常**不进 CO** |
 
-**一句话判断“什么进 CO、什么不进”**：**自由文本、非结构化、无法用标准变量或 SUPP 的“变量名+值”表达的说明，才进 CO。** 一条评论可以只属于受试者，也可以属于某个域，或精确属于某条父记录。
+> [!note] 一句话分清 `CO` vs `SUPP--` vs `RELREC`
+> - **`CO`**：一段“自由文本备注”，依附于受试者 / 域 / 父记录（**1 条评论 = 1 行**，正文在 `COVAL`）。
+> - **`SUPP--`**：一个“非标准字段名 + 字段值”，给父记录加属性（**键 = 父记录 + `QNAM`**，值在 `QVAL`，且 `QVAL` 不能为空）。
+> - **`RELREC`**：一条“记录 ↔ 记录”的关联边，描述同行关系或跨表关系（**不含自由文本内容**）。
 
-需要特别注意：`RDOMAIN` 是 Key 的一部分，用于区分受试者级、域级与记录级评论；`IDVAR`、`IDVARVAL` 不是 Key，只描述“这条评论挂到哪条父记录”，同一受试者可以有多条评论挂到同一条父记录。
-
----
-
-## 3. 变量逐个说明
-
-按原文规范表顺序列出全部 **13 个变量**，包括所有 `Perm` 变量。
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识，所有域必须一致 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `CO` | 本域缩写，两字符 |
-| RDOMAIN | Related Domain Abbreviation | Char | Record Qualifier | Perm | 两字符域代码（可能受 CT 约束） | **父记录所在域的代码**；评论只属于受试者、不属于任何域时为空 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 评论所属受试者；必须与父记录的 `USUBJID` 一致 |
-| COSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 同一受试者内唯一的评论序号，常用 1、2、3… |
-| IDVAR | Identifying Variable | Char | Record Qualifier | Perm | 父域中的变量名，如 `AESEQ`、`CMGRPID` | **父记录中用于定位记录的变量名**；只在评论精确挂到父记录时填写 |
-| IDVARVAL | Identifying Variable Value | Char | Record Qualifier | Perm | 父记录中 `IDVAR` 的取值，如 `7`、`COMBO1` | **父记录定位变量的值**；与 `IDVAR` 成对出现 |
-| COREF | Comment Reference | Char | Record Qualifier | Perm | 申办方自定义，如 `650`、`DEMOG`、`650-VITALS-VISIT 2` | 评论的来源/出处说明，可以是 CRF 页码、模块名或组合 |
-| COVAL | Comment | Char | Topic | Req | 自由文本 | 评论正文；超过 200 字符时继续放 `COVAL1`～`COVALn` |
-| COEVAL | Evaluator | Char | Record Qualifier | Perm | 如 `CENTRAL`、`REVIEWER`、`ADJUDICATION COMMITTEE`、`PRINCIPAL INVESTIGATOR` | 评论的提出者/来源角色 |
-| COEVALID | Evaluator Identifier | Char | Record Qualifier | Perm | 见 CT codelist MEDEVAL | 区分同一角色下的多个评价者，如 `RADIOLOGIST1`、`RADIOLOGIST2` |
-| CODTC | Date/Time of Comment | Char | Timing | Perm | ISO 8601 | 评论日期时间；**若评论是父记录的子记录，应为空**；未收集时也可为空 |
-| CODY | Study Day of Comment | Num | Timing | Perm | 整数，无 0 | 评论的研究日，按 `CODTC - RFSTDTC` 计算 |
-
-### 易混变量补充
-
-- **`DOMAIN` 与 `RDOMAIN`**：`DOMAIN` 永远是 `CO`；`RDOMAIN` 是“这条评论挂到哪个域”，如 `AE`、`CM`、`PE`。两个都叫 Domain，含义完全不同。
-- **`IDVAR` 与 `IDVARVAL`**：一个装“变量名”（字符），一个装“变量值”（也是字符）。两者必须同时有值或同时为空，不能只填一个。`IDVARVAL` 是 Char，所以父记录 `AESEQ = 7` 要写成 `"7"`，不是数字 7。
-- **`COREF` 与 `IDVARVAL`**：`COREF` 只是给人看的来源说明（如 `PAGE 650`），不参与程序化 join；真正能把评论和父记录连起来的是 `RDOMAIN + IDVAR + IDVARVAL`。不要用 `COREF` 代替 `IDVARVAL`。
-- **`COVAL` 与 `COVAL1`～`COVALn`**：`COVAL` 永远放正文前 200 字符；`COVAL1` 放第 201～400 字符；以此类推。读取时要按顺序拼接，不能只看 `COVAL`。
-- **`CODTC` 与 `CODY`**：`CODTC` 是评论日期，`CODY` 是由它算出的研究日。父记录级评论通常两者都空，因为时间继承自父记录。
-- **`COEVAL` 与 `COEVALID`**：前者是角色/来源（如 `PRINCIPAL INVESTIGATOR`），后者用于在角色相同的情况下区分具体是谁（如 `RADIOLOGIST1`、`RADIOLOGIST2`）。
-
-**允许增加的变量**：IG 允许向 CO 增加任何 Identifier 变量和 Timing 变量。但 Assumption 明确提醒，以下 qualifier 通常不在 CO 中使用：`--GRPID`、`--REFID`、`--SPID`、`VISIT`、`VISITNUM`、`VISITDY`、`TAETORD`、`--TPT`、`--TPTNUM`、`--ELTM`、`--TPTREF`、`--RFTDTC`。注意这是“generally not be used”，不是绝对禁止；IG 的示例 6～8 就演示了与访视相关的评论可以用 `RDOMAIN = SV`、`COREF` 或 `VISITNUM` 三种方式表达。
+> [!warning] 谨防把 CO 当成“垃圾桶”
+> 1. 一旦放进 `co.xpt`，就是监管审阅可见的正式提交数据。内部 Query 追踪、翻译工作备注、CRF 标注说明通常不应进入 CO。
+> 2. **IG 3.4 Section 8.4.4 明确规定**：即使申办方在源数据库里把评论和父记录放在同一张表里，评论也**不应**放进 `SUPP--`，而应放进 `CO`。
+> 3. **IG 3.4 Section 8.5 限制**：单条 CO 记录的 `RDOMAIN` 只能填一个域代码。若同一段评论同时涉及两个域（如一条 AE 和一条 CM），应在 `CO` 中分别复制为两条记录，各指一个 `RDOMAIN`。
 
 ---
 
-## 4. 关键派生规则
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-1. **记录何时创建**：只要收集到一段自由文本评论，就建一条 CO。评论不是“每个受试者固定一条”，而是“有一条算一条”。没有评论的受试者可以完全没有 CO 记录。
-2. **`COSEQ` 的分配**：同一 `USUBJID` 内从 1 开始连续编号即可，必须唯一；如果同一受试者多条评论有明确时间顺序，建议按时间顺序编号，便于阅读。
-3. **三层挂接模型**（最重要）：
-   - **受试者级**：`RDOMAIN`、`IDVAR`、`IDVARVAL` 全空。这条评论只靠 `USUBJID` 与受试者关联，`CODTC` 若收集到就填。
-   - **域级**：`RDOMAIN` 填父域代码（如 `PE`），`IDVAR`、`IDVARVAL` 为空。评论属于这个域，但不指向具体记录，`CODTC` 若收集到就填。
-   - **记录级**：`RDOMAIN` 填父域代码，`IDVAR` 填父域中能唯一定位记录的变量名，`IDVARVAL` 填该变量的值。此时 `CODTC` 应为空，因为时间从父记录继承。
-4. **`IDVAR` 必须是父域真实存在的变量名**，通常用 `--SEQ`（如 `AESEQ`）或 `--GRPID`（如 `CMGRPID`、`VSGRPID`）。变量名要区分大小写，必须与父数据集中的列名完全一致；不能写 `AESEQN`、`AE_SEQ` 这类父域没有的名字。
-5. **`IDVARVAL` 必须是父记录该变量的实际取值**，按字符比较。若父记录是 `AESEQ = 7`，就写 `"7"`；若父记录 `CMGRPID = "COMBO1"`，就写 `"COMBO1"`。不要补前导零、不要写成 `7.0`，否则 join 不上。
-6. **`IDVAR` 与 `IDVARVAL` 必须成对**：要么都有值，要么都为空。`RDOMAIN` 为空时，`IDVAR`/`IDVARVAL` 必须为空；不能出现“有域没记录键”的残缺组合。
-7. **`CODTC` 的填法**：
-   - 受试者级评论、域级评论：如果 CRF 收集了评论日期，就填 ISO 8601 日期时间；没收集就空。
-   - 记录级评论：应为空，因为父记录已有 `--DTC`/`--STDTC`，评论的时间就是父记录的时间。
-   - 如果评论写在一张独立的评论页上、且不属于任何域，日期应填在 `CODTC`。
-8. **超过 200 字符的拆分**：`COVAL` 放前 200 字符，`COVAL1` 放接下来的 200 字符，继续放 `COVAL2`、`COVAL3`……直到放完。拆分只是长度切分，不要在拼接时丢字符；`COVAL1` 不能单独存在而没有 `COVAL`。
-9. **`CODY` 的计算**：`CODY = CODTC - RFSTDTC`，规则与所有 `--DY` 一致：给药/参考日当天为 1，前一天为 -1，没有 0。`CODTC` 或 `RFSTDTC` 不完整（只有年、或只有年月）时不计算。
-10. **`COREF` 的用法**：它是“出处说明”，可以是 CRF 页码（`650`）、模块名（`DEMOG`）、页码+模块+访视的组合（`650-VITALS-VISIT 2`）。当一条评论只能靠“哪一页、哪次访视”来定位，而不能精确到某条记录时，用 `COREF` 表达来源，但不要把它当成机器 join 键。
-11. **`COEVAL`/`COEVALID` 的用法**：`COEVAL` 说明评论是谁提出的（研究者、中央阅片、仲裁委员会等）；`COEVALID` 只在同一角色有多个评价者、需要区分时才填。两者都不是必填，但没有 `COEVAL` 时单独填 `COEVALID` 意义不明确。
-12. **访视相关评论的三种写法**（IG 示例 6～8）：
-    - 写法 A：`RDOMAIN = "SV"`、`IDVAR = "VISITNUM"`、`IDVARVAL = "4"`，把评论挂到 SV 的第 4 次访视记录上，`CODTC` 为空。
-    - 写法 B：`RDOMAIN` 为空，`COREF = "VISIT 4"`，用来源说明表达“这是第 4 次访视的评论”。
-    - 写法 C：`RDOMAIN` 为空，另加 `VISITNUM = 4`，用 Timing 变量表达访视。
-    三种写法都能表达“与访视有关”，选择哪一种要在 define 中保持一致，不要同一项目混用三种。
-13. **一条评论一行**：不要把多个独立评论合并进一个 `COVAL`；也不要把一条评论拆成多条记录（除非确实是不同来源/不同父记录的评论）。拆合并会破坏可追溯性。
-14. **评论内容不要重复结构化数据**：如果 `COVAL` 写“AE 严重程度为重度”，而 `AESEV` 已经填了 `SEVERE`，就产生了冗余和不一致风险。评论应补充“为什么”“发生了什么”，而不是重复已有变量值。
-15. **同一父记录可以有多条评论**：一条 AE 可以有“研究者评论”和“仲裁委员会评论”两条 CO，用不同的 `COEVAL`/`COSEQ` 区分。不要为了“一条父记录只挂一条评论”而把不同来源、不同时间的评论硬合并成一段。
-16. **不要把“评论”当成“原始值”**：如果 CRF 上有一个问题，但答案是一段文字，而且这个答案有明确的问题标签，可能应通过 [[SUPP_补充限定]] 或某个域的 `--TERM` 表达；只有当它确实是“非 solicited 的补充说明”时，才进 CO。
+### 2.1 `Datasets` 表标准元数据
 
-**一个挂接的例子**：父记录 AE 为 `USUBJID = ABC-001-001, AESEQ = 7`。要给它挂一条评论，CO 记录写：
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `CO` | 域缩写大写 |
+| Filename | `co.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Comments` | IG 章节标题：`Comments — Special Purpose` |
+| Class | `SPECIAL PURPOSE` | 特殊用途类 |
+| Structure | `One record per comment per subject` | SDTM v2.0 模型为 `One record per comment`；SDTMIG 要求 `USUBJID` 必填（见 Assumption 2） |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者可有多条评论 |
+| IsReferenceData | `No` | 受试者级数据 |
+| **Official Keys（IG 3.2.1）** | `STUDYID, USUBJID, IDVAR, COREF, CODTC` | PDF p.17 官方 Dataset-level Metadata 表定义 |
+| 实操唯一排序键（推荐） | `STUDYID, USUBJID, COSEQ`（或含 `RDOMAIN`） | 当同受试者多条评论的 `IDVAR`/`COREF`/`CODTC` 均空或相同时，官方自然键可能无法区分物理行，`COSEQ` 保证绝对唯一 |
+| 配套数据集 | 无（通常不建 `SUPPCO`） | 评论本身的说明性字段应尽量用标准列或 `COREF` 表达 |
+| 标准变量总数 | **13 个** | **Req 5 / Exp 0 / Perm 8**；**Char 11 / Num 2**（仅 `COSEQ`、`CODY` 为 Num） |
 
-| CO.USUBJID | CO.RDOMAIN | CO.IDVAR | CO.IDVARVAL |
+### 2.2 动态续写列与允许追加变量（Assumption 4 & 6 + Section 4.5.3 / 8.5）
+
+| 变量 / 类型 | 官方 Variable Label | Type | Role | 用途与约束 | 精确插入位置 |
+|---|---|---|---|---|---|
+| `COVAL1` .. `COVALn` | `Comment`（每列固定！） | Char | Topic | 评论正文超过 200 字符时的续写列，每列最多 200 字符，应在**单词边界**断开 | 紧跟 `COVAL` 之后、`COEVAL` 之前 |
+| 任何 **Identifier** 变量 | 同标准定义 | 按标准 | Identifier | Assumption 6 允许按需追加 | Identifier 区对应位置 |
+| 任何 **Timing** 变量（如 `VISITNUM`、`VISIT`、`VISITDY`） | 同标准定义 | 按标准 | Timing | **v3.4 已将 `VISIT`、`VISITNUM`、`VISITDY` 从“通常不用”清单移除**，可用于访视级评论（见 Example 1 Row 8） | Timing 区：`COEVALID` 之后、`CODTC` 之前 |
+
+> [!caution] Assumption 6 明确列出“通常不用于 CO”的限定词（9 个）
+> `--GRPID`、`--REFID`、`--SPID`、`TAETORD`、`--TPT`、`--TPTNUM`、`--ELTM`、`--TPTREF`、`--RFTDTC`
+> 注意：原文用的是 **generally not be used**，且 **v3.4 已移除 `VISIT`、`VISITNUM`、`VISITDY`**。编写 Spec 时请勿沿用 v3.3 旧笔记把访视变量误标为禁用。
+
+---
+
+## 3. 13 个标准变量全量规范表（Variables Spec 直接抄）
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[CO_Variables_IG34.csv](../11_Spec模板库/CO_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
+
+### 3.1 功能分组速记导航（4 组共 13 个）
+
+| 分组 | 回答的问题 | 包含变量 | 数量 |
 |---|---|---|---|
-| ABC-001-001 | AE | AESEQ | 7 |
+| ① 身份标识 | 谁的第几条评论？ | `STUDYID`、`DOMAIN`、`USUBJID`、`COSEQ` | 4 |
+| ② 挂接与来源 | 这条评论挂在哪个域/哪条记录、出自哪？ | `RDOMAIN`、`IDVAR`、`IDVARVAL`、`COREF` | 4 |
+| ③ 内容与提出者 | 说了什么、谁说的？ | `COVAL`（+`COVAL1..n`）、`COEVAL`、`COEVALID` | 3 |
+| ④ 时间 | 什么时候写的评论？ | `CODTC`、`CODY` | 2 |
 
-连接逻辑是：`CO.USUBJID = AE.USUBJID AND CO.RDOMAIN = "AE" AND CO.IDVAR = "AESEQ" AND CO.IDVARVAL = put(AE.AESEQ, best.)`。如果父记录是一组 EX，则改为 `IDVAR = "EXGRPID"`、`IDVARVAL = "COMBO1"`，一次挂到整组。
+> [!tip] 物理顺序防错提醒
+> `RDOMAIN` 虽然语义上属于“挂接关系”（Record Qualifier），但在 **IG 3.4 官方物理顺序中排在第 3 位**（夹在 `DOMAIN` 和 `USUBJID` 之间），切勿移到 `IDVAR` 前面！
 
----
+### 3.2 官方物理顺序 13 变量逐字规范表
 
-## 5. 与其他域的关系
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 官方 CDISC Notes 原文要点与中文细则 |
+| --: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | Unique identifier for a study. 研究唯一编号，全库所有域取值必须一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `CO` | Identifier | **Req** | Assigned | Two-character abbreviation for the domain. 本域两字符缩写，固定填 `"CO"`。 |
+| 3 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Record Qualifier | Perm | Assigned / Derived | Two-character abbreviation for the domain of the parent record(s). Null for comments collected on a general comments or additional information CRF page. 父记录所在域代码；受试者级评论留空，严禁填 `CO`。 |
+| 4 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 跨研究唯一受试者标识，必须与 `DM.USUBJID` 一致。 |
+| 5 | `COSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | Sequence Number given to ensure uniqueness of subject records within a domain. May be any valid number. 同一受试者内唯一的评论序号（通常从 1 递增）。 |
+| 6 | `IDVAR` | Identifying Variable | Char | `*` | Record Qualifier | Perm | Assigned / Derived | Identifying variable in the parent dataset that identifies the record(s) to which the comment applies. Examples `AESEQ` or `CMGRPID`. Used only when individual comments are related to domain records. Null for comments collected on separate CRFs. 须为父域真实列名。 |
+| 7 | `IDVARVAL` | Identifying Variable Value | Char | — | Record Qualifier | Perm | Derived | Value of identifying variable of the parent record(s). Used only when individual comments are related to domain records. Null for comments collected on separate CRFs. **字符型**，与 `IDVAR` 成对出现。 |
+| 8 | `COREF` | Comment Reference | Char | — | Record Qualifier | Perm | CRF / Assigned | Sponsor-defined reference associated with the comment. May be the CRF page number (e.g., `650`), or a module name (e.g., `DEMOG`), or a combination of information that identifies the reference (e.g. `650-VITALS-VISIT 2`). 仅作来源参考说明，非 join 键。 |
+| 9 | `COVAL` | Comment | Char | — | **Topic** | **Req** | CRF | The text of the comment. Text over 200 characters can be added to additional columns `COVAL1`-`COVALn`. *（原文笔误写 See Assumption 3，实际见 Assumption 4。）* |
+| 10 | `COEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | Role of the person who provided the evaluation. Used only for results that are subjective (e.g., assigned by a person or a group). Example: `"INVESTIGATOR"`. |
+| 11 | `COEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Record Qualifier | Perm | CRF / Assigned | Used to distinguish multiple evaluators with the same role recorded in `--EVAL`. Examples: `"RADIOLOGIST"`, `"RADIOLOGIST 1"`, `"RADIOLOGIST 2"`. |
+| 12 | `CODTC` | Date/Time of Comment | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | Date/time of comment on dedicated comment form. Should be null if this is a child record of another domain or if comment date was not collected. |
+| 13 | `CODY` | Study Day of Comment | **Num** | — | **Timing** | Perm | Derived | Study day of the comment, in integer days. The algorithm for calculations must be relative to the sponsor-defined `RFSTDTC` variable in the Demographics (`DM`) domain. |
 
-- **与 [[DM_人口学]]**：CO 是受试者级数据集，每条评论都必须有 `USUBJID`，且该 `USUBJID` 必须能在 DM 找到。评论只关于受试者本人时，`RDOMAIN`/`IDVAR`/`IDVARVAL` 全空，靠 `USUBJID` 与 DM 关联。
-- **与 [[AE_不良事件]]**：最常见的记录级挂接。评论针对某条 AE 时，`RDOMAIN = "AE"`、`IDVAR = "AESEQ"`、`IDVARVAL` 为该 AE 的 `AESEQ`。若评论针对一组 AE，可用 `AEGRPID` 作为 `IDVAR`。
-- **与 [[CM_合并用药]]**：可用 `CMSEQ` 或 `CMGRPID` 挂接。IG 示例中多次用药组合用 `EXGRPID`/`CMGRPID` 一次挂一组。
-- **与 [[EX_暴露]]**：`RDOMAIN = "EX"`，`IDVAR` 可用 `EXSEQ` 或 `EXGRPID`。批量给药/组合用药的评论适合用 `--GRPID`。
-- **与 [[VS_生命体征]] / [[LB_实验室检查]] / [[EG_心电图检查]]**：这些发现类域通常有 `--SEQ` 和 `--GRPID`，评论可挂单条或一组。若评论只写在某张 CRF 页面底部、无法定位到具体记录，则只填 `RDOMAIN`，`IDVAR`/`IDVARVAL` 留空。
-- **与 [[SV_受试者访视]]**：访视级评论有三种表达方式（见第 4 节第 12 条）。若用写法 A，`RDOMAIN = "SV"`、`IDVAR = "VISITNUM"`、`IDVARVAL` 为该访视的 `VISITNUM`。
-- **与 [[SUPP_补充限定]]**：SUPP 装“非标准变量名 + 值”的结构化补充；CO 装“自由文本说明”。如果一条信息既能拆成变量名/值、又需要被程序读取，优先 SUPP；如果只是一段话，用 CO。不要把整段评论塞进 SUPP 的 `QVAL`，也不要把结构化的 SUPP 值写成 `COVAL`。
-- **与 [[RELREC_记录关系]]**：RELREC 描述“记录与记录”的关系（如 AE 与 CM 的因果关联）；CO 描述“评论与父记录”的依附关系。不要把 CO 当作 RELREC 使用，也不要用 RELREC 去挂评论。
-- **与 [[DV_方案偏离]]**：方案偏离是结构化的事件域，有 `DVTERM`、`DVSTDTC` 等变量；不要因为“偏离原因是一段话”就把整个偏离放进 CO。
-- **与 [[DS_处置]]**：受试者完成/退出/失访是处置事件，进 DS；对处置的补充说明才进 CO（并挂到对应 DS 记录）。
-- **与 [[MH_病史]] / [[CE_临床事件]]**：对某条病史或临床事件的补充说明，可用 `MHSEQ`/`CESEQ` 挂接。
-
----
-
-## 6. 完整示例记录
-
-下面演示 6 条评论：受试者级、域级、单条 AE 级、一组 EX 级、访视级（挂 SV）、以及只靠 `COREF` 表达访视的评论。示例研究为 `ABC-001`，受试者为 `ABC-001-001`。
-
-| STUDYID | DOMAIN | RDOMAIN | USUBJID | COSEQ | IDVAR | IDVARVAL | COREF | COVAL | COVAL1 | COEVAL | CODTC |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | CO | | ABC-001-001 | 1 | | | | Subject reports occasional dizziness in the morning; no action taken. | | PRINCIPAL INVESTIGATOR | 2024-03-05 |
-| ABC-001 | CO | PE | ABC-001-001 | 2 | | | VISIT 7 | ECG machine was recalibrated before this assessment. | | PRINCIPAL INVESTIGATOR | 2024-03-15 |
-| ABC-001 | CO | AE | ABC-001-001 | 3 | AESEQ | 7 | PAGE 650 | Headache considered related to study drug; dose not changed. | | PRINCIPAL INVESTIGATOR | |
-| ABC-001 | CO | EX | ABC-001-001 | 4 | EXGRPID | COMBO1 | PAGE 320-355 | Subject received the combination infusion over 90 minutes instead of the protocol-specified 60 minutes because of mild infusion-site reaction. The infusion was completed without interruption and the subject was monitored for an additional 30 minutes. | The remaining text of this long comment continues here. | PRINCIPAL INVESTIGATOR | |
-| ABC-001 | CO | SV | ABC-001-001 | 5 | VISITNUM | 4 | | Visit conducted by telephone because the subject was unable to travel. | | PRINCIPAL INVESTIGATOR | |
-| ABC-001 | CO | | ABC-001-001 | 6 | | | VISIT 5 | Follow-up comment entered on the visit-specific comment page. | | PRINCIPAL INVESTIGATOR | 2024-05-02 |
-
-**这个例子在演示什么**：
-
-- 行 1：评论只属于受试者，三个挂接变量全空，`CODTC` 有值。
-- 行 2：评论属于 PE 域但不指向具体记录，`RDOMAIN = PE`，`IDVAR`/`IDVARVAL` 空，`COREF = VISIT 7` 说明来源，`CODTC` 有值。
-- 行 3：评论精确挂到 `AESEQ = 7` 的 AE 记录，`CODTC` 为空（时间继承自 AE）。
-- 行 4：评论挂到一组 `EXGRPID = COMBO1` 的给药记录；正文超过 200 字符，`COVAL` 放前 200 字符，`COVAL1` 放剩余部分。
-- 行 5：评论挂到 SV 的第 4 次访视记录，`RDOMAIN = SV`、`IDVAR = VISITNUM`、`IDVARVAL = "4"`，`CODTC` 为空。
-- 行 6：评论与第 5 次访视有关，但没有挂到 SV 记录，而是用 `COREF = VISIT 5` 表达来源；`CODTC` 填评论日期。
-
-配套的父记录（仅展示关键列，帮助理解挂接）：
-
-| 域 | USUBJID | 关键变量 | 值 |
-|---|---|---|---|
-| AE | ABC-001-001 | AESEQ | 7 |
-| EX | ABC-001-001 | EXGRPID | COMBO1 |
-| SV | ABC-001-001 | VISITNUM | 4 |
+> **IG 原文表注说明**：
+> - ¹ **`*` 号**表示可能受控术语约束（`IDVAR` 须取父域真实变量名）；**圆括号 `(CODELIST)`** 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为日期格式标准。
+> - **IG 3.4 原文交叉引用勘误提示**（写 Spec 时注意不要被绕晕）：
+>   1. 规范表第 9 行 `COVAL` 的 CDISC Notes 写 `"See Assumption 3."`，实际超 200 字符拆分规则在 **Assumption 4**（PDF p.61）。
+>   2. Section 8.5（PDF p.434）与 Appendix E（PDF p.454）均引用 `"CO Assumptions #5"` / `"assumption 5"`，实际“可追加 Identifier/Timing 及通常不用限定词”是 **Assumption 6**（PDF p.61）。
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 4. 固定受控术语（CT）速查
 
-1. **把 `DOMAIN` 写成别的值**：CO 的 `DOMAIN` 必须是 `CO`；`RDOMAIN` 才是父域。P21 常见提示大意是“DOMAIN 值与数据集不匹配”。
-2. **`RDOMAIN` 填成 `CO`**：这表示“评论的父域是评论自己”，形成自引用。受试者级评论应让 `RDOMAIN` 为空，而不是填 `CO`。
-3. **`RDOMAIN` 有值但 `IDVAR`/`IDVARVAL` 只填了一个**：两者必须成对；只填一个会导致无法 join，也会被 P21 提示为不一致。
-4. **`IDVAR` 写了父域不存在的变量**：如父域是 AE，却写 `IDVAR = "AEID"`（AE 没有这个变量）。P21/define 检查常见提示大意是“IDVAR 在父数据集中不存在”。
-5. **`IDVARVAL` 与父记录值格式不一致**：父记录 `AESEQ = 7`，CO 写成 `"007"` 或 `"7.0"`；字符比较时 join 不上。数值型父键要按父域的实际显示值写。
-6. **记录级评论填了 `CODTC`**：评论挂到具体父记录时，`CODTC` 应为空；填了一个与父记录无关的日期会造成时间线混乱。
-7. **`CODTC` 不是 ISO 8601**：如 `2024/03/05`、`05-MAR-2024`；必须用 `2024-03-05` 或带时间的 ISO 8601 格式。
-8. **长评论被截断**：正文超过 200 字符，只保留了 `COVAL` 前 200 字符，后续没有放 `COVAL1`～`COVALn`，信息丢失。P21 常见提示大意是“COVAL 长度超限”。
-9. **只有 `COVAL1` 没有 `COVAL`**：`COVAL` 是 Req，必须先有 `COVAL`；`COVAL1` 只是续写。
-10. **`COVAL` 为空**：CO 的 Topic 是 `COVAL`，空评论没有意义，也违反 Req。
-11. **把结构化数据塞进评论**：如 `COVAL = "Severity: SEVERE"`，而 `AESEV` 已经存在。应先映射到标准变量；CO 只补充说明。
-12. **`COREF` 当 join 键用**：只填 `COREF = "PAGE 650"`，却不填 `RDOMAIN`/`IDVAR`/`IDVARVAL`，程序无法定位父记录；`COREF` 只是来源说明。
-13. **`USUBJID` 与父记录不一致**：评论挂在 `AESEQ = 7`，但 `USUBJID` 写成了另一个受试者；join 后挂错人。P21 常见提示大意是“USUBJID 不在 DM 中”或“关联记录不一致”。
-14. **`COSEQ` 重复**：同一受试者出现两个 `COSEQ = 3`。`COSEQ` 只需在受试者内唯一，但必须唯一。
-15. **`CODY` 算错或出现 0**：`CODTC = RFSTDTC` 时应为 1；`CODTC` 只有年月时不应计算 `CODY`。
-16. **`COEVALID` 单独出现**：没有 `COEVAL` 说明角色，单独一个 `COEVALID` 无法解释；且 `COEVALID` 应来自 `(MEDEVAL)` codelist。
-17. **同一项目的访视评论三种写法混用**：一部分 `RDOMAIN = SV`、一部分 `COREF`、一部分加 `VISITNUM`，导致审阅者无法统一理解。应在 define 中固定一种策略。
-18. **把内部数据管理备注提交进 CO**：如“此值已按 Query 12345 修改”。这类备注通常不属于临床数据内容；一旦提交就是审阅可见的正式评论，发布前应确认是否真的需要。
-19. **`RDOMAIN` 与父域实际存在性不符**：`RDOMAIN = "LB"`，但研究根本没提交 LB；或 `IDVAR` 指向的父域变量在该域中不是可用的定位键。P21/define 常见提示大意是“关联域或关联变量不存在”。
+| # | 对应 CO 变量 | Codelist Name | NCI Code | Extensible | 典型/固定 Submission Value | 约束与避坑 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `DOMAIN` | `DOMAIN` | `C66734` | Yes | `CO`（固定唯一） | 严禁写其他值 |
+| 2 | `RDOMAIN` | `DOMAIN` | `C66734` | Yes | 本研究实际提交的父域 2 字符代码（如 `AE`、`EX`、`PE`、`VS`、`SV`、`DM`） | 受试者级评论留空；**严禁填 `CO`**（自引用）；不可指向未提交的域 |
+| 3 | `IDVAR` | `*`（父域列名） | — | — | 常见如 `AESEQ`、`CMGRPID`、`EXGRPID`、`VSGRPID`、`VISITNUM` | 区分大小写，必须与父数据集物理变量名完全一致 |
+| 4 | `COEVAL` | `EVAL` | `C78735` | Yes | 如 `INVESTIGATOR`、`PRINCIPAL INVESTIGATOR`、`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`SPONSOR` | 完整常用值见 [[CT_通用_基础受控术语]]；**注**：IG 规范表举例 `"INVESTIGATOR"`，官方 Example 1 全部用 `"PRINCIPAL INVESTIGATOR"`（`EVAL` 为可扩展表，核对当期 CT 包） |
+| 5 | `COEVALID` | `MEDEVAL` | *随 CT 包核对* | Yes | 官方 Notes 示例：`RADIOLOGIST`、`RADIOLOGIST 1`、`RADIOLOGIST 2` | 仅当同一 `COEVAL` 角色下需区分多个评价者时填写；一般应与 `COEVAL` 成对出现 |
+| 6 | `CODTC` | 格式标准 | — | — | `ISO 8601 datetime or interval`（如 `2003-11-08`、`2024-03-05T09:30`） | 无时间不得悬空带 `T`；子记录评论应留空 |
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 5. IG 3.4 全部 6 条官方 Assumptions 逐条精讲（含 Section 4.5.3 & 8.5）
 
-**v3.4 基线**：CO 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 one record per comment per subject，Key 为 `STUDYID, RDOMAIN, USUBJID, COSEQ`，共 **13 个变量**；`COVAL` 为 Topic，`RDOMAIN`/`IDVAR`/`IDVARVAL` 负责挂接父记录，`COEVALID` 使用 `(MEDEVAL)`。
+### Assumption 1：CO 的适用范围（自由文本、非问题答案）
+- 用于提交与一个或多个 SDTM 域关联的自由文本评论（关联方式见 Section 8.5），或收集在独立评论 CRF 页上的评论。
+- **关键界定**：评论通常**不是**对特定 CRF 问题的回答（not responses to specific questions），而是自愿填写的自由文本或非征询性观察（voluntary free-text or unsolicited observations）。
 
-| 变化 | v3.3 | v3.4 | 影响 |
-|---|---|---|---|
-| 变量集/结构 | 13 个变量 | 13 个变量，结构同左 | 变量集/结构一致 |
-| CT | `(MEDEVAL)`、域代码 CT | 随 v3.4 CT 包更新 | 复核 `COEVALID` 的 CT 版本 |
-| 数据集版本 | Version 3.3 | Version 3.4 | define 中版本声明改为 3.4 |
+### Assumption 2：SDTM 模型与 SDTMIG 的结构差异（v3.4 新增！）
+- **SDTM v2.0 Model 层**：`Comments` 域的结构是 **`One record per comment`**（理论上可含不隶属特定受试者的评论）。
+- **SDTMIG v3.4 层**：在人用临床试验中 **`USUBJID` 是必填（Req）**，因此 SDTMIG 的结构收敛为 **`One record per comment per subject`**（每条评论必须归属某个具体受试者）。
 
-**从 3.3 升级到 3.4 的动作**：更新 define 中 CO 的变量声明与版本、复核 `IDVAR` 指向的父域变量在 v3.4 仍存在；`COVAL` 长度/拆分规则不变。变量集/结构一致，差异在 CT 版本与 define 版本声明。
+### Assumption 3：三类评论来源与 `RDOMAIN` / `IDVAR` / `IDVARVAL` / `CODTC` 填法矩阵
 
-全项目级变化（SV 扩展、GF/CP/BE/BS 新增、MO 退役、IS 调整等）见 [[10_版本差异_v3.3与v3.4]]；CO 与这些域无直接结构关系。
+| 来源类型 | 典型 CRF 场景 | `RDOMAIN` | `IDVAR` | `IDVARVAL` | `CODTC` | 对应官方 Example 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **3a. 受试者级评论** | 独立通用评论页 / 补充信息页，不针对任何特定域或记录 | **空** | **空** | **空** | 有收集则**填** | Row 1（以及访视无域选项 Row 7, 8） |
+| **3b. 域级评论** | 某张域 CRF 页底部（如 PE 页），未指明具体哪条记录 | **填父域代码**（如 `PE`） | **空** | **空** | 有收集则**填** | Row 2 |
+| **3c. 记录 / 组级评论** | 明确针对单条记录（`AESEQ=7`）或一组记录（`EXGRPID=COMBO1`） | **填父域代码**（如 `AE`/`EX`/`VS`） | **填父域键名**（如 `AESEQ`/`EXGRPID`） | **填键值（字符）**（如 `"7"`/`"COMBO1"`） | **应为空**（继承父记录时间） | Rows 3–5（及挂 SV 的 Row 6） |
+
+> [!important] 为什么记录级评论的 `CODTC` 应为空？
+> 原文明确说明：*“CODTC should be null because the timing of the parent record(s) is inherited by the comment record.”* 如果在子记录评论上再填日期，容易与父记录的 `--STDTC`/`--DTC` 产生时间线冲突。
+
+### Assumption 4：超 200 字符的 `COVAL1..COVALn` 拆分规则（结合 Section 4.5.3 p.56）
+- 与一般观察类域（超 200 字符需把后续文本塞入 `SUPP--`）不同，**CO 拥有专属横向拆分规则**：
+  - 前 200 字符放 `COVAL`；
+  - 第 201–400 字符放 `COVAL1`；
+  - 再往后依次放 `COVAL2`、`COVAL3`……直到全部放完。
+- **Section 4.5.3 补充的两条强制规范**：
+  1. **单词边界断开**：拆分时应在单词之间（between words）截断以保持可读性（因此 `COVAL` 实际长度可能略小于 200 字符，如 195 字符，切勿硬劈单词！）；
+  2. **固定 Label**：所有续写列 `COVAL1`～`COVALn` 的 Variable Label **都必须固定为 `"Comment"`**（不要写成 `"Comment 1"`、`"Comment Cont"`！）。
+- 注意对比另外 3 个特殊域（Section 4.5.3）：`TS` 横向拆到 `TSVAL1..n`（Label 固定 `"Parameter Value"`）；`TI`/`IE` 的 `IETEST` 超 200 字符时填有意义的摘要并在研究元数据中提供全文；其余普通域（如 `AE.AEACNOTH`、`SUPPPR.PRREAS`）则拆到 `SUPP--`。
+
+### Assumption 5：`COREF` 可为空，仅用于识别出处
+- 当不需要额外说明出处时，`COREF` 可以留空（如 Example 1 Row 1、Row 5）。
+- 当需要标识来源（如 CRF 页码 `650`、页码区间 `320-355`、模块名 `DEMOG`、组合 `650-VITALS-VISIT 2` 或访视说明 `VISIT 7`）时填写 `COREF`。但它**仅是人工参考标签**，不能替代 `RDOMAIN`+`IDVAR`+`IDVARVAL` 作为程序关联键。
+
+### Assumption 6：允许追加与通常不用的变量
+- 允许向 CO 添加**任何 Identifier 变量**和**任何 Timing 变量**（v3.4 起包括 `VISITNUM`、`VISIT`、`VISITDY`）。
+- 以下 9 个限定词**通常不用于 CO**：`--GRPID`、`--REFID`、`--SPID`、`TAETORD`、`--TPT`、`--TPTNUM`、`--ELTM`、`--TPTREF`、`--RFTDTC`。
+
+### Section 8.5 补充规则：跨多域评论的处理
+- 由于 `RDOMAIN` 单行只能存一个两字符域代码，**一条评论若同时指向多个域的记录**（如同时说明 AE 和 CM），需要按父域**拆分为多行 CO 记录**（同一 `COVAL` 可复用，各行 `COSEQ` 唯一、`RDOMAIN`/`IDVAR`/`IDVARVAL` 各指对应父记录）。
+
+---
+
+## 6. 核心难点决策树
+
+### 6.1 这段文字该进哪个域？
+
+```mermaid
+flowchart TD
+    A["拿到一段 CRF 文本/备注"] --> B{"是对特定 CRF 问题的结构化回答吗?"}
+    B -- "是" --> C{"有对应的 SDTM 标准变量吗?"}
+    C -- "是" --> D["放入对应标准域变量 (如 AESEV / AEREL / DSTERM)"]
+    C -- "否" --> E["判断是否为新观测或非标准属性"]
+    E -- "非标准属性 (字段名+值)" --> F["SUPP-- (QNAM/QLABEL/QVAL)"]
+    E -- "独立观测 (事件/干预/发现)" --> G["对应通用观察类域"]
+    B -- "否: 自愿/非征询自由文本" --> H{"属于内部 DM 清理备注吗?"}
+    H -- "是 (如 Query 号/内部核查)" --> I["不进 SDTM, 留内部文档"]
+    H -- "否: 需随申报提交" --> J["放入 CO (COVAL, 超200字符拆 COVAL1..n)"]
+```
+
+### 6.2 确定进 CO 后，如何填写挂接键？
+
+```mermaid
+flowchart TD
+    A["一条需提交的自由文本评论"] --> B{"是否针对某个特定域?"}
+    B -- "否: 通用/独立评论页" --> C{"是否仅与某次访视有关?"}
+    C -- "否" --> D["受试者级: RDOMAIN/IDVAR/IDVARVAL 全空, CODTC 如有则填"]
+    C -- "是" --> E["访视评论 3 选 1 (全项目统一):<br/>方案A: 挂 SV (RDOMAIN=SV, IDVAR=VISITNUM, IDVARVAL=4, CODTC空)<br/>方案B: RDOMAIN空, COREF=VISIT 4<br/>方案C: RDOMAIN空, 追加 VISITNUM=4"]
+    B -- "是: 明确属于某域" --> F{"是否针对具体记录或记录组?"}
+    F -- "否: 如写在 PE 页底部" --> G["域级: RDOMAIN=PE, IDVAR/IDVARVAL 空, CODTC 如有则填"]
+    F -- "是: 单条或一组记录" --> H["记录/组级: RDOMAIN=父域,<br/>IDVAR=父域唯一键/组键 (如 AESEQ/EXGRPID),<br/>IDVARVAL=键值字符, CODTC 留空"]
+```
+
+---
+
+## 7. 官方 Example 1 全部 8 行精编与逐行解读（PDF p.61–62）
+
+IG 3.4 的 `CO` 只有 **Example 1**，共 8 行，一次性覆盖了受试者级、域级、单条记录、记录组、超长文本拆分（`COVAL`/`COVAL1`/`COVAL2`）以及访视级评论的 **3 种合法方案**。
+
+**`co.xpt`**（注：官方原文未展示 `COEVALID` 与 `CODY`，但 Row 8 展示了追加列 `VISITNUM`）
+
+| Row | STUDYID | DOMAIN | RDOMAIN | USUBJID | COSEQ | IDVAR | IDVARVAL | COREF | COVAL | COVAL1 | COVAL2 | COEVAL | VISITNUM | CODTC |
+| --: | --- | --- | --- | --- | --: | --- | --- | --- | --- | --- | --- | --- | --: | --- |
+| 1 | 1234 | CO | | AB-99 | 1 | | | | Comment text | | | PRINCIPAL INVESTIGATOR | | 2003-11-08 |
+| 2 | 1234 | CO | PE | AB-99 | 2 | | | VISIT 7 | Comment text | | | PRINCIPAL INVESTIGATOR | | 2004-01-14 |
+| 3 | 1234 | CO | AE | AB-99 | 3 | AESEQ | 7 | PAGE 650 | First 200 characters | Next 200 characters | Remaining text | PRINCIPAL INVESTIGATOR | | |
+| 4 | 1234 | CO | EX | AB-99 | 4 | EXGRPID | COMBO1 | PAGE 320-355 | First 200 characters | Remaining text | | PRINCIPAL INVESTIGATOR | | |
+| 5 | 1234 | CO | VS | AB-99 | 5 | VSGRPID | VS2 | | Comment text | | | PRINCIPAL INVESTIGATOR | | |
+| 6 | 1234 | CO | SV | AB-99 | 6 | VISITNUM | 4 | | Comment Text | | | PRINCIPAL INVESTIGATOR | | |
+| 7 | 1234 | CO | | AB-99 | 7 | | | VISIT 4 | Comment Text | | | PRINCIPAL INVESTIGATOR | | |
+| 8 | 1234 | CO | | AB-99 | 8 | | | | Comment Text | | | PRINCIPAL INVESTIGATOR | 4 | |
+
+**逐行要点解读**：
+- **Row 1（受试者级，Assumption 3a）**：收集在独立评论页，与特定域/记录无关 ⇒ `RDOMAIN`、`IDVAR`、`IDVARVAL` 全空；无出处说明 ⇒ `COREF` 空；采集了日期 ⇒ `CODTC = "2003-11-08"`。
+- **Row 2（域级，Assumption 3b）**：收集在 Visit 7 的 PE 页面底部，未指明具体哪条体格检查记录 ⇒ `RDOMAIN = "PE"`，`IDVAR`/`IDVARVAL` 为空；`COREF = "VISIT 7"` 记录出处；`CODTC = "2004-01-14"`。
+- **Row 3（单条记录级 + 3 段拆分，Assumption 3c & 4）**：挂到 `AESEQ = 7` 的单条 AE 记录；`IDVARVAL` 为字符 `"7"`；`COREF = "PAGE 650"`；正文 >400 字符，依次拆到 `COVAL`、`COVAL1`、`COVAL2`（每列 Label 均须为 `"Comment"`）；**`CODTC` 留空**（时间继承自 AE）。
+- **Row 4（记录组级 + 2 段拆分，Assumption 3c & 4）**：挂到一组 `EXGRPID = "COMBO1"` 的给药记录；`COREF = "PAGE 320-355"`；正文 201–400 字符，拆到 `COVAL` 与 `COVAL1`；`CODTC` 留空。
+- **Row 5（记录组级，无 `COREF`）**：挂到一组 `VSGRPID = "VS2"` 的生命体征记录；`COREF` 为空（印证 Assumption 5）；`CODTC` 留空。
+- **Row 6（访视评论方案 A：挂接 `SV`）**：通过 `RDOMAIN = "SV"`、`IDVAR = "VISITNUM"`、`IDVARVAL = "4"` 直接关联受试者第 4 次访视记录；`CODTC` 留空。
+- **Row 7（访视评论方案 B：用 `COREF`）**：不挂 `SV`，`RDOMAIN`/`IDVAR`/`IDVARVAL` 全空，用 `COREF = "VISIT 4"` 表达关联第 4 次访视。
+- **Row 8（访视评论方案 C：追加 `VISITNUM`）**：不挂 `SV`，`RDOMAIN`/`IDVAR`/`IDVARVAL` 全空，追加 Timing 变量 `VISITNUM = 4`（印证 v3.4 允许在 CO 中使用访视变量）。**实操建议**：同一项目内访视级评论必须选定一种方案并贯穿到底，并在 Define-XML / cSDRG 说明，切勿混用！
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 CO Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
+| --- | --- |
+| **`Datasets`** | Dataset=`CO`、Label=`Comments`、Class=`SPECIAL PURPOSE`、Structure=`One record per comment per subject`、Keys 写明 `STUDYID, USUBJID, IDVAR, COREF, CODTC`（或按 P21/Define 需要核对唯一性键）。 |
+| **`Variables`** | 严格遵循 13 列物理顺序（`RDOMAIN` 在第 3 位）；`COSEQ` 和 `CODY` 为 `Num` 其余全 `Char`；**Core 统计：Req 5 / Exp 0 / Perm 8**；若有 `COVAL1..n`，置于 `COVAL` 后、`COEVAL` 前且 **Label 全部固定 `"Comment"`**；若追加 `VISITNUM`/`VISIT`/`VISITDY`，置于 `COEVALID` 后、`CODTC` 前。 |
+| **`Methods`** | 写明三层挂接规则、`IDVARVAL` 去前导零/转字符规则、`COVAL1..n` **按单词边界**切分逻辑、记录级评论 `CODTC` 置空原则、访视评论所选方案（A/B/C）、`CODY` 计算口径（无第 0 天）。 |
+| **`CodeLists`** | `DOMAIN`（`C66734`，固定 `CO`）、`RDOMAIN`（`C66734`，仅限提交域）、`COEVAL`（`C78735` `(EVAL)`）、`COEVALID`（`(MEDEVAL)`）、`CODTC`（`ISO 8601 datetime or interval`）。 |
+| **`Comments / cSDRG`** | 说明是否因单评论跨多域进行了复制；如含访视级评论，注明采用 Row 6/7/8 中的哪一种策略；如有非 `EVAL` 扩展值需说明。 |
+
+### 8.2 SAS 单词边界拆分 `COVAL` 与挂接标准化模板
+
+```sas
+/* 1. 按单词边界将任意长评论文本拆分为 COVAL / COVAL1 / COVAL2...（每段 <= 200 字符） */
+%let max_n = 3; /* 按项目实际最大评论长度设定：200 * max_n */
+
+data co_split;
+    set raw_co;
+    length _rem $1000 coval coval1 coval2 $200 _chunk $200;
+    array cvals{&max_n.} $200 coval coval1 coval2;
+
+    /* 清理首尾空白与非法换行/制表符（压缩多余空白为单空格） */
+    _rem = compbl(translate(strip(raw_comment), '  ', '0D0A'x));
+    _rem = strip(_rem);
+
+    do _i = 1 to &max_n.;
+        if missing(_rem) then leave;
+        if lengthn(_rem) <= 200 then do;
+            cvals{_i} = _rem;
+            _rem = '';
+        end;
+        else do;
+            /* 从第 201 位往前找最后一个空格，保证不在单词中间切断 */
+            if substr(_rem, 201, 1) = ' ' then _cut = 200;
+            else do;
+                _chunk = substr(_rem, 1, 200);
+                _pos = findc(_chunk, ' ', 'b'); /* 'b' = 反向查找最后一个空格 */
+                if _pos > 0 then _cut = _pos - 1;
+                else _cut = 200; /* 极罕见：单个连续字符串 >200 字符，只能硬切 */
+            end;
+            cvals{_i} = strip(substr(_rem, 1, _cut));
+            _rem = strip(substr(_rem, _cut + 1));
+        end;
+    end;
+
+    /* 若 _rem 仍非空，说明超过 max_n * 200，需日志告警并调大 max_n */
+    if not missing(_rem) then put "WAR" "NING: 评论超长被截断 USUBJID=" usubjid;
+
+    /* 2. 标准化 IDVARVAL（防止数值转字符带前导空格或小数点） */
+    if not missing(idvar) then do;
+        idvar = upcase(strip(idvar));
+        idvarval = strip(idvarval);
+    end;
+    else call missing(idvarval);
+
+    /* 3. 记录级评论（IDVAR 非空）强制清空 CODTC 与 CODY（Assumption 3c） */
+    if not missing(idvar) then call missing(codtc, cody);
+    else if lengthn(strip(codtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+        _codt = input(substr(codtc, 1, 10), yymmdd10.);
+        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if not missing(_codt) and not missing(_rfdt) then
+            cody = _codt - _rfdt + (_codt >= _rfdt);
+    end;
+
+    /* 4. 按 IG 3.4 规则固定续写列 Label 为 "Comment" */
+    label
+        coval  = "Comment"
+        coval1 = "Comment"
+        coval2 = "Comment"
+    ;
+    drop _rem _chunk _i _cut _pos _codt _rfdt;
+run;
+```
+
+> [!tip] 数值键转字符防坑
+> 生成 `IDVARVAL` 时，如果父域主键是数值型（如 `AESEQ = 7` 或 `VISITNUM = 4.1`），务必用 `strip(put(aeseq, best.))`（或对整数用 `best32.`），避免产生 `"         7"`（左补空格）或 `"7.00"`，导致跨表 join 失败。
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+| --- | --- |
+| [[DM_人口学]] | 全量 `CO.USUBJID` ⊆ `DM.USUBJID`；`STUDYID` 一致；`CODY` 基于 `DM.RFSTDTC` 计算（无 0）。 |
+| **所有 `RDOMAIN` 指向的父域** | 非空 `CO.RDOMAIN` 必须是本次提交实际存在的数据集（且 `RDOMAIN ≠ 'CO'`）；`IDVAR` 必须是该父域真实存在的列名。 |
+| **记录级关联**（`AE`/`CM`/`EX`/`VS`/`LB`/`PE`/`SV` 等） | 当 `IDVAR`/`IDVARVAL` 非空时，`SQL join` 条件 `(CO.USUBJID = P.USUBJID AND CO.IDVARVAL = strip(put(P.<IDVAR>, best.)))`（字符列直接相等）**必须至少命中 1 条父记录**，零孤儿评论！ |
+| [[SV_受试者访视]] | 若采用访视评论方案 A：`RDOMAIN='SV'`、`IDVAR='VISITNUM'`、`IDVARVAL` 必须能在该受试者 `SV` 中匹配到对应访视。 |
+| [[SUPP_补充限定]] | 自由文本评论不得误塞入 `SUPP--`；结构化非标准属性不得误塞入 `CO`。 |
+| [[RELREC_记录关系]] | IG Section 8.3 明确指出：**无需**在 `RELREC` 中再次声明 `CO` 与父域的关系，因为 `CO` 自带 `RDOMAIN`/`IDVAR`/`IDVARVAL`。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+| --- | --- | --- |
+| **挂接** | `RDOMAIN` 填成 `"CO"`（自引用） | 受试者级评论应让 `RDOMAIN` 留空 |
+| **挂接** | `IDVAR` 与 `IDVARVAL` 只填一个；或 `RDOMAIN` 空但 `IDVAR` 有值 | 三者合法组合只有：`全空` / `仅 RDOMAIN` / `三者全有` |
+| **挂接** | `IDVAR` 写了父域不存在的变量（如 `AEID`）；或 `IDVARVAL` 带前导零/小数（`"007"` / `"7.0"`） | 严格与父域列名及无空格原始值对齐 |
+| **挂接** | 评论挂接 `AE`、`CM` 等子记录却仍填了 `CODTC` | 记录级评论 `CODTC`、`CODY` 应为空（继承父记录） |
+| **挂接** | 把 `COREF` 当成 join 键用，不填 `RDOMAIN`/`IDVAR`/`IDVARVAL` | 需要机器关联时必须填挂接三键 |
+| **正文** | `COVAL` 超过 200 字符被直接截断，或只有 `COVAL1` 没 `COVAL` | 按单词边界依次拆到 `COVAL` → `COVAL1` → `COVAL2`… |
+| **正文** | `COVAL1` 的 Label 写成了 `"Comment 1"` 或 `"Comment Continuation"` | 按 Section 4.5.3 固定为 `"Comment"` |
+| **正文** | `COVAL` 为空；或把结构化字段（如 `Severity: SEVERE`）放进 `COVAL` | 删除空评论；结构化信息回归标准域或 `SUPP--` |
+| **顺序/CT** | 把 `RDOMAIN` 放到 `USUBJID` 后面；`COEVALID` 单独有值而 `COEVAL` 空 | `RDOMAIN` 固定第 3 位；`COEVALID` 配合 `COEVAL` 使用 |
+| **时间** | `CODTC` 非 ISO 8601；部分日期算出了 `CODY`；`CODY = 0` | 严格 ISO 8601；部分日期 `CODY` 留空；无第 0 天 |
+| **策略** | 同一项目中访视评论混用 `SV` 挂接、`COREF`、`VISITNUM` 三种方案 | 在 Define-XML/Spec 中统一选定 1 种 |
+| **合规** | 把内部 DM Query 备注或 `RELREC` 冗余关系提交进 CO/RELREC | 清理内部备注；不要在 `RELREC` 重复登记 CO 关联 |
+
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
+
+| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| --- | --- | --- |
+| `SD0083`（`USUBJID` 不在 `DM` 中） | 包含未入 DM 的受试者评论 | **真错，必改**。补齐 DM 或检查筛选过滤。 |
+| `SD0077` / `SD1014`（`RDOMAIN`/`IDVAR`/`IDVARVAL` 无效或找不到父记录） | `IDVAR` 拼错、`IDVARVAL` 补零/带小数、父域未提交或受试者下无该父记录 | **真错，必改**。逐条做关联审计，确保 100% 命中父记录。 |
+| `SD0078`（`RDOMAIN`、`IDVAR`、`IDVARVAL` 不完整） | 只填了 `IDVAR` 没填 `IDVARVAL`，或 `RDOMAIN` 空却填了 `IDVAR` | **真错，必改**。严格对齐 Assumption 3 三种组合。 |
+| `SD0063` / `DD0001`（变量顺序或 Label 不符） | `RDOMAIN` 位置错误，或 `COVAL1..n` Label 未固定为 `"Comment"` | **真错，必改**。对照本文第 2.2 与 3.2 节逐字修正。 |
+| `SD0061` / `SD1090`（重复 Key 记录） | 同一受试者多条评论的 `IDVAR`/`COREF`/`CODTC` 相同或均空（撞 IG 3.2.1 自然键） | **常见 Warning**：确认确为多条独立评论且 `COSEQ` 唯一后，在 cSDRG 说明：*"Multiple independent comments exist for the same subject with identical/null IDVAR, COREF, and CODTC; COSEQ ensures unique record identification."* |
+| `CT2001` / `CT2003`（`COEVAL` / `COEVALID` 不在 CT 中） | 使用了旧版或自造评价者名称（如 `PI` 而非 `INVESTIGATOR`） | 若为拼写/简称：**真错，改为标准 Submission Value**；若确属可扩展码表新角色，确认 CT 版本并注明。 |
+| `SD1042` / 长度提示（`COVAL` 超 200 字符） | SAS 导出 `COVAL` 长度 >200 而未拆分 | **真错，必改**。按 Assumption 4 拆分为 `COVAL` + `COVAL1..n`（每列 ≤200）。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.454）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+| --- | --- | --- | --- |
+| **Assumption 2（结构差异）** | 无此条 | **新增**：明确说明 SDTM 模型层结构为 `One record per comment`，因人用临床试验 `USUBJID` 必填，SDTMIG 层结构为 `One record per comment per subject` | 在 Spec/Define 说明中保持 `One record per comment per subject` |
+| **Assumption 6（访视变量）** | 将 `VISIT`、`VISITNUM`、`VISITDY` 列入“通常不用于 CO” | **已将 `VISIT`、`VISITNUM`、`VISITDY` 从排除清单中移除**（Appendix E 误写为 `#5`） | 访视评论可合规使用 Row 8 方案（追加 `VISITNUM` 等） |
+| **Assumption 1（澄清）** | 通用描述 | 增加对 AE 与 CE 相关的澄清说明（详见 Appendix E p.454 提示） | 复核 AE/CE 评论均按自由文本原则处理 |
+| **`CODTC` 格式列** | `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** | 更新 Variables Spec 格式列与 Define-XML |
+| **域级版本号** | Domain Version 3.3 | **取消**域级版本号（统一随 SDTMIG v3.4） | 更新 TS `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| **变量清单 / 数量** | 13 个标准变量 | 不变（13 个标准变量） | 无需增删标准列；核对 `(DOMAIN)`/`(EVAL)`/`(MEDEVAL)` CT 版本 |
+
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+| --- | --- |
+| Dataset-level Metadata 表（`CO` 官方 Keys） | 17 |
+| 超 200 字符拆分总表（`COVAL1..n` 单词边界与 Label `"Comment"`） | 56 |
+| `CO` 变量规范表（Specification，13 标准变量） | 60 |
+| `CO` Assumptions 1–6 | 61 |
+| `CO` Example 1（全部 8 行） | 61–62 |
+| Section 8.3 / 8.4.4（无需用 RELREC；评论禁入 SUPP--） | 430 / 434 |
+| Section 8.5 Relating Comments to a Parent Domain（跨多域拆行） | 434–435 |
+| Appendix E（v3.4 相对 v3.3 `CO` 修订历史） | 454 |
+
+### 12.2 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：在 `co.xpt` 官方物理顺序中，`RDOMAIN` 排在第几位？如果评论是受试者级的（通用评论页），`RDOMAIN` 该填 `"CO"` 还是留空？
+> 排在 **第 3 位**（`STUDYID` → `DOMAIN` → **`RDOMAIN`** → `USUBJID`）。受试者级评论 **`RDOMAIN` 必须留空**，严禁填 `"CO"`（填 `"CO"` 代表自引用）。
+
+> [!question]- 题 2：一条评论精准挂在 `AE` 域的 `AESEQ = 7` 上，而且 CRF 备注页同时记录了填备注的日期 `2024-05-10`。`CODTC` 应该填吗？`IDVARVAL` 应该写成数字还是字符？
+> **`CODTC` 应留空**（Assumption 3c：记录级评论的时间继承自父记录）。`IDVARVAL` 是 **Char** 型，必须写成无空格无小数的字符 **`"7"`**（不能写成 `"007"` 或 `"7.0"`）。
+
+> [!question]- 题 3：某评论长达 430 字符，如何存放？`COVAL1` 和 `COVAL2` 的 Variable Label 分别是什么？
+> 按 **Assumption 4 & Section 4.5.3**：拆为 `COVAL`、`COVAL1`、`COVAL2` 三列，**并在单词边界处断开**（每列 ≤200 字符）。三列的 Variable Label **全部必须固定为 `"Comment"`**（不能写 `"Comment 1"` 或 `"Comment 2"`）。
+
+> [!question]- 题 4：IG 3.4 中，还能不能在 `CO` 数据集里追加 `VISITNUM` 变量？相比 v3.3 有什么变化？
+> **可以。** SDTMIG v3.4 Appendix E 明确把 **`VISIT`、`VISITNUM`、`VISITDY`** 从 `CO` Assumption 6 的“通常不用”清单中移除了，而且官方 Example 1 Row 8 就直接演示了在 `CO` 中使用 `VISITNUM = 4`。
+
+> [!question]- 题 5：如果一段评论同时涉及 `AE` 域的一条不良事件和 `CM` 域的一条合并用药，能否在一行 `CO` 里写 `RDOMAIN = "AE, CM"`？应该怎么处理？
+> **绝对不行。** `RDOMAIN` 只能存一个两字符域代码（Section 8.5）。正确做法是：**在 `CO` 中拆成两行记录**（分配不同的 `COSEQ`），第一行挂 `AE` 记录，第二行挂 `CM` 记录。
+
+> [!question]- 题 6：为什么 `CO` 有官方 Keys `STUDYID, USUBJID, IDVAR, COREF, CODTC`（IG 3.2.1），但实操写程序排序/防重时通常要用 `COSEQ`？
+> 因为同一受试者完全可能有多条独立评论同时满足 `IDVAR=""`、`COREF=""`、`CODTC` 相同或空（如两段同日通用评论），此时官方自然键无法唯一区分行。`COSEQ` 是必填 Identifier，能绝对保证受试者内每行唯一。
+
+> [!question]- 题 7：研究在源数据表里把 `AE` 的某条评论写在了 `AE` 表的 `AECOM` 字段里。映射成 SDTM 时，该放 `SUPPAE` 还是 `CO`？需要在 `RELREC` 里登记吗？
+> 应放 **`CO`**（`RDOMAIN="AE"`, `IDVAR="AESEQ"`, `IDVARVAL=strip(put(AESEQ,best.))`），**不要**放 `SUPPAE`（Section 8.4.4 明确规定评论不放 `SUPP--`）。也**不需要**在 `RELREC` 里登记（Section 8.3）。
+
+> [!question]- 题 8：IG 3.4 规范表里的 `COVAL` CDISC Notes 写着 `"See Assumption 3."`，而 Section 8.5 写着 `"CO assumptions #5"`，分别实际对应哪个 Assumption？
+> 这是 IG 3.4 原文的两处编号笔误：`COVAL` 超 200 字符拆分规则实际在 **Assumption 4**；允许添加 Identifier/Timing 及通常不用的限定词清单实际在 **Assumption 6**。
 
 ---
 
@@ -248,10 +447,13 @@ CO 是 **Special Purpose** 域，回答一个很具体的问题：**那些不属
 - [[06_日期时间与ISO8601]]
 - [[07_受控术语与编码]]
 - [[08_关系结构总览_SUPP_RELREC_POOLDEF]]
+- [[CT_通用_基础受控术语]]
 - [[DM_人口学]]
 - [[AE_不良事件]]
 - [[CM_合并用药]]
 - [[EX_暴露]]
+- [[VS_生命体征]]
+- [[PE_体格检查]]
 - [[SV_受试者访视]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]

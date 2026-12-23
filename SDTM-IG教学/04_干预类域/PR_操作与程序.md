@@ -5,295 +5,438 @@ tags:
   - SDTMIG34
   - 干预类
   - PR
+  - Spec参考
 category: 干预类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
   - "[[DM_人口学]]"
+  - "[[AG_操作剂]]"
   - "[[EX_暴露]]"
   - "[[CM_合并用药]]"
-  - "[[AG_操作剂]]"
+  - "[[AE_不良事件]]"
+  - "[[MH_病史]]"
+  - "[[HO_医疗接触]]"
+  - "[[EG_心电图检查]]"
+  - "[[MI_显微镜发现]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # PR 操作与程序（Procedures）
 
-> 一句话：PR 记录**对受试者实施的、具有诊断/预防/治疗/姑息目的的医疗操作或程序**——手术、内镜、活检、放疗、影像检查等“做了什么”，而不是“查出什么结果”。
->
-> 读者定位：零基础。读完能看懂 PR 的 spec、知道手术/操作为什么和检查结果分域、能判断一条记录该进 PR 还是发现类域、能处理放疗剂量与部位、能理解 PR 与 AG 的配合。
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）。
+> [!summary] 定位：写 PR Spec 的单点参考手册（无需再翻 IG 3.4）
+> - PR 记录**对受试者实施的、具有诊断/预防/治疗/姑息目的的医疗操作或程序**（手术、内镜、活检、放疗、影像、Holter 监测等）——回答“医生对受试者**做了什么**”，而不是“查出什么结果”。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.5（PDF 第 125–128 页）** 及联动章节（Section 4.2.4 / 4.5.3.2 Ex3 / Appendix E 6.1.5）的全部元数据、**45 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要与 `SUPPPR.PRREAS` 说明**、**4 条官方 Assumptions**、**3 个官方案例（含 `PR + EG + RELREC` 联表）**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
+> - **v3.4 重大更新（Appendix E 6.1.5）**：① **`PRDECOD` 新增绑定 `(PROCEDUR)` 官方代码表**；② **`PRDOSFRQ`、`PRDOSRGM` Role 变更为 `Record Qualifier`**；③ **`PRSEQ` Notes 更新**为“确保受试者记录唯一，可为任意有效数字”；④ 明确 **`PRTRT` 视为长文本时可保留混合大小写**（Ex1 & Ex3）。
+> - 大体积给药途径/频次/剂型码表见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+> - Excel 可直接复制粘贴的 Spec 模板：[PR_Variables_IG34.csv](../11_Spec模板库/PR_Variables_IG34.csv)（UTF-8 with BOM，45 标准变量 + 5 常用可借用变量）。
 
-分类：干预类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[AG_操作剂]]、[[EX_暴露]]、[[CM_合并用药]]、[[RELREC_记录关系]]
+分类：干预类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[AG_操作剂]]、[[EX_暴露]]、[[CM_合并用药]]、[[AE_不良事件]]、[[MH_病史]]、[[EG_心电图检查]]、[[RELREC_记录关系]]
 
 ---
 
-## 1. 用途与适用场景
+## 1. PR 定位与边界（放什么 / 不放什么）
 
-PR（Procedures）属于 **Interventions（干预类）** 域，定义是“**interventional activity intended to have diagnostic, preventive, therapeutic, or palliative effects**”——为诊断、预防、治疗或姑息目的而实施的干预性活动。翻成大白话：**医生对受试者“做的事”**。
+PR（Procedures）定义：*An interventions domain that contains interventional activity intended to have diagnostic, preventive, therapeutic, or palliative effects.*
 
-IG 给了几类典型程序：
-
+IG 给出的五大典型程序类别（Assumption 1a–e）：
 - **疾病筛查**：乳腺钼靶（mammogram）、宫颈涂片（pap smear）。
 - **内镜检查**：关节镜、诊断性/治疗性结肠镜、诊断性/治疗性腹腔镜。
-- **诊断性检查**：羊膜穿刺、活检、导管插入、皮肤血氧测定、指尖采血、荧光光度测定、影像技术（DXA、CT、MRI）、静脉采血、肺功能检查、皮肤试验、负荷试验、鼓室压测定。
-- **治疗性操作**：消融治疗、导管插入、冷冻治疗、机械通气、光疗、放疗、热疗。
-- **外科手术**：根治性/诊断性/姑息性/治疗性/预防性手术、切除、支架置入、子宫切除、输卵管结扎、植入。
+- **诊断性检查**：羊膜穿刺、活检、导管插入、经皮血氧测定、指尖采血、荧光光度测定、影像检查（DXA、CT、MRI）、静脉采血、肺功能检查、皮肤试验、负荷试验、鼓室压测定。
+- **治疗性操作**：消融治疗、导管插入、冷冻治疗、机械通气、光疗、放疗（radiotherapy）、热疗。
+- **外科手术**：根治/诊断/姑息/治疗/预防性手术、切除、支架置入、子宫切除、输卵管结扎、植入。
 
-**什么时候用 PR：**
-
-- 受试者接受了手术、内镜、活检、放疗、影像检查等**操作本身**。
-- 需要记录操作的**起止时间、部位、剂量（如放疗 Gy）、途径**。
-- 需要表达“某次操作是否发生”（`PROCCUR`，`Y`/`N`）。
-
-**什么时候不用 PR：**
-
-- **操作/检查得到的结果**（血压、心率、化验值、影像所见）不进 PR，进各自的 Findings 域（[[VS_生命体征]]、[[LB_实验室检查]]、[[EG_心电图检查]]、[[RE_呼吸系统发现]] 等）。
-- **操作中使用的药物/制剂**（造影剂、麻醉剂、支气管扩张剂）不进 PR，进 [[AG_操作剂]]。
-- 手术等操作作为**不良事件**记录时进 [[AE_不良事件]]；作为**病史**（入组前做过）可进 [[MH_病史]]（是否进 PR 取决于方案是否把“既往操作”作为研究数据收集）。
-- 操作导致受试者**住院/就诊**，进 [[HO_医疗接触]]。
-- 试验用药给药本身不是“操作”，进 [[EX_暴露]]（除非方案把“给药”定义为一次 procedure，这属于少见情形）。
-
-> **零基础提示：PR 和 Findings 到底怎么分？**
-> PR 记“**做了什么事**”，Findings 记“**查出了什么**”。
-> 例：受试者做了 24 小时动态心电图（Holter）。**Holter 监测这件事**（起止时间）进 PR；**Holter 测出的最小心率/最大心率/平均心率**进 EG（心电图发现）。两者可通过 `PRLNKID`/`EGLNKID` 在 RELREC 中关联。
-> 同理，活检（biopsy）是 PR，活检组织的病理所见进 MI（显微镜发现）。
-
-### 1.1 四个典型场景
-
-**场景一：门诊小手术。** 如拔智齿、骨折复位。PR 记 `PRTRT`、`PRSTDTC`/`PRENDTC`，若同日完成则起止相同；`PRCAT = SURGERY`，`PRINDC` 写医学指征。
-
-**场景二：放疗。** `PRTRT = External beam radiation therapy`，`PRDOSE = 70`、`PRDOSU = Gy`、`PRLOC = BREAST`、`PRLAT = RIGHT`，起止跨多日。不同部位、不同剂量要分行。
-
-**场景三：诊断性检查/监测。** 如 24 小时 Holter、内镜、影像。PR 只记“做了这个检查、什么时候做的”；测出的心率、影像所见进 EG/RE 等 Findings 域，用 `PRLNKID` 关联。
-
-**场景四：预指定操作清单。** 方案问“是否做过结肠镜”。`PRPRESP = Y`、`PROCCUR = Y/N`；没做也要建 `PROCCUR = N` 的记录，保留阴性结果。
-
-四个场景的共同点：**PR 回答“医生对受试者做了什么操作”**，不回答“查出什么”。一旦把结果写进 PR，就会与 Findings 域重复，且失去标准化的结果三件套（`--ORRES`/`--STRESC`/`--STRESN`）。
-
----
-
-## 2. 数据集结构
-
-| 项目 | 内容 |
+| ✅ 放 PR（做了什么操作/程序） | ❌ 不放 PR（应放哪里） |
 |---|---|
-| 所属类别 | Interventions（干预类域） |
-| 标准版本 | SDTMIG v3.4（对应 SDTM v2.0） |
-| 数据集文件 | `pr.xpt` |
-| 数据集 Label | Procedures |
-| 结构（one record per …） | **One record per recorded procedure per occurrence per subject**（每个受试者、每次记录的操作/发生一行） |
-| Key 变量 | `STUDYID, USUBJID, PRTRT, PRSTDTC`；跨域关联常用 `PRLNKID`/`PRLNKGRP` |
-| 是否有 `--SEQ` | **有**，即 `PRSEQ`，Req；建议按时间顺序赋值 |
-| 典型记录量级 | 每受试者数条到数十条；手术/肿瘤研究可更多 |
-| 排序 | 按 `USUBJID, PRSEQ`，`PRSEQ` 按时间递增 |
-| 变量前缀 | `PR` |
+| 手术、内镜、活检、放疗、影像、Holter 监测等操作本身 | **操作/检查得到的测量结果**（血压、心率、化验值、病理所见）→ [[VS_生命体征]] / [[LB_实验室检查]] / [[EG_心电图检查]] / [[MI_显微镜发现]] / [[RE_呼吸系统发现]] |
+| 操作的起止时间、部位/侧别/方向/范围、放疗剂量 | **操作中施用的药物/制剂**（造影剂、麻醉剂、支气管扩张剂、过敏原）→ [[AG_操作剂]] |
+| 预指定操作是否发生（`PRPRESP` / `PROCCUR`） | **试验治疗给药**（非操作定义下）→ [[EX_暴露]] / [[EC_按收集方式记录的暴露]] |
+| | **不良事件**（如作为 AE 收集的手术并发症）→ [[AE_不良事件]] |
+| | **既往病史**（若方案按病史页收集的既往手术史，详见下文边界）→ [[MH_病史]] |
+| | **非医学指征原因**（如“拍 X 光排查是否骨折”）→ **`SUPPPR.PRREAS`**（Assumption 3） |
+| | 操作导致的**住院/急诊就诊接触** → [[HO_医疗接触]] |
 
-**“one record per procedure per occurrence” 怎么理解**：
-
-- 同一种操作做了两次（如两次活检），建**两条** PR，`PRSEQ` 不同、`PRSTDTC` 不同。
-- 一次操作涉及多个部位/多野放疗，可按收集粒度拆行，或用 `PRLOC`/`PRLAT` 表达。
-- 若操作是“预指定清单 + 是否发生”，用 `PRPRESP`/`PROCCUR` 表达“问了、做没做”。
-
-**什么进什么不进（一句话判断）**：
-
-- 进：手术、内镜、活检、放疗、影像检查等“操作/程序”本身及其时间、部位、剂量。
-- 不进：操作的结果（→Findings）、操作中用的制剂（→AG）、操作对应的 AE（→AE）、发放/回收（→DA）。
+> [!important] 三个高频边界判断口诀
+> 1. **`PR` vs `AG`（操作中用药）**：`PR` 记“动作”（如 CT 检查、支气管镜、支气管激发测试）；**`AG`** 记“动作中施用的物质”（造影剂、镇静剂、沙丁胺醇、激发剂）。术后止痛药因属治疗目的进 **`CM`**。
+> 2. **`PR` vs `MH` / `AE`**：**入组前**既往手术——若在病史页（MH CRF）收集则进 **`MH`**；若方案设专门的既往/合并操作页（Procedures Log）收集则进 **`PR`**（确保不重复录入两域）。**研究期手术作为 AE**（或 AE 导致了手术）：症状/疾病本身进 **`AE`**，为治疗该 AE 做的手术操作进 **`PR`**（可用 `RELREC` 关联）。
+> 3. **`PR` vs Findings `--METHOD`**：见 Assumption 2——收集了操作时间或 `PROCCUR`/`PRSTAT`/`PRREASND` → **应建 `PR`**；只收集了检查结果 → Findings 的 `--METHOD` 可能已足够，关联 `PR` 可选。
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-按源表顺序列出**全部 45 个变量**，`Perm` 一个不省。本域 v3.4 无新增变量；`PRDOSFRQ`/`PRDOSRGM` 的角色调整见第 8 节。
+### 2.1 `Datasets` 表标准元数据
 
-### 3.1 标识类（Identifier）
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `PR` | 域缩写大写 |
+| Filename | `pr.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Procedures` | ≤40 字符 |
+| Class | `INTERVENTIONS` | 干预类 |
+| Structure | `One record per recorded procedure per occurrence per subject` | 每个受试者、每次记录的操作发生一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者可有多条记录 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `PRTRT`, `PRSTDTC` | 来自 `ALL_Datasets_IG34.csv` / IG 3.2.1 |
+| 排序建议 | `STUDYID`, `USUBJID`, `PRSEQ` | `PRSEQ` 按时间递增更便于审阅 |
+| 配套数据集 | `SUPPPR`（`supppr.xpt`）、`RELREC` | 如 `PRREAS`、与 `EG`/`MI`/`AG` 关联 |
+| 标准变量总数 | **45 个** | **Req 5 / Exp 1 / Perm 39**；**Char 37 / Num 8**（`PRSEQ`、`PRDOSE`、`VISITNUM`、`VISITDY`、`TAETORD`、`PRSTDY`、`PRENDY`、`PRTPTNUM` 为 Num） |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
+> [!note] PR 的唯一 `Exp` 变量：`PRSTDTC`
+> 不同于 `ML`/`SU`（0 个 Exp）和 `AG`（`VISITNUM` 是 Exp），**`PR` 中唯一的 `Exp` 变量是 `PRSTDTC`**。所有提交 `PR` 的项目都必须包含 `PRSTDTC` 列（预指定未发生 `PROCCUR="N"` 时该行取值可空）。
+
+### 2.2 常用按需借用的 5 个通用变量（Assumption 2 & 4 + Notes）
+
+除 45 个标准变量外，IG 允许添加任意 Identifier、Timing 或 Interventions 通用观察类 Qualifier（一般不用 `--MOOD`、`--LOT`）。最常借用的 5 个变量：
+
+| 借用变量 | 官方 Variable Label | Type | CT / Format | Role | Core | 借用依据与用途 |
 |---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `PR` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| PRSEQ | Sequence Number | Num | Identifier | Req | 任意有效数字 | 受试者内唯一序号，建议按时间递增 |
-| PRGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把一组相关记录绑在一起 |
-| PRSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义引用号，如 CRF 行号 |
-| PRLNKID | Link ID | Char | Identifier | Perm | 自由文本 | 跨域一对一关联键 |
-| PRLNKGRP | Link Group ID | Char | Identifier | Perm | 自由文本 | 跨域多对一关联键 |
-
-### 3.2 主题与名称类（Topic / Synonym Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| PRTRT | Reported Name of Procedure | Char | Topic | Req | 自由文本 | **CRF 原样的操作名称**，如 `Endoscopy`、`External beam radiation therapy` |
-| PRDECOD | Standardized Procedure Name | Char | Synonym Qualifier | Perm | 词典/`*` | 词典标准名；须在 define 声明词典名与版本；无对应值时留空 |
-
-### 3.3 分类与预指定类（Grouping / Variable / Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| PRCAT | Category | Char | Grouping Qualifier | Perm | 自由文本/`*` | 操作大类，如 `SURGERY`、`RADIOTHERAPY` |
-| PRSCAT | Subcategory | Char | Grouping Qualifier | Perm | 自由文本/`*` | 大类下的细分 |
-| PRPRESP | Pre-specified | Char | Variable Qualifier | Perm | `(NY)`：`Y` 或空 | 该操作是否预指定 |
-| PROCCUR | Occurrence | Char | Record Qualifier | Perm | `(NY)`：`Y`/`N` | 预指定操作**是否真的做了** |
-| PRINDC | Indication | Char | Record Qualifier | Perm | 自由文本 | 操作的**医学指征**（为什么做） |
-
-### 3.4 剂量与部位类（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| PRDOSE | Dose | Num | Record Qualifier | Perm | 数值 | 操作给予的剂量（如放疗 Gy）；与 `PRDOSTXT` 互斥 |
-| PRDOSTXT | Dose Description | Char | Record Qualifier | Perm | 自由文本，如 `<1`、`200-400` | 非数值/范围剂量；与 `PRDOSE` 互斥 |
-| PRDOSU | Dose Units | Char | Variable Qualifier | Perm | `(UNIT)`，如 `Gy`、`cGy` | `PRDOSE`/`PRDOSTOT`/`PRDOSTXT` 的单位 |
-| PRDOSFRM | Dose Form | Char | Variable Qualifier | Perm | `(FRM)` | 剂型（操作中给药时可能用到） |
-| PRDOSFRQ | Dosing Frequency per Interval | Char | Record Qualifier | Perm | `(FREQ)` | 操作给药频次 |
-| PRDOSRGM | Intended Dose Regimen | Char | Record Qualifier | Perm | 自由文本 | 计划方案描述 |
-| PRROUTE | Route of Administration | Char | Record Qualifier | Perm | `(ROUTE)` | 操作给药途径 |
-| PRLOC | Location of Procedure | Char | Record Qualifier | Perm | `(LOC)`，如 `BREAST`、`PROSTATE`、`BONE` | 操作部位 |
-| PRLAT | Laterality | Char | Variable Qualifier | Perm | `(LAT)`，如 `LEFT`、`RIGHT` | 偏侧性 |
-| PRDIR | Directionality | Char | Variable Qualifier | Perm | `(DIR)`，如 `ANTERIOR`、`LOWER` | 方向性 |
-| PRPORTOT | Portion or Totality | Char | Variable Qualifier | Perm | `(PORTOT)`，如 `ENTIRE`、`SINGLE`、`SEGMENT` | 分布/范围 |
-
-### 3.5 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Perm | 访视编号 | 操作发生的访视编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 访视名 | 访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 操作开始所在元素的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 操作所处试验阶段 |
-| PRSTDTC | Start Date/Time of Procedure | Char | Timing | Exp | ISO 8601 | 操作开始日期时间 |
-| PRENDTC | End Date/Time of Procedure | Char | Timing | Perm | ISO 8601 | 操作结束日期时间 |
-| PRSTDY | Study Day of Start of Procedure | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` |
-| PRENDY | Study Day of End of Procedure | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` |
-| PRDUR | Duration of Procedure | Char | Timing | Perm | ISO 8601 duration | CRF 直接收集的持续时间 |
-| PRTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本 | 计划时间点名称 |
-| PRTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | `PRTPT` 的数值版 |
-| PRELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 相对参照点的计划经过时间 |
-| PRTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本 | 参照点 |
-| PRRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | 参照点具体日期时间 |
-| PRSTRTPT | Start Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)` | 开始相对参照时点（由 `PRSTTPT` 定义）的前后 |
-| PRSTTPT | Start Reference Time Point | Char | Timing | Perm | ISO 8601 或文字 | 上述参照时点 |
-| PRENRTPT | End Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)` | 结束相对参照时点（由 `PRENTPT` 定义）的前后 |
-| PRENTPT | End Reference Time Point | Char | Timing | Perm | ISO 8601 或文字 | 上述参照时点 |
-
-### 3.6 补充：最易混的几组
-
-- **`PRTRT` vs `PRDECOD`**：`PRTRT` 是 CRF 原样，`PRDECOD` 是词典标准名；二者不是“重复”，来源不同。
-- **`PRDOSE` vs `PRDOSTXT`**：数值 vs 文本/范围，互斥。
-- **`PRLOC`/`PRLAT`/`PRDIR`/`PRPORTOT`**：部位、偏侧、方向、范围，四个维度，不要混成一个“部位”字段。
-- **`PRINDC` vs 补充限定 `PRREAS`**：`PRINDC` 只装**医学指征**（让治疗变得可取的医学状况）；若原因是“非医学指征”（如为了排查骨折而拍 X 光），应放 SUPPPR 的 `PRREAS`，不要硬塞 `PRINDC`。
-- **`PRSTDTC` vs `PRENDTC`**：`PRSTDTC` 是 Exp（必须有列且有值），`PRENDTC` 是 Perm（可空）。时点操作可两者相同或 `PRENDTC` 空（与 EX 的“复制”规则不同，PR 没有强制复制要求，但项目常同填）。
+| `PRSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | **Assumption 2 原文提及**；标准 45 表未列，可借用以表达预指定操作问题未作答（`"NOT DONE"`） |
+| `PRREASND` | Reason Procedure Not Collected | Char | — | Record Qualifier | Perm | **Assumption 2 原文提及**；与 `PRSTAT="NOT DONE"` 配套使用 |
+| `PRREASOC` | Reason for Occur Value | Char | — | Record Qualifier | Perm | v3.4 晋升标准变量（IG §4.5.6）：预指定操作 `PROCCUR=Y/N` 时的原因 |
+| `PRDOSTOT` | Total Daily Dose | Num | — | Record Qualifier | Perm | `PRDOSU` CDISC Notes 已直接提及，单位同 `PRDOSU` |
+| `PRDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | 借自 Interventions 通用类：操作记录收集日期时间 |
 
 ---
 
-## 4. 关键派生规则
+## 3. 45 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：凡收集到“受试者接受了某个操作/程序”，就建一条 PR。**所有收集到的操作都进 PR**，不论生理效应是肉眼可见还是显微镜级。
-2. **`PRTRT` 只写操作名**：不要把部位、剂量写进 `PRTRT`；部位进 `PRLOC`，剂量进 `PRDOSE`/`PRDOSU`。
-3. **PR 与 `--METHOD` 的边界**（IG 重要规则）：
-   - 若收集了**时间（起止/时长）**，或收集了 `PROCCUR` 这类“是否发生/未做”的指示 → **应建 PR 记录**。
-   - 若**只收集了某操作的结果** → Findings 域的 `--METHOD`（如 `EGMETHOD`）可能已足够，关联的 PR 可选。
-   - 是否同时用 `--METHOD` 和 PR 表达同一操作，由申办方决定。
-4. **操作结果进 Findings**：活检 → PR，病理所见 → MI；Holter → PR，心率 → EG；影像 → PR，影像所见 → 相应 Findings 域。不要把它们混进 PR。
-5. **`PRINDC` 只放医学指征**：如“疑似骨折”拍 X 光，这属于“原因”而非“医学指征”，应放 SUPPPR 的 `PRREAS`；`PRINDC` 留给“让治疗变得可取的医学状况”。
-6. **放疗剂量与部位**：用 `PRDOSE` + `PRDOSU`（如 `70 Gy`、`300 cGy`）+ `PRLOC`/`PRLAT` 表达；不同部位/不同剂量要分行。
-7. **预指定清单**：`PRPRESP = Y` 表示该操作在清单中；`PROCCUR = Y/N` 表示做/没做。非预指定操作的 `PROCCUR` 应为空。问题没答时 `PROCCUR` 留空，原因放 SUPPPR 或数据管理说明。
-8. **日期与部分日期**：`PRSTDTC`/`PRENDTC` 用 ISO 8601；部分日期不补全。
-9. **研究日**：`PRSTDY`/`PRENDY` 按 `PRSTDTC`/`PRENDTC - RFSTDTC` 计算，无 0；日期不完整不计算。
-10. **`PRDUR` 只在 CRF 直接收集时填**：能用起止日期算的，不填。
-11. **与 AG 的配合**：操作中给了制剂，PR 记操作、AG 记制剂；两者可用 `--LNKID`/`--LNKGRP` 或 RELREC 关联（如可逆性试验：AG 记沙丁胺醇，RE 记肺功能，PR 记可选的“支气管扩张试验”）。
-12. **多值处理**：一次操作涉及多部位、多野，按 IG 4.2.8.3 拆行或用 SUPP，不要在一格里堆多个部位。
+> Excel 直接复制粘贴模板：[PR_Variables_IG34.csv](../11_Spec模板库/PR_Variables_IG34.csv)（UTF-8 with BOM，另附上述 5 个常用可借用变量）。
 
-### 4.1 放疗等“剂量型操作”的特殊考虑
+### 3.1 功能分组速记导航（5 组共 45 个）
 
-多数操作没有“剂量”，但放疗是例外。放疗的 `PRDOSE` 通常指**总剂量**（如 70 Gy），`PRDOSU` 用 `(UNIT)` 的 `Gy`/`cGy`，`PRLOC`/`PRLAT`/`PRPORTOT` 描述照射部位与范围。若一个疗程分多次照射，可以按“整个疗程一条”记总剂量，也可以按“每次一条”记分次剂量，取决于分析需求；无论哪种，都要在 define 说明 `PRDOSE` 是总量还是单次量。不同靶区、不同剂量必须分行，不能把“乳腺 70 Gy + 骨 30 Gy”塞进一条。放疗过程中若发生剂量调整，应像 EX 一样按变化切开，并在新记录上说明原因（可用 SUPPPR 补充说明）。
-
-同理，内镜、手术等操作若有“术中给药”“术中输血”等信息，也不要塞进 PR 的剂量变量；应进 AG（给药）或相应的干预/发现域。PR 的剂量变量只为“操作本身带剂量”的场景（放疗、局部给药操作）保留。若同一疗程既有总剂量又有分次剂量，建议只保留一种口径，避免同一事实两种表达。
-
----
-
-## 5. 与其他域的关系
-
-- **与 [[AG_操作剂]]**：**最紧密的一对**。PR 记操作本身，AG 记操作/检查中使用的制剂（造影剂、麻醉剂、支气管扩张剂、过敏原）。二者常成对出现，用 `--LNKID`/`--LNKGRP` 或 RELREC 关联。
-- **与 [[DM_人口学]]**：`USUBJID` 一致；`PRSTDY`/`PRENDY` 以 `DM.RFSTDTC` 为基准。
-- **与 [[EX_暴露]]**：试验药给药进 EX；操作进 PR。若某操作本身就是“给药操作”，按方案定义分域，避免重复。
-- **与 [[CM_合并用药]]**：操作中用治疗性药物进 CM（如检查前的短效支气管扩张剂，若为治疗目的）；操作本身仍在 PR。
-- **与 Findings 各域**：操作的结果进 LB/EG/RE/MI/VS 等；PR 与这些域的记录关系用 `--LNKID`/RELREC 描述（如 PR↔EG、PR↔MI）。
-- **与 [[AE_不良事件]]**：操作本身若作为 AE 记录（如“手术并发症”），进 AE；操作导致的 AE 与 PR 可通过 RELREC 关联。
-- **与 [[MH_病史]]**：入组前做过的操作，若方案作为病史收集，进 MH；若作为研究期操作收集，进 PR。
-- **与 [[HO_医疗接触]]**：操作导致的住院/就诊进 HO。
-- **与 [[SUPP_补充限定]]（SUPPPR）**：非医学指征的操作原因（`PRREAS`）等非标信息放 SUPPPR。
-- **与 [[RELREC_记录关系]]**：PR↔EG、PR↔MI、PR↔AG 等记录级关系用 RELREC。
-
----
-
-## 6. 完整示例记录
-
-下面演示受试者 `ABC-001-001` 的 6 条 PR，覆盖：门诊小手术、放疗（带剂量/部位/偏侧）、Holter 监测、活检、预指定操作“做了”、预指定操作“没做”。
-
-| STUDYID | DOMAIN | USUBJID | PRSEQ | PRTRT | PRCAT | PRPRESP | PROCCUR | PRINDC | PRDOSE | PRDOSU | PRLOC | PRLAT | VISITNUM | PRSTDTC | PRENDTC | PRSTDY | PRENDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | PR | ABC-001-001 | 1 | Wisdom Teeth Extraction | SURGERY | | | TOOTH IMPACTION | | | MOUTH | | 1 | 2024-03-02 | 2024-03-02 | 2 | 2 |
-| ABC-001 | PR | ABC-001-001 | 2 | External beam radiation therapy | RADIOTHERAPY | | | BREAST CANCER | 70 | Gy | BREAST | RIGHT | 3 | 2024-03-15 | 2024-04-08 | 15 | 39 |
-| ABC-001 | PR | ABC-001-001 | 3 | 24-HOUR HOLTER MONITOR | CARDIAC MONITORING | | | PALPITATIONS | | | CHEST | | 4 | 2024-03-20T08:00 | 2024-03-21T09:45 | 20 | 21 |
-| ABC-001 | PR | ABC-001-001 | 4 | Liver Biopsy | DIAGNOSTIC PROCEDURE | | | ABNORMAL LIVER FUNCTION | | | LIVER | | 5 | 2024-04-02 | 2024-04-02 | 33 | 33 |
-| ABC-001 | PR | ABC-001-001 | 5 | Endoscopy | DIAGNOSTIC PROCEDURE | Y | Y | GASTRIC ULCER | | | STOMACH | | 6 | 2024-04-10 | 2024-04-10 | 41 | 41 |
-| ABC-001 | PR | ABC-001-001 | 6 | Colonoscopy | DIAGNOSTIC PROCEDURE | Y | N | | | | COLON | | 6 | | | | |
-
-**这个例子在演示什么：**
-
-- 行 1：门诊小手术，起止同日，`PRCAT = SURGERY`，`PRINDC` 写医学指征。
-- 行 2：放疗，`PRDOSE = 70`、`PRDOSU = Gy`、`PRLOC = BREAST`、`PRLAT = RIGHT`，跨多日。
-- 行 3：Holter 监测，只记操作本身（起止 8:00~次日 9:45）；测得的心率结果应在 EG 域，用 `PRLNKID` 关联。
-- 行 4：肝活检，操作本身进 PR；病理所见进 MI。
-- 行 5：预指定操作“胃镜”，做了（`PROCCUR = Y`）。
-- 行 6：预指定操作“结肠镜”，没做（`PROCCUR = N`），所以 `PRSTDTC` 为空。
-
-配套的 RELREC（PR 与 EG 的 Holter 关联）：
-
-| RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
-|---|---|---|---|---|---|
-| PR | ABC-001-001 | PRSEQ | 3 | ONE | 1 |
-| EG | ABC-001-001 | EGSEQ | 1 | MANY | 1 |
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-PR 的错误多为“边界错”和“结构错”两类。边界错是把结果、制剂、AE 写进 PR；结构错是缺少 Req 变量、日期不完整、`PROCCUR` 与执行数据矛盾。前者靠理解 PR 的定义解决，后者靠 P21 加人工核对解决。
-
-1. **把操作结果写进 PR**：如把“心率 75 次/分”写进 PR，应进 EG；PR 只记操作本身。
-2. **把造影剂/麻醉剂写进 PR**：应进 AG；PR 只记操作。
-3. **`PRTRT` 为空**：`PRTRT` 是 Req，P21 常见提示大意是“Required variable PRTRT is missing”。
-4. **`PRTRT` 里塞了部位/剂量**：应拆到 `PRLOC`/`PRDOSE`/`PRDOSU`。
-5. **`PRDOSE` 与 `PRDOSTXT` 同时有值**：互斥，P21 常见提示大意是“PRDOSE and PRDOSTXT should not both be populated”。
-6. **`PRSTDTC` 为空**：`PRSTDTC` 是 Exp，缺失会导致 `PRSTDY` 无法计算、审阅者无法定位操作时间。
-7. **`PRENDTC` 早于 `PRSTDTC`**：逻辑错误，P21 常见提示大意是“PRENDTC is before PRSTDTC”。
-8. **日期非 ISO 8601 或强行补全**：`2024/03/02`、`02-MAR-2024`，或把 `2024-03` 补成 `2024-03-01`。
-9. **`PRSTDY`/`PRENDY` 出现 0 或算错**：操作当天应为 1。
-10. **`PRSEQ` 重复**：同一受试者内不唯一。
-11. **`PROCCUR = N` 却填了日期/剂量**：没做的事不应有执行时间与剂量（除非收集了“计划时间”，那应走 `PRTPT` 等）。
-12. **非预指定操作填了 `PROCCUR`**：非预指定操作的 `PROCCUR` 应为空。
-13. **`PRINDC` 装了“非医学原因”**：如“为排查骨折”，应放 SUPPPR 的 `PRREAS`。
-14. **多部位硬塞一格**：`PRLOC = "LIVER; LUNG"`，不符合单值要求。
-15. **`PRDECOD` 有值但 define 没声明词典**：编码不可追溯。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：PR 在 SDTMIG v3.4（对应 SDTM v2.0）中仍属 Interventions 域，结构为 one record per recorded procedure per occurrence per subject，共 45 个变量；Key 为 `STUDYID, USUBJID, PRTRT, PRSTDTC`。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 分组 | 回答的问题 | 包含变量 | 数量 |
 |---|---|---|---|
-| 变量集 | 45 | 45 | 无增删 |
-| 角色 | `PRDOSFRQ`、`PRDOSRGM` 为 Variable Qualifier | 均为 Record Qualifier | 角色分类修正，变量含义不变 |
-| ROUTE 角色 | 元数据曾标为 Variable Qualifier | 按 v3.4 勘误为 Record Qualifier | 以 Record Qualifier 提交 |
-| 旧教程误列 | 曾出现 `PRSTAT`/`PRREASND` | 标准变量表无此二者 | 未做/未答统一用 `PROCCUR` 表达 |
-| 结构/CT | 同一结构 | 结构、Key 不变；CT 版本随 IG 升级 | 需按 3.4 CT 与 define 声明 |
+| ① 标识与关联 | 谁、第几条、和哪条检查/制剂有关？ | `STUDYID`、`DOMAIN`、`USUBJID`、`PRSEQ`、`PRGRPID`、`PRSPID`、`PRLNKID`、`PRLNKGRP` | 8 |
+| ② 主题与标准名 | 做了什么操作？ | `PRTRT`、`PRDECOD` | 2 |
+| ③ 分类、预指定与指征 | 什么大类、问没问/做没做、为什么做？ | `PRCAT`、`PRSCAT`、`PRPRESP`、`PROCCUR`、`PRINDC` | 5 |
+| ④ 剂量与解剖部位 | 放疗多少剂量、哪个部位/侧别/方向？ | `PRDOSE`、`PRDOSTXT`、`PRDOSU`、`PRDOSFRM`、`PRDOSFRQ`、`PRDOSRGM`、`PRROUTE`、`PRLOC`、`PRLAT`、`PRDIR`、`PRPORTOT` | 11 |
+| ⑤ 时间与相对时点 | 什么时候做、哪次访视、相对参照时点？ | `VISITNUM`、`VISIT`、`VISITDY`、`TAETORD`、`EPOCH`、`PRSTDTC`、`PRENDTC`、`PRSTDY`、`PRENDY`、`PRDUR`、`PRTPT`、`PRTPTNUM`、`PRELTM`、`PRTPTREF`、`PRRFTDTC`、`PRSTRTPT`、`PRSTTPT`、`PRENRTPT`、`PRENTPT` | 19 |
 
-**从 3.3 升级到 3.4 的动作**：define 声明 `SDTMIGVER = 3.4`、`SDTMVER = 2.0`；将 `PRDOSFRQ`、`PRDOSRGM`、`PRROUTE` 的 Role 改为 Record Qualifier；删除 `PRSTAT`/`PRREASND` 相关写法，改用 `PROCCUR`；复核 `(LOC)`/`(LAT)`/`(DIR)`/`(PORTOT)` 的 CT 版本与 `PRDECOD` 词典声明。
+### 3.2 官方物理顺序 45 变量逐字规范表
+
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `PR` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"PR"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 |
+| 4 | `PRSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | **v3.4 Notes 更新**：确保域内受试者记录唯一，可为任意有效数字。 |
+| 5 | `PRGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 PR 域内相关记录绑成一组。 |
+| 6 | `PRSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 预印行号）。 |
+| 7 | `PRLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联键（如 `PR↔EG`/`MI`/`AG`）。 |
+| 8 | `PRLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联组键（多对一）。 |
+| 9 | `PRTRT` | Reported Name of Procedure | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的操作名称；**长文本可保留混合大小写**（IG §4.2.4）。 |
+| 10 | `PRDECOD` | Standardized Procedure Name | Char | **`(PROCEDUR)`** | **Synonym Qualifier** | Perm | Assigned / Derived | **v3.4 新增绑定 `(PROCEDUR)`**！若不使用 `PROCEDUR` 而用外部词典，须在 Define-XML `ExternalCodeList` 声明词典名与版本；无对应值留空。 |
+| 11 | `PRCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 操作大类（如 `"SURGERY"`、`"RADIOTHERAPY"`）。 |
+| 12 | `PRSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `PRCAT` 下的进一步细分。 |
+| 13 | `PRPRESP` | Pre-specified | Char | `(NY)` | Variable Qualifier | Perm | Assigned / CRF | 是否在 CRF 上预指定。仅取 `"Y"` 或空。 |
+| 14 | `PROCCUR` | Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定操作是否实际发生（`"Y"`/`"N"`）。 |
+| 15 | `PRINDC` | Indication | Char | — | Record Qualifier | Perm | CRF | 操作的**医学指征**（非医学原因放 `SUPPPR.PRREAS`）。 |
+| 16 | `PRDOSE` | Dose | **Num** | — | Record Qualifier | Perm | CRF | 操作给予剂量（如放疗 Gy）。与 `PRDOSTXT` 互斥。 |
+| 17 | `PRDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围形式剂量（如 `"<1"`、`"200-400"`）。与 `PRDOSE` 互斥。 |
+| 18 | `PRDOSU` | Dose Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `PRDOSE`、`PRDOSTOT`（若借用）或 `PRDOSTXT` 的单位（如 `Gy`、`cGy`）。 |
+| 19 | `PRDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 剂型。 |
+| 20 | `PRDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | **v3.4 变更为 `Record Qualifier`**（原 `Variable Qualifier`）。 |
+| 21 | `PRDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | CRF | **v3.4 变更为 `Record Qualifier`**（原 `Variable Qualifier`）。 |
+| 22 | `PRROUTE` | Route of Administration | Char | `(ROUTE)` | Variable Qualifier | Perm | CRF | 给药途径。*注：v3.4 Final PDF p.125 原表仍为 `Variable Qualifier`*。 |
+| 23 | `PRLOC` | Location of Procedure | Char | `(LOC)` | Record Qualifier | Perm | CRF | 操作的解剖部位（如 `BREAST`、`PROSTATE`、`BONE`）。 |
+| 24 | `PRLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 偏侧性（如 `LEFT`、`RIGHT`）。 |
+| 25 | `PRDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF | 方向性（如 `ANTERIOR`、`LOWER`）。 |
+| 26 | `PRPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | CRF | 分布/范围（如 `ENTIRE`、`SEGMENT`）。 |
+| 27 | `VISITNUM` | Visit Number | **Num** | — | Timing | Perm | CRF / Assigned | 临床访视编号（用于排序）。 |
+| 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | CRF / Assigned | 方案定义的访视名称。 |
+| 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Derived / Assigned | 计划访视研究日（整数）。 |
+| 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 操作所在试验元素在 Arm 中的计划顺序号。 |
+| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 操作开始日期时间所属试验阶段。 |
+| 32 | `PRSTDTC` | Start Date/Time of Procedure | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | CRF | 操作开始日期时间（ISO 8601）。**本域唯一 `Exp` 变量**。 |
+| 33 | `PRENDTC` | End Date/Time of Procedure | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 操作结束日期时间（ISO 8601）。 |
+| 34 | `PRSTDY` | Study Day of Start of Procedure | **Num** | — | Timing | Perm | Derived | `PRSTDTC` 相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天）。 |
+| 35 | `PRENDY` | Study Day of End of Procedure | **Num** | — | Timing | Perm | Derived | `PRENDTC` 相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天）。 |
+| 36 | `PRDUR` | Duration of Procedure | Char | `ISO 8601 duration` | Timing | Perm | CRF | CRF 直接收集的持续时间；不得由起止日期推算。 |
+| 37 | `PRTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时间点描述。 |
+| 38 | `PRTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / CRF | `PRTPT` 数值版本，用于排序。 |
+| 39 | `PRELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned / CRF | 相对参照点（`PRTPTREF`）的计划经过时间。 |
+| 40 | `PRTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned / CRF | 参照点描述。 |
+| 41 | `PRRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `PRTPTREF` 的具体日期时间（*注：PDF p.126 原文误印 `PRTRTREF`*）。 |
+| 42 | `PRSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对 `PRSTTPT` 的前后关系；见 §4.4.7。 |
+| 43 | `PRSTTPT` | Start Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `PRSTRTPT` 指向的参照时点或 ISO 日期。 |
+| 44 | `PRENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 结束相对 `PRENTPT` 的前后关系；见 §4.4.7。 |
+| 45 | `PRENTPT` | End Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `PRENRTPT` 指向的参照时点或 ISO 日期。 |
+
+> **IG 原文表注说明**：¹ `(PROCEDUR)` 为 v3.4 新增绑定的操作标准代码表；`*` 表示可能受控术语约束。
+
+---
+
+## 4. 固定受控术语（CT）摘要与 `SUPPPR` 常用 `QNAM`
+
+### 4.1 `PR` 核心代码表速查
+
+通用 `(NY)`/`(ND)`/`(EPOCH)`/`(STENRF)` 见 [[CT_通用_基础受控术语]]；大体积 `(UNIT)`/`(FRM)`/`(FREQ)`/`(ROUTE)` 见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+
+| 代码表 | 对应变量 | 要点与避坑提示 |
+|---|---|---|
+| `PROCEDUR` | `PRDECOD` | **v3.4 新增绑定**（Appendix E 6.1.5）！通常为 `Extensible=Yes` 或可改用外部词典（如 SNOMED/CPT/ICD-10-PCS/MedDRA 手术项）；若用外部词典必须在 Define-XML `ExternalCodeList` 声明词典名与版本。 |
+| `UNIT` (`C71620`) | `PRDOSU` | 放疗常用 `Gy`、`cGy`（注意区分大小写）。 |
+| `LOC` / `LAT` / `DIR` / `PORTOT` | `PRLOC` / `PRLAT` / `PRDIR` / `PRPORTOT` | 四维解剖部位描述（如 `BREAST` + `RIGHT`；`BONE`、`PROSTATE`），严禁单格塞多个部位。 |
+| `NY` (`C66742`) | `PRPRESP`、`PROCCUR` | `PRPRESP` 仅 `"Y"`/空；`PROCCUR` 仅 `"Y"`/`"N"`/空。 |
+
+### 4.2 `SUPPPR` 标准 `QNAM`：`PRREAS`（含 >200 字符拆分示例）
+
+IG Assumption 3 明确：**非医学指征的操作原因**（如“拍 X 光以确认是否存在骨折”）不得填 `PRINDC`，应放 `SUPPPR.PRREAS`（见 Appendix C1）。IG Section 4.5.3.2 Example 3（PDF p.56）还演示了 `PRREAS` 超过 200 字符时的标准拆分方式：
+
+| RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
+|---|---|---|---|---|---|---|---|
+| PR | 99-123 | PRSEQ | 4 | `PRREAS` | Reason | 前 ~200 字符（在词边界断开） | CRF |
+| PR | 99-123 | PRSEQ | 4 | `PRREAS1` | Reason | 剩余字符 | CRF |
+
+> **v3.4 勘误提醒**（Appendix E p.454）：v3.3 中该 `supppr.xpt` 示例的 `IDVARVAL` 曾印错，v3.4 已修正对齐 `PRSEQ = 4`。
+
+---
+
+## 5. IG 3.4 官方 4 条 Assumptions 逐条精讲（PDF p.127）
+
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | 范围与结果分域 | 列举 5 大类程序（筛查/内镜/诊断检查/治疗操作/手术）。无论生理效应肉眼可见还是显微镜级，所有收集到的操作都进 PR。**操作得到的测量结果进相应 Findings 域**（如活检进 PR、病理发现进 MI），是否建 `RELREC` 取决于是否显式或隐式收集了关系。 |
+| **2** | **`PR` 与 Findings `--METHOD` 的边界** | 当检查方法（超声、MRI、X 光）与 PR 重叠时：<br>• 若收集了**时间（起止/时长）**或 **`PROCCUR`、`PRSTAT`、`PRREASND`** → **应建 `PR` 记录**；<br>• 若**只收集了检查结果** → Findings 的 `--METHOD` 可能已足够，关联 `PR` 可选；<br>• 是否同时表达二者由申办方决定。 |
+| **3** | **`PRINDC` vs `SUPPPR.PRREAS`** | `PRINDC` 只装**医学指征**（让治疗/操作变得可取的医学状况）。非医学指征原因（如排查骨折而拍 X 光）应存入 **`SUPPPR.PRREAS`**（Appendix C1）。 |
+| **4** | 可借用与不常用变量 | 可添加任意 Identifier、Timing 或 Interventions 通用观察类 Qualifier，一般**不使用**：`--MOOD`、`--LOT`。 |
+
+> [!warning] IG 3.4 原文 2 处细节/勘误提醒
+> 1. **`PRRFTDTC` CDISC Notes（p.126）**：原文误印 `"defined by PRTRTREF"`，正确变量名是 **`PRTPTREF`**。
+> 2. **`PRDOSU` Notes（p.125）**：原文提到 `PRDOSE, PRDOSTOT, or PRDOSTXT`，但标准 45 变量表未列 `PRDOSTOT`（如需每日总剂量可按 Assumption 4 借用）。
+
+---
+
+## 6. 核心难点深度剖析
+
+### 6.1 `PRTRT` 为什么在官方案例里是混合大小写（Mixed Case）？
+
+v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in examples to explain why values in PRTRT are in mixed case.”*
+
+在 IG Section 4.2.4（Text Case in Submitted Data）下：
+- 短编码/受控术语一般要求全大写（`UPPERCASE`）。
+- 但在 **Example 1**（`Wisdom Teeth Extraction`、`Reset Broken Arm`）和 **Example 3**（`External beam radiation therapy`、`Brachytherapy`、`Radiotherapy`）中，申办方选择**将 CRF 原始逐字文本 `PRTRT` 视为长文本（long text）而保留混合大小写**。
+- **工程建议**：同一研究内保持一致策略！若项目规则要求全大写（如大多数中国/国际提交项目为防 P21/跨表匹配问题采用 `upcase()`），则全表统一大写；若保留源数据混合大小写，必须在 **cSDRG / Define-XML** 中引用 Section 4.2.4 说明。
+
+### 6.2 放疗等“剂量型操作”的建模口径
+
+大多数操作不填剂量，放疗是典型例外（`PRDOSE = 70`、`PRDOSU = "Gy"`、`PRLOC = "BREAST"`、`PRLAT = "RIGHT"`）：
+- **整疗程一行**（总剂量）：如 Example 3 Row 1（`2011-06-01` ~ `2011-06-25`，`70 Gy`）。
+- **分次一行**（单次剂量）：若 CRF 按每次放疗收集且有剂量调整，可按次分行。
+- 必须在 **Define-XML** 中明确 `PRDOSE` 是总剂量还是分次剂量；**不同靶区/部位必须分行**，严禁把 `"BREAST 70 Gy; BONE 30 Gy"` 塞进一行。
+
+---
+
+## 7. IG 3.4 官方 3 个 Examples 完整精编
+
+### Example 1：操作日志 CRF（混合大小写长文本）〔IG p.127–128〕
+
+背景：受试者 `XYZ789-002` 有 5 条操作记录；申办方将 `PRTRT` 视为长文本保留混合大小写（见 IG §4.2.4）。
+
+**`pr.xpt`**
+
+| Row | STUDYID | DOMAIN | USUBJID | PRSEQ | PRTRT | PRSTDTC | PRENDTC |
+|---:|---|---|---|---:|---|---|---|
+| 1 | XYZ | PR | XYZ789-002 | 1 | Wisdom Teeth Extraction | 2010-06-08 | 2010-06-08 |
+| 2 | XYZ | PR | XYZ789-002 | 2 | Reset Broken Arm | 2010-08-06 | 2010-08-06 |
+| 3 | XYZ | PR | XYZ789-002 | 3 | Prostate Examination | 2010-12-12 | 2010-12-12 |
+| 4 | XYZ | PR | XYZ789-002 | 4 | Endoscopy | 2010-12-12 | 2010-12-12 |
+| 5 | XYZ | PR | XYZ789-002 | 5 | Heart Transplant | 2011-08-29 | 2011-08-29 |
+
+### Example 2：24 小时动态心电图 `PR + EG + RELREC` 三表联表〔IG p.128〕
+
+背景：Holter 监测**操作本身**放 `PR`；测出的最小/最大/平均心率放 `EG`；两者通过 `--LNKID` 在 `RELREC` 建立**数据集级一对多关系**（`USUBJID` 与 `IDVARVAL` 留空！）。
+
+**`pr.xpt`**
+
+| Row | STUDYID | DOMAIN | USUBJID | PRSEQ | PRLNKID | PRTRT | PRDECOD | PRPRESP | PROCCUR | PRSTDTC | PRENDTC |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|
+| 1 | ABC123 | PR | ABC123-001 | 1 | 20110101_20110102 | 24-HOUR HOLTER MONITOR | HOLTER CONTINUOUS ECG RECORDING | Y | Y | 2011-01-01T08:00 | 2011-01-02T09:45 |
+
+**`eg.xpt`**
+
+| Row | STUDYID | DOMAIN | USUBJID | EGSEQ | EGLNKID | EGTESTCD | EGTEST | EGORRES | EGORRESU | EGMETHOD | EGDTC | EGENDTC |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|---|
+| 1 | ABC123 | EG | ABC123-001 | 1 | 20110101_20110102 | EGHRMIN | ECG Minimum Heart Rate | 70 | beats/min | HOLTER CONTINUOUS ECG RECORDING | 2011-01-01T08:00 | 2011-01-02T09:45 |
+| 2 | ABC123 | EG | ABC123-001 | 2 | 20110101_20110102 | EGHRMAX | ECG Maximum Heart Rate | 100 | beats/min | HOLTER CONTINUOUS ECG RECORDING | 2011-01-01T08:00 | 2011-01-02T09:45 |
+| 3 | ABC123 | EG | ABC123-001 | 3 | 20110101_20110102 | EGHRMEAN | ECG Mean Heart Rate | 75 | beats/min | HOLTER CONTINUOUS ECG RECORDING | 2011-01-01T08:00 | 2011-01-02T09:45 |
+
+**`relrec.xpt`**（数据集级 ONE-to-MANY 关联）
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
+|---:|---|---|---|---|---|---|---|
+| 1 | ABC123 | PR | | PRLNKID | | ONE | 1 |
+| 2 | ABC123 | EG | | EGLNKID | | MANY | 1 |
+
+### Example 3：研究期放疗（剂量、单位、部位与偏侧性）〔IG p.128〕
+
+**`pr.xpt`**（同 Ex1，`PRTRT` 保留混合大小写）
+
+| Row | STUDYID | DOMAIN | USUBJID | PRSEQ | PRTRT | PRDOSE | PRDOSU | PRLOC | PRLAT | PRSTDTC | PRENDTC |
+|---:|---|---|---|---:|---|---:|---|---|---|---|---|
+| 1 | ABC123 | PR | ABC123-1001 | 1 | External beam radiation therapy | 70 | Gy | BREAST | RIGHT | 2011-06-01 | 2011-06-25 |
+| 2 | ABC123 | PR | ABC123-2002 | 1 | Brachytherapy | 25 | Gy | PROSTATE | | 2011-07-15 | 2011-07-15 |
+| 3 | ABC123 | PR | ABC123-3003 | 1 | Radiotherapy | 300 | cGy | BONE | | 2011-08-19 | 2011-08-22 |
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 PR Spec 的必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Dataset=`PR`、Label=`Procedures`、Class=`INTERVENTIONS`、Keys=`STUDYID, USUBJID, PRTRT, PRSTDTC`、Repeating=`Yes`。 |
+| **`Variables`** | 严格按 45 列官方物理顺序排列；**确认包含 `PRSTDTC`（唯一 Exp）**；**`PRDOSFRQ`/`PRDOSRGM` Role = `Record Qualifier`**；`PRROUTE` 按 v3.4 Final PDF 标为 `Variable Qualifier`（跑锁定 P21 核实）；**`PRDECOD` 绑定 `(PROCEDUR)` 或配置外部词典**。 |
+| **`Methods`** | 写明 **PR vs AG/MH/AE/Findings `--METHOD` 分域规则**、**`PRTRT` 大小写策略**（全大写或长文本混合）、**`PRINDC` vs `SUPPPR.PRREAS` 分工**、放疗总剂量 vs 分次剂量口径、`PRSTDY`/`PRENDY` 计算、`PRLNKID` 生成逻辑。 |
+| **`CodeLists`** | 绑定 **`(PROCEDUR)`**、`(NY)`、`(UNIT)`、`(FRM)`、`(FREQ)`、`(ROUTE)`、`(LOC)`、`(LAT)`、`(DIR)`、`(PORTOT)`、`(EPOCH)`、`(STENRF)`。 |
+
+### 8.2 SAS 编程核心派生模板
+
+```sas
+/* 1. PR 核心清洗与研究日计算（假定 raw_pr 已与 dm.RFSTDTC 合并） */
+data pr_prep;
+    length STUDYID $20 DOMAIN $2 USUBJID $40 PRTRT PRDECOD $200
+           PRCAT PRSCAT $60 PRPRESP PROCCUR $1 PRINDC $200
+           PRDOSTXT $40 PRDOSU $40 PRDOSFRM $60 PRDOSFRQ $40 PRDOSRGM $200
+           PRROUTE PRLOC $60 PRLAT PRDIR PRPORTOT $40
+           PRSTDTC PRENDTC $20 PRLNKID $40;
+    set raw_pr;
+
+    DOMAIN = 'PR';
+    /* 若研究采用全大写策略用 upcase()；若长文本保留原貌则在 cSDRG 说明 */
+    PRTRT  = strip(raw_pr_term);
+
+    /* 预指定逻辑兜底 */
+    if PRPRESP ne 'Y' then call missing(PROCCUR);
+
+    /* 研究日计算（无第 0 天；部分日期不计算） */
+    if lengthn(strip(RFSTDTC)) >= 10 then do;
+        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+        if lengthn(strip(PRSTDTC)) >= 10 and not missing(_rfdt) then do;
+            _st = input(substr(PRSTDTC, 1, 10), ?? yymmdd10.);
+            if not missing(_st) then PRSTDY = _st - _rfdt + (_st >= _rfdt);
+        end;
+        if lengthn(strip(PRENDTC)) >= 10 and not missing(_rfdt) then do;
+            _en = input(substr(PRENDTC, 1, 10), ?? yymmdd10.);
+            if not missing(_en) then PRENDY = _en - _rfdt + (_en >= _rfdt);
+        end;
+    end;
+    drop _rfdt _st _en;
+run;
+
+/* 2. 按时间递增排序并生成唯一 PRSEQ */
+proc sort data=pr_prep;
+    by STUDYID USUBJID PRSTDTC PRENDTC PRTRT;
+run;
+
+data pr;
+    set pr_prep;
+    by STUDYID USUBJID;
+    if first.USUBJID then PRSEQ = 0;
+    PRSEQ + 1;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `PR.USUBJID ⊆ DM.USUBJID`；`PRSTDY`/`PRENDY` 与 `DM.RFSTDTC` 对齐（无第 0 天）。 |
+| [[AG_操作剂]] | 检查中施用的制剂（造影剂/麻醉剂/支扩剂）在 **AG**，操作本身在 **PR**；核查双方 `--LNKID`/`RELREC` 及时间戳吻合。 |
+| [[EG_心电图检查]] / [[MI_显微镜发现]] / Findings | 操作结果在 Findings；若用 `RELREC` 关联（如 Example 2 `PRLNKID`↔`EGLNKID`），核查键值一一匹配且无孤儿关联。 |
+| [[AE_不良事件]] | 因 AE 实施的治疗性手术/操作，核查 `PR` 与 `AE` 起止时间合理性（必要时用 `RELREC` 关联）。 |
+| [[MH_病史]] | 核查入组前既往手术是否同时重复录入 `MH` 和 `PR`（须全研究口径统一）。 |
+| [[HO_医疗接触]] | 手术引起的住院/接触事件进 `HO`，避免把“住院”写成 `PR`。 |
+| [[SUPP_补充限定]] / [[RELREC_记录关系]] | `SUPPPR` 的 `RDOMAIN='PR'`、`IDVAR='PRSEQ'`；非医学原因存 `PRREAS`（超 200 字符按 `PRREAS`/`PRREAS1` 拆分）。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **分域** | 把心率/病理所见写进 PR；把造影剂/麻醉剂写进 PR | 结果进 Findings（`EG`/`MI`），制剂进 [[AG_操作剂]] |
+| **主题/部位** | `PRTRT="RIGHT BREAST RADIOTHERAPY 70 GY"` | 拆分：`PRTRT="Radiotherapy"`、`PRDOSE=70`、`PRDOSU="Gy"`、`PRLOC="BREAST"`、`PRLAT="RIGHT"` |
+| **指征** | 把非医学原因“排查是否骨折”放 `PRINDC` | 放 `SUPPPR.PRREAS`（Assumption 3） |
+| **多部位** | `PRLOC="LIVER; LUNG"` | 单值拆行，不要在一格堆砌 |
+| **编码** | v3.4 未关注 `PRDECOD` 绑定的 `(PROCEDUR)` 或用外部词典漏配 Define | 使用 `(PROCEDUR)` 或在 Define-XML `ExternalCodeList` 声明词典及版本 |
+| **角色** | v3.3 习惯将 `PRDOSFRQ`/`PRDOSRGM` 标为 `Variable Qualifier` | v3.4 必须标为 **`Record Qualifier`** |
+| **时间** | 漏建 `PRSTDTC`（唯一 Exp）；`PRENDTC < PRSTDTC` | 保留 `PRSTDTC` 列并确保起止逻辑正确 |
+| **关联** | `RELREC` 写数据集级关系却填了具体 `USUBJID`/`IDVARVAL` | 见 Ex2：数据集级关系 `USUBJID` 与 `IDVARVAL` 均留空 |
+
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
+
+| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+|---|---|---|
+| `SD0002` / `SD1001`（缺少 Req `PRTRT` 或 Exp `PRSTDTC`） | 必填为空或未建 `PRSTDTC` 列 | **真错，必改**。 |
+| `CT2001` / `SD0059`（`PRDECOD` 不在 `(PROCEDUR)` 中） | 改用外部词典但未在 Define 正确挂接 `ExternalCodeList` | 若用 `(PROCEDUR)` 拼错：**真错，必改**。若用外部词典：在 Define-XML 声明词典名与版本，并在 cSDRG 说明。 |
+| `SD0063` / `DD0001`（`PRDOSFRQ`/`PRDOSRGM` Role 不符） | 误标 `Variable Qualifier` | **真错，必改**。v3.4 为 **`Record Qualifier`**。 |
+| `SD0003`（`PRENDTC` 早于 `PRSTDTC`） | 录入错误 | **真错，必改**。 |
+| `SD1120`（`PRDOSE` 与 `PRDOSTXT` 同时非空） | 互斥冲突 | **真错，必改**。 |
+| `SD1204`（`PRTRT` 大小写不一致提醒） | 长文本保留混合大小写 | 若刻意按 §4.2.4 保留原始长文本大小写：**可解释提示**，在 cSDRG 注明依据 Section 4.2.4。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E 6.1.5 p.455）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **变量总数** | 45 个 | 45 个（无增删） | 维持 45 列结构 |
+| **`PRDECOD` 代码表绑定** | 仅标 `*` / 外部词典 | **新增绑定 `(PROCEDUR)` 代码表**（Appendix E 6.1.5） | Define-XML 绑 `(PROCEDUR)`，或声明外部词典 |
+| **`PRSEQ` CDISC Notes** | 旧版排序表述 | 更新为“确保域内受试者记录唯一，**可为任意有效数字**” | 更新 Spec 注释 |
+| **`PRDOSFRQ` / `PRDOSRGM` Role** | `Variable Qualifier` | **`Record Qualifier`**（Appendix E 6.1） | 更新 Variables Spec 与 Define-XML |
+| **`PRROUTE` Role** | `Variable Qualifier` | **v3.4 Final PDF（p.125）仍为 `Variable Qualifier`** | 默认按 Final 原表，若锁定含勘误规则库则核对 P21 |
+| **`PRTRT` 混合大小写说明** | 说明较简略 | Examples 1 & 3 补充说明长文本混合大小写依据（§4.2.4） | 统一项目大小写策略并在 cSDRG 说明 |
+| **ISO 8601 格式描述** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Spec Format 列 |
+| **通用勘误** | §4.5.3.2 Ex3 `supppr.xpt` `IDVARVAL` 印错 | 已修正（Appendix E p.454） | 无影响，按正确 `PRSEQ=4` 关联 |
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| 6.1.5 PR Description / Specification（45 标准变量） | 125–126 |
+| PR Assumptions 1–4（程序分类、`--METHOD`、`PRREAS`、不常用变量） | 127 |
+| PR Example 1（操作日志混合大小写） | 127–128 |
+| PR Example 2（24h Holter `PR + EG + RELREC` 三表联表） | 128 |
+| PR Example 3（放疗剂量/单位/部位/偏侧性） | 128 |
+| 联动参考：4.2.4 大小写 / 4.5.3.2 Ex3 `SUPPPR.PRREAS` / Appendix E 6.1.5 | 27 / 56 / 455 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：SDTMIG v3.4 给 `PRDECOD` 新增绑定了哪个官方代码表？如果申办方改用外部词典编码该如何合规申报？
+> 新增绑定 **`(PROCEDUR)`** 代码表（Appendix E 6.1.5）。若不使用 `(PROCEDUR)` 而改用外部词典，必须在 **Define-XML 的 `ExternalCodeList`** 元素中提供词典名称与版本号。
+
+> [!question]- 题 2：受试者做 CT 增强扫描时注射了碘造影剂，扫描报告提示“右肺上叶结节”。这三条信息分别放哪个域？
+> ① **CT 增强扫描操作本身** → **`PR`**；② **碘造影剂** → **[[AG_操作剂]]**；③ **“右肺上叶结节”检查结果** → 相应 Findings 域（如 [[RE_呼吸系统发现]] 或肿瘤域）。
+
+> [!question]- 题 3：为“排查是否存在骨折”而拍摄 X 光，“排查骨折”应该填在 `PRINDC` 还是 `SUPPPR.PRREAS`？为什么？
+> **填在 `SUPPPR.PRREAS`**。Assumption 3 规定 `PRINDC` 只装**医学指征**（让治疗/操作变得可取的医学状况）；排查性/非医学指征原因放 `SUPPPR.PRREAS`（超 200 字符按 `PRREAS`/`PRREAS1` 拆分）。
+
+> [!question]- 题 4：`PR` 标准 45 个变量中唯一一个 `Exp` 变量是谁？
+> **`PRSTDTC`**（`Start Date/Time of Procedure`）。
+
+> [!question]- 题 5：`PRSTAT` 和 `PRREASND` 在 `PR` 标准规范表里吗？能不能使用？
+> 标准 45 变量表里**没有**这两个变量；但 **PR Assumption 2** 原文明确提及它们，因此需要表达“预指定操作问题未作答（`NOT DONE`）”及其原因时，**允许从 Interventions 通用类按需借用**。
+
+> [!question]- 题 6：为什么在 IG v3.4 的 `PR` Example 1 和 Example 3 中，`PRTRT` 是混合大小写（如 `Wisdom Teeth Extraction`、`External beam radiation therapy`）？
+> 申办方将 CRF 的原始逐字操作文本视作**长文本（long text）**，依据 **Section 4.2.4**（Text Case in Submitted Data）保留了混合大小写。实际项目中应保持全表策略一致并在 cSDRG 说明。
+
+> [!question]- 题 7：当 `PR` 与 `EG`（Holter 监测）通过 `--LNKID` 建立**数据集级一对多关系**时，`relrec.xpt` 的 `USUBJID` 和 `IDVARVAL` 应该怎么填？
+> 均**留空**（见 Example 2）：`PR` 行填 `IDVAR="PRLNKID"`、`RELTYPE="ONE"`；`EG` 行填 `IDVAR="EGLNKID"`、`RELTYPE="MANY"`；两行共享相同 `RELID`。
 
 ---
 
@@ -305,13 +448,17 @@ PR 的错误多为“边界错”和“结构错”两类。边界错是把结�
 - [[05_变量命名与派生规则]]
 - [[06_日期时间与ISO8601]]
 - [[07_受控术语与编码]]
+- [[CT_通用_基础受控术语]]
 - [[DM_人口学]]
+- [[AG_操作剂]]
 - [[EX_暴露]]
 - [[CM_合并用药]]
-- [[AG_操作剂]]
 - [[AE_不良事件]]
 - [[MH_病史]]
 - [[HO_医疗接触]]
+- [[EG_心电图检查]]
+- [[MI_显微镜发现]]
+- [[RE_呼吸系统发现]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
 - [[09_DefineXML与Pinnacle21]]

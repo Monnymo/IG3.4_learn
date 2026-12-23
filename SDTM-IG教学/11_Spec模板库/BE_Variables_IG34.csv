@@ -1,0 +1,26 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,BE,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,BE,DOMAIN,Domain Abbreviation,Char,2,BE,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""BE""。"
+3,BE,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；必须存在于 DM.USUBJID。
+4,BE,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,申办方定义的器械/容器/设备编号（如采血管、冷冻冰箱、运输箱、纯化试剂盒）。使用此变量时必须配套提交 DI（Device Identifiers）数据集。
+5,BE,BESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内唯一记录序号。可为任意有效数字（含小数），不必从 1 开始。
+6,BE,BEGRPID,Group ID,Char,40,,Identifier,Perm,Derived / Assigned,Standard,可选分组标识符，用于将同一受试者在本域内的一组相关记录串联在一起。
+7,BE,BEREFID,Reference ID,Char,40,,Identifier,Exp,CRF / Vendor,Standard,受事件影响或由事件创建的样本内部/外部唯一标识（如分装时填子样本 ID 而非父样本 ID）。仅限存放样本 ID，应与 BS.BSREFID、RELSPEC.REFID、GF.GFREFID、LB.LBREFID 统一。
+8,BE,BESPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,可选的申办方自定义参考号（如 CRF 行号或样本管理系统流水号）。
+9,BE,BETERM,Reported Term for the Biospecimen Event,Char,200,,Topic,Req,CRF / Vendor,Standard,事件观察的 Topic 变量：样本事件的原文或预设名称（如 Collecting、Flash Freezing、Storing、Thawing、Shipping、Aliquoting）。v3.4 已相对 SDTMIG-PGx 更新。
+10,BE,BEMODIFY,Modified Reported Term,Char,200,,Synonym Qualifier,Perm,Derived / Assigned,Standard,若出于编码目的修改了 BETERM 原文，则将修改后的文本放于此处。
+11,BE,BEDECOD,Dictionary-Derived Term,Char,200,(BEDECOD),Synonym Qualifier,Perm,Derived / Assigned,Standard,BETERM 或 BEMODIFY 的词典/受控术语派生描述，绑定官方 (BEDECOD) 代码表（NCI C124297）。v3.4 已相对 SDTMIG-PGx 更新。
+12,BE,BECAT,Category for Biospecimen Event,Char,100,,Grouping Qualifier,Perm,Assigned,Standard,定义 Topic 值的类别；官方举例：COLLECTION、PREPARATION、TRANSPORT（以及示例中的 EXTRACTION、STORING）。
+13,BE,BESCAT,Subcategory for Biospecimen Event,Char,100,,Grouping Qualifier,Perm,Assigned,Standard,BECAT 取值的进一步细分。
+14,BE,BELOC,Anatomical Location of Event,Char,100,(LOC),Record Qualifier,Perm,CRF,Standard,与事件相关的受试者解剖部位（如 BRAIN、LUNG）。仅当受试者直接参与并受该事件影响时填写（Assumption 3）；严禁填冰箱/液氮罐等储存位置。
+15,BE,BEPARTY,Accountable Party,Char,100,*,Record Qualifier,Perm,CRF / Vendor,Standard,执行 BETERM 活动后对可转移对象（如样本）负责的主体（如 SITE、SPONSOR、ABC LAB）。一般为较笼统类别，与 BEPRTYID 配套使用（Assumption 4–5）。样本丢失或销毁时可为空。
+16,BE,BEPRTYID,Identification of Accountable Party,Char,40,,Record Qualifier,Perm,CRF / Vendor,Standard,执行 BETERM 后负责样本的具体主体标识（如中心号 01、05）。若 BEPARTY 本身已唯一标识责任方（如单申办方研究中的 SPONSOR 或唯一实验室 ABC LAB），则可留空。
+17,BE,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,临床访视数值编号，用于排序。Assumption 6c：所有 BE 记录均应指向原始样本采集时的访视。
+18,BE,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,方案定义的临床访视名称。Assumption 6c：所有 BE 记录均指向原始样本采集时的访视。
+19,BE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Protocol,Standard,VISIT 的计划研究日（整数）。Assumption 6c：指向原始样本采集时的访视。
+20,BE,BEDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（Assumption 6b：与其他 Events 域不同，BEDTC 不存数据收集时间，而存样本采集时间，与发现类 --DTC 对齐）。提取或衍生样本必须从父样本继承复制 BEDTC。
+21,BE,BESTDTC,Start Date/Time of Biospecimen Event,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,生物样本事件开始日期时间。Section 3.2.1 原文 Keys 表格误印为 BESDTC，实际变量名为 BESTDTC。
+22,BE,BEENDTC,End Date/Time of Biospecimen Event,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,生物样本事件结束日期时间。Assumption 6a：若结束时间与开始时间相同（瞬时事件），BEENDTC 留空。
+23,BE,BESTDY,Study Day of Start of Biospecimen Event,Num,8,,Timing,Perm,Derived,Standard,事件开始相对 DM.RFSTDTC 的实际整数研究日（无第 0 天）。
+24,BE,BEENDY,Study Day of End of Biospecimen Event,Num,8,,Timing,Perm,Derived,Standard,事件结束相对 DM.RFSTDTC 的实际整数研究日（无第 0 天）。
+25,BE,BEDUR,Duration of Biospecimen Event,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,直接收集的事件持续时间与单位（如 P1DT2H 表示 1 天 2 小时）。仅当 CRF 直接收集且非由起止日期派生时使用。

@@ -1,0 +1,13 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,TS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,TS,DOMAIN,Domain Abbreviation,Char,2,TS,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""TS""。"
+3,TS,TSSEQ,Sequence Number,Num,8,,Identifier,Req,Derived / Assigned,Standard,序号，确保同一 TSPARMCD 参数内唯一，允许同一参数有多条记录（非受试者序号）。
+4,TS,TSGRPID,Group ID,Char,20,,Identifier,Perm,Assigned,Standard,组标识，绑定相关参数块（如 PHASE 1B/PHASE 3 分阶段，或 DOSE+DOSU+DOSFRQ+ROUTE 配对）。
+5,TS,TSPARMCD,Trial Summary Parameter Short Name,Char,8,(TSPARMCD),Topic,Req,Assigned,Standard,参数短名（C66738，Extensible=Yes）。上限 8 字符（注意是 SDTIGVER 而非 SDTMIGVER）。IG 3.4 已移除旧 Appendix C1，改引外部 NCI EVS CT。
+6,TS,TSPARM,Trial Summary Parameter,Char,40,(TSPARM),Synonym Qualifier,Req,Assigned,Standard,参数全名（C67152，Extensible=Yes）。上限 40 字符，须与 TSPARMCD 严格一一对应。
+7,TS,TSVAL,Parameter Value,Char,200,*,Result Qualifier,Exp,Protocol / Assigned / Derived,Standard,参数值（第一段 ≤200 字符）。仅当 TSVALNF 有值时可为空；超 200 字符按单词边界拆至 TSVAL1..TSVALn（IG §4.5.3.2 & Assumption 4）。
+7.1,TS,TSVAL1,Parameter Value,Char,200,*,Result Qualifier,Perm,Protocol / Assigned / Derived,Additional (if >200 chars),"当 TSVAL 超过 200 字符时按需向右扩展 TSVAL1..TSVALn；Label 必须固定为 ""Parameter Value""（严禁加数字后缀）。"
+8,TS,TSVALNF,Parameter Value Null Flavor,Char,4,ISO 21090 NullFlavor,Result Qualifier,Perm,Assigned,Standard,空值原因（OID 2.16.840.1.113883.5.1008）。仅 TSVAL 为空时填写；与 TSVAL 严格互斥，且此时 TSVALCD/TSVCDREF/TSVCDVER 必空。
+9,TS,TSVALCD,Parameter Value Code,Char,40,*,Result Qualifier,Exp,Assigned,Standard,TSVAL 对应的外部/CDISC 术语编码（如 C49488、6CW7F3G59X）；长度可超过 8。自由文本/纯数字参数必须为空。
+10,TS,TSVCDREF,Name of the Reference Terminology,Char,40,(DICTNAM),Result Qualifier,Exp,Assigned,Standard,参考术语系统名称（C66788），如 CDISC CT、SNOMED、UNII、ISO 8601、ISO 3166-1 Alpha-3、MED-RT、D-U-N-S NUMBER。
+11,TS,TSVCDVER,Version of the Reference Terminology,Char,20,,Result Qualifier,Exp,Assigned,Standard,参考术语系统版本号（如 CDISC CT 的 2021-12-17）；无版本号时可为空。

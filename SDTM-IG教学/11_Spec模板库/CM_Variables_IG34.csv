@@ -1,0 +1,48 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,CM,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,CM,DOMAIN,Domain Abbreviation,Char,2,CM,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""CM""。"
+3,CM,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须与 DM.USUBJID 完全一致。
+4,CM,CMSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字；建议按时间顺序递增。
+5,CM,CMGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,将同一受试者的相关用药绑为一组（如联合化疗/抗HCV方案）。仅受试者内有效，不同受试者同值属巧合。
+6,CM,CMSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义引用号（如 CRF 合并用药页行号，或跨表关联键如 RV1）。
+7,CM,CMTRT,"Reported Name of Drug, Med, or Therapy",Char,200,,Topic,Req,CRF,Standard,"CRF 预印或收集的药物/疗法原始名称（或预指定药组名）。不含剂量/剂型，如 ""ASPIRIN"" 而非 ""ASPIRIN 100MG TABLET""。"
+8,CM,CMMODIFY,Modified Reported Name,Char,200,,Synonym Qualifier,Perm,Assigned,Standard,为便于编码而对 CMTRT 进行修改后的文本（若原值可直接编码可留空）。
+9,CM,CMDECOD,Standardized Medication Name,Char,200,,Synonym Qualifier,Perm,Assigned / Derived,Standard,WHO Drug 等标准词典通用名。Define-XML ExternalCodeList 须声明词典名与版本；超 200 字符按分号拆分（Assumption 2d）；查无匹配留空。
+10,CM,CMCAT,Category for Medication,Char,60,,Grouping Qualifier,Perm,Assigned / CRF,Standard,"用药大类。官方示例：""PRIOR""、""CONCOMITANT""、""ANTI-CANCER MEDICATION""、""GENERAL CONMED""。"
+11,CM,CMSCAT,Subcategory for Medication,Char,60,,Grouping Qualifier,Perm,Assigned / CRF,Standard,"用药大类下的细分。官方示例：""CHEMOTHERAPY""、""HORMONAL THERAPY""、""ALTERNATIVE THERAPY""。"
+12,CM,CMPRESP,CM Pre-specified,Char,1,(NY),Variable Qualifier,Perm,Assigned / CRF,Standard,"是否属于 CRF 预指定清单项。仅允许 ""Y"" 或空值（严禁填 ""N""）。"
+13,CM,CMOCCUR,CM Occurrence,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,"预指定用药是否发生（""Y""/""N""）。非预指定自由文本用药必须为空；预指定未答时留空并配 CMSTAT=""NOT DONE""。"
+14,CM,CMSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"表示预指定用药问题未作答。仅允许 ""NOT DONE"" 或空值。"
+15,CM,CMREASND,Reason Medication Not Collected,Char,200,,Record Qualifier,Perm,CRF,Standard,"未回答预指定用药问题的原因，与 CMSTAT=""NOT DONE"" 配套使用。"
+16,CM,CMINDC,Indication,Char,200,,Record Qualifier,Perm,CRF,Standard,"用药适应症/指征（为什么用该药）。官方示例：""NAUSEA""、""HYPERTENSION""。"
+17,CM,CMCLAS,Medication Class,Char,200,,Variable Qualifier,Perm,Assigned / Derived,Standard,药物类别（如 WHO Drug ATC 类别）。单一类别直填；多类别按 IG §4.2.8.3 处理（SUPPCM）或留空。
+18,CM,CMCLASCD,Medication Class Code,Char,40,,Variable Qualifier,Perm,Assigned / Derived,Standard,与 CMCLAS 对应的类别代码（如 ATC 代码）；多类别处理同 CMCLAS。
+19,CM,CMDOSE,Dose per Administration,Num,8,,Record Qualifier,Perm,CRF,Standard,每次给药剂量（数值型）。当 CMDOSTXT 有值时不得填值（官方明文互斥）。
+20,CM,CMDOSTXT,Dose Description,Char,40,,Record Qualifier,Perm,CRF,Standard,"文本/范围剂量描述（如 ""200-400""、""15-20""），单位存 CMDOSU。当 CMDOSE 有值时不得填值（官方明文互斥）。"
+21,CM,CMDOSU,Dose Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF,Standard,"CMDOSE、CMDOSTOT 或 CMDOSTXT 的单位（如 ""ng""、""mg""、""mg/kg""）。"
+22,CM,CMDOSFRM,Dose Form,Char,60,(FRM),Variable Qualifier,Perm,CRF,Standard,"剂型（如 ""TABLET""、""LOTION""）。"
+23,CM,CMDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF,Standard,"给药频次（如 ""BID""、""Q12H""、""PRN""、""ONCE""）。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。"
+24,CM,CMDOSTOT,Total Daily Dose,Num,8,,Record Qualifier,Perm,CRF,Standard,每日总剂量（单位同 CMDOSU）；非每日总剂量可放 SUPPCM。
+25,CM,CMDOSRGM,Intended Dose Regimen,Char,200,,Record Qualifier,Perm,CRF,Standard,"计划给药方案文本（如 ""TWO WEEKS ON, TWO WEEKS OFF""）。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。"
+26,CM,CMROUTE,Route of Administration,Char,60,(ROUTE),Variable Qualifier,Perm,CRF,Standard,"给药途径（如 ""ORAL""、""INTRAVENOUS""）。注：SDTMIG v3.4 Final PDF 规范表（p.99）标为 Variable Qualifier。"
+27,CM,CMADJ,Reason for Dose Adjustment,Char,200,,Record Qualifier,Perm,CRF,Standard,"剂量调整原因。官方示例：""ADVERSE EVENT""、""INSUFFICIENT RESPONSE""、""NON-MEDICAL REASON""。"
+28,CM,CMRSDISC,Reason the Intervention Was Discontinued,Char,200,,Record Qualifier,Perm,CRF,Standard,停药原因。同一治疗跨多条连续记录时，仅填在时间上最后一条记录。
+29,CM,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,用药开始所在元素在 Arm 中的计划顺序；入组前开始的用药留空。
+30,CM,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,用药开始日期时间所属的试验阶段；入组前开始的用药留空。
+31,CM,CMSTDTC,Start Date/Time of Medication,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,用药开始日期时间（ISO 8601；部分日期不补全）。
+32,CM,CMENDTC,End Date/Time of Medication,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,用药结束日期时间（ISO 8601；未知或仍在用可空，配合 CMENRF/CMENRTPT）。
+33,CM,CMSTDY,Study Day of Start of Medication,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的用药开始研究日（无第 0 天；部分日期不计算）。
+34,CM,CMENDY,Study Day of End of Medication,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的用药结束研究日（无第 0 天；部分日期不计算）。
+35,CM,CMDUR,Duration,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,CRF 直接收集的用药持续时间；不得由 CMSTDTC/CMENDTC 推算填入。
+36,CM,CMSTRF,Start Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"开始时间相对研究参考期（DM.RFSTDTC~RFENDTC）的前后关系；如 ""PRIOR"" 可转译至此；见 §4.4.7。"
+37,CM,CMENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"结束时间相对研究参考期的前后关系（如 ""PRIOR""、""ONGOING""、""CONTINUING""）；见 §4.4.7。"
+38,CM,CMSTRTPT,Start Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,开始时间相对参照时点（CMSTTPT）的前后关系；见 §4.4.7。
+39,CM,CMSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"CMSTRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2003-12-15""、""VISIT 1""）。"
+40,CM,CMENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"结束时间相对参照时点（CMENTPT）的前后关系（如 ""BEFORE""、""ONGOING""）；见 §4.4.7。"
+41,CM,CMENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"CMENRTPT 指向的参照时点描述或 ISO 8601 日期（如评估日 ""2020-01-25"" 或 ""VISIT 2""）。"
+6.1,CM,CMLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 5),借自 Interventions 通用观察类：跨表关联键（如与 AE/PR/AG 一对一或一对多关联）。
+6.2,CM,CMLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 5),借自 Interventions 通用观察类：跨表关联组键。
+15.1,CM,CMREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：解释预指定用药 CMOCCUR 为 Y 或 N 的原因（非“未回答”的 CMREASND）。
+32.1,CM,CMDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (IG Example 5),官方案例 Example 5 使用：用药问询/收集日期时间。
+32.2,CM,CMDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (IG Example 5),官方案例 Example 5 使用：基于 DM.RFSTDTC 计算的收集研究日（无第 0 天）。
+35.1,CM,CMEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,CRF / Assigned,Additional (AG Example 2),"AG 官方 Example 2 中 cm.xpt 使用：回溯评估时间窗（如 ""-PT4H"" 表示检查前 4 小时）。"

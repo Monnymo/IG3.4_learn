@@ -1,0 +1,30 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,HO,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,HO,DOMAIN,Domain Abbreviation,Char,2,HO,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""HO""。"
+3,HO,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须存在于 DM.USUBJID。
+4,HO,HOSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内唯一记录序号，可为任意有效数字；常用于 SUPPHO 与 RELREC 的 IDVAR。
+5,HO,HOGRPID,Group ID,Char,20,,Identifier,Perm,Derived / Assigned,Standard,用于将同一受试者下相关联的多条接触记录（如同次住院转科/转院）串联成一组。
+6,HO,HOREFID,Reference ID,Char,40,,Identifier,Perm,CRF / External,Standard,内部或外部医疗接触标识（如住院病历号/结算单号）。
+7,HO,HOSPID,Sponsor-Defined Identifier,Char,20,,Identifier,Perm,CRF,Standard,申办方自定义标识，如 Healthcare Encounters CRF 页面行号。
+8,HO,HOTERM,Healthcare Encounter Term,Char,200,,Topic,Req,CRF,Standard,"医疗接触原文或预印术语（Topic）。Assumption 2：通常描述地点/场所（如 ""HOSPITAL""、""ICU""、""NURSING HOME""），而非 ""HOSPITALIZATION"" 或疾病原因。"
+9,HO,HODECOD,Dictionary-Derived Term,Char,60,(HODECOD),Synonym Qualifier,Perm,Derived,Standard,词典或申办方派生的 HOTERM（或借用 HOMODIFY）标准描述。IG 3.4 规范表 CT 列标注 (HODECOD)（对应 CDISC CT C171444，按项目锁定 CT 版本核对）。
+10,HO,HOCAT,Category for Healthcare Encounter,Char,60,*,Grouping Qualifier,Perm,CRF / Assigned,Standard,"医疗接触大类。例：""INITIAL HOSPITALIZATION""、""REPEAT HOSPITALIZATION""、""FOLLOW-UP CARE""。"
+11,HO,HOSCAT,Subcategory for Healthcare Encounter,Char,60,*,Grouping Qualifier,Perm,CRF / Assigned,Standard,HOCAT 的进一步细分子类。
+12,HO,HOPRESP,Pre-Specified Healthcare Encounter,Char,1,(NY),Variable Qualifier,Perm,Assigned / CRF,Standard,"取 ""Y"" 表示该医疗接触在 CRF 上预先列出；自发自由文本报告时为空。"
+13,HO,HOOCCUR,Healthcare Encounter Occurrence,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,"征集/预指定接触是否发生（""Y""/""N""）；自发报告为空。"
+14,HO,HOSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"取 ""NOT DONE"" 表示预指定问题未回答（此时 HOOCCUR 必须为空）。"
+15,HO,HOREASND,Reason Healthcare Encounter Not Done,Char,200,,Record Qualifier,Perm,CRF,Standard,"HOSTAT = ""NOT DONE"" 时记录未收集原因。"
+16,HO,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,接触开始时所在元素在试验臂内的计划顺序号。
+17,HO,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"接触开始日期时间所属试验阶段（按 HOSTDTC 判断，取值来自 TA.EPOCH 与 C99079）。例：""SCREENING""、""TREATMENT""、""FOLLOW-UP""。"
+18,HO,HODTC,Date/Time of Event Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,医疗接触信息的收集日期时间（ISO 8601），不同于入院日期 HOSTDTC。
+19,HO,HOSTDTC,Start Date/Time of Healthcare Encounter,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,医疗接触开始日期时间（如入院日期/时间，ISO 8601）。HO 中唯一 Core=Exp 的变量。
+20,HO,HOENDTC,End Date/Time of Healthcare Encounter,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,医疗接触结束日期时间（如出院日期/时间，ISO 8601）；持续中可空。
+21,HO,HODY,Study Day of Event Collection,Num,8,,Timing,Perm,Derived,Standard,收集日相对 DM.RFSTDTC 的整数研究日，无第 0 天。
+22,HO,HOSTDY,Study Day of Start of Encounter,Num,8,,Timing,Perm,Derived,Standard,接触开始日相对 DM.RFSTDTC 的整数研究日，无第 0 天。
+23,HO,HOENDY,Study Day of End of Healthcare Encounter,Num,8,,Timing,Perm,Derived,Standard,接触结束日相对 DM.RFSTDTC 的整数研究日，无第 0 天。
+24,HO,HODUR,Duration of Healthcare Encounter,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,"仅在 CRF 直接收集持续时间且不由起止日期推导时使用。例：""P1DT2H""、""P6D""。"
+25,HO,HOSTRTPT,Start Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF,Standard,开始相对 HOSTTPT 参考时间点的位置（仅用点时间合法值，见 Section 4.4.7）。
+26,HO,HOSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"HOSTRTPT 指向的参考时间点描述或 ISO 8601 日期时间。例：""2003-12-15""、""VISIT 1""。"
+27,HO,HOENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF,Standard,"结束相对 HOENTPT 参考时间点的位置（如 ""ONGOING""、""BEFORE""；禁填 ""DURING""/""DURING/AFTER""）。"
+28,HO,HOENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"HOENRTPT 指向的参考时间点描述或 ISO 8601 日期时间。例：""END OF STUDY""、""VISIT 2""。"
+28.1,HO,HOMODIFY,Modified Reported Term,Char,200,,Synonym Qualifier,Perm,Derived / Assigned,Additional (Notes / Assumption 5),可选追加 Events 类限定词：HODECOD 的 CDISC Notes 中引用了该变量；若允许修改 HOTERM 以便编码可追加，置于 HOTERM 与 HODECOD 之间。

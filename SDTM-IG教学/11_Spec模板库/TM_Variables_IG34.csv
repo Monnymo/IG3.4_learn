@@ -1,0 +1,6 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,TM,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 全库所有域取值必须完全一致。
+2,TM,DOMAIN,Domain Abbreviation,Char,2,TM,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain, which must be TM. 固定填 ""TM""。"
+3,TM,MIDSTYPE,Disease Milestone Type,Char,40,,Topic,Req,Protocol / Assigned,Standard,"The type of disease milestone. Example: ""HYPOGLYCEMIC EVENT"". 无标准 CT（申办方自定义）；须在 TM 内唯一且与 SM.MIDSTYPE 逐字一致。"
+4,TM,TMDEF,Disease Milestone Definition,Char,200,,Variable Qualifier,Req,Protocol,Standard,IG 3.4 关键变更（Appendix E p.458）：Role 从 Rule 改为 Variable Qualifier（Variable Qualified: MIDSTYPE）。写明可判定的疾病里程碑定义（建议包含具体阈值与时间边界）。
+5,TM,TMRPT,Disease Milestone Repetition Indicator,Char,1,(NY),Record Qualifier,Req,Protocol / Assigned,Standard,"绑定封闭代码表 C66742 (NY)，变量级仅允许 ""Y""（同一受试者可发生多次）或 ""N""（同一受试者只能发生一次）。直接约束 SM 中同一 USUBJID+MIDSTYPE 的允许条数及 MIDS 编号方式。"

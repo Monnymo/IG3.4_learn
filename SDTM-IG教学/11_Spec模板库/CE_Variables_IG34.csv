@@ -1,0 +1,37 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,CE,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,CE,DOMAIN,Domain Abbreviation,Char,2,CE,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""CE""。"
+3,CE,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；必须存在于 DM.USUBJID。
+4,CE,CESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内唯一记录序号，可为任意有效数字。
+5,CE,CEGRPID,Group ID,Char,40,,Identifier,Perm,Derived / Assigned,Standard,用于将同一受试者在本域内的一组相关记录串联在一起（如 Example 3 中将骨折与并发症关联）。
+6,CE,CEREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Vendor,Standard,内部或外部参考编号（如实验室标本 ID、ECG 波形或医学影像 UUID）。
+7,CE,CESPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义标识符（如 Example 3 中 CE1/CE2/CE3，供 PRSPID 与 RELREC 关联）。
+8,CE,CETERM,Reported Term for the Clinical Event,Char,200,,Topic,Req,CRF,Standard,医学状况或临床事件的报告术语（Topic 变量），通常预印于 CRF。
+9,CE,CEDECOD,Dictionary-Derived Term,Char,200,*,Synonym Qualifier,Perm,Derived / Assigned,Standard,临床事件的受控/词典派生术语。需在 Define-XML 中用 external codelist 声明词典名称与版本（如 MedDRA）。
+10,CE,CECAT,Category for the Clinical Event,Char,100,*,Grouping Qualifier,Perm,Assigned,Standard,用于定义一组相关记录的类别（如 Example 3 的 FRACTURE-RELATED EVENTS）。
+11,CE,CESCAT,Subcategory for the Clinical Event,Char,100,*,Grouping Qualifier,Perm,Assigned,Standard,对状况或事件的进一步细分类别（如 Example 3 的 COMPLICATIONS）。
+12,CE,CEPRESP,Clinical Event Pre-specified,Char,1,(NY),Variable Qualifier,Perm,Assigned,Standard,"标识 CETERM 事件是否为预先设定。预设事件填 ""Y""，自发报告事件留空。"
+13,CE,CEOCCUR,Clinical Event Occurrence,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,"用于征集特定事件是否发生。预设事件发生填 ""Y""、未发生填 ""N""、未回答留空（搭配 CESTAT=""NOT DONE""）；自发报告事件留空。"
+14,CE,CESTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"指示预设清单中的问题未被回答，取值 ""NOT DONE"" 或空。"
+15,CE,CEREASND,Reason Clinical Event Not Collected,Char,200,,Record Qualifier,Perm,CRF,Standard,"描述临床事件数据未收集的原因，仅在 CESTAT=""NOT DONE"" 时配套使用。"
+16,CE,CEBODSYS,Body System or Organ Class,Char,200,*,Record Qualifier,Perm,Derived / Assigned,Standard,词典派生的系统器官分类（SOC，如 MedDRA）。多轴词典下应填申办方分析汇总表所用的 SOC（未必是主 SOC）。
+17,CE,CESEV,Severity/Intensity,Char,40,(SEVRS),Record Qualifier,Perm,CRF,Standard,事件严重程度或强度（如 MILD、MODERATE、SEVERE）。
+18,CE,CETOXGR,Standard Toxicity Grade,Char,20,*,Record Qualifier,Perm,CRF,Standard,"v3.4 新增。按标准毒性分级表（如 CTCAE）评定的毒性等级。须在元数据中声明量表名称与版本；若为数值量表，仅填数字（如 ""2""，不要填 ""Grade 2""）。"
+19,CE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,临床事件开始所在元素在试验臂中的计划顺序号。
+20,CE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,与临床事件开始日期时间关联的试验阶段（Epoch）。
+21,CE,CEDTC,Date/Time of Event Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件观测信息的收集日期时间（ISO 8601）。
+22,CE,CESTDTC,Start Date/Time of Clinical Event,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件开始日期时间（ISO 8601，允许部分日期）。
+23,CE,CEENDTC,End Date/Time of Clinical Event,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件结束日期时间（ISO 8601）。
+24,CE,CEDY,Study Day of Event Collection,Num,8,,Timing,Perm,Derived,Standard,收集日相对 DM.RFSTDTC 的整数研究日（无第 0 天）；全库公式须一致。
+25,CE,CESTDY,Study Day of Start of Event,Num,8,,Timing,Perm,Derived,Standard,事件开始相对 DM.RFSTDTC 的实际整数研究日（无第 0 天）。
+26,CE,CEENDY,Study Day of End of Event,Num,8,,Timing,Perm,Derived,Standard,事件结束相对 DM.RFSTDTC 的实际整数研究日（无第 0 天）。
+27,CE,CESTRF,Start Relative to Reference Period,Char,40,(STENRF),Timing,Perm,CRF / Derived,Standard,事件开始相对研究参考期（DM.RFSTDTC 至 RFENDTC）的位置；非所有代码表值都允许，见 Section 4.4.7。
+28,CE,CEENRF,End Relative to Reference Period,Char,40,(STENRF),Timing,Perm,CRF / Derived,Standard,事件结束相对研究参考期（DM.RFSTDTC 至 RFENDTC）的位置；见 Section 4.4.7。
+29,CE,CESTRTPT,Start Relative to Reference Time Point,Char,40,(STENRF),Timing,Perm,CRF / Derived,Standard,事件开始相对 CESTTPT 指定参考时间点的前后位置；见 Section 4.4.7。
+30,CE,CESTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"CESTRTPT 指向的参考时间点描述或 ISO 8601 日期时间（如 ""2003-12-15""、""VISIT 1""）。"
+31,CE,CEENRTPT,End Relative to Reference Time Point,Char,40,(STENRF),Timing,Perm,CRF / Derived,Standard,事件结束相对 CEENTPT 指定参考时间点的前后位置；见 Section 4.4.7。
+32,CE,CEENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"CEENRTPT 指向的参考时间点描述或 ISO 8601 日期时间（如 ""2003-12-25""、""VISIT 2""）。"
+32.1,CE,CELOC,Location of Event,Char,100,(LOC),Record Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 AE 规范表与 CE Example 3 骨折部位 HUMERUS/FIBULA）。
+32.2,CE,CELAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 CE Example 3 骨折侧别 LEFT/RIGHT）。
+32.3,CE,CECONTRT,Concomitant or Additional Trtmnt Given,Char,1,(NY),Record Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 AECONTRT 与 CE Example 3：是否接受治疗措施，使用 (NY)）。
+32.4,CE,CESER,Serious Event,Char,1,(NY),Record Qualifier,Perm,CRF,Additional (Assumption 1b),疫苗试验等将严重体征/症状纳入 CE 时必须添加，并配套添加 --SCAN/--SCONG/--SDTH/--SHOSP/--SDISAB/--SLIFE/--SOD/--SMIE。

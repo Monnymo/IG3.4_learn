@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 试验设计域
   - TD
+  - Spec参考
 category: 试验设计域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -19,232 +20,333 @@ related:
   - "[[TR_肿瘤结果]]"
   - "[[TU_肿瘤识别]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # TD 试验疾病评估（Trial Disease Assessments）
 
-> 一句话：TD 是“疾病评估的节律表”，不是访视表——它用“锚点日期 + 偏移 + 评估间隔 + 允许窗口”描述“研究打算每隔多久做一次疾病评估”，用来和受试者实际做评估的时间比较，判断依从性和评估时间偏倚。
->
-> 读者定位：零基础。读完能看懂 `td.xpt` 的 spec，能解释 `TDANCVAR` 为什么装的是“变量名”而不是日期，能自己算出一个评估模式的目标日与窗口，能判断什么研究根本不该建 TD。
+> [!summary] 定位：写 TD Spec 的单点参考手册（无需再翻 IG 3.4）
+> - TD 是肿瘤/周期性疗效评估的**“评估节律表”**：按 **“每个恒定评估周期/模式一行”** 展开，用 **`TDANCVAR`（ADSL 锚点变量名） + `TDSTOFF` + `TDTGTPAI` + `TDMINPAI`/`TDMAXPAI` + `TDNUMRPT`** 描述方案规定的评估间隔与允许窗口，用于评估时间偏倚（assessment time bias）分析（尤其是 PFS 终点）。
+> - 本文档完整收录 **SDTMIG v3.4 Section 7.3.2（PDF 第 410–414 页）** 及 **Appendix E（PDF p.453, 458）** 的全部元数据、**9 个全 `Req` 变量逐字规范**、**5 条 Assumptions**（含 **v3.4 新增 Assumption 4**：明确 `TDSTOFF` 指向**首个评估间隔的起点**而非首次评估当天，彻底修正旧版 `P60W`/`P120W` 误区）、**官方 3 个 Examples（多段变间隔 / 双锚点 Rest / 随机+扩展期再基线）** 及原文勘误、跨标准 `ADSL` 勾稽与 P21/cSDRG 话术。
+> - Excel 可直接复制粘贴的 Spec 模板：[TD_Variables_IG34.csv](../11_Spec模板库/TD_Variables_IG34.csv)（UTF-8 with BOM，9 个标准变量）。
 
-分类：试验设计域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TV_试验访视]]、[[TA_试验臂]]、[[RS_疾病反应与临床分类]]、[[TR_肿瘤结果]]、[[TM_试验疾病里程碑]]、[[SM_受试者疾病里程碑]]
-
----
-
-## 1. 用途与适用场景
-
-TD 属于 **Trial Design（试验设计）** 类，描述的是**方案规定的疾病评估时间表**。它要解决的问题很具体：
-
-- 肿瘤研究中，受试者不是“每次到院就做一次肿瘤评估”，而是“每 8 周做一次 CT/MRI，直到疾病进展”。这种评估节律可能和访视节律不一致（访视每 3 周一次，影像每 8 周一次）。
-- 如果实际评估时间整体偏晚，无进展生存期（PFS）会被系统性拉长；如果偏早，会被缩短。这就是 **assessment time bias（评估时间偏倚）**。
-- TD 把“计划节律”显式写出来，让审阅者可以拿实际评估日期（[[RS_疾病反应与临床分类]]、[[TR_肿瘤结果]]、[[TU_肿瘤识别]]）与计划节律比较，判断依从性，并支持 PFS 的敏感性分析。
-
-**什么时候用 TD**：
-
-- 方案明确规定了一个**固定的疾病评估节律**，且该节律**不一定与访视绑定**。典型场景是肿瘤研究按 RECIST 每 8 周/12 周做影像评估。
-- 评估节律会在研究过程中**分段变化**：例如前 48 周每 8 周一次，之后每 12 周一次，再之后每 24 周一次。每一段“恒定节律”就是 TD 的一行。
-- 研究有一个或多个明确的**锚点日期**（如随机化日、首次给药日、扩展期再基线日），评估节律从锚点起算。
-
-**什么时候不该建 TD**：
-
-- 疾病评估节律**因受试者而异**，无法用一套固定模式描述（例如“第一阶段完成时间由事件驱动”，每个人进入下一阶段的时间不同）。原文明确：这种情况下**不应创建 TD**。
-- 评估完全跟着访视走，没有独立的疾病评估节律——这时访视计划（[[TV_试验访视]]）已经足够，TD 没有额外信息。
-- 非肿瘤研究、且没有评估时间偏倚分析需求。原文说 TD 在肿瘤领域效用有限，是**专门为 RECIST 和评估时间偏倚分析设计的**；把 Cheson 或其他标准硬套进来可能不合适。非肿瘤研究“可以用”，但通常“没必要用”。
-
-> **零基础提示：TD 里的“评估”不是“访视”。**
-> 一次访视可以不做肿瘤评估；一次肿瘤评估也不一定发生在计划访视当天（可能提前或延后几天）。TD 描述的是“影像评估这件事件”的节律，TV 描述的是“人到医院”的节律。两者可以一致，也可以完全解耦。把 TD 当成“访视表的另一种写法”是最常见的理解错误。
-
-TD 的另一个关键点是：**它是研究级的设计表，不是受试者级的执行表**。TD 里没有 `USUBJID`，没有实际评估日期，也没有“某个人第几次评估”的序号。实际评估发生在哪个受试者、哪一天、结果如何，分别在 RS/TR/TU 里。TD 只回答“计划是什么”。
-
-还要注意：**TD 只描述“什么时候评估”，不描述“评估什么”**。它的 9 个变量全是时间/次数参数，没有 `--TESTCD`、`--TEST`、`--METHOD` 这类“评估内容”变量。某次评估是做 CT 还是 MRI、用 RECIST 1.1 还是 iRECIST、评估哪些病灶，属于方案、[[TR_肿瘤结果]]、[[TU_肿瘤识别]] 和 define 的范畴，不要指望从 TD 读出来。
+分类：试验设计域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 访视对照：[[TV_试验访视]] ｜ 实际评估域：[[RS_疾病反应与临床分类]]、[[TR_肿瘤结果]]、[[TU_肿瘤识别]]
 
 ---
 
-## 2. 数据集结构
+## 1. TD 定位、核心概念与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+> [!note] 零基础提示：TD 管“疾病评估节律”，TV 管“人到医院”
+> 肿瘤研究中，受试者可能每 3 周到院给药一次（进 [[TV_试验访视]]），但每 8 周才做一次 CT/MRI 影像评估（进 TD）。若实际影像评估系统性偏晚，无进展生存期（PFS）会被人为拉长；TD 为**评估时间偏倚（assessment time bias）**分析提供了可计算的计划基准。
+
+| ✅ 放 TD | ❌ 不放 TD（应放哪里） |
 |---|---|
-| 所属类别 | Trial Design（试验设计域） |
-| 数据集文件 | `td.xpt` |
-| 数据集 Label | Trial Disease Assessments |
-| 结构（one record per …） | **One record per planned constant assessment period**（每个“计划恒定的评估区间/模式”一行） |
-| Key | `STUDYID, TDORDER`（`TDORDER` 是研究内评估模式的顺序号） |
-| 是否有 `--SEQ` | **没有**。TD 不是受试者级观测，不需要 `TDSEQ` |
-| 典型记录量级 | 2～6 行；评估模式分得再细也很少超过 10 行 |
-| 排序 | 按 `TDORDER` 升序 |
-| 是否有 `USUBJID` | **没有**。TD 不含任何受试者数据 |
-| 是否有 `ARMCD` | **没有**。v3.4 的 TD 规范表里没有臂变量，TD 描述的是研究层面的评估节律 |
-| 原文 spec 标注 | Trial Design, Version 3.2 |
+| 方案规定、可用“锚点 + 偏移 + 固定间隔 + 窗口”描述的疾病评估节律（典型为 RECIST 肿瘤评估） | 实际评估日期、病灶测量及疗效反应结果 → [[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]] |
+| 分段变化的评估节律（如前 48 周每 8 周、之后每 12 周、再之后每 24 周）的**每一段** | 到院访视安排（与评估绑定且无独立节律时仅建 TV）→ [[TV_试验访视]] |
+| 开放式持续评估模式（“一直做到疾病进展/死亡”）的最后一段 | **休息期（Rest Period）**（无评估发生，不占 TD 行）→ [[TA_试验臂]]、[[TE_试验元素]] |
+| 扩展期/第 2 周期重新基线（更换新锚点 `ANCH2DT`）后的评估模式 | 因受试者而异、事件驱动、无法用固定模式描述的评估节律（**IG 明确此时不应建 TD**） |
+| | 评估方法（CT/MRI）、标准版本（RECIST 1.1）、`USUBJID`、`ARMCD`、`VISITNUM` |
 
-**要特别说清“一行代表什么”**：
-
-- 一行 = 一个**评估模式（pattern）**，在这个模式内部，评估间隔是恒定的（例如“每 8 周一次，共 6 次”）。
-- 如果研究从“每 8 周”改成“每 12 周”，就再建一行；两行通过 `TDORDER` 排序，通过 `TDSTOFF` 表示第二段从锚点之后多久开始。
-- 如果中间有一段“休息期（Rest）”，休息期内不做疾病评估，**不要为休息期建行**；原文明确说 Rest 不作为 TD 的一行，但它必须在其他设计数据集（如 TA/TE 的 epoch）里体现。
-- 开放式模式（“一直做到疾病进展”）也只建一行；计划次数不确定时，用 `TDNUMRPT` 记录“分析时观察到的最大实际评估次数”。
-
-> **零基础提示：为什么 TD 没有 `ARMCD`？**
-> 有些项目口径会说“每个臂 × 评估区间一行”，但 v3.4 的 TD 规范表里确实没有 `ARMCD`，结构定义也是 “one record per planned constant assessment period”，不是 “per Arm”。TD 描述的是全研究的评估节律。若不同臂的评估节奏不同，v3.4 的 TD 结构无法直接用臂变量区分——这是 TD 的局限，项目上需要在方案/define/ADaM 层面另行说明，不能擅自给 TD 加一列 `ARMCD` 冒充标准。
-
-**“什么进、什么不进”一句话判断**：
-
-- 进：方案规定的、可用“锚点 + 偏移 + 间隔 + 窗口”描述的疾病评估节律；分段节律的每一段；开放式节律的最后一段。
-- 不进：受试者实际做评估的日期和结果（进 RS/TR/TU）；访视安排（进 TV）；休息期；因受试者而异、无法固定描述的节律；任何 `USUBJID`、`VISITNUM`、`--DTC`。
+> [!important] TD 的适用局限（Assumption 1，PDF p.411）
+> - IG 原文明确指出：TD 主要是**针对 RECIST 评估与评估时间偏倚分析**设计的，即便在肿瘤领域也效用有限（例如套用到 Cheson 或其他标准可能困难或不合适）。
+> - 非肿瘤研究可以使用 TD，但通常没有必要。
+> - **TD 只描述“什么时候评估”，不描述“评估什么”**：9 个变量全是时间/次数参数，不含 `--TESTCD`、`--METHOD`。
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-TD 的规范表只有 **9 个变量，而且全部是 `Req`**。这意味着：**一行 TD 记录里这 9 列都必须有值**，不能因为“这个模式没有偏移”就把 `TDSTOFF` 留空，而应填 `P0D`。顺序严格按原文。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `TD` | 域缩写大写 |
+| Filename | `td.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Trial Disease Assessments` | ≤40 字符 |
+| Class | `TRIAL DESIGN` | 试验设计类（IG 表中写 `Trial Design`） |
+| Structure | `One record per planned constant assessment period` | 每个恒定间隔评估模式一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一研究通常 2～6 行 |
+| IsReferenceData | `Yes` | 试验级参考数据（不含 `USUBJID`） |
+| Primary Keys | `STUDYID`, `TDORDER` | 唯一主键 |
+| 是否有 `--SEQ` | **无** | 不设 `TDSEQ`；模式顺序由 `TDORDER` 表达 |
+| 是否有 `ARMCD` | **无** | v3.4 TD 规范表无臂变量；若各臂节律不同，须在方案/Define/ADaM 说明 |
+| 允许追加变量 | 无 | 严禁自建 `ARMCD`、`TDPAICND`、`USUBJID` 等列 |
+| 标准变量总数 | **9 个** | **Req 9（全部必填！）**；**Char 7 / Num 2**（仅 `TDORDER`、`TDNUMRPT` 为 Num） |
+| 域级版本号 | **已移除** | IG 3.4 Appendix E §2.5（p.453）移除了旧版标注的 `Trial Design, Version 3.2` |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号，如 `ABC-001` | 全研究统一的研究标识 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `TD` | 本域缩写；每行都为 `TD` |
-| TDORDER | Sequence of Planned Assessment Schedule | Num | Timing | Req | 整数，如 1、2、3 | 评估模式的顺序号，保证研究内计划评估表按序排列；它排序的是“模式”，不是“某次评估” |
-| TDANCVAR | Anchor Variable Name | Char | Timing | Req | ADaM ADSL 中的日期变量名，如 `ANCH1DT`、`ANCH2DT` | **装的是“变量名”这个字符串**，不是日期值；该变量必须真实存在于 ADSL |
-| TDSTOFF | Offset from the Anchor | Char | Timing | Req | ISO 8601 duration，如 `P0D`、`P60W`、`P120W` | 该评估模式起点相对锚点日期的固定偏移；没有偏移就写 `P0D` |
-| TDTGTPAI | Planned Assessment Interval | Char | Timing | Req | ISO 8601 duration，如 `P8W`、`P12W`、`P24W` | 计划评估间隔（目标值），即相邻两次评估之间“应该”隔多久 |
-| TDMINPAI | Planned Assessment Interval Minimum | Char | Timing | Req | ISO 8601 duration，如 `P53D`、`P11W`、`P23W` | 允许间隔的**下限**；表示两次评估之间最早可以隔多久，也用于第一次评估相对锚点的最早时点 |
-| TDMAXPAI | Planned Assessment Interval Maximum | Char | Timing | Req | ISO 8601 duration，如 `P9W`、`P13W`、`P25W` | 允许间隔的**上限**；表示两次评估之间最晚可以隔多久，也用于第一次评估相对锚点的最晚时点 |
-| TDNUMRPT | Maximum Number of Actual Assessments | Num | Record Qualifier | Req | 整数，如 6、4、12、17 | 该评估模式下实际评估的**最大次数**；开放式模式填“分析时全研究任一受试者在该模式下的最大实际次数” |
+---
 
-### 3.1 标识与顺序：`STUDYID`、`DOMAIN`、`TDORDER`
+## 3. 9 个标准变量逐字规范表（Variables Spec 直接抄）
 
-- `STUDYID`/`DOMAIN` 是常量列。`DOMAIN` 必须是 `TD`，不是 `TDA`、`TDASSESS`。
-- `TDORDER` 是 **Num**，角色是 **Timing**。它给“评估模式”排序：第 1 段、第 2 段、第 3 段。它**不是**“第几次评估”的序号；某个模式内部的第 1、2、3 次评估，是由 `TDTGTPAI` 和 `TDNUMRPT` 推出来的，TD 不为每一次评估建行。
-- `TDORDER` 必须唯一（同一研究内），否则 Key 冲突。
+> Excel 直接复制粘贴：[TD_Variables_IG34.csv](../11_Spec模板库/TD_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
-### 3.2 锚点：`TDANCVAR` 与 `TDSTOFF`
+顺序严格按 **SDTMIG v3.4 Section 7.3.2（PDF pp. 410–411）**——**全部 9 个变量均为 `Req`，任何一行均不可留空**：
 
-这是 TD 最容易被误解的一组变量。
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 官方 CDISC Notes 完整细则与中文说明 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全库所有域取值必须完全一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `TD` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 每行固定填 `"TD"`。 |
+| 3 | `TDORDER` | Sequence of Planned Assessment Schedule | **Num** | — | **Timing** | **Req** | Assigned | `A number given to ensure ordinal sequencing of the planned assessment schedules within a trial.` 排序的是**评估模式**，不是第几次评估。 |
+| 4 | `TDANCVAR` | Anchor Variable Name | Char | — | **Timing** | **Req** | Assigned | **跨标准引用**：存放 **ADaM `ADSL`** 中的锚点日期变量**名**（如 `"ANCH1DT"`、`"ANCH2DT"`），**不是日期值**。默认首个模式用 `ANCH1DT`。 |
+| 5 | `TDSTOFF` | Offset from the Anchor | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 相对 `TDANCVAR` 锚点日期的固定偏移。**IG 3.4 统一为正值或零**（如 `P0D`、`P48W`、`P96W`）。**指向本模式首个间隔的起点**（见 Assumption 4）。 |
+| 6 | `TDTGTPAI` | Planned Assessment Interval | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | `The planned interval between disease assessments represented in ISO 8601 character format.` 相邻评估目标间隔（如 `P8W`、`P12W`、`P24W`）。 |
+| 7 | `TDMINPAI` | Planned Assessment Interval Minimum | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 允许间隔的**下限**（绝对时长，非负值）。如目标 `P8W`、提前 3 天 → `P53D`。 |
+| 8 | `TDMAXPAI` | Planned Assessment Interval Maximum | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 允许间隔的**上限**（绝对时长）。如目标 `P8W`、延后 1 周 → `P9W`。 |
+| 9 | `TDNUMRPT` | Maximum Number of Actual Assessments | **Num** | — | Record Qualifier | **Req** | Protocol / Derived | 该评估模式的最大评估次数。开放式模式（直到进展/死亡）填**分析时全研究任意受试者在该模式下实际发生的最大评估次数**。 |
 
-- `TDANCVAR`（Anchor Variable Name）**不是日期变量**，它的值是**另一个变量的名字**，例如 `ANCH1DT`。这个被引用的变量必须存在于 **ADaM ADSL** 数据集中，并在那里装真正的锚点日期。
-- 原文说：第一个评估模式的默认锚点变量是 `ANCH1DT`；每个评估模式都必须有一个锚点，锚点变量必须存在于 ADSL；一个锚点可以服务多个模式。锚点变量的命名应遵循 ADaM 命名习惯（`ANCH1DT`、`ANCH2DT`……）。
-- `TDSTOFF` 是相对锚点的**偏移**，用 ISO 8601 duration 表示。若模式正好从锚点当天开始，写 `P0D`；若第二段从锚点后 60 周开始，写 `P60W`。
-- 原文规范表的 Notes 说 `TDSTOFF` “either zero or a positive value”，但 Assumptions 里又说 “may be a positive or negative interval value”。**v3.3 原文本身存在这处不一致**。项目上通常以“0 或正偏移”为主；如果确实需要负偏移，必须与统计、define 团队确认，不能默默写一个负值。
-- 关键理解：`TDSTOFF` 指向的是**该模式第一次评估的时点**，不是“上一段结束的时点”。例如第一段 6 次 × 8 周，覆盖到第 48 周；第二段第一次评估在第 60 周，则 `TDSTOFF = P60W`，而不是 `P48W`。
+> **IG 原文表注说明**：¹ 纯文本 `ISO 8601 duration` 表示遵循 ISO 8601 持续时间格式（详见 [[06_日期时间与ISO8601]]）。
 
-> **零基础提示：为什么 `TDANCVAR` 不直接放日期？**
-> 因为 TD 是“计划”，计划需要一个**参照起点**，而参照起点是每个受试者各自不同的（随机化日、首次给药日、扩展期再基线日）。SDTM 里不能放受试者日期，所以 TD 只写“我用 ADSL 里的哪个变量当锚点”；真正日期在 ADSL 的 `ANCH1DT` 里。审阅者把 TD 与 ADSL 连起来看，才能算出每个受试者的计划评估日。
-
-### 3.3 间隔与窗口：`TDTGTPAI`、`TDMINPAI`、`TDMAXPAI`
-
-- `TDTGTPAI`（Planned Assessment Interval）是**目标间隔**：两次评估之间“计划隔多久”，例如 `P8W`（8 周）。
-- `TDMINPAI` / `TDMAXPAI` 是允许范围的**下限/上限**，同样是 ISO 8601 duration。它们不是“−3 天 / +1 周”这种带符号的偏差文本，而是“从参照点起算的绝对时长”。
-- 用原文第一个例子理解最清楚：目标 `P8W`（8 周 = 56 天），下限 `P53D`（53 天，即提前 3 天），上限 `P9W`（9 周 = 63 天，即延后 1 周）。这三个值放在一起，读者就能算出“第 8 周评估允许落在第 53 天到第 63 天之间”。
-- 对于第一次评估：最早 = 锚点 + `TDSTOFF` + `TDMINPAI`，目标 = 锚点 + `TDSTOFF` + `TDTGTPAI`，最晚 = 锚点 + `TDSTOFF` + `TDMAXPAI`。
-- 对于后续第 k 次评估：目标 = 锚点 + `TDSTOFF` + k × `TDTGTPAI`；允许窗口以“上一次目标日 + 本次间隔的上下限”套用。具体公式见第 4 节。
-- 三个值必须满足逻辑关系：`TDMINPAI ≤ TDTGTPAI ≤ TDMAXPAI`。若出现下限大于目标、或上限小于目标，P21/QC 都会提示。
-
-### 3.4 次数：`TDNUMRPT`
-
-- `TDNUMRPT` 角色是 **Record Qualifier**，不是 Timing。它修饰的是“这个评估模式”，说明这个模式下最多做多少次实际评估。
-- 如果方案明确写了“共 6 次”，就填 6。
-- 如果方案是开放式的（“一直评估到疾病进展”或“直到死亡”），原文要求：填**分析时全研究任一受试者在该模式下实际遇到的最大评估次数**。也就是说，这个值要在数据锁库、分析时才能最终确定，并且必须写在**最后一个模式记录**上。
-- 它**不是**“计划次数”与“实际次数”的混合体：在固定次数的模式里，它等于计划次数；在开放式模式里，它是实际观察到的最大次数。
-
-### 3.5 易混变量补充
+### 3.1 易混变量辨析
 
 | 容易混的点 | 正确理解 |
 |---|---|
-| `TDORDER` vs `--SEQ` | `TDORDER` 排序的是“评估模式”，不是受试者的第几条记录；TD 根本没有 `TDSEQ` |
-| `TDANCVAR` vs 锚点日期 | `TDANCVAR` 的值是 ADSL 变量**名**（如 `ANCH1DT`），不是 `2024-03-01` 这样的日期 |
-| `TDSTOFF` vs `TDTGTPAI` | 前者是“模式起点相对锚点的偏移”，后者是“模式内部相邻评估的间隔”；两者都用 ISO duration，但含义完全不同 |
-| `TDTGTPAI` vs `TDMINPAI`/`TDMAXPAI` | 前者是目标值，后两者是允许窗口的上下限；不是“均值 ± 标准差” |
-| `TDNUMRPT` vs 实际评估条数 | 前者是设计表里的“最大次数”，后者在 RS/TR/TU 里；不能拿 RS 的记录数直接回填，除非做开放式模式的最大值统计 |
-| TD vs TV | TD 管疾病评估节律，TV 管到院访视；两者可以解耦 |
-| TD vs RS/TR/TU | TD 是计划，RS/TR/TU 是实际评估及结果；TD 不做结果，RS/TR/TU 不做计划节律 |
-| TD 是否说明“评估什么” | **不说明**。TD 只有时间参数，没有 `--TESTCD`/`--METHOD`；评估内容看方案与 RS/TR/TU |
-| 原表示例表头的 `TDTGPAI` | 原文第三个 TD 示例的表头有一处拼写为 `TDTGPAI`，正确变量名是 `TDTGTPAI`（多一个 `T`）；写 spec 时以规范表为准 |
-| `TDPAICND` | v3.4 的 TD 规范表里**没有**这个变量，9 个变量中没有它；不要凭记忆加列。若项目文档提到评估窗口条件，应回到原文确认它属于哪个版本/哪个变量 |
-
-> **零基础提示：`P8W`、`P53D` 这些“P 开头”的值是什么？**
-> 它们是 ISO 8601 的**持续时间（duration）**格式：`P` 表示 period，`D` 是天，`W` 是周。`P8W` = 8 周，`P53D` = 53 天，`P0D` = 零天。它不是日期，也不是“第 8 周”这个时点；它是“长度”。所以 `TDSTOFF = P60W` 读作“从锚点起偏移 60 周”，而不是“第 60 周那一天”。详见 [[06_日期时间与ISO8601]]。
+| `TDORDER` vs `--SEQ` | `TDORDER` 排序的是“恒定评估模式”，TD 无 `TDSEQ`。 |
+| `TDANCVAR` vs 锚点日期值 | `TDANCVAR` 装的是 **ADSL 变量名字符串**（如 `ANCH1DT`），绝不是 `2024-03-01`。 |
+| `TDSTOFF` vs `TDTGTPAI` | `TDSTOFF` = 模式**第一个间隔起点**相对锚点的偏移；`TDTGTPAI` = 模式内部相邻评估的间隔。 |
+| `TDMINPAI`/`TDMAXPAI` vs 偏差值 | 必须填从参照点起算的**绝对时长**（如 `P53D`/`P9W`），不可填 `-3 days`/`+1 week`。 |
+| `TDSTOFF = P48W` vs `P60W` | **IG 3.4 关键规则**：第 1 段结束在第 48 周、第 2 段间隔 12 周且第 2 段首次评估在第 60 周时，**`TDSTOFF` 必须填 `P48W`**（不是 `P60W`！）。 |
+| `TDPAICND` | v3.4 的 9 个标准变量中**没有**此变量，切勿凭记忆添加。 |
 
 ---
 
-## 4. 关键派生规则
+## 4. 受控术语（CT）与 ISO 8601 持续时间格式约束
 
-1. **先判断该不该建 TD**：只有“评估节律固定、可用锚点 + 间隔 + 窗口描述”时才建。若评估节律因受试者而异（例如第一阶段完成由事件驱动），原文明确不应创建 TD。
-2. **按“恒定节律段”拆行**：节律每变一次就新建一行，`TDORDER` 依次加 1。休息期不建行；休息期属于 epoch/element，放到 TA/TE 里表达。
-3. **确定锚点**：为每个模式选一个 ADSL 锚点变量，写进 `TDANCVAR`。第一个模式默认 `ANCH1DT`；扩展期再基线可用 `ANCH2DT`；一个锚点可以服务多个模式。
-4. **确定 `TDSTOFF`**：模式第一次评估正好在锚点当天 → `P0D`；在锚点后 60 周 → `P60W`；在锚点后 120 周 → `P120W`。偏移指向“该模式第一次评估”，不是“上一段结束”。
-5. **确定 `TDTGTPAI`**：照方案的目标间隔写，`P8W`、`P12W`、`P24W`；不要写成 `8 weeks`、`56 days`、`每8周`。
-6. **确定窗口**：把方案里的“提前/延后”换算成从参照点起算的绝对时长。例如目标 8 周、允许提前 3 天、延后 1 周 → `TDMINPAI = P53D`、`TDMAXPAI = P9W`；目标 12 周、允许 ±1 周 → `P11W` / `P13W`。
-7. **检查逻辑**：每行都必须满足 `TDMINPAI ≤ TDTGTPAI ≤ TDMAXPAI`；同时检查窗口是否与方案文字一致（“±3 天”不能写成 `P3D`/`P3D`，那会变成从锚点起 3 天）。
-8. **计算目标日**：设锚点日期为 A，则第 k 次评估的目标日 = `A + TDSTOFF + k × TDTGTPAI`（k = 1…`TDNUMRPT`）。例如 A = 2024-03-01，`TDSTOFF = P0D`，`TDTGTPAI = P8W`，则第 1 次目标日 = 2024-04-26，第 2 次 = 2024-06-21。
-9. **计算窗口**：第 1 次最早 = `A + TDSTOFF + TDMINPAI`，最晚 = `A + TDSTOFF + TDMAXPAI`；第 k 次（k>1）最早 = 第 k−1 次目标日 + `TDMINPAI`，最晚 = 第 k−1 次目标日 + `TDMAXPAI`。仍以 A = 2024-03-01、目标 8 周为例：第 1 次允许 2024-04-23 至 2024-05-03。
-10. **填 `TDNUMRPT`**：固定次数模式填计划次数；开放式模式填分析时全研究观察到的最大实际次数，并写在最后一个模式行上。不能填 0，也不能留空（它是 Req）。
-11. **不要从实际数据反推设计**：TD 来自方案，不是从 RS/TR/TU 汇总出来的。用实际评估日期去“拟合”一个 TD，会把依从性差的数据洗成“计划就是这样”，失去评估时间偏倚分析的意义。
-12. **与实际评估对齐**：把 RS/TR/TU 中每次评估的日期与 TD 推出的目标日/窗口比较，计算提前/延后天数；这才是 TD 的用途。TD 本身不存这些差值。
-13. **排序与提交**：按 `TDORDER` 排序；9 个变量全部有值；不添加 `USUBJID`、`VISITNUM`、`ARMCD`、`--DTC` 等列。
-
-> 计算示例（原文第一个模式）：锚点 `ANCH1DT = 2024-03-01`，`TDSTOFF = P0D`，`TDTGTPAI = P8W`，`TDMINPAI = P53D`，`TDMAXPAI = P9W`，`TDNUMRPT = 6`。第 1 次目标日 2024-04-26，允许 2024-04-23 至 2024-05-03；第 2 次目标日 2024-06-21，允许 2024-06-18 至 2024-06-28。
+| 变量 | CT / 格式约束 | 取值示例 | 硬约束与避坑 |
+|---|---|---|---|
+| `DOMAIN` | 固定值 `TD` | `TD` | 来自 `DOMAIN`（`C66734`），固定大写 `TD`。 |
+| `TDANCVAR` | ADaM 变量命名规范（≤8 字符） | `ANCH1DT`, `ANCH2DT` | 必须在提交的 **ADaM `ADSL`** 中真实存在同名数值日期变量。 |
+| `TDSTOFF` | `ISO 8601 duration`（正或零） | `P0D`, `P48W`, `P96W` | 不可为空（无偏移写 `P0D`）；不可写负值或 `48 weeks`。 |
+| `TDTGTPAI` | `ISO 8601 duration` | `P8W`, `P12W`, `P24W` | `P` + 数值 + 单位（`D`=天，`W`=周，`M`=月，`Y`=年）；勿写 `8W`、`56 days`。 |
+| `TDMINPAI` | `ISO 8601 duration` | `P53D`, `P11W`, `P23W` | 须满足 **`TDMINPAI ≤ TDTGTPAI ≤ TDMAXPAI`**。 |
+| `TDMAXPAI` | `ISO 8601 duration` | `P9W`, `P13W`, `P25W` | 换算成天后再比较（如 `P53D ≤ P8W(56D) ≤ P9W(63D)`）。 |
+| `TDNUMRPT` | 正整数 | `6`, `4`, `12`, `17` | 不可为 0 或空（`Req`）。 |
 
 ---
 
-## 5. 与其他域的关系
+## 5. IG 3.4 官方 5 条 Assumptions 逐条全量精讲（PDF pp. 411–412）
 
-- **与 [[TV_试验访视]]（双向）**：TV 管“人到医院的计划”，TD 管“疾病评估的计划”。肿瘤研究中二者经常不同步：访视可能每 3 周一次（给药），影像评估每 8 周一次。不要把 TD 的评估节律抄成 TV 的访视行，也不要用 TV 的 `VISITDY` 代替 TD 的评估窗口。
-- **与 [[TA_试验臂]] / [[TE_试验元素]]（双向）**：TA/TE 定义臂、元素、epoch 的顺序；TD 的评估模式可能跨越多个 epoch（例如从 Treatment Epoch 延伸到 Follow-up）。TD 本身不带 `ARMCD`/`EPOCH`，但方案的评估节律应在 TA/TE 的语境下可解释。
-- **与 [[RS_疾病反应与临床分类]]（双向）**：RS 记录每次实际疾病评估的反应/分类（如 CR/PR/SD/PD）；TD 提供“这次评估本来应该在哪天做、允许的窗口是多少”。二者通过评估日期和评估序号间接对齐，TD 不存 RS 的结果。
-- **与 [[TR_肿瘤结果]] / [[TU_肿瘤识别]]（双向）**：TR 是病灶测量结果，TU 是病灶识别；TD 是这些评估的计划节律。做评估时间偏倚分析时，用 TU/TR 的实际评估日 vs TD 的目标日。
-- **与 [[TM_试验疾病里程碑]] / [[SM_受试者疾病里程碑]]（双向）**：疾病里程碑（如疾病进展）可能触发额外评估或改变评估节律；TM 定义里程碑类型，SM 记录实际发生。若里程碑导致评估模式切换，TD 用新的 `TDORDER` 行表达切换后的节律。
-- **与 [[DM_人口学]]（单向引用）**：TD 的锚点最终来自 ADSL，而 ADSL 的锚点通常由 DM 的 `RFSTDTC`、随机化日、首次给药日等派生。TD 本身不引用 `USUBJID`，但“锚点日”这个概念与 DM 的参考时间体系一致。
-- **与 ADaM ADSL（跨标准，必须说清）**：`TDANCVAR` 指向的变量存在于 ADSL，不在 SDTM。这是 TD 少见的“SDTM 变量引用 ADaM 变量名”的设计，提交时要确保 ADSL 里确实有 `ANCH1DT`/`ANCH2DT` 等变量，且命名一致。
-- **与 [[SUPP_补充限定]]（按需）**：TD 只有 9 个标准变量。若方案还有“评估方法（CT/MRI）”“评估标准版本（RECIST 1.1）”等设计信息，通常放 TS 或方案/define，不建议硬塞进 TD；确需随数据集提交时再考虑 SUPPTD。
-- **与 [[TS_试验汇总]]（单向）**：研究级的设计描述（如“每 8 周做一次影像评估”）也可以在 TS 里有一句摘要，但可计算的节律参数应放 TD；两者不要互相复制整张表。
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | 目的与适用边界 | 用于当疾病评估节律不必然绑定访视时的评估依从性与**评估时间偏倚**分析（特别是 PFS 终点）。**专为 RECIST 设计**，用于 Cheson 等标准可能不合适；非肿瘤研究可用但通常无必要。 |
+| **2** | 锚点变量 `TDANCVAR`（跨标准引 `ADSL`） | 每个评估模式都必须指定锚点变量，且**必须存在于 ADaM `ADSL`**。首个模式默认 `ANCH1DT`；命名遵循 ADaM 规范（`ANCH1DT`、`ANCH2DT`……）。**一个锚点可供多个模式共用**，后续模式用 `TDSTOFF` 区分起点。 |
+| **3** | 偏移变量 `TDSTOFF`（v3.4 统一为非负） | 若某评估模式不恰好从锚点日开始，`TDSTOFF` 表示模式起点相对锚点的偏移。**v3.4 原文已统一规定为 `positive or zero`（正值或零）的 ISO 8601 duration**（消除了早期版本“可负”的冲突描述）。 |
+| **4** | **★ v3.4 新增：模式起点的精确定义** | 一个评估模式由**“一系列等长间隔 + 每个间隔后的一次评估”**组成。因此，**模式中的第 1 次评估计划发生在：`锚点日期 + TDSTOFF + TDTGTPAI`**！**基线评估（Baseline）通常前面没有间隔，因此不计入评估模式。** |
+| **5** | 何时不应创建 TD | 当疾病评估节律**可能因单个受试者而异**时（例如第一阶段完成由事件驱动），**不应创建 TD 数据集**。 |
+
+> [!warning] IG 3.4 原文 3 处著名笔误/勘误（PDF pp. 413–414）
+> 1. **Example 2 正文 vs 表格（p.413）**：Row 2 正文说允许上下限为 `"-1 week and +1 week"`（应为 `P7W` / `P9W`），但下方 `td.xpt` 表中 Row 2 印成了 **`P53D` / `P9W`**（复制自 Row 1）。实战写 Spec 应以**方案真实窗口**为准！
+> 2. **Example 3 表头拼写（p.414）**：`td.xpt` 表头误印为 **`TDTGPAI`**（少了一个 `T`）；正确标准变量名是 **`TDTGTPAI`**。
+> 3. **Example 3 正文 vs 表格（p.414）**：第 3 条说明文字写 `"from week 96 and repeats every 24 weeks (week 120, week 144, etc.)"`（从 Example 1 复制残留），而 `td.xpt` Row 3 实际值为 **`ANCH2DT`, `P0D`, `P12W`, `P11W`, `P13W`, `17`**（匹配扩展期再基线后每 12 周评估的图景）。
 
 ---
 
-## 6. 完整示例记录
+## 6. 核心难点深度剖析：目标日与允许窗口计算模型
 
-下面演示一个肿瘤研究：主研究阶段每 8 周评估一次、共 6 次；第 48 周后改为每 12 周一次、共 4 次；第 96 周后改为每 24 周一次、开放式；部分受试者进入扩展期后重新基线，使用第二个锚点 `ANCH2DT`。所有行都以 `STUDYID = ABC-001` 提交。
+按 **IG 3.4 新增 Assumption 4**，每个评估模式的时间轴几何关系如下：
+
+```text
+  ANCH1DT
+  (基线不计入)  TDSTOFF=P0D                 TDSTOFF=P48W                   TDSTOFF=P96W
+     │◄───────── Pattern 1 (每8周×6次) ────────►│◄──── Pattern 2 (每12周×4次) ────►│◄─ Pattern 3 (每24周,开放) ─►
+     ├─────┬─────┬─────┬─────┬─────┬─────┬───────┼────────┼────────┼────────┼──────┼─────────────┼────────────▶
+     0     W8    W16   W24   W32   W40   W48    W60      W72      W84      W96    W120          W144
+          (P8W)                                (+P12W)                           (+P24W)
+         [P53D..P9W]                         [P11W..P13W]                      [P23W..P25W]
+```
+
+**通用精确公式**（设锚点日期为 `A`）：
+
+| 评估序号（模式内第 `k` 次，`k = 1…TDNUMRPT`） | 目标日（Target Date） | 允许窗口（Earliest ~ Latest） |
+|---|---|---|
+| **第 1 次评估（`k = 1`）** | `A + TDSTOFF + TDTGTPAI` | `[A + TDSTOFF + TDMINPAI,  A + TDSTOFF + TDMAXPAI]` |
+| **第 `k` 次评估（`k > 1`）** | `A + TDSTOFF + k × TDTGTPAI` | `[第 (k-1) 次目标日 + TDMINPAI,  第 (k-1) 次目标日 + TDMAXPAI]` |
+
+> **算例演练**（设 `ANCH1DT = 2024-03-01`）：
+> - **Pattern 1**（`TDSTOFF=P0D`, `TDTGTPAI=P8W`, `TDMINPAI=P53D`, `TDMAXPAI=P9W`, `TDNUMRPT=6`）：
+>   - 第 1 次（W8）：目标 `2024-04-26`（+56 天），允许 `2024-04-23`（+53 天）至 `2024-05-03`（+63 天）。
+>   - 第 6 次（W48）：目标 `2025-01-31`（+336 天），允许 `2025-01-28` 至 `2025-02-07`。
+> - **Pattern 2**（`TDSTOFF=P48W`, `TDTGTPAI=P12W`, `TDMINPAI=P11W`, `TDMAXPAI=P13W`, `TDNUMRPT=4`）：
+>   - 第 1 次（W60 = 48W + 12W）：目标 = `2024-03-01 + 48W + 12W = 2025-04-25`，允许 `[W48 + 11W, W48 + 13W]`（即 `2025-04-18` 至 `2025-05-02`）。
+
+---
+
+## 7. IG 3.4 官方 3 个 Examples 全量精编（PDF pp. 412–414）
+
+### 7.1 Example 1：单锚点三段变间隔（含开放式模式）〔PDF p.412〕
+
+同一锚点 `ANCH1DT`：① 前 6 次每 8 周（W8–W48，窗 −3 天/+1 周）；② 随后 4 次每 12 周（W60–W96，窗 ±1 周）；③ 随后每 24 周直至进展（W120+，窗 ±1 周，分析时观察到最大 12 次）。
 
 | STUDYID | DOMAIN | TDORDER | TDANCVAR | TDSTOFF | TDTGTPAI | TDMINPAI | TDMAXPAI | TDNUMRPT |
-|---|---|---|---|---|---|---|---|---|
-| ABC-001 | TD | 1 | ANCH1DT | P0D | P8W | P53D | P9W | 6 |
-| ABC-001 | TD | 2 | ANCH1DT | P60W | P12W | P11W | P13W | 4 |
-| ABC-001 | TD | 3 | ANCH1DT | P120W | P24W | P23W | P25W | 12 |
-| ABC-001 | TD | 4 | ANCH2DT | P0D | P12W | P11W | P13W | 8 |
+|---|---|---:|---|---|---|---|---|---:|
+| ABC123 | TD | 1 | `ANCH1DT` | **`P0D`** | `P8W` | `P53D` | `P9W` | 6 |
+| ABC123 | TD | 2 | `ANCH1DT` | **`P48W`** | `P12W` | `P11W` | `P13W` | 4 |
+| ABC123 | TD | 3 | `ANCH1DT` | **`P96W`** | `P24W` | `P23W` | `P25W` | 12 |
 
-**这个例子在演示什么**：
+### 7.2 Example 2：双周期交叉 + Rest 休息期 + 双锚点〔PDF p.413〕
 
-- 行 1：第一个模式从 `ANCH1DT` 当天开始（`P0D`），每 8 周一次，共 6 次（第 8、16、24、32、40、48 周）；窗口为提前 3 天到延后 1 周（`P53D` 到 `P9W`）。
-- 行 2：第二个模式不是从上一段结束（第 48 周）当天开始，而是从锚点后第 60 周开始，所以 `TDSTOFF = P60W`；每 12 周一次，共 4 次（第 60、72、84、96 周）；窗口 ±1 周。
-- 行 3：第三个模式从锚点后第 120 周开始（`P120W`），每 24 周一次，开放式；`TDNUMRPT = 12` 表示分析时全研究在该模式下观察到的最大实际评估次数是 12 次，不是“计划 12 次”。
-- 行 4：扩展期受试者重新基线，改用 `ANCH2DT`；`TDSTOFF = P0D` 表示从扩展期基线当天开始，每 12 周一次，共 8 次。注意 `TDORDER` 仍按研究内模式顺序编号，`TDANCVAR` 可以换。
-- 这四行合起来才构成完整的评估节律；单独看任何一行都不够。TD 的价值在于“分段”，而不是“一条公式走到底”。
+周期 1 按 `ANCH1DT` 每 8 周评估直至进展（最大实际 6 次）；中间有 **28 天 Rest 期（不建 TD 行！必须在 TA/TE 中体现）**；周期 2 重新基线，从 `ANCH2DT` 起每 8 周评估直至进展（最大实际 4 次）。
 
----
+| STUDYID | DOMAIN | TDORDER | TDANCVAR | TDSTOFF | TDTGTPAI | TDMINPAI | TDMAXPAI | TDNUMRPT |
+|---|---|---:|---|---|---|---|---|---:|
+| ABC123 | TD | 1 | `ANCH1DT` | `P0D` | `P8W` | `P53D` | `P9W` | 6 |
+| ABC123 | TD | 2 | `ANCH2DT` | `P0D` | `P8W` | `P53D`\* | `P9W` | 4 |
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+*\*注：正文描述周期 2 窗口为 `±1 week`（对应 `P7W`/`P9W`），但原文表格误印为 `P53D`/`P9W`。*
 
-1. **`TDANCVAR` 写成了日期值**：填了 `2024-03-01`，而不是 `ANCH1DT`。它必须是 ADSL 中真实存在的变量名；P21 常见提示大意是“引用的锚点变量在数据集中不存在”。
-2. **ADSL 里根本没有锚点变量**：TD 写了 `ANCH1DT`，但 ADSL 没有这一列，或命名不一致（`ANCHDT1`、`ANCH1`），导致审阅者无法计算计划日。
-3. **`TDSTOFF`/`TDTGTPAI`/`TDMINPAI`/`TDMAXPAI` 不是 ISO 8601 duration**：写成 `8 weeks`、`56 days`、`每8周`、`8W`。必须是 `P8W`、`P56D` 这种格式。
-4. **把窗口写成带符号的偏差**：`TDMINPAI = -3 days`、`TDMAXPAI = +1 week`。规范要求 ISO duration，且示例用的是从参照点起算的绝对时长（`P53D`/`P9W`）。
-5. **窗口与目标逻辑矛盾**：`TDMINPAI` 大于 `TDTGTPAI`，或 `TDMAXPAI` 小于 `TDTGTPAI`；或目标 8 周、窗口却写成 `P3D`/`P7D`（把“提前 3 天/延后 1 周”误当成绝对时长）。
-6. **`TDSTOFF` 指向了上一段的结束**：第二段从第 60 周开始却写 `P48W`，导致算出来的第一次评估早了 12 周。
-7. **`TDNUMRPT` 为空或为 0**：它是 Req；开放式模式也不能留空，应填分析时观察到的最大实际次数。
-8. **`TDNUMRPT` 填的是“计划次数”而非“实际最大次数”**：开放式模式方案没写次数，却随手填 1 或 0；或把某个受试者的评估次数当成全研究最大值。
-9. **在 TD 里加受试者级变量**：出现 `USUBJID`、`VISITNUM`、`--DTC`、`ARMCD`，或为每一次评估建一行。TD 是研究级设计表，不是执行表。
-10. **评估节律因受试者而异，却硬建 TD**：例如第一阶段完成由事件驱动、每个人进入下一阶段的时间不同；这时 TD 的固定模式无法描述，原文明确不应创建。
-11. **把休息期建成一行**：休息期没有疾病评估，不应占 TD 行；它应在 TA/TE 的 epoch/element 中表达。
-12. **`TDORDER` 重复或不连续**：同一研究内两个模式用同一个 `TDORDER`，Key 冲突；或跳号导致排序含义不清。
-13. **第二个模式换了锚点却没更新 `TDANCVAR`**：仍在用 `ANCH1DT`，但实际是从扩展期基线 `ANCH2DT` 起算，算出的日期整体偏移。
-14. **把实际评估结果塞进 TD**：例如加一列“最佳总体反应”。TD 只描述计划，结果属于 RS。
+### 7.3 Example 3：随机治疗期 + 扩展治疗期再基线〔PDF p.414〕
+
+随机期前 6 次每 8 周（W8–W48），随后每 12 周直至进展（开放式，最大 17 次）；部分受试者进入扩展期再基线，切换至 `ANCH2DT` 并重新按每 12 周评估直至进展（开放式，最大 17 次）。
+
+| STUDYID | DOMAIN | TDORDER | TDANCVAR | TDSTOFF | TDTGTPAI\* | TDMINPAI | TDMAXPAI | TDNUMRPT |
+|---|---|---:|---|---|---|---|---|---:|
+| ABC123 | TD | 1 | `ANCH1DT` | `P0D` | `P8W` | `P53D` | `P9W` | 6 |
+| ABC123 | TD | 2 | `ANCH1DT` | **`P48W`** | `P12W` | `P11W` | `P13W` | 17 |
+| ABC123 | TD | 3 | `ANCH2DT` | **`P0D`** | `P12W` | `P11W` | `P13W` | 17 |
+
+*\*注：已修正原文表头拼写笔误 `TDTGPAI` → `TDTGTPAI`。*
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 8. Spec 撰写与 SAS 编程派生实战手册
 
-- **TD 在 v3.4 未见结构性重写**：仍是 Trial Design 域，仍是 “one record per planned constant assessment period”，仍以 `TDORDER`、`TDANCVAR`、`TDSTOFF`、`TDTGTPAI`、`TDMINPAI`、`TDMAXPAI`、`TDNUMRPT` 为核心，仍没有 `USUBJID`、`--SEQ`、`ARMCD`。
-- v3.4 的试验设计域整体仍以“计划 vs 实际”的分工组织；TD 与 RS/TR/TU 的边界不变。
-- 原文 spec 行标注 **Trial Design, Version 3.2**，不是 SDTMIG 版本；升级 IG 时不要把这个版本号一起改掉。
-- v3.4 的 CT 包可能更新，但 TD 的 9 个变量里，`TDANCVAR` 的值是**变量名**，`TDSTOFF`/`TDTGTPAI`/`TDMINPAI`/`TDMAXPAI` 是 **ISO 8601 duration**，其余是编号/次数，并不是常规意义上的 CT 变量；升级时真正要复核的是项目 ADSL 的锚点命名与 define 声明。
-- 全项目级差异见 [[10_版本差异_v3.3与v3.4]]；TD 本身没有像 SV、GF、CP、BE、BS、RELSPEC 那样的新增/退役变化。
+### 8.1 编写 TD Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Dataset=`TD`、Label=`Trial Disease Assessments`、Class=`TRIAL DESIGN`、Structure=`One record per planned constant assessment period`、Keys=`STUDYID, TDORDER`、IsReferenceData=`Yes`。 |
+| **`Variables`** | 严格 9 列物理顺序，**全部为 `Req`**；`TDORDER`/`TDNUMRPT` 为 `Num`，其余 7 列为 `Char`；4 个间隔/偏移列格式写 `ISO 8601 duration`。 |
+| **`Methods`** | 写清：① 是否适用 TD（RECIST 固定节律）；② `ANCH1DT`/`ANCH2DT` 在 ADSL 中的派生口径（如随机化日/扩展期首剂日）；③ **明确按 Assumption 4 定义 `TDSTOFF`**；④ 开放式 `TDNUMRPT` 的动态统计规则（锁库更新）。 |
+| **`CodeLists`** | `DOMAIN` 固定 `TD`；无需外部 CT。 |
+| **`ValueLevel`** | 无。 |
+
+### 8.2 SAS 创建 `TD` 及开放式 `TDNUMRPT` 校验模板
+
+```sas
+/* 1. 由方案评估模式表生成 TD（实际 TDNUMRPT 可在开放式模式按 RS/TR 动态更新） */
+data sdtm.td;
+    length STUDYID $20 DOMAIN $2 TDORDER 8 TDANCVAR $8
+           TDSTOFF $20 TDTGTPAI $20 TDMINPAI $20 TDMAXPAI $20 TDNUMRPT 8;
+    input TDORDER TDANCVAR $ TDSTOFF $ TDTGTPAI $ TDMINPAI $ TDMAXPAI $ TDNUMRPT;
+    STUDYID = "ABC-001";
+    DOMAIN  = "TD";
+    datalines;
+1 ANCH1DT P0D  P8W  P53D P9W  6
+2 ANCH1DT P48W P12W P11W P13W 4
+3 ANCH1DT P96W P24W P23W P25W 12
+;
+run;
+
+proc sort data=sdtm.td nodupkey;
+    by STUDYID TDORDER;
+run;
+
+/* 2. 简易 ISO 8601 duration 转天数函数式校验：确认 TDMINPAI <= TDTGTPAI <= TDMAXPAI */
+data qc_td_check;
+    set sdtm.td;
+    array durs[4] $20 TDSTOFF TDTGTPAI TDMINPAI TDMAXPAI;
+    array days[4]     _off _tgt _min _max;
+    do i = 1 to 4;
+        _num = input(compress(durs[i], '', 'kd'), best.);
+        _unit = upcase(substr(strip(durs[i]), lengthn(strip(durs[i])), 1));
+        if _unit = 'D' then days[i] = _num;
+        else if _unit = 'W' then days[i] = _num * 7;
+        else if _unit = 'M' then days[i] = _num * 30.4375;
+        else if _unit = 'Y' then days[i] = _num * 365.25;
+    end;
+    if not (_min <= _tgt <= _max) then put "ERR" "OR: 窗口与目标逻辑矛盾 TDORDER=" TDORDER;
+    if _off < 0 then put "ERR" "OR: TDSTOFF 不可为负 TDORDER=" TDORDER;
+    if missing(TDNUMRPT) or TDNUMRPT <= 0 then put "ERR" "OR: TDNUMRPT 非法 TDORDER=" TDORDER;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 / 标准 | 关键勾稽规则（QC 必查） |
+|---|---|
+| **ADaM `ADSL`**（跨标准） | **硬性依赖**：`TD.TDANCVAR` 的每一个取值（如 `ANCH1DT`、`ANCH2DT`）**必须真实存在于提交的 `ADSL`** 数据集中且为日期变量，定义在 ADRG/cSDRG 中双端一致。 |
+| [[RS_疾病反应与临床分类]] | RS 记录实际反应评估（如 CR/PR/SD/PD）；用 RS 的实际评估日期减去 ADSL 锚点日期，与 TD 推算的目标日/窗口对比以分析评估时间偏倚。 |
+| [[TR_肿瘤结果]] / [[TU_肿瘤识别]] | TR/TU 记录病灶识别与测量日期；同样是评估依从性比对的实际数据端。 |
+| [[TV_试验访视]] | TV 管“到院访视”，TD 管“疾病评估节律”；二者经常不同步，不要互相抄表。 |
+| [[TA_试验臂]] / [[TE_试验元素]] | 例 2 中 Rest 休息期不进 TD，但必须在 TA/TE 中完整定义。 |
+| [[TM_试验疾病里程碑]] / [[SM_受试者疾病里程碑]] | 若疾病里程碑（如进展）触发进入扩展期再基线，可在 TD 中以新锚点 `ANCH2DT` 建后续模式。 |
+| [[TS_试验汇总]] | 方案评估概述可在 TS 简要体现，但结构化可计算的节律参数只放 TD。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **偏移** | 沿用旧误区将第 2 段 `TDSTOFF` 写成首次评估日（`P60W` 而非 `P48W`） | 严格遵循 **v3.4 Assumption 4**：指向第 2 段**首个间隔起点**（`P48W`） |
+| **锚点** | `TDANCVAR` 写成日期（`2024-03-01`）；或 `ADSL` 中无同名变量 | 填 ADSL 中真实存在的变量名（如 `ANCH1DT`） |
+| **格式** | 写成 `8 weeks`、`8W`、`-3 days`、`+1 week` | 严格 `ISO 8601 duration` 绝对时长（`P8W`、`P53D`、`P9W`） |
+| **逻辑** | `TDMINPAI > TDTGTPAI` 或 `TDSTOFF` 为负值 | 必须非负且满足 `TDMINPAI ≤ TDTGTPAI ≤ TDMAXPAI` |
+| **次数** | 开放式模式 `TDNUMRPT` 留空、填 0 或填“计划次数” | 锁库时统计全研究任意受试者在该模式下的最大实际评估次数 |
+| **结构** | 加 `USUBJID`、`ARMCD`、`TDPAICND`；把 Rest 期建成一行；事件驱动时硬建 TD | 严格仅 9 列；Rest 期不建行；因人而异时**不建 TD** |
+
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
+
+| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+|---|---|---|
+| `SD0002` / 必填变量缺失 | 任意 9 个 `Req` 变量为空（尤其是 `TDSTOFF` 漏填 `P0D`、`TDNUMRPT` 空） | **真错，必改**。9 列全部 `Req`，无偏移填 `P0D`。 |
+| ISO 8601 duration 格式校验错误 | 漏前缀 `P`、写了负号或英文单词 | **真错，必改**。统一为 `P<n><D/W/M/Y>`。 |
+| `TDANCVAR` 与 ADSL 不一致（人工/跨标准核查） | `TD` 引用 `ANCH1DT`，但 `ADSL` 叫 `ANCHDT1` 或未提交该列 | **真错，必改**。在 cSDRG 与 ADRG 同步注明锚点派生规则：*"TDANCVAR references anchor date variable(s) ANCH1DT (randomization date) / ANCH2DT (extension baseline date) in ADaM ADSL."* |
+| 为什么未提交 `TD`？（cSDRG 说明） | 评估节律因受试者而异、或非 RECIST 研究 | 在 cSDRG 引用 Section 7.3.2 Assumption 1 & 5：*"TD was not created because the disease assessment schedule is tied to clinic visits / varies by subject (event-driven)."* |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.458）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **★ 新增 Assumption 4** | 未明确定义评估模式起点（容易把 `TDSTOFF` 错填成首次评估时间） | **明确澄清**：模式起点 = **首个评估间隔的起点**；首次评估 = `锚点 + TDSTOFF + TDTGTPAI`；基线评估不计入模式（Appendix E p.458） | **必改！** 复核所有 `TDORDER > 1` 行的 `TDSTOFF`（如将误填的 `P60W`/`P120W` 修正为 `P48W`/`P96W`）。 |
+| **★ 修正 Example 1 & 3 图表** | 旧图与 `TDSTOFF` 数值存在歧义/错误 | 更新示意图并**修正 `TDSTOFF` 取值**（Appendix E p.458） | 对照本文第 7 节验证项目 Spec 逻辑。 |
+| **`TDSTOFF` 符号一致性** | Assumptions 中曾提到可正可负，与 Notes 冲突 | **统一为正值或零**（Assumption 3 p.411） | 确保所有 `TDSTOFF` ≥ 0（如 `P0D`、`P48W`）。 |
+| **ISO 格式列描述** | 较笼统 | 细化为 **`ISO 8601 duration`** | 同步更新 Variables Spec 与 Define-XML。 |
+| **域级版本号** | `Trial Design, Version 3.2` | **移除域级版本号**（Appendix E §2.5 p.453） | 仅保留 TS 中 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
+
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| TD 描述与变量规范表（Specification，9 变量全 `Req`） | 410–411 |
+| TD Assumptions 1–5（含新增 Assumption 4） | 411–412 |
+| Example 1（单锚点 3 段变间隔，含开放式） | 412 |
+| Example 2（双周期交叉 + Rest + 双锚点） | 413 |
+| Example 3（随机 + 扩展再基线，表头 `TDTGPAI` 笔误） | 414 |
+| Appendix E（v3.4 相对 v3.3 TD 修订：Assumption 4 与 `TDSTOFF` 修正） | 453, 458 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：在 `td.xpt` 中，`TDANCVAR = "ANCH1DT"` 表示什么？这个变量必须存在于 SDTM 还是 ADaM？
+> `TDANCVAR` 存放的是**变量名字符串**（不是日期值），它必须真实存在于 **ADaM `ADSL`** 数据集中（保存受试者级的锚点日期，默认首个模式用 `ANCH1DT`）。
+
+> [!question]- 题 2：某肿瘤研究前 6 次每 8 周评估（W8、W16、W24、W32、W40、W48），第 2 段从 W48 之后改为每 12 周评估（W60、W72、W84、W96）。按 IG 3.4 新增 Assumption 4，第 2 行的 `TDSTOFF` 应该填 `P48W` 还是 `P60W`？
+> **填 `P48W`。** 因为模式起点是**首个间隔的起点**，第 2 段第 1 次评估发生在 `锚点 + TDSTOFF (P48W) + TDTGTPAI (P12W) = W60`。
+
+> [!question]- 题 3：基线肿瘤评估（Baseline CT）应该计入 TD 的第 1 个评估模式吗？
+> **不应计入**（Assumption 4）。基线评估前面没有评估间隔，而 TD 模式定义为“等长间隔 + 评估”的序列。
+
+> [!question]- 题 4：方案写“每 8 周一次，允许提前 3 天、延后 1 周”。`TDMINPAI` 和 `TDMAXPAI` 分别怎么填？能填 `-3D` 和 `+1W` 吗？
+> **填 `P53D` 和 `P9W`**（绝对时长，满足 `P53D ≤ P8W(56D) ≤ P9W(63D)`）。**严禁**填 `-3D`、`+1W`。
+
+> [!question]- 题 5：如果肿瘤研究两个治疗组（Arm A vs Arm B）的影像评估节律完全不同，能给 TD 加一列 `ARMCD` 吗？
+> **不能。** v3.4 TD 规范表只有 9 个标准变量，没有 `ARMCD`。遇到臂间节律不同属于标准模型局限，需在方案/Define/cSDRG/ADaM 层面补充说明，不可擅自添加非标准列。
+
+> [!question]- 题 6：周期 1 和周期 2 之间有一段 28 天的 Rest 休息期（不做影像评估），要在 TD 中为它建一行吗？
+> **不要**（Example 2）。Rest 期没有疾病评估，不占 TD 行，但必须在 [[TA_试验臂]] 和 [[TE_试验元素]] 中体现。
+
+> [!question]- 题 7：如果方案最后一段写“每 24 周评估一次直至疾病进展或死亡”，没有写固定总次数，`TDNUMRPT` 怎么填？能留空吗？
+> **不能留空**（TD 全部 9 个变量均为 `Req`）。必须在锁库/分析时统计全研究**任意受试者在该模式下实际发生的最大评估次数**并填入 `TDNUMRPT`。
 
 ---
 

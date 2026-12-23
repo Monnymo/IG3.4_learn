@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 特殊用途域
   - SM
+  - Spec参考
 category: 特殊用途域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -14,217 +15,410 @@ related:
   - "[[MH_病史]]"
   - "[[CE_临床事件]]"
   - "[[DS_处置]]"
+  - "[[AE_不良事件]]"
+  - "[[FA_发现类About总论]]"
   - "[[DM_人口学]]"
+  - "[[SV_受试者访视]]"
+  - "[[CO_评论]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # SM 受试者疾病里程碑（Subject Disease Milestones）
 
-> 一句话：SM 把“疾病病程中的关键节点”（如首次诊断、第一次低血糖事件）按时间排成一条受试者级的时间线；每个节点的类型由 [[TM_试验疾病里程碑]] 在试验层面定义，具体发生情况则来自 MH、CE 等父域记录。
->
-> 读者定位：零基础。读完能分清疾病里程碑与“研究处置里程碑”，能看懂 `MIDS`/`MIDSTYPE`，能判断一条记录该进 SM、MH、CE 还是 DS。
+> [!summary] 定位：写 SM Spec 的单点参考手册（无需再翻 IG 3.4）
+> - SM 是**受试者级“疾病大事记时间线”**（Special Purpose）：仅记录在 [[TM_试验疾病里程碑]] 中预先定义过的**疾病里程碑实例及其起止时间**，不重复存储病史/事件的全部详情。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.4（PDF 第 84–86 页）** 及联动章节（3.2.1 / 4.4 p.49–50 / 7.3.3 `TM` p.415 / Appendix E p.455）的全部元数据、**10 个标准变量逐字规范**、**受控与命名规则**、**3 条官方 Assumptions（含 2a/2b、3a–3d）**、**官方 Example 1（`SM + TM + MH + CE` 四表联动 + 原文排版勘误）**、**Spec/SAS 实战与 P21 核查对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[SM_Variables_IG34.csv](../11_Spec模板库/SM_Variables_IG34.csv)（10 个标准变量，UTF-8 with BOM）。
 
-分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TM_试验疾病里程碑]]、[[MH_病史]]、[[CE_临床事件]]、[[DS_处置]]、[[DM_人口学]]
-
----
-
-## 1. 用途与适用场景
-
-SM 是 **Special Purpose** 域，回答的问题是：**“这个受试者的疾病，在时间轴上经历了哪些关键节点？”**
-
-先要理解“Disease Milestone（疾病里程碑）”是什么。它不是“研究流程上的里程碑”（如知情、随机、首次给药），而是**疾病本身发展过程中的、方案关心的观测或活动**，例如：
-
-- 糖尿病的**首次诊断**（Initial diagnosis of diabetes）；
-- 试验期间发生的**低血糖事件**（Hypoglycemic event）；
-- 肿瘤研究中方案定义的**疾病进展**、**首次缓解**等（是否作为里程碑取决于方案）；
-- 某个疾病相关的操作或干预（如果方案把它定义为里程碑）。
-
-这些“类型”由 [[TM_试验疾病里程碑]] 在**试验层面**统一定义：`MIDSTYPE`（类型名）、`TMDEF`（定义）、`TMRPT`（是否可重复）。SM 则记录**每个受试者**实际发生了哪些里程碑、什么时候发生。一个定义在 TM，一个实例在 SM。
-
-**什么时候用 SM：**
-
-- 方案明确列出了“疾病里程碑”，并用 [[TM_试验疾病里程碑]] 定义了类型。
-- 需要给审阅者一条简洁的“疾病时间线”，而不是让他在 MH/CE 的几十条记录里自己找。
-- 里程碑会触发后续数据收集（例如发生低血糖事件后要填一份事件表），SM 提供时间锚点。
-- 研究关注“诊断时间”“事件发生时间”与用药、访视、结局的关系。
-
-**什么时候不用 SM / 不能用 SM 表达：**
-
-- **研究处置里程碑**：知情同意、随机、首次给药、完成、退出、失访、死亡——这些进 [[DS_处置]]，不是疾病里程碑。
-- **完整的病史记录**：进 [[MH_病史]]；SM 只是从 MH 中挑出“里程碑”并概括时间，不替代 MH 的 `MHTERM`、`MHDECOD`、`MHEVDTYP` 等细节。
-- **完整的临床事件记录**：进 [[CE_临床事件]]；SM 只记录被定义为里程碑的那些事件的时间，不记录事件的全部属性。
-- **不良事件**：进 [[AE_不良事件]]；除非方案明确把某个 AE 定义为疾病里程碑，否则不要为了“时间线好看”把 AE 塞进 SM。
-- **对事件的测量/评估**：进 [[FA_发现类About总论]]；SM 不做“关于事件的发现”。
-- **没有 TM 的“自创里程碑”**：SM 的 `MIDSTYPE` 必须来自 TM；不能只在 SM 里写一个 TM 没有的类型。
-
-> **零基础提示：SM 是“索引/时间线”，不是原始数据**
-> SM 的信息通常**来自其他域**：诊断来自 MH，低血糖事件来自 CE。SM 自己不重复记录 `MHTERM`、`CETERM` 这些细节，只记录“实例名（`MIDS`）+ 类型（`MIDSTYPE`）+ 起止时间”。
-> 可以把它想成一份“疾病大事记”：大事记本身不是病历，但它让你一眼看到“哪年诊断、哪几次事件、相隔多久”。真正的病历细节仍在 MH/CE 里。
+分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 试验层面定义域：[[TM_试验疾病里程碑]] ｜ 相关：[[MH_病史]]、[[CE_临床事件]]、[[DS_处置]]、[[DM_人口学]]
 
 ---
 
-## 2. 数据集结构
+## 1. SM 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准**：SM 只回答一个问题——**“这个受试者的疾病在病程时间轴上，经历了哪些方案预先定义（已写入 `TM`）的关键节点？”** 它是从 `MH`、`CE`（或特定干预/发现域）提炼出的**时间线索引**，**不是**原始观测域的副本。
+
+| ✅ 放 SM | ❌ 不放 SM（应放哪里） |
 |---|---|
-| 所属类别 | Special Purpose（特殊用途域） |
-| 数据集文件 | `sm.xpt` |
-| 数据集 Label | Subject Disease Milestones — Special Purpose, Version 3.4 |
-| 结构（one record per …） | **One record per Disease Milestone per subject**（每个受试者的每个疾病里程碑实例一行） |
-| Key | `STUDYID, USUBJID, SMSEQ` |
-| 是否有 `--SEQ` | **有**，`SMSEQ` 为 Req，且建议与时间顺序一致 |
-| 典型记录量级 | 很少；每人通常 1～几条，最多几十条（取决于 TM 定义了多少种、可重复多少次） |
-| 排序 | 按 `USUBJID, SMSEQ` 排序 |
-| 变量前缀 | `SM` |
-| 首次出现版本 | SDTMIG **v3.2** 起新增（与 TM 一同引入）；v3.4 沿用 |
+| 已在 `TM` 中定义的**首次疾病诊断**（如糖尿病首次确诊 `DIAG`）的时间线摘要 | **研究流程/处置里程碑**（知情同意、随机、首次给药、完成、退出、失访、死亡）→ [[DS_处置]] |
+| 已在 `TM` 中定义的**疾病关键事件**（如试验期间的低血糖发作 `HYPO1`、`HYPO2`）的起止时间 | 完整的病史记录（`MHTERM`、`MHDECOD`、`MHPRESP` 等）→ [[MH_病史]] |
+| 已在 `TM` 中定义的**疾病相关干预/发现**时间节点（如有） | 完整的临床事件记录（`CETERM`、`CEDECOD`、`CECAT` 等）→ [[CE_临床事件]] |
+| | 普通不良事件（除非方案明确定义为疾病里程碑并写入 `TM`）→ [[AE_不良事件]] |
+| | 针对疾病里程碑做的测量/评估（如低血糖发生时血糖值）→ [[FA_发现类About总论]] / 对应 Findings 域（用 `RELMIDS` 关联） |
+| | `TM` 里**不存在**的“自创里程碑” → **严禁**（必须先有 `TM`，再有 `SM`） |
 
-**一句话判断“什么进 SM、什么不进”**：**只有 TM 中定义过的疾病里程碑，才在 SM 中为受试者建行；SM 记录的是“实例 + 时间”，不是“疾病的所有细节”。** 一条 SM 记录通常对应父域（MH/CE 等）中的一条“里程碑记录”，二者通过 `MIDS` 关联。
+> [!note] 并非每个研究都需要 SM
+> 只有方案明确定义了会触发数据收集的“疾病里程碑”，并且提交了 [[TM_试验疾病里程碑]]（`tm.xpt`）时，才需要生成 `sm.xpt`。常规无此类设计的试验不提交 SM 是完全正常的。
 
-SM 不是每个研究都必须有。只有方案定义了疾病里程碑、并提交了 TM 时，才需要 SM；如果研究没有这类需求，不提交 SM 也是正常的。
+**DS、MH、CE、SM 四域易混边界速查表**：
 
----
-
-## 3. 变量逐个说明
-
-按原文规范表顺序列出全部 **10 个变量**。
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `SM` | 本域缩写，每行都填 `SM`；v3.4 源表 Label 为 Domain Abbreviation |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 受试者唯一标识，必须与 DM 一致 |
-| SMSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 同一受试者内唯一的里程碑序号，建议按时间顺序 |
-| MIDS | Disease Milestone Instance Name | Char | Topic | Req | 如 `DIAG`、`HYPO1`、`HYPO2` | **里程碑实例名**；同一受试者内唯一；可重复类型通常以序号结尾 |
-| MIDSTYPE | Disease Milestone Type | Char | Record Qualifier | Req | 如 `DIAGNOSIS`、`HYPOGLYCEMIC EVENT` | **里程碑类型**，必须与 TM 中的 `MIDSTYPE` 一致 |
-| SMSTDTC | Start Date/Time of Milestone | Char | Timing | Exp | ISO 8601 | 里程碑开始日期时间；如果是 finding，则表示该里程碑的日期 |
-| SMENDTC | End Date/Time of Milestone | Char | Timing | Exp | ISO 8601 | 里程碑结束日期时间；没有结束或未收集时为空 |
-| SMSTDY | Study Day of Start of Milestone | Num | Timing | Exp | 整数，无 0 | 里程碑开始的研究日，按 `SMSTDTC - RFSTDTC` 计算 |
-| SMENDY | Study Day of End of Milestone | Num | Timing | Exp | 整数，无 0 | 里程碑结束的研究日，按 `SMENDTC - RFSTDTC` 计算 |
-
-### 易混变量补充
-
-- **`MIDS` 与 `MIDSTYPE`**：`MIDSTYPE` 是“哪一种病”，`MIDS` 是“这一次具体的哪一个”。例如 `MIDSTYPE = HYPOGLYCEMIC EVENT` 可以对应 `MIDS = HYPO1`、`HYPO2`；`MIDSTYPE = DIAGNOSIS` 只发生一次，`MIDS` 可以就叫 `DIAG`。
-- **`MIDS` 的命名规则**：可重复类型（TM 中 `TMRPT = "Y"`）的 `MIDS` 通常是 `MIDSTYPE` 的缩写 + 从 1 开始的序号，序号反映发生的时间顺序，如 `HYPO1`、`HYPO2`。只发生一次的类型（`TMRPT = "N"`）可以直接用 `MIDSTYPE`，也可以用缩写。`MIDS` 必须在同一受试者内唯一。
-- **`SMSTDTC` 与 `SMENDTC`**：`SMSTDTC` 是“关键时间”，Assumption 明确说 must be populated；`SMENDTC` 次要，finding 没有结束时间、事件尚未结束或未收集时可以为空。
-- **`SMSTDY` 与 `SMENDY`**：分别由 `SMSTDTC`、`SMENDTC` 减去 DM 的 `RFSTDTC` 得到；研究日没有 0，参考日当天为 1。**如果日期只有年或只有年月，研究日不计算**（不是算成 1 月 1 日）。
-- **SM 没有 `--OCCUR`/`--PRESP`**：SM 中有一条记录，本身就表示该里程碑发生了；没有“是否发生”的标志变量。不要自创 `SMOCCUR`。
-- **`SMSEQ` 与 `MIDS`**：`SMSEQ` 是记录序号（1、2、3…），`MIDS` 是实例名（`DIAG`、`HYPO1`…）。二者都唯一，但用途不同；不要用 `SMSEQ` 代替 `MIDS`，也不要用 `MIDS` 排序代替 `SMSEQ`。
-
-**关于父域中的 `MIDS`、`RELMIDS`、`MIDSDTC`**：这三个是“疾病里程碑时间”相关变量，可以出现在其他域中，但含义不同：
-
-- 父域记录**本身就是里程碑**时，在父域记录上填 `MIDS`（如 MH 的诊断记录填 `MIDS = "DIAG"`，CE 的低血糖事件填 `MIDS = "HYPO1"`），**不填** `RELMIDS`/`MIDSDTC`。
-- 父域记录**不是里程碑、只是与某个里程碑有时间关系**时，才用 `RELMIDS`（如 `IMMEDIATELY BEFORE`、`DURING`、`AFTER`）和 `MIDSDTC`（里程碑的发生日期时间）来描述这个关系。
-- SM 的 `SMSTDTC` 应等于父域里程碑记录的 `--STDTC`（事件/干预）或 `--DTC`（finding），也等于父域 `MIDSDTC` 的值（当父域用 `MIDSDTC` 表示时）。
+| 维度 | [[DS_处置]] | [[MH_病史]] | [[CE_临床事件]] | `SM` 疾病里程碑 |
+|---|---|---|---|---|
+| 记录对象 | 研究流程处置事件 | 入组前病史/既往情况 | 非 AE 的临床事件 | 疾病病程关键节点的**时间线索引** |
+| Topic 变量 | `DSTERM` | `MHTERM` | `CETERM` | **`MIDS`** |
+| 典型例子 | 知情、随机、完成、退出 | 2 型糖尿病、高血压 | 低血糖事件、骨折事件 | `DIAG`、`HYPO1`、`HYPO2` |
+| 与 SM 关系 | **无关**（勿把随机当疾病里程碑） | 诊断类里程碑常见来源 | 病程事件类里程碑常见来源 | 从 MH/CE 等提炼，靠 `MIDS` 对应 |
 
 ---
 
-## 4. 关键派生规则
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-1. **先有 TM，后有 SM**：SM 的每个 `MIDSTYPE` 必须先在 [[TM_试验疾病里程碑]] 中定义。TM 用 `TMRPT` 说明该类型是否可重复（`N` 只一次，`Y` 可多次），这直接决定 `MIDS` 是否要带序号。
-2. **`MIDS` 的分配**：
-   - 只发生一次（`TMRPT = "N"`）：`MIDS` 可以等于 `MIDSTYPE`，也可以是缩写；同一研究内建议固定一种写法。
-   - 可重复（`TMRPT = "Y"`）：`MIDS` 用缩写 + 序号，序号从 1 开始，按发生时间先后递增；例如 `HYPO1` 是第一次，`HYPO2` 是第二次。
-   - `MIDS` 在同一受试者内必须唯一；不同受试者可以有相同的 `MIDS`（每个受试者都有自己的 `HYPO1`）。
-3. **识别父域中的“里程碑记录”**：不是 MH/CE 的每一条记录都是里程碑。只有那些对应 TM 中某个 `MIDSTYPE` 的记录才是。例如 MH 中 `MHEVDTYP = "DIAGNOSIS"` 的糖尿病诊断记录，才对应 `MIDSTYPE = "DIAGNOSIS"`；CE 中 `CECAT = "HYPOGLYCEMIC EVENT"` 的记录，才对应 `MIDSTYPE = "HYPOGLYCEMIC EVENT"`。
-4. **在父域记录上打 `MIDS`**：确定了哪条父域记录是里程碑后，把该实例的 `MIDS` 填到父域记录上（MH 的 `MIDS`、CE 的 `MIDS` 等）。这样 SM 与父域就能通过 `MIDS` 一一对应。**如果父域记录本身就是里程碑，不要再填 `RELMIDS`/`MIDSDTC`**；这两个变量是给“与里程碑有时间关系的其他观测”用的。
-5. **SM 的时间从父域复制**：`SMSTDTC` 取父域里程碑记录的开始日期时间（事件/干预用 `--STDTC`，finding 用 `--DTC`）；`SMENDTC` 取父域的结束日期时间（如有）。SM 不重新解释时间，也不另造一套日期。
-6. **`SMSTDTC` 必须有值**：虽然 Core 标的是 `Exp`，但 Assumption 明确说“The start date/time of the Disease Milestone is the critical date/time, and must be populated”。只要这个里程碑确实发生了，就应填开始日期；只有年或年月也可以，但不能为空。
-7. **`SMENDTC` 可以为空**：如果里程碑是 finding 且没有结束时间、是事件/干预但尚未结束、或结束时间未收集，就留空。不要为了“填满”而编一个结束日期。
-8. **`SMSTDY`/`SMENDY` 的计算**：以 DM 的 `RFSTDTC` 为第 1 天，`SMSTDY = SMSTDTC - RFSTDTC`，`SMENDY = SMENDTC - RFSTDTC`；参考日之前为负数，参考日当天为 1，没有 0。若 `SMSTDTC`/`SMENDTC` 只有年或年月，对应的研究日**不计算**。
-9. **`SMSEQ` 按时间顺序**：同一受试者从 1 开始编号，建议与 `SMSTDTC` 的先后一致；`SMSEQ` 必须唯一。IG 对 SM 的要求是“should be assigned to be consistent chronological order”，虽然措辞是 should，但按时间排最便于审阅。
-10. **只建“里程碑”行，不为每条 MH/CE 建 SM**：SM 是摘要时间线，不是父域的副本。MH 里可能有 20 条既往病史，但只有“糖尿病首次诊断”是里程碑，SM 就只有 1 条 `DIAG`。把每条 MH 都搬进 SM 会让 SM 失去“里程碑”的意义。
-11. **一致性维护**：如果父域的里程碑日期改了，SM 的 `SMSTDTC`/`SMENDTC`/研究日必须同步改；如果父域的 `MIDS` 改了，SM 的 `MIDS` 也要改。SM 与父域不能各说各话。
-12. **事件类里程碑的“开始”定义**：如果里程碑是一个 event（如低血糖事件），“开始日期”可能有多种理解（症状出现、测到低血糖值、接受处理）。方案/TM 的 `TMDEF` 应明确；SM 按该定义填 `SMSTDTC`，不要不同受试者用不同定义。
-13. **不要用 SM 代替 DS**：知情、随机、首次给药、完成、退出是研究处置，不是疾病里程碑。即使方案把它们叫作“study milestones”，也应进 DS，不进 SM。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `SM` | 域缩写大写 |
+| Filename | `sm.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Subject Disease Milestones` | IG 章节标题：`Subject Disease Milestones — Special Purpose` |
+| Class | `SPECIAL PURPOSE` | 特殊用途类 |
+| Structure | `One record per Disease Milestone per subject` | 每个受试者的每个疾病里程碑实例一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者可有多个里程碑实例 |
+| IsReferenceData | `No` | 受试者级数据 |
+| **Official Keys（IG 3.2.1）** | `STUDYID, USUBJID, MIDS` | PDF p.17 官方 Dataset-level Metadata 表定义 |
+| 物理排序建议 | `STUDYID, USUBJID, SMSEQ`（按时间先后） | `SMSEQ` 为 Req，IG 规定 *should be assigned to be consistent chronological order* |
+| 配套定义域 | `TM`（`tm.xpt`） | **成对使用**：`SM.MIDSTYPE` 必须精确匹配 `TM.MIDSTYPE` |
+| 首次引入版本 | SDTMIG **v3.2** | v3.4 沿用 |
+| 标准变量总数 | **10 个** | **Req 6 / Exp 4 / Perm 0**；**Char 7 / Num 3**（仅 `SMSEQ`、`SMSTDY`、`SMENDY` 为 Num） |
 
----
-
-## 5. 与其他域的关系
-
-- **与 [[TM_试验疾病里程碑]]**：TM 是“类型字典”，定义 `MIDSTYPE`、`TMDEF`、`TMRPT`；SM 是“受试者实例”。SM 的 `MIDSTYPE` 必须能在 TM 找到，`MIDS` 的命名要遵守 `TMRPT` 的规则。TM 与 SM 通常成对提交：没有 TM，SM 的类型没有定义；没有 SM，TM 只有计划没有实际。
-- **与 [[MH_病史]]**：疾病诊断类里程碑通常来自 MH。MH 记录 `MHTERM`、`MHDECOD`、`MHEVDTYP`、`MHSTDTC` 等细节，并在“这条记录就是里程碑”时填 `MIDS`。SM 的 `DIAG` 行就是从这条 MH 记录提炼出来的时间线。**MH 是病历，SM 是大事记。**
-- **与 [[CE_临床事件]]**：试验期间发生的疾病事件（如低血糖事件）通常来自 CE。CE 记录 `CETERM`、`CEDECOD`、`CECAT`、`CESTDTC`、`CEENDTC` 等，并在里程碑记录上填 `MIDS = "HYPO1"`。SM 的 `HYPO1` 行复制其时间。
-- **与 [[DS_处置]]**：DS 记录**研究处置**里程碑：知情同意、随机、首次给药、完成、退出、失访、死亡等。SM 记录**疾病**里程碑：诊断、疾病事件、疾病相关干预。两者都可能叫“milestone”，但含义完全不同：
-  - `DS` 的 `DSTERM = "RANDOMIZATION"` 是研究流程；
-  - `SM` 的 `MIDSTYPE = "DIAGNOSIS"` 是疾病病程。
-  不要把随机日期放进 SM，也不要把糖尿病诊断放进 DS。
-- **与 [[AE_不良事件]]**：AE 是“不良事件”，SM 是“疾病里程碑”。只有方案明确把某个 AE 定义为疾病里程碑时，才可能在 AE 记录上填 `MIDS` 并在 SM 建行；否则 AE 进 AE，SM 不重复。
-- **与 [[FA_发现类About总论]]**：对疾病里程碑的测量/评估（如“事件发生时血糖值”）应进 FA，用 `FAOBJ` 指向事件，用 `RELMIDS` 描述与里程碑的时间关系；SM 只记录里程碑本身的时间，不装这些发现。
-- **与 [[DM_人口学]]**：`USUBJID` 必须一致；`SMSTDY`/`SMENDY` 以 DM 的 `RFSTDTC` 为基准。若 `RFSTDTC` 为空（如筛败、未治疗），研究日无法计算，SM 的研究日应为空。
-- **与 [[SV_受试者访视]]**：疾病里程碑可能发生在两次访视之间，不一定与某次访视对齐；不要用 SV 的访视日期代替 `SMSTDTC`。如果里程碑恰好是在某次访视中发现的，可以在父域（CE/MH）记录访视信息，但 SM 仍以疾病发生时间为准。
-- **与 [[RELREC_记录关系]]**：通常不需要 RELREC，因为 SM 与父域通过 `MIDS` 就能关联；只有需要把 SM 与其他记录做非标准关联时才用。
-- **与 [[SUPP_补充限定]]**：SM 的非标准补充信息可放 SUPP--（如具体定义细节、判定依据），用 `IDVAR = "SMSEQ"` 关联；不要擅自给 SM 加列。
-- **与 [[CO_评论]]**：对某个里程碑的补充说明可放 CO，`RDOMAIN = "SM"`、`IDVAR = "SMSEQ"`、`IDVARVAL` 为该里程碑的 `SMSEQ`。
-
-**DS、MH、SM 三者对比（最容易混）**：
-
-| 维度 | DS 处置 | MH 病史 | SM 疾病里程碑 |
-|---|---|---|---|
-| 记录什么 | 研究流程事件 | 病史/既往情况 | 疾病病程关键节点的时间线 |
-| 主题变量 | `DSTERM` | `MHTERM` | `MIDS` |
-| 典型例子 | 知情、随机、首次给药、完成、退出 | 2 型糖尿病、高血压 | 首次诊断、第 1 次低血糖事件 |
-| 时间变量 | `DSSTDTC` | `MHSTDTC` | `SMSTDTC`/`SMENDTC` |
-| 与 SM 的关系 | 无关（研究处置） | 诊断类里程碑的来源 | 由 MH/CE 等提炼 |
+> [!tip] SM 没有 `--PRESP` / `--OCCUR`
+> SM 是“**发生才建行**”的时间线汇总域：如果某受试者没发生低血糖事件，就**没有**低血糖的 SM 行（如官方 Example 1 中的受试者 `002`）。**切勿自创 `SMOCCUR`、`SMPRESP`**！
 
 ---
 
-## 6. 完整示例记录
+## 3. 10 个标准变量全量规范表（Variables Spec 直接抄）
 
-下面演示两个受试者：`ABC-001-001` 有糖尿病首次诊断和两次低血糖事件；`ABC-001-002` 只有一次诊断，且诊断日期只有年月（部分日期）。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[SM_Variables_IG34.csv](../11_Spec模板库/SM_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
-| STUDYID | DOMAIN | USUBJID | SMSEQ | MIDS | MIDSTYPE | SMSTDTC | SMENDTC | SMSTDY | SMENDY |
-|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | SM | ABC-001-001 | 1 | DIAG | DIAGNOSIS | 2023-01-10 | | -416 | |
-| ABC-001 | SM | ABC-001-001 | 2 | HYPO1 | HYPOGLYCEMIC EVENT | 2024-03-05T08:30 | 2024-03-05T09:45 | 5 | 5 |
-| ABC-001 | SM | ABC-001-001 | 3 | HYPO2 | HYPOGLYCEMIC EVENT | 2024-04-02T14:10 | | 33 | |
-| ABC-001 | SM | ABC-001-002 | 1 | DIAG | DIAGNOSIS | 1988-06 | | | |
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 官方 CDISC Notes 原文要点与中文细则 |
+| --: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | Unique identifier for a study. 研究唯一编号，全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SM` | Identifier | **Req** | Assigned | Two-character abbreviation for the domain. 本域两字符缩写，固定填 `"SM"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 `DM.USUBJID`。 |
+| 4 | `SMSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | Sequence number to ensure uniqueness of subject records. Should be assigned to be consistent chronological order. 同一受试者内唯一正整数序号，建议按时间先后从 1 递增。 |
+| 5 | `MIDS` | Disease Milestone Instance Name | Char | `*` | **Topic** | **Req** | Derived / Assigned | Name of the specific disease milestone. For types of disease milestones that can occur multiple times, the name will end with a sequence number. Example: `"HYPO1"`. 受试者内唯一，与父域 `MIDS` 精确一致。 |
+| 6 | `MIDSTYPE` | Disease Milestone Type | Char | `*` | Record Qualifier | **Req** | Assigned / Derived | The type of disease milestone. Example: `"HYPOGLYCEMIC EVENT"`. 必须精确等于 `TM.MIDSTYPE`。 |
+| 7 | `SMSTDTC` | Start Date/Time of Milestone | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | Derived | Start date/time of milestone instance (if milestone is an intervention or event) or date of milestone (if Milestone is a finding). *注：Assumption 3a 明确要求为关键时间、必须填写。* |
+| 8 | `SMENDTC` | End Date/Time of Milestone | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | Derived | End date/time of disease milestone instance. Finding 无结束时间或事件尚未结束/未收集时留空。 |
+| 9 | `SMSTDY` | Study Day of Start of Milestone | **Num** | — | **Timing** | Exp | Derived | Study day of start of disease milestone instance, relative to the sponsor-defined `RFSTDTC`. 无第 0 天；部分日期不计算。 |
+| 10 | `SMENDY` | Study Day of End of Milestone | **Num** | — | **Timing** | Exp | Derived | Study day of end of disease milestone instance, relative to the sponsor-defined `RFSTDTC`. 无第 0 天；为空或部分日期不计算。 |
 
-**这个例子在演示什么**：
-
-- 行 1：`DIAG` 是只发生一次的类型（TM 中 `TMRPT = "N"`），`MIDS` 直接用缩写；诊断发生在研究参考日（2024-03-01）之前，所以 `SMSTDY = -416`，是负数。
-- 行 2～3：`HYPO1`、`HYPO2` 是可重复类型（`TMRPT = "Y"`），`MIDS` 用“缩写 + 序号”，序号按发生时间顺序；`HYPO1` 有明确结束时间，`HYPO2` 没有结束时间，所以 `SMENDTC`/`SMENDY` 为空。
-- 行 4：诊断日期只有年月（`1988-06`），属于部分日期；因此 `SMSTDY` 不计算，留空。**不要**把它补成 `1988-06-01` 再算研究日。
-- 配套的父域记录应带 `MIDS`：MH 的诊断记录 `MIDS = "DIAG"`，CE 的两条低血糖事件记录分别 `MIDS = "HYPO1"`、`MIDS = "HYPO2"`。SM 的 `SMSTDTC` 与这些父域记录的开始时间一致。
-- 配套的 TM 应有两条：`MIDSTYPE = "DIAGNOSIS"`、`TMRPT = "N"`；`MIDSTYPE = "HYPOGLYCEMIC EVENT"`、`TMRPT = "Y"`。没有 TM，SM 的 `MIDSTYPE` 就没有定义。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`MIDSTYPE` 不在 TM 中**：SM 写了一个 TM 没有的类型（如 `HYPOGLYCEMIA` 而 TM 是 `HYPOGLYCEMIC EVENT`）。P21/define 常见提示大意是“MIDSTYPE 不在 Trial Disease Milestones 中”。
-2. **提交 SM 但没有提交 TM**：SM 的类型缺少试验层面的定义，审阅者无法知道每种里程碑的判定标准。
-3. **`MIDS` 在同一受试者内重复**：两个不同里程碑都叫 `HYPO1`，无法区分。P21 常见提示大意是“MIDS 在受试者内不唯一”。
-4. **可重复类型的 `MIDS` 没有序号**：两次低血糖事件都写 `MIDS = "HYPO"`，既不能唯一，也不能反映时间顺序。应按 `HYPO1`、`HYPO2` 命名。
-5. **序号不从 1 开始或顺序错乱**：第一次事件写 `HYPO2`、第二次写 `HYPO1`；或从 0 开始。序号应从 1 开始，并按发生时间递增。
-6. **`SMSTDTC` 为空**：里程碑明明发生了，却没有开始日期。Assumption 说开始时间是关键时间、必须填；P21 常见提示大意是“SMSTDTC 缺失”。
-7. **部分日期被强行补全**：只有 `2023-01`，却写成 `2023-01-01`，再据此算出研究日。部分日期应原样保留，研究日留空。
-8. **研究日算了部分日期**：`SMSTDTC = 1988-06` 却给出 `SMSTDY = -13000` 之类；只有年或年月时不应计算研究日。
-9. **研究日符号错**：诊断在研究参考日之前，`SMSTDY` 应为负数，却写成正数；或参考日当天写成 0（应为 1）。
-10. **`SMENDTC` 早于 `SMSTDTC`**：结束时间在开始之前，通常是日期时间格式混用或录入错误。
-11. **`SMENDY` 与 `SMENDTC` 不匹配**：结束日期改了，研究日没重算；或 `SMENDTC` 为空但 `SMENDY` 有值。
-12. **把每条 MH/CE 都搬进 SM**：SM 成了父域副本，失去“里程碑时间线”的意义；也容易出现同一条病史既有 MH 又有 SM 但日期不一致。
-13. **父域 `MIDS` 与 SM 对不上**：SM 有 `HYPO1`，但 CE 记录没有 `MIDS`，或写成了 `HYPO01`；两边无法关联。
-14. **在“本身就是里程碑”的父域记录上填了 `RELMIDS`/`MIDSDTC`**：这两个变量是给“与里程碑有时间关系的其他观测”用的；里程碑记录本身应填 `MIDS`，不填这两个。
-15. **用 SM 记录研究处置里程碑**：把知情、随机、首次给药、完成、退出写进 SM。这些应进 [[DS_处置]]。
-16. **`SMSEQ` 重复或缺失**：同一受试者两个 `SMSEQ = 1`；或 `SMSEQ` 为空（Req）。
-17. **非 ISO 8601 日期**：`2024/03/05`、`05-MAR-2024`；应使用 `YYYY-MM-DD` 或带时间的 ISO 格式。
-18. **`MIDS` 命名与 `TMRPT` 矛盾**：TM 说该类型只发生一次（`N`），SM 却出现 `HYPO1`、`HYPO2` 两条；或 TM 说可重复（`Y`），SM 却没有任何序号。
+> ¹ **`*` 号**表示取值受申办方/研究级定义约束（`MIDSTYPE` 绑定 `TM.MIDSTYPE`；`MIDS` 遵循 `TM.TMRPT` 命名规范）。
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 4. 受控术语与疾病里程碑命名规范（Section 4.4 & 7.3.3）
 
-**v3.4 基线**：SM 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 one record per Disease Milestone per subject，Key 为 `STUDYID, USUBJID, SMSEQ`，共 **10 个变量**；`MIDS` 为 Topic，`MIDSTYPE` 为 Req，`SMSTDTC`/`SMENDTC`/`SMSTDY`/`SMENDY` 四个时间变量不变。
+SM 本身**没有**绑定封闭的 CDISC/NCI 内容代码表（仅 `DOMAIN` 绑定 `C66734` 固定取 `"SM"`），但**必须与 `TM` 保持严格的研究级术语一致**：
 
-| 变化 | v3.3 | v3.4 | 影响 |
-|---|---|---|---|
-| 变量集/结构 | 10 个变量 | 10 个变量，结构同左 | 变量集/结构一致 |
-| 数据集版本 | Version 1.0（域模型版本） | Version 3.4 | define 中版本声明改为 3.4 |
-| CT | `MIDSTYPE` 无标准 CT | 同左，由申办方自定义 | 复核 define 中的取值声明 |
+| 变量 / 规则项 | 约束来源 | 官方示例 / 标准规则 | 避坑提示 |
+| --- | --- | --- | --- |
+| `DOMAIN` | `DOMAIN` (`C66734`, Yes) | 固定 `"SM"` | 不可写其他值 |
+| `MIDSTYPE` | **`TM.MIDSTYPE`**（一对多引用） | `"DIAGNOSIS"`、`"HYPOGLYCEMIC EVENT"` | 必须**逐字符匹配** `TM`（含大小写与空格） |
+| `MIDS`（`TM.TMRPT = "N"`） | 非重复类型（只发生 1 次） | 直接用 `MIDSTYPE` 或其固定缩写，如 `"DIAG"` | 同一受试者仅能有 1 条该类型记录 |
+| `MIDS`（`TM.TMRPT = "Y"`） | 可重复类型（可发生多次） | `MIDSTYPE` 缩写 + **按时间排序的序号**（从 1 开始），如 `"HYPO1"`, `"HYPO2"` 或 `"EPISODE01"`, `"EPISODE02"` | 全研究保持统一格式（统一补零或不补零，别混用 `HYPO1` 与 `HYPO02`） |
+| `SMSTDTC` / `SMENDTC` | `ISO 8601 datetime or interval` | `"2005-10"`、`"2010-05-15"`、`"2013-09-01T11:00"` | 小时/分钟**必须两位补零**（如 `T08:48`） |
 
-**从 3.3 升级到 3.4 的动作**：更新 define 版本声明；复核 `MIDSTYPE` 是否仍与 TM 完全一致、`MIDS` 命名是否符合 TM 的 `TMRPT`、研究日是否仍以 `RFSTDTC` 为基准。变量集/结构一致，差异在 CT 版本与 define 版本声明。
+### 配套三个“疾病里程碑时间变量”在**其他父域/关联域**的用法（Section 4.4, PDF p.49–50）
 
-全项目级变化（SV 扩展、GF/CP/BE/BS 新增、MO 退役、IS 调整等）见 [[10_版本差异_v3.3与v3.4]]；SM 与这些域无直接结构关系。
+| 其他域记录的角色 | 填 `MIDS`？ | 填 `RELMIDS`？ | 填 `MIDSDTC`？ | 典型例子 |
+| --- | --- | --- | --- | --- |
+| **记录本身就是疾病里程碑**（如诊断那条 `MH`、低血糖那条 `CE`） | **✅ 必填**（如 `"DIAG"`, `"HYPO1"`） | **❌ 禁止/不需要** | **❌ 禁止/不需要** | 官方 Example 1 的 `mh.xpt` 与 `ce.xpt`（其时间就在自身的 `--STDTC`/`--DTC`） |
+| **记录不是里程碑，但由里程碑触发/与之有时间关系**（如低血糖时的血糖检测 `LB`/`FA`、急救用药 `CM`） | **✅ 填锚点**（如 `"HYPO1"`） | **✅ 填文字关系**（如 `"IMMEDIATELY BEFORE"`, `"DURING"`, `"AT START OF"`, `"AFTER"`, `"ENTIRE EVENT"`） | **✅ 填里程碑开始时间**（等于 `SM.SMSTDTC`） | 当该关联观测自身无独立日期时，`MIDSDTC` 提供参考日期；**切勿**把 `MIDSDTC` 强行填成该观测自身的 `--DTC`！ |
+
+> [!note] 研究前里程碑与 `EPOCH` / `TAETORD`
+> 根据 IG Section 4.4（PDF p.50）：**研究前（pre-study）**疾病里程碑（发生在签署知情同意前，如多年前确诊糖尿病）**没有**关联的 `EPOCH` 或 `TAETORD`；而**研究期间（on-study）**触发但未发生在计划访视的发现，可按计划外访视（unscheduled visit）规则赋值 `VISITNUM`。
+
+---
+
+## 5. IG 3.4 全部 3 条官方 Assumptions 逐条精讲
+
+### Assumption 1：疾病里程碑的定义与 SM 的目的
+- 疾病里程碑是研究病程中受试者所关注时间点的观察或活动（observations or activities）。
+- **类型在试验层面统一定义在 `TM` 数据集中**（`MIDSTYPE`、`TMDEF`、`TMRPT`）。
+- **`SM` 的唯一目的是提供每个受试者里程碑的摘要时间线（summary timeline）**，而不是复制父域。
+
+### Assumption 2：`MIDS` 实例命名规则（2a / 2b）
+- **2a（不可重复，`TMRPT = "N"`）**：`MIDS` 可以直接等于 `MIDSTYPE`，也可以采用其缩写（如 `"DIAGNOSIS"` → `"DIAG"`）。同一研究内应固定一致。
+- **2b（可重复，`TMRPT = "Y"`）**：`MIDS` 通常为 `MIDSTYPE` 的缩写，且**必须以序号结尾**（always end with a sequence number）。序号**从 1 开始**，并反映该受试者同类里程碑发生的**时间先后顺序**（chronological order）。
+
+### Assumption 3：起止时间与研究日规则（3a / 3b / 3c / 3d）
+- **3a（`SMSTDTC` 是关键时间，必须有值）**：虽然 Variables 规范表中 `SMSTDTC` 的 Core 是 `Exp`，但 Assumption 3a 明确写着 ***“must be populated”***！若里程碑是事件（event），可能需在 `TM.TMDEF` 或 Spec 中明确“开始日期”的含义（如症状发作时间 vs 确诊时间 vs 测得异常值时间）。
+- **3b（`SMSTDY` 与部分日期）**：若 `SMSTDTC` 仅包含**年**（如 `2005`）或**年月**（如 `2005-10`），**不得计算 `SMSTDY`**（留空）。
+- **3c（`SMENDTC` 次要，可空）**：若里程碑是 Finding 且无结束时间，或是事件/干预但尚未结束或未收集结束时间，`SMENDTC` 留空。
+- **3d（`SMENDY` 与部分日期）**：若 `SMENDTC` 仅包含**年**或**年月**（或为空），**不得计算 `SMENDY`**（留空）。
+
+---
+
+## 6. 核心难点决策树
+
+### 6.1 一条“里程碑事件”到底进 `SM` 还是进 `DS`？
+
+```mermaid
+flowchart TD
+    A["看到方案里写的某个 Milestone"] --> B{"它属于研究流程节点还是疾病本身病程节点?"}
+    B -- "研究流程: 知情/随机/给药/完成/退出/失访/死亡" --> C["放入 DS (Disposition)<br/>绝对不要放进 SM"]
+    B -- "疾病病程: 首次诊断/复发/低血糖发作/疾病进展" --> D{"是否在 TM (Trial Disease Milestones) 中定义了 MIDSTYPE?"}
+    D -- "否" --> E["先确认方案是否真要跟踪触发收集的疾病里程碑;<br/>若无TM定义, 仅放父域 MH/CE/AE"]
+    D -- "是" --> F["① 完整记录放父域 (MH/CE 等) 并打上 MIDS<br/>② 提炼时间线放 SM (复制 --STDTC/--DTC 到 SMSTDTC)"]
+```
+
+### 6.2 父域记录上的 `MIDS` / `RELMIDS` / `MIDSDTC` 怎么填？
+
+```mermaid
+flowchart TD
+    A["父域或关联域的一条记录"] --> B{"这条记录本身就是 SM 里对应的里程碑吗?"}
+    B -- "是 (如首次糖尿病诊断的 MH 或低血糖 CE)" --> C["只填 MIDS (如 DIAG / HYPO1)<br/>RELMIDS 与 MIDSDTC 留空"]
+    B -- "否: 它是由里程碑触发或与之有时间关系的记录" --> D["同时填 MIDS (锚点) + RELMIDS (如 DURING/BEFORE/AFTER)<br/>+ MIDSDTC (= 对应 SM.SMSTDTC)"]
+```
+
+---
+
+## 7. 官方 Example 1 四表联动精编与逐行解读（PDF p.85–86 & p.415）
+
+IG 3.4 的 `SM` 只有 **Example 1**，演示一项糖尿病研究：关注两类疾病里程碑——**首次糖尿病诊断**（不可重复，来源 `MH`）与**低血糖事件**（可重复，来源 `CE`）。
+
+### 7.1 `tm.xpt`（试验疾病里程碑定义，PDF p.415）
+
+| Row | STUDYID | DOMAIN | MIDSTYPE | TMDEF | TMRPT |
+| --: | --- | --- | --- | --- | --- |
+| 1 | XYZ | TM | `DIAGNOSIS` | Initial diagnosis of diabetes, the first time a physician told the subject they had diabetes | `N` |
+| 2 | XYZ | TM | `HYPOGLYCEMIC EVENT` | Hypoglycemic Event, the occurrence of a glucose level below (threshold level) | `Y` |
+
+### 7.2 `sm.xpt`（受试者疾病里程碑时间线，PDF p.85）
+
+| Row | STUDYID | DOMAIN | USUBJID | SMSEQ | MIDS | MIDSTYPE | SMSTDTC | SMENDTC | SMSTDY | SMENDY |
+| --: | --- | --- | --- | --: | --- | --- | --- | --- | --: | --: |
+| 1 | XYZ | SM | 001 | 1 | `DIAG` | `DIAGNOSIS` | `2005-10` | | | |
+| 2 | XYZ | SM | 001 | 2 | `HYPO1` | `HYPOGLYCEMIC EVENT` | `2013-09-01T11:00` | | `25` | |
+| 3 | XYZ | SM | 001 | 3 | `HYPO2` | `HYPOGLYCEMIC EVENT` | `2013-09-24T8:48` ¹ | | `50` | |
+| 4 | XYZ | SM | 002 | 1 | `DIAG` | `DIAGNOSIS` | `2010-05-15` | | `-1046` | |
+
+### 7.3 `mh.xpt`（来源父域：诊断记录打上 `MIDS`，PDF p.85）
+
+| Row | STUDYID | DOMAIN | USUBJID | MHSEQ | MHTERM | MHDECOD | MHEVDTYP | MHPRESP | MHOCCUR | MHDTC | MHSTDTC | MHENDTC | MHDY | MIDS |
+| --: | --- | --- | --- | --: | --- | --- | --- | --- | --- | --- | --- | --- | --: | --- |
+| 1 | XYZ | MH | 001 | 1 | TYPE 2 DIABETES | Type 2 diabetes mellitus | DIAGNOSIS | Y | Y | 2013-08-06 | `2005-10` | | 1 | **`DIAG`** |
+| 2 | XYZ | MH | 002 | 1 | TYPE 2 DIABETES | Type 2 diabetes mellitus | DIAGNOSIS | Y | Y | 2013-08-06 | `2010-05-15` | | 1 | **`DIAG`** |
+
+### 7.4 `ce.xpt`（来源父域：低血糖事件打上 `MIDS`，PDF p.86）
+
+| Row | STUDYID | DOMAIN | USUBJID | CESEQ | CETERM | CEDECOD | CECAT | CEPRESP | CEOCCUR | CESTDTC | CEENDTC | MIDS |
+| --: | --- | --- | --- | --: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | XYZ | CE | 001 | 1 | HYPOGLYCEMIC EVENT | Hypoglycaemia | HYPOGLYCEMIC EVENT | Y | Y | `2013-09-01T11:00` | `2013-09-01T2:30` ¹ | **`HYPO1`** |
+| 2 | XYZ | CE | 001 | 1 ¹ | HYPOGLYCEMIC EVENT | Hypoglycaemia | HYPOGLYCEMIC EVENT | Y | Y | `2013-09-24T8:48` ¹ | `2013-09-24T10:00` | **`HYPO2`** |
+
+**逐行要点解读**：
+- **`sm.xpt` Row 1（受试者 `001` 诊断）**：来自 `mh.xpt` Row 1（`MHEVDTYP="DIAGNOSIS"`）。因 `TM.TMRPT="N"`，只发生一次，`MIDS="DIAG"`；`SMSTDTC="2005-10"` 属部分日期，故 `SMSTDY` **留空**（Assumption 3b）；无结束时间，`SMENDTC`/`SMENDY` 留空。
+- **`sm.xpt` Rows 2–3（受试者 `001` 两次低血糖）**：来自 `ce.xpt` Rows 1–2（`CECAT="HYPOGLYCEMIC EVENT"`）。因 `TM.TMRPT="Y"`，可重复发生，按时间顺序列为 `HYPO1`、`HYPO2`；此例 `SM` 只取了开始时间，`SMENDTC` 未填（印证 Assumption 3c 允许为空），完整日期故算出 `SMSTDY = 25`、`50`。（**注**：实际编程中若 `ce.xpt` 已收集 `CEENDTC`，推荐同步复制到 `SM.SMENDTC` 并计算 `SMENDY`。）
+- **`sm.xpt` Row 4（受试者 `002` 诊断）**：诊断发生在入组前，`2010-05-15` 为完整日期，故算出**负数**研究日 `SMSTDY = -1046`。该受试者无低血糖事件，故 `SM` 中无低血糖行。
+- **父域特点**：`mh.xpt` 与 `ce.xpt` 均**只填了 `MIDS`**，未填 `RELMIDS`/`MIDSDTC`（因为这些记录本身就是里程碑）。
+
+> [!warning] ¹ IG 3.4 原文 PDF（p.85–86）的 4 处排版笔误勘误（切勿照抄进真实项目！）
+> 1. **文字说明**：PDF p.85 Row 1 解释文字写 `"SMDY is not populated"`，实际变量名是 **`SMSTDY`**。
+> 2. **时间前导零缺失**：`sm.xpt` Row 3 与 `ce.xpt` Row 2 写 `2013-09-24T8:48`，标准 ISO 8601 必须两位小时补零：**`2013-09-24T08:48`**。
+> 3. **`ce.xpt` 结束时间异常**：Row 1 `CEENDTC` 印为 `2013-09-01T2:30`（缺前导零且早于开始时间 `11:00`，疑似 `12:30` 或 `14:30` 漏印十位 `1`）。
+> 4. **`ce.xpt` 序号重复**：Row 1 与 Row 2 的 `CESEQ` 都印成了 `1`，真实数据同一受试者 `CESEQ` 必须唯一（应为 **`1` 和 `2`**）。
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 SM Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
+| --- | --- |
+| **`Datasets`** | Dataset=`SM`、Label=`Subject Disease Milestones`、Class=`SPECIAL PURPOSE`、Structure=`One record per Disease Milestone per subject`、Keys=`STUDYID, USUBJID, MIDS`、Repeating=`Yes`。 |
+| **`Variables`** | 10 列物理顺序严丝合缝；`SMSEQ`/`SMSTDY`/`SMENDY` 为 `Num` 其余 7 列全 `Char`；**Core：Req 6 / Exp 4 / Perm 0**。 |
+| **`Methods`** | 逐类写明每种 `MIDSTYPE` 的来源域及筛选条件（如 `MH` 的 `MHEVDTYP='DIAGNOSIS'`、`CE` 的 `CECAT='HYPOGLYCEMIC EVENT'`）、`MIDS` 缩写与序号规则、`SMSTDTC`“开始”口径、`SMSTDY`/`SMENDY` 部分日期不计算规则、`SMSEQ` 按时间排序逻辑。 |
+| **`CodeLists`** | `DOMAIN`（`C66734`，固定 `SM`）；`MIDSTYPE` 引用 `TM.MIDSTYPE`（注明不可自造）；`MIDS` 注明命名规则；`SMSTDTC`/`SMENDTC` 为 `ISO 8601 datetime or interval`。 |
+| **`ValueLevel` / 父域同步** | 在对应父域（`MH`/`CE` 等）的 Spec 中补加 `MIDS`（及关联发现域中的 `MIDS`/`RELMIDS`/`MIDSDTC`），确保两端口径统一。 |
+
+### 8.2 SAS 从 `TM` + `MH` + `CE` 派生 `SM` 实战模板
+
+```sas
+/* 1. 从各父域抽取已确认的疾病里程碑记录（前提：父域已打好唯一一致的 MIDS 或在此同步生成） */
+data sm_raw;
+    length studyid $20 domain $2 usubjid $40 mids midtype_src $40 smstdtc smendtc $20;
+    set
+        mh(where=(mhevdtyp = 'DIAGNOSIS' and not missing(mids))
+           in=in_mh
+           keep=studyid usubjid mids mhevdtyp mhstdtc mhendtc)
+        ce(where=(cecat = 'HYPOGLYCEMIC EVENT' and not missing(mids))
+           in=in_ce
+           keep=studyid usubjid mids cecat cestdtc ceendtc)
+    ;
+    domain = 'SM';
+    if in_mh then do;
+        midtype_src = 'DIAGNOSIS';
+        smstdtc = strip(mhstdtc);
+        smendtc = strip(mhendtc);
+    end;
+    else if in_ce then do;
+        midtype_src = 'HYPOGLYCEMIC EVENT';
+        smstdtc = strip(cestdtc);
+        smendtc = strip(ceendtc);
+    end;
+    keep studyid domain usubjid mids midtype_src smstdtc smendtc;
+run;
+
+/* 2. 与 TM 校验 MIDSTYPE 合法性 + 关联 DM.RFSTDTC 计算研究日 */
+proc sql;
+    create table sm_joined as
+    select a.studyid, a.domain, a.usubjid, a.mids,
+           b.midstype, b.tmrpt,
+           a.smstdtc, a.smendtc,
+           d.rfstdtc
+    from sm_raw as a
+    left join tm as b
+        on a.studyid = b.studyid and a.midtype_src = b.midstype
+    left join dm as d
+        on a.studyid = d.studyid and a.usubjid = d.usubjid
+    order by a.studyid, a.usubjid, a.smstdtc, a.mids;
+quit;
+
+/* 3. 按时间先后分配 SMSEQ，并严格处理部分日期研究日 */
+data sm_final;
+    retain studyid domain usubjid smseq mids midstype smstdtc smendtc smstdy smendy;
+    set sm_joined;
+    by studyid usubjid;
+
+    /* 校验 MIDSTYPE 必须存在于 TM */
+    if missing(midstype) then
+        put "ERR" "OR: MIDSTYPE 不存在于 TM 中 USUBJID=" usubjid " MIDS=" mids;
+
+    if first.usubjid then smseq = 0;
+    smseq + 1;
+
+    /* 计算 SMSTDY / SMENDY：仅当起止日期与 RFSTDTC 均为完整 YYYY-MM-DD（长度>=10）时计算，无第 0 天 */
+    if lengthn(strip(smstdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+        _sdt = input(substr(smstdtc, 1, 10), yymmdd10.);
+        _rfd = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if not missing(_sdt) and not missing(_rfd) then
+            smstdy = _sdt - _rfd + (_sdt >= _rfd);
+    end;
+    if lengthn(strip(smendtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+        _edt = input(substr(smendtc, 1, 10), yymmdd10.);
+        _rfd = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if not missing(_edt) and not missing(_rfd) then
+            smendy = _edt - _rfd + (_edt >= _rfd);
+    end;
+
+    /* 提醒：部分日期 SMSTDTC 允许存在但不可强行补全；SMSTDTC 为空须告警 */
+    if missing(smstdtc) then
+        put "WAR" "NING: SMSTDTC 缺失（违反 Assumption 3a）USUBJID=" usubjid " MIDS=" mids;
+
+    label
+        studyid  = "Study Identifier"
+        domain   = "Domain Abbreviation"
+        usubjid  = "Unique Subject Identifier"
+        smseq    = "Sequence Number"
+        mids     = "Disease Milestone Instance Name"
+        midstype = "Disease Milestone Type"
+        smstdtc  = "Start Date/Time of Milestone"
+        smendtc  = "End Date/Time of Milestone"
+        smstdy   = "Study Day of Start of Milestone"
+        smendy   = "Study Day of End of Milestone"
+    ;
+    keep studyid domain usubjid smseq mids midstype smstdtc smendtc smstdy smendy;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+| --- | --- |
+| [[TM_试验疾病里程碑]] | **成对提交**：有 `SM` 必须有 `TM`；`SM.MIDSTYPE` 集合 ⊆ `TM.MIDSTYPE`；`TM.TMRPT = "N"` 时同一受试者下该类型至多 1 条记录；`TM.TMRPT = "Y"` 时 `MIDS` 须以递增序号结尾。 |
+| [[DM_人口学]] | `SM.USUBJID` ⊆ `DM.USUBJID`；`SMSTDY`/`SMENDY` 与 `DM.RFSTDTC` 差值精确对齐（无 0，部分日期为空）。 |
+| [[MH_病史]] / [[CE_临床事件]]（父域） | 通过 `(USUBJID, MIDS)` 与父域里程碑记录一一对应；`SM.SMSTDTC` = 父域 `--STDTC`（或 Findings 的 `--DTC`）；`SM.SMENDTC` = 父域 `--ENDTC`（如有）；父域里程碑本身不得填 `RELMIDS`/`MIDSDTC`。 |
+| 关联域（`FA`/`LB`/`CM` 等） | 若其他域填了 `MIDS`、`RELMIDS`、`MIDSDTC`，则 `(USUBJID, MIDS)` 必须在 `SM` 中存在，且 `MIDSDTC = SM.SMSTDTC`。 |
+| [[DS_处置]] | 无包含/替代关系；检查 `SM` 中未误混入随机/知情/完成/退出等研究处置节点。 |
+| [[CO_评论]] | 如对里程碑有自由文本备注，在 `CO` 中以 `RDOMAIN="SM"`、`IDVAR="SMSEQ"`、`IDVARVAL=strip(put(SMSEQ,best.))` 挂接。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+| --- | --- | --- |
+| **TM 对齐** | 提交 `SM` 却未提交 `TM`；或 `SM.MIDSTYPE` 拼写与 `TM.MIDSTYPE` 不同 | 同步提交 `TM`，并关联校验 `MIDSTYPE` 逐字符一致 |
+| **命名** | 同一受试者 `MIDS` 重复；或 `TMRPT="Y"` 的 `MIDS` 没带序号/序号乱序/从 0 开始 | 受试者内 `MIDS` 唯一；可重复类型从 1 递增且按时间先后编号 |
+| **命名** | `TMRPT="N"` 的类型却为同一受试者生成了多条 SM 记录 | 核对方案与 `TM.TMRPT` 定义 |
+| **时间** | `SMSTDTC` 为空（误以为 Core=`Exp` 就可以不填） | Assumption 3a 要求关键时间 `SMSTDTC` 必须有值 |
+| **时间** | 部分日期（`2005-10`）被强行补成 `2005-10-01` 并算出 `SMSTDY` | 保留原始部分日期，`SMSTDY`/`SMENDY` 留空 |
+| **时间** | 研究日出现 `0`、诊断在参考日前却算出正数、`SMENDTC < SMSTDTC` | 无第 0 天；参考日前为负；核查 ISO 时间补零与顺序 |
+| **父域联动** | 在本身就是里程碑的 `MH`/`CE` 记录上误填了 `RELMIDS`/`MIDSDTC` | 里程碑本体记录只填 `MIDS` |
+| **边界** | 把每条 `MH`/`CE` 都搬进 `SM`；或把随机/知情/完成放进 `SM`；或自创 `SMOCCUR` | `SM` 只装 `TM` 定义的疾病里程碑；研究处置放 `DS` |
+
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
+
+| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| --- | --- | --- |
+| `SD1248` / `SD1249`（`MIDSTYPE` 不在 `TM` 中 / 缺 `TM`） | `SM` 与 `TM` 未配套提交或取值不一致 | **真错，必改**。补交 `TM` 或修正 `MIDSTYPE` 精确匹配。 |
+| `SD0083`（`USUBJID` 不在 `DM` 中） | 受试者不在 `DM` | **真错，必改**。核查受试者集合一致性。 |
+| `SD0061` / `SD1090`（`MIDS` 在受试者内重复） | 违反官方 Key `STUDYID, USUBJID, MIDS` | **真错，必改**。可重复类型须加递增序号区分。 |
+| `SD1049` / `SD1050`（`SMSTDTC`/`SMENDTC` 为空或非 ISO 8601） | 漏填 `SMSTDTC` 或小时缺前导零（如 `T8:48`） | `SMSTDTC` 缺失或格式非法：**真错，必改**；`SMENDTC` 因未结束/Finding 无结束时间为空：**合法**，在 cSDRG 注明 *"SMENDTC is null for diagnosis findings and events without a recorded end date."* |
+| `SD1214` / `SD1215`（部分日期存在 `SMSTDY`/`SMENDY` 或缺失预期） | 部分日期误算研究日，或完整日期漏算研究日 | **真错，必改**。严格按 Assumption 3b/3d 执行。 |
+| `SD0063` / `DD0001`（变量顺序/Label 不符） | 与 IG 3.4 10 列物理顺序或官方 Label 不一致 | **真错，必改**。对照本文第 3 节逐字修正。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.455）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+| --- | --- | --- | --- |
+| **`USUBJID` Notes** | 旧版描述 | 更新 `USUBJID` 的 CDISC Notes 描述以与全库其他域保持一致 | 同步更新 Variables Spec 说明列 |
+| **日期格式列** | `ISO 8601` | `SMSTDTC`、`SMENDTC` 细化为 **`ISO 8601 datetime or interval`** | 更新 Variables Spec 格式列与 Define-XML |
+| **域级版本号** | Domain Version 1.0 | **取消**域级版本号（统一随 SDTMIG v3.4） | 更新 TS `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| **配套 `TM` 域变更** | `TM.TMDEF` Role 为 `Rule` | **`TM.TMDEF` Role 改为 `Variable Qualifier`**（Variable Qualified: `MIDSTYPE`） | 升级 `TM` Spec 时务必同步修改 `TMDEF` 角色！ |
+| **变量清单 / 数量 / Key** | 10 变量；`STUDYID, USUBJID, MIDS` | **完全不变** | 无需增删列 |
+
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+| --- | --- |
+| Dataset-level Metadata 表（`SM` 官方 Keys） | 17 |
+| Section 4.4 Disease Milestone 命名、`MIDS`/`RELMIDS`/`MIDSDTC` 与 `EPOCH`/`VISITNUM` | 49–50 |
+| `SM` 变量规范表（Specification，10 标准变量） | 84 |
+| `SM` Assumptions 1–3（含 2a/2b、3a–3d） | 84–85 |
+| `SM` Example 1（`sm.xpt`、`mh.xpt`、`ce.xpt`） | 85–86 |
+| 配套 `TM`（Trial Disease Milestones）规范与 Example 1 | 415 |
+| Appendix E（v3.4 相对 v3.3 `SM` 及 `TM` 修订历史） | 455, 458 |
+
+### 12.2 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：`SM` 的 IG 3.2.1 官方 Primary Key 是什么？`SMSEQ` 的排序要求是什么？
+> 官方 Keys 为 **`STUDYID, USUBJID, MIDS`**。`SMSEQ` 为必填 Identifier（Req），IG 规定应按**时间先后顺序**（chronological order）分配并确保受试者内唯一。
+
+> [!question]- 题 2：受试者签署知情同意、随机化、完成试验属于“里程碑”，应该放进 `SM` 还是 `DS`？
+> 全部放进 **[[DS_处置]]**。`SM` 只装疾病本身病程中、且在 `TM` 中定义过的疾病里程碑（如首次诊断、低血糖发作），不装研究流程处置事件。
+
+> [!question]- 题 3：某糖尿病受试者在入组期间没有发生任何低血糖事件，需要在 `SM` 里建一行 `SMOCCUR = "N"` 的记录吗？
+> **不需要，而且绝对不能自创 `SMOCCUR`。** `SM` 没有 `--PRESP`/`--OCCUR` 变量，发生才建行（见官方 Example 1 受试者 `002`）。
+
+> [!question]- 题 4：`SM.SMSTDTC` 在规范表里标的是 `Exp`，那是不是可以经常留空？部分日期（如 `2005-10`）要怎么处理？
+> **不能随便留空**。Assumption 3a 明确指出 `SMSTDTC` 是关键时间，**`must be populated`**。若只收集到年月（`2005-10`），必须原样保留（**不可**补成 `2005-10-01`），且对应的 **`SMSTDY` 必须留空**（Assumption 3b）。
+
+> [!question]- 题 5：如果 `CE` 域中有一条低血糖记录“本身就是” `HYPO1` 里程碑，这条 `CE` 记录上要填 `RELMIDS` 和 `MIDSDTC` 吗？
+> **不要填 `RELMIDS` 和 `MIDSDTC`，只填 `MIDS = "HYPO1"`。** `RELMIDS` 和 `MIDSDTC` 仅用于那些“不是里程碑本身、但由里程碑触发或与之有时间关系的其他观测记录”（如低血糖发作时采集的血糖测量 `LB`/`FA`）。
+
+> [!question]- 题 6：在 `TM` 中，`DIAGNOSIS` 的 `TMRPT = "N"`，`HYPOGLYCEMIC EVENT` 的 `TMRPT = "Y"`。受试者发生了 2 次低血糖，它们的 `MIDS` 该怎么命名？
+> `DIAGNOSIS` 可直接用 `DIAGNOSIS` 或固定缩写（如 `DIAG`）；可重复的 `HYPOGLYCEMIC EVENT` 必须以从 1 开始、体现时间先后顺序的序号结尾，如 **`HYPO1`** 和 **`HYPO2`**（全研究保持统一命名与补零规则）。
+
+> [!question]- 题 7：伴随 `SM` 升级到 SDTMIG v3.4 时，配套的 `TM` 域哪一个变量的 Role 发生了变化？
+> **`TM.TMDEF`** 的 Role 从旧版的 `Rule` 改为了 **`Variable Qualifier`**（Variable Qualified 为 `MIDSTYPE`），详见 Appendix E p.458。
+
+> [!question]- 题 8：官方 Example 1 的 `sm.xpt` 和 `ce.xpt`（PDF p.85–86）中暗藏了哪些原文排版笔误？
+> ① 文字把 `SMSTDY` 误写为 `SMDY`；② `2013-09-24T8:48` 小时缺前导零（应为 `T08:48`）；③ `ce.xpt` Row 1 `CEENDTC` 印成 `2013-09-01T2:30`（缺前导零且早于开始时间）；④ `ce.xpt` 两行的 `CESEQ` 均印为 `1`（应为 `1` 和 `2`）。
 
 ---
 

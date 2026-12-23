@@ -5,244 +5,429 @@ tags:
   - SDTMIG34
   - 事件类
   - CE
+  - Spec参考
 category: 事件类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
   - "[[AE_不良事件]]"
-  - "[[DS_处置]]"
   - "[[MH_病史]]"
+  - "[[DS_处置]]"
+  - "[[HO_医疗接触]]"
+  - "[[PR_操作与程序]]"
+  - "[[FA_发现类About总论]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # CE 临床事件（Clinical Events）
 
-> 一句话：CE 记录“有临床意义、但按方案不算不良事件”的事件，比如疾病本身的症状、方案规定的疗效终点事件、疫苗接种后的特定征集性事件；它和 AE 长得很像，但边界必须分清。
->
-> 读者定位：零基础。读完能判断一个事件该进 AE 还是 CE，能看懂 CE 的 pre-specified/occurrence 逻辑，能写出不跟 AE 打架的 CE 记录。
+> [!summary] 定位：写 CE Spec 的单点参考手册（无需再翻 IG 3.4）
+> - CE 收录**“方案定义有临床意义、但不归类为不良事件（AE）的临床事件”**——如所研究疾病本身的症状、疗效终点事件、疫苗试验的特定体征/症状、研究期发生的非 AE 骨折事件等。
+> - **v3.4 三大重要变化**：① **新增 `CETOXGR`**（`Perm`，标准毒性分级，数值量表只填数字如 `"2"`）；② **新增 Example 3 骨折事件**（旧版放在 `FA` Example 4，现迁至 `MH + CE + PR + RELREC`）；③ 修订 Examples 1 与 2 提升清晰度。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.3（PDF 第 148–155 页）** 及 Appendix E（p.455）的全部元数据、**32 个标准变量逐字规范**、**6 条 Assumptions**、**3 个官方完整示例 + `CETOXGR` 补充示例**、**Spec/SAS 实战与 P21/cSDRG 核查对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[CE_Variables_IG34.csv](../11_Spec模板库/CE_Variables_IG34.csv)（32 标准变量 + 4 常用合法追加 Events 变量，UTF-8 with BOM）。
 
-分类：事件类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[AE_不良事件]]、[[DS_处置]]、[[MH_病史]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
+分类：事件类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[AE_不良事件]]、[[MH_病史]]、[[DS_处置]]、[[HO_医疗接触]]、[[PR_操作与程序]]、[[FA_发现类About总论]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 1. 用途与适用场景
+## 1. CE 定位与边界（CE vs AE / MH / FA 精确分工）
 
-CE（Clinical Events，临床事件）是 Events 类别中的“非 AE 事件”域。它装的是**研究者/申办方认为有临床意义、但不作为不良事件报告**的医学事件。
+**核心判准**：CE 与 AE 的分界**不是“轻 vs 重”，而是方案与监管沟通定义的“是否作为不良事件报告”**。
 
-典型场景：
-
-- **疾病本身的症状**：偏头痛试验中，偏头痛发作按方案不算 AE，但研究者仍想记录发作次数、起止时间、严重程度，就进 CE。
-- **疗效终点事件**：缺血性卒中预防试验中，TIA、卒中、死亡等作为终点事件被收集和判定，可进 CE；但导致死亡的事件本身还应在 AE 中报告，死亡作为退出原因还应在 DS 中记录。
-- **疫苗试验的特定事件**：某些 SAE 被方案定义为“体征/症状”，按临床事件收集；此时 CE 需要补充严重性变量（`--SER` 及 `--SCAN`、`--SCONG`、`--SDTH`、`--SHOSP`、`--SDISAB`、`--SLIFE`、`--SOD`、`--SMIE`）。
-- **预先列出的临床体征**：如皮疹、喘鸣、水肿、结膜炎等，按 CRF 清单逐项询问“是否发生、何时开始”。
-
-**什么时候不用 CE**：
-
-- **所有应报告的不良事件必须在 AE**。CE 不能用来“分流”本该进 AE 的事件；这会导致 AE 发生率表失真。
-- 入组前的既往病史进 [[MH_病史]]。
-- 研究流程状态（知情、随机、完成、退出、失访、死亡）进 [[DS_处置]]。
-- 住院、门诊、急诊等医疗接触本身进 [[HO_医疗接触]]。
-- 方案偏离进 [[DV_方案偏离]]。
-- 实验室、生命体征、心电图等原始测量进相应的 Findings 域。
-
-**AE 与 CE 的边界对照**
-
-| 判断维度 | 进 AE | 进 CE |
+| 场景 / 临床概念 | 判定依据 | 正确归属域 |
 |---|---|---|
-| 方案定义 | 应报告的不良事件 | 明确“不作为 AE 报告”的临床事件 |
-| 典型例子 | 皮疹、恶心、肝损伤、过敏反应 | 偏头痛发作、卒中/TIA 终点事件、征集性体征 |
-| 是否影响安全性汇总 | 是，进入 AE 发生率表 | 否，通常进入疗效/终点分析 |
-| 严重性变量 | 标准表自带 `AESER` 及严重性类别 | 标准表没有 `CESER`，需要时按 Events 类增加 |
-| 编码 | `AEDECOD` 为 Req | `CEDECOD` 为 Perm |
-| 是否可“没发生也建记录” | 不可以，只放实际发生的事件 | 预先列出的清单项可以，用 `CEOCCUR = N` 表示没发生 |
+| 应报告的安全性不良事件（含轻/中/重/SAE） | 方案要求作为 AE 收集 | **[[AE_不良事件]]** |
+| 所研究疾病自身的发作症状（如偏头痛试验中的偏头痛发作、相关征集性体征） | 方案明确“不作为 AE 报告” | **`CE`** |
+| 疗效终点事件（如卒中预防试验中的 TIA、卒中、死亡判定） | 作为疗效终点收集追踪 | **`CE`**（注意：致死事件仍须入 `AE`，死亡退出原因须入 `DS`） |
+| 疫苗试验中被界定为“体征/症状”的特定事件 | 若属严重事件，须补充 `--SER` 等 9 个严重性变量 | **`CE`** |
+| **入组前**已存在的既往疾病或事件（如 Ex3 中入组前 5 年的骨折） | 发生于入组前（基线前） | **[[MH_病史]]** |
+| **入组后/研究期**发生的非 AE 临床事件（如 Ex3 中研究期骨折及其并发症） | 发生于研究期，非 AE | **`CE`** |
+| 骨折等事件的治疗措施（打石膏、牵引、手术） | 干预/操作程序 | **[[PR_操作与程序]]**（用 `RELREC` 关联 `MH`/`CE`） |
+| 住院、急诊、门诊等医疗接触本身 | 医疗机构接触记录 | **[[HO_医疗接触]]** |
+| 仅对某事件/干预的“属性或发现”（非独立事件本身） | 符合 Section 6.4.1 FA 判定标准 | **[[FA_发现类About总论]]**（如无症状体征性质/范围） |
 
-这张表的核心意思是：**AE 与 CE 的分流发生在数据收集设计阶段，不是编程阶段**。一旦方案确定某类事件不算 AE，就必须在 CRF 和 spec 中明确它进 CE；不能等数据到了才按“轻重”临时分配。若同一个事件既想作为安全性事件又想作为疗效终点，通常需要在 AE 和 CE 各有一条记录，并用 RELREC 关联，且要在 cSDRG 中说明，避免审阅者认为重复。
-
-> **零基础提示：CE 和 AE 的分界不是“轻 vs 重”，而是“方案怎么定义”。**
-> 一个偏头痛发作可以很重，但如果方案明确“本研究的偏头痛发作不作为 AE 收集”，它就进 CE；一个轻度皮疹，只要方案要求作为 AE 收集，就必须进 AE。判断依据是方案和监管沟通，不是医学严重程度。
+> [!danger] 严禁把应报告的 AE 塞进 CE（Assumption 1 & 3）
+> 1. CE 绝不能用来“分流”或“隐藏”本应报告的不良事件。
+> 2. **慎用自由填写栏（`Other, Specify`）**：若 CE CRF 上设置了 `Other, Specify`，必须经过**人工医学审阅**，确保没有任何手写事件按方案标准本应报告为 AE。
 
 ---
 
-## 2. 数据集结构
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-| 项目 | 内容 |
+### 2.1 `Datasets` 表标准元数据
+
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `CE` | 域缩写大写 |
+| Filename | `ce.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Clinical Events` | ≤40 字符 |
+| Class | `EVENTS` | 事件类域（General Observation Class） |
+| Structure | `One record per event per subject` | 每个受试者的每个临床事件一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者可有多条事件（如多次发作） |
+| IsReferenceData | `No` | 受试者级事件数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `CETERM`, `CESTDTC` | 取自 Section 3.2.1 |
+| 配套数据集 | `SUPPCE`（如 `CECAUSE`、`CECPLIND`）、`RELREC`（如关联 `PR`/`AE`） | 按需提交 |
+| 标准变量总数 | **32 个** | **Req 5 / Exp 0 / Perm 27**；**Char 27 / Num 5**（`CESEQ`, `TAETORD`, `CEDY`, `CESTDY`, `CEENDY` 为 Num） |
+
+> [!note] CE 基于 Events 通用观察类（Assumption 4 & 6）
+> 规范表虽列出 **32 个**变量，但 CE **允许添加任意 Identifier 变量**，且**可使用 Events 类的任意其他变量**（包括 `AE` 规范表里的变量，如 Example 3 的 `CELOC`、`CELAT`、`CECONTRT`，以及疫苗试验 Assumption 1b 要求的 `--SER`、`--SCAN`、`--SCONG`、`--SDTH`、`--SHOSP`、`--SDISAB`、`--SLIFE`、`--SOD`、`--SMIE`）。
+
+---
+
+## 3. 官方物理顺序 32 变量逐字规范表（Variables Spec 直接抄）
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[CE_Variables_IG34.csv](../11_Spec模板库/CE_Variables_IG34.csv)（含 32 标准变量 + 4 常用合法追加 Events 变量，UTF-8 with BOM）。
+
+### 3.1 功能分组速记导航（4 组共 32 个）
+
+| 分组 | 包含变量 | 数量 |
+|---|---|---:|
+| ① 标识类（Identifier） | `STUDYID`、`DOMAIN`、`USUBJID`、`CESEQ`、`CEGRPID`、`CEREFID`、`CESPID` | 7 |
+| ② 主题、编码与分组 | `CETERM`、`CEDECOD`、`CECAT`、`CESCAT`、`CEPRESP` | 5 |
+| ③ 记录限定（Record Qualifier） | `CEOCCUR`、`CESTAT`、`CEREASND`、`CEBODSYS`、`CESEV`、`CETOXGR` | 6 |
+| ④ 时间类（Timing） | `TAETORD`、`EPOCH`、`CEDTC`、`CESTDTC`、`CEENDTC`、`CEDY`、`CESTDY`、`CEENDY`、`CESTRF`、`CEENRF`、`CESTRTPT`、`CESTTPT`、`CEENRTPT`、`CEENTPT` | 14 |
+
+### 3.2 官方物理顺序 32 变量逐字规范表
+
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `CE` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"CE"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM.USUBJID`。 |
+| 4 | `CESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一记录序号，可为任意有效数字。 |
+| 5 | `CEGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将同一受试者在本域内的一组相关记录串联在一起（如 Ex3 骨折与并发症）。 |
+| 6 | `CEREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Vendor | 内部或外部参考编号（如实验室标本 ID、ECG 波形或医学影像 UUID）。 |
+| 7 | `CESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义标识符（如 Ex3 中 `CE1`/`CE2`/`CE3`）。 |
+| 8 | `CETERM` | Reported Term for the Clinical Event | Char | — | **Topic** | **Req** | CRF | 医学状况或临床事件的报告术语，通常预印于 CRF。 |
+| 9 | `CEDECOD` | Dictionary-Derived Term | Char | `*` | Synonym Qualifier | Perm | Derived / Assigned | 临床事件的受控术语/词典派生术语。须在 Define-XML 用 `external codelist` 声明词典名称与版本。 |
+| 10 | `CECAT` | Category for the Clinical Event | Char | `*` | Grouping Qualifier | Perm | Assigned | 用于定义一组相关记录的大类。 |
+| 11 | `CESCAT` | Subcategory for the Clinical Event | Char | `*` | Grouping Qualifier | Perm | Assigned | 对状况或事件的进一步细分类别。 |
+| 12 | `CEPRESP` | Clinical Event Pre-specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned | 标识 `CETERM` 事件是否预先设定。预设事件填 `"Y"`；自发报告事件留空。 |
+| 13 | `CEOCCUR` | Clinical Event Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 用于征集特定事件是否发生。自发报告事件留空。 |
+| 14 | `CESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示预设清单中的问题未被回答（取值 `"NOT DONE"` 或空）。 |
+| 15 | `CEREASND` | Reason Clinical Event Not Collected | Char | — | Record Qualifier | Perm | CRF | 描述未收集临床事件数据的原因，与 `CESTAT="NOT DONE"` 配套使用。 |
+| 16 | `CEBODSYS` | Body System or Organ Class | Char | `*` | Record Qualifier | Perm | Derived / Assigned | 词典派生的系统器官分类（SOC，如 MedDRA）。多轴词典下填申办方分析汇总表使用的 SOC（未必是主 SOC）。 |
+| 17 | `CESEV` | Severity/Intensity | Char | `(SEVRS)` | Record Qualifier | Perm | CRF | 事件的严重程度或强度。示例：`"MILD"`, `"MODERATE"`, `"SEVERE"`。 |
+| 18 | `CETOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CRF | **v3.4 新增**。按标准毒性分级表（如 CTCAE v3.0/v5.0）评定的毒性等级。须在元数据中声明量表名称与版本；**若为数值量表，仅填数字（如 `"2"`，不要填 `"Grade 2"`）**。 |
+| 19 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 临床事件开始所在元素在试验臂内的计划顺序号。 |
+| 20 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 与临床事件开始日期时间关联的试验阶段。 |
+| 21 | `CEDTC` | Date/Time of Event Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件观测信息的收集日期时间（ISO 8601）。 |
+| 22 | `CESTDTC` | Start Date/Time of Clinical Event | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件开始日期时间（ISO 8601，允许部分日期）。 |
+| 23 | `CEENDTC` | End Date/Time of Clinical Event | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件结束日期时间（ISO 8601）。 |
+| 24 | `CEDY` | Study Day of Event Collection | **Num** | — | **Timing** | Perm | Derived | 收集日相对 `DM.RFSTDTC` 的整数研究日（全库公式须一致，无第 0 天）。 |
+| 25 | `CESTDY` | Study Day of Start of Event | **Num** | — | **Timing** | Perm | Derived | 开始日相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 |
+| 26 | `CEENDY` | Study Day of End of Event | **Num** | — | **Timing** | Perm | Derived | 结束日相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 |
+| 27 | `CESTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对研究参考期（`DM.RFSTDTC`–`RFENDTC`）的位置；见 Section 4.4.7。 |
+| 28 | `CEENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对研究参考期的位置；见 Section 4.4.7。 |
+| 29 | `CESTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对 `CESTTPT` 指定参考时间点的前后位置；见 Section 4.4.7。 |
+| 30 | `CESTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CESTRTPT` 指向的参考时间点（如 `"2003-12-15"`, `"VISIT 1"`）。 |
+| 31 | `CEENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对 `CEENTPT` 指定参考时间点的前后位置；见 Section 4.4.7。 |
+| 32 | `CEENTPT` | End Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CEENRTPT` 指向的参考时间点（如 `"2003-12-25"`, `"VISIT 2"`）。 |
+
+> **IG 原文表注说明**：
+> - ¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示直接绑定 CDISC/NCI 官方代码表（注：v3.4 规范表中 `CESEV` 明确标注为 **`(SEVRS)`**）。
+
+### 3.3 常见合法追加的 Events 类借用变量
+
+| 变量 | Label | Type | CT | Core（若使用） | 典型使用依据 |
+|---|---|---|---|---|---|
+| `CELOC` | Location of Event | Char | `(LOC)` | Perm | **Example 3**：骨折部位（如 `HUMERUS`, `FIBULA`） |
+| `CELAT` | Laterality | Char | `(LAT)` | Perm | **Example 3**：骨折侧别（如 `RIGHT`, `LEFT`） |
+| `CECONTRT` | Concomitant or Additional Trtmnt Given | Char | `(NY)` | Perm | **Example 3**：是否接受治疗措施（借用 `AECONTRT`） |
+| `CESER` 及 8 项严重性标志 | Serious Event 等 | Char | `(NY)` | **Req（若涉及严重事件）** | **Assumption 1b**：疫苗试验中严重体征/症状纳入 CE 时必填（`--SCAN`, `--SCONG`, `--SDTH`, `--SHOSP`, `--SDISAB`, `--SLIFE`, `--SOD`, `--SMIE`） |
+
+---
+
+## 4. 固定受控术语（CT）与 `SUPPCE` 常用清单
+
+| 对应变量 | Codelist Name | 典型 Submission Value / 说明 |
+|---|---|---|
+| `DOMAIN` | `DOMAIN` | 固定填 `CE` |
+| `CEPRESP` | `(NY)` | 仅取 `"Y"` 或空（预设填 `Y`，自发留空） |
+| `CEOCCUR` | `(NY)` | `"Y"`、`"N"` 或空（自发与 `NOT DONE` 均留空） |
+| `CESTAT` | `(ND)` | 仅取 `"NOT DONE"` 或空 |
+| `CESEV` | `(SEVRS)` | `"MILD"`, `"MODERATE"`, `"SEVERE"` |
+| `CETOXGR` | `*`（外部量表如 CTCAE） | 数值量表**只填数字字符**（`"1"`, `"2"`, `"3"`, `"4"`, `"5"`），不要填 `"Grade 2"` |
+| `EPOCH` | `(EPOCH)` | 如 `SCREENING`, `TREATMENT`, `FOLLOW-UP` |
+| `CESTRF` / `CEENRF` / `CESTRTPT` / `CEENRTPT` | `(STENRF)` | 相对时间关系（非全部代码值适用，见 Section 4.4.7） |
+| `CEDECOD` / `CEBODSYS` | 外部词典（如 MedDRA） | Define-XML 声明 External Codelist 与版本号 |
+
+**官方示例 `SUPPCE` 补充限定词（Example 3）**：
+- `IDVAR = CESEQ`，`QNAM = CECAUSE`，`QLABEL = Cause of Event`，`QVAL = FALL` / `OTHER TRAUMA`
+- `IDVAR = CESEQ`，`QNAM = CECPLIND`，`QLABEL = Complications Indicator`，`QVAL = Y` / `N`
+
+---
+
+## 5. IG 3.4 官方 6 条 Assumptions 逐条全量精讲（PDF p.150–151）
+
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | CE 与 AE 的审慎区分 | 须参考监管指南或咨询监管审评部门确定哪些事件归 CE、哪些归 AE。方案界定为不属 AE 的临床关注事件反映在 CE 中。 |
+| **1a** | 疾病症状 | 如偏头痛研究中的偏头痛发作或伴随体征/症状，方案规定不作 AE 报告时放 CE。 |
+| **1b** | 疫苗试验严重性变量 | 疫苗试验中某些 AE 可能被视作体征/症状放 CE；若任一事件属严重，**必须在 CE 中补充 `--SER` 及全部 8 个严重性标志**（`--SCAN`, `--SCONG`, `--SDTH`, `--SHOSP`, `--SDISAB`, `--SLIFE`, `--SOD`, `--SMIE`）。 |
+| **1c** | 疗效终点事件 | 如缺血性卒中预防研究中的 TIA、卒中、死亡可放 CE 评估终点标准；但导致死亡的事件本身须报 `AE`，死亡亦须作为退出原因报 `DS`。 |
+| **2** | `CEPRESP`/`CEOCCUR`/`CESTAT` 四象限 | 见下方第 6 节标准判定表。 |
+| **3** | 慎用自由填写栏 | 在 CE CRF 上设置手写（write-in）事件须格外谨慎；申办方必须确保所有不良事件均记录在 `AE` 域。 |
+| **4** | 允许追加 Identifier | 任何 Identifier 变量均可添加至 CE 域。 |
+| **5a–5b** | 时间与相对时间变量 | `"Prior"`/`"Ongoing"` 评估很常见：相对参考期（`DM.RFSTDTC`/`RFENDTC`）用 `CESTRF`/`CEENRF`；相对其他特定日期用 `CESTRTPT`+`CESTTPT`、`CEENRTPT`+`CEENTPT`；适当时可添加其他 Timing 变量。 |
+| **6** | 借用 Events 类变量 | CE 基于 Events 通用观察类，可使用 Events 类中的任意变量（**包括 `AE` 规范表中的变量**）。 |
+
+---
+
+## 6. 易混变量与 `CEPRESP`/`CEOCCUR`/`CESTAT` 四象限
+
+### 6.1 官方 Assumption 2 判定表（写 Spec 必抄）
+
+| 业务情形（Situation） | `CEPRESP` | `CEOCCUR` | `CESTAT` | `CESTDTC`/`CEENDTC`/`CESEV` |
+|---|---|---|---|---|
+| 自发报告事件发生（含 `Other, Specify`） | *(空)* | *(空)* | *(空)* | 按实际收集填写 |
+| 预设事件**发生** | `Y` | `Y` | *(空)* | 按实际收集填写 |
+| 预设事件**未发生** | `Y` | `N` | *(空)* | **留空**（无事件故无日期/严重程度） |
+| 预设事件**未询问/无回答** | `Y` | *(空)* | `NOT DONE` | 留空；原因放 `CEREASND` |
+
+### 6.2 易混变量辨析
+
+- **`CESEV` vs `CETOXGR`**：`CESEV` 存严重程度词（`MILD`/`MODERATE`/`SEVERE`，`(SEVRS)`）；v3.4 新增的 **`CETOXGR`** 存标准毒性等级（如 CTCAE 的 **`"2"`** 而非 `"Grade 2"`）。二者可并存，切勿用 `CESEV` 硬装 CTCAE 级别。
+- **`CETERM` vs `CEDECOD`**：`AE.AEDECOD` 为 Req，但 **`CE.CEDECOD` 为 Perm**；CE 不强制做词典编码，若做了则须在 Define-XML 声明 External Codelist。
+- **`CEDTC` vs `CESTDTC`**：`CEDTC` 是数据收集时间，`CESTDTC` 是事件实际开始时间，二者可相差数周。
+
+---
+
+## 7. IG 3.4 官方完整 Examples 精讲（PDF p.151–155）
+
+### Example 1：无访视日志的预设临床体征（PDF p.151）
+
+CRF 为独立于访视的日志表（故无 `VISIT` 与 `CEDTC`），预列 `Rash`/`Wheezing`/`Edema`/`Conjunctivitis`，仅询问是否发生及首次发作开始日期。
+
+**`ce.xpt`**
+
+| Row | STUDYID | DOMAIN | USUBJID | CESEQ | CETERM | CEPRESP | CEOCCUR | CESTDTC |
+|---:|---|---|---|---:|---|---|---|---|
+| 1 | ABC123 | CE | 123 | 1 | `Rash` | Y | Y | 2006-05-03 |
+| 2 | ABC123 | CE | 123 | 2 | `Wheezing` | Y | Y | 2006-05-03 |
+| 3 | ABC123 | CE | 123 | 3 | `Edema` | Y | Y | 2006-05-03 |
+| 4 | ABC123 | CE | 123 | 4 | `Conjunctivitis` | Y | N | *(空)* |
+
+- Row 4 未发生：`CEOCCUR = "N"` 且无 `CESTDTC`。
+
+### Example 2：预设事件多次发作 + `NOT DONE` + `Other, Specify`（PDF p.151–152）
+
+CRF 预列 `Nausea`/`Vomit`/`Diarrhea`，另设 `Other, Specify` 手写栏（须人工医学审阅确保不属 AE）。
+
+**`ce.xpt`**
+
+| Row | STUDYID | DOMAIN | USUBJID | CESEQ | CETERM | CEDECOD | CEPRESP | CEOCCUR | CESTAT | CESEV | CESTDTC | CEENDTC |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|---|
+| 1 | ABC123 | CE | 123 | 1 | `NAUSEA` | Nausea | Y | Y | | MODERATE | 2005-10-12 | 2005-10-12 |
+| 2 | ABC123 | CE | 123 | 2 | `NAUSEA` | Nausea | Y | Y | | MODERATE | 2005-10-14 | 2005-10-15 |
+| 3 | ABC123 | CE | 123 | 3 | `VOMIT` | Vomiting | Y | N | | | | |
+| 4 | ABC123 | CE | 123 | 4 | `DIARRHEA` | Diarrhoea | Y | | `NOT DONE` | | | |
+| 5 | ABC123 | CE | 123 | 5 | `SEVERE HEAD PAIN` | Headache | *(空)* | *(空)* | | SEVERE | 2005-10-09 | 2005-10-11 |
+
+- **Rows 1–2**：同一预设症状发作两次，各占一行且**两行都填 `CEPRESP = Y`、`CEOCCUR = Y`**。
+- **Row 5**：来自 `Other, Specify`（自发报告），故 `CEPRESP` 与 `CEOCCUR` **均为空**。
+
+### Example 3：骨折事件 — **v3.4 新增（从旧版 FA Example 4 迁入！）**（PDF p.152–155）
+
+**业务背景**：研究要求入组前 5 年内有骨折史，同时追踪研究期内发生的骨折事件，并记录原因、部位/侧别、治疗措施（石膏/牵引/手术）与并发症。官方明确指出：**所收集数据不符合 `FA` 表征标准**——**入组前骨折入 `MH`**，**研究期骨折入 `CE`**，**治疗措施入 `PR`**，原因与并发症标志入 `SUPPMH`/`SUPPCE`，跨表关联走 `RELREC`！
+
+**`mh.xpt`**（入组前 5 年骨折及并发症，`MHEVLINT = -P5Y`）
+
+| Row | USUBJID | MHSEQ | MHGRPID | MHSPID | MHTERM | MHCAT | MHSCAT | MHPRESP | MHOCCUR | MHLOC | MHLAT | MHCONTRT | MHDTC | MHSTDTC | MHEVLINT |
+|---:|---|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `ABC-US-701-002` | 1 | 1 | `MH1` | Fracture | FRACTURE-RELATED EVENTS | | Y | Y | RIB 3 | RIGHT | Y | 2006-05-13 | 2005-08-18 | `-P5Y` |
+| 2 | `ABC-US-701-002` | 2 | 1 | | Soft Tissue Damage | FRACTURE-RELATED EVENTS | COMPLICATIONS | Y | Y | LUNG | | | 2006-05-13 | | |
+
+**`ce.xpt`**（研究期 2 次骨折及第 2 次的并发症，借用 Events 变量 `CELOC`/`CELAT`/`CECONTRT`）
+
+| Row | USUBJID | CESEQ | CEGRPID | CESPID | CETERM | CECAT | CESCAT | CEPRESP | CEOCCUR | CELOC | CELAT | CECONTRT | CEDTC | CESTDTC |
+|---:|---|---:|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `ABC-US-701-002` | 1 | | `CE1` | Fracture | FRACTURE-RELATED EVENTS | | Y | Y | HUMERUS | RIGHT | Y | 2006-07-09 | 2006-07-03 |
+| 2 | `ABC-US-701-002` | 2 | 1 | `CE2` | Fracture | FRACTURE-RELATED EVENTS | | Y | Y | FIBULA | LEFT | N | 2006-10-23 | 2006-10-15 |
+| 3 | `ABC-US-701-002` | 3 | 1 | `CE3` | Infection of fracture site | FRACTURE-RELATED EVENTS | COMPLICATIONS | Y | Y | | | | 2006-10-23 | |
+
+**`suppce.xpt`**（骨折原因与是否有并发症）
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
+|---:|---|---|---|---|---|---|---|---|---|
+| 1 | ABC | CE | `ABC-US-701-002`* | `CESEQ` | 1 | `CECAUSE` | Cause of Event | `FALL` | CRF |
+| 2 | ABC | CE | `ABC-US-701-002`* | `CESEQ` | 1 | `CECPLIND` | Complications Indicator | `N` | CRF |
+| 3 | ABC | CE | `ABC-US-701-002`* | `CESEQ` | 2 | `CECAUSE` | Cause of Event | `OTHER TRAUMA` | CRF |
+| 4 | ABC | CE | `ABC-US-701-002`* | `CESEQ` | 2 | `CECPLIND` | Complications Indicator | `Y` | CRF |
+
+> [!warning] IG 3.4 Example 3 原文印刷笔误
+> `suppmh.xpt` 与 `suppce.xpt` 的 `USUBJID` 在原文中误印为 `001-001`，实际必须与主表 `mh.xpt`/`ce.xpt` 一致（**`ABC-US-701-002`**，上表已标 `*` 勘误）。
+
+**`pr.xpt`**（治疗措施，`PRSPID` 存入带域前缀的 `MH1`/`CE1`）
+
+| Row | USUBJID | PRSEQ | PRSPID | PRTRT | PRCAT | PRPRESP | PROCCUR | PRDTC | PRSTDTC |
+|---:|---|---:|---|---|---|---|---|---|---|
+| 1 | `ABC-US-701-002` | 1 | `MH1` | Casting/Immobilization | FRACTURE TREATMENTS | Y | Y | 2006-05-13 | |
+| 2 | `ABC-US-701-002` | 2 | `CE1` | Surgery | FRACTURE TREATMENTS | Y | Y | 2006-07-09 | |
+| 3 | `ABC-US-701-002` | 3 | `CE1` | Traction | FRACTURE TREATMENTS | Y | Y | 2006-07-09 | |
+
+**`relrec.xpt`**（数据集级 `ONE–MANY` 关联 `MH↔PR` 与 `CE↔PR`）
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
+|---:|---|---|---|---|---|---|---|
+| 1 | ABC | MH | | `MHSPID` | | `ONE` | 1 |
+| 2 | ABC | PR | | `PRSPID` | | `MANY` | 1 |
+| 3 | ABC | CE | | `CESPID` | | `ONE` | 2 |
+| 4 | ABC | PR | | `PRSPID` | | `MANY` | 2 |
+
+### 补充示例：v3.4 新增 `CETOXGR` 与 `CESEV` 并存写法
+
+| USUBJID | CESEQ | CETERM | CESEV | CETOXGR | CESTDTC | 备注 |
+|---|---:|---|---|---|---|---|
+| ABC-001-001 | 1 | `DIARRHEA` | `MODERATE` | `2` | 2024-03-10 | 仅填数字字符 `"2"`，勿填 `"Grade 2"`；Define-XML 声明 CTCAE 版本 |
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 CE Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
 |---|---|
-| 所属类别 | Events（事件类域） |
-| 数据集文件 | `ce.xpt` |
-| 数据集 Label | Clinical Events |
-| 数据集版本 | SDTMIG 3.4（对应 SDTM 2.0） |
-| 结构（one record per …） | **One record per event per subject**（每个受试者的每个临床事件一行） |
-| Key 变量 | `STUDYID, USUBJID, CETERM, CESTDTC`（取自 v3.4 structures.txt） |
-| 是否有 `--SEQ` | **有**，`CESEQ` 为 Req，受试者内唯一 |
-| 典型记录量级 | 取决于方案：终点事件研究可能几十到几百条；一般安全性研究可能很少甚至不提交 |
-| 排序 | 通常按 `USUBJID, CESEQ` |
-| 变量前缀 | `CE` |
+| **`Datasets`** | Dataset=`CE`、Label=`Clinical Events`、Class=`EVENTS`、Structure=`One record per event per subject`、Keys=`STUDYID, USUBJID, CETERM, CESTDTC`。 |
+| **`Variables`** | 32 标准列物理顺序对齐；若按 Example 3/Assumption 1b 借用 `CELOC`/`CELAT`/`CECONTRT`/`CESER` 等，正确插入对应 Role 区。 |
+| **`Methods`** | 写明 **`AE` vs `CE` 分流标准**、预设事件 `CEPRESP`/`CEOCCUR`/`CESTAT` 映射规则、`CETOXGR` 量表与去前缀规则、`EPOCH`/`TAETORD` 判定（按 `CESTDTC`）、`CEDY`/`CESTDY`/`CEENDY` 算法。 |
+| **`CodeLists`** | `(NY)`、`(ND)`、`(SEVRS)`、`(EPOCH)`、`(STENRF)`，以及 External Codelist（如 MedDRA、CTCAE 版本）。 |
+| **`ValueLevel`/`SUPPCE`** | 若含 `CECAUSE`、`CECPLIND` 等补充项，写清 `IDVAR = CESEQ`、`QORIG` 及取值规则。 |
 
-**什么进 CE、什么不进**：
+### 8.2 SAS 派生核心模板（含 `CETOXGR` 清洗与四象限质检）
 
-- 进：方案明确规定“不作为 AE 报告”的临床事件、疗效终点事件、征集性体征/症状、研究者主动记录的疾病相关事件。
-- 不进：应报告的不良事件（进 AE）、既往病史（进 MH）、研究状态（进 DS）、医疗接触（进 HO）。
+```sas
+data work.ce_pre;
+    set work.ce_raw;
 
-**CE 可以没有记录**。如果一个研究没有“非 AE 的临床事件”，可以不提交 CE 数据集；它不是每个研究必交的域。是否提交、收集哪些事件，应在方案和 cSDRG 中说明。
+    /* 1. CETOXGR（v3.4 新增）：数值量表仅保留数字字符（如 "Grade 2" -> "2"） */
+    if not missing(_raw_toxgr) then
+        cetoxgr = compress(strip(_raw_toxgr), , 'kd'); /* 仅保留数字字符 */
 
-> CE 基于 Events 一般观测类，因此可以使用 Events 类的变量，包括 AE 规范表里的很多限定变量；但 CE 自己的 v3.4 规范表只列了 32 个变量，其余变量如确有必要可按 Events 类规则增加，并在 define 中声明。
+    /* 2. 预设与发生逻辑保护 */
+    if cepresp = 'Y' then do;
+        if ceoccur = 'N' then call missing(cestdtc, ceendtc, cesev, cetoxgr, cestat, cereasnd);
+        else if cestat = 'NOT DONE' then call missing(ceoccur, cestdtc, ceendtc, cesev, cetoxgr);
+    end;
+    else do;
+        /* 自发报告事件（如 Other, Specify）CEPRESP 与 CEOCCUR 均置空 */
+        call missing(cepresp, ceoccur);
+    end;
 
----
-
-## 3. 变量逐个说明
-
-以下按 v3.4 规范表顺序列出 **全部 32 个变量**，包括全部 `Perm` 变量。
-
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定 `CE` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| CESEQ | Sequence Number | Num | Identifier | Req | 任意有效数字 | 受试者内唯一 |
-| CEGRPID | Group ID | Char | Identifier | Perm | 自由文本/数字 | 把相关记录串成一组 |
-| CEREFID | Reference ID | Char | Identifier | Perm | 自由文本 | 内部/外部参考号，如标本 ID、影像 UUID |
-| CESPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义标识 |
-
-### 3.2 主题、编码与分组类
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| CETERM | Reported Term for the Clinical Event | Char | Topic | Req | 自由文本/预印术语 | 临床事件的报告术语，CE 的 Topic，必须有值 |
-| CEDECOD | Dictionary-Derived Term | Char | Synonym Qualifier | Perm | `*` | 词典编码后的术语；编码时才填 |
-| CECAT | Category for the Clinical Event | Char | Grouping Qualifier | Perm | `*` | 事件大类 |
-| CESCAT | Subcategory for the Clinical Event | Char | Grouping Qualifier | Perm | `*` | 事件子类 |
-| CEPRESP | Clinical Event Pre-specified | Char | Variable Qualifier | Perm | `(NY)`：`Y` 或空 | `Y` 表示该术语在 CRF 上预先列出 |
-| CEOCCUR | Clinical Event Occurrence | Char | Record Qualifier | Perm | `(NY)`：`Y` / `N` 或空 | 预先列出的事件是否发生；自发报告为空 |
-| CESTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` | 预先列出的问题未回答时使用 |
-| CEREASND | Reason Clinical Event Not Collected | Char | Record Qualifier | Perm | 自由文本 | `CESTAT = NOT DONE` 时的原因 |
-| CEBODSYS | Body System or Organ Class | Char | Record Qualifier | Perm | `*` | 词典派生的 SOC；多轴词典下是分析用 SOC |
-| CESEV | Severity/Intensity | Char | Record Qualifier | Perm | C165643 | 严重程度/强度，示例 `MILD`、`MODERATE`、`SEVERE` |
-| CETOXGR | Standard Toxicity Grade | Char | Record Qualifier | Perm | 按项目毒性分级 CT（如 CTCAE 等级） | 标准毒性分级：当方案/CRF 用 CTCAE 等标准化毒性体系评估事件时填等级（如 `1`–`5` 或 `GRADE 1`–`GRADE 5`，以项目 define 为准）；与 `CESEV` 并存不替代——`CESEV` 是严重程度词，`CETOXGR` 是标准毒性等级；v3.4 新增，一般只用于可做毒性分级的事件 |
-
-### 3.3 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 事件开始时所在元素的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 事件开始所属试验阶段 |
-| CEDTC | Date/Time of Event Collection | Char | Timing | Perm | ISO 8601 | 事件信息的收集日期/时间 |
-| CESTDTC | Start Date/Time of Clinical Event | Char | Timing | Perm | ISO 8601 | 事件开始日期/时间，允许部分日期 |
-| CEENDTC | End Date/Time of Clinical Event | Char | Timing | Perm | ISO 8601 | 事件结束日期/时间 |
-| CEDY | Study Day of Event Collection | Num | Timing | Perm | 整数，无 0 | 收集日相对 `RFSTDTC` 的研究日 |
-| CESTDY | Study Day of Start of Event | Num | Timing | Perm | 整数，无 0 | 开始日相对 `RFSTDTC` 的研究日 |
-| CEENDY | Study Day of End of Event | Num | Timing | Perm | 整数，无 0 | 结束日相对 `RFSTDTC` 的研究日 |
-| CESTRF | Start Relative to Reference Period | Char | Timing | Perm | `(STENRF)` | 开始相对研究参考期（`RFSTDTC`/`RFENDTC`）的位置 |
-| CEENRF | End Relative to Reference Period | Char | Timing | Perm | `(STENRF)` | 结束相对研究参考期的位置 |
-| CESTRTPT | Start Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)` | 开始相对特定参考时间点的位置 |
-| CESTTPT | Start Reference Time Point | Char | Timing | Perm | 日期或文本 | `CESTRTPT` 指向的参考点 |
-| CEENRTPT | End Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)` | 结束相对特定参考时间点的位置 |
-| CEENTPT | End Reference Time Point | Char | Timing | Perm | 日期或文本 | `CEENRTPT` 指向的参考点 |
-
-### 3.4 易混变量补充
-
-- **`CETERM` vs `CEDECOD`**：`CETERM` 是报告原文，必填；`CEDECOD` 是词典编码结果，Perm。AE 的 `AEDECOD` 是 Req，CE 的 `CEDECOD` 不是——这是两个域的重要差别。
-- **`CEPRESP` vs `CEOCCUR`**：`CEPRESP = Y` 只表示“这个问题/术语是预先列出的”；`CEOCCUR` 才表示“到底发没发生”。两者要成对理解。
-- **`CEOCCUR` vs `CESTAT`**：有明确“是/否”时填 `CEOCCUR`；问题没问或没回答时，`CEOCCUR` 空、`CESTAT = NOT DONE`，原因放 `CEREASND`。
-- **`CESEV` vs `AESEV`**：都是严重程度，但 CE 不自动带 SAE 逻辑；CE 没有 `CESER` 标准变量，若方案要求判定严重性，需按 Events 类规则增加 `--SER` 等变量并在 define 声明。
-- **`CETOXGR` vs `CESEV`**：v3.4 新增的 `CETOXGR` 装标准毒性等级（CTCAE 等），`CESEV` 装严重程度词；两者不是一回事，有 CTCAE 分级时填 `CETOXGR`，不要再用 `CESEV` 承担毒性分级。
-- **`CEDTC` vs `CESTDTC`**：`CEDTC` 是“这条信息什么时候被收集/录入”，`CESTDTC` 是“事件什么时候开始”。两者可以相差很远。
-- **`CESTRF`/`CEENRF` vs `CESTRTPT`/`CEENRTPT`**：前者相对整个研究参考期，后者相对某个具体时间点（如某次访视）。
+    /* 3. 研究日计算（基于 RFSTDTC，无第 0 天） */
+    if lengthn(strip(cestdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+        _stdt = input(substr(cestdtc, 1, 10), yymmdd10.);
+        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if not missing(_stdt) and not missing(_rfdt) then
+            cestdy = _stdt - _rfdt + (_stdt >= _rfdt);
+    end;
+    if lengthn(strip(ceendtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+        _endt = input(substr(ceendtc, 1, 10), yymmdd10.);
+        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if not missing(_endt) and not missing(_rfdt) then
+            ceendy = _endt - _rfdt + (_endt >= _rfdt);
+    end;
+run;
+```
 
 ---
 
-## 4. 关键派生规则
+## 9. 与其他域的跨表一致性勾稽矩阵
 
-1. **先定边界，再建记录**：与监管方/方案确认哪些事件“不作为 AE 报告”。所有应报告 AE 必须留在 AE；CE 只放明确排除在 AE 之外的临床事件。
-2. **`CETERM` 必填**：用 CRF 上的报告术语或预先列出的术语原文，不要用编码后的 PT 代替。
-3. **预先列出的事件要建记录**：如果 CRF 用清单逐项询问“是否发生”，每个清单术语都应有一条 CE 记录；发生了填 `CEPRESP = Y`、`CEOCCUR = Y`，没发生填 `CEPRESP = Y`、`CEOCCUR = N`。
-4. **没回答的预先列出事件**：`CEPRESP = Y`、`CEOCCUR` 空、`CESTAT = NOT DONE`，必要时 `CEREASND` 说明原因。这样审阅者能区分“没发生”和“没问/没答”。
-5. **自发报告的事件**：`CEPRESP` 和 `CEOCCUR` 都为空；只有确实发生了才建记录，没有发生就不建。
-6. **编码**：如使用 MedDRA 等词典，`CEDECOD` 填 PT，`CEBODSYS` 填 SOC；词典名称和版本写进 Define-XML。CE 不强制编码，不编码时 `CEDECOD` 可空。
-7. **严重程度与毒性分级**：按方案/CRF 的等级填 `CESEV`（严重程度词，如 `MILD`/`MODERATE`/`SEVERE`）；若方案用 CTCAE 等标准毒性体系，则把等级填进 v3.4 新增的 `CETOXGR`，并在 define 声明所用毒性分级版本。两者可以并存，但不要用 ECOG 评分冒充 `CESEV`，也不要把 CTCAE 级别塞进 `CESEV`。
-8. **日期用 ISO 8601，部分日期不补全**：`CESTDTC = 2024-03` 就保持月精度；不知道日不要补 `01`。
-9. **研究日**：`CESTDY`、`CEENDY`、`CEDY` 都以 DM 的 `RFSTDTC` 为第 1 天，`RFSTDTC` 当天为 1，前一天为 -1，没有 0；日期不完整不计算。
-10. **持续中/未发生的时间处理**：事件未结束可空 `CEENDTC`，用 `CEENRF = AFTER` 表示相对参考期仍在持续，或用 `CEENRTPT` + `CEENTPT` 指向具体时间点；`CEOCCUR = N` 的事件不应有起止日期。
-11. **`EPOCH`/`TAETORD` 按 `CESTDTC`**：事件开始属于哪个 Epoch，就填哪个；不要按收集日期或结束日期判断。
-12. **与 AE 去重**：同一个事件不能既作为 AE 主记录又在 CE 作为主记录重复提交。若 CE 事件后来被判定为 AE，应移到 AE（或按项目规则保留 CE 并在 AE 记录，需有明确说明和 RELREC）。
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[AE_不良事件]] | 同一事件不得无说明同时作为主记录出现在 AE 与 CE；CE 中若含致死事件，致死原因须入 AE。 |
+| [[MH_病史]] | 参考 Ex3：入组前发生进 `MH`，研究期发生进 `CE`；两侧分类命名（`MHCAT`/`CECAT`）与 `SUPP`（`MHCAUSE`/`CECAUSE`）宜对称。 |
+| [[DS_处置]] | CE 事件导致研究退出或死亡时，`DS` 须记录相应处置/死亡事件。 |
+| [[PR_操作与程序]] | 如 Ex3：`PR.PRSPID` 关联 `CE.CESPID`（含域前缀防撞号），并在 `RELREC` 声明 `ONE–MANY`。 |
+| [[HO_医疗接触]] | CE 临床事件伴随住院/急诊时，`HO` 记录医疗接触本身。 |
+| [[FA_发现类About总论]] | 如事件本身不符 FA 条件（如骨折事件），优先放 `MH`/`CE`；仅将符合 6.4.1 标准的属性发现放 `FA`。 |
+| [[SUPP_补充限定]] | `SUPPCE.RDOMAIN = 'CE'`, `IDVAR = 'CESEQ'`, `USUBJID` 必须与 `CE` 主表严格一致。 |
 
 ---
 
-## 5. 与其他域的关系
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 说明模板
 
-- **与 [[AE_不良事件]]**：最重要的边界。AE 放所有应报告的不良事件；CE 放方案明确不作为 AE 的临床事件。CE 中的事件如果导致死亡，死亡本身还应在 AE/DS 中体现。
-- **与 [[MH_病史]]**：入组前已存在的疾病进 MH；入组后作为疗效终点或方案规定临床事件观察的进 CE；入组后新发生/加重且应报告的不良事件进 AE。
-- **与 [[DS_处置]]**：CE 事件导致退出研究时，DS 记录退出原因（如 `DSDECOD = ADVERSE EVENT` 或其他适当术语）；死亡事件在 DS 中有 `DEATH` 记录。
-- **与 [[HO_医疗接触]]**：CE 事件导致住院时，HO 记录住院接触；CE 记录事件本身。
-- **与 [[SUPP_补充限定]]（SUPPCE）**：CE 规范表没有的细节（如严重性类别、额外编码层级）可放 SUPPCE；关联键为 `RDOMAIN = CE`、`IDVAR = CESEQ`。
-- **与 [[RELREC_记录关系]]**：CE 与 AE、CE 与 DS、CE 与 HO 之间需要精确对应时使用 RELREC。
-- **与 [[FA_发现类About总论]]**：预先列出事件的“发生/未发生”如果放在 FA，CE 记录实际发生的事件，两者可用 RELREC 关联。
-- **与 [[LB_实验室检查]]**：实验室异常本身在 LB；只有被判定为临床事件时才进 CE。
+### 10.1 高频错误快速自查表
 
-**终点事件裁定的写法**：在卒中、心衰、肿瘤等研究中，CE 常承担“终点事件”角色。此时 `CETERM` 是研究者报告的原始事件，`CEDECOD` 是裁定后的标准术语，`CECAT` 可用于区分“主要终点”“次要终点”或“裁定结果”。如果研究设有独立的临床事件裁定委员会（CEC），裁定前后的术语可能不同：CRF 原文放 `CETERM`，裁定结论放 `CEDECOD` 或 SUPPCE，并在 cSDRG 中说明裁定流程。不要让裁定结论覆盖原始报告术语，否则审阅者无法还原“研究者当初报了什么”。
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **边界** | 把应报 AE 放入 CE，或 CE 的 `Other, Specify` 未经人工医学审阅 | 严格按方案划分并在 cSDRG 说明审阅机制 |
+| **逻辑** | `CEPRESP='Y'` 但 `CEOCCUR` 与 `CESTAT` 同时为空 | 发生填 `Y`、未发生填 `N`、未答填 `CESTAT='NOT DONE'` |
+| **逻辑** | `CEOCCUR='N'` 却填了 `CESTDTC`/`CESEV` | 未发生事件不得有日期与严重程度 |
+| **逻辑** | 自发报告事件（如 `Other, Specify`）误填 `CEOCCUR='Y'` | 自发报告的 `CEPRESP` 与 `CEOCCUR` 均须留空 |
+| **CT / v3.4** | `CETOXGR` 填成 `"Grade 2"`，或仍把 CTCAE 等级塞进 `CESEV` | `CETOXGR` 仅填 `"2"`；`CESEV` 仅填 `(SEVRS)` 严重程度词 |
+| **日期** | `CEENDTC < CESTDTC`；`CESTDY = 0`；部分日期补 `01` | 核查源数据；无第 0 天；保留原精度 |
+| **严重性** | 疫苗试验严重 CE 事件漏加 `--SER` 等 9 个严重性变量 | 按 Assumption 1b 补全并在 Define-XML 声明 |
 
----
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 话术
 
-## 6. 完整示例记录
-
-下面演示受试者 `ABC-001-001` 在一个偏头痛预防研究中的 CE。假设 `RFSTDTC = 2024-03-01`。方案规定：偏头痛发作本身不作为 AE，但作为临床事件收集；同时 CRF 预先列出了恶心、眩晕两个征集性症状。
-
-| STUDYID | DOMAIN | USUBJID | CESEQ | CETERM | CEDECOD | CEPRESP | CEOCCUR | CESTAT | CEREASND | CESEV | CETOXGR | EPOCH | CESTDTC | CEENDTC | CESTDY | CEENDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | CE | ABC-001-001 | 1 | MIGRAINE | Migraine | Y | Y |  |  | SEVERE |  | SCREENING | 2024-02-25 | 2024-02-26 | -5 | -4 |
-| ABC-001 | CE | ABC-001-001 | 2 | MIGRAINE | Migraine | Y | Y |  |  | MODERATE |  | TREATMENT | 2024-03-08 | 2024-03-09 | 8 | 9 |
-| ABC-001 | CE | ABC-001-001 | 3 | NAUSEA | Nausea | Y | N |  |  |  |  |  |  |  |  |  |
-| ABC-001 | CE | ABC-001-001 | 4 | RASH | Rash |  |  |  |  | MILD | 2 | TREATMENT | 2024-03-12 | 2024-03-15 | 12 | 15 |
-| ABC-001 | CE | ABC-001-001 | 5 | DIZZINESS | Dizziness | Y |  | NOT DONE | SUBJECT UNABLE TO ANSWER |  |  | TREATMENT |  |  |  |  |
-
-**这个例子在演示什么**：
-
-- 行 1–2：偏头痛是预先列出的临床事件，两次发作各一条记录；`CEPRESP = Y`、`CEOCCUR = Y`，并记录起止日期和严重程度。行 1 发生在给药前，`CESTDY = -5`。
-- 行 3：恶心是预先列出的，但受试者没有发生，`CEOCCUR = N`，没有日期。注意：**没发生也保留记录**，这样能证明“问过了且没发生”。
-- 行 4：皮疹是研究者自发记录的，不在预先清单里，所以 `CEPRESP`、`CEOCCUR` 都为空；它在本研究按方案作为临床事件收集，而不是 AE。严重程度为 `MILD`，同时按 CTCAE 填 `CETOXGR = 2`——`CETOXGR` 是 v3.4 新增的标准毒性分级变量，与 `CESEV` 并存。
-- 行 5：眩晕是预先列出的，但问题没有回答，`CEOCCUR` 空、`CESTAT = NOT DONE`，原因写在 `CEREASND`。
+| 典型 P21 提示方向 | 常见触发原因 | 标准处理与 cSDRG 说明模板 |
+|---|---|---|
+| `SD0083`（`USUBJID` 不在 DM） | `CE` 含无 `DM` 记录受试者 | **真错，必改**。 |
+| `CT2001` / `CT2002`（`CESEV` 不在 `(SEVRS)`） | 把 `GRADE 3` 等毒性分级误填入 `CESEV` | **真错，必改**：迁入 **`CETOXGR = "3"`**，`CESEV` 留空或填 `MILD`/`MODERATE`/`SEVERE`。 |
+| `SD0025`（`CEENDTC < CESTDTC`） | 起止日期倒置 | **真错，必改**。 |
+| `SD1042` / `SD1043`（`CEOCCUR` 与 `CESTAT` 互斥违规） | 两者同时非空，或 `CESTAT='NOT DONE'` 缺 `CEREASND` | **真错，必改**。 |
+| `SD2217`（External Codelist 未声明） | 使用了 `CEDECOD`/`CETOXGR` 但 Define-XML 未挂外部词典/量表版本 | **真错，必改**；在 Define-XML 与 cSDRG 写明 MedDRA / CTCAE 版本。 |
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.455）
 
-1. **把应报告 AE 放进 CE**：为了“减少 AE 数”把事件放 CE。所有应报告 AE 必须在 AE；这是最严重的逻辑错误。
-2. **`CETERM` 为空**：Topic 缺失，P21 常见提示大意是“Req 变量缺失”。
-3. **`CEPRESP = Y` 但 `CEOCCUR` 空且 `CESTAT` 也空**：审阅者无法判断是没发生、没问还是漏填；应明确 `N` 或 `NOT DONE`。
-4. **`CESTAT = NOT DONE` 却有 `CEOCCUR = Y/N`**：逻辑冲突，二者只能取其一。
-5. **`CEOCCUR = N` 却填了 `CESTDTC`/`CEENDTC`**：没发生的事件不应有起止日期。
-6. **日期补全**：只收集到月份却填 `2024-03-01`，导致研究日和事件时间线失真。
-7. **`CESTDY` 出现 0 或算错**：`CESTDTC = RFSTDTC` 应为 1；P21 常见提示大意是“--DY 与日期不一致”。
-8. **`CEENDTC` 早于 `CESTDTC`**：日期顺序错误。
-9. **`CEDECOD` 用了未声明的词典/版本**：define 中没有 external codelist，或数据与声明的 MedDRA 版本不一致。
-10. **`CESEV` 用了 CTCAE 级别或 ECOG**：如 `GRADE 3`、`ECOG 2`。`CESEV` 应是严重程度词，不是毒性分级或体力状态。
-11. **`EPOCH` 按收集日期或结束日期判断**：CE 的 `EPOCH` 应跟 `CESTDTC` 走。
-12. **CE 与 AE 重复记录同一事件**：同一事件既在 AE 又在 CE，导致安全性汇总和疗效汇总都算一遍。必须有明确的边界规则和去重。
-13. **该补严重性变量时没补**：疫苗试验中某些 CE 被当作 SAE 收集，却只有 `CESEV`，没有 `--SER`/`--SHOSP` 等，无法支持严重性分析。
-14. **CE 记录没有 `CESEQ` 或 `CESEQ` 重复**：Key 不唯一，P21 常见提示大意是“记录不唯一”。
-15. **`CESTRTPT`/`CEENRTPT` 与对应 `--TPT` 不匹配**：相对时间点为空或指向不存在的访视。
-16. **把“无临床事件”写成一条记录**：自发报告场景下没有发生就不建记录；只有预先列出的清单项才用 `CEOCCUR = N` 表示“问过、没发生”。
-17. **仍按 3.3 的 31 变量表提交、漏掉 `CETOXGR`**：v3.4 已新增 `CETOXGR`，有 CTCAE 等毒性分级时不提交它，只能把等级硬塞进 `CESEV`，导致严重程度与毒性分级混为一谈。
-18. **有 CTCAE 分级却填 `CESEV = GRADE 3`**：v3.4 应把等级放 `CETOXGR`，`CESEV` 只放 `MILD`/`MODERATE`/`SEVERE` 这类严重程度词。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：CE 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 Events 类，结构为“One record per event per subject”，Key 为 `STUDYID, USUBJID, CETERM, CESTDTC`，共 **32 个变量**；`CETERM` 为 Topic，`CEPRESP`/`CEOCCUR`/`CESTAT` 逻辑不变。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
 |---|---|---|---|
-| 新增变量 | — | `CETOXGR` | 标准毒性分级（Record Qualifier，`Perm`）；有 CTCAE 等分级时使用 |
-| 删除变量 | — | — | 无 |
-| 角色/Core | 31 个变量 | 32 个变量 | 仅新增 `CETOXGR`，其余不变 |
-| 结构/CT | 事件一行 | 事件一行 | 结构不变；CT 版本随 v3.4 更新 |
+| **新增变量** | 31 个标准变量 | 新增 **`CETOXGR`**（`Standard Toxicity Grade`, `Perm`, `Record Qualifier`），共 **32 个** | 有标准毒性分级（如 CTCAE）时新增 `CETOXGR`（置于 `CESEV` 后），数值量表只填数字 |
+| **新增官方示例** | 无骨折示例（原在 **`FA` Example 4**） | **新增 Example 3（骨折事件）**：入组前入 `MH`，研究期入 `CE`，治疗措施入 `PR` + `RELREC` | 遇到类似“骨折/疾病事件”CRF 时优先参考 `CE` Ex3 而非 `FA` |
+| **修订官方示例** | 旧版 Ex1、Ex2 | 修订 Examples 1 与 2 以提升清晰度 | 对齐 `CEPRESP`/`CEOCCUR`/`CESTAT` 示范写法 |
+| **`CESEV` CT 表述** | 旧 CT 注解 | 规范表明确标注为 **`(SEVRS)`** | 对齐 `(SEVRS)` 代码表 Submission Value |
+| **时间格式粒度** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` | 同步更新 Variables Spec 与 Define-XML |
 
-**从 3.3 升级到 3.4 的动作**：在 CE 变量表中按 v3.4 顺序补 `CETOXGR`（位于 `CESEV` 之后）；把 CTCAE 等标准毒性分级从 `CESEV` 或 SUPPCE 迁到 `CETOXGR`，并在 define 声明毒性分级版本；define 声明 SDTMIG 3.4 / SDTM 2.0，复核 `(NY)`、`(ND)`、`C165643`、`(STENRF)`、`(EPOCH)` 等 codelist 的 Submission Value。全项目级差异见 [[10_版本差异_v3.3与v3.4]]。
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| `CE` 变量规范表（32 变量，Section 6.2.3） | 148–150 |
+| `CE` Assumptions 1–6（含 Assumption 2 四象限表） | 150–151 |
+| Example 1（无访视日志的预设临床体征） | 151 |
+| Example 2（预设事件多次发作 + `NOT DONE` + `Other, Specify`） | 151–152 |
+| **Example 3（骨折事件 `MH+SUPPMH+CE+SUPPCE+PR+RELREC`，v3.4 新增）** | 152–155 |
+| Appendix E（6.2.3 修订历史：`CETOXGR`、骨折示例、Ex1–2 修订） | 455 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：研究期发生了一起骨折事件，并且方案未将其报告为 AE。SDTMIG v3.4 推荐把“研究期骨折”、“入组前 5 年骨折”和“骨折手术治疗”分别放在哪三个域？
+> 研究期骨折 → **`CE`**；入组前 5 年骨折 → **`MH`**（`MHEVLINT = "-P5Y"`）；骨折手术/石膏/牵引 → **`PR`**（用 `RELREC` 与 `MH`/`CE` 关联）。旧版放在 `FA` Example 4，v3.4 已明确指出不符合 `FA` 标准并迁至 `CE` Example 3。
+
+> [!question]- 题 2：在 SDTMIG v3.4 新增的 `CETOXGR` 中，CTCAE 2 级应该填 `"Grade 2"` 还是 `"2"`？
+> **只填 `"2"`！** 原文 CDISC Notes 明确：*"If value is from a numeric scale, represent only the number (e.g., "2", not "Grade 2")."* 同时须在 Define-XML / 元数据中声明量表名称与版本。
+
+> [!question]- 题 3：某预设临床事件清单上包含 `Other, Specify`，受试者手写了 `"SEVERE HEAD PAIN"`（经医学审阅确认不属 AE）。该行的 `CEPRESP` 和 `CEOCCUR` 怎么填？
+> **两个都留空！** 因为 `"Other, Specify"` 手写事件不是预先列出的具体术语（见 Assumption 2 与 Example 2 Row 5）。
+
+> [!question]- 题 4：预设症状 `Nausea` 在受试者身上发作了两次（10 月 12 日与 10 月 14 日）。建 2 行记录时，`CEPRESP` 和 `CEOCCUR` 只填在第 1 行还是 2 行都填？
+> **2 行都要填 `CEPRESP = "Y"`、`CEOCCUR = "Y"`**（见 Example 2 Rows 1–2）。
+
+> [!question]- 题 5：CE 与 AE 的变量 Core 属性有一个经典差异——关于词典编码变量 `--DECOD`，二者分别是什么 Core？
+> `AE.AEDECOD` 是 **`Req`**（必填）；而 `CE.CEDECOD` 是 **`Perm`**（可选）。
+
+> [!question]- 题 6：在疫苗试验中，方案将部分严重临床体征/症状放进 `CE` 收集。此时 `CE` 的 32 变量规范表够用吗？必须加什么？
+> **不够！** Assumption 1b 规定：若任何 CE 事件被视为严重（serious），**必须在 `CE` 域中添加 `--SER` 及全部 8 个严重性标志**（`--SCAN`, `--SCONG`, `--SDTH`, `--SHOSP`, `--SDISAB`, `--SLIFE`, `--SOD`, `--SMIE`）。
+
+> [!question]- 题 7：在 `CE` 规范表中没有 `CELOC`、`CELAT`、`CECONTRT`，但 Example 3 却直接把它们放进了 `ce.xpt`。这是违规自建列吗？
+> **不是违规。** Assumption 6 明确说明：CE 基于 Events 通用观察类，允许直接使用 Events 类的任意变量（包括 `AE` 规范表中已有的变量），只需在 Define-XML 中正确声明即可。
 
 ---
 
@@ -255,9 +440,10 @@ CE（Clinical Events，临床事件）是 Events 类别中的“非 AE 事件”
 - [[06_日期时间与ISO8601]]
 - [[07_受控术语与编码]]
 - [[AE_不良事件]]
-- [[DS_处置]]
 - [[MH_病史]]
+- [[DS_处置]]
 - [[HO_医疗接触]]
+- [[PR_操作与程序]]
 - [[FA_发现类About总论]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]

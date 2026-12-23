@@ -5,270 +5,467 @@ tags:
   - SDTMIG34
   - 特殊用途域
   - SV
+  - Spec参考
 category: 特殊用途域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
-  - "[[TV_试验访视]]"
+  - "[[CT_通用_基础受控术语]]"
   - "[[DM_人口学]]"
   - "[[SE_受试者元素]]"
-  - "[[10_版本差异_v3.3与v3.4]]"
+  - "[[TV_试验访视]]"
+  - "[[DS_处置]]"
+  - "[[EX_暴露]]"
+  - "[[LB_实验室检查]]"
+  - "[[VS_生命体征]]"
+  - "[[EG_心电图检查]]"
+  - "[[CO_评论]]"
+  - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # SV 受试者访视（Subject Visits）
 
-> 一句话：SV 记录**每个受试者每一次访视**的起止日期时间；v3.4 起它**同时容纳实际访视与计划访视**——实际访视回答“来了哪些、是哪天”，计划访视行回答“该来的有没有来、没来为什么”。它把散落在 LB、VS、EG 等域里的 `VISITNUM` 时间信息汇总成一张表，并与 [[TV_试验访视]] 的计划访视对照。
->
-> 读者定位：零基础。读完能看懂 SV 的 16 个变量，能区分 `VISITNUM`/`VISIT`/`VISITDY`，能区分实际访视与计划访视（`SVPRESP`/`SVOCCUR`），能处理计划外访视与远程访视。
+> [!summary] 定位：写 SV Spec 的单点参考手册（无需再翻 IG 3.4）
+> - **v3.4 重大扩展**：SV 在 SDTMIG v3.4 中**同时承载每个受试者的实际访视与计划访视（含未发生的计划访视）**，以及**方案中未正式命名为“访视”但收集了数据的受试者接触**（如电话/视频随访、临时安全性评估等）。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.5（PDF 第 86–91 页）** 及 Appendix E（p.455）的全部元数据、**16 个标准变量逐字规范**、**3 个官方 CT 绑定与完整 `CNTMODE`（`C171445`）代码表**、**16 条 Assumptions**、**官方 Example 1 全量三表（`TV` 8 行 + `DS` 6 行 + `SV` 15 行）**、**Spec/SAS 派生实战与 P21 核查对照**。
+> - **v3.4 新增 5 变量**：`SVPRESP`、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI`；同时 `SVUPDES` Role 变为 **`Record Qualifier`**。
+> - Excel 可直接复制粘贴的 Spec 模板：[SV_Variables_IG34.csv](../11_Spec模板库/SV_Variables_IG34.csv)（16 标准变量 + 9 允许/谨慎追加变量）｜ [SV_CodeLists_IG34.csv](../11_Spec模板库/SV_CodeLists_IG34.csv)（`DOMAIN`、`NY`、`CNTMODE` 全量 9 值与 `SVREASOC` 示例约束）。
 
-分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TV_试验访视]]、[[DM_人口学]]、[[SE_受试者元素]]、[[10_版本差异_v3.3与v3.4]]
-
----
-
-## 1. 用途与适用场景
-
-SV 是 **Special Purpose** 域，回答两组问题：**“这个受试者实际来了哪些访视，每次从哪天到哪天？”** 以及 **“方案计划的访视都发生了吗？没发生的为什么？”**
-
-在 SDTM 里，访视信息原本是“散装”的：LB 有 `VISITNUM`，VS 有 `VISITNUM`，EG 有 `VISITNUM`，QS 也有 `VISITNUM`。审阅者如果想知道“第 8 周访视到底哪天做的”，得去每个域里翻。SV 把这些时间**汇总**成一张受试者级的访视清单。
-
-**v3.4 的结构基准**：SV **同时包含每个受试者的实际访视和计划访视**。每一行由 `SVPRESP` 标明“这次访视是不是方案预先计划的”，由 `SVOCCUR` 标明“这次计划访视是否实际发生”。因此：
-
-- 实际发生的一次访视，建一行：`VISITNUM`、`VISIT`、`VISITDY`，加实际起止 `SVSTDTC`/`SVENDTC`、研究日 `SVSTDY`/`SVENDY`；
-- 计划了但没有发生的访视，也可以保留一行：`SVPRESP = Y`、`SVOCCUR = N`、`SVREASOC` 写未发生原因，实际日期可空；
-- 计划外访视建一行：`SVPRESP = N`（或空）、`VISITNUM` 用小数插入、`SVUPDES` 说明原因；
-- 接触方式（面对面/电话/视频）用 `SVCNTMOD`，因疫情调整用 `SVEPCHGI`。
-
-**什么时候用 SV：**
-
-- 研究有明确的访视安排（Screening、Day 1、Week 4、Follow-up…），并且受试者实际到院/接触。
-- 发现类域（LB、VS、EG、PE、QS 等）使用了 `VISITNUM`；此时 SV 能把访视时间集中呈现。
-- 需要评估访视依从性：计划访视是否做了、是否超窗、是否有计划外访视、计划访视为什么没做。
-- 需要表达远程/电话访视及其原因（`SVCNTMOD`、`SVEPCHGI`）。
-
-**什么时候不用 SV / 不能用 SV 表达：**
-
-- **计划访视的定义本身**：进 [[TV_试验访视]]。TV 定义“应该有哪些访视、编号是什么、计划第几天”；SV 记录“实际发生了什么、计划的是否发生”。
-- **访视内的具体测量**：进 [[LB_实验室检查]]、[[VS_生命体征]]、[[EG_心电图检查]] 等；SV 不装结果值。
-- **受试者的试验阶段**：Screen、Treatment、Follow-up 这类时间段进 [[SE_受试者元素]]；访视是“临床接触”，Element 是“时间段”，两者不是一回事。
-- **处置事件**：完成、退出、失访进 [[DS_处置]]；虽然它们常发生在某次访视，但 DS 记录事件，SV 记录访视时间与是否发生。
-
-> **零基础提示：`VISITNUM`、`VISIT`、`VISITDY` 分别是什么？**
-> - **`VISITNUM`**：访视编号，**数值型**，用来排序，也是各域之间关联访视的键。计划外访视可以用小数编号（如 `4.1`）插在计划访视之间。
-> - **`VISIT`**：访视名称，字符型，是 `VISITNUM` 的文字描述（如 `SCREEN`、`DAY 1`、`WEEK 4`）。它不要求每个受试者都填，尤其计划外访视可以只有编号没有名称。
-> - **`VISITDY`**：**计划**研究日，来自方案/TV，表示这次访视“本来应该在第几天”。它不随受试者实际来院日期变化；计划外访视不填。
-> - **`SVSTDY`/`SVENDY`**：**实际**研究日，由 `SVSTDTC`/`SVENDTC` 减去 DM 的 `RFSTDTC` 得到。把 `SVSTDY` 和 `VISITDY` 一比，就知道受试者来早了还是来晚了。
->
-> 注意：`VISITNUM` 在本域的角色是 **Topic**，不是 Timing。SV 的“主题”就是“哪一次访视”，所以用编号做 Topic；时间角色由 `SVSTDTC`/`SVSTDY` 等承担。
+分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套码表：[[CT_通用_基础受控术语]] ｜ 相关：[[TV_试验访视]]、[[DM_人口学]]、[[SE_受试者元素]]、[[DS_处置]]、[[10_版本差异_v3.3与v3.4]]
 
 ---
 
-## 2. 数据集结构
+## 1. SV 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准**：SV 回答两组问题——**“这个受试者实际经历了哪些临床接触，每次从哪天到哪天、通过什么方式接触？”** 以及 **“退出前方案计划的访视是否都发生了？没发生的原因是什么？”**
+
+| ✅ 放 SV | ❌ 不放 SV（应放哪里） |
 |---|---|
-| 所属类别 | Special Purpose（特殊用途域） |
-| 数据集文件 | `sv.xpt` |
-| 数据集 Label | Subject Visits — Special Purpose, Version 3.4 |
-| 结构（one record per …） | **One record per subject per actual visit**（每个受试者的每次实际访视一行）；v3.4 起**计划访视也可建行**，用 `SVPRESP`/`SVOCCUR` 区分实际与计划 |
-| Key | `STUDYID, USUBJID, VISITNUM` |
-| 是否有 `--SEQ` | **标准表没有 `SVSEQ`**；IG 允许按需增加 `--SEQ` 等 Identifier 变量，但增加后要在 define 中声明 |
-| 典型记录量级 | 每人 5～30 条，取决于访视次数和研究时长；长期随访研究、含计划访视行时可能更多 |
-| 排序 | 按 `USUBJID, VISITNUM` 排序（数值排序，计划外小数编号自然插入） |
-| 变量前缀 | `SV` |
+| 实际发生的计划访视（`SVPRESP = "Y"`, `SVOCCUR = "Y"`） | 方案级的计划访视字典、编号与时间规则（`TVSTRL`/`TVENRL`）→ [[TV_试验访视]] |
+| **退出/筛败/死亡前**预期发生但实际**未发生**的计划访视（`SVPRESP = "Y"`, `SVOCCUR = "N"`, `SVREASOC`） | 受试者的连续试验阶段（Screen、Treatment、Follow-up）→ [[SE_受试者元素]] |
+| 计划外访视及非“访视”型但采集了数据的接触（`SVPRESP`/`SVOCCUR` **留空** + 小数 `VISITNUM` + `SVUPDES`） | 访视内采集的检验、生命体征、心电图、体格检查结果 → [[LB_实验室检查]]、[[VS_生命体征]]、[[EG_心电图检查]]、[[PE_体格检查]] |
+| 接触方式（面对面/电话/音视频/IVRS等，`SVCNTMOD`）与疫情相关变更（`SVEPCHGI`） | 知情同意、随机、完成、提前退出、失访、死亡事件 → [[DS_处置]] |
+| **非** `SV` 主题的自由文本说明 → [[CO_评论]]（`IDVAR = "VISITNUM"`） | 退出/死亡/筛败**之后**的未来计划访视 → **严禁在 SV 建行**（Assumption 3 & 16） |
 
-**一句话判断“什么进 SV、什么不进”**：**受试者的一次“临床接触”（有访视编号）进 SV；计划访视的定义进 TV；访视内的测量进各发现类域，试验阶段进 SE。** SV 是“访视时间与发生情况汇总表”，不是“访视结果表”。
-
-SV 不是每个研究都必须提交，但只要研究按访视组织数据、且各域使用了 `VISITNUM`，提交 SV 会极大方便审阅者。v3.4 的 SV 与 TV 形成更完整的“计划 vs 实际”对照：TV 是计划字典，SV 是逐受试者的执行结果（包括未执行）。
+> [!tip] 零基础辨析：`VISITNUM`、`VISIT`、`VISITDY`、`SVSTDY` 到底怎么分？
+> - **`VISITNUM`**：数值型访视编号，是 SV 的 **`Topic`** 变量（不是 Timing！），用于排序和跨域关联。计划外访视用小数编号（如 `4.1`）插入。
+> - **`VISIT`**：字符型访视名称（如 `SCREEN`、`DAY 1`、`WEEK 4`），计划访视与 `TV.VISIT` 一致；计划外访视可留空。
+> - **`VISITDY`**：**计划**研究日（来自 `TV`），表示“本来该第几天来”。**计划外访视不得填写**（Assumption 8）。
+> - **`SVSTDY` / `SVENDY`**：**实际**研究日，由 `SVSTDTC`/`SVENDTC` 相对 `DM.RFSTDTC` 派生。**`SVSTDY` 与 `VISITDY` 一比，立刻看出提前/推迟/超窗！**
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-按 v3.4 规范表顺序列出全部 **16 个变量**。
+### 2.1 `Datasets` 表标准元数据
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `SV` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 受试者唯一标识，必须与 DM 一致 |
-| VISITNUM | Visit Number | Num | Topic | Req | 数值；计划外可用小数，如 `4.1` | 临床接触编号；数值版 `VISIT`，用于排序和跨域关联 |
-| VISIT | Visit Name | Char | Synonym Qualifier | Perm | 如 `SCREEN`、`DAY 1`、`WEEK 4` | 方案定义的访视名称；可与 `VISITNUM`/`VISITDY` 一起使用 |
-| SVPRESP | Pre-specified | Char | Variable Qualifier | Exp | C66742（NY） | **计划访视标志**：`Y` 表示该行是方案预先计划的访视，空/`N` 表示计划外访视。用于区分计划行与实际行 |
-| SVOCCUR | Occurrence | Char | Record Qualifier | Exp | C66742（NY） | **计划访视是否发生**：`Y` = 实际发生，`N` = 未发生。未发生时用 `SVREASOC` 说明原因，`SVSTDTC`/`SVENDTC` 可空 |
-| SVREASOC | Reason for Occur Value | Char | Record Qualifier | Perm | 自由文本，如 `SUBJECT WITHDREW CONSENT` | **未发生原因**：当 `SVOCCUR = N` 时说明计划访视为什么没发生（退出、失访、AE、疫情限制等） |
-| SVCNTMOD | Contact Mode | Char | Record Qualifier | Perm | C171445（CNTMODE） | **接触方式**：记录本次访视是面对面、电话、视频还是上门等，用于远程访视 |
-| SVEPCHGI | Epi/Pandemic Related Change Indicator | Char | Record Qualifier | Perm | C66742（NY） | **疫情相关变更标志**：`Y` 表示该访视因流行病/疫情（如 COVID-19）而调整（改电话、改期、取消等） |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数，可为负 | **计划**研究日，以 DM 的 `RFSTDTC` 为基准；计划外访视不填 |
-| SVSTDTC | Start Date/Time of Observation | Char | Timing | Exp | ISO 8601 datetime or interval | 访视实际开始日期时间；未发生的计划访视可为空 |
-| SVENDTC | End Date/Time of Observation | Char | Timing | Exp | ISO 8601 datetime or interval | 访视实际结束日期时间；单日访视通常与 `SVSTDTC` 相同 |
-| SVSTDY | Study Day of Start of Observation | Num | Timing | Perm | 整数，无 0 | 访视开始的实际研究日，按 `SVSTDTC - RFSTDTC` 计算 |
-| SVENDY | Study Day of End of Observation | Num | Timing | Perm | 整数，无 0 | 访视结束的实际研究日，按 `SVENDTC - RFSTDTC` 计算 |
-| SVUPDES | Description of Unplanned Visit | Char | Record Qualifier | Perm | 自由文本 | 计划外访视的说明，如 `Evaluation of AE` |
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `SV` | 域缩写大写 |
+| Filename | `sv.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Subject Visits` | ≤40 字符 |
+| Class | `SPECIAL PURPOSE` | 特殊用途类 |
+| Structure | `One record per actual or planned visit per subject` | 每个受试者每次实际或计划访视一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者有多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `VISITNUM` | 唯一主键（⚠️ 见下方总表 `SVTERM` 笔误勘误） |
+| 排序顺序 | `USUBJID`, `VISITNUM`（按数值排序，小数自动插在计划访视间） | 严禁存成带前导零字符 |
+| 是否有 `--SEQ` | **标准表无 `SVSEQ`** | IG Assumption 14 允许按需添加 `SVSEQ` |
+| 典型记录量级 | 每人 5～30 条（长期随访含计划行时更多） | 同一受试者同一 `VISITNUM` **有且仅有一行** |
+| 标准变量总数 | **16 个** | **Req 4 / Exp 4 / Perm 8**；**Char 12 / Num 4**（`VISITNUM`, `VISITDY`, `SVSTDY`, `SVENDY` 为 Num） |
 
-> **本域 v3.4 新增变量**：`SVPRESP`、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI` 五个。它们共同支撑“实际 + 计划”结构：前三个负责“计划/发生/未发生原因”，后两个负责“远程访视/疫情调整”。同时 `SVUPDES` 的角色由 Synonym Qualifier 改为 **Record Qualifier**。
+> [!warning] IG 3.4 原文总表笔误勘误（SV Primary Key）
+> `SDTMIG v3.4` 概览总表（反映在部分汇总表中）曾将 `SV` 的 Natural Key 误印为 `STUDYID, USUBJID, SVTERM` —— 但 **SV 域根本不存在 `SVTERM` 变量**！
+> 依据 Section 5.5 Specification 与 Assumption 2，**正确主键为 `STUDYID, USUBJID, VISITNUM`**（`VISITNUM` 是 SV 的 `Topic` 与 `Req`）。
 
-### 易混变量补充
+### 2.2 允许追加、谨慎追加与禁止追加的变量（Assumption 14 & 15）
 
-- **`VISITNUM` 与 `VISIT`**：`VISITNUM` 是数值编号，用于排序和 join；`VISIT` 是文字名称。二者应一一对应（例如 `2` ↔ `DAY 1`），但 `VISIT` 是 Perm，计划外访视可以不填名称。
-- **`VISITDY` 与 `SVSTDY`**：前者是**计划**第几天（来自方案/TV），后者是**实际**第几天（由实际日期算）。`VISITDY = 8` 而 `SVSTDY = 7`，说明这次访视比计划早一天。计划外访视 `VISITDY` 必须为空。
-- **`SVSTDTC` 与 `SVENDTC`**：多数访视当天开始当天结束，两者相同；如果数据分几天收集（常见于筛选期），两者应不同，反映真实跨天情况。
-- **`SVPRESP` 与 `SVOCCUR`**：`SVPRESP` 回答“是不是计划访视”，`SVOCCUR` 回答“计划访视到底发生没有”。计划访视且发生了 → `Y`/`Y`；计划访视未发生 → `Y`/`N`；计划外访视 → `N`（或空）/`Y`。
-- **`SVOCCUR` 与 `SVREASOC`**：`SVOCCUR = N` 时必须用 `SVREASOC` 解释原因；`SVOCCUR = Y` 时 `SVREASOC` 应为空。
-- **`SVCNTMOD` 与 `SVEPCHGI`**：前者是“怎么接触的”（电话/视频/上门），后者是“是否因疫情改变”。一次电话访视可能两者都填，但不是同义变量。
-- **`SVSTDY`/`SVENDY` 与 `--DY` 规则**：以 `RFSTDTC` 为第 1 天，之前为负数，没有 0；日期只有年或年月时不计算。
-- **`SVUPDES` 与 `VISIT`**：`SVUPDES` 不是访视名称，而是“为什么这次访视是计划外的”说明；不要用它装访视名，也不要在计划内访视上填它。
-
-**允许增加的变量**：IG 允许向 SV 增加 `--SEQ`、`--GRPID`、`--REFID`、`--SPID` 等 Identifier 变量。增加 Timing 变量要谨慎：
-
-- 如果加 `TAETORD` 和/或 `EPOCH`，其值必须是**访视开始时**的值，不是访视结束时的值。
-- `--DTC`/`--DY` 在事件/干预域表示“数据收集日期”，对 SV 来说记录“访视起止是什么时候录入的”通常没有意义。
-- `--DUR` 只有在访视持续时间是**直接收集**时才能加。
-- `--TPT`、`--TPTNUM`、`--ELTM`、`--TPTREF`、`--RFTDTC` 这些支持时间点的变量不适合 SV，因为 SV 的主题是访视。
-
----
-
-## 4. 关键派生规则
-
-1. **记录何时创建**：受试者实际发生一次访视，就建一条 SV。判断“是不是一次访视”的实用规则是：**如果这次接触收集的数据进入了任何带 `VISITNUM` 的域，就应把它当作访视，并在 SV 中建记录、分配 `VISITNUM`。**
-2. **实际访视与计划访视的识别**：多数情况下，CRF 表单是按计划访视设计的，表单上标了哪个访视，就认为实际访视对应哪个计划访视。v3.4 中用 `SVPRESP = Y` 标识这是一条计划访视；如果它发生了，`SVOCCUR = Y`。
-3. **计划访视未发生时的写法**：对方案规定但受试者未完成的访视，保留一行 SV：`SVPRESP = Y`、`SVOCCUR = N`、`SVREASOC` 写原因（如 `SUBJECT WITHDREW CONSENT`、`LOST TO FOLLOW-UP`、`COVID-19 RESTRICTION`）；`SVSTDTC`/`SVENDTC`/`SVSTDY`/`SVENDY` 可空，`VISITDY` 仍按 TV 填计划日。这样“漏访”不必只靠与 TV 对比发现。
-4. **计划外访视必须进 SV**：受试者因为 AE、重复化验、临时来院等原因发生计划外接触时，也要建 SV 记录；`VISITNUM` 用小数编号插在相邻计划访视之间（如 `4.1`），`SVPRESP = N`（或空），`SVUPDES` 写原因，`VISITDY` 留空。`VISIT` 可填可不填。
-5. **`SVSTDTC`/`SVENDTC` 的推导**：
-   - 如果 CRF 直接收集了访视开始/结束日期时间，直接用。
-   - 如果没直接收集，就从该访视各评估的日期中推导：通常取该访视所有评估日期的最小值为 `SVSTDTC`、最大值为 `SVENDTC`。
-   - 如果该访视只有一个日期，`SVSTDTC` 和 `SVENDTC` 都填这个日期。
-   - 未发生的计划访视不推导实际日期，保持为空。
-6. **多天访视不要压成一天**：有些访视（尤其 Screening）的数据可能跨几天收集；SV 应反映真实的 `SVSTDTC`/`SVENDTC`。反过来，如果方案把多次物理来院当作一个计划访视，也应合并为一条 SV，并在 define 中说明。
-7. **`SVSTDY`/`SVENDY` 计算**：`SVSTDY = SVSTDTC - RFSTDTC`，`SVENDY = SVENDTC - RFSTDTC`；参考日当天为 1，之前为负，没有 0。`SVSTDTC`/`SVENDTC` 或 `RFSTDTC` 不完整时不计算。
-8. **`SVCNTMOD` 的填写**：在 CRF 收集了接触方式时填写，取值用 C171445（CNTMODE）的 Submission Value（如 `TELEPHONE`、`VIDEO`、`IN PERSON`）；不要用自由文本。未收集时留空。
-9. **`SVEPCHGI` 的填写**：当访视因疫情发生调整（改电话/视频、改期、取消、减少来院）时填 `Y`；没有疫情相关调整时填 `N` 或留空（项目内统一）。它与 `SVCNTMOD`、`SVREASOC` 配合解释疫情期访视变化。
-10. **计划 vs 实际的比较**：用 `VISITDY`（计划）与 `SVSTDY`（实际）比较可发现超窗；用 SV 中 `SVPRESP = Y` 的 `VISITNUM` 集合与 TV 的 `VISITNUM` 集合比较：
-    - TV 有、SV 无计划行 → **SV 漏建计划行**（v3.4 应保留计划行）；
-    - 计划行 `SVOCCUR = N` → **计划访视未发生**；
-    - SV 有、TV 没有 → **计划外访视**；
-    - 两者都有但 `SVSTDY` 与 `VISITDY` 差距大 → **超窗**。
-11. **访视编号规则**：计划访视的 `VISITNUM` 必须与 TV 一致；计划外访视使用不与任何计划编号冲突的小数，不能重复使用某个计划访视的编号来装计划外访视。
-12. **同一受试者 `VISITNUM` 唯一性**：每条实际访视应只对应一行；v3.4 的计划行与实际行用 `SVPRESP`/`SVOCCUR` 区分，不应把同一次实际访视拆成两条重复记录。若同一编号真的发生了两次，说明其中一次应改为计划外编号。
-13. **`TAETORD`/`EPOCH` 若增加，取访视开始时的值**：一次访视可能跨 Element/Epoch，IG 明确要求取访视**开始时**的值。
-14. **部分日期处理**：`SVSTDTC`/`SVENDTC` 允许只有年或年月，**不要擅自补日**；对应研究日留空。
-15. **时间顺序**：`SVENDTC` 不能早于 `SVSTDTC`；精度不同时要保证逻辑上不矛盾。
-
----
-
-## 5. 与其他域的关系
-
-- **与 [[TV_试验访视]]**：TV 是“计划访视字典”，定义每个 Arm 的计划 `VISITNUM`、`VISIT`、`VISITDY` 以及访视开始/结束规则 `TVSTRL`/`TVENRL`；SV 是“实际访视 + 计划访视执行结果”。TV 中出现的 `VISITNUM` 是计划访视的合法值；SV 中 `SVPRESP = Y` 的行应与 TV 对应，`SVOCCUR = N` 表示该计划访视未发生。
-- **与 [[DM_人口学]]**：`USUBJID` 必须一致；`SVSTDY`/`SVENDY` 以 DM 的 `RFSTDTC` 为基准；`VISITDY` 也是相对 `RFSTDTC` 的计划日。若 `RFSTDTC` 为空，实际研究日无法计算。
-- **与 [[SE_受试者元素]]**：访视与 Element 不是一一对应。一次访视可以跨 Element，一个 Element 也可以包含多次访视。SV 记录接触时间，SE 记录试验阶段；两者可以互相解释，但不能互相替代。若 SV 增加了 `EPOCH`，应取访视开始时的 Epoch。
-- **与 [[LB_实验室检查]] / [[VS_生命体征]] / [[EG_心电图检查]] / [[PE_体格检查]] / [[QS_问卷]]**：这些发现类域通常带 `VISITNUM`（可能还有 `VISIT`、`VISITDY`）。SV 汇总这些访视的时间。各域的 `VISITNUM`/`VISIT` 必须与 SV、TV 保持一致。
-- **与 [[DS_处置]]**：完成、退出、失访等处置常发生在某次访视，但 DS 记录的是处置事件，SV 记录访视时间与是否发生。计划访视因退出而未发生时，`SVOCCUR = N` 的 `SVREASOC` 应与 DS 的退出原因呼应。
-- **与 [[EX_暴露]]**：给药可能发生在某次访视（如 Day 1），但 EX 记录每次给药/暴露，SV 只记录访视时间。
-- **与 [[CO_评论]]**：与访视相关的评论可以挂到 SV：`RDOMAIN = "SV"`、`IDVAR = "VISITNUM"`、`IDVARVAL` 为该访视编号；或增加 `VISITNUM` 变量。多种写法选一种并在项目内统一。
-- **与 [[SUPP_补充限定]]**：SV 的非标准补充信息可放 SUPP--，用 `IDVAR = "VISITNUM"` 关联。
-- **与 [[RELREC_记录关系]]**：通常不需要，因为 `VISITNUM` 已经能跨域关联。
-- **与 [[10_版本差异_v3.3与v3.4]]**：SV 的结构扩展见第 8 节。
-
----
-
-## 6. 完整示例记录
-
-下面演示 `ABC-001-001` 的访视：筛选期跨 5 天、Day 1 按计划、Week 1 比计划早一天、Week 2 按计划、Week 4 计划访视未发生、一次电话形式的计划外访视、以及提前进行的 Follow-up。
-
-| STUDYID | DOMAIN | USUBJID | VISITNUM | VISIT | SVPRESP | SVOCCUR | SVREASOC | SVCNTMOD | SVEPCHGI | VISITDY | SVSTDTC | SVENDTC | SVSTDY | SVENDY | SVUPDES |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | SV | ABC-001-001 | 1 | SCREEN | Y | Y | | | N | -7 | 2024-02-20 | 2024-02-24 | -10 | -6 | |
-| ABC-001 | SV | ABC-001-001 | 2 | DAY 1 | Y | Y | | | N | 1 | 2024-03-01 | 2024-03-01 | 1 | 1 | |
-| ABC-001 | SV | ABC-001-001 | 3 | WEEK 1 | Y | Y | | | N | 8 | 2024-03-07 | 2024-03-07 | 7 | 7 | |
-| ABC-001 | SV | ABC-001-001 | 4 | WEEK 2 | Y | Y | | | N | 15 | 2024-03-15 | 2024-03-15 | 15 | 15 | |
-| ABC-001 | SV | ABC-001-001 | 5 | WEEK 4 | Y | N | SUBJECT WITHDREW CONSENT | | N | 29 | | | | | |
-| ABC-001 | SV | ABC-001-001 | 4.1 | | N | Y | | TELEPHONE | Y | | 2024-03-18 | 2024-03-18 | 18 | 18 | Evaluation of AE |
-| ABC-001 | SV | ABC-001-001 | 8 | FOLLOW-UP | Y | Y | | | N | 71 | 2024-03-25 | 2024-03-25 | 25 | 25 | |
-
-**这个例子在演示什么**：
-
-- 行 1：筛选访视的数据跨 5 天收集，`SVSTDTC` 与 `SVENDTC` 不同；`VISITDY = -7` 是计划日，`SVSTDY = -10` 是实际开始日。
-- 行 2：Day 1 当天开始、当天结束，`SVPRESP = Y`、`SVOCCUR = Y`。
-- 行 3：Week 1 计划第 8 天，实际第 7 天来院，早一天。
-- 行 4：Week 2 按计划完成。
-- 行 5：**计划了 Week 4 但受试者退出**：`SVPRESP = Y`、`SVOCCUR = N`、`SVREASOC` 说明“撤回知情”，实际日期和研究日留空——这就是 v3.4“计划行”的写法，漏访在 SV 内直接可见。
-- 行 6：计划外访视，`VISITNUM = 4.1`、`SVPRESP = N`、`SVOCCUR = Y`；因疫情改用电话接触（`SVCNTMOD = TELEPHONE`、`SVEPCHGI = Y`），`VISITDY` 为空，`SVUPDES` 说明“Evaluation of AE”。
-- 行 7：Follow-up 计划第 71 天，实际第 25 天，明显提前。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`VISITNUM` 为空**：SV 的 Topic 是 `VISITNUM`，实际访视必须有编号；空编号无法排序、无法与 TV 对比。
-2. **`VISITNUM` 重复**：同一受试者出现两条 `VISITNUM = 3`。每次实际访视只能有一个编号；重复通常是计划外访视没改编号，或数据重复。
-3. **计划外访视没有编号**：只在 `SVUPDES` 写了原因，却没有给 `VISITNUM`；应分配一个不与计划编号冲突的小数编号。
-4. **计划外访视填了 `VISITDY`**：`VISITDY` 只表示计划日，计划外访视不应填写。
-5. **`VISIT` 与 `VISITNUM` 不匹配**：`VISITNUM = 2` 却写 `VISIT = "WEEK 4"`，或与 TV 中同一编号的名称不同。
-6. **`SVSTDTC` 为空**：实际发生的访视没有开始日期；`SVSTDTC` 是 Exp，通常应有值。注意：未发生的计划访视（`SVOCCUR = N`）可以为空，这是 v3.4 的正常情形。
-7. **`SVENDTC` 早于 `SVSTDTC`**：结束时间早于开始时间，常见于日期时间格式混用或录入错误。
-8. **多天访视被压成一天**：筛选数据实际跨 5 天，却把 `SVSTDTC`/`SVENDTC` 都填成同一天。
-9. **`SVSTDY`/`SVENDY` 算错**：参考日当天写成 0（应为 1）；锚点不是 `RFSTDTC`；或日期改了但研究日没重算。
-10. **部分日期被补全**：只有 `2024-02`，却写成 `2024-02-01`，再据此算研究日。
-11. **非 ISO 8601 日期**：`2024/02/20`、`20-FEB-2024`；应使用 `YYYY-MM-DD` 或带时间的 ISO 格式。
-12. **有访视数据但没有 SV 记录**：LB/VS/EG 里有 `VISITNUM = 3` 的记录，SV 却没有第 3 次访视。
-13. **`SVUPDES` 用在计划内访视上**：计划访视不应填 `SVUPDES`；它只用于计划外访视。
-14. **`USUBJID` 与其他域不一致**：SV 的受试者编号在 DM 找不到，或与 LB/VS 的不同。
-15. **擅自增加 `SVSEQ` 但不声明**：SV 标准表没有 `SVSEQ`；如果加了 `--SEQ`，必须在 define 中声明。
-16. **加了 `EPOCH` 但填了访视结束时的值**：IG 要求取访视开始时的值。
-17. **`VISITNUM` 用了字符/带前导零**：`VISITNUM` 是 Num，应写 `4.1` 而不是 `"04.1"`。
-18. **（v3.4）计划访视漏建行**：方案有 Week 4，但 SV 里既没有实际行也没有 `SVOCCUR = N` 的计划行；v3.4 应保留计划行，让“未发生”可见。
-19. **（v3.4）`SVOCCUR = N` 却仍填实际日期**：未发生的访视不应有 `SVSTDTC`/`SVENDTC`/`SVSTDY`/`SVENDY`。
-20. **（v3.4）`SVOCCUR = N` 但 `SVREASOC` 为空**：未发生却没有原因，审阅者无法判断是漏填还是真没做。
-21. **（v3.4）`SVPRESP` 与 TV 矛盾**：`SVPRESP = Y` 的 `VISITNUM` 在 TV 中不存在，或 TV 有的计划访视在 SV 中没有对应计划行。
-22. **（v3.4）`SVCNTMOD` 用自由文本**：写成 `phone call`、`telephone visit`，而不是 C171445 的 Submission Value；P21 会报“value not found in codelist”。
-23. **（v3.4）`SVEPCHGI` 滥用**：把任何访视改期都标 `Y`，却没有疫情相关原因；`SVEPCHGI` 只表示疫情/流行病相关变更。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：SV 在 SDTMIG v3.4（对应 SDTM v2.0）中**同时包含每个受试者的实际访视与计划访视**，结构为 one record per subject per actual visit（计划访视可额外建行），Key 为 `STUDYID, USUBJID, VISITNUM`，共 16 个变量。计划访视用 `SVPRESP` 标识、用 `SVOCCUR` 表示是否发生、用 `SVREASOC` 说明未发生原因；远程/疫情相关变化用 `SVCNTMOD`、`SVEPCHGI` 表达。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 类别 | 变量名 | Role | 官方规则与精确插入位置 |
 |---|---|---|---|
-| 新增变量 | — | `SVPRESP`、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI` | 支持“实际 + 计划”访视、远程访视、疫情变更 |
-| 结构 | 只含实际访视；漏访只能靠与 TV 对比发现 | 实际访视与计划访视均可建行 | 漏访可在 SV 内用 `SVOCCUR = N` + `SVREASOC` 直接表达 |
-| 角色 | `SVUPDES` = Synonym Qualifier | `SVUPDES` = Record Qualifier | define 中 Role 需更新 |
-| 变量数 | 11 | 16 | spec 需补齐 5 个变量 |
-| CT | — | `SVPRESP`/`SVOCCUR`/`SVEPCHGI` 用 C66742（NY）；`SVCNTMOD` 用 C171445（CNTMODE） | 需更新 CT 版本 |
-| 数据集版本 | Version 3.2（v3.3 教程沿用的标签） | Version 3.4 | define 中版本声明改为 3.4 |
+| **允许追加（Identifier）** | `SVSEQ`、`SVGRPID`、`SVREFID`、`SVSPID` | Identifier | 按需加入；插入 **`USUBJID` 之后、`VISITNUM` 之前** |
+| **谨慎允许（阶段对齐）** | `TAETORD`、`EPOCH` | Timing | 若添加，**必须取访视开始时（而非结束时）**的值（Assumption 15a）；放在 `SVSTDTC` 之前 |
+| **谨慎允许（仅限未发生登记日）** | `SVDTC`、`SVDY` | Timing | 已发生访视通常不需记录录入日；但当 **`SVPRESP = "Y"` 且 `SVOCCUR = "N"`** 时，可用 `--DTC`/`--DY` 记录**登记该访视未发生的日期**（Assumption 15b） |
+| **谨慎允许（直接收集持续时间）** | `SVDUR` | Timing | 仅当访视持续时间为直接收集时才可添加（Assumption 15c） |
+| **一般无必要** | `--STRF`、`--ENRF`、`--STRTPT`、`--STTPT`、`--ENRTPT`、`--ENTPT` | Timing | IG 称 *"although this seems unnecessary"*（Assumption 15e–f） |
+| **明确不适用（禁止）** | `--TPT`、`--TPTNUM`、`--ELTM`、`--TPTREF`、`--RFTDTC` | Timing | SV 的主题是访视（Visit）而非时间点（Time Point）（Assumption 15d） |
 
-**从 3.3 升级到 3.4 的动作**：
+---
 
-1. 变量表补 `SVPRESP`、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI`，并按 v3.4 顺序排列；
-2. 把 `SVUPDES` 的 Role 改为 Record Qualifier；
-3. 对每个计划访视决定是否保留计划行：建议保留，用 `SVOCCUR` 表示是否发生；
-4. 把原先塞进 `SVUPDES` 的“电话访视”“疫情改期”信息迁到 `SVCNTMOD`/`SVEPCHGI`；
-5. 更新 define 中 SV 的版本、变量与 CT 声明，并复核 `SVPRESP`/`SVOCCUR` 与 TV 的一致性。
+## 3. 16 个标准变量全量规范表（Variables Spec 直接抄）
 
-版本总表见 [[10_版本差异_v3.3与v3.4]]；计划访视定义见 [[TV_试验访视]]。
+### 3.1 功能分组速记导航（4 组共 16 个）
+
+| 分组 | 回答的问题 | 包含变量 | 数量 |
+|---|---|---|---|
+| ① 身份与访视标识 | 哪位受试者的哪一次访视？ | `STUDYID`、`DOMAIN`、`USUBJID`、`VISITNUM`、`VISIT` | 5 |
+| ② 计划/发生/接触方式（v3.4 新增 5 变量） | 是计划的吗？发生了吗？没来为什么？怎么接触？疫情变更？ | `SVPRESP`、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI` | 5 |
+| ③ 计划日与实际时间轴 | 计划第几天、实际何时起止/第几天？ | `VISITDY`、`SVSTDTC`、`SVENDTC`、`SVSTDY`、`SVENDY` | 5 |
+| ④ 计划外说明 | 计划外接触发生了什么？ | `SVUPDES` | 1 |
+
+### 3.2 官方物理顺序 16 变量逐字规范表
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[SV_Variables_IG34.csv](../11_Spec模板库/SV_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
+
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SV` | Identifier | **Req** | Assigned | 域两字符缩写（与该观察最相关域的缩写，也用作变量前缀以确保合并时唯一），固定填 `"SV"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须与 `DM.USUBJID` 一致。 |
+| 4 | `VISITNUM` | Visit Number | **Num** | — | **Topic** | **Req** | Assigned / Derived | 临床接触编号（`VISIT` 的数值版，用于排序和关联）。同一受试者每个 `VISITNUM` 唯一；计划外访视用小数编号。 |
+| 5 | `VISIT` | Visit Name | Char | — | **Synonym Qualifier** | Perm | Assigned / Derived | 方案定义的临床接触名称。计划访视与 `TV.VISIT` 一致；计划外访视可留空。 |
+| 6 | `SVPRESP` | Pre-specified | Char | `(NY)` | **Variable Qualifier** | Exp | Assigned | **v3.4 新增**。标识是否为方案计划访视（即 `TV` 中定义）：计划访视填 **`"Y"`**，计划外访视**留空**。⚠️ Role 是 **`Variable Qualifier`**！ |
+| 7 | `SVOCCUR` | Occurrence | Char | `(NY)` | Record Qualifier | Exp | CRF / Derived | **v3.4 新增**。记录计划访视是否实际发生（`"Y"`/`"N"`）。**计划外访视留空**。 |
+| 8 | `SVREASOC` | Reason for Occur Value | Char | — | Record Qualifier | Perm | CRF | **v3.4 新增**。`SVOCCUR` 取值原因；当 `SVOCCUR = "N"` 时为计划访视未发生的原因（自由文本）。 |
+| 9 | `SVCNTMOD` | Contact Mode | Char | `(CNTMODE)` | Record Qualifier | Perm | CRF | **v3.4 新增**。访视开展方式（`C171445`，可扩展），如 `"IN PERSON"`、`"TELEPHONE CALL"`、`"IVRS"`。 |
+| 10 | `SVEPCHGI` | Epi/Pandemic Related Change Indicator | Char | `(NY)` | Record Qualifier | Perm | CRF / Assigned | **v3.4 新增**。指示该访视是否因流行病/大流行（如 COVID-19）而变更。 |
+| 11 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | 计划访视研究日（整数）。**计划外访视不得填写。** |
+| 12 | `SVSTDTC` | Start Date/Time of Observation | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Derived | 访视实际开始日期时间（ISO 8601）；未发生计划访视（`SVOCCUR = "N"`）留空。 |
+| 13 | `SVENDTC` | End Date/Time of Observation | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Derived | 访视实际结束日期时间（ISO 8601）；单日访视等于 `SVSTDTC`；未发生计划访视留空。 |
+| 14 | `SVSTDY` | Study Day of Start of Observation | **Num** | — | **Timing** | Perm | Derived | 实际开始研究日（相对 `DM.RFSTDTC`，整数，无第 0 天）；部分日期或 `RFSTDTC` 为空时留空。 |
+| 15 | `SVENDY` | Study Day of End of Observation | **Num** | — | **Timing** | Perm | Derived | 实际结束研究日（相对 `DM.RFSTDTC`，整数，无第 0 天）；部分日期或 `RFSTDTC` 为空时留空。 |
+| 16 | `SVUPDES` | Description of Unplanned Visit | Char | — | Record Qualifier | Perm | CRF | 计划外访视中发生的情况/原因描述；**仅限计划外访视填写**。**v3.4 Role 为 `Record Qualifier`**。 |
+
+> **易混细节提醒**：
+> - `SVPRESP` 是 **`Variable Qualifier`**（因为它在修饰 `SVOCCUR` 是否预设），而不是 `Record Qualifier`！
+> - `SV.SVUPDES` 是 **`Record Qualifier`**，而 `SE.SEUPDES` 是 **`Synonym Qualifier`**——写 Define-XML 时别串！
+
+---
+
+## 4. 固定受控术语（CT）与代码表全量速查（CodeLists Spec 直接抄）
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[SV_CodeLists_IG34.csv](../11_Spec模板库/SV_CodeLists_IG34.csv)（UTF-8 with BOM，完整含 `DOMAIN`、`NY`、`CNTMODE` 全量 9 值与 `SVREASOC` 约束备注）。
+
+| # | Codelist Name | NCI Code | Extensible | 对应 SV 变量 | 全量 Submission Value | Decode | 中文含义 | 变量级硬约束与避坑 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `DOMAIN` | `C66734` | Yes | `DOMAIN` | `SV` | Subject Visits | 受试者访视 | 固定只填 `SV` |
+| 2 | `NY` | `C66742` | **No** | `SVPRESP` | `Y` | Yes | 是 | ⚠️ **仅允许 `Y` 或空值**！计划外访视**留空**（严禁填 `N`） |
+| 3 | `NY` | `C66742` | **No** | `SVOCCUR` | `Y` / `N` | Yes / No | 是 / 否 | 计划访视填 `Y`/`N`；计划外访视**留空** |
+| 4 | `NY` | `C66742` | **No** | `SVEPCHGI` | `Y` / `N` | Yes / No | 是 / 否 | 仅表示疫情/流行病相关变更（项目统一用 `N` 或空） |
+| 5 | **`CNTMODE`** | **`C171445`** | **Yes** | `SVCNTMOD` | `E-MAIL` | E-mail | 电子邮件 | 邮件方式随访/接触 |
+| | | | | | `IN PERSON` | In Person | 面对面（现场） | 常规到中心访视 |
+| | | | | | `IVRS` | Interactive Voice Response System | 交互式语音应答系统 | 自动语音菜单系统 |
+| | | | | | `LETTER` | Letter | 信件 | 书面信函方式 |
+| | | | | | `REMOTE AUDIO` | Remote Audio | 远程音频 | 音频会议（非普通电话） |
+| | | | | | `REMOTE AUDIO VIDEO` | Remote Audio Video | 远程音视频 | 视频会议（Ex1 Row 14 使用） |
+| | | | | | `SHIPMENT CONFIRMED BY SIGNATURE` | Shipment Confirmed by Signature | 签收确认 | 寄送物品签收确认 |
+| | | | | | `TELEPHONE CALL` | Telephone Call | 电话 | ⚠️ **正确拼写含 `CALL`**（勿只写 `TELEPHONE`！） |
+| | | | | | `TEXT MESSAGE` | Text Message | 短信 | 手机短信等简短电子消息 |
+
+> [!note] `SVREASOC` 无绑定官方 CT
+> `SVREASOC` 是自由文本（如 `SUBJECT LACKED TRANSPORTATION`、`CLINIC CLOSED DUE TO BAD WEATHER`）。如项目对未发生原因采用内部标准下拉词表，可在 Spec 中声明为申办方自定义码表，但不应误标为绑定 CDISC 官方 CT。
+
+---
+
+## 5. IG 3.4 官方 16 条 Assumptions 逐条全量精讲（PDF p.87–88）
+
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | 含实际与未发生访视 | 提交受试者实际经过的访视以及未发生的访视；计划访视参考 `TV`（Section 7.3.1）。 |
+| **2** | `VISITNUM` 唯一性 | **同一受试者每个 `VISITNUM` 有且仅能有 1 行**。 |
+| **3** | 最终处置后不建行 | **筛选失败、退出、死亡或其他方式终止参与的受试者，对其最终处置事件之后的计划访视不应创建 SV 记录！** |
+| **4** | 计划/计划外与非到院接触 | 无论是否为实体到院访视，计划与计划外接触均放 SV：<br>• **4a**：`SVPRESP = "Y"` 标识计划访视行；<br>• **4b**：计划访视用 `SVOCCUR`（`"Y"`/`"N"`）标明是否发生；<br>• **4c**：**计划外访视的 `SVPRESP` 和 `SVOCCUR` 均必须留空**；<br>• **4d**：参照 Section 4.5.7（`--PRESP`/`--OCCUR` 通用规则）。 |
+| **5** | 实际访视匹配计划访视 | 通常按 CRF 表单标签直接关联；如归属有歧义，申办方判定规则须写入 **Define-XML**。 |
+| **6** | 计划外与非“访视”型接触 | 计划外访视应入 SV 并填 `SVUPDES`。实用判准：**只要某次接触收集的数据进入了任何带 `VISITNUM` 的域，通常就应视为访视、分配 `VISITNUM` 并写入 SV**（见 Section 4.4.5）。 |
+| **7** | `SVCNTMOD` 与多方式 | 记录访视方式（如 `"IN PERSON"`、`"TELEPHONE CALL"`、`"REMOTE AUDIO VIDEO"`、`"IVRS"`）。若存在**多种接触方式**，遵循 Section 4.2.8.3（多值非结果限定符处理规则，如拆入 `SUPPSV`）。 |
+| **8** | 计划外无 `VISITDY` | **计划外访视不得填写 `VISITDY`。** |
+| **9** | `SVSTDY` 与 `VISITDY` 对比 | `SVSTDY` 为 `SVSTDTC` 对应的实际研究日；填了 `VISITDY` 的研究建议同步填 `SVSTDY` 以便比对超窗。 |
+| **10** | `SVENDY` | `SVENDY` 为 `SVENDTC` 对应的实际研究日。 |
+| **11** | 单日 vs 跨天访视 | 单日访视 `SVENDTC` 复制 `SVSTDTC`；若数据跨多天/多次物理来院收集（**常见于 Screening**），`SVSTDTC`/`SVENDTC` 须反映真实跨度。 |
+| **12** | 计划内夹杂计划外评估 | 计划访视时间窗内临时做了计划外评估（如复查血常规）时，区分归入计划访视还是拆出计划外访视需要项目级判断。 |
+| **13** | **筛选期排除知情前日期** | 用评估日期推算 `SVSTDTC`/`SVENDTC` 时，**筛选访视切勿把知情同意前的历史检查日期纳入 `SVSTDTC` 计算！** |
+| **14** | 允许追加 Identifier | 允许按需添加 `SVSEQ`、`SVGRPID`、`SVREFID`、`SVSPID`。 |
+| **15** | 追加 Timing 限制 | **15a**：若加 `TAETORD`/`EPOCH`，**须取访视开始时**的值；**15b**：未发生访视（`SVPRESP="Y", SVOCCUR="N"`）可用 `--DTC`/`--DY` 记录获知未发生的日期；**15c**：`--DUR` 仅直接收集时可加；**15d**：禁加 `--TPT*`/`--ELTM`/`--RFTDTC`；**15e–f**：`--STRF`/`--ENRF`/`--*TPT` 一般无必要。 |
+| **16** | `SVOCCUR = "N"` 的边界 | **`SVOCCUR = "N"` 的记录仅针对受试者参与结束前（退出/死亡/筛败前）预期发生的计划访视创建**（与 Assumption 3 呼应）。 |
+
+> [!warning] IG 3.4 原文 3 处笔误勘误（PDF p.88–91）
+> 1. **总表 Natural Key 笔误**：将 SV 主键误印为 `SVTERM`，正确为 **`STUDYID, USUBJID, VISITNUM`**。
+> 2. **Assumption 7 正文（p.88）**：将 `SVCNTMOD` 示例略写为 `"TELEPHONE"`；而 **Specification（p.87）**、**Example 1 Row 15（p.91）** 与 **`CNTMODE`（`C171445`）** 的准确 Submission Value 是 **`"TELEPHONE CALL"`**！
+> 3. **Example 1 Row 1 说明（p.90）**：正文称受试者 37 的筛选数据跨 *"4 days"*，但 `sv.xpt` 表格日期为 `2019-09-10` 至 `2019-09-16`（实际跨 7 个自然日）。
+
+---
+
+## 6. 三大核心难点深度剖析
+
+### 6.1 难点一：`SVPRESP` / `SVOCCUR` / `SVREASOC` / `SVUPDES` 状态机矩阵
+
+| 访视情形 | `VISITNUM` | `VISITDY` | `SVPRESP` | `SVOCCUR` | `SVREASOC` | `SVSTDTC` / `SVENDTC` | `SVUPDES` |
+|---|---|---|---|---|---|---|---|
+| 计划访视，已发生 | `TV` 整数编号 | `TV.VISITDY` | **`Y`** | **`Y`** | **空** | 有值（真实起止） | **空** |
+| 计划访视，退出**前**漏访/未发生 | `TV` 整数编号 | `TV.VISITDY` | **`Y`** | **`N`** | **填原因** | **空**（若加 `SVDTC` 可记获知日） | **空** |
+| 计划访视，退出/死亡/筛败**后** | — | — | — | — | — | **不建行！（Assumption 3 & 16）** | — |
+| 计划外访视 / 非“访视”型接触 | 小数（如 `4.1`） | **空** | **空** ⚠️ | **空** ⚠️ | **空** | 有值（真实起止） | **填原因/内容** |
+
+> [!danger] 最常犯的 2 个新版本错法
+> 1. 给**计划外访视**误填 `SVPRESP = "N"` 和/或 `SVOCCUR = "Y"` —— **错！** IG 3.4 Assumption 4c 与 Example 1 Row 14 明确规定：**计划外访视的 `SVPRESP` 与 `SVOCCUR` 都必须留空！**
+> 2. 受试者 Day 26 退出后，还把 `WEEK 4`/`WEEK 6` 都建成 `SVOCCUR = "N"` —— **错！** Assumption 3 & 16 明确禁止为最终处置之后的计划访视建行。
+
+### 6.2 难点二：非“访视”型受试者接触与远程/疫情访视（`SVCNTMOD` + `SVEPCHGI`）
+
+- **非“访视”型接触**：方案未命名为“Visit”但收集了进入任何含 `VISITNUM` 域的数据（如临时电话询问 AE 并记录了体征/问卷，或受试者在家自测上传），按 Assumption 4 & 6 应在 SV 建行，分配小数 `VISITNUM`，并用 `SVCNTMOD` 标明接触方式。
+- **多接触方式**（Assumption 7 引用 Section 4.2.8.3）：如果同一次访视既现场采血又电话完成问卷，按多值非结果限定符处理（如 `SVCNTMOD = "MULTIPLE"` 或主方式 + `SUPPSV` 记录 `CNTMOD1`/`CNTMOD2`，具体核对项目 CT 与 Define 声明）。
+- **`SVEPCHGI` 严格限定**：仅当**因流行病或大流行（如 COVID-19）**导致访视变更（改远程、改期、取消等）时标 `"Y"`；因个人出差、天气关闭诊所等非疫情原因导致的变更**不能标 `"Y"`**（见 Example 1 Row 13 恶劣天气关诊所 → `SVEPCHGI` 空）。
+
+### 6.3 难点三：筛选期历史检查排除与超窗监控
+
+- **Screening 跨天但不含历史日期**（Assumption 13）：若筛选访视在 CRF 中引用了签署知情同意前 3 周的既往 CT 或化验结果，`SVSTDTC` **不能**取那个历史日期，必须从 **知情同意当日或之后** 的实际筛选评估日期中取最小值！
+- **超窗一目了然**：将 `SVSTDY` 与 `VISITDY` 对比（如 `VISITDY = 8`, `SVSTDY = 7` 表示提前 1 天）。对于筛选失败或未启动 `RFSTDTC` 的受试者（如 Example 1 Subject 37），`SVSTDY`/`SVENDY` 保持为空。
+
+---
+
+## 7. IG 3.4 官方 Example 1 完整精编（PDF p.89–91）
+
+本例研究受 COVID-19 疫情影响，包含筛选失败者数据：**Subject 37**（筛败）、**Subject 85**（完成研究但漏了 Week 1）、**Subject 101**（Day 26 提前退出；Week 2 因恶劣天气未发生；插入远程视频计划外访视 `4.1`；提前用电话完成 Follow-up）。
+
+### 7.1 配套 `tv.xpt`（计划访视表，8 行）
+
+| Row | STUDYID | DOMAIN | VISITNUM | VISIT | VISITDY | TVSTRL | TVENRL |
+|---:|---|---|---:|---|---:|---|---|
+| 1 | 123456 | TV | 1 | `SCREEN` | | Start of Screening Epoch | Up to 7 days after start of the Screening Epoch |
+| 2 | 123456 | TV | 2 | `DAY 1` | 1 | On the day of, but before, the end of the Screen Epoch | On the day of, but after, the start of the Treatment Epoch |
+| 3 | 123456 | TV | 3 | `WEEK 1` | 8 | 1 week after the start of the Treatment Epoch | |
+| 4 | 123456 | TV | 4 | `WEEK 2` | 15 | 2 weeks after the start of the Treatment Epoch | |
+| 5 | 123456 | TV | 5 | `WEEK 4` | 29 | 4 weeks after the start of the Treatment Epoch | |
+| 6 | 123456 | TV | 6 | `WEEK 6` | 43 | 6 weeks after the start of the Treatment Epoch | |
+| 7 | 123456 | TV | 7 | `WEEK 8` | 57 | 8 weeks after the start of the Treatment Epoch | |
+| 8 | 123456 | TV | 8 | `FOLLOW-UP` | | The earlier of 14 days after the last dose of treatment and 10 weeks after the start of the Treatment Epoch | At Trial Exit |
+
+### 7.2 配套 `ds.xpt`（处置记录表，6 行）
+
+| Row | STUDYID | DOMAIN | USUBJID | DSSEQ | DSTERM | DSDECOD | DSCAT | DSSCAT | EPOCH | DSDTC | DSSTDTC | DSSTDY |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|---:|
+| 1 | 123456 | DS | 37 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | | SCREENING | 2019-09-10 | 2019-09-10 | |
+| 2 | 123456 | DS | 37 | 2 | SCREEN FAILURE | SCREEN FAILURE | DISPOSITION EVENT | STUDY PARTICIPATION | SCREENING | 2019-09-16 | 2019-09-16 | |
+| 3 | 123456 | DS | 85 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | | SCREENING | 2019-12-13 | 2019-12-13 | -6 |
+| 4 | 123456 | DS | 85 | 2 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION | TREATMENT | 2020-02-27 | 2020-02-27 | 72 |
+| 5 | 123456 | DS | 101 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | | SCREENING | 2020-02-13 | 2020-02-13 | -6 |
+| 6 | 123456 | DS | 101 | 2 | WITHDRAWAL BY SUBJECT | WITHDRAWAL BY SUBJECT | DISPOSITION EVENT | STUDY PARTICIPATION | TREATMENT | 2020-03-16 | 2020-03-16 | 26 |
+
+### 7.3 主表 `sv.xpt`（完整 15 行，逐字核对官方 PDF）
+
+| Row | STUDYID | DOMAIN | USUBJID | VISITNUM | VISIT | SVPRESP | SVOCCUR | SVREASOC | SVCNTMOD | SVEPCHGI | VISITDY | SVSTDTC | SVENDTC | SVSTDY | SVENDY | SVUPDES |
+|---:|---|---|---|---:|---|---|---|---|---|---|---:|---|---|---:|---:|---|
+| 1 | 123456 | SV | 37 | 1 | `SCREEN` | `Y` | `Y` | | `IN PERSON` | | | 2019-09-10 | 2019-09-16 | | | |
+| 2 | 123456 | SV | 85 | 1 | `SCREEN` | `Y` | `Y` | | `IN PERSON` | | | 2019-12-13 | 2019-12-18 | -6 | -1 | |
+| 3 | 123456 | SV | 85 | 2 | `DAY 1` | `Y` | `Y` | | `IN PERSON` | | 1 | 2019-12-19 | 2019-12-19 | 1 | 1 | |
+| 4 | 123456 | SV | 85 | 3 | `WEEK 1` | `Y` | **`N`** | `SUBJECT LACKED TRANSPORTATION` | | | 8 | | | | | |
+| 5 | 123456 | SV | 85 | 4 | `WEEK 2` | `Y` | `Y` | | `IN PERSON` | | 15 | 2020-01-02 | 2020-01-02 | 15 | 15 | |
+| 6 | 123456 | SV | 85 | 5 | `WEEK 4` | `Y` | `Y` | | `IN PERSON` | | 29 | 2020-01-16 | 2020-01-16 | 30 | 30 | |
+| 7 | 123456 | SV | 85 | 6 | `WEEK 6` | `Y` | `Y` | | `IN PERSON` | | 43 | 2020-01-30 | 2020-01-30 | 43 | 43 | |
+| 8 | 123456 | SV | 85 | 7 | `WEEK 8` | `Y` | `Y` | | `IN PERSON` | | 57 | 2020-02-13 | 2020-02-13 | 57 | 57 | |
+| 9 | 123456 | SV | 85 | 8 | `FOLLOW-UP` | `Y` | `Y` | | `IN PERSON` | | | 2020-02-27 | 2020-02-27 | 72 | 72 | |
+| 10 | 123456 | SV | 101 | 1 | `SCREEN` | `Y` | `Y` | | `IN PERSON` | | | 2020-02-13 | 2020-02-18 | -6 | -1 | |
+| 11 | 123456 | SV | 101 | 2 | `DAY 1` | `Y` | `Y` | | `IN PERSON` | | 1 | 2020-02-19 | 2020-02-19 | 1 | 1 | |
+| 12 | 123456 | SV | 101 | 3 | `WEEK 1` | `Y` | `Y` | | `IN PERSON` | | 8 | 2020-02-25 | 2020-02-25 | 7 | 7 | |
+| 13 | 123456 | SV | 101 | 4 | `WEEK 2` | `Y` | **`N`** | `CLINIC CLOSED DUE TO BAD WEATHER` | | | 15 | | | | | |
+| 14 | 123456 | SV | 101 | **`4.1`** | *(空)* | *(空)* | *(空)* | | `REMOTE AUDIO VIDEO` | **`Y`** | *(空)* | 2020-03-07 | 2020-03-07 | 18 | 18 | `EVALUATION OF AE` |
+| 15 | 123456 | SV | 101 | 8 | `FOLLOW-UP` | `Y` | `Y` | | `TELEPHONE CALL` | **`Y`** | | 2020-03-16 | 2020-03-16 | 26 | 26 | |
+
+**核心看点解读**：
+- **Row 1（Subject 37）**：筛选失败 ⇒ `DM.RFSTDTC` 为空 ⇒ `SVSTDY`/`SVENDY` 均为空；无后续 `DAY 1`~`FOLLOW-UP` 行（Assumption 3）。
+- **Row 4（Subject 85 `WEEK 1`）**：研究期间漏访 ⇒ `SVPRESP = Y`、`SVOCCUR = N`、`SVREASOC = SUBJECT LACKED TRANSPORTATION`、`VISITDY = 8` 保留、实际日期与接触方式均空。
+- **Row 13（Subject 101 `WEEK 2`）**：因恶劣天气未发生（非疫情 ⇒ `SVEPCHGI` 空）。
+- **Row 14（Subject 101 `4.1`）**：**计划外远程视频 AE 评估访视** ⇒ `VISIT` 空、**`SVPRESP` 空、`SVOCCUR` 空**、`VISITDY` 空、`SVCNTMOD = REMOTE AUDIO VIDEO`、`SVEPCHGI = Y`、`SVUPDES = EVALUATION OF AE`。
+- **Row 15（Subject 101 `FOLLOW-UP`）**：Day 26 退出当天电话完成随访 ⇒ `SVCNTMOD = TELEPHONE CALL`、`SVEPCHGI = Y`；而退出前从未到来的 `WEEK 4`/`6`/`8` **均不建行**（Assumption 3 & 16）！
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 SV Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Dataset=`SV`、Label=`Subject Visits`、Class=`SPECIAL PURPOSE`、Structure=`One record per actual or planned visit per subject`、Keys=`STUDYID, USUBJID, VISITNUM`（**勿抄成 `SVTERM`**）、Repeating=`Yes`。 |
+| **`Variables`** | 16 列按官方物理顺序；4 个 Num（`VISITNUM`/`VISITDY`/`SVSTDY`/`SVENDY`）、12 个 Char；Core（Req 4 / Exp 4 / Perm 8）；核对 **`SVPRESP` = Variable Qualifier**、**`SVUPDES` = Record Qualifier**。 |
+| **`Methods`** | 写明 `SVSTDTC`/`SVENDTC` 汇总源域清单与 **Screening 排除知情前日期**规则、计划行生成口径（退出前未发生 vs 退出后不建行）、计划外 `VISITNUM` 小数编号规则、多接触方式处理规则、以及 `SVEPCHGI` 判定标准。 |
+| **`CodeLists`** | `DOMAIN` 固定 `SV`；`NY`（`C66742`）在 `SVPRESP` 声明仅含 `Y` 子集；`SVCNTMOD` 绑定 `CNTMODE`（`C171445`，Extensible=Yes，用 `TELEPHONE CALL`）；`SVREASOC` 标自由文本。 |
+| **`ValueLevel`** | 若将多种接触方式或额外说明放入 `SUPPSV`，定义 `QNAM`/`QLABEL` 并设 `IDVAR = "VISITNUM"`。 |
+
+### 8.2 SAS 派生与边界校验模板
+
+```sas
+/* 1. 汇总各域实际评估日期（示例：排除知情前历史检查日期！） */
+proc sql;
+    create table sv_dates as
+    select a.usubjid,
+           a.visitnum,
+           min(a.evdt) as _min_dt length=20,
+           max(a.evdt) as _max_dt length=20
+    from all_visit_events a
+    left join dm(keep=usubjid rfstdtc rficdtc) b
+      on a.usubjid = b.usubjid
+    where not missing(a.evdt)
+      /* Assumption 13: 筛选期排除早于知情同意日 rficdtc 的历史记录 */
+      and not (a.visitnum = 1 and not missing(b.rficdtc) and substr(a.evdt,1,10) < substr(b.rficdtc,1,10))
+    group by a.usubjid, a.visitnum;
+quit;
+
+/* 2. 合并计划访视（TV）、未发生原因与接触方式，严格控制退出后不建行 */
+data sv_final;
+    merge sv_base(in=a) dm(keep=usubjid rfstdtc rfp_cutoff);
+    by usubjid;
+    if a;
+
+    /* 计划外访视防御规则（Assumption 4c & 8） */
+    if _is_unplanned = 1 then do;
+        call missing(svpresp, svoccur, visitdy, svreasoc);
+    end;
+    else do;
+        svpresp = 'Y';
+        if not missing(svstdtc) then do;
+            svoccur = 'Y';
+            call missing(svreasoc, svupdes);
+        end;
+        else do;
+            svoccur = 'N';
+            call missing(svstdtc, svendtc, svstdy, svendy, svupdes);
+            /* 退出/筛败/死亡之后的未来计划访视删除（Assumption 3 & 16） */
+            if not missing(visit_target_dt) and not missing(rfp_cutoff) and visit_target_dt > rfp_cutoff then delete;
+        end;
+    end;
+
+    /* 派生实际研究日（无第 0 天，部分日期或 RFSTDTC 缺失留空） */
+    if lengthn(strip(rfstdtc)) >= 10 then do;
+        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if lengthn(strip(svstdtc)) >= 10 then do;
+            _stdt = input(substr(svstdtc, 1, 10), yymmdd10.);
+            if not missing(_stdt) and not missing(_rfdt) then
+                svstdy = _stdt - _rfdt + (_stdt >= _rfdt);
+        end;
+        if lengthn(strip(svendtc)) >= 10 then do;
+            _endt = input(substr(svendtc, 1, 10), yymmdd10.);
+            if not missing(_endt) and not missing(_rfdt) then
+                svendy = _endt - _rfdt + (_endt >= _rfdt);
+        end;
+    end;
+    drop _is_unplanned rfp_cutoff visit_target_dt _rfdt _stdt _endt;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| **[[TV_试验访视]]** | 所有 `SVPRESP = "Y"` 的 `VISITNUM` 必须存在于 `TV`，且 `VISIT`/`VISITDY` 与 `TV` 一致；计划外访视（`SVPRESP` 空）不得与 `TV.VISITNUM` 重复。 |
+| **[[DM_人口学]]** | `SV.USUBJID` ⊆ `DM.USUBJID`；`SVSTDY`/`SVENDY` 以 `DM.RFSTDTC` 为基准（`RFSTDTC` 空则研究日全空）；`DM.RFPENDTC` ≥ 所有 `SVOCCUR = "Y"` 访视的 `SVENDTC`。 |
+| **[[SE_受试者元素]]** | 访视可跨 Element（如 Day 1）；若 `SV` 添加 `TAETORD`/`EPOCH`，须取访视**开始时**所在 SE 元素的值。 |
+| **[[DS_处置]]** | 最终处置事件（筛败/退出/死亡）之后的计划访视**不得**出现于 SV；处置前的 `SVOCCUR = "N"` 原因（`SVREASOC`）与 `DS` 背景相符。 |
+| **[[LB_实验室检查]] / [[VS_生命体征]] / [[EG_心电图检查]] / [[PE_体格检查]] / [[QS_问卷]]** | 各域中出现的非空 `VISITNUM`（含计划外小数编号）都必须在 `SV` 中找到对应行（且 `SVOCCUR` 不得为 `N`），`VISIT` 名称保持一致。 |
+| **[[EX_暴露]]** | 给药常发生于特定访视，EX 记录暴露剂量明细，SV 记录访视时间与接触方式。 |
+| **[[CO_评论]] / [[SUPP_补充限定]]** | 均可用 `RDOMAIN = "SV"`、`IDVAR = "VISITNUM"`、`IDVARVAL = put(visitnum, best.)` 挂接。 |
+| **[[RELREC_记录关系]]** | 一般不需要（通过 `VISITNUM` 即可关联）。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 说明模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **主键/编号** | `VISITNUM` 为空、重复，或用字符 `"04.1"` | 数值型且受试者内唯一；计划外用小数（如 `4.1`） |
+| **计划外标志** | 计划外访视填了 `SVPRESP = "N"`、`SVOCCUR = "Y"` 或 `VISITDY` | **全部留空！**（Assumption 4c & 8） |
+| **计划未发生** | 退出/死亡/筛败**之后**的访视仍建 `SVOCCUR = "N"` 行 | 删除！仅保留最终处置前预期发生的未发生访视（Assumption 3 & 16） |
+| **日期** | `SVOCCUR = "N"` 仍填了实际日期；Screening 混入知情前历史检查日 | 未发生留空实际日期；筛选排除早于 `RFICDTC` 的历史记录（Assumption 13） |
+| **接触方式** | `SVCNTMOD` 写 `PHONE` / `TELEPHONE` / `VIDEO` | 必须用 `C171445` 准确 Submission Value（如 `TELEPHONE CALL`、`REMOTE AUDIO VIDEO`） |
+| **疫情标志** | 天气、交通原因改期也标 `SVEPCHGI = "Y"` | 仅流行病/大流行相关变更标 `"Y"` |
+| **结构/顺序** | 把 `SVPRESP` 当成 `Record Qualifier` 或把 `SVUPDES` 当成 `Synonym Qualifier` | 严格对齐 v3.4：`SVPRESP` = **`Variable Qualifier`**，`SVUPDES` = **`Record Qualifier`** |
+| **跨表** | `LB`/`VS` 里有 `VISITNUM = 4.1`，但 `SV` 漏建该行 | 所有出现在观察域的 `VISITNUM` 必须存在于 `SV` |
+
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
+
+| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+|---|---|---|
+| `CT2002`（`SVCNTMOD` 不在 `C171445` 中） | ① 略写为 `TELEPHONE`；② 申办方扩展新方式 | ① 略写：**真错，改为 `TELEPHONE CALL`**。<br>② 扩展：确认 `CNTMODE` 为 `Extensible = Yes` 后在 Define-XML 标 `ExtendedValue="Yes"` 并在 cSDRG 说明。 |
+| `SD1032` / `SD0065`（`VISITNUM` 重复或不在 `TV`） | 计划外复用了计划编号，或未建 `SV` 计划外行 | **真错，必改**。计划外访视使用不冲突的小数编号。 |
+| `SD1078`（`SVENDTC` 早于 `SVSTDTC`） | 日期时间格式混用或源数据录反 | **真错，必改**。核查源域日期。 |
+| `SD0070` / `SD1114`（`SVSTDTC` 缺失） | ① 实际发生访视漏日期（真错）；② `SVOCCUR = "N"`（合法） | 核查是否属于 `SVPRESP="Y"` 且 `SVOCCUR="N"`；若误报在 cSDRG 引用 Assumption 4 & 16 说明。 |
+| `SD0059`（`VISITDY` 出现在计划外访视） | 违反 Assumption 8 | **真错，必改**。清空计划外访视的 `VISITDY`。 |
+| `SD0063` / `DD0001`（Role/Label 与 IG 不一致） | 沿用 v3.3 将 `SVUPDES` 标为 `Synonym Qualifier` | **真错，必改**。改为 `Record Qualifier`；`SVPRESP` 设为 `Variable Qualifier`。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.455）
+
+> Appendix E 背景备注：SDTMIG v3.4 草案曾考虑将 SV 移至 Events 类，经公众评议（Public Review）后决定**暂保留为 Special Purpose 类的 Subject Visits 域**。
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **数据集定位与范围** | 仅含实际发生的访视；漏访需与 `TV` 对比才能发现 | **同时包含实际访视与未发生的计划访视**；新增关于“非方案指定为 Visit 的受试者接触”说明 | 补齐退出前未发生计划访视行与非访视型接触行 |
+| **新增变量（5 个）** | 无 | **`SVPRESP`**、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI` | Variables 表在 `VISIT` 后、`VISITDY` 前补齐 5 列 |
+| **标准变量总数** | 11 个 | **16 个**（Req 4 / Exp 4 / Perm 8） | 同步更新 Define-XML 与列序 |
+| **`SVUPDES` Role** | `Synonym Qualifier` | **`Record Qualifier`** | Define-XML 与 Spec 中更新 Role |
+| **新增 CT 绑定** | 无 | `SVPRESP`/`SVOCCUR`/`SVEPCHGI` → `(NY)` (`C66742`)；`SVCNTMOD` → `(CNTMODE)` (`C171445`) | 更新 CodeLists 与 CT 版本 |
+| **新增 Assumptions** | 无未发生访视与接触方式细则 | 新增 `SVPRESP`/`SVOCCUR`、`SVCNTMOD`、多接触方式（4.2.8.3）、`SVOCCUR="N"` 边界（Assumption 3 & 16） | 更新 Spec Methods 与 cSDRG 说明 |
+
+项目级全库差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| SV Description / Overview & Specification（16 变量） | 86–87 |
+| SV Assumptions 1–16 | 87–88 |
+| Example 1（`tv.xpt` 8 行 + `ds.xpt` 6 行 + `sv.xpt` 15 行，含疫情变更与漏访） | 89–91 |
+| Appendix E（v3.4 相对 v3.3 修订历史：保留 Special Purpose + 新增 5 变量） | 455 |
+| 关联章节：4.2.8.3 多值非结果限定符 / 4.4.5 临床接触与访视 / 4.5.7 `--PRESP`/`--OCCUR` / 7.3.1 `TV` | 见对应基础/试验设计笔记 |
+
+### 12.2 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：SDTMIG v3.4 相比 v3.3 给 SV 新增了哪 5 个变量？其中哪一个变量的 Role 是 `Variable Qualifier`？
+> 新增 **`SVPRESP`**、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI`。其中 **`SVPRESP`** 的 Role 是 **`Variable Qualifier`**（其余 4 个以及 `SVUPDES` 均为 `Record Qualifier`）。
+
+> [!question]- 题 2：受试者在 Day 15（Week 2）因恶劣天气没来医院，随后在 Day 26 主动退出研究（方案还有 Week 4、Week 6、Week 8）。请问 SV 里应该给哪些访视建 `SVOCCUR = "N"` 的行？
+> **只给 `WEEK 2` 建 `SVPRESP="Y"`, `SVOCCUR="N"`, `SVREASOC="CLINIC CLOSED DUE TO BAD WEATHER"` 的行。** `WEEK 4`/`6`/`8` 位于受试者退出之后，按 **Assumption 3 & 16 不得建行**。
+
+> [!question]- 题 3：计划外访视（如 `VISITNUM = 4.1`）的 `SVPRESP`、`SVOCCUR` 和 `VISITDY` 应该填 `"N"`/`"Y"`/`0` 还是留空？
+> **全部留空！** 依据 **Assumption 4c**（计划外访视 `SVPRESP` 与 `SVOCCUR` 必须为空）和 **Assumption 8**（`VISITDY` 不得填于计划外访视）。
+
+> [!question]- 题 4：使用 `SVCNTMOD` 记录电话随访时，应该填 `"TELEPHONE"` 还是 `"TELEPHONE CALL"`？
+> **`"TELEPHONE CALL"`**（NCI `C171445` `CNTMODE` 标准 Submission Value，与 Specification p.87 及 Example 1 Row 15 一致）。Assumption 7 正文中的 `"TELEPHONE"` 属于略写笔误。
+
+> [!question]- 题 5：某项目在筛选访视（`VISITNUM = 1`）收集了受试者签署知情同意前 10 天在医院做过的血常规报告，用评估日期派生 `SVSTDTC` 时应该把该报告日期算进去吗？
+> **不应该。** Assumption 13 明确规定：**知情同意之前的历史检查日期不得纳入筛选访视 `SVSTDTC` 的计算**。
+
+> [!question]- 题 6：在 SV 的 `SDTMIG v3.4` 规范中，如果受试者因为“恶劣天气诊所关闭”没来做访视，`SVEPCHGI` 填 `Y` 吗？
+> **不填 `Y`（留空或填 `N`）。** `SVEPCHGI` 仅用于标记因**流行病或大流行（如 COVID-19）**引起的访视变更（见 Example 1 Row 13）。
+
+> [!question]- 题 7：某些汇总表把 SV 的主键印成 `STUDYID, USUBJID, SVTERM`，这正确吗？正确主键是什么？
+> **不正确（IG 3.4 总表笔误，SV 没有 `SVTERM`）。** 正确主键为 **`STUDYID, USUBJID, VISITNUM`**（同一受试者每个 `VISITNUM` 唯一）。
+
+> [!question]- 题 8：在什么特殊情况下，IG 3.4 允许在 SV 中添加 `SVDTC` 和 `SVDY`？若添加 `EPOCH`，该取访视哪一时刻的值？
+> 当 **`SVPRESP = "Y"` 且 `SVOCCUR = "N"`** 时，可用 `SVDTC`/`SVDY` 记录“登记该计划访视未发生”的日期（Assumption 15b）。若添加 `EPOCH`/`TAETORD`，必须取**访视开始时**（而非结束时）的值（Assumption 15a）。
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
+- [[CT_通用_基础受控术语]]
 - [[TV_试验访视]]
 - [[DM_人口学]]
 - [[SE_受试者元素]]
 - [[LB_实验室检查]]
 - [[VS_生命体征]]
 - [[EG_心电图检查]]
+- [[PE_体格检查]]
+- [[QS_问卷]]
 - [[DS_处置]]
 - [[EX_暴露]]
 - [[CO_评论]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
+- [[06_日期时间与ISO8601]]
 - [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]

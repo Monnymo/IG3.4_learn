@@ -98,7 +98,7 @@ created: 2026-12-06
 | TA | [[TA_试验臂]] | 试验臂 × 元素的顺序 |
 | TE | [[TE_试验元素]] | 试验元素定义 |
 | TI | [[TI_入排标准]] | 入排标准原文 |
-| TS | [[TS_试验汇总]] | 试验级摘要参数（含 `SDTMIGVER=3.4`） |
+| TS | [[TS_试验汇总]] | 试验级摘要参数（含 `SDTIGVER=3.4`、`SDTMVER=2.0`） |
 | TV | [[TV_试验访视]] | 计划访视 |
 | TD | [[TD_试验疾病评估]] | 计划疾病评估区间 |
 | TM | [[TM_试验疾病里程碑]] | 计划疾病里程碑 |
@@ -230,6 +230,11 @@ created: 2026-12-06
 | 配套文档 | 关联域 | 内容范围 |
 |---|---|---|
 | [[CT_DM_国家与细分种族民族]] | [[DM_人口学]] | `COUNTRY` ISO 3166-1 Alpha-3（65+ 国家/地区）、`(RACEC)` 细分种族、中国 56 个民族 `SUPPDM` 映射参考 |
+| [[CT_通用_基础受控术语]] | [[07_受控术语与编码]]（全库共享） | 11 大全库高频共享码表：`NY`、`ND`、`NRIND`、`EVAL`、`EPOCH`、`STENRF`、`LAT`、`DIR`、`PORTOT`、`LOC`、`UNIT` |
+| [[CT_TS_试验汇总参数]] | [[TS_试验汇总]] | 46 个 FDA/临床提交高频 `TSPARMCD`/`TSPARM` 参数清单 + ISO 21090 NullFlavor 15 项全表 |
+| [[CT_干预类_给药途径频次剂型]] | [[EX_暴露]]、[[EC_按收集方式记录的暴露]]、[[CM_合并用药]]、[[AG_操作剂]]、[[PR_操作与程序]] | NCI EVS 核实 `ROUTE`（29）、`FREQ`（29，含 `QS`/`EVERY 2 WEEKS` 避坑）、`FRM`（30）、剂量 `UNIT`、`BRDGMOOD` |
+| [[CT_事件类_AE与DS受控术语]] | [[AE_不良事件]]、[[DS_处置]] | `AESEV`、`OUT`、`ACN`、`DEACNDEV`、`DSCAT`、`NCOMPLT`、`PROTMLST`、`OTHEVENT` 等官方提交值 |
+| [[CT_LB_实验室检项与单位]] | [[LB_实验室检查]] | **131 项**临床高频检验项目（血常规/生化/凝血/尿常规/免疫等）、SI 单位换算、`LBSPEC`/`LBSPCCND`/`LBNRIND` 及 v3.4 新变量 CT |
 
 ### 10.2 Spec 模板库（Excel 可直接复制 CSV）
 
@@ -239,6 +244,38 @@ created: 2026-12-06
 |---|---|---|
 | [DM_Variables_IG34.csv](11_Spec模板库/DM_Variables_IG34.csv) | [[DM_人口学]] | DM 32 个标准变量 + Assumption 8 允许追加的 4 个变量（含建议长度与 Notes） |
 | [DM_CodeLists_IG34.csv](11_Spec模板库/DM_CodeLists_IG34.csv) | [[DM_人口学]] | DM 直接绑定的 7 个 CDISC 官方代码表全量值及约束备注 |
+| [ALL_Datasets_IG34.csv](11_Spec模板库/ALL_Datasets_IG34.csv) | [[03_域的分类与数据集结构]] | IG 3.4 Section 3.2.1 全部 **63 个**标准数据集级元数据（写 `Datasets` 页一键复制） |
+| [CO_Variables_IG34.csv](11_Spec模板库/CO_Variables_IG34.csv) | [[CO_评论]] | CO 13 标准变量 + 4 常见动态/追加变量 |
+| [SE_Variables_IG34.csv](11_Spec模板库/SE_Variables_IG34.csv) | [[SE_受试者元素]] | SE 13 标准变量（含 v3.4 `SESTDY`/`SEENDY`）+ 4 允许追加变量 |
+| [SM_Variables_IG34.csv](11_Spec模板库/SM_Variables_IG34.csv) | [[SM_受试者疾病里程碑]] | SM 10 标准变量 |
+| [SV_Variables_IG34.csv](11_Spec模板库/SV_Variables_IG34.csv) | [[SV_受试者访视]] | SV 16 标准变量（含 v3.4 5 个新变量）+ 9 允许/谨慎追加变量 |
+| [SV_CodeLists_IG34.csv](11_Spec模板库/SV_CodeLists_IG34.csv) | [[SV_受试者访视]] | SV `DOMAIN`/`NY`/`CNTMODE`（`C171445` 全量 9 值）与 `SVREASOC` 约束 |
+| [TA_Variables_IG34.csv](11_Spec模板库/TA_Variables_IG34.csv) | [[TA_试验臂]] | TA 10 标准变量（含 `Rule`/`Timing` 角色） |
+| [TE_Variables_IG34.csv](11_Spec模板库/TE_Variables_IG34.csv) | [[TE_试验元素]] | TE 7 标准变量（含 `TESTRL`/`TEENRL`/`TEDUR`） |
+| [TI_Variables_IG34.csv](11_Spec模板库/TI_Variables_IG34.csv) | [[TI_入排标准]] | TI 8 标准变量（`IETEST` 200 字符例外） |
+| [TS_Variables_IG34.csv](11_Spec模板库/TS_Variables_IG34.csv) | [[TS_试验汇总]] | TS 11 标准变量 + `TSVAL1` 扩展行 |
+| [TS_CodeLists_IG34.csv](11_Spec模板库/TS_CodeLists_IG34.csv) | [[TS_试验汇总]] | TS 46 个核心 `TSPARMCD` + 15 个 ISO 21090 NullFlavor |
+| [TV_Variables_IG34.csv](11_Spec模板库/TV_Variables_IG34.csv) | [[TV_试验访视]] | TV 9 标准变量（`VISIT` 为 `Req`） |
+| [TD_Variables_IG34.csv](11_Spec模板库/TD_Variables_IG34.csv) | [[TD_试验疾病评估]] | TD 9 标准变量（含 v3.4 `TDSTOFF` 新规则） |
+| [TM_Variables_IG34.csv](11_Spec模板库/TM_Variables_IG34.csv) | [[TM_试验疾病里程碑]] | TM 5 标准变量（`TMDEF` 改为 `Variable Qualifier`） |
+| [AG_Variables_IG34.csv](11_Spec模板库/AG_Variables_IG34.csv) | [[AG_操作剂]] | AG 41 标准变量 + 4 按需追加（含 `RFCSTDTC`/`RFCENDTC` 来源） |
+| [CM_Variables_IG34.csv](11_Spec模板库/CM_Variables_IG34.csv) | [[CM_合并用药]] | CM 41 标准变量 + 6 常见追加变量 |
+| [ML_Variables_IG34.csv](11_Spec模板库/ML_Variables_IG34.csv) | [[ML_餐食]] | ML 37 标准变量 + 5 常见追加变量 |
+| [PR_Variables_IG34.csv](11_Spec模板库/PR_Variables_IG34.csv) | [[PR_操作与程序]] | PR 45 标准变量 + 5 常见追加变量（含 v3.4 `PRDECOD` `(PROCEDUR)`） |
+| [SU_Variables_IG34.csv](11_Spec模板库/SU_Variables_IG34.csv) | [[SU_物质使用]] | SU 37 标准变量 + 5 常见追加变量 |
+| [EX_Variables_IG34.csv](11_Spec模板库/EX_Variables_IG34.csv) | [[EX_暴露]] | EX 37 标准变量 + 3 允许追加访视变量 |
+| [EC_Variables_IG34.csv](11_Spec模板库/EC_Variables_IG34.csv) | [[EC_按收集方式记录的暴露]] | EC 45 标准变量（含 v3.4 `ECREASOC`）+ 5 允许追加变量 |
+| [EX_CM_CodeLists_IG34.csv](11_Spec模板库/EX_CM_CodeLists_IG34.csv) | [[EX_暴露]]、[[CM_合并用药]] | `DOMAIN`/`BRDGMOOD`/`ROUTE`/`FREQ`/`FRM`/`UNIT`/`EXADJ` 共 116 条 |
+| [AE_Variables_IG34.csv](11_Spec模板库/AE_Variables_IG34.csv) | [[AE_不良事件]] | AE 60 标准变量（含 v3.4 新增 7 器械变量）+ 3 示例借用变量 |
+| [BE_Variables_IG34.csv](11_Spec模板库/BE_Variables_IG34.csv) | [[BE_生物样本事件]] | BE 25 标准变量（v3.4 自 SDTMIG-PGx 并入） |
+| [CE_Variables_IG34.csv](11_Spec模板库/CE_Variables_IG34.csv) | [[CE_临床事件]] | CE 32 标准变量（含 v3.4 `CETOXGR`）+ 4 常用追加变量 |
+| [DS_Variables_IG34.csv](11_Spec模板库/DS_Variables_IG34.csv) | [[DS_处置]] | DS 16 标准变量（`DSDY`/`DSSTDY` Core 修正）+ 1 借用变量 |
+| [AE_DS_CodeLists_IG34.csv](11_Spec模板库/AE_DS_CodeLists_IG34.csv) | [[AE_不良事件]]、[[DS_处置]] | `AESEV`/`OUT`/`ACN`/`DEACNDEV`/`DSCAT`/`NCOMPLT`/`PROTMLST`/`OTHEVENT` 共 69 条 |
+| [DV_Variables_IG34.csv](11_Spec模板库/DV_Variables_IG34.csv) | [[DV_方案偏离]] | DV 16 标准变量 + 2 借用变量（`DVENDY` Label 修正） |
+| [HO_Variables_IG34.csv](11_Spec模板库/HO_Variables_IG34.csv) | [[HO_医疗接触]] | HO 28 标准变量 + 1 借用变量 |
+| [MH_Variables_IG34.csv](11_Spec模板库/MH_Variables_IG34.csv) | [[MH_病史]] | MH 27 标准变量 + 12 借用（MedDRA 层级 + `MHREASOC`/`MHEVLINT`） |
+| [LB_Variables_IG34.csv](11_Spec模板库/LB_Variables_IG34.csv) | [[LB_实验室检查]] | LB 62 标准变量（含 v3.4 11 新增 + 2 重纳）+ 2 借用（`LBLLOQ`/`LBULOQ`） |
+| [LB_CodeLists_IG34.csv](11_Spec模板库/LB_CodeLists_IG34.csv) | [[LB_实验室检查]] | **275 条**：131 项 `LBTESTCD`/`LBTEST`、`UNIT`、`SPECTYPE`、`METHOD`、`SPECCOND`、`NRIND` 及 v3.4 新变量 CT |
 
 ---
 
@@ -256,7 +293,7 @@ created: 2026-12-06
 | 放不下 | 先 SUPP，再 RELREC/RELSPEC，最后才自定义域 |
 | 提交 | 数据集 + define（2.1）+ aCRF + cSDRG + TS |
 | 校验 | P21 使用 **SDTM-IG 3.4** 规则集，检查数据集、IG、define 三方一致 |
-| 版本 | 全项目统一 v3.4（SDTM v2.0），TS 写 `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| 版本 | 全项目统一 v3.4（SDTM v2.0），TS 写 `SDTIGVER=3.4`、`SDTMVER=2.0` |
 
 ---
 

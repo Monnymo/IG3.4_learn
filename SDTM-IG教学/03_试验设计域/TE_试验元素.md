@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 试验设计域
   - TE
+  - Spec参考
 category: 试验设计域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -12,214 +13,325 @@ related:
   - "[[00_SDTM教程总索引]]"
   - "[[TA_试验臂]]"
   - "[[SE_受试者元素]]"
-  - "[[TS_试验汇总]]"
   - "[[TV_试验访视]]"
+  - "[[TS_试验汇总]]"
+  - "[[DM_人口学]]"
+  - "[[06_日期时间与ISO8601]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # TE 试验元素（Trial Elements）
 
-> 一句话：TE 是试验设计的"元素字典"，每个元素只定义一次，写清它叫什么、从什么事件开始、在什么条件或固定时长后结束；TA 则反复引用这本字典来拼出各条臂。
->
-> 读者定位：零基础。读完能判断"什么算一个元素"、能写出合格的 `TESTRL`/`TEENRL`、能解释为什么 TE 里没有 `EPOCH`、能说清 TE 与 SE 的边界。
+> [!summary] 定位：写 TE Spec 的单点参考手册（无需再翻 IG 3.4）
+> - TE 是试验设计模型的**“元素字典”**（Element Dictionary）：`TA` 中出现过的所有**唯一元素**在 `TE` 中**各定义一次**，写清代码、名称、开始规则、结束规则及/或计划时长。
+> - 本文档完整收录 **SDTMIG v3.4 Section 7.2.2（PDF 第 402–407 页）** 及 **Appendix E（PDF p.453, 458）** 的全部规范、**7 个标准变量逐字定义**、**15 条 Assumptions**、**3 个官方 Examples**、**7.2.2.1 全部 3 大议题（粒度判断、三概念区分、3 步转换 + `special.xpt` 校验表）**、Spec/SAS 实战、P21/cSDRG 话术及自测题。
+> - 配套文档：[[TA_试验臂]]（元素如何拼成臂）｜ [[SE_受试者元素]]（受试者实际执行）｜ [[06_日期时间与ISO8601]]（`TEDUR` 格式）。
+> - Excel 可直接复制粘贴的 Spec 模板：[TE_Variables_IG34.csv](../11_Spec模板库/TE_Variables_IG34.csv)（UTF-8 with BOM，7 个标准变量）。
 
-分类：试验设计域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TA_试验臂]]、[[SE_受试者元素]]、[[TS_试验汇总]]、[[TV_试验访视]]、[[DM_人口学]]
+分类：试验设计域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[TA_试验臂]] ｜ 相关：[[SE_受试者元素]]、[[TV_试验访视]]、[[TS_试验汇总]]、[[DM_人口学]]
 
-> **零基础提示：TE 也不含受试者数据。**
-> TE 描述的是"研究计划中有哪些元素、每个元素怎么开始和结束"，没有 `USUBJID`、没有实际日期。某位受试者实际在 2024-03-01 进入 Drug A 元素，这条事实属于 [[SE_受试者元素]]；TE 只规定"Drug A 元素从治疗期首剂开始、12 周后结束"。把"定义"和"发生"分开，是理解 TE 的关键。
+---
 
-## 1. 用途与适用场景
+## 1. TE 定位、元素定义与边界（放什么 / 不放什么）
 
-TE（Trial Elements）数据集包含 TA（Trial Arms）中出现的所有元素的定义。一个元素可能在 TA 中出现很多次——出现在多条臂、在同一条臂里重复、或两者兼有——但在 TE 中**只出现一次**。可以把它想成 CRF 的"模板页"：一本 CRF 有 87 页，但只有 23 种不同的模板页；TA 像 87 页，TE 像 23 种模板。
+> [!note] “CRF 模板页”类比（IG 3.4 §7.2.2，PDF p.403）
+> 一本 CRF 可能有 87 页，但只有 23 种唯一模板页。同理，[[TA_试验臂]] Example 1 有 **9 个 Study Cell（9 行）**，但只用到 **5 个唯一元素**，因此 `TE` 只有 **5 行**。一个元素可以在多条臂、多个 Epoch、甚至同一臂内反复出现，但在 `TE` 中**永远只占 1 行**。
 
-元素（Element）是"一段有目的的时间区间，并伴随与受试者相关的活动"。它有四个要点：
+**什么是合法的 Element（元素）？**
+- 必须代表**一段有目的的时间区间，并伴随与受试者相关的活动**（治疗或非治疗，如筛选、清洗、休息、等待疾病发作、随访）。
+- **`"Week 2 to week 4"` 不是合法元素**——名称必须描述这段时间“在做什么”，并明确**进入事件（`TESTRL`）**和**离开条件/时长（`TEENRL` / `TEDUR`）**。
 
-1. **有目的**：治疗、筛查、清洗、随访、休息、等待疾病发作，都可以是元素。
-2. **有名字**：名字要描述这段时间在做什么，不能只写日历区间。"第 2 周到第 4 周"不是元素。
-3. **有起点规则**：什么事件标志受试者进入这个元素，写在 `TESTRL`。
-4. **有终点规则**：什么条件或固定时长标志离开，写在 `TEENRL` 或 `TEDUR`。
-
-TE 的用途主要有三：
-
-- **给 TA 提供元素定义**：TA 只写 `ETCD`/`ELEMENT`，真正的开始、结束规则在 TE。
-- **给 SE 提供转换依据**：SE 的 `SESTDTC`/`SEENDTC` 就是按 TE 的 `TESTRL`/`TEENRL` 所描述的事件日期填的。
-- **让审阅者理解"元素"粒度**：为什么化疗要拆成 Treatment 和 Rest，为什么随访是独立元素，都能从 TE 看出来。
-
-**什么时候必须有 TE**：只要提交 TA，就应同时提交 TE；SE 也强烈建议提交，三者是一套。**什么时候不用**：TE 不放受试者实际经历的元素（去 SE）、不放访视安排（去 [[TV_试验访视]]）、不放 Epoch 与臂的对应（去 TA）。单臂研究同样需要 TE。
-
-**一条判断标准**：如果一句话描述的是"所有走这条路的受试者都会经历的某个阶段，以及这个阶段怎么开始、怎么结束"，它属于 TE；如果描述的是"某位受试者在某天实际进入了这个阶段"，它属于 SE。
-
-### 1.1 元素粒度是判断，不是公式
-
-把试验时间切成几段，没有唯一正确答案，要看研究目的和将来怎么分析。以剂量滴定为例，至少有三种建法：
-
-- 把每个固定剂量各建一个元素（如 1 周 5 mg、1 周 10 mg），再用一个可变长度的元素表示"达到目标剂量后的维持治疗"。适合需要逐剂量比较安全性或实验室指标的研究。
-- 建一个"滴定元素"（长度可变）加一个"维持元素"（长度可变）。适合只关心"多久完成滴定"的研究。
-- 只建一个元素，剂量由滴定决定。适合滴定过程很常规、分析上不关心的研究。
-
-再如化疗的"治疗 + 休息"：既可以拆成 Treatment 和 Rest 两个元素，也可以合成一个元素。拆开能看清骨髓抑制恢复的过程，合并则更简洁。选择哪种，取决于审阅者是否需要逐周期看数据。无论怎么切，都要满足两条硬约束：元素之间没有空隙；开始或结束规则不同的两段，不能共用同一个 `ETCD`。
-
-## 2. 数据集结构
-
-| 项目 | 内容 |
+| ✅ 放 TE | ❌ 不放 TE（应放哪里） |
 |---|---|
-| 所属类别 | Trial Design（试验设计域） |
-| 数据集文件 | `te.xpt` |
-| 数据集 Label | Trial Elements |
-| 结构（one record per …） | One record per planned Element（每个计划元素一行） |
-| Key | `STUDYID, ETCD` |
-| 是否有 `--SEQ` | **没有**。设计域不设 `TESEQ` |
-| 典型记录量级 | 3–20 行；简单平行试验 4–6 行，复杂交叉或滴定试验可到十几行 |
-| 排序 | 通常按 `ETCD` 排序，或按首次出现的顺序 |
-| 数据集版本 | 源表写 `Trial Elements — Trial Design, Version 3.4` |
+| `TA` 中被引用的全部**唯一**治疗与非治疗元素 | 受试者实际经过的元素与起止日期 → [[SE_受试者元素]] |
+| 每个元素的 `TESTRL`（开始规则）、`TEENRL`（结束规则）、`TEDUR`（固定时长） | 计划外元素（`UNPLAN`）→ [[SE_受试者元素]]（不污染 TE） |
+| 起止规则不同的同类阶段（必须拆成不同 `ETCD`） | 元素属于哪个 `EPOCH`、在臂里排第几 → [[TA_试验臂]] |
+| 单臂研究同样需要提交 `TE` | 访视名称与时间窗 → [[TV_试验访视]] |
 
-**什么进 TE**：
+> [!tip] 为什么 `TE` 里绝对没有 `EPOCH`？
+> 同一个元素可被多个 `EPOCH` 复用（例如 `REST` 同时出现在 `WASHOUT 1` 与 `WASHOUT 2`）。如果给 `TE` 强加 `EPOCH`，复用积木就无法表达。“这次使用属于哪个 Epoch”属于 [[TA_试验臂]] 的职责。
 
-- 所有在 TA 中被引用的元素，且每个 `ETCD` 只出现一次。
-- 治疗元素（Drug A、Placebo、5 mg、10 mg）和非治疗元素（Screen、Run-in、Washout、Rest、Follow-up、Wait）。
-- 开始/结束规则不同的"同名治疗"要拆成不同元素，例如"固定 14 天清洗"与"7 天或 14 天视检测结果而定的清洗"。
+---
 
-**什么不进 TE**：
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-- 某位受试者实际经过的元素与日期（进 [[SE_受试者元素]]）。
-- 元素属于哪个 Epoch、在臂里排第几（进 [[TA_试验臂]]）。
-- 访视名称、访视窗口（进 [[TV_试验访视]]）。
-- 实际给药剂量、实际给药日期（进 [[EX_暴露]]）。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `TE` | 域缩写大写 |
+| Filename | `te.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Trial Elements` | ≤40 字符 |
+| Class | `TRIAL DESIGN` | 试验设计类（IG 表中写 `Trial Design`） |
+| Structure | `One record per planned Element` | 每个计划元素一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一研究多行 |
+| IsReferenceData | `Yes` | 试验级参考数据（不含 `USUBJID`） |
+| Primary Keys | `STUDYID`, `ETCD` | 唯一主键 |
+| 是否有 `--SEQ` | **无** | 不设 `TESEQ` |
+| 标准变量总数 | **7 个** | **Req 5 / Exp 0 / Perm 2**；**Char 7 / Num 0（全部为字符型）** |
 
-> **零基础提示：为什么 TE 没有 `EPOCH`？**
-> 很多人以为"元素一定有 Epoch"，于是想在 TE 里加 `EPOCH`。源表的 TE 只有 7 个变量，确实没有 `EPOCH`。原因是：同一个元素可以被多个 Epoch 复用（例如 Rest 同时出现在 `TREATMENT 1` 和 `TREATMENT 2`），元素本身不带 Epoch；"这个元素在这次使用中属于哪个 Epoch"由 [[TA_试验臂]] 的 `EPOCH` 决定，SE 再从 TA 继承。把 Epoch 放进 TE 会让复用元素无法表达。
+---
 
-## 3. 变量逐个说明
+## 3. 7 个标准变量逐字规范表（Variables Spec 直接抄）
 
-按源表顺序列出全部 7 个变量，`Perm` 变量也列出。
+> Excel 直接复制粘贴：[TE_Variables_IG34.csv](../11_Spec模板库/TE_Variables_IG34.csv)（UTF-8 with BOM）。
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识，与 TA、DM、TS 一致 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `TE` | 本域缩写，每行都填 `TE` |
-| ETCD | Element Code | Char | Topic | Req | `*`，≤8 字符 | **元素代码**，TE 的 Topic；短、稳定、无特殊字符限制，项目内统一大写；同一代码在 TE、TA、SE 中必须指同一个元素 |
-| ELEMENT | Description of Element | Char | Synonym Qualifier | Req | `*` | 元素名称，描述这段时间的目的；不能引用具体臂或 Epoch |
-| TESTRL | Rule for Start of Element | Char | Rule | Req | 自由文本 | **开始规则**：什么事件标志进入本元素；治疗元素通常是"首剂"，非治疗元素可能是"末剂后 48 小时""随机化"等 |
-| TEENRL | Rule for End of Element | Char | Rule | Perm | 自由文本 | **结束规则**：满足什么条件应当离开本元素；只写"何时离开"，不写"下一步去哪" |
-| TEDUR | Planned Duration of Element | Char | Timing | Perm | ISO 8601 时长，如 `P12W` | **计划时长**：固定时长元素的结束规则；`P12W` 等价于"开始后 12 周结束"。与 `TEENRL` 至少填一个，可同时填 |
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | CDISC Notes 完整细则与中文说明 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全研究唯一标识，与 TA、DM、TS、SE 完全一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `TE` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 固定填 `"TE"`。 |
+| 3 | `ETCD` | Element Code | Char | `*` | **Topic** | **Req** | Assigned | **限长 8 字符**，无特殊字符限制。编程用短代码，不要求符合变量名规则。⚠️ **`TE`（及 `SE`）中为 `Topic`**，`TA` 中才是 `Record Qualifier`。 |
+| 4 | `ELEMENT` | Description of Element | Char | `*` | Synonym Qualifier | **Req** | Assigned / Protocol | `The name of the element.` 描述本段目的，**不得引用具体臂或 Epoch**。与 `TA.ELEMENT` 逐字一致。 |
+| 5 | `TESTRL` | Rule for Start of Element | Char | — | **Rule** | **Req** | Protocol | `Describes condition for beginning element.` 描述标志进入本元素的可采集事件（用于派生 `SE.SESTDTC`）。v3.4 Role 为 **`Rule`**。 |
+| 6 | `TEENRL` | Rule for End of Element | Char | — | **Rule** | Perm² | Protocol | `Describes condition for ending element. Either TEENRL or TEDUR must be present for each element.` **只写何时应离开，不写下一步去哪**。v3.4 Role 为 **`Rule`**。 |
+| 7 | `TEDUR` | Planned Duration of Element | Char | `ISO 8601 duration` | **Timing** | Perm² | Protocol | `Planned duration of element in ISO 8601 format. Used when the rule for ending the element is applied after a fixed duration.` 如 `P7D`、`P14D`、`P12W`。 |
 
-### 3.1 容易混淆的变量
+> **表注**：
+> - ¹ `*` 表示可能受控术语约束；`ISO 8601 duration` 为 v3.4 细化后的标准格式声明（见 [[06_日期时间与ISO8601]]）。
+> - ² **条件必填硬约束**：`TEENRL` 与 `TEDUR` 单个属性虽为 `Perm`，但**每一行两者至少必须填一个**（也可同时填且语义一致）。全空触发 P21 Error。
 
-**`ETCD` 与 `ELEMENT`**：`ETCD` 是程序用的短代码，`ELEMENT` 是人读的名称。两者都是 Req。`ETCD` ≤8 字符，`ELEMENT` 没有这个限制。最容易犯的错是同一 `ETCD` 在不同域对应不同 `ELEMENT`，或者 `ELEMENT` 里写了臂名（如 `Drug A Arm`），导致元素无法复用。
+---
 
-**`TESTRL` 与 `TEENRL`**：一个管"怎么进来"，一个管"什么时候该走"。`TESTRL` 描述的事件必须是 CRF 能采集到日期/时间的，因为 SE 要用它填 `SESTDTC`。`TEENRL` 只描述离开条件，不描述离开后去哪；"去哪"由 TA 的 `TABRANCH`/`TATRANS`/`TAETORD` 决定。
+## 4. IG 3.4 官方 15 条 Assumptions 全量精讲（PDF p.403–404）
 
-**`TEENRL` 与 `TEDUR`**：两者至少填一个，也可以都填。固定时长用 `TEDUR` 最简洁；结束条件依赖检查结果或不良事件时用 `TEENRL`；如果既固定又需要说明提前终止条件，可以两个都填。全空是硬错误。
+| # | 核心主题 | 官方规则与 Spec 落地要求 |
+|---:|---|---|
+| **1** | **无缝隙原则** | 元素之间**没有时间空隙**。前一个元素结束的瞬间，下一个元素即开始；受试者不会“悬在两个元素之间”。因此 `SE` 中相邻记录应 `prev.SEENDTC = next.SESTDTC`。 |
+| **2** | `ELEMENT` 命名 | 标明治疗或非治疗活动目的（如 `Screening`、`Follow-up`、`Washout`），也可为被动等待（如 `Rest`、`Wait, for disease episode`）。 |
+| **3** | `TESTRL`（治疗元素） | 标明标志进入本元素的事件；对于治疗元素，通常是**治疗开始（首剂给药）**。 |
+| **4** | `TESTRL`（非治疗元素） | 紧跟治疗元素的洗脱/随访期，常相对前一个治疗的结束定义（如“前一个治疗 Epoch 末剂后 24 或 48 小时”）；非治疗接非治疗时，可用**决策事件**（如入组/随机化）作为起点（例如 `Wait` 元素自随机化开始）。 |
+| **5** | 主动 vs 被动起点 | 治疗元素起点是“**主动的（active）**”（未给药就不进入，不论延迟多久）；洗脱/随访等非治疗元素起点是“**被动的（passive）**”（只要末剂已给且不再续给，进入不可避免）。 |
+| **6** | **事件必须可采集** | `TESTRL` 所描述事件的日期/时间将被用于填充 `SE.SESTDTC`，因此**该事件日期/时间必须在 CRF 中被采集**（或可从其他域可靠推算）。 |
+| **7** | 试验首个元素 | 作为臂内第 1 个元素的 `TESTRL` 即定义“试验开始”（Trial Entry），IG 示例统一用 **`Informed consent`**（签署知情同意）。 |
+| **8** | **臂中性（arm-neutral）** | `TESTRL` 不得引用具体臂；若元素跨多臂出现，`ELEMENT` 也绝不可引用任何臂名。 |
+| **9** | **阶段中性（epoch-neutral）** | `TESTRL` 不得引用具体 Epoch；若元素跨多个 Epoch 出现，`ELEMENT` 也绝不可引用具体 Epoch 名。 |
+| **10** | **盲态试验标准措辞** | 分离“盲态可见部分”与“揭盲才知部分”，推荐句式：**`"First dose of study drug for a treatment epoch, where study drug is X."`** |
+| **11** | 结束规则的本质 | 某元素的**实际**结束由下一个元素的**开始**决定；因此 `TEENRL` 写的是“**应当/计划**在何种条件下结束”，不是实际发生机制。 |
+| **12** | 至少一个结束规则 | **`TEENRL` 与 `TEDUR` 至少填一个**，也可以两个都填。 |
+| **13** | **结束规则 ≠ 去向** | 例如 `"15 days after start of element and after WBC values have recovered"`。**“下一步去哪”归 `TA` 管**，因此 `TEENRL` 不得提及臂名或目标阶段。 |
+| **14** | `TEDUR` 格式等价性 | 固定时长元素用 ISO 8601 duration 表示；例如 **`P6W` 等价于 `"6 weeks after the start of the element"`**。 |
+| **15** | **不同规则 = 不同元素** | 起止规则不同的阶段必须是不同元素、分配不同 `ETCD`/`ELEMENT`。例：同药 12 周 vs 24 周、固定 14 天清洗 vs “7 天测不到药则结束否则 14 天”。 |
 
-**`TEDUR` 的格式**：必须是 ISO 8601 时长，`P12W`、`P4W`、`P14D`、`P6M`。不能写 `12 weeks`、`12周`、`84 days`（天数本身可以写成 `P84D`，但项目内应统一用周或天）。`P12W` 与 `P84D` 在语义上等价，选一种并全库统一。
+> [!warning] IG 3.4 原文 1 处小笔误（PDF p.404）
+> TE Examples 引言段中写了 *"crossover trial such as TA Example Trial 3"*，实际**交叉试验是 TA Example Trial 2**（TA Example Trial 3 是多阶段分支试验）。读原文时勿被误导。
 
-**`ELEMENT` 与 `EPOCH`**：Epoch 是"整个试验的时间段"（SCREENING、TREATMENT、FOLLOW-UP），Element 是"臂内的一个积木"。一个 Epoch 可以包含多个 Element；一个 Element 也可以出现在多个 Epoch。TE 没有 `EPOCH`，不要把两者混为一谈。
+---
 
-**TE 与 SE 的同名变量**：两者都有 `ETCD`/`ELEMENT`。TE 是"字典定义"，SE 是"实际发生"。SE 里 `ETCD` 必须能在 TE 找到（除非计划外元素 `UNPLAN`）；但 TE 里没有日期，SE 里才有 `SESTDTC`/`SEENDTC`。
+## 5. IG 3.4 官方 3 个 Examples 精编（PDF p.404–405）
 
-## 4. 关键派生规则
-
-1. **每个唯一元素只建一行**：先在 TA 中列出所有臂路径，再把出现过的 `ETCD` 去重，形成 TE。TA 中出现 N 次，TE 中仍只有 1 次。
-2. **`ETCD` 的命名**：≤8 字符，短、稳定、可读，如 `SCRN`、`TRTA`、`PBO`、`REST`、`FU`。项目内统一大小写；一旦定下，TE、TA、SE 三处逐字一致。
-3. **`ELEMENT` 的命名**：描述目的，不描述日历区间，不引用臂或 Epoch。例如 `Drug A`、`Placebo`、`Rest`、`Follow-up`。如果同一元素会在多个臂/多个 Epoch 出现，名称必须保持中性。
-4. **元素的判定**：只要开始规则或结束规则不同，就是不同元素，必须给不同 `ETCD`/`ELEMENT`。同样的药、不同疗程（12 周 vs 24 周）是两个元素；固定 14 天清洗与"7 天或 14 天视检测结果"的清洗也是两个元素。
-5. **无缝隙原则**：元素之间没有时间空隙。一个元素结束的瞬间，下一个元素开始；受试者不会"悬在两个元素之间"。因此 SE 中前一条的 `SEENDTC` 应等于后一条的 `SESTDTC`。
-6. **`TESTRL` 的写法**：写"进入本元素的事件"，并且该事件日期必须能从 CRF 或已有数据取得。首元素（通常是 Screen）可以用"签署知情同意"作为试验进入点；后续元素用首剂、末剂后若干小时、随机化等。
-7. **`TESTRL` 不得引用臂或 Epoch**：因为同一元素会在多个臂、多个 Epoch 复用。盲态试验要写成"治疗期首剂，其中研究药物为 X"这种"盲态可见 + 揭盲后才明确"的措辞。
-8. **`TEENRL` 的写法**：写"应当离开的条件"，不写去向。可以是"开始后 12 周""筛查评估完成，最晚开始后 14 天""至少 16 天且 WBC 恢复"。不要写"转到 Follow-up"。
-9. **`TEDUR` 的写法**：固定时长用 ISO 8601，例如 12 周写 `P12W`。`TEDUR = P12W` 与 `TEENRL = 12 weeks after start of Element` 等价；两者可同时存在。
-10. **至少一个结束规则**：`TEENRL` 与 `TEDUR` 不能同时为空。P21 常见提示大意是"either TEENRL or TEDUR must be present"。
-11. **Epoch 不在 TE 中赋值**：TE 只定义元素本身；每个元素在某条臂中属于哪个 Epoch，由 TA 的 `EPOCH` 决定；受试者实际的 Epoch 由 SE 按 TA 继承。
-12. **转换三步的职责划分**：是否离开当前元素看 `TEENRL`；下一个元素是谁看 TA 的 `TABRANCH`（分叉）或 `TATRANS`（臂内跳转）或 `TAETORD`（默认顺序）；如何进入下一个元素看 `TESTRL`。三份信息合起来才能完成一次转换。
-13. **计划外元素不进 TE**：受试者实际经历了方案没有的元素，在 SE 用 `ETCD = UNPLAN`、`SEUPDES` 描述，不要为了它往 TE 里加一行。
-
-> 示例：`TEDUR = P12W`，某受试者 `SESTDTC = 2024-03-01`，若按计划完成，则 `SEENDTC` 应为 `2024-05-24`。如果实际提前停药，SE 的 `SEENDTC` 按实际转换事件填，TE 的 `TEDUR` 仍是计划值。
-
-### 4.1 一次转换要同时看 TE 和 TA
-
-判断"受试者下一步去哪"，不能只看 TE。完整的转换分三步：
-
-1. **该不该离开当前元素**：看 TE 的 `TEENRL`（或 `TEDUR`）。
-2. **下一个元素是谁**：先看 TA 的 `TABRANCH` 是否有分叉；没有分叉再看 `TATRANS` 是否有臂内跳转；两者都为空，就按 `TAETORD` 去本臂的下一个元素。
-3. **怎么进入下一个元素**：看下一个元素在 TE 中的 `TESTRL`，用那个事件的发生日期填 SE 的下一条 `SESTDTC`。
-
-这也解释了为什么 TE 的结束规则不能写"转到 Follow-up"：去向属于 TA，TE 只负责"什么时候该走"。同理，TA 本身没有 `TESTRL` 这个变量，因为"怎么进来"属于 TE。把职责分开，元素才能被多条臂、多个 Epoch 复用而不产生歧义。
-
-## 5. 与其他域的关系
-
-- **与 [[TA_试验臂]]（最强关联）**：TE 是元素定义，TA 是元素使用。TA 的 `ETCD` 必须来自 TE；TA 的 `ELEMENT` 通常与 TE 一致；TA 的 `EPOCH` 给元素这次使用赋予阶段。TA 的每一行只引用元素，不携带 `TESTRL`/`TEENRL`/`TEDUR`；理解转换时要回到 TE 查同一 `ETCD` 的规则。
-- **与 [[SE_受试者元素]]（强关联）**：SE 是 TE 的"实际执行版"。SE 的 `ETCD` 来自 TE；`SESTDTC` 按 `TESTRL` 描述的事件日期；`SEENDTC` 按 `TEENRL`/`TEDUR` 判断。计划外元素用 `UNPLAN`，不在 TE 中。
-- **与 [[DM_人口学]]**：DM 的 `ARMCD`/`ARM` 来自 TA，而 TA 由 TE 拼成；`RFXSTDTC` 通常等于第一个治疗元素的 `SESTDTC`，`RFXENDTC` 通常等于最后一个治疗元素的 `SEENDTC`，间接依赖 TE 的规则。
-- **与 [[TV_试验访视]]**：访视窗口常以元素开始为锚点（如"治疗第 4 周 ± 3 天"）。TV 的 `VISITDY` 与 TE 的 `TEDUR`/`TESTRL` 要对得上，否则会出现"元素已结束、访视还在元素内"的矛盾。
-- **与 [[EX_暴露]]**：治疗元素的 `TESTRL` 通常就是首次给药的日期时间，`TEENRL`/`TEDUR` 对应末次给药或计划疗程；EX 的实际给药区间应与 SE 的治疗元素区间一致。
-- **与 [[DS_处置]]**：完成、退出、失访等处置事件往往标志元素转换；DS 的日期应与 SE 的转换日期一致。
-- **与 [[TS_试验汇总]]**：TS 的 `TITLE`、`LENGTH`、`TRT`、`DOSE`、`NARMS` 等参数应与 TE/TA 描述的设计一致，例如 `LENGTH` 应能覆盖各元素计划时长之和。
-- **与 [[TI_入排标准]]、[[IE_未满足入排标准]]**：TI/IE 管"谁可以进入研究"，TE 管"进入研究后经历哪些阶段"，两者不重叠。
-- **与 [[SUPP_补充限定]]**：TE 没有典型的非标信息；若项目要记录元素对应的方案章节，应走 SUPPTE，不要擅自加列。
-
-### 5.1 为什么 TE 是 SE 的"验收标准"
-
-SE 的每一条记录都可以用 TE 来验收：`ETCD` 是否在 TE 存在、`SESTDTC` 是否对应 `TESTRL` 描述的事件、`SEENDTC` 是否符合 `TEENRL`/`TEDUR`、相邻元素是否无缝。若 SE 的某个转换日期在 CRF 中找不到对应事件，通常说明 TE 的 `TESTRL` 写得不可采集，或者 SE 的日期是硬凑的。把 TE 当成"计划合同"、SE 当成"实际履约"，两者的差异就是需要解释的偏离。这也是为什么 TE 的规则必须写得具体到能落到某个日期变量，而不能停留在"完成评估""研究者判断"这类无法复核的表述。
-
-## 6. 完整示例记录
-
-沿用 ABC-001 的 2 臂平行试验：Screen → Drug A 或 Placebo（12 周）→ Follow-up（4 周）。TE 只定义 4 个唯一元素，不重复 TA 中的 6 次出现。
+### Example 1：对应 TA Example 1（3 臂平行试验，固定时长）
 
 | STUDYID | DOMAIN | ETCD | ELEMENT | TESTRL | TEENRL | TEDUR |
 |---|---|---|---|---|---|---|
-| ABC-001 | TE | SCRN | Screen | Informed consent obtained | All screening assessments complete, up to 14 days after start of Element | |
-| ABC-001 | TE | TRTA | Drug A | First dose of study drug in Treatment Epoch, where study drug is Drug A | 12 weeks after start of Element | P12W |
-| ABC-001 | TE | PBO | Placebo | First dose of study drug in Treatment Epoch, where study drug is Placebo | 12 weeks after start of Element | P12W |
-| ABC-001 | TE | FU | Follow-up | Last dose of study drug in Treatment Epoch | 4 weeks after start of Element | P4W |
+| EX1 | TE | SCRN | Screen | Informed consent | 1 week after start of Element | P7D |
+| EX1 | TE | RI | Run-In | Eligibility confirmed | 2 weeks after start of Element | P14D |
+| EX1 | TE | P | Placebo | First dose of study drug, where drug is placebo | 2 weeks after start of Element | P14D |
+| EX1 | TE | A | Drug A | First dose of study drug, where drug is Drug A | 2 weeks after start of Element | P14D |
+| EX1 | TE | B | Drug B | First dose of study drug, where drug is Drug B | 2 weeks after start of Element | P14D |
 
-**这个例子在演示什么**：
+> 要点：TA 有 9 行，TE 仅 **5 行**；每行同时填写 `TEENRL` 与等价的 `TEDUR`。
 
-- 4 个元素对应 TA 中的 6 次出现：`SCRN` 和 `FU` 各被两条臂引用一次，`TRTA`、`PBO` 各一次；TE 不因 TA 重复而重复。
-- `SCRN` 没有 `TEDUR`，因为筛查可能提前结束，用 `TEENRL` 描述"评估完成，最晚 14 天"。
-- `TRTA`/`PBO` 同时有 `TEENRL` 和 `TEDUR`，两者语义一致（12 周）；这是允许的，便于同时表达"计划 12 周"和"12 周后结束"。
-- `FU` 的开始规则是"治疗期末剂"，结束规则是"开始后 4 周"，`TEDUR = P4W`。
-- 所有 `TESTRL` 都不引用具体臂，因此 `TRTA`/`PBO` 的措辞可以在不同臂复用。
+### Example 2：对应 TA Example 2（3 周期交叉试验，固定时长）
 
-> **注意：TE 同样没有 `USUBJID`。** 下面用受试者 `ABC-001-001` 的 SE 片段说明 TE 定义如何被实际执行：
+| STUDYID | DOMAIN | ETCD | ELEMENT | TESTRL | TEENRL | TEDUR |
+|---|---|---|---|---|---|---|
+| EX2 | TE | SCRN | Screen | Informed consent | 2 weeks after start of Element | P14D |
+| EX2 | TE | P | Placebo | First dose of a treatment Epoch, where dose is placebo | 2 weeks after start of Element | P14D |
+| EX2 | TE | 5 | 5 mg | First dose of a treatment Epoch, where dose is 5 mg drug | 2 weeks after start of Element | P14D |
+| EX2 | TE | 10 | 10 mg | First dose of a treatment Epoch, where dose is 10 mg drug | 2 weeks after start of Element | P14D |
+| EX2 | TE | REST | Rest | 48 hrs after last dose of preceding treatment Epoch | 1 week after start of Element | P7D |
+| EX2 | TE | FU | Follow-up | 48 hrs after last dose of third treatment Epoch | 3 weeks after start of Element | P21D |
 
-| USUBJID | SESEQ | ETCD | ELEMENT | SESTDTC | SEENDTC | TAETORD | EPOCH |
-|---|---|---|---|---|---|---|---|
-| ABC-001-001 | 1 | SCRN | Screen | 2024-02-20 | 2024-03-01 | 1 | SCREENING |
-| ABC-001-001 | 2 | TRTA | Drug A | 2024-03-01 | 2024-05-24 | 2 | TREATMENT |
-| ABC-001-001 | 3 | FU | Follow-up | 2024-05-24 | 2024-06-21 | 3 | FOLLOW-UP |
+> 要点：TA 有 21 行，TE 仅 **6 行**；`REST` 只定义 1 次，`TESTRL` 用“前一个治疗 Epoch 末剂后 48 小时”实现复用。
 
-对照可见：SE 的 `ETCD` 全部来自 TE；`TRTA` 的 `SESTDTC` 是首剂日期（对应 `TESTRL`），`SEENDTC` 恰好是 12 周后（对应 `TEDUR = P12W`）；`FU` 的开始等于治疗结束（无缝隙）。
+### Example 3：对应 TA Example 4（周期性化疗，混合固定/非固定时长）
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+| STUDYID | DOMAIN | ETCD | ELEMENT | TESTRL | TEENRL | TEDUR |
+|---|---|---|---|---|---|---|
+| EX4 | TE | SCRN | Screen | Informed Consent | Screening assessments are complete, up to 2 weeks after start of Element | |
+| EX4 | TE | A | Trt A | First dose of treatment Element, where drug is Treatment A | 5 days after start of Element | P5D |
+| EX4 | TE | B | Trt B | First dose of treatment Element, where drug is Treatment B | 5 days after start of Element | P5D |
+| EX4 | TE | REST | Rest | Last dose of previous treatment cycle + 24 hrs | At least 16 days after start of Element and WBC recovered | |
+| EX4 | TE | FU | Follow-up | Decision not to treat further | 4 weeks | P28D |
 
-1. **`ETCD` 重复**：同一元素在 TE 出现两行，违反"one record per planned Element"。P21 常见提示大意是"duplicate records / key not unique"。
-2. **`ETCD` 超过 8 字符**：如 `TREATMENTA`，超出长度限制，define 与数据集不一致。
-3. **`ETCD` 与 TA/SE 不一致**：TE 写 `TRTA`，TA 写 `DRUGA`，SE 又写 `A`，三处对不上。
-4. **`ELEMENT` 引用了臂或 Epoch**：如 `Drug A Arm`、`Treatment Epoch Drug A`，导致元素无法在多个臂/多个 Epoch 复用。
-5. **`TESTRL` 为空或不可采集**：开始规则写成"研究者判断"却没有对应日期变量，SE 无法填 `SESTDTC`。
-6. **`TESTRL` 引用了臂**：如"随机到 A 组后首剂"，这使得元素不能复用到 B 组。
-7. **`TEENRL` 与 `TEDUR` 同时为空**：每个元素至少要有一种结束规则。
-8. **`TEDUR` 不是 ISO 8601**：写 `12 weeks`、`84 days`、`12周`；应写 `P12W` 或 `P84D`。
-9. **结束规则写成了去向**：`TEENRL` 写"转到 Follow-up"，把 TA 的职责混进 TE。
-10. **同代码不同规则**：同一 `ETCD` 在两次使用中疗程不同，却没有拆成两个元素。开始/结束规则不同就必须不同元素。
-11. **漏掉非治疗元素**：只定义 Drug A/Placebo，漏掉 Screen、Follow-up，导致 TA 引用不到、SE 无法表达完整路径。
-12. **在 TE 擅自加 `EPOCH`**：源表没有该变量；Epoch 应放在 TA。加列会导致 define 不匹配。
-13. **把受试者数据写进 TE**：出现 `USUBJID`、`SESTDTC`、实际剂量等列，混淆了 TE 与 SE/EX。
-14. **计划外元素写进 TE**：受试者实际发生的计划外阶段应进 SE（`ETCD = UNPLAN`），不应污染 TE 字典。
-15. **define.xml 中 `ETCD` 的长度、Role 与数据集不符**：P21 常报"Define-XML 与数据集元数据不一致"。
+> 要点：`SCRN`（可提前结束）与 `REST`（视 WBC 恢复情况）**长度不固定，故 `TEDUR` 留空，仅填 `TEENRL`**；`A`/`B`/`FU` 固定时长同时填 `TEENRL` 与 `TEDUR`。
 
-## 8. v3.4 与 v3.3 差异（对照）
+---
 
-**v3.4 基线**：TE 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 one record per planned Element，Key 为 `STUDYID, ETCD`，共 **7 个变量**；`ETCD` 为 Topic，`TESTRL` 为 Req，`TEENRL`/`TEDUR` 仍需至少填一个。
+## 6. Section 7.2.2.1 Trial Elements Issues 三大核心议题（PDF p.405–407）
 
-| 变化 | v3.3 | v3.4 | 影响 |
+### 6.1 议题一：元素粒度是判断，不是公式（Granularity of Trial Elements）
+
+以“**每周加量直至达标**”的剂量滴定设计为例，IG 给出 3 种合法建法：
+
+| 建模方案 | 建法描述 | 适用分析目的 |
+|---|---|---|
+| **方案 a（最细）** | 每个固定剂量建 1 个 1 周元素 + 1 个可变长维持元素 | 需逐剂量比较不良事件或实验室指标 |
+| **方案 b（适中）** | 1 个可变长“滴定元素” + 1 个可变长“维持元素” | 仅关心“多久完成滴定” |
+| **方案 c（最简）** | 合并为 1 个“滴定给药元素” | 滴定属常规步骤、分析上不关心过程 |
+
+同类判断也适用于：交叉试验的 `Treatment` 与 `Rest` 是否合并（TA Ex2）；周期化疗的 `Trt` 与 `Rest` 是否合并（TA Ex4–6）。
+
+### 6.2 议题二：区分 `Element`、`Study Cell`、`Epoch`
+
+- 许多简单试验中筛选/随访 Epoch 每臂只有同名单一元素，易混淆；必要时可在描述中附带 `"Element"` 或 `"Epoch"` 消歧。
+- **交叉试验是最清晰的区分教材**：在 PK 模型中，**`Treatment effect`（治疗效应）来自 `Element`**（Placebo、5 mg、10 mg），而 **`Period effect`（周期效应）来自 `Epoch`**（第一、二、三治疗期）。
+
+### 6.3 议题三：元素转换 3 步机制与内部核查表 `special.xpt`
+
+**完整转换必须同时查 `TE` 与 `TA`**：
+
+| 步骤 | 问题 | 答案所在表与变量 |
+|---:|---|---|
+| **1** | 是否应当离开当前元素？ | **`TE.TEENRL`**（或 **`TE.TEDUR`**） |
+| **2** | 下一个进入哪个元素？ | 先看 **`TA.TABRANCH`**（分支）；否则看 **`TA.TATRANS`**（臂内跳转）；两者都空则按 **`TA.TAETORD`** 走下一行 |
+| **3** | 什么事件标志正式进入下一元素？ | **`TE.TESTRL`**（对应日期填入 `SE.SESTDTC`） |
+
+> [!caution] 内部校验工作表 `special.xpt`（**严禁随包提交！**）
+> IG 3.4 Appendix E 特别将旧版示例名由 `ta.xpt` 修正为 **`special.xpt`**。编程核查时，强烈建议将 `TA` 左连接 `TE` 生成临时宽表审阅（确认每条相同 `ETCD` 的 `TESTRL`/`TEENRL`/`TEDUR` 完全一致，并通读每条转换链无断档），但**最终提交包内严禁包含该临时表**。
+
+| ARM | EPOCH | TAETORD | ELEMENT | TESTRL | TEENRL | TEDUR | TABRANCH | TATRANS |
+|---|---|---:|---|---|---|---|---|---|
+| A | Screen | 1 | Screen | Informed Consent | Screening assessments are complete, up to 2 weeks after start of Element | | Randomized to A | |
+| A | Treatment | 2 | Trt A | First dose of treatment in Element, where drug is Treatment A | 5 days after start of Element | P5D | | |
+| A | Treatment | 3 | Rest | Last dose of previous treatment cycle + 24 hrs | 16 days after start of Element and WBC recovers | | | If disease progression, go to Follow-up Epoch |
+| A | Treatment | 4 | Trt A | First dose of treatment in Element, where drug is Treatment A | 5 days after start of Element | P5D | | |
+
+---
+
+## 7. Spec 撰写与 SAS 编程派生实战手册
+
+### 7.1 编写 TE Spec 必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | `TE` / `te.xpt` / `Trial Elements` / `TRIAL DESIGN` / `One record per planned Element` / Keys=`STUDYID, ETCD` / `IsReferenceData=Yes`。 |
+| **`Variables`** | 7 列全 `Char`；顺序严丝合缝；`ETCD` ≤8 字符且 Role=`Topic`；`TESTRL`/`TEENRL` Role=`Rule`；`TEDUR` 格式=`ISO 8601 duration`、Role=`Timing`。 |
+| **`Methods / Comments`** | 明确“至少填 `TEENRL` 或 `TEDUR`”约束、盲态措辞原则、以及 `TESTRL` 对应 CRF 的具体日期来源（如 `DS.DSSTDTC`、`EX.EXSTDTC`），便于编写 `SE` Spec。 |
+
+### 7.2 SAS 构建与校验参考模板
+
+```sas
+data te;
+    length STUDYID $20 DOMAIN $2 ETCD $8 ELEMENT $200
+           TESTRL $200 TEENRL $200 TEDUR $20;
+    label
+        STUDYID = "Study Identifier"
+        DOMAIN  = "Domain Abbreviation"
+        ETCD    = "Element Code"
+        ELEMENT = "Description of Element"
+        TESTRL  = "Rule for Start of Element"
+        TEENRL  = "Rule for End of Element"
+        TEDUR   = "Planned Duration of Element"
+    ;
+    STUDYID = "ABC-001";
+    DOMAIN  = "TE";
+
+    ETCD="SCRN"; ELEMENT="Screen";    TESTRL="Informed consent obtained"; TEENRL="All screening assessments complete, up to 14 days after start of Element"; TEDUR="";     output;
+    ETCD="TRTA"; ELEMENT="Drug A";    TESTRL="First dose of study drug in a treatment epoch, where study drug is Drug A"; TEENRL="12 weeks after start of Element"; TEDUR="P12W"; output;
+    ETCD="PBO";  ELEMENT="Placebo";   TESTRL="First dose of study drug in a treatment epoch, where study drug is Placebo"; TEENRL="12 weeks after start of Element"; TEDUR="P12W"; output;
+    ETCD="FU";   ELEMENT="Follow-up"; TESTRL="Last dose of study drug in preceding treatment epoch"; TEENRL="4 weeks after start of Element"; TEDUR="P4W";  output;
+run;
+
+/* 关键自检 1：主键唯一性 */
+proc sort data=te nodupkey dupout=dup_te;
+    by STUDYID ETCD;
+run;
+
+/* 关键自检 2：TEENRL/TEDUR 至少填一个 & TEDUR 为合规 ISO 8601 时长 */
+data chk_te;
+    set te;
+    if missing(TEENRL) and missing(TEDUR) then flag_end = "ERROR: 结束规则全空";
+    if not missing(TEDUR) and not prxmatch('/^P(\d+[YMWD])+(T(\d+[HMS])+)?$/', strip(TEDUR))
+        then flag_dur = "ERROR: 非法 ISO 8601 duration";
+    if flag_end ne "" or flag_dur ne "";
+run;
+```
+
+---
+
+## 8. 跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[TA_试验臂]] | `distinct TA.ETCD ⊆ TE.ETCD`（理想情况下严格相等）；相同 `ETCD` 下 `TA.ELEMENT = TE.ELEMENT`。 |
+| [[SE_受试者元素]] | 除 `ETCD="UNPLAN"` 外，所有 `SE.ETCD ∈ TE.ETCD`；`SE.SESTDTC` 对应 `TE.TESTRL` 描述的事件；`prev.SEENDTC = next.SESTDTC`（无缝隙）。 |
+| [[DM_人口学]] | `DM.RFXSTDTC` 对应首个治疗元素的 `SESTDTC`；`DM.RFXENDTC` 通常对应末个治疗元素的 `SEENDTC`。 |
+| [[TV_试验访视]] | `TV` 访视锚点与 `VISITDY` 须与 `TE.TEDUR` 计划时长吻合，避免“元素已结束但计划访视仍在其内”。 |
+| [[EX_暴露]] / [[DS_处置]] | 治疗元素 `TESTRL`/`TEENRL` 应与 `EX` 首末给药及 `DS` 处置节点对应。 |
+| [[TS_试验汇总]] | `TS.LENGTH`（研究总时长）应能覆盖 `TA` 路径上各元素 `TE.TEDUR` 之和。 |
+
+---
+
+## 9. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 话术
+
+| 高频触发问题 / P21 提示方向 | 典型原因 | 修复方案与 cSDRG 话术 |
+|---|---|---|
+| `ETCD` 重复 / 超过 8 字符 | 未去重直接抄 `TA`，或缩写太长 | **真错，必改**。按 `STUDYID+ETCD` 唯一，缩短至 ≤8 字符。 |
+| `TEENRL` 与 `TEDUR` 同时为空 | 漏写可变时长元素的结束条件 | **真错，必改**。固定时长填 `TEDUR`，可变时长填 `TEENRL`（两者也可并存）。 |
+| `TEDUR` 非 ISO 8601 duration | 写成 `12 weeks`、`84 days`、`12周` | **真错，必改**。改为 `P12W` 或 `P84D`（全库统一周/天口径）。 |
+| `TESTRL` 为空或不可采集 | 写成“研究者认为合适”等无日期事件 | **真错，必改**。绑定 CRF 实际采集日期事件（否则 `SE` 无法派生）。 |
+| `ELEMENT`/`TESTRL` 引用具体臂或 Epoch | 如 `"Drug A Arm"`、`"Treatment 1 First Dose"` | **真错，必改**。保持 arm-neutral、epoch-neutral，否则无法跨臂复用。 |
+| `TEENRL` 写成去向 | 如 `"Go to Follow-up"` | **真错，必改**。仅写离开条件；去向归 `TA.TABRANCH`/`TATRANS`/`TAETORD`。 |
+| 同规则拆分或异规则复用 | 12 周和 24 周共用同一个 `ETCD` | **真错，必改**。起止规则不同必须拆为不同元素（Assumption 15）。 |
+| 在 `TE` 中误加 `EPOCH` 或 `UNPLAN` | 混淆 `TE` 与 `TA`/`SE` | **真错，必改**。`EPOCH` 放 `TA`，`UNPLAN` 只放 `SE`。 |
+| `TA` 某 `ETCD` 在 `TE` 找不到 | 漏定义非治疗元素（如 `SCRN`/`FU`） | **真错，必改**。补齐 `TE` 并在 cSDRG 核对 `TA`/`TE`/`SE` 三表齐套。 |
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 完整差异清单（Appendix E p.453, p.458）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
 |---|---|---|---|
-| 变量集/结构 | 7 个变量 | 7 个变量，结构同左 | 变量集/结构一致 |
-| 数据集版本 | Version 3.2 | Version 3.4 | define 中版本声明改为 3.4 |
+| **域级版本号** | 表头标注 `Version 3.2` | **移除域级版本号**（§2.5） | 勿在 Define-XML 标旧域版本，统一跟 IG 3.4 |
+| **`TEDUR` 格式列** | 简写或旧版 ISO 描述 | 细化为 **`ISO 8601 duration`** | 同步更新 Variables Spec 与 Define-XML 格式 |
+| **`Rule` 变量 CDISC Notes** | 与 `TA` 略有差异 | **对齐 `TA` 与 `TE` 中 Rule 变量（`TESTRL`/`TEENRL`）的措辞** | 核对最新 Label 与 Notes |
+| **§7.2.2.1 示例数据集名** | 误印为 `ta.xpt` | **更正为 `special.xpt`**（强调非提交数据集） | 内部校验表严禁放入提交包 |
+| **变量集与结构** | 7 变量、`STUDYID, ETCD` | **完全一致** | 无需增删变量 |
 
-**从 3.3 升级到 3.4 的动作**：只更新 define 版本声明与 CT 包；不新增变量，`TEDUR` 仍用 ISO 8601 时长。变量集/结构一致，差异在 CT 版本与 define 版本声明。
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 
-全项目级变化见 [[10_版本差异_v3.3与v3.4]]；TE 与这些域无直接结构关系。
+---
+
+## 11. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| §7.2.2 TE Overview & Specification（7 变量规范表） | 402–403 |
+| §7.2.2 TE Assumptions 1–15 | 403–404 |
+| TE Examples 1–3（平行、交叉、周期性化疗） | 404–405 |
+| §7.2.2.1 Trial Elements Issues（粒度、三概念、3 步转换 + `special.xpt`） | 405–407 |
+| Appendix E（v3.4 修订历史：移除域版本、Rule 对齐、`special.xpt` 更名） | 453, 458 |
+
+---
+
+## 12. 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：为什么 `TE` 里没有 `EPOCH` 变量？
+> 因为同一个元素（如 `REST`）可以在多个 `EPOCH`（如 `WASHOUT 1` 与 `WASHOUT 2`）中反复复用。元素本身不绑定阶段，“某次使用属于哪个阶段”由 [[TA_试验臂]] 的 `EPOCH` 定义。
+
+> [!question]- 题 2：`TEENRL` 和 `TEDUR` 的 Core 都是 `Perm`，是不是两个都可以留空？
+> **绝对不行。** CDISC Notes 与 Assumption 12 强制要求：对于 `TE` 的**每一行，两者至少必须填一个**（也可同时填且语义一致）。
+
+> [!question]- 题 3：以下哪一个是合法的 `TEDUR`？`"12 weeks"`、`"84 days"`、`"P12W"`、`"P84D"`。
+> 只有 **`"P12W"`** 和 **`"P84D"`** 合法（标准 `ISO 8601 duration`），两者语义等价，项目内应统一选一种（周或天）。
+
+> [!question]- 题 4：`TE.TEENRL` 可以写 `"If disease progression, go to Follow-up"` 吗？为什么？
+> **不可以。** `TEENRL` 只能写“**应当离开当前元素的条件**”，不能写“下一步去哪”（去向是 `TA.TATRANS`/`TABRANCH` 的职责）。
+
+> [!question]- 题 5：某盲态双臂试验，`TRTA` 的 `TESTRL` 应该怎么写才符合 IG Assumption 10？
+> 推荐分离盲态可见部分与揭盲信息，如：**`"First dose of study drug for a treatment epoch, where study drug is Drug A."`**，且不引用臂名或具体 Epoch 序号。
+
+> [!question]- 题 6：受试者实际经历了方案中未定义的 2 周误服药阶段，需要往 `TE` 里补一行 `ETCD = "UNPLAN"` 吗？
+> **不需要，严禁污染 `TE`。** 计划外元素只在 [[SE_受试者元素]] 中使用 `ETCD = "UNPLAN"` 并填写 `SEUPDES`。
+
+> [!question]- 题 7：在交叉试验的 PK 分析中，“Treatment effect”和“Period effect”分别对应 Trial Design 中的哪个概念？
+> **Treatment effect 对应 `Element`**（如 Placebo、5 mg、10 mg）；**Period effect 对应 `Epoch`**（如第一、二、三治疗期）。
+
+> [!question]- 题 8：IG 3.4 §7.2.2.1 合并 `TA` 与 `TE` 展示的 `special.xpt` 应该一起放进递交包吗？
+> **严禁提交。** `special.xpt` 只是设计/QC 核查时的内部辅助宽表（v3.4 专门将旧版误标的 `ta.xpt` 改名为 `special.xpt`），不是标准 SDTM 数据集。
+
+---
 
 ## 相关笔记
 

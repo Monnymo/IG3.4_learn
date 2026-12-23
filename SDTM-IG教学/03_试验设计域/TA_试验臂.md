@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 试验设计域
   - TA
+  - Spec参考
 category: 试验设计域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -12,203 +13,449 @@ related:
   - "[[00_SDTM教程总索引]]"
   - "[[TE_试验元素]]"
   - "[[TS_试验汇总]]"
+  - "[[TV_试验访视]]"
+  - "[[TI_入排标准]]"
   - "[[DM_人口学]]"
   - "[[SE_受试者元素]]"
+  - "[[CT_通用_基础受控术语]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # TA 试验臂（Trial Arms）
 
-> 一句话：TA 把方案里"受试者可能走的路"拆成一条条"臂 × 元素"的记录，回答的是**研究本来打算怎么分组、每组按什么顺序经历哪些阶段**，而不是某个受试者实际经历了什么。
->
-> 读者定位：零基础。读完能看懂 ta.xpt 的 10 个变量，能从一个方案的流程图搭出 Trial Design Matrix 并落到 TA，能说清 ARMCD 与 DM、ETCD 与 SE 的对应关系。
+> [!summary] 定位：写 TA Spec 的单点参考手册（无需再翻 IG 3.4）
+> - TA 是试验设计模型（Trial Design Model）的核心骨架数据集，按 **“每条计划臂 × 路径上每次出现的元素”** 展开，定义方案原本打算怎么分组、每组依次经历哪些 `EPOCH` 与 `ELEMENT`。
+> - 本文档完整收录 **SDTMIG v3.4 Section 7.1–7.2.1（PDF 第 382–402 页）** 及 **Appendix E（PDF p.453, 458）** 的全部概念定义、**10 个标准变量逐字规范**、`(EPOCH)` 受控术语约束、**12 条 Assumptions**、**7.2.1.1 全部 4 大议题（Issues）**、**7 个官方 Trial Design Examples 精编**、跨表勾稽矩阵、Spec/SAS 实战及 P21/cSDRG 话术。
+> - 配套受控术语总表见 [[CT_通用_基础受控术语]]（`EPOCH` C99079）；元素字典见 [[TE_试验元素]]。
+> - Excel 可直接复制粘贴的 Spec 模板：[TA_Variables_IG34.csv](../11_Spec模板库/TA_Variables_IG34.csv)（UTF-8 with BOM，10 个标准变量）。
 
-分类：试验设计域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TE_试验元素]]、[[TS_试验汇总]]、[[DM_人口学]]、[[SE_受试者元素]]、[[TV_试验访视]]
+分类：试验设计域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[TE_试验元素]] ｜ 相关：[[TV_试验访视]]、[[TS_试验汇总]]、[[DM_人口学]]、[[SE_受试者元素]]、[[CT_通用_基础受控术语]]
 
-> **零基础提示：试验设计域不是"受试者数据"。**
-> TA、TE、TI、TS、TV、TD、TM 描述的都是"这个研究的设计"，与具体受试者无关。TA 里没有 `USUBJID`，也不应该有；它回答"计划中有几条臂、每条臂依次经过哪些元素"。受试者实际走了哪条路，记在 [[SE_受试者元素]]；受试者被分到哪条臂，记在 [[DM_人口学]] 的 `ARMCD`/`ARM`。把这三层分清，是学 TA 的第一关。
+---
 
-## 1. 用途与适用场景
+## 1. TA 定位、核心概念与边界（放什么 / 不放什么）
 
-TA（Trial Arms）是试验设计模型的核心数据集。它把方案中的研究流程图翻译成结构化表格：**每一条臂（Arm）的路径上，每出现一次元素（Element），就产生一行记录**。这里的"臂"是计划中的治疗分组，"元素"是路径上一个有明确目的、有起点和终点的阶段，例如 Screen、Run-in、Drug A、Placebo、Rest、Follow-up。
+> [!note] 试验设计域没有 `USUBJID`
+> `TA`、`TE`、`TV`、`TD`、`TM`、`TI`、`TS` 描述的是**方案计划（Trial-level Plan）**，不是受试者数据。审评员通过试验设计域可在不翻阅方案全文的情况下：快速理解试验设计、跨研究对比设计特征、检索特定设计类型、并核对受试者的计划与实际治疗/访视（IG 3.4 §7.1.1，对标 ICH E3 Section 9.1 / Annex IIIa–IIIb）。
 
-TA 至少承担四个作用：
+### 1.1 Trial Design 五大核心概念（IG 3.4 §7.1.2）
 
-1. **为受试者级数据提供"标准答案"**。DM 的 `ARMCD`/`ARM` 必须来自 TA；SE 的 `ETCD`、`TAETORD`、`EPOCH` 也要能在 TA 中找到对应的计划值。审阅者拿到 DM 的一个臂代码，可以回到 TA 看这条臂计划经历哪些阶段。
-2. **定义 Epoch 与 Study Cell**。同一 `ARMCD` 加同一 `EPOCH` 的一组记录，构成一个 Study Cell（研究单元格）；多个 Study Cell 串起来就是一条臂。EPOCH 还可以作为时序变量出现在 EX、DS 等受试者级数据中。
-3. **表达分支与臂内跳转**。`TABRANCH` 记录"在某个元素结束时的分叉点，受试者为什么会进入本条臂"；`TATRANS` 记录"在本臂内部，满足什么条件可以跳过后续元素"。
-4. **支撑 define.xml 与审阅**。审阅者不需要读方案，就能从 TA 重建研究设计矩阵，理解随机化发生在哪、随访怎么安排。
+| 概念 | 英文 | 定义与层级关系 | 在 TA 中如何体现 |
+|---|---|---|---|
+| **试验阶段** | `Epoch` | 贯穿整个试验的高层级时间段，服务于研究主要目的（如筛查、导入、治疗、随访） | `EPOCH` 列；跨臂可比较，**不可复用同名** |
+| **试验臂** | `Arm` | 贯穿整个试验的一条**完整计划路径**（通俗称“治疗组”） | `ARMCD` / `ARM`；完整路径数 = 臂数 |
+| **研究单元格** | `Study Cell` | 一条臂在某个 `Epoch` 上的切片（`Arm × Epoch` 组合），承载该阶段的治疗策略 | **无独立数据集**，由相同的 `ARMCD + EPOCH` 一组记录隐式构成 |
+| **试验元素** | `Element` | 最小可复用积木，代表有明确目的、起点和终点的一段干预或非干预时间 | `ETCD` / `ELEMENT`；一个 Study Cell 可含 1 个或多个 Element |
+| **分支点** | `Branch` | 受试者被分配到不同臂的分叉时刻（可为随机化、疗效评估或受试者选择） | `TABRANCH`；记在分叉发生前那个元素的末尾行 |
 
-**什么时候必须有 TA**：所有干预性临床试验，包括单臂研究。单臂研究也要有一条 `ARMCD`，同样要列出 Screen、Treatment、Follow-up 等元素。**什么时候不用**：TA 不记录受试者的实际治疗、实际访视、实际不良事件；这些分别去 [[EX_暴露]]、[[SV_受试者访视]]、[[AE_不良事件]]。观察性研究是否提交试验设计域，按项目与法规要求判断，不能把"没有随机化"当成"不需要 TA"的理由。
+> [!tip] “Treatment”一词在三层粒度上的区别（IG §7.1.2）
+> - **Epoch 层**：跨臂中性，不区分具体臂或剂量（如 3 周期交叉的三个治疗期都只是药物 X 治疗期，命名为 `TREATMENT 1`/`2`/`3`）。
+> - **Study Cell 层**：对应具体臂的高层治疗策略（如 `Placebo` vs `Drug X`，通常不含剂型/频次细节；但 BE 试验比较静脉与口服时，给药途径属于 Study Cell 差异）。
+> - **Element 层**：可写具体给药细节（如化疗单周期连续 5 天每日 100 mg）。
 
-**一条实用判断**：如果一条信息用"方案规定所有走这条路的受试者都会……"来描述，它属于 TA；如果用"某位受试者实际……"来描述，它不属于 TA。
+### 1.2 放什么 / 不放什么
 
-### 1.1 从方案到 TA 的三步
-
-第一步，把方案的研究流程图改画成"试验设计矩阵"（Trial Design Matrix）：行是臂，列是 Epoch，单元格是 Study Cell，格子里填元素。第二步，把每个 Study Cell 里的元素按时间顺序排好，数出每条臂的元素个数。第三步，按"每条臂 × 每个元素出现"逐格展开成行，填 `ARMCD`、`ARM`、`TAETORD`、`ETCD`、`ELEMENT`、`EPOCH`，最后回到流程图补 `TABRANCH` 和 `TATRANS`。
-
-这三步的顺序很重要。很多初学者一上来就写数据集，结果把"臂"和"元素"混在一起，或者漏掉两条臂共享的 Screen 元素。先画矩阵能强迫自己回答三个问题：一共有几条完整路径？每条路径分几个阶段？每个阶段属于哪个 Epoch？矩阵画对了，TA 基本就只是"抄表"。
-
-还要注意"前瞻视角"和"回顾视角"的区别。前瞻视角是受试者看到的流程：所有人从同一个池子出发，在随机化处分流；回顾视角是分析者看到的矩阵：每条臂一行，按 Epoch 排列。TA 更接近回顾视角，但 `TABRANCH` 保留了前瞻视角中的分叉信息。盲态试验还要再画一张"盲态视角"图：盲态下所有人看到的治疗元素可能长得一样，只有 Epoch 是清楚的，这正是 `EPOCH` 存在的意义。
-
-## 2. 数据集结构
-
-| 项目 | 内容 |
+| ✅ 放 TA | ❌ 不放 TA（应放哪里） |
 |---|---|
-| 所属类别 | Trial Design（试验设计域） |
-| 数据集文件 | `ta.xpt` |
-| 数据集 Label | Trial Arms |
-| 结构（one record per …） | One record per planned Element per Arm（每条臂的每个计划元素一次一行） |
-| Key | `STUDYID, ARMCD, TAETORD` |
-| 是否有 `--SEQ` | **没有**。设计域不设 `TASEQ` |
-| 典型记录量级 | 臂数 × 每臂元素数，常见十几行到上百行；7 周期交叉试验也可能只有几十行 |
-| 排序 | 通常按 `ARMCD`、`TAETORD` 排序，便于人工核对 |
-| 数据集版本 | 源表写 `Trial Arms — Trial Design, Version 3.4` |
+| 方案中所有**完整**臂路径（含单臂研究的 1 条臂） | 受试者实际经过的元素与日期 → [[SE_受试者元素]] |
+| 所有阶段元素：Screen、Run-in、Treatment、Rest、Washout、Follow-up 等 | 筛选失败、未分组、多阶段截短臂代码 → [[DM_人口学]] 的 `ARMNRS` / `ARMCD` |
+| 交叉试验中按治疗顺序区分的每条序列臂（如 `P-5-10`、`5-P-10`） | 元素的起止规则与计划时长（`TESTRL`/`TEENRL`/`TEDUR`）→ [[TE_试验元素]] |
+| 同一元素在不同臂、不同 Epoch 或同一臂内重复出现的**每一次** | 访视名称与计划访视窗口 → [[TV_试验访视]] |
+| 臂间分叉规则 `TABRANCH` 与臂内跳转规则 `TATRANS` | 实际入组人数、剂量、盲法汇总 → [[TS_试验汇总]] / [[EX_暴露]] |
 
-**什么进 TA**：
+---
 
-- 方案中所有**完整的**臂路径，包括 Screen、Run-in、Washout、Treatment、Rest、Follow-up 等元素。
-- 交叉试验中按治疗顺序区分的臂，例如 `P-5-10`、`5-P-10`。
-- 同一元素在不同臂、不同 Epoch、同一臂内重复出现时，每一次出现都要单独一行。
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-**什么不进 TA**：
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `TA` | 域缩写大写 |
+| Filename | `ta.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Trial Arms` | ≤40 字符 |
+| Class | `TRIAL DESIGN` | 试验设计类（IG 表中写 `Trial Design`） |
+| Structure | `One record per planned Element per Arm` | 每条臂的每个计划元素一次一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一研究多行 |
+| IsReferenceData | `Yes` | 试验级参考数据（不含 `USUBJID`） |
+| Primary Keys | `STUDYID`, `ARMCD`, `TAETORD` | 唯一主键 |
+| 是否有 `--SEQ` | **无** | 不设 `TASEQ`；顺序由 `TAETORD` 表达 |
+| 允许追加变量 | 无 | 如需补充方案章节等极少数非标信息，走 `SUPPTA` |
+| 标准变量总数 | **10 个** | **Req 7 / Exp 2 / Perm 1**；**Char 9 / Num 1**（仅 `TAETORD` 为 Num） |
 
-- 受试者实际走过的路径（进 [[SE_受试者元素]]）。
-- 筛选失败、未随机、未分配等特殊臂代码（这些是 DM 的 `ARMCD` 特殊值，TA 只描述完整臂）。
-- 访视安排（进 [[TV_试验访视]]）。
-- 实际入组人数、实际给药剂量（进 TS 的 `ACTSUB`、[[EX_暴露]]）。
+> [!warning] 当前 Trial Design 模型的固有局限（IG 3.4 §7.1.3，PDF p.384）
+> IG 明确指出模型在以下“**不确定数量（indefinite）**”场景存在局限：
+> 1. 无限重复的元素（如化疗直到疾病进展）→ 提交时按**试验实际发生的最大周期数**展开（见 Example 4）；
+> 2. 不确定数量的随访访视（如生存随访）；
+> 3. 不确定数量的 Epoch（持续加量队列）；
+> 4. 不确定数量的 Arm（逐剂量新开队列的剂量递增研究）。
 
-> **零基础提示：为什么 TA 没有 `--SEQ`？**
-> `--SEQ` 是"受试者内记录序号"，前提是每条记录属于某个受试者。TA 是设计数据，一行代表"某条臂的第几个元素"，没有受试者，自然没有 `--SEQ`；它用 `TAETORD` 表达元素在臂内的顺序。TS 是例外，它有 `TSSEQ`，但那是"参数记录序号"，不是受试者内序号。
+---
 
-## 3. 变量逐个说明
+## 3. 10 个标准变量逐字规范表（Variables Spec 直接抄）
 
-按源表顺序列出全部 10 个变量。注意 `ETCD` 在 TA 中的角色是 **Record Qualifier**，而在 TE 中是 Topic，这是同一个变量在不同域里的角色差异，不是笔误。
+> Excel 直接复制粘贴：[TA_Variables_IG34.csv](../11_Spec模板库/TA_Variables_IG34.csv)（UTF-8 with BOM）。
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识，必须与 DM、TE、TS 等所有域一致 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `TA` | 本域缩写，每行都填 `TA` |
-| ARMCD | Planned Arm Code | Char | Topic | Req | `*`，≤20 字符 | **计划臂代码**，是 TA 的 Topic；长度上限比一般"短变量"宽，是为了容纳交叉试验的长臂名；源表说明它没有特殊字符限制，但项目内应统一大写、无空格 |
-| ARM | Description of Planned Arm | Char | Synonym Qualifier | Req | `*` | 计划臂名称，给人读的完整描述；必须与 `ARMCD` 一一对应，并原样被 DM 引用 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Req | 整数 | **元素在臂内的计划顺序号**；通常从 1 开始递增，允许跳号，但大小顺序必须正确 |
-| ETCD | Element Code | Char | Record Qualifier | Req | `*`，≤8 字符 | **元素代码**，必须来自 [[TE_试验元素]] 的 `ETCD`；同一元素可在同一臂内重复出现 |
-| ELEMENT | Description of Element | Char | Synonym Qualifier | Perm | `*` | 元素名称，通常与 TE 的 `ELEMENT` 一致；虽然 Core 是 Perm，但只要 `ETCD` 有值，项目中一般都会填，便于审阅 |
-| TABRANCH | Branch | Char | Rule | Exp | 自由文本 | **分支规则**：在本元素结束的分叉点，受试者因为什么条件进入"本条臂"；同一条分支会出现在多个臂的记录里，但每行只写"进入本臂"的那一句，不含 if |
-| TATRANS | Transition Rule | Char | Rule | Exp | 自由文本 | **臂内跳转规则**：如果允许受试者不按 `TAETORD` 的下一个元素走，在这里写"满足条件 X 则去 Epoch Y / 去 TAETORD=Z"；为空表示默认去下一个元素 |
-| EPOCH | Epoch | Char | Timing | Req | `(EPOCH)` | 本元素所属的试验阶段；同一 `ARMCD + EPOCH` 构成一个 Study Cell；不同 Epoch 必须能区分，不能都叫 `TREATMENT` |
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | CDISC Notes 完整细则与中文说明 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全研究唯一标识，必须与 DM、TE、TS、SE 等所有域完全一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `TA` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 固定填 `"TA"`。 |
+| 3 | `ARMCD` | Planned Arm Code | Char | `*` | **Topic** | **Req** | Assigned / Protocol | **限长 20 字符**，无特殊字符限制。较一般短代码更宽，以便容纳交叉试验拼接码（如 7 周期双字母+连字符恰好 20 字符 `AB-CD-EF-GH-IJ-KL-MN`）。TA 中为 **Topic**，与 `ARM` 严格 1:1。 |
+| 4 | `ARM` | Description of Planned Arm | Char | `*` | Synonym Qualifier | **Req** | Assigned / Protocol | `Name given to an arm or treatment group.` 计划臂名称，可读描述；必须与 `ARMCD` 1:1 对应并被 DM 逐字引用。 |
+| 5 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | **Req** | Assigned | `Number that gives the order of the element within the arm.` 整数，通常从 1 递增；允许跳号（见 Ex6），但同一臂内不可重复且大小必须反映顺序。 |
+| 6 | `ETCD` | Element Code | Char | `*` | **Record Qualifier** | **Req** | Assigned | **限长 8 字符**，无特殊字符限制。编程用短代码，不要求符合变量名规则。⚠️ **在 TA 中是 `Record Qualifier`，在 TE/SE 中才是 `Topic`**！必须来自 `TE.ETCD`。 |
+| 7 | `ELEMENT` | Description of Element | Char | `*` | Synonym Qualifier | Perm | Assigned | `The name of the element. The same element may occur more than once within an arm.` 同一元素可在臂内重复出现。虽为 Perm，但项目实践通常同步填充并与 `TE.ELEMENT` 逐字一致。 |
+| 8 | `TABRANCH` | Branch | Char | — | **Rule** | Exp | Protocol | **臂间分支规则**：元素结束处存在分叉点时，受试者进入本臂所满足的结果条件（如 `"Randomization to DRUG X"`）。**无 `if` 语句**；v3.4 Role 为 **`Rule`**。 |
+| 9 | `TATRANS` | Transition Rule | Char | — | **Rule** | Exp | Protocol | **臂内跳转规则**：若允许不按下一 `TAETORD` 顺序行进，写明跳转条件与目标元素/Epoch（如 `"Responders go to washout"`）；为空表示默认去下一元素。v3.4 Role 为 **`Rule`**。 |
+| 10 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | **Req** | Assigned / Protocol | `Name of the trial epoch with which this element of the arm is associated.` 绑定 **`(EPOCH)`（`C99079`）**；同一 `ARMCD + EPOCH` 构成一个 Study Cell。 |
 
-### 3.1 容易混淆的变量
+> **IG 原文表注¹**：`*` 表示可能受控术语约束（申办方定义值或跨域引用）；`(EPOCH)` 表示绑定 CDISC/NCI 官方代码表 `C99079`。
 
-**`ARMCD` 与 `ARM`**：前者是代码，进数据集、做程序、连 DM；后者是描述，给人看。两者是 1:1，不能出现同一个 `ARMCD` 对应两个 `ARM`，也不能反过来。`ARMCD` 最长 20 字符，是为了让 `P-5-10` 这类交叉试验臂名放得下。
+---
 
-**`ETCD` 与 `ELEMENT`**：`ETCD` 是短代码（≤8 字符），`ELEMENT` 是名称。TA 里 `ETCD` 是 Req、`ELEMENT` 是 Perm；TE 里两者都是 Req。项目实践中通常两者都填，且同一 `ETCD` 在所有域（TE、TA、SE）对应同一个 `ELEMENT`。
+## 4. 受控术语 `(EPOCH)` 与核心辨析
 
-**`TAETORD` 与 `ETCD`**：`TAETORD` 是"第几步"，`ETCD` 是"这一步是什么"。同一元素可以在一条臂里出现多次（例如化疗的 Trt A → Rest → Trt A → Rest），此时 `ETCD` 相同，但 `TAETORD` 必须不同。不能把重复元素合并成一行。
+### 4.1 `EPOCH`（`C99079`，Extensible = Yes）常用值与命名策略
 
-**`TABRANCH` 与 `TATRANS`**：两者都是 Rule 角色、都是文本，但语义相反。`TABRANCH` 是**臂与臂之间的分叉**，描述"为什么这个受试者会在这条臂"，同一分支点的规则会分散写在多个臂的记录上；`TATRANS` 是**同一臂内部的跳转**，描述"什么情况下不按顺序走"，通常带 `if`。`TABRANCH` 里不应出现选择语句，`TATRANS` 里必须出现条件。
+完整参考见 [[CT_通用_基础受控术语]]。在 `TA` 中常用标准词：
 
-**`EPOCH` 与 `ELEMENT`**：Epoch 是"整个试验层面的时间段"（如 SCREENING、TREATMENT、FOLLOW-UP），可被多个臂共享；Element 是"某条臂内的一个可复用积木"。一个 Epoch 可以包含多个 Element（例如 TREATMENT 里有 Trt A 和 Rest 交替），一个 Element 也可以跨多个 Epoch 出现（例如 Rest 出现在 TREATMENT 1 和 TREATMENT 2）。不要把两者当成一一对应。
+| Submission Value | Decode | 适用场景 | 避坑提醒 |
+|---|---|---|---|
+| `SCREENING` | Screening | 筛选期 | 首阶段最常用 |
+| `RUN-IN` | Run-in | 导入期 | 含连字符 |
+| `TREATMENT` | Treatment | 单一治疗期 | 多个类似治疗期**不可都叫 `TREATMENT`** |
+| `TREATMENT 1`, `TREATMENT 2`… | Treatment 1, 2… | 交叉/多阶段同类治疗期 | IG 推荐“**CT 词 + 空格 + 序号**”，勿强行塞进标准词表 |
+| `WASHOUT 1`, `WASHOUT 2`… | Washout 1, 2… | 多周期洗脱期 | 以锁定 CT 是否含 `WASHOUT` 为准；无则按扩展声明 |
+| `BLINDED TREATMENT` | Blinded Treatment | 盲态治疗期 | 优于笼统的 `TREATMENT 1`（Assumption 10b） |
+| `OPEN LABEL TREATMENT` | Open Label Treatment | 开放标签治疗期 | 中间是**空格**，无连字符 |
+| `INDUCTION TREATMENT` / `CONTINUATION TREATMENT` | — | 诱导/巩固治疗期 | 见 Example 7（核对锁定 CT，必要时标记 ExtendedValue） |
+| `FOLLOW-UP` | Follow-up | 随访期 | 中间有**连字符** |
 
-**`DOMAIN` 与文件名**：`DOMAIN` 固定 `TA`，文件名为 `ta.xpt`，两者不要写成 `Trial Arms` 或 `TA `（带空格）。
+### 4.2 极易混淆的 4 组概念/变量
 
-## 4. 关键派生规则
+1. **`TABRANCH` vs `TATRANS`（都是 `Rule` 角色，语义完全不同）**：
+   - `TABRANCH` = **臂与臂之间分叉**（决定受试者属于哪条臂）：同一个分叉点分散写在多条臂的对应行上，每行**只陈述进入本臂的事实，绝不写 `if`**（如 `"Randomized to Drug A"`）。
+   - `TATRANS` = **同一条臂内部跳转**（跳过后续元素，仍是同一条臂）：**必须带 `if` 条件和目标**（如 `"If disease progression, go to Follow-up Epoch"`）。
+2. **`ETCD` 在 TA vs TE 中的 Role 差异**：
+   - `TA` 的 Topic 是 `ARMCD`，因此 `ETCD` 在 `TA` 中是 **`Record Qualifier`**。
+   - `TE`（及 `SE`）的 Topic 是 `ETCD`。写 Spec 和 Define-XML 时**切勿整列复制混淆**！
+3. **`TAETORD` vs `ETCD`**：
+   - `TAETORD` 回答“本臂第几步”，`ETCD` 回答“这一步是什么积木”。同一 `ETCD` 可在同一臂重复出现（如 `TRTA → REST → TRTA → REST`），必须给不同 `TAETORD`（如 2, 3, 4, 5）。
+4. **`EPOCH` vs `ELEMENT`**：
+   - `EPOCH` 不可跨阶段复用（不同治疗期必须叫 `TREATMENT 1`/`2`/`3`）；`ELEMENT` 可跨臂、跨 Epoch、臂内反复复用（如 `REST` 同时出现在 `WASHOUT 1` 与 `WASHOUT 2`）。
 
-1. **记录何时创建**：先画方案流程图或 Trial Design Matrix，再按"每条臂 × 每个元素出现"展开。只有方案中**完整**的臂路径才进 TA；受试者中途退出形成的短路径不改变 TA。
-2. **`ARMCD` 的确定**：按方案的治疗分组命名。平行试验常用 `A`、`B`、`P`；交叉试验按治疗顺序命名，例如 `P-5-10`、`5-P-10`。代码 ≤20 字符，项目内统一大小写与分隔符。
-3. **`ARM` 的确定**：给人读的名称，例如 `Placebo`、`Drug A`、`Placebo-5mg-10mg`。必须与 `ARMCD` 一一对应；DM 里的 `ARM` 必须逐字一致，不能一个写 `Drug A`、一个写 `Drug A 100 mg`。
-4. **`TAETORD` 的赋值**：每条臂从 1 开始，按路径顺序递增。允许跳号（例如为了与另一条更长的臂对齐，把 Follow-up 都编成 10），但同一臂内不能重复，且数值顺序必须等于实际路径顺序。重复出现的同一元素每次都要给新的 `TAETORD`。
-5. **`ETCD`/`ELEMENT` 的来源**：必须先在 [[TE_试验元素]] 中定义元素，再在 TA 中引用。TA 的 `ETCD` 不能是 TE 里没有的代码；同一 `ETCD` 的 `ELEMENT` 在 TA 与 TE 中必须一致。
-6. **`EPOCH` 的赋值**：取自 `(EPOCH)` 受控术语。多个用途相同的 Epoch 建议用 `TREATMENT 1`、`TREATMENT 2` 这种"CT 词 + 序号"的写法；如果 CT 里有更具体的 `BLINDED TREATMENT`、`OPEN LABEL TREATMENT`，优先用更具体的词。不同 Epoch 不能同名，交叉试验的三个治疗期不能都叫 `TREATMENT`。
-7. **Study Cell 的生成**：`ARMCD + EPOCH` 相同的一组记录就是一个 Study Cell。`TABRANCH`/`TATRANS` 也属于这个 Study Cell 的描述。TA 不单独建 Study Cell 数据集。
-8. **`TABRANCH` 的写法**：只在"本元素结束处存在分叉"时填。写法是"进入本臂的事实"，例如 `Randomized to Drug A`、`Assigned to Open Drug A on basis of response evaluation`。同一分叉点在 Arm A 的记录写"进入 A"，在 Arm B 的记录写"进入 B"，每行都不含 if。
-9. **`TATRANS` 的写法**：只在"本臂内可以跳过后续元素"时填，必须带条件，例如 `If disease progression, go to Follow-up Epoch`。为空表示默认进入本臂的下一个 `TAETORD`。不要把臂间分叉写进 `TATRANS`。
-10. **多分支试验的臂数**：臂数等于流程图从左到右的**完整路径数**，不是终点治疗种类的数量。两个分支点各分两路，就是 4 条臂，即使终点只有两种治疗。
-11. **重复元素与最长路径**：如果一条臂内有多个相近的短路径，TA 记录**最长、最完整**的那条；短路径用 `TATRANS` 描述。周期性化疗按试验中实际发生的最大周期数展开。
-12. **不写受试者信息**：TA 不建 `USUBJID`、不建 `SUBJID`、不建实际日期。筛败者的特殊 `ARMCD` 也不进 TA。
+---
 
-> 计算/判断示例：某平行试验有 Screen、Treatment、Follow-up 三个元素、两条臂，则 TA 共 2 × 3 = 6 行；`TAETORD` 分别为 1、2、3。若 Treatment 内是"Trt A → Rest → Trt A → Rest"，则 `TAETORD` 为 2、3、4、5，`ETCD` 依次为 `TRTA`、`REST`、`TRTA`、`REST`。
+## 5. IG 3.4 官方 12 条 Assumptions 与 7.2.1.1 Issues 全量精讲
 
-### 4.1 为什么建议先想 Study Cell
+### 5.1 TA Assumptions 1–12（PDF p.385–386）
 
-TA 的记录粒度是"元素"，但设计的最小比较单位往往是"Study Cell"（`ARMCD + EPOCH`）。先想清楚每个 Study Cell 里放哪些元素、这些元素是否在所有臂中相同，再展开成行，可以避免两类典型错误：一是把"所有臂都一样的 Screen"误以为只写一行；二是把"同一 Epoch 内多个元素"误当成多个 Epoch。
+| # | 核心主题 | 官方规则与 Spec 落地要求 |
+|---:|---|---|
+| **1** | `TAETORD` 取值 | 整数，通常从 1 递增；允许跳号（如 Ex6 为了跨臂对齐把某臂 Follow-up 编为 10），但**大小顺序必须严格等于元素在臂内的实际顺序**。 |
+| **2** | 跨臂对齐与复用 | 不同臂中相同的 `TAETORD` 未必处于同一时间点（视设计而定）。同一元素可在一条臂内出现多次。 |
+| **3** | `TABRANCH` 挂靠位置 | 描述分支决策点对本臂的结果。分支发生在 Epoch 之间，**记在该分支点前结束的那个元素记录上**（如筛选结束时随机化 → 记在 `SCRN` 行）。 |
+| **4** | 非随机化分支 | 分支决策未必是随机化，也可能是疗效评估（Response evaluation）、受试者选择（Subject choice）等。 |
+| **5** | 随机到首剂的小间隔 | 若随机化与开始治疗之间间隔很短且受试者极少在此期间退出，**无需**单独为这段等待建一个元素。 |
+| **6** | 最长完整路径原则 | 若干高度相关、属于同一臂的短路径与长路径，**TA 只列最长、最完整的路径**；短路径通过 `TATRANS` 说明。 |
+| **7** | `TATRANS` 格式 | 若某元素末尾不存在臂内缩短路径的决策，`TATRANS` 留空；若存在，推荐句式：`"If condition X is true, then go to epoch Y"` 或 `"If condition X is true, then go to element with TAETORD = 'Z'"`。 |
+| **8** | `EPOCH` 与盲态视角 | `EPOCH` 是跨臂比较的概念基础，也是**盲态下唯一不暴露组别的时间段标签**（盲态参与者不知 `ARM`/`ETCD`，但清楚 `EPOCH`）。 |
+| **9** | `EPOCH` 可比性 | 不同臂中具有相同 `EPOCH` 值的元素必须在某种意义上“可比较”（相似程度随试验设计而变）。 |
+| **10a** | 同类多 Epoch 命名 | 多个目的相同的阶段（如多期治疗/洗脱），推荐用**受控术语 + 数字序号**（如 `TREATMENT 1`、`TREATMENT 2`），利用可扩展性避免向标准 CT 词表堆砌带编号术语。 |
+| **10b** | 优先用更具体 CT 词 | 若存在除顺序外还能区分性质的标准词（如 `BLINDED TREATMENT`、`OPEN LABEL TREATMENT`），**优先使用更具体词**，不要笼统写 `TREATMENT 1`/`2`。 |
+| **11** | Study Cell 隐式定义 | TA 不显式设 `STUDYCELL` 变量；**同一 `ARMCD + EPOCH`** 的记录集合（含其内部 `TATRANS`）共同构成一个 Study Cell。 |
+| **12** | 跨表 `EPOCH` 唯一性 | `EPOCH` 可作为 `EX`、`DS` 等受试者级域的 Timing 变量，因此**不同 Epoch 必须有不同名称**（3 周期交叉绝不能全部叫 `TREATMENT`）。 |
 
-Study Cell 还有助于处理交叉试验。交叉试验的每条臂治疗顺序不同，但治疗元素集合相同；`ARMCD` 表达"顺序"，`EPOCH` 表达"第几个治疗期"，`ETCD` 表达"用了什么治疗"。三者分开后，同一个 `ETCD` 可以在多条臂、多个 Epoch 复用，而 `TAETORD` 负责把它们串成一条完整路径。若把顺序写进 `ETCD`（例如 `DRUGA_FIRST`），元素就失去复用性，后续 SE 也会被迫造出大量一次性代码。
+### 5.2 Section 7.2.1.1 Trial Arms Issues 四大议题（PDF p.402）
 
-## 5. 与其他域的关系
+1. **区分 Branch（分支）与 Transition（跳转）**
+   - `Branch` 产生新臂，无 `if` 从句，同一分支点在每条分叉臂上各写一行；`Transition` 是同臂内选择，带 `if` 从句。
+   - 建模时某个决策点究竟算“分出新臂”还是“同臂内变异”，**取决于试验主要比较目标**（如 Example 7 的 RTOG 93-09）。
+   - **警惕 `Cohort`（队列）一词**：方案里常把按时间先后入组的人群叫 `cohort`，其含义因方案而异，**不等同于 `Arm`**。
+2. **未分配完整臂的受试者（Subjects Not Assigned to an Arm）**
+   - 未到达首个分支点（筛败/未随机）或仅通过首个分支点未完成最终分支点的受试者，其特殊值/截短代码**只在 `DM` 中表示，绝不进入 `TA`**；`TA` 只收录**完整臂路径**（参见 [[DM_人口学]] Assumption 4a/4b）。
+3. **如何定义 Epoch（Defining Epochs）**
+   - 盲态试验较容易：直接看**盲态视角（Blinded View）**即可确定 Epoch。
+   - 开放标签试验：依据**跨臂比较目标**划分；若同臂内有大量变异路径，通常定义更宽泛的 Epoch（如 `INDUCTION TREATMENT`、`CONTINUATION TREATMENT`）。
+4. **`Rule` 角色变量（Rule Variables）**
+   - `TABRANCH` 与 `TATRANS`（以及 `TE` 的 `TESTRL`/`TEENRL`、`TV` 的规则变量）的 Role 为 **`Rule`**，当前以**人类可读文本**填写；v3.4 明确移除旧版“可执行代码”表述，说明未来预计提供机器可读规则机制。
 
-- **与 [[TE_试验元素]]（强关联）**：TE 是元素的"字典"，TA 是元素的"用法"。TA 的每个 `ETCD` 必须在 TE 存在；TE 定义 `TESTRL`/`TEENRL`/`TEDUR`，TA 定义"这个元素出现在哪条臂、第几步、属于哪个 Epoch"。TE 只有一份元素定义，TA 可以重复引用。
-- **与 [[DM_人口学]]（强关联）**：DM 的 `ARMCD`/`ARM` 是受试者的**计划臂**，正常情况必须能在 TA 找到；`ACTARMCD`/`ACTARM` 是实际臂，也通常取自 TA 的 `ARMCD`/`ARM`。TA 里只有一个臂代码，DM 里一个受试者只能对应一个计划臂。
-- **与 [[SE_受试者元素]]（强关联）**：SE 记录受试者实际经过的元素，`ETCD` 来自 TE/TA，`TAETORD` 和 `EPOCH` 取自 TA 中该受试者计划臂的对应元素。受试者走了计划外元素时，SE 用 `ETCD = UNPLAN`，此时 `TAETORD` 为空。
-- **与 [[TS_试验汇总]]**：TS 的 `NARMS`（计划臂数）应等于 TA 中不同 `ARMCD` 的个数；`TITLE`、`TRT`、`TBLIND` 等参数应与 TA 描述的设计一致。
-- **与 [[TV_试验访视]]**：TV 按"每条臂 × 每个 Epoch"安排访视，`ARMCD`、`EPOCH` 的口径要与 TA 一致；TA 说有几个 Epoch，TV 就应覆盖这些 Epoch。
-- **与 [[EX_暴露]]、[[DS_处置]]**：这两个域可以使用 `EPOCH` 作为时序变量，其取值必须来自 TA 定义的 Epoch；`EPOCH` 不是受试者自己填的，而是按日期与 TA 推导。
-- **与 [[TI_入排标准]]、[[IE_未满足入排标准]]**：TI 是研究层面的全部入排标准，IE 是受试者层面未满足的标准；TA 描述入组后怎么走，三者共同勾勒"谁进来、进来后怎么走"。
-- **与 [[SUPP_补充限定]]**：TA 没有非标信息需要放 SUPP 的典型场景；如果项目想记录方案章节号等，应走 SUPPTA，而不是在 TA 擅自加列。
-- **与 [[RELREC_记录关系]]**：TA/TE 之间靠 `ETCD` 自然关联，一般不需要 RELREC；只有要把设计记录与外部文件做非标准关联时才考虑。
+---
 
-## 6. 完整示例记录
+## 6. IG 3.4 官方 7 个 Trial Design Examples 精编（PDF p.387–402）
 
-下面演示一个 2 臂平行试验：ABC-001，试验药 Drug A 对 Placebo，各 12 周，之后 4 周随访。方案规定所有受试者先筛查，随机后进入治疗，再进入随访。TA 只记录计划路径，因此 6 行。
+建模标准五件套：**Study Schema → Prospective View → Retrospective View →（盲态时）Blinded View → Trial Design Matrix → `ta.xpt`**。先画矩阵（行=臂，列=Epoch，格=元素），再展开成表并补写 `TABRANCH`/`TATRANS`。
+
+### Example 1：3 臂平行设计（含导入期，完整展开）〔PDF p.387–389〕
+
+**Trial Design Matrix**：
+
+| Arm | `SCREENING` | `RUN-IN` | `TREATMENT` |
+|---|---|---|---|
+| Placebo | Screen | Run-in | Placebo |
+| A | Screen | Run-in | Drug A |
+| B | Screen | Run-in | Drug B |
+
+**`ta.xpt`**（9 行，对应 TE 的 5 个唯一元素）：
 
 | STUDYID | DOMAIN | ARMCD | ARM | TAETORD | ETCD | ELEMENT | TABRANCH | TATRANS | EPOCH |
-|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | TA | A | Drug A | 1 | SCRN | Screen |  |  | SCREENING |
-| ABC-001 | TA | A | Drug A | 2 | TRTA | Drug A | Randomized to Drug A |  | TREATMENT |
-| ABC-001 | TA | A | Drug A | 3 | FU | Follow-up |  |  | FOLLOW-UP |
-| ABC-001 | TA | B | Placebo | 1 | SCRN | Screen |  |  | SCREENING |
-| ABC-001 | TA | B | Placebo | 2 | PBO | Placebo | Randomized to Placebo |  | TREATMENT |
-| ABC-001 | TA | B | Placebo | 3 | FU | Follow-up |  |  | FOLLOW-UP |
+|---|---|---|---|---:|---|---|---|---|---|
+| EX1 | TA | P | Placebo | 1 | SCRN | Screen | | | SCREENING |
+| EX1 | TA | P | Placebo | 2 | RI | Run-In | Randomized to Placebo | | RUN-IN |
+| EX1 | TA | P | Placebo | 3 | P | Placebo | | | TREATMENT |
+| EX1 | TA | A | A | 1 | SCRN | Screen | | | SCREENING |
+| EX1 | TA | A | A | 2 | RI | Run-In | Randomized to Drug A | | RUN-IN |
+| EX1 | TA | A | A | 3 | A | Drug A | | | TREATMENT |
+| EX1 | TA | B | B | 1 | SCRN | Screen | | | SCREENING |
+| EX1 | TA | B | B | 2 | RI | Run-In | Randomized to Drug B | | RUN-IN |
+| EX1 | TA | B | B | 3 | B | Drug B | | | TREATMENT |
 
-**这个例子在演示什么**：
+> 要点：随机化发生在 `RUN-IN` 末尾，因此 `TABRANCH` 填在 `TAETORD=2`；3 臂共享 `SCRN`/`RI`，仍须每条臂各占一行。
 
-- 每条臂 3 个元素，`TAETORD` 都是 1、2、3；两条臂共享 `SCRN` 和 `FU` 两个元素，但各自单独成行，因为"每条臂的每个元素出现"都要有一行。
-- `TABRANCH` 只出现在筛查元素结束处的随机化分叉：Arm A 写"随机到 Drug A"，Arm B 写"随机到 Placebo"；两行都不含 if。
-- `TATRANS` 全空，表示每条臂都按 `TAETORD` 顺序走，没有臂内跳转。
-- `EPOCH` 只有 SCREENING、TREATMENT、FOLLOW-UP 三个值，两条臂共用；`ARMCD + EPOCH` 形成 6 个 Study Cell。
+### Example 2：3 周期交叉设计（`P-5-10` / `5-P-10` / `5-10-P`，完整展开）〔PDF p.389–392〕
 
-> **注意：TA 没有 `USUBJID`。** 试验设计域记录的是"研究计划"，不是"某个人"。为了看清设计与受试者的连接，下面给出同一研究的受试者级片段（DM 与 SE），受试者 `ABC-001-001` 计划臂为 A，实际也走 A：
+**Trial Design Matrix**：3 条序列臂 × 7 个 Epoch（`SCREENING`, `TREATMENT 1`, `WASHOUT 1`, `TREATMENT 2`, `WASHOUT 2`, `TREATMENT 3`, `FOLLOW-UP`）= **21 行**。以下完整展示前 2 条臂 + 第 3 条臂（精简 `STUDYID`/`DOMAIN` 均为 `EX2`/`TA`）：
 
-| 数据集 | USUBJID | 关键变量 | 值 |
+| ARMCD | ARM | TAETORD | ETCD | ELEMENT | TABRANCH | EPOCH |
+|---|---|---:|---|---|---|---|
+| P-5-10 | Placebo-5mg-10mg | 1 | SCRN | Screen | Randomized to Placebo - 5 mg - 10 mg | SCREENING |
+| P-5-10 | Placebo-5mg-10mg | 2 | P | Placebo | | TREATMENT 1 |
+| P-5-10 | Placebo-5mg-10mg | 3 | REST | Rest | | WASHOUT 1 |
+| P-5-10 | Placebo-5mg-10mg | 4 | 5 | 5 mg | | TREATMENT 2 |
+| P-5-10 | Placebo-5mg-10mg | 5 | REST | Rest | | WASHOUT 2 |
+| P-5-10 | Placebo-5mg-10mg | 6 | 10 | 10 mg | | TREATMENT 3 |
+| P-5-10 | Placebo-5mg-10mg | 7 | FU | Follow-up | | FOLLOW-UP |
+| 5-P-10 | 5mg-Placebo-10mg | 1 | SCRN | Screen | Randomized to 5 mg - Placebo - 10 mg | SCREENING |
+| 5-P-10 | 5mg-Placebo-10mg | 2 | 5 | 5 mg | | TREATMENT 1 |
+| 5-P-10 | 5mg-Placebo-10mg | 3 | REST | Rest | | WASHOUT 1 |
+| 5-P-10 | 5mg-Placebo-10mg | 4 | P | Placebo | | TREATMENT 2 |
+| 5-P-10 | 5mg-Placebo-10mg | 5 | REST | Rest | | WASHOUT 2 |
+| 5-P-10 | 5mg-Placebo-10mg | 6 | 10 | 10 mg | | TREATMENT 3 |
+| 5-P-10 | 5mg-Placebo-10mg | 7 | FU | Follow-up | | FOLLOW-UP |
+| 5-10-P | 5mg-10mg-Placebo | 1 | SCRN | Screen | Randomized to 5 mg - 10 mg – Placebo | SCREENING |
+| 5-10-P | 5mg-10mg-Placebo | 2 | 5 | 5 mg | | TREATMENT 1 |
+| 5-10-P | 5mg-10mg-Placebo | 3 | REST | Rest | | WASHOUT 1 |
+| 5-10-P | 5mg-10mg-Placebo | 4 | 10 | 10 mg | | TREATMENT 2 |
+| 5-10-P | 5mg-10mg-Placebo | 5 | REST | Rest | | WASHOUT 2 |
+| 5-10-P | 5mg-10mg-Placebo | 6 | P | Placebo | | TREATMENT 3 |
+| 5-10-P | 5mg-10mg-Placebo | 7 | FU | Follow-up | | FOLLOW-UP |
+
+> 要点：`TATRANS` 全空；`REST` 在每条臂内出现 2 次，对应不同的 `EPOCH`（`WASHOUT 1` / `WASHOUT 2`）与 `TAETORD`（3 / 5）；`ARMCD` 表达治疗顺序、`EPOCH` 表达周期效应、`ETCD` 表达具体治疗。
+
+### Example 3：多阶段分支（2 次分配，4 条完整臂）〔PDF p.392–394〕
+
+设计：双盲随机 `A`/`B`，随后按疗效评估分配开放期 `Open Drug A`/`Rescue` → **2 × 2 = 4 条完整路径（臂）**，即使终点只有 2 种治疗！联动 DM 截短例外见 [[DM_人口学]] Example 3。
+
+| ARMCD | ARM | TAETORD | ETCD | ELEMENT | TABRANCH | EPOCH |
+|---|---|---:|---|---|---|---|
+| AA | A-Open A | 1 | SCRN | Screen | Randomized to Treatment A | SCREENING |
+| AA | A-Open A | 2 | DBA | Treatment A | Assigned to Open Drug A on basis of response evaluation | BLINDED TREATMENT |
+| AA | A-Open A | 3 | OA | Open Drug A | | OPEN LABEL TREATMENT |
+| AR | A-Rescue | 1 | SCRN | Screen | Randomized to Treatment A | SCREENING |
+| AR | A-Rescue | 2 | DBA | Treatment A | Assigned to Rescue on basis of response evaluation | BLINDED TREATMENT |
+| AR | A-Rescue | 3 | RSC | Rescue | | OPEN LABEL TREATMENT |
+| BA | B-Open A | 1 | SCRN | Screen | Randomized to Treatment B | SCREENING |
+| BA | B-Open A | 2 | DBB | Treatment B | Assigned to Open Drug A on basis of response evaluation | BLINDED TREATMENT |
+| BA | B-Open A | 3 | OA | Open Drug A | | OPEN LABEL TREATMENT |
+| BR | B-Rescue | 1 | SCRN | Screen | Randomized to Treatment B | SCREENING |
+| BR | B-Rescue | 2 | DBB | Treatment B | Assigned to Rescue on basis of response evaluation | BLINDED TREATMENT |
+| BR | B-Rescue | 3 | RSC | Rescue | | OPEN LABEL TREATMENT |
+
+> 要点：每条臂出现 **2 个 `TABRANCH`**；优先使用 **`BLINDED TREATMENT`** 与 **`OPEN LABEL TREATMENT`**（Assumption 10b）。
+
+### Example 4：周期性化疗（重复元素 + `TATRANS` 跳过规则）〔PDF p.394–396〕
+
+设计：无固定上限的化疗直至疾病进展；提交时按**实际发生的最大周期数（4 周期）**展开。核心仍在 `TREATMENT` 这一单个 Epoch 内（**1 个 Study Cell 含 8 个重复 Element**）。以下展示 Arm A（Arm B 同理将 `A`/`Trt A` 换为 `B`/`Trt B`，共 20 行）：
+
+| ARMCD | TAETORD | ETCD | ELEMENT | TABRANCH | TATRANS | EPOCH |
+|---|---:|---|---|---|---|---|
+| A | 1 | SCRN | Screen | Randomized to A | | SCREENING |
+| A | 2 | A | Trt A | | | TREATMENT |
+| A | 3 | REST | Rest | | If disease progression, go to Follow-up Epoch | TREATMENT |
+| A | 4 | A | Trt A | | | TREATMENT |
+| A | 5 | REST | Rest | | If disease progression, go to Follow-up Epoch | TREATMENT |
+| A | 6 | A | Trt A | | | TREATMENT |
+| A | 7 | REST | Rest | | If disease progression, go to Follow-up Epoch | TREATMENT |
+| A | 8 | A | Trt A | | | TREATMENT |
+| A | 9 | REST | Rest | | | TREATMENT |
+| A | 10 | FU | Follow-up | | | FOLLOW-UP |
+
+> 要点：第 1–3 个 `REST` 末尾填 `TATRANS`；第 4 个（最后一个）`REST` 末尾 `TATRANS` 留空，因为默认下一步就是 `FU`！
+
+### Example 5 & Example 6：不等时长周期与 `TAETORD` 跳号精编〔PDF p.397–399〕
+
+- **Example 5（总周期等长、臂内给药/休息时长不同，最多 3 周期）**：因治疗 A 与 B 给药时长不同，两臂休息元素起止规则不同，故**不能共用 `REST`**，拆为 `RESTA`（Rest A）与 `RESTB`（Rest B）；每臂 8 行（共 16 行），`EPOCH` 仍统一为 `SCREENING` / `TREATMENT` / `FOLLOW-UP`。
+- **Example 6（总周期不等长：A 为 3 周×最多 4 周期，B 为 4 周×最多 3 周期）**：Arm A 的 `FU` 为 **`TAETORD = 10`**，Arm B 的 `FU` 可为 **`TAETORD = 8`**（**也可跳号设为 10** 以与 A 臂视觉对齐——Assumption 1 允许跳号，只要同臂递增即可）。
+
+### Example 7：开放标签 RTOG 93-09（多“选项”但仍建模为 2 臂）〔PDF p.399–402〕
+
+设计：肺癌化放疗 ± 手术。方案文本看似画了 5 个“option”（看似 5 臂），但主要比较目标是**化放疗（`CR`）vs 化放疗+手术（`CRS`）**，因此建模为 **2 条臂 + 复杂 `TATRANS` 跳过规则**，并使用更宽泛的 `INDUCTION TREATMENT` 与 `CONTINUATION TREATMENT`：
+
+| ARMCD | ARM | TAETORD | ETCD | ELEMENT | TABRANCH | TATRANS | EPOCH |
+|---|---|---:|---|---|---|---|---|
+| 1 | CR | 1 | SCRN | Screen | Randomized to CR | | SCREENING |
+| 1 | CR | 2 | ICR | Initial Chemo + RT | | | INDUCTION TREATMENT |
+| 1 | CR | 3 | CRNS | Chemo+RT (non-Surgery) | | If progression, skip to Follow-up. | INDUCTION TREATMENT |
+| 1 | CR | 4–5 | C | Chemo (×2) | | | CONTINUATION TREATMENT |
+| 1 | CR | 6 | FU | Off Treatment Follow-up | | | FOLLOW-UP |
+| 2 | CRS | 1 | SCRN | Screen | Randomized to CRS | | SCREENING |
+| 2 | CRS | 2 | ICR | Initial Chemo + RT | | | INDUCTION TREATMENT |
+| 2 | CRS | 3 | CRS | Chemo+RT (Surgery) | | If progression, skip to Follow-up. If no progression, but subject is ineligible for or does not consent to surgery, skip to Chemo. | INDUCTION TREATMENT |
+| 2 | CRS | 4–6 | R3 / SURG / R4 | 3-5 w rest / Surgery / 4-6 w rest | | | CONTINUATION TREATMENT |
+| 2 | CRS | 7–8 | C | Chemo (×2) | | | CONTINUATION TREATMENT |
+| 2 | CRS | 9 | FU | Off Treatment Follow-up | | | FOLLOW-UP |
+
+> 关键启示：两条臂在 `CONTINUATION TREATMENT` 里的元素数量不同（2 个 vs 5 个），但因为 `EPOCH` 由研究比较目标决定，两者仍可对齐比较。
+
+---
+
+## 7. Spec 撰写与 SAS 编程派生实战手册
+
+### 7.1 编写 TA Spec 必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | `TA` / `ta.xpt` / `Trial Arms` / `TRIAL DESIGN` / `One record per planned Element per Arm` / Keys=`STUDYID, ARMCD, TAETORD` / `IsReferenceData=Yes`。 |
+| **`Variables`** | 10 列顺序完全一致；仅 `TAETORD` 为 `Num`；`ARMCD` 长度 ≤20、`ETCD` 长度 ≤8；Role 核对：`ARMCD`=Topic、`ETCD`=Record Qualifier、`TABRANCH`/`TATRANS`=Rule、`TAETORD`/`EPOCH`=Timing。 |
+| **`CodeLists`** | `EPOCH` 绑定 `(EPOCH)` (`C99079`, `Extensible=Yes`)；若扩展了 `WASHOUT 1`、`TREATMENT 1` 等词，在 Define-XML 中标 `def:ExtendedValue="Yes"`。 |
+| **`Comments / Methods`** | 说明 `ARMCD`/`ARM` 来源（方案版本号）、重复元素最大周期数的确定依据、多分支路径拆解逻辑。 |
+
+### 7.2 SAS 构建与全库自检参考模板
+
+```sas
+/* 从方案设计的 Trial Design Matrix 展开生成 TA，并与 TE 强校验 */
+data ta;
+    length STUDYID $20 DOMAIN $2 ARMCD $20 ARM $200 ETCD $8
+           ELEMENT $200 TABRANCH $200 TATRANS $200 EPOCH $40;
+    label
+        STUDYID  = "Study Identifier"
+        DOMAIN   = "Domain Abbreviation"
+        ARMCD    = "Planned Arm Code"
+        ARM      = "Description of Planned Arm"
+        TAETORD  = "Planned Order of Element within Arm"
+        ETCD     = "Element Code"
+        ELEMENT  = "Description of Element"
+        TABRANCH = "Branch"
+        TATRANS  = "Transition Rule"
+        EPOCH    = "Epoch"
+    ;
+    STUDYID = "ABC-001";
+    DOMAIN  = "TA";
+
+    /* 示例：2 臂平行试验（含 Screening、Treatment、Follow-up） */
+    ARMCD="A"; ARM="Drug A";
+    TAETORD=1; ETCD="SCRN"; ELEMENT="Screen";    TABRANCH="Randomized to Drug A"; TATRANS=""; EPOCH="SCREENING"; output;
+    TAETORD=2; ETCD="TRTA"; ELEMENT="Drug A";    TABRANCH="";                     TATRANS=""; EPOCH="TREATMENT"; output;
+    TAETORD=3; ETCD="FU";   ELEMENT="Follow-up"; TABRANCH="";                     TATRANS=""; EPOCH="FOLLOW-UP"; output;
+
+    ARMCD="B"; ARM="Placebo";
+    TAETORD=1; ETCD="SCRN"; ELEMENT="Screen";    TABRANCH="Randomized to Placebo"; TATRANS=""; EPOCH="SCREENING"; output;
+    TAETORD=2; ETCD="PBO";  ELEMENT="Placebo";   TABRANCH="";                      TATRANS=""; EPOCH="TREATMENT"; output;
+    TAETORD=3; ETCD="FU";   ELEMENT="Follow-up"; TABRANCH="";                      TATRANS=""; EPOCH="FOLLOW-UP"; output;
+run;
+
+/* 关键自检 1：主键唯一性 & 排序 */
+proc sort data=ta nodupkey dupout=dup_ta;
+    by STUDYID ARMCD TAETORD;
+run;
+
+/* 关键自检 2：ARMCD 与 ARM 严格 1:1 */
+proc sql;
+    select ARMCD, count(distinct ARM) as n_arm from ta group by ARMCD having calculated n_arm > 1;
+    select ARM, count(distinct ARMCD) as n_armcd from ta group by ARM having calculated n_armcd > 1;
+    /* 关键自检 3：TA 的 ETCD/ELEMENT 必须与 TE 完全一致 */
+    select distinct a.ETCD, a.ELEMENT as TA_ELEM, b.ELEMENT as TE_ELEM
+    from ta a left join te b on a.STUDYID = b.STUDYID and a.ETCD = b.ETCD
+    where missing(b.ETCD) or a.ELEMENT ne b.ELEMENT;
+quit;
+```
+
+---
+
+## 8. 跨表一致性勾稽矩阵（`TA` × `TE` × `DM` × `SE` × `TV` × `TS`）
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[TE_试验元素]] | **强外键**：`distinct TA.ETCD ⊆ TE.ETCD`（且反向通常也应相等，避免 TE 有无用元素）；相同 `ETCD` 下 `TA.ELEMENT = TE.ELEMENT`。 |
+| [[DM_人口学]] | 除 [[DM_人口学]] Assumption 4b（多阶段随机化早退截短代码）外，`DM.ARMCD`/`ARM` 与 `DM.ACTARMCD`/`ACTARM` 必须精确存在于 `TA` 且 1:1 对应；筛败/未分组等特殊原因只在 `DM.ARMNRS`，严禁写进 `TA`。 |
+| [[SE_受试者元素]] | 计划内元素的 `SE.ETCD`、`TAETORD`、`EPOCH` 取自受试者计划臂对应的 `TA` 行；计划外元素用 `ETCD="UNPLAN"` 且 `TAETORD` 置空。 |
+| [[TV_试验访视]] | `TV` 的 `ARMCD` 应与 `TA` 对应（跨臂通用访视 `TV.ARMCD` 可为空）；`TV` 访视覆盖的阶段应与 `TA.EPOCH` 口径一致。 |
+| [[TS_试验汇总]] | `TS.NARMS`（计划臂数）必须等于 `count(distinct TA.ARMCD)`；`TS.TBLIND`、`TS.TRT` 等设计参数应与 `TA` 描述一致。 |
+| [[EX_暴露]] / [[DS_处置]] | 若使用 `EPOCH` 列，取值集合必须是 `TA.EPOCH` 的子集，绝不可出现 `TA` 未定义的自造 Epoch。 |
+| [[TI_入排标准]] / [[SUPP_补充限定]] | `TI` 管入组标准、`TA` 管入组后路径；`TA` 非标信息走 `SUPPTA`（极少用），不自建列。 |
+
+---
+
+## 9. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 话术
+
+| 高频触发问题 / P21 提示方向 | 典型原因 | 是真错吗？ / 修复方案与 cSDRG 话术 |
+|---|---|---|
+| 主键重复 / `TAETORD` 乱序 | 同臂内重复元素共用相同 `TAETORD` 或顺序错位 | **真错，必改**。同臂内每次元素出现须分配严格递增的唯一整数。 |
+| `ETCD` 在 `TE` 中不存在 / `ELEMENT` 不一致 | TA 拼写与 TE 不符，或漏写非治疗元素 | **真错，必改**。以 `TE` 为唯一字典，程序 `join` 校验或直接回填 `ELEMENT`。 |
+| `DM` 中 `ARMCD`/`ARM` 在 `TA` 找不到 | 大小写/空格差异；或把筛败码写进 `TA` | 拼写错误/误填筛败：**真错，必改**。若为多阶段早退截短：**合法例外**，在 cSDRG 引用 *SDTMIG v3.4 §5.2 Assumption 4b & §7.2.1.1* 说明。 |
+| `ARMCD` 超 20 字符 / 与 `ARM` 非 1:1 | 长交叉臂命名失控，或拼写微差 | **真错，必改**。缩短缩写至 ≤20 字符并强制 1:1 映射校验。 |
+| `EPOCH` 不在 `(EPOCH)` CT 中 / 重复命名 | 自造词或 3 期交叉都写 `TREATMENT` | 重复命名：**真错，必改**。若使用了 `TREATMENT 1`/`WASHOUT 1` 等编号扩展词：**可解释 Info/Warning**，在 Define-XML 标记 `ExtendedValue="Yes"` 并在 cSDRG 说明遵循 *§7.2.1 Assumption 10a*。 |
+| `TABRANCH` 写 `if` / `TATRANS` 缺 `if` | 混淆臂间分支与臂内跳转 | **真错，必改**。`TABRANCH` 改陈述句（如 `"Randomized to A"`），`TATRANS` 写 `"If ..., go to ..."`。 |
+| 单臂研究漏交 `TA` | 误认为单臂无分组不需要 `TA` | **真错，必改**。单臂试验同样需要 1 条 `ARMCD` 列出全部阶段元素。 |
+| `TA` 含 `USUBJID` / `STUDYID` 之外自建列 | 混淆 `TA` 与 `SE` | **真错，必改**。剔除受试者级列，额外设计说明放 `SUPPTA` 或 cSDRG。 |
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 完整差异清单（Appendix E p.453, p.458）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
 |---|---|---|---|
-| DM | ABC-001-001 | SUBJID / ARMCD / ARM / ACTARMCD / ACTARM | 001 / A / Drug A / A / Drug A |
-| SE | ABC-001-001 | SESEQ=1，ETCD=SCRN，TAETORD=1，EPOCH=SCREENING | SESTDTC=2024-02-20，SEENDTC=2024-03-01 |
-| SE | ABC-001-001 | SESEQ=2，ETCD=TRTA，TAETORD=2，EPOCH=TREATMENT | SESTDTC=2024-03-01，SEENDTC=2024-05-24 |
-| SE | ABC-001-001 | SESEQ=3，ETCD=FU，TAETORD=3，EPOCH=FOLLOW-UP | SESTDTC=2024-05-24，SEENDTC=2024-06-21 |
+| **域级版本号** | 表头标注 `Version 3.3` | **移除域级版本号**（§2.5 废除 domain-specific versioning） | 勿在 Define-XML 单独标旧域版本号，统一跟 IG 3.4 |
+| **`Rule` 变量定义** | 含旧版“可执行代码”措辞 | §2.1 修订 `Rule` 定义；§7.2.1.1 改为“**未来预计提供机器可读规则机制**”；对齐 TA 与 TE 的 CDISC Notes 措辞 | 保持 `TABRANCH`/`TATRANS` 为人类可读纯文本 |
+| **受控术语** | 旧版 `(EPOCH)` | 更新指向当期 CDISC CT（`(EPOCH)` `C99079`） | 核对锁定版 CT 包及 `ExtendedValue` 声明 |
+| **变量集与结构** | 10 变量、`STUDYID, ARMCD, TAETORD` | **完全一致** | 无需增删变量或改主键 |
 
-这张对照表说明：TA 给出 `ARMCD=A` 的计划路径（SCRN→TRTA→FU，TAETORD 1→2→3），DM 用 `ARMCD=A` 认领这条路径，SE 用同一组 `ETCD`/`TAETORD`/`EPOCH` 记录实际发生的时间。三处必须一致。
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+---
 
-1. **把受试者塞进 TA**：出现 `USUBJID`、`SUBJID`、实际给药日期等列。TA 是设计域，出现受试者级变量通常意味着误把 SE 或 EX 的内容放进来。
-2. **`TAETORD` 在同一臂内重复**：同一 `ARMCD` 下两个元素都写 2，导致无法排序。重复元素必须给不同序号。
-3. **`TAETORD` 顺序与路径不符**：数值是 1、3、2，或跳号后顺序错乱。允许跳号，但不允许"号大反而在前"。
-4. **`ETCD` 在 TE 中不存在**：TA 引用了未定义的元素代码。P21 常见提示大意是"value not found in controlled terminology / 未在 TE 中定义"。
-5. **`ETCD` 与 `ELEMENT` 跨域不一致**：TA 写 `TRTA` 对应 `Drug A`，TE 却写 `Treatment A`；或 SE 又写第三种名称。
-6. **`ARMCD` 与 DM 对不上**：DM 的 `ARMCD` 在 TA 找不到，或大小写/空格/全半角不同；`ARMCD` 超过 20 字符也会被提示。
-7. **`ARMCD` 与 `ARM` 不是 1:1**：同一代码对应两个名称，或同一名称对应两个代码。
-8. **`EPOCH` 不在 `(EPOCH)` CT 中**：用了 `TREATMENT PERIOD` 这类自造词；或不同 Epoch 同名，交叉试验三个治疗期都写 `TREATMENT`。
-9. **`EPOCH` 缺失**：`EPOCH` 是 Req，不能整列为空；即使只有一个治疗期也要填。
-10. **`TABRANCH` 写了 if**：例如 `If randomized to A`，这是把分支规则写成了选择句。正确写法是陈述"进入本臂"的事实。
-11. **`TATRANS` 写成臂间分支**：把"随机到 B"写进 `TATRANS`；或 `TATRANS` 为空却实际存在跳转。
-12. **只写治疗元素**：漏掉 Screen、Run-in、Washout、Follow-up，导致臂路径不完整、Study Cell 缺失。
-13. **把筛败臂写进 TA**：TA 出现 `SCREEN FAILURE` 这类 DM 特殊值。TA 只描述完整臂。
-14. **单臂研究不提交 TA**：认为"只有一条臂不用写"。单臂也要有 `ARMCD`、元素和 Epoch。
-15. **define.xml 与 TA 不一致**：define 里 `ARMCD` 长度、`EPOCH` codelist、变量 Role/Core 与 ta.xpt 实际不符，P21 常报"Define-XML 与数据集不匹配"。
+## 11. 原文页码速查（`SDTMIG_v3.4.pdf`）
 
-## 8. v3.4 与 v3.3 差异（对照）
+| 内容 | PDF 页码 |
+|---|---|
+| §7.1 试验设计模型引言、5 大核心概念与模型局限 | 382–384 |
+| §7.2.1 TA Specification（10 变量规范表） | 384–385 |
+| §7.2.1 TA Assumptions 1–12 | 385–386 |
+| Example 1（3 臂平行） / Example 2（3 周期交叉） | 387–392 |
+| Example 3（多阶段分支） / Example 4（周期性化疗） | 392–396 |
+| Example 5–6（不等时长/不等周期） / Example 7（RTOG 93-09） | 397–402 |
+| §7.2.1.1 Trial Arms Issues（4 大议题） | 402 |
+| Appendix E（v3.4 修订历史：移除域版本、7.2 Rule 对齐） | 453, 458 |
 
-**v3.4 基线**：TA 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 one record per planned Element per Arm，Key 为 `STUDYID, ARMCD, TAETORD`，共 **10 个变量**；`ARMCD` 为 Topic，`TAETORD`/`EPOCH` 为 Timing，`TABRANCH`/`TATRANS` 为 Rule。
+---
 
-| 变化 | v3.3 | v3.4 | 影响 |
-|---|---|---|---|
-| 变量集/结构 | 10 个变量 | 10 个变量，结构同左 | 变量集/结构一致 |
-| CT | `(EPOCH)` | `(EPOCH)`（C99079） | 复核 CT 版本与 Epoch 词条 |
-| 数据集版本 | Version 3.3 | Version 3.4 | define 中版本声明改为 3.4 |
+## 12. 进阶自测题（8 题，点击展开答案）
 
-**从 3.3 升级到 3.4 的动作**：更新 define 中 TA 的版本与 `(EPOCH)` CT 声明；复核 `ARMCD`/`ARM` 与 DM、`ETCD` 与 TE 的一致性；不新增变量。变量集/结构一致，差异在 CT 版本与 define 版本声明。
+> [!question]- 题 1：`ETCD` 在 `TA` 中的 `Role` 是什么？和它在 `TE`、`SE` 中的 `Role` 一样吗？
+> **不一样。** 在 `TA` 中 `Topic` 是 `ARMCD`，所以 `ETCD` 的 Role 是 **`Record Qualifier`**；而在 `TE` 和 `SE` 中，`ETCD` 才是 **`Topic`**。
 
-全项目级变化（SV 扩展、GF/CP/BE/BS/RELSPEC 新增、MO 退役、IS 调整）见 [[10_版本差异_v3.3与v3.4]]；TA 与这些域无直接结构关系。
+> [!question]- 题 2：交叉试验 7 个治疗周期，如果 `ARMCD` 用双字符药物缩写加连字符拼接（如 `AB-CD-EF-GH-IJ-KL-MN`），长度刚好是多少？是否合规？
+> **刚好 20 字符，完全合规。** `TA.ARMCD`（以及 `DM.ARMCD`/`ACTARMCD`）的长度上限是 **20 字符**，就是专门为多周期交叉试验设计的。
+
+> [!question]- 题 3：同一条臂内“化疗 5 天 → 休息 16 天”循环 4 次（共 8 个元素）。`TA` 里该建几行？`EPOCH` 必须建 4 个吗？
+> **8 个元素都要各自成行**（`TAETORD` 递增，`ETCD` 重复出现 `TRTA`/`REST`）。`EPOCH` **不必**建 4 个；如 Example 4，若无需逐周期做跨臂比较，这 8 行可全部放在同一个 `EPOCH = "TREATMENT"` 下（共同组成 1 个 Study Cell）。
+
+> [!question]- 题 4：`TABRANCH` 与 `TATRANS` 的核心区别是什么？哪个必须含 `if`？
+> `TABRANCH` 是**臂间分叉**（决定受试者进入哪条臂），**不含 `if`**，只陈述进入本臂的结果；`TATRANS` 是**臂内跳转**（决定同臂内是否跳过后续元素），**必须含 `if` 条件与跳转目标**。
+
+> [!question]- 题 5：某肿瘤试验允许化疗无限循环直至疾病进展，提交 `ta.xpt` 时应该展开多少个周期？最后一轮的 `TATRANS` 怎么填？
+> 按 **该试验中实际发生的最大周期数** 展开（如最多做了 4 周期就展 4 周期，Example 4）。**最后一轮**休息元素的 `TATRANS` 应**留空**，因为默认下一步就是 `FOLLOW-UP`。
+
+> [!question]- 题 6：两阶段试验先随机 `A`/`B`，再按疗效分配 `Open Drug A`/`Rescue`，终点只有 2 种治疗。一共有几条臂？早退只完成第 1 阶段的受试者需要单独在 `TA` 里建 `A`/`B` 臂吗？
+> **一共 4 条臂**（`AA`、`AR`、`BA`、`BR`，等于完整路径数）。早退受试者的截短代码 **`A`/`B` 绝不写进 `TA`**，仅在 `DM` 中按 Assumption 4b 使用并在 cSDRG 说明。
+
+> [!question]- 题 7：盲态试验有先盲态治疗、后开放标签扩展两个阶段，这两个 `EPOCH` 推荐怎么命名？为什么？
+> 推荐 **`BLINDED TREATMENT`** 与 **`OPEN LABEL TREATMENT`**，而不是 `TREATMENT 1`/`TREATMENT 2`。Assumption 10b 指出：当标准 CT 提供除顺序外更能描述性质的词时，优先使用更具体的词。
+
+> [!question]- 题 8：某项目组在 `TA` 里为 Arm A 的随访写 `TAETORD = 10`，为 Arm B 的随访写 `TAETORD = 8`（因为 B 臂治疗元素少）。这合规吗？反过来把 B 臂也写成 10 呢？
+> **两种都完全合规**（Assumption 1 & Example 6）。`TAETORD` 只需在同一臂内唯一且大小反映真实顺序，**允许跳号**。
+
+---
 
 ## 相关笔记
 
@@ -216,13 +463,16 @@ Study Cell 还有助于处理交叉试验。交叉试验的每条臂治疗顺序
 - [[03_域的分类与数据集结构]]
 - [[04_变量角色与Core属性]]
 - [[05_变量命名与派生规则]]
+- [[CT_通用_基础受控术语]]
 - [[TE_试验元素]]
-- [[TS_试验汇总]]
 - [[TV_试验访视]]
+- [[TS_试验汇总]]
+- [[TI_入排标准]]
 - [[DM_人口学]]
 - [[SE_受试者元素]]
 - [[SV_受试者访视]]
-- [[TI_入排标准]]
+- [[EX_暴露]]
+- [[DS_处置]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
 - [[09_DefineXML与Pinnacle21]]

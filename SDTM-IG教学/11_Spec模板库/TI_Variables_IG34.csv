@@ -1,0 +1,9 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,TI,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域（DM/IE/TS/TA等）取值必须完全一致。
+2,TI,DOMAIN,Domain Abbreviation,Char,2,TI,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""TI""。"
+3,TI,IETESTCD,Incl/Excl Criterion Short Name,Char,8,*,Topic,Req,Assigned,Standard,IETEST 短代码，TI 的 Topic。上限 8 字符，只能含字母/数字/下划线，不能以数字开头（如 1TEST 无效）。修改标准时须赋新代码（如 INCL02A）；IE.IETESTCD 必须与 TI 一致。
+4,TI,IETEST,Inclusion/Exclusion Criterion,Char,200,*,Synonym Qualifier,Req,Protocol,Standard,入排标准全文。--TEST 40 字符限制的法定例外（IG §4.5.3.1），上限 200 字符；超过 200 字符时填有意义的摘要，完整全文写入 Define-XML 或 cSDRG。
+5,TI,IECAT,Inclusion/Exclusion Category,Char,9,(IECAT),Grouping Qualifier,Req,Assigned,Standard,入排大类。封闭代码表 C66797，仅允许 INCLUSION 或 EXCLUSION。
+6,TI,IESCAT,Inclusion/Exclusion Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,进一步子分类（如区分主/子研究，或标记 MAJOR、MINOR）。不需要时可留空或省略。
+7,TI,TIRL,Inclusion/Exclusion Criterion Rule,Char,200,,Rule,Perm,Assigned,Standard (Proposed Removal),计算机可执行规则占位。IG 3.4 新增 Proposed Removal of Variable TIRL 说明；无真实可执行规则引擎时留空或省略，严禁照抄 IETEST。
+8,TI,TIVERS,Protocol Criteria Versions,Char,20,,Record Qualifier,Perm,Protocol,Standard,入排标准版本号，直接取方案版本号（如 1、2.2）。仅 1 个版本时可省略；多版本时必填，且每版须包含完整一套标准。

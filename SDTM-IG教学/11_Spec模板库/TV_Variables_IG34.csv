@@ -1,0 +1,10 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,TV,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 全库所有域取值必须完全一致。
+2,TV,DOMAIN,Domain Abbreviation,Char,2,TV,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""TV""。"
+3,TV,VISITNUM,Visit Number,Num,8,,Topic,Req,Protocol / Assigned,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting. TV 的 Topic 与计划访视有效集合；SV 中未在 TV 出现的 VISITNUM 视为非计划访视。"
+4,TV,VISIT,Visit Name,Char,40,,Synonym Qualifier,Req,Protocol,Standard,IG 3.4 变更为 Req（Appendix E p.458）。Description of clinical encounter. This is often defined in the protocol. Used in addition to VISITNUM and/or VISITDY as a text description. 受试者域同时含 VISITNUM 与 VISIT 时必须与 TV 一一对应。
+5,TV,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,"Planned study day of VISIT. Due to its sequential nature, used for sorting. 相对 RFSTDTC 计算（Day 1 起，无 Day 0）；动态/非固定时点可留空，不可与 TVSTRL 矛盾。"
+6,TV,ARMCD,Planned Arm Code,Char,20,*,Record Qualifier,Exp,Protocol / Assigned,Standard,最长 20 字符，无特殊字符限制（兼容交叉试验多周期拼码）。所有臂访视安排相同时必须全部留空；部分或全部不同时所有记录均须填 ARMCD（取值须源自 TA.ARMCD）。
+7,TV,ARM,Description of Planned Arm,Char,200,*,Synonym Qualifier,Perm,Protocol / Assigned,Standard,"Name given to an arm or treatment group. If the timing of visits does not depend on which arm a subject is in, then ARM should be left blank. 非空时须与 TA.ARM 及 ARMCD 一一对应。"
+8,TV,TVSTRL,Visit Start Rule,Char,200,,Rule,Req,Protocol,Standard,"Rule describing when the visit starts, in relation to the sequence of elements. 应贴近方案原文；同一臂含重复元素时配合引用 TAETORD。"
+9,TV,TVENRL,Visit End Rule,Char,200,,Rule,Perm,Protocol,Standard,"Rule describing when the visit ends, in relation to the sequence of elements. 留空表示访视在开始当天结束；跨多日访视（如筛选期）须明确填写结束规则。"

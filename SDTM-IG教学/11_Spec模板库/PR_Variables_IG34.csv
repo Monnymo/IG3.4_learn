@@ -1,0 +1,51 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,PR,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,PR,DOMAIN,Domain Abbreviation,Char,2,PR,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""PR""。"
+3,PR,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须与 DM.USUBJID 完全一致。
+4,PR,PRSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号。v3.4 CDISC Notes 更新：确保域内受试者记录唯一，可为任意有效数字。
+5,PR,PRGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,将同一受试者在 PR 域内的相关记录绑成一组。
+6,PR,PRSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义引用号（如 CRF 预印行号或数据库记录号）。
+7,PR,PRLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,跨域关联键（常用于 PR↔EG/MI/AG 一对一或一对多关联，见 Example 2）。
+8,PR,PRLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,跨域关联组键，常用于多对一关系。
+9,PR,PRTRT,Reported Name of Procedure,Char,200,,Topic,Req,CRF,Standard,CRF 预印或收集的操作原始名称。v3.4 Example 1 & 3 说明：若视为长文本可保留混合大小写（见 IG §4.2.4）。
+10,PR,PRDECOD,Standardized Procedure Name,Char,200,(PROCEDUR),Synonym Qualifier,Perm,Assigned / Derived,Standard,v3.4 新增绑定 (PROCEDUR) 代码表（Appendix E 6.1.5）。若未使用 PROCEDUR 而用外部词典，须在 Define-XML ExternalCodeList 声明词典名与版本；无对应值则留空。
+11,PR,PRCAT,Category,Char,60,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,"操作大类（如 ""SURGERY""、""RADIOTHERAPY""）。"
+12,PR,PRSCAT,Subcategory,Char,60,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,PRCAT 下的进一步细分。
+13,PR,PRPRESP,Pre-specified,Char,1,(NY),Variable Qualifier,Perm,Assigned / CRF,Standard,"是否预指定询问该操作。仅允许 ""Y"" 或空值（严禁填 ""N""）。"
+14,PR,PROCCUR,Occurrence,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,"预指定操作是否实际实施（""Y""/""N""）。非预指定操作必须为空。"
+15,PR,PRINDC,Indication,Char,200,,Record Qualifier,Perm,CRF,Standard,操作的医学指征（使操作/治疗变得可取的医学状况）。非医学指征原因（如“排查是否骨折”）应存 SUPPPR.PRREAS（Assumption 3）。
+16,PR,PRDOSE,Dose,Num,8,,Record Qualifier,Perm,CRF,Standard,操作给予的剂量（如放疗 Gy/cGy）。与 PRDOSTXT 互斥。
+17,PR,PRDOSTXT,Dose Description,Char,40,,Record Qualifier,Perm,CRF,Standard,"文本/范围形式的剂量描述（如 ""<1""、""200-400""）。与 PRDOSE 互斥。"
+18,PR,PRDOSU,Dose Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF,Standard,"PRDOSE、PRDOSTOT（若借用）或 PRDOSTXT 的单位（如 ""Gy""、""cGy""）。"
+19,PR,PRDOSFRM,Dose Form,Char,60,(FRM),Variable Qualifier,Perm,CRF,Standard,剂型。
+20,PR,PRDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF,Standard,操作/放疗频次。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。
+21,PR,PRDOSRGM,Intended Dose Regimen,Char,200,,Record Qualifier,Perm,CRF,Standard,计划方案/周期描述。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。
+22,PR,PRROUTE,Route of Administration,Char,60,(ROUTE),Variable Qualifier,Perm,CRF,Standard,给药途径。注：SDTMIG v3.4 Final PDF 规范表（p.125）仍标为 Variable Qualifier。
+23,PR,PRLOC,Location of Procedure,Char,60,(LOC),Record Qualifier,Perm,CRF,Standard,"操作的解剖部位（如 ""BREAST""、""PROSTATE""、""BONE""）。"
+24,PR,PRLAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Standard,"解剖部位的偏侧性（如 ""LEFT""、""RIGHT""）。"
+25,PR,PRDIR,Directionality,Char,40,(DIR),Variable Qualifier,Perm,CRF,Standard,"解剖部位的方向性（如 ""ANTERIOR""、""LOWER""）。"
+26,PR,PRPORTOT,Portion or Totality,Char,40,(PORTOT),Variable Qualifier,Perm,CRF,Standard,"解剖部位的分布/范围（如 ""ENTIRE""、""SEGMENT""）。"
+27,PR,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Assigned,Standard,临床访视编号（用于排序）。
+28,PR,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的访视名称。
+29,PR,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+30,PR,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,操作所在试验元素在 Arm 中的计划顺序号。
+31,PR,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,操作开始日期时间所属试验阶段。
+32,PR,PRSTDTC,Start Date/Time of Procedure,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,操作开始日期时间（ISO 8601）。本域唯一的 Exp 变量。
+33,PR,PRENDTC,End Date/Time of Procedure,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,操作结束日期时间（ISO 8601）。
+34,PR,PRSTDY,Study Day of Start of Procedure,Num,8,,Timing,Perm,Derived,Standard,PRSTDTC 相对 DM.RFSTDTC 的研究日（整数，无第 0 天；部分日期不计算）。
+35,PR,PRENDY,Study Day of End of Procedure,Num,8,,Timing,Perm,Derived,Standard,PRENDTC 相对 DM.RFSTDTC 的研究日（整数，无第 0 天；部分日期不计算）。
+36,PR,PRDUR,Duration of Procedure,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,CRF 直接收集的持续时间（ISO 8601 duration）；不得由起止日期推算。
+37,PR,PRTPT,Planned Time Point Name,Char,60,,Timing,Perm,Assigned / CRF,Standard,方案定义的计划时间点描述。
+38,PR,PRTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / CRF,Standard,PRTPT 的数值版本，用于排序。
+39,PR,PRELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned / CRF,Standard,相对固定参照点（PRTPTREF）的计划经过时间（ISO 8601 duration）。
+40,PR,PRTPTREF,Time Point Reference,Char,60,,Timing,Perm,Assigned / CRF,Standard,PRELTM/PRTPTNUM/PRTPT 参照的固定时间点描述。
+41,PR,PRRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,PRTPTREF 对应的具体参照日期时间（注：PDF p.126 原文 Notes 误印为 PRTRTREF，正确应为 PRTPTREF）。
+42,PR,PRSTRTPT,Start Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,操作开始相对参照时点（PRSTTPT）的前后关系；并非全部 STENRF 值均可用，见 §4.4.7。
+43,PR,PRSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"PRSTRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2003-12-15""、""VISIT 1""）。"
+44,PR,PRENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,操作结束相对参照时点（PRENTPT）的前后关系；见 §4.4.7。
+45,PR,PRENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"PRENRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2003-12-25""、""VISIT 2""）。"
+14.1,PR,PRSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Additional (Assumption 2),"标准规范表未列，但 Assumption 2 明确提及可借用；表示预指定操作问题未作答（""NOT DONE""）。"
+14.2,PR,PRREASND,Reason Procedure Not Collected,Char,200,,Record Qualifier,Perm,CRF,Additional (Assumption 2),"标准规范表未列，但 Assumption 2 明确提及可借用；与 PRSTAT=""NOT DONE"" 配套使用。"
+14.3,PR,PRREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定操作 PROCCUR=Y/N 时的原因。
+17.1,PR,PRDOSTOT,Total Daily Dose,Num,8,,Record Qualifier,Perm,CRF,Additional (Interventions / Notes),按需借自 Interventions 通用类（PRDOSU Notes 已提及）；单位同 PRDOSU。
+31.1,PR,PRDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类：操作记录收集日期时间。

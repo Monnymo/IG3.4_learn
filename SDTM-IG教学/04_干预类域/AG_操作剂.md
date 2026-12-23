@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 干预类
   - AG
+  - Spec参考
 category: 干预类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -14,274 +15,464 @@ related:
   - "[[PR_操作与程序]]"
   - "[[CM_合并用药]]"
   - "[[EX_暴露]]"
+  - "[[RE_呼吸系统发现]]"
+  - "[[DI_器械标识]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # AG 操作剂（Procedure Agents）
 
-> 一句话：AG 记录**为了完成某项操作/检查而给受试者的制剂**——造影剂、麻醉剂、支气管扩张剂、过敏原、示踪剂等；它们不是用来治病的，而是“检查的一部分”。
->
-> 读者定位：零基础。读完能看懂 AG 的 spec、知道它为什么不能进 CM/EX、能处理“一次操作给多剂”“预指定操作剂”“检查前 4 小时是否用过药”这些场景，能理解 AG 与 PR、RE 的三角关系。
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）。
+> [!summary] 定位：写 AG Spec 的单点参考手册（无需再翻 IG 3.4）
+> - AG 专门记录**为了完成某项操作/检查而给受试者施用的制剂**（如激发剂、造影剂、麻醉剂、短效支气管扩张剂、放射性示踪剂、糖耐量试验葡萄糖），区别于“治病用药（CM）”与“试验治疗（EX）”。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.1（PDF 第 92–97 页）** 及联动章节（`DM` Assumption 10c / Section 4.2.8.3 / 4.4.7 / 4.5.6 / Appendix E 6.1）的全部元数据、**41 个标准变量逐字规范**、**核心 CT 摘要**、**5 条官方 Assumptions**、**2 个官方完整跨表案例（BAC 递增过敏原 + 可逆性试验 5 域联表）**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
+> - **v3.4 核心关注**：① 激发剂（Challenge Agent）通过 `AG` 直接派生 **`DM.RFCSTDTC`/`DM.RFCENDTC`**；② **`AGDOSFRQ` 的 Role 由 `Variable Qualifier` 正式变更为 `Record Qualifier`**（`AGDOSRGM` 同理，但本域一般不用）。
+> - 大体积给药途径/频次/剂型码表见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+> - Excel 可直接复制粘贴的 Spec 模板：[AG_Variables_IG34.csv](../11_Spec模板库/AG_Variables_IG34.csv)（UTF-8 with BOM，41 标准变量 + 4 常用可借用通用变量）。
 
-分类：干预类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[PR_操作与程序]]、[[CM_合并用药]]、[[EX_暴露]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-AG（Procedure Agents）属于 **Interventions（干预类）** 域，专门填补一个“三不管”地带：**某些物质是在检查/操作中给受试者的，但它们既不是方案试验药，也不是治疗用药。** IG 原文把这个逻辑讲得很清楚：
-
-- 放 [[CM_合并用药]] 不合适——尤其是那些**永远不会作为药物**给受试者的物质（如过敏原、放射示踪剂）。
-- 放 [[EX_暴露]] 也不合适——虽然某项检查可能是研究计划的一部分，但这些数据的使用/分析方式与“研究治疗”完全不同。
-- 放 [[PR_操作与程序]] 也不够——PR 一次操作只能记一条，而一次检查可能给**多剂**操作剂（如递增剂量的过敏原）。
-
-所以 CDISC 新建了 AG：**一次操作可以对应多条 AG 记录**，且把“给制剂”与“做操作”分开。
-
-**典型场景：**
-
-- **支气管激发试验（BAC）**：给递增剂量的过敏原（如草花粉提取物）。
-- **支气管扩张可逆性试验**：给短效支气管扩张剂（如沙丁胺醇），再看肺功能变化。
-- **影像检查**：给造影剂（CT/MRI 对比剂）、放射性示踪剂（PET tracer）。
-- **内镜/手术**：给镇静剂、麻醉剂。
-- **皮肤试验**：给过敏原点刺。
-- **葡萄糖耐量试验**：给葡萄糖（IG 在 ML 的假设中明确：糖耐量试验给的葡萄糖归 AG）。
-
-**什么时候不用 AG：**
-
-- 为**治疗目的**给的药（包括检查前 4 小时受试者自己用的短效支气管扩张剂）→ [[CM_合并用药]]。
-- 方案规定试验治疗 → [[EX_暴露]]。
-- 操作本身 → [[PR_操作与程序]]。
-- 检查得到的**结果**（肺功能值、影像所见）→ Findings 域（RE、EG 等）。
-- 餐食/营养品 → [[ML_餐食]]；烟酒咖啡 → [[SU_物质使用]]。
-
-### 1.1 四个典型场景
-
-**场景一：支气管激发试验（BAC）。** 为测定气道反应性，依次给生理盐水和递增剂量的过敏原。一次操作、多剂给药，每剂一条 AG，`AGDOSE` 递增，`AGDOSU` 可能是 `SQ-u/mL`。这是 AG 相对 PR 的最大优势：**PR 一条操作，AG 可多条给药**。
-
-**场景二：支气管扩张可逆性试验。** 先测肺功能（RE），再给沙丁胺醇 2 puff（AG），20 分钟后再测肺功能（RE）。AG 给的是“检查的一部分”，不是治疗；而检查前 4 小时受试者自己用的短效支气管扩张剂是“治疗目的”，进 CM。同一个成分，两个域，靠“目的”区分。
-
-**场景三：影像检查。** CT 给碘造影剂、MRI 给钆造影剂、PET 给放射性示踪剂。这些物质永远不会作为“治疗药”给受试者，放 CM 显然不合适，放 EX 也不对，正是 AG 的用武之地。
-
-**场景四：内镜/手术镇静。** 检查或手术中给的镇静剂、麻醉剂，属于“操作的一部分”，记 AG；操作本身记 PR；术后为镇痛给的药则记 CM。
-
-四个场景的共同逻辑：**AG 回答“为了做成这次检查/操作，给受试者用了什么”**。判断时先问“这次给药是为了检查还是为了治病”，答案决定进 AG 还是 CM。
-
-> **零基础提示：AG 和 CM 最容易混，怎么分？**
-> 看**这次给药的目的**：**为了完成检查/操作** → AG；**为了治病/缓解症状** → CM。
-> IG 的经典例子：做可逆性试验前，问受试者“过去 4 小时有没有用过短效支气管扩张剂”——这次用药是**治疗目的**，记 CM；而**检查中**给的沙丁胺醇是**操作的一部分**，记 AG。同一成分，两个域，区别只在“目的”。
+分类：干预类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[PR_操作与程序]]、[[CM_合并用药]]、[[EX_暴露]]、[[RE_呼吸系统发现]]、[[DI_器械标识]]、[[RELREC_记录关系]]
 
 ---
 
-## 2. 数据集结构
+## 1. AG 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+AG（Procedure Agents）填补了 CDISC 标准中一个长期“三不管”的地带：**操作/检查过程中给受试者施用的物质**——它们既不是治疗目的的药物，也不是方案研究的试验药，又常涉及单次操作多剂给药（[[PR_操作与程序]] 不便拆分）。
+
+| ✅ 放 AG（为了完成检查/操作而给） | ❌ 不放 AG（应放哪里） |
 |---|---|
-| 所属类别 | Interventions（干预类域） |
-| 标准版本 | SDTMIG v3.4（对应 SDTM v2.0） |
-| 数据集文件 | `ag.xpt` |
-| 数据集 Label | Procedure Agents |
-| 结构（one record per …） | **One record per recorded intervention occurrence per subject**（每个受试者、每次记录的操作剂给药一行）；IG 假设里也表述为“one record per agent intervention episode, or pre-specified agent assessment per subject” |
-| Key 变量 | `STUDYID, USUBJID, AGTRT, AGSTDTC` |
-| 是否有 `--SEQ` | **有**，即 `AGSEQ`，Req |
-| 典型记录量级 | 每次操作数条（如过敏原递增 4 剂 → 4 条）；一般不多 |
-| 排序 | 按 `USUBJID, AGSEQ` |
-| 变量前缀 | `AG` |
-| 特别之处 | `VISITNUM` 在本域是 **Exp**（不是 Perm），这是 Interventions 域里少见的 |
+| 支气管激发试验（BAC）的生理盐水、递增过敏原 | **治疗/缓解症状**用的药物（含检查前 4 小时受试者自用短效支扩剂）→ [[CM_合并用药]] |
+| 支气管扩张可逆性试验中**检查时**给的短效支扩剂（如沙丁胺醇） | 方案规定的**试验治疗/对照药/安慰剂** → [[EX_暴露]] / [[EC_按收集方式记录的暴露]] |
+| CT/MRI 碘或钆造影剂、PET 放射性示踪剂 | **操作/检查本身**（如内镜、手术、活检过程）→ [[PR_操作与程序]] |
+| 内镜/手术中作为操作一部分给的镇静剂、麻醉剂 | 检查产生的**测量结果**（FEV1、影像所见、ECG 等）→ [[RE_呼吸系统发现]] / [[EG_心电图检查]] / [[MI_显微镜发现]] 等 |
+| 皮肤过敏原点刺液、激发试验（Challenge Trial）**激发剂** | 普通餐食、营养补充剂 → [[ML_餐食]] |
+| **葡萄糖耐量试验（GTT）**给的葡萄糖（IG ML 假设明确） | 烟、酒、咖啡因等习惯性物质使用 → [[SU_物质使用]] |
+| | 器械本身（如肺功能仪）→ [[DI_器械标识]] |
 
-**“一次操作多剂”怎么表达**：IG 的 BAC 示例中，一次筛查试验依次给了生理盐水 + 3 个递增剂量的草过敏原，共 **4 条 AG**，`AGSEQ` 分别 1~4，`AGTRT` 分别为 `SALINE`、`GRASS`、`GRASS`、`GRASS`，`AGDOSE` 递增。这正是 AG 相对 PR 的优势：**PR 一条操作，AG 多条给药**。
+> [!important] 四域黄金判断口诀：AG vs PR vs CM vs EX
+> - 问**“为了做什么而给？”**：
+>   - 为了**验证/研究它的疗效与安全性**（方案试验药）→ **[[EX_暴露]]**
+>   - 为了**治病/缓解症状/预防疾病**（非试验药）→ **[[CM_合并用药]]**
+>   - 为了**完成某项检查/操作或诱发试验状态（激发剂）** → **AG**
+> - 问**“记的是‘动作’还是‘物质’？”**：
+>   - 操作本身（做了支气管镜/CT/可逆性测试）→ **[[PR_操作与程序]]**
+>   - 操作中给了什么物质、几剂、什么浓度 → **AG**（一次操作可对应多条 AG）
 
-**什么进什么不进（一句话判断）**：
+### 1.1 典型实战场景速览
 
-- 进：为完成检查/操作而给的造影剂、麻醉剂、支气管扩张剂、过敏原、示踪剂、葡萄糖等。
-- 不进：治疗用药（→CM）、试验药（→EX）、操作本身（→PR）、检查结果（→Findings）。
-
----
-
-## 3. 变量逐个说明
-
-按源表顺序列出**全部 41 个变量**，`Perm` 一个不省。本域 v3.4 无新增变量；角色调整见第 8 节。
-
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `AG` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| AGSEQ | Sequence Number | Num | Identifier | Req | 任意有效数字 | 受试者内唯一序号 |
-| AGGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把一组相关记录绑在一起 |
-| AGSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义引用号，如 CRF 行号 |
-| AGLNKID | Link ID | Char | Identifier | Perm | 自由文本 | 跨域一对一关联键 |
-| AGLNKGRP | Link Group ID | Char | Identifier | Perm | 自由文本 | 跨域多对一关联键 |
-
-### 3.2 主题与名称类（Topic / Synonym Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| AGTRT | Reported Agent Name | Char | Topic | Req | 自由文本 | **CRF 原样的制剂名**，如 `ALBUTEROL`、`SALINE`、`GRASS` |
-| AGMODIFY | Modified Reported Name | Char | Synonym Qualifier | Perm | 自由文本 | 为编码而改写后的名称 |
-| AGDECOD | Standardized Agent Name | Char | Synonym Qualifier | Perm | 词典/`*` | 词典标准名；无对应值时留空 |
-
-### 3.3 分类与预指定类（Grouping / Variable / Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| AGCAT | Category for Agent | Char | Grouping Qualifier | Perm | 自由文本/`*`，如 `CHALLENGE AGENT`、`PET TRACER` | 制剂大类 |
-| AGSCAT | Subcategory for Agent | Char | Grouping Qualifier | Perm | 自由文本/`*` | 大类下的细分 |
-| AGPRESP | AG Pre-Specified | Char | Variable Qualifier | Perm | `(NY)`：`Y` 或空 | 该制剂是否预指定 |
-| AGOCCUR | AG Occurrence | Char | Record Qualifier | Perm | `(NY)`：`Y`/`N` | 预指定制剂**是否使用** |
-| AGSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 预指定问题**没回答** |
-| AGREASND | Reason Procedure Agent Not Collected | Char | Record Qualifier | Perm | 自由文本 | 与 `AGSTAT=NOT DONE` 配套 |
-| AGCLAS | Agent Class | Char | Variable Qualifier | Perm | 自由文本/`*` | 编码得到的制剂类别；多类别按 IG 4.2.8.3 或留空 |
-| AGCLASCD | Agent Class Code | Char | Variable Qualifier | Perm | 编码 | `AGCLAS` 对应代码 |
-
-### 3.4 剂量类（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| AGDOSE | Dose per Administration | Num | Record Qualifier | Perm | 数值 | 每次给药量 |
-| AGDOSTXT | Dose Description | Char | Record Qualifier | Perm | 自由文本，如 `200-400`、`15-20` | 非数值/范围剂量 |
-| AGDOSU | Dose Units | Char | Variable Qualifier | Perm | `(UNIT)`，如 `mg`、`PUFF`、`SQ-u/mL` | 剂量单位 |
-| AGDOSFRM | Dose Form | Char | Variable Qualifier | Perm | `(FRM)`，如 `AEROSOL`、`INJECTION` | 剂型 |
-| AGDOSFRQ | Dosing Frequency per Interval | Char | Record Qualifier | Perm | `(FREQ)`，如 `ONCE` | 给药频次 |
-| AGROUTE | Route of Administration | Char | Record Qualifier | Perm | `(ROUTE)`，如 `RESPIRATORY (INHALATION)`、`INTRAVENOUS` | 给药途径 |
-
-### 3.5 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 访视编号 | 操作剂给药所在访视编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 访视名 | 访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日，以 `RFSTDTC` 为基准 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 给药开始所在元素的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 给药所处试验阶段 |
-| AGSTDTC | Start Date/Time of Agent | Char | Timing | Perm | ISO 8601 | 给药开始日期时间 |
-| AGENDTC | End Date/Time of Agent | Char | Timing | Perm | ISO 8601 | 给药结束日期时间 |
-| AGSTDY | Study Day of Start of Agent | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` |
-| AGENDY | Study Day of End of Agent | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` |
-| AGDUR | Duration of Agent | Char | Timing | Perm | ISO 8601 duration | CRF 直接收集的持续时间 |
-| AGSTRF | Start Relative to Reference Period | Char | Timing | Perm | `(STENRF)` | 开始相对研究参考期的前后 |
-| AGENRF | End Relative to Reference Period | Char | Timing | Perm | `(STENRF)` | 结束相对研究参考期的前后 |
-| AGSTRTPT | Start Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)` | 开始相对参照时点（由 `AGSTTPT` 定义）的前后 |
-| AGSTTPT | Start Reference Time Point | Char | Timing | Perm | ISO 8601 或文字 | 上述参照时点 |
-| AGENRTPT | End Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)` | 结束相对参照时点（由 `AGENTPT` 定义）的前后 |
-| AGENTPT | End Reference Time Point | Char | Timing | Perm | ISO 8601 或文字 | 上述参照时点 |
-
-### 3.6 补充：最易混的几组
-
-- **`AGTRT` vs `AGDECOD`**：CRF 原样 vs 词典标准名。
-- **`AGDOSE` vs `AGDOSTXT`**：数值 vs 文本/范围（本域源表未标互斥，但项目实践仍应二选一，避免同格混用）。
-- **`AGDOSU` vs `AGDOSFRM`**：单位（`PUFF`、`mg`）vs 剂型（`AEROSOL`、`INJECTION`）。
-- **`VISITNUM` 是 Exp**：本域 `VISITNUM` 是 Exp（其他 Interventions 域多为 Perm），意味着“如果这个域用访视表达时间，`VISITNUM` 必须有列”。`VISIT`/`VISITDY` 仍是 Perm。
-- **`AGSTDTC`/`AGENDTC` 都是 Perm**：与 EX/PR 的 `--STDTC` 为 Exp 不同，AG 的起止日期在本域源表里都是 Perm。但项目一般仍会填，尤其用于定位给药时点。
-- **`--INDC`、`--DOSTOT`、`--DOSRGM` 一般不用**：IG 明确，AG 的给药是“检查的一部分”而非治疗，`--INDC`（适应症）通常不适用；`--DOSTOT`/`--DOSRGM` 因操作剂多为单次给药也通常不用。
+1. **人体激发试验（Challenge Trial，v3.4 重点）**：如哮喘过敏原激发、流感/病毒激发试验，方案规定施用激发剂（`AGCAT = "CHALLENGE AGENT"`）诱发待治疗/预防的疾病状态。这些记录是 **v3.4 新增 `DM.RFCSTDTC` / `DM.RFCENDTC` 的唯一权威来源**。
+2. **支气管激发试验（BAC）**：一次筛查依次给生理盐水 + 3 个递增剂量草花粉过敏原 → 4 条 AG 记录（`AGDOSE` 递增，`AGDOSU = "SQ-u/mL"`）。
+3. **支气管扩张可逆性试验**：检查前 4 小时问受试者“是否用过短效支扩剂”→ **CM**（治疗目的）；检查中给沙丁胺醇 2 puff → **AG**（操作的一部分）；给药前后 FEV1 与可逆率 → **RE**；肺功能仪信息 → **DI**；四者通过 `RV1` 在 **RELREC** 绑定。
+4. **影像检查与内镜/手术麻醉**：CT 碘造影剂、PET 示踪剂、手术/内镜中给的麻醉/镇静剂进 **AG**；检查/手术过程进 **PR**；术后止痛药/镇吐药因属治疗目的进 **CM**。
 
 ---
 
-## 4. 关键派生规则
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-1. **记录何时创建**：凡为完成操作/检查而给受试者制剂，就建一条 AG。一次操作给多剂，**每剂一条**（如 BAC 的 4 剂 → 4 条）。
-2. **`AGTRT` 只写制剂名**：`ALBUTEROL 2 PUFF` 是错误值，应拆成 `AGTRT = ALBUTEROL`、`AGDOSE = 2`、`AGDOSU = PUFF`、`AGDOSFRM = AEROSOL`。
-3. **治疗 vs 操作的目的判断**：同一成分，治疗目的 → CM；操作目的 → AG。IG 的“检查前 4 小时支气管扩张剂”例子就是分水岭：**检查前自己用的** → CM（治疗），**检查中给的** → AG。
-4. **与 PR 的关联**：AG 记录“给了什么”，PR 记录“做了什么操作”。若都收集，用 `AGSPID`/`PRSPID` 或 `AGLNKID`/`PRLNKID` 在 RELREC 中关联（IG 示例用 `RV1` 把 AG、RE、CM 绑到同一次可逆性试验）。
-5. **预指定清单**：`AGPRESP = Y` 表示预指定；`AGOCCUR = Y/N` 表示用/没用。非预指定制剂的 `AGOCCUR` 为空。问题没答时 `AGSTAT = NOT DONE` + `AGREASND`。
-6. **盲态处理**：AG 一般不含盲底，但若涉及研究治疗相关信息，仍需按盲态规则处理。
-7. **单位取 CT**：`AGDOSU` 用 `(UNIT)`（如 `PUFF`、`SQ-u/mL`），`AGROUTE` 用 `(ROUTE)`（如 `RESPIRATORY (INHALATION)`）。
-8. **日期与部分日期**：`AGSTDTC`/`AGENDTC` 用 ISO 8601；部分日期不补全。
-9. **研究日**：`AGSTDY`/`AGENDY` 按 `AGSTDTC`/`AGENDTC - RFSTDTC` 计算，无 0；日期不完整不计算。
-10. **`AGDUR` 只在 CRF 直接收集时填**：能用起止日期算的不填。
-11. **不要滥用 `--INDC`**：AG 是检查的一部分，通常没有“治疗适应症”；若确需说明原因，按项目约定处理，不要硬套 CM 的逻辑。
-12. **非标信息进 SUPP**：IG 未定义的限定放 SUPPAG，不要自造变量。
+### 2.1 `Datasets` 表标准元数据
 
-### 4.1 AG、PR、Findings 的“三角关系”怎么建
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `AG` | 域缩写大写 |
+| Filename | `ag.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Procedure Agents` | ≤40 字符 |
+| Class | `INTERVENTIONS` | 干预类 |
+| Structure | `One record per recorded intervention occurrence per subject` | Assumption 2b 补充表述：`1 record per agent intervention episode, or prespecified agent assessment per subject` |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者可有多条记录 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `AGTRT`, `AGSTDTC` | 来自 `ALL_Datasets_IG34.csv` / IG 3.2.1 |
+| 排序建议 | `STUDYID`, `USUBJID`, `AGSEQ` | `AGSEQ` 建议按给药时间升序排列 |
+| 配套数据集 | `SUPPAG`（`suppag.xpt`）、`RELREC` | 有非标限定或跨域关系时生成 |
+| 标准变量总数 | **41 个** | **Req 5 / Exp 1 / Perm 35**；**Char 34 / Num 7**（`AGSEQ`、`AGDOSE`、`VISITNUM`、`VISITDY`、`TAETORD`、`AGSTDY`、`AGENDY` 为 Num） |
 
-一次检查往往牵涉三个域：PR（做了什么检查）、AG（检查中给了什么制剂）、Findings（检查得到什么结果）。三者应通过同一个“检查标识”串起来。IG 的可逆性试验示例用 `RV1`：CM 的 `CMSPID = RV1`、AG 的 `AGSPID = RV1`、RE 的 `REGRPID = RV1`，再在 RELREC 里把三者关联。这样审阅者能还原完整时间线：“检查前是否用过药（CM）→ 检查中给了什么（AG）→ 检查结果如何（RE）”。
-
-如果没有这个键，三个域的数据就是三盘散沙，无法回答“给药后肺功能有没有改善”。建键的原则是：**同一个操作实例，用一个受试者内唯一的字符串标识**，并在各域用对应的 `--SPID`/`--LNKID`/`--GRPID` 引用。键值不必是全局唯一的，只要在受试者内唯一即可；跨受试者同值不表示有关。
-
----
-
-## 5. 与其他域的关系
-
-- **与 [[PR_操作与程序]]**：**最紧密的一对**。PR 记操作本身，AG 记操作/检查中给的制剂。二者用 `--LNKID`/`--LNKGRP` 或 RELREC 关联。
-- **与 [[CM_合并用药]]**：**核心边界**。治疗目的 → CM；操作目的 → AG。检查前受试者自己用的药 → CM；检查中给的 → AG。
-- **与 [[EX_暴露]]**：AG 不是试验治疗；试验药 → EX。
-- **与 [[DM_人口学]]**：`USUBJID` 一致；`AGSTDY`/`AGENDY` 以 `DM.RFSTDTC` 为基准；`VISITNUM`/`VISIT` 与 SV 的访视定义一致。
-- **与 Findings 域**：AG 给药后的检查结果进 RE（呼吸）、EG（心电）、MI（显微）等；AG 与这些结果用 `--LNKID`/RELREC 关联（IG 示例：AG 给的沙丁胺醇 ↔ RE 的 FEV1 结果）。
-- **与 [[ML_餐食]]**：IG 明确，**糖耐量试验给的葡萄糖归 AG**，不归 ML。
-- **与 [[SU_物质使用]]**：SU 是习惯性摄入；AG 是操作中给的制剂。
-- **与 [[SUPP_补充限定]]（SUPPAG）**：非标信息放 SUPPAG。
-
-需要强调：AG 不因为“用了药”就归入 CM。判断标准始终是**这次给药的目的**；目的说不清时，回看方案与 CRF 的提问方式，通常能判断是“检查流程的一部分”还是“治疗”。
+> [!note] AG 域两个特别容易忽视的 Core 特点
+> 1. **`VISITNUM` 是 `Exp`**（不是 Perm！）：这在 Interventions 类域中非常少见——与 `CM`（`VISITNUM` 甚至不在标准表里）形成鲜明对比，提交 AG 时必须保留 `VISITNUM`。
+> 2. **`AGSTDTC` / `AGENDTC` 都是 `Perm`**：与 `EX.EXSTDTC`（Req/Exp）不同，IG 规范表里 AG 的起止日期均为 Perm。但**只要是激发试验（需派生 `DM.RFCSTDTC`/`RFCENDTC`）或需要按时间排序核查**，项目中必须收集 `AGSTDTC`（及 `AGENDTC`）。
 
 ---
 
-## 6. 完整示例记录
+## 3. 41 个标准变量全量规范表（Variables Spec 直接抄）
 
-下面演示受试者 `ABC-001-001` 的 6 条 AG：支气管激发试验的递增过敏原（4 条）、可逆性试验的沙丁胺醇、以及影像检查的造影剂。
+> Excel 直接复制粘贴模板：[AG_Variables_IG34.csv](../11_Spec模板库/AG_Variables_IG34.csv)（UTF-8 with BOM，另附 `AGREASOC`、`AGLOC`、`AGLAT`、`AGDTC` 4 个常见按需追加变量）。
 
-| STUDYID | DOMAIN | USUBJID | AGSEQ | AGSPID | AGTRT | AGCAT | AGPRESP | AGOCCUR | AGDOSE | AGDOSU | AGDOSFRM | AGDOSFRQ | AGROUTE | VISITNUM | VISIT | AGSTDTC | AGENDTC |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | AG | ABC-001-001 | 1 | BAC1 | SALINE | CHALLENGE AGENT | Y | Y | 0 | SQ-u/mL | AEROSOL | ONCE | RESPIRATORY (INHALATION) | 3 | VISIT 3 | 2024-03-15T10:56 | 2024-03-15T10:56 |
-| ABC-001 | AG | ABC-001-001 | 2 | BAC1 | GRASS | CHALLENGE AGENT | Y | Y | 250 | SQ-u/mL | AEROSOL | ONCE | RESPIRATORY (INHALATION) | 3 | VISIT 3 | 2024-03-15T11:19 | 2024-03-15T11:19 |
-| ABC-001 | AG | ABC-001-001 | 3 | BAC1 | GRASS | CHALLENGE AGENT | Y | Y | 1000 | SQ-u/mL | AEROSOL | ONCE | RESPIRATORY (INHALATION) | 3 | VISIT 3 | 2024-03-15T11:43 | 2024-03-15T11:43 |
-| ABC-001 | AG | ABC-001-001 | 4 | BAC1 | GRASS | CHALLENGE AGENT | Y | Y | 2000 | SQ-u/mL | AEROSOL | ONCE | RESPIRATORY (INHALATION) | 3 | VISIT 3 | 2024-03-15T12:06 | 2024-03-15T12:06 |
-| ABC-001 | AG | ABC-001-001 | 5 | RV1 | ALBUTEROL | BRONCHODILATOR | Y | Y | 2 | PUFF | AEROSOL | ONCE | RESPIRATORY (INHALATION) | 4 | VISIT 4 | 2024-03-22T10:05 | 2024-03-22T10:05 |
-| ABC-001 | AG | ABC-001-001 | 6 | CT1 | IODIXANOL | CONTRAST AGENT | Y | Y | 100 | mL | INJECTION | ONCE | INTRAVENOUS | 5 | VISIT 5 | 2024-04-01T09:30 | 2024-04-01T09:35 |
+### 3.1 功能分组速记导航（5 组共 41 个）
 
-**这个例子在演示什么：**
-
-- 行 1-4：一次支气管激发试验（BAC）给了 4 剂（生理盐水 + 3 个递增剂量草过敏原），每剂一条 AG，`AGSPID = BAC1` 把它们绑到同一次操作；`AGDOSE` 递增，`AGDOSU = SQ-u/mL`。
-- 行 5：可逆性试验（`AGSPID = RV1`）给沙丁胺醇 2 puff；对应的肺功能结果在 RE 域，用 `RV1` 关联；检查前 4 小时受试者自己是否用过短效支气管扩张剂则记在 CM。
-- 行 6：CT 造影剂碘克沙醇 100 mL 静脉注射；对应的影像所见进相应 Findings 域。
-
-配套 RELREC（AG、RE、CM 绑到同一次可逆性试验）：
-
-| RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
-|---|---|---|---|---|---|
-| AG | ABC-001-001 | AGSPID | RV1 | | 1 |
-| RE | ABC-001-001 | REGRPID | RV1 | | 1 |
-| CM | ABC-001-001 | CMSPID | RV1 | | 1 |
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-AG 的错误几乎都围绕“**目的判断**”和“**关联缺失**”。目的判断错，就会把操作剂写成 CM，或把治疗用药写成 AG；关联缺失，则 AG 给了制剂、RE 出了结果，却无法证明它们属于同一次检查。前者靠理解 IG 对 AG 的定位，后者靠用好 `--SPID`/`--LNKID` 并在 RELREC 中登记。
-
-1. **把治疗用药写进 AG**：受试者自己为缓解症状用的支气管扩张剂应进 CM；AG 只放“检查/操作中给的”。
-2. **把操作剂写进 CM**：造影剂、麻醉剂应进 AG；否则会被质疑“为什么把检查用药当治疗用药”。
-3. **`AGTRT` 为空**：`AGTRT` 是 Req，P21 常见提示大意是“Required variable AGTRT is missing”。
-4. **`AGTRT` 里塞了剂量/剂型**：如 `ALBUTEROL 2 PUFF`，应拆到 `AGDOSE`/`AGDOSU`/`AGDOSFRM`。
-5. **一次操作多剂却只记一条**：如 BAC 的 4 剂压成 1 条，丢失递增剂量信息。
-6. **`AGDOSU` 用了非 CT 值**：`PUFF`、`SQ-u/mL` 应取 `(UNIT)` 标准值。
-7. **`AGROUTE` 用了非 CT 值**：如把 `INHALATION` 写成 `RESPIRATORY (INHALATION)` 之外的随意写法。
-8. **`AGSTAT = NOT DONE` 却没 `AGREASND`**：原因缺失。
-9. **非预指定制剂填了 `AGOCCUR`**：应为空。
-10. **日期非 ISO 8601 或强行补全**：`2024/03/15`、`15-MAR-2024`。
-11. **`AGENDTC` 早于 `AGSTDTC`**：逻辑错误。
-12. **`AGSTDY`/`AGENDY` 出现 0 或算错**：给药当天应为 1。
-13. **`AGSEQ` 重复**：同一受试者内不唯一。
-14. **`VISITNUM` 缺失**：本域 `VISITNUM` 是 Exp，若用访视表达时间，必须有列且有值。
-15. **与 PR/RE 无关联**：AG 给了制剂、RE 出了结果，却没有任何键把它们绑到同一次检查，审阅者无法还原时间线。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：AG 在 SDTMIG v3.4（对应 SDTM v2.0）中仍属 Interventions 域，结构为 one record per recorded intervention occurrence per subject，共 41 个变量；Key 为 `STUDYID, USUBJID, AGTRT, AGSTDTC`。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 分组 | 回答的问题 | 包含变量 | 数量 |
 |---|---|---|---|
-| 变量集 | 41 | 41 | 无增删 |
-| 角色 | `AGDOSFRQ` 为 Variable Qualifier | `AGDOSFRQ` 为 Record Qualifier | 角色分类修正，变量含义不变 |
-| ROUTE 角色 | 元数据曾标为 Variable Qualifier | 按 v3.4 勘误为 Record Qualifier | 以 Record Qualifier 提交 |
-| 结构/CT | 同一结构 | 结构、Key 不变；CT 版本随 IG 升级 | 需按 3.4 CT 与 define 声明 |
+| ① 标识与关联 | 谁、第几条、和谁有关？ | `STUDYID`、`DOMAIN`、`USUBJID`、`AGSEQ`、`AGGRPID`、`AGSPID`、`AGLNKID`、`AGLNKGRP` | 8 |
+| ② 主题与编码名 | 给了什么制剂？ | `AGTRT`、`AGMODIFY`、`AGDECOD` | 3 |
+| ③ 分类、预指定与类别 | 什么类别、问没问、用没用？ | `AGCAT`、`AGSCAT`、`AGPRESP`、`AGOCCUR`、`AGSTAT`、`AGREASND`、`AGCLAS`、`AGCLASCD` | 8 |
+| ④ 剂量与给药方式 | 给了多少、什么剂型/频次/途径？ | `AGDOSE`、`AGDOSTXT`、`AGDOSU`、`AGDOSFRM`、`AGDOSFRQ`、`AGROUTE` | 6 |
+| ⑤ 时间与相对时点 | 什么时候给的、哪次访视？ | `VISITNUM`、`VISIT`、`VISITDY`、`TAETORD`、`EPOCH`、`AGSTDTC`、`AGENDTC`、`AGSTDY`、`AGENDY`、`AGDUR`、`AGSTRF`、`AGENRF`、`AGSTRTPT`、`AGSTTPT`、`AGENRTPT`、`AGENTPT` | 16 |
 
-**从 3.3 升级到 3.4 的动作**：define 声明 `SDTMIGVER = 3.4`、`SDTMVER = 2.0`；将 `AGDOSFRQ`、`AGROUTE` 的 Role 改为 Record Qualifier；复核 `(UNIT)`/`(ROUTE)`/`(FREQ)` 的 CT 版本；结构与 Key 无需重构。“操作目的进 AG、治疗目的进 CM”的边界不变。
+### 3.2 官方物理顺序 41 变量逐字规范表
+
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `AG` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"AG"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 |
+| 4 | `AGSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字。 |
+| 5 | `AGGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 AG 域内相关记录绑成一组。 |
+| 6 | `AGSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号或关联标识 `RV1`）。 |
+| 7 | `AGLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域一对一或一对多关联键。 |
+| 8 | `AGLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联组键，通常用于多对一关系。 |
+| 9 | `AGTRT` | Reported Agent Name | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的操作剂原始名；**只写制剂名，不含剂量/剂型**（如 `"ALBUTEROL"`，而非 `"ALBUTEROL 2 PUFF"`）。 |
+| 10 | `AGMODIFY` | Modified Reported Name | Char | — | Synonym Qualifier | Perm | Assigned | 若为便于编码改写了 `AGTRT`，存放改写后的文本。 |
+| 11 | `AGDECOD` | Standardized Agent Name | Char | `*` | Synonym Qualifier | Perm | Assigned / Derived | 词典标准名（相当于 WHO Drug 通用名）。须在 Define-XML ExternalCodeList 声明词典名与版本；词典无对应值则留空。 |
+| 12 | `AGCAT` | Category for Agent | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 制剂大类。官方示例：`"CHALLENGE AGENT"`、`"PET TRACER"`。 |
+| 13 | `AGSCAT` | Subcategory for Agent | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 制剂大类下的细分。 |
+| 14 | `AGPRESP` | AG Pre-Specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned / CRF | 指示该制剂是否在 CRF 上被预指定询问；仅允许 `"Y"` 或空值。 |
+| 15 | `AGOCCUR` | AG Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定制剂是否实际使用（`"Y"`/`"N"`）；**非预指定制剂必须为空**。 |
+| 16 | `AGSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 表示预指定制剂问题**未作答**；仅允许 `"NOT DONE"` 或空值。 |
+| 17 | `AGREASND` | Reason Procedure Agent Not Collected | Char | — | Record Qualifier | Perm | CRF | 未收集操作剂回答的原因，与 `AGSTAT = "NOT DONE"` 配套。 |
+| 18 | `AGCLAS` | Agent Class | Char | `*` | **Variable Qualifier** | Perm | Assigned / Derived | 制剂类别（常来自编码）。单一类别直填；多类别按 IG §4.2.8.3（`SUPPAG`）处理或省略 `AGCLAS`。 |
+| 19 | `AGCLASCD` | Agent Class Code | Char | `*` | **Variable Qualifier** | Perm | Assigned / Derived | `AGCLAS` 对应的类别代码；多类别处理规则同 `AGCLAS`。 |
+| 20 | `AGDOSE` | Dose per Administration | **Num** | — | Record Qualifier | Perm | CRF | 每次 `AGTRT` 给药量（数值型）。 |
+| 21 | `AGDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围形式给药量（如 `"200-400"`、`"15-20"`）；单位可存 `AGDOSU`。 |
+| 22 | `AGDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `AGDOSE` 与 `AGDOSTXT` 的单位（如 `"ng"`、`"mg"`、`"mg/kg"`）。 |
+| 23 | `AGDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | Perm | CRF | `AGTRT` 的剂型（如 `"TABLET"`、`"AEROSOL"`）。 |
+| 24 | `AGDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 给药频次（如 `"ONCE"`）。**v3.4 Role 由 Variable Qualifier 变更为 Record Qualifier**。 |
+| 25 | `AGROUTE` | Route of Administration | Char | `(ROUTE)` | **Variable Qualifier** | Perm | CRF | 给药途径（如 `"ORAL"`）。*注：SDTMIG v3.4 Final PDF 规范表（p.93）标为 Variable Qualifier。* |
+| 26 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Assigned | 临床访视编号（用于排序）。**本域为 Exp**。 |
+| 27 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Assigned | 方案定义的访视名称；可与 `VISITNUM` 和/或 `VISITDY` 并用。 |
+| 28 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / Assigned | 基于 `DM.RFSTDTC` 的计划访视研究日。 |
+| 29 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 给药开始时所在试验元素在 Arm 中的计划顺序。 |
+| 30 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 与给药开始日期时间关联的试验阶段。 |
+| 31 | `AGSTDTC` | Start Date/Time of Agent | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 给药开始日期时间（ISO 8601）。激发试验派生 `DM.RFCSTDTC` 的直接来源。 |
+| 32 | `AGENDTC` | End Date/Time of Agent | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 给药结束日期时间（ISO 8601）。激发试验派生 `DM.RFCENDTC` 时优先取此值。 |
+| 33 | `AGSTDY` | Study Day of Start of Agent | **Num** | — | **Timing** | Perm | Derived | 相对申办方定义 `DM.RFSTDTC` 的开始研究日（无第 0 天）。 |
+| 34 | `AGENDY` | Study Day of End of Agent | **Num** | — | **Timing** | Perm | Derived | 相对申办方定义 `DM.RFSTDTC` 的结束研究日（无第 0 天）。 |
+| 35 | `AGDUR` | Duration of Agent | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | 仅在 CRF 直接收集持续时间时填入；**不得由起止时间计算**。 |
+| 36 | `AGSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对研究参考期（`DM.RFSTDTC`~`RFENDTC`）的前后关系；见 §4.4.7。 |
+| 37 | `AGENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对研究参考期的前后关系；见 §4.4.7。 |
+| 38 | `AGSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对参照时点 `AGSTTPT` 的前后关系；见 §4.4.7。 |
+| 39 | `AGSTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `AGSTRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-15"`、`"VISIT 1"`）。 |
+| 40 | `AGENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对参照时点 `AGENTPT` 的前后关系；见 §4.4.7。 |
+| 41 | `AGENTPT` | End Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `AGENRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-25"`、`"VISIT 2"`）。 |
+
+> **¹ 表注**：`*` 表示可能受控术语约束（如外部词典或申办方码表）；圆括号 `(CODELIST)` 表示绑定 CDISC/NCI 官方代码表。IG 原文 p.94 的 `AGENTPT`/`AGENRTPT` CDISC Notes 有一处重复句子排版小笔误，不影响含义。
+
+### 3.3 常见可借用的通用观察类变量（Assumption 5）
+
+IG Assumption 5 允许按需从 Interventions 通用观察类添加 Identifier、Timing 或 Qualifier 变量，例如：
+- **`AGREASOC`**（`Reason for Occur Value`，Record Qualifier，Perm）：v3.4 晋升标准变量，用于说明预指定操作剂 `AGOCCUR = "Y"` 或 `"N"` 的**原因**（例如因哮喘急性发作未做支气管激发试验而 `AGOCCUR = "N"`）。注意区别于 `AGREASND`（问题压根没回答）。
+- **`AGLOC` / `AGLAT`**：给药/点刺部位及侧别（如皮肤过敏原点刺试验）。
+- **`AGDTC`**：记录/问询收集日期时间。
+- **一般不建议使用的变量**：`--INDC`（操作剂用于检查而非治疗）、`--DOSTOT`、`--DOSRGM`（操作剂多为单次给药）。
+
+---
+
+## 4. 受控术语（CT）与代码表速查
+
+完整大体积给药途径 `(ROUTE)`、给药频次 `(FREQ)`、剂型 `(FRM)` 与常用单位 `(UNIT)` 对照表，请见配套 `CT_干预类_给药途径频次剂型`。此处汇总 `AG` 直接绑定的关键代码表约束：
+
+| Codelist | NCI Code | 绑定 AG 变量 | 常见 / 官方示例值 | 变量级硬约束 |
+|---|---|---|---|---|
+| `DOMAIN` | `C66734` | `DOMAIN` | `AG` | 固定填 `"AG"` |
+| `NY` | `C66742` | `AGPRESP`、`AGOCCUR` | `Y`、`N` | **`AGPRESP` 仅 `Y` 或空**；`AGOCCUR` 仅预指定项填 `Y`/`N`，非预指定必须为空 |
+| `ND` | — | `AGSTAT` | `NOT DONE` | 仅 `"NOT DONE"` 或空值；非空时须配 `AGREASND` |
+| `UNIT` | `C71620` | `AGDOSU` | `mg`、`ng`、`mg/kg`、`mL`、`PUFF`、`SQ-u/mL` | 须核对项目锁定 CT 版本 |
+| `FRM` | `C66726` | `AGDOSFRM` | `AEROSOL`、`TABLET`、`INJECTION` | 与 `AGDOSU` 区分（剂型 vs 单位） |
+| `FREQ` | `C71113` | `AGDOSFRQ` | `ONCE` | 操作剂最常见为 `ONCE` |
+| `ROUTE` | `C66729` | `AGROUTE` | `RESPIRATORY (INHALATION)`、`INTRAVENOUS`、`ORAL` | 吸入勿简写为 `INHALATION` |
+| `EPOCH` | `C99079` | `EPOCH` | `SCREENING`、`TREATMENT`、`FOLLOW-UP` | 须与 `TA`/`SE` 匹配 |
+| `STENRF` | `C66728` | `AGSTRF`、`AGENRF`、`AGSTRTPT`、`AGENRTPT` | `BEFORE`、`DURING`、`AFTER`、`ONGOING`、`COINCIDENT` | 并非所有值均可用于每个变量，严格遵循 IG §4.4.7 |
+
+> [!tip] 编码词典与 `AGDECOD` / `AGCLAS` / `AGCLASCD`
+> `AG` 原文标注这些变量为 `*`（可能受控术语约束）。若使用 WHO Drug 等词典对操作剂编码，必须在 **Define-XML** 的 `ExternalCodeList` 节点中声明词典名称与版本；若某过敏原/示踪剂在词典中无对应条目，则 **`AGDECOD` 留空**，严禁自造标准名。
+
+---
+
+## 5. IG 3.4 官方 5 条 Assumptions 逐条精讲（PDF p.94–95）
+
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | **域创立目的与边界** | ① **vs [[CM_合并用药]]**：许多检查用物质永远不会当药用；即便本身是药，作为检查流程一部分给药也不是治疗意图。<br>② **vs [[EX_暴露]]**：检查虽在方案内，但不按研究治疗的方式分析。<br>③ **vs [[PR_操作与程序]]**：AG 允许为**单次操作记录多剂物质给药**，并将“给制剂”与“不涉及给药的操作”解耦。<br>④ **与 PR 协同**：若同时收集了该操作的实施信息，操作本身应记录在 **PR** 域。 |
+| **2** | **示例与结构** | ① 典型示例：可逆性评估中给的短效支气管扩张剂、影像学使用的造影剂或放射性标记物质。<br>② 结构：`1 record per agent intervention episode, or prespecified agent assessment per subject`。申办方自行定义 episode 粒度以满足审阅与分析需求。 |
+| **3** | **`AGTRT` 与编码** | ① `AGTRT` 为 Topic 且 Req，**只能含制剂名**，严禁混入剂量/剂型/其他限定词（`"ALBUTEROL 2 PUFF"` 错误，须拆成 `AGTRT="ALBUTEROL"`、`AGDOSE=2`、`AGDOSU="PUFF"`、`AGDOSFRM="AEROSOL"`）。<br>② 若申办方允许修改原文便于编码，使用 `AGMODIFY`。<br>③ `AGDECOD` 为标准词典映射结果，须在 Define-XML 声明词典名与版本。 |
+| **4** | **预指定与发生/缺失** | `AGPRESP="Y"` 标识预指定；`AGOCCUR="Y"/"N"` 标识是否施用。**非预指定制剂 `AGOCCUR` 必须为空**。若全为自由文本采集，`AGPRESP`/`AGOCCUR` 可不建列。预指定但未收集 Y/N 回答时，`AGOCCUR` 留空、`AGSTAT="NOT DONE"`，可用 `AGREASND` 说明原因。 |
+| **5** | **可追加变量与不常用变量** | 允许添加任意通用观察类的 Identifier、Timing、Interventions Qualifier。但 **`--INDC` 一般不用**（非治疗意图）；**`--DOSTOT` 和 `--DOSRGM` 一般不用**（操作剂多为单次给药粒度）。 |
+
+---
+
+## 6. 核心难点深度剖析
+
+### 6.1 v3.4 重点：`AG` 激发剂与 `DM.RFCSTDTC` / `DM.RFCENDTC` 联动
+
+SDTMIG v3.4 在 **[[DM_人口学]]（Section 5.2, Assumption 10c, PDF p.63 & p.67）** 中专门新增了一对受试者级参考期变量 **`RFCSTDTC`** 和 **`RFCENDTC`**（均为 `Perm`），用于**方案规定施用激发剂（Challenge Agent）以诱发试验待治愈/缓解/治疗/预防疾病状态**的研究：
+
+```text
+  AG 域（仅筛选激发剂记录，如 AGCAT = "CHALLENGE AGENT" 且实际已给药）
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  Row 1: AGSTDTC = 2024-03-15T10:56   AGENDTC = 2024-03-15T10:56     │
+  │  Row 2: AGSTDTC = 2024-03-15T11:19   AGENDTC = 2024-03-15T11:19     │
+  │  Row 3: AGSTDTC = 2024-03-15T12:06   AGENDTC = (空)                 │
+  └───────────────┬─────────────────────────────────────────┬───────────┘
+                  │ min(AGSTDTC)                            │ max(coalescec(AGENDTC, AGSTDTC))
+                  ▼                                         ▼
+           DM.RFCSTDTC                               DM.RFCENDTC
+      (Date/Time of First                        (Date/Time of Last
+      Challenge Agent Admin)                    Challenge Agent Admin)
+```
+
+- **精准口径（来自 DM 规范表与 Assumption 10c）**：
+  - `DM.RFCSTDTC` = 激发剂记录中最早的 **`AGSTDTC`**（不可自定义）。
+  - `DM.RFCENDTC` = 激发剂记录中最晚的 **`AGENDTC`**（若 `AGENDTC` 未收集或缺失，则回退取最晚的 **`AGSTDTC`**）。
+- **必须过滤的记录**：派生时**仅纳入实际施用的激发剂记录**（例如剔除 `AGOCCUR = "N"`、`AGSTAT = "NOT DONE"` 的记录；若 AG 同时存有 CT 造影剂、可逆性试验沙丁胺醇、麻醉剂等非激发剂，**必须通过 `AGCAT`/`AGSCAT` 或 `AGTRT` 精准过滤出激发剂**，切勿直接对整个 AG 取极值！）。
+- **普通药物临床试验**：若方案不含激发剂，`DM` 中**不要添加** `RFCSTDTC`/`RFCENDTC`。
+
+### 6.2 `AG` + `CM` + `RE` + `DI` + `RELREC`（+ `PR`）的跨表联结模型
+
+一次检查常牵涉多个域，各自各司其职，用受试者内唯一标识（如 `RV1`）通过 `RELREC` 串成完整时间线：
+- **[[CM_合并用药]]**：检查前 4 小时内是否用过短效支扩剂（治疗目的，`CMEVLINT = "-PT4H"`）；
+- **AG**：检查中实际施用的支扩剂（操作的一部分，`AGDOSE = 2`, `AGDOSU = "PUFF"`）；
+- **[[PR_操作与程序]]**：如收集了操作实施记录（如肺功能测试、CT 扫描过程本身），记录在此；
+- **[[RE_呼吸系统发现]]**：给药前 5 分钟 `FEV1`、给药后 20 分钟 `FEV1`、可逆性百分比 `PTCREV`；
+- **[[DI_器械标识]]**：记录测试所用肺功能仪（`SPDEVID = "ABC001"`）。
+
+---
+
+## 7. IG 3.4 官方 2 个 Examples 完整精编（PDF p.95–97）
+
+### Example 1：支气管激发试验（BAC）递增过敏原给药〔IG p.95–96〕
+
+背景：皮试确定草花粉（`GRASS`）为受试者过敏原后，在筛查期 BAC 中依次施用生理盐水 + 3 个递增剂量的草花粉过敏原。肺功能结果放 `RE` 域（本例未展示）。
+
+**`ag.xpt`**
+
+| Row | STUDYID | DOMAIN | USUBJID | AGSEQ | AGTRT | AGPRESP | AGOCCUR | AGDOSE | AGDOSU | AGROUTE | VISIT | AGENDTC |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|---|
+| 1 | XYZ | AG | XYZ-001-001 | 1 | SALINE | Y | Y | 0 | SQ-u/mL | RESPIRATORY (INHALATION) | SCREENING | 2010-11-07T10:56:00 |
+| 2 | XYZ | AG | XYZ-001-001 | 2 | GRASS | Y | Y | 250 | SQ-u/mL | RESPIRATORY (INHALATION) | SCREENING | 2010-11-07T11:19:00 |
+| 3 | XYZ | AG | XYZ-001-001 | 3 | GRASS | Y | Y | 1000 | SQ-u/mL | RESPIRATORY (INHALATION) | SCREENING | 2010-11-07T11:43:00 |
+| 4 | XYZ | AG | XYZ-001-001 | 4 | GRASS | Y | Y | 2000 | SQ-u/mL | RESPIRATORY (INHALATION) | SCREENING | 2010-11-07T12:06:00 |
+
+**要点解读**：
+- 一次 BAC 操作对应 **4 条 AG 记录**，保留了递增浓度轨迹（0 → 250 → 1000 → 2000 `SQ-u/mL`）。
+- 本例只收集了完成时间 `AGENDTC`（且 `AGSTDTC` 为 Perm，可为空）；若为需要派生 `DM.RFCSTDTC` 的激发试验，Spec 阶段应确保同时收集 `AGSTDTC`。
+
+### Example 2：支气管扩张可逆性试验 5 域联表（`CM + AG + RE + DI + RELREC`）〔IG p.96–97〕
+
+背景：先核查受试者前 4 小时内是否用过短效支气管扩张剂（治疗目的 → **CM**），随后在可逆性评估中吸入沙丁胺醇（操作目的 → **AG**），并于给药前 5 分钟与给药后 20 分钟测 FEV1 并记录可逆率（**RE** + 器械 **DI**），所有记录通过 `RV1` 在 **RELREC** 绑定。
+
+**`cm.xpt`**（检查前 4 小时是否用过任意短效支扩剂——预指定药组名，故 `CMTRT` 与 `CMCAT` 相同）
+
+| Row | STUDYID | DOMAIN | USUBJID | CMSEQ | CMSPID | CMTRT | CMCAT | CMPRESP | CMOCCUR | CMEVLINT |
+|---:|---|---|---|---:|---|---|---|---|---|---|
+| 1 | XYZ | CM | XYZ-001-001 | 1 | RV1 | SHORT-ACTING BRONCHODILATOR | SHORT-ACTING BRONCHODILATOR | Y | N | -PT4H |
+
+**`ag.xpt`**（检查中给的沙丁胺醇）
+
+| Row | STUDYID | DOMAIN | USUBJID | AGSEQ | AGSPID | AGTRT | AGPRESP | AGOCCUR | AGDOSE | AGDOSU | AGDOSFRM | AGDOSFRQ | AGROUTE | VISIT | AGSTDTC |
+|---:|---|---|---|---:|---|---|---|---|---:|---|---|---|---|---|---|
+| 1 | XYZ | AG | XYZ-001-001 | 1 | RV1 | ALBUTEROL | Y | Y | 2 | PUFF | AEROSOL | ONCE | RESPIRATORY (INHALATION) | VISIT 2 | 2013-06-18T10:05 |
+
+**`re.xpt`**（给药前 5 分钟、给药后 20 分钟 FEV1 与 CRF 采集的可逆性百分比）
+
+| Row | USUBJID | SPDEVID | RESEQ | REGRPID | RETESTCD | RETEST | REORRES | REORRESU | RESTRESC | RESTRESN | RESTRESU | VISIT | REDTC | RETPT | RETPTNUM | REELTM | RETPTREF | RERFTDTC |
+|---|---|---|---:|---|---|---|---|---|---|---:|---|---|---|---|---:|---|---|---|
+| 1 | XYZ-001-001 | ABC001 | 1 | RV1 | FEV1 | Forced Expiratory Volume in 1 Second | 2.43 | L | 2.43 | 2.43 | L | VISIT 2 | 2013-06-18T10:00 | PRE-BRONCHODILATOR ADMINISTRATION | 1 | -PT5M | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05 |
+| 2 | XYZ-001-001 | ABC001 | 2 | RV1 | FEV1 | Forced Expiratory Volume in 1 Second | 2.77 | L | 2.77 | 2.77 | L | VISIT 2 | 2013-06-18T10:00 | POST-BRONCHODILATOR ADMINISTRATION | 2 | PT20M | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05 |
+| 3 | XYZ-001-001 | ABC001 | 3 | RV1 | PTCREV | Percentage Reversibility | 13.99 | % | 13.99 | 13.99 | % | VISIT 2 | 2013-06-18T10:00 | | | | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05 |
+
+**`di.xpt`**（肺功能仪器械定义）
+
+| Row | STUDYID | DOMAIN | SPDEVID | DISEQ | DIPARMCD | DIPARM | DIVAL |
+|---:|---|---|---|---:|---|---|---|
+| 1 | XYZ | DI | ABC001 | 1 | TYPE | Device Type | SPIROMETER |
+
+**`relrec.xpt`**（通过 `RV1` 绑定三域记录级关系）
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
+|---:|---|---|---|---|---|---|---|
+| 1 | XYZ | AG | XYZ-001-001 | AGSPID | RV1 | | 1 |
+| 2 | XYZ | RE | XYZ-001-001 | REGRPID | RV1 | | 1 |
+| 3 | XYZ | CM | XYZ-001-001 | CMSPID | RV1 | | 1 |
+
+> [!note] 注意观察 Example 2 的两个精妙细节
+> 1. `cm.xpt` 的 `CMTRT` 与 `CMCAT` 都填 `"SHORT-ACTING BRONCHODILATOR"`——这是预指定**药组**（而非单药）的标准表达（IG §4.5.7 / CM Ex5 同理）。
+> 2. `re.xpt` 中 `REDTC` 是评估日期时间，而 `RERFTDTC`（`2013-06-18T10:05`）正好等于 `ag.xpt` 的 **`AGSTDTC`**，跨表精确吻合！
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 AG Spec 的必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Dataset=`AG`、Label=`Procedure Agents`、Class=`INTERVENTIONS`、Keys=`STUDYID, USUBJID, AGTRT, AGSTDTC`、Repeating=`Yes`。 |
+| **`Variables`** | 严格按 41 列官方物理顺序排列；**确认包含 `VISITNUM`（Exp）**；`AGDOSFRQ` Role 填 **`Record Qualifier`**；`AGROUTE` 按锁定规则库（IG 3.4 Final PDF 为 `Variable Qualifier`）；区分 7 个 `Num` 列与 34 个 `Char` 列。 |
+| **`Methods`** | 写明 **AG vs CM/PR/EX 的分域判定规则**、**`AGTRT` 剥离剂量/剂型的清洗逻辑**、**预指定项 `AGPRESP`/`AGOCCUR`/`AGSTAT`/`AGREASND` 处理逻辑**、**激发剂标识规则（供 `DM.RFCSTDTC`/`RFCENDTC` 调用）**、`AGSTDY`/`AGENDY` 算法、与 `PR`/`RE` 关联键生成规则。 |
+| **`CodeLists`** | 绑定 `(NY)`/`(ND)`/`(UNIT)`/`(FRM)`/`(FREQ)`/`(ROUTE)`/`(EPOCH)`/`(STENRF)`；若使用 WHO Drug 编码 `AGDECOD`/`AGCLAS`，配置 `ExternalCodeList` 并写明词典版本。 |
+
+### 8.2 SAS 编程核心派生模板（含激发剂给 DM 提供参考期）
+
+```sas
+/* 1. AG 核心清洗与研究日计算（假定已读入原始操作剂表 raw_ag 与 dm） */
+data ag_prep;
+    length STUDYID $20 DOMAIN $2 USUBJID $40 AGTRT AGDECOD $200
+           AGCAT $60 AGPRESP AGOCCUR $1 AGSTAT $8 AGREASND $200
+           AGDOSTXT $40 AGDOSU $40 AGDOSFRM $60 AGDOSFRQ $40 AGROUTE $60
+           AGSTDTC AGENDTC $20;
+    set raw_ag;
+
+    DOMAIN = 'AG';
+    /* 规范字符并去除首尾空格（AGTRT 严禁包含剂量/剂型） */
+    AGTRT = strip(upcase(raw_agent_name));
+
+    /* 预指定四件套逻辑校验兜底 */
+    if AGPRESP ne 'Y' then call missing(AGOCCUR);
+    if AGSTAT = 'NOT DONE' then call missing(AGOCCUR);
+    else call missing(AGREASND);
+
+    /* 研究日计算（无第 0 天；部分日期不计算） */
+    if lengthn(strip(AGSTDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
+        _stdt = input(substr(AGSTDTC, 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+        if not missing(_stdt) and not missing(_rfdt) then
+            AGSTDY = _stdt - _rfdt + (_stdt >= _rfdt);
+    end;
+    if lengthn(strip(AGENDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
+        _endt = input(substr(AGENDTC, 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+        if not missing(_endt) and not missing(_rfdt) then
+            AGENDY = _endt - _rfdt + (_endt >= _rfdt);
+    end;
+run;
+
+/* 2. 排序并生成唯一 AGSEQ */
+proc sort data=ag_prep;
+    by STUDYID USUBJID AGSTDTC AGENDTC VISITNUM AGTRT;
+run;
+
+data ag;
+    set ag_prep;
+    by STUDYID USUBJID;
+    if first.USUBJID then AGSEQ = 0;
+    AGSEQ + 1;
+run;
+
+/* 3. 激发试验专用：供 DM 派生 RFCSTDTC / RFCENDTC */
+/* 仅筛选真实施用的激发剂记录（剔除未发生 AGOCCUR='N'、NOT DONE 及非激发剂如造影剂） */
+proc sql;
+    create table dm_rfc_dates as
+    select STUDYID,
+           USUBJID,
+           min(AGSTDTC) as RFCSTDTC length=20,
+           max(coalescec(AGENDTC, AGSTDTC)) as RFCENDTC length=20
+    from ag
+    where upcase(AGCAT) = 'CHALLENGE AGENT'
+      and AGOCCUR ne 'N'
+      and AGSTAT ne 'NOT DONE'
+      and not missing(AGSTDTC)
+    group by STUDYID, USUBJID;
+quit;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `AG.USUBJID ⊆ DM.USUBJID`；`AGSTDY`/`AGENDY` 与 `DM.RFSTDTC` 严格对齐；**激发试验中 `DM.RFCSTDTC = min(AG.AGSTDTC)`、`DM.RFCENDTC = max(coalescec(AG.AGENDTC, AG.AGSTDTC))`（仅激发剂实际给药记录）**。 |
+| [[PR_操作与程序]] | AG 记“操作中施用的制剂”，PR 记“操作本身”。若同时存在，可通过 `AGLNKID`/`PRLNKID` 或 `RELREC` 核查一一/多对一关系及时间戳一致性。 |
+| [[CM_合并用药]] | 严格排查同一成分/同一时间点是否重复录入 CM 与 AG（治疗目的 → CM，操作目的 → AG）。如检查前 4 小时用药在 CM，检查中用药在 AG。 |
+| [[EX_暴露]] | 试验治疗不得误入 AG；方案激发剂不得误入 EX（否则污染 `DM.RFXSTDTC`/`RFXENDTC`）。 |
+| [[RE_呼吸系统发现]] / Findings | 给药后的检查结果（如 `RE.RERFTDTC`）应与 `AG.AGSTDTC` 吻合，且通过 `RELREC` 建立关联（见 Example 2）。 |
+| [[SV_受试者访视]] | `VISITNUM`/`VISIT` 须与 `SV` / `TV` 一致。 |
+| [[SE_受试者元素]] | 若填充 `EPOCH`/`TAETORD`，须落在该受试者 `SE` 对应时间区间内。 |
+| [[ML_餐食]] | 葡萄糖耐量试验施用的葡萄糖在 **AG**，不在 ML。 |
+| [[SUPP_补充限定]] / [[RELREC_记录关系]] | `SUPPAG` 的 `RDOMAIN='AG'`、`IDVAR='AGSEQ'`；`RELREC` 中 `IDVARVAL` 必须真实存在于 AG 对应列。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **分域** | 把造影剂、麻醉剂、检查中支扩剂放进 CM | 按“操作目的”归入 AG |
+| **分域** | 把受试者治疗用支扩剂或术后止痛药放进 AG | 按“治疗目的”归入 CM |
+| **主题** | `AGTRT` 写成 `"ALBUTEROL 2 PUFF"` | 拆为 `AGTRT="ALBUTEROL"`、`AGDOSE=2`、`AGDOSU="PUFF"`、`AGDOSFRM="AEROSOL"` |
+| **结构** | 一次 BAC 4 个递增剂量压缩成 1 行 | 每剂一行，`AGSEQ` 递增，用 `AGSPID`/`AGGRPID` 绑定 |
+| **必填/Exp** | `AGTRT` 为空；漏建 `VISITNUM` 列 | `AGTRT` 为 Req；**`VISITNUM` 在 AG 是 Exp，务必保留** |
+| **预指定** | 非预指定制剂填了 `AGOCCUR`；`AGSTAT="NOT DONE"` 缺 `AGREASND` | 非预指定 `AGOCCUR` 必空；未作答时 `AGOCCUR` 空、`AGSTAT="NOT DONE"` + `AGREASND` |
+| **联动** | 激发试验未过滤造影剂直接算 `DM.RFCSTDTC` | 严格限定激发剂（如 `AGCAT="CHALLENGE AGENT"`）且排除 `AGOCCUR="N"` / `NOT DONE` |
+| **时间** | `AGENDTC < AGSTDTC`；`AGSTDY` 出现 0；强行补全部分日期 | 起止逻辑正确；无第 0 天；保留部分日期且不算 `--DY` |
+| **CT** | `AGROUTE="INHALATION"` | 按 `(ROUTE)` 标准填 `"RESPIRATORY (INHALATION)"` |
+| **关联** | 给了沙丁胺醇、出了 FEV1，无 `AGSPID`/`RELREC` 键 | 用 `RV1` 等标识在 `RELREC` 完整关联 AG、RE、CM |
+
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
+
+| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+|---|---|---|
+| `SD0002` / `SD1001`（缺少 Req `AGTRT` 或 Exp `VISITNUM`） | `AGTRT` 为空或未输出 `VISITNUM` | **真错，必改**。注意 Interventions 中 `AG.VISITNUM` 独为 Exp。 |
+| `SD0059` / `CT2001`（`AGDOSU`/`AGROUTE`/`AGDOSFRM` 非 CT） | 自由文本未映射标准术语（如 `INHALATION`） | **真错，必改**；确属 Extensible 码表新增单位（如特殊生物测定单位），确认后在 Define-XML 注明扩展项。 |
+| `SD1115` / `SD1079`（`AGSTAT="NOT DONE"` 逻辑冲突） | 同时填了 `AGOCCUR` 或缺 `AGREASND` | **真错，必改**。未答时 `AGOCCUR` 必须为空且补 `AGREASND`。 |
+| `SD0063` / `DD0001`（变量 Role 与规范库不一致） | v3.3 沿用 `AGDOSFRQ` 为 `Variable Qualifier` | **真错，必改**。v3.4 中 `AGDOSFRQ` Role 必须为 **`Record Qualifier`**。 |
+| `SD0003`（`AGENDTC` 早于 `AGSTDTC`） | 录入错误或时间跨日处理不当 | **真错，必改**。核实源数据并提 Query。 |
+| `SD0083`（`USUBJID` 在 DM 找不到） | 孤儿受试者 | **真错，必改**。 |
+| `SD1232`（`AGDECOD` 词典未在 Define 声明） | 使用了 WHO Drug 但漏配 `ExternalCodeList` | **真错，必改**。在 Define-XML 补齐词典名与版本。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.455）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **变量数量** | 41 个标准变量 | 41 个标准变量（无增删） | 维持 41 列结构 |
+| **`AGDOSFRQ` Role** | `Variable Qualifier` | **`Record Qualifier`**（Appendix E 6.1 明确变更，与 SDTM v2.0 对齐） | 更新 Variables Spec 与 Define-XML 中 `AGDOSFRQ` Role |
+| **`AGROUTE` Role** | `Variable Qualifier` | **SDTMIG v3.4 Final PDF（p.93）规范表仍为 `Variable Qualifier`**（部分旧笔记误写为 Record Qualifier；若后续项目锁定含勘误的 CDISC Library 版本，按目标 P21 规则核对） | 默认按 v3.4 Final 原表填 `Variable Qualifier`，跑 P21 确认 |
+| **激发剂与 DM 联动** | `DM` 无激发剂参考期 | `DM` 新增 **`RFCSTDTC` / `RFCENDTC`**（Perm），固定源自 AG 激发剂记录 | 激发试验须确保 `AGCAT` 区分激发剂并收集完整 `AGSTDTC`/`AGENDTC` |
+| **ISO 8601 格式说明** | 笼统写 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Variables Spec Format 列 |
+| **通用变量 `--REASOC`** | 仅作补充限定词 | 晋升为 SDTM v2.0 标准变量（可按需借用 `AGREASOC`） | 预指定未施用且收集了原因时优先用 `AGREASOC` 而非 `SUPPAG` |
+| **结构 / Key / 示例** | 相同 | 不变（`Example 1`、`Example 2` 延续） | `TS` 中升级 `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| 6.1 Interventions 导语 & AG Description / Specification（41 变量） | 92–94 |
+| AG Assumptions 1–5（目的、结构、编码、预指定、不常用变量） | 94–95 |
+| AG Example 1（支气管激发试验 BAC 递增过敏原） | 95–96 |
+| AG Example 2（可逆性试验 `CM + AG + RE + DI + RELREC` 5 域联表） | 96–97 |
+| DM 激发剂参考期 `RFCSTDTC` / `RFCENDTC`（Assumption 10c） | 63, 67 |
+| 通用规则：4.2.8.3 多值限定 / 4.4.7 相对时间 / 4.5.6 `--REASOC` | 35 / 47–48 / 57 |
+| Appendix E（6.1 Interventions `--DOSFRQ`/`--DOSRGM` 角色变更） | 455 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：受试者在做支气管扩张可逆性试验前 4 小时，因胸闷自己吸了一次沙丁胺醇；检查中又由护士给了 2 puff 沙丁胺醇。这两次同一个成分分别放哪个域？
+> 前者是**治疗/缓解症状** → 放 **[[CM_合并用药]]**（如 `CMEVLINT = "-PT4H"`）；后者是**完成检查的一部分** → 放 **AG**。判断依据是“给药目的”，不是药名。
+
+> [!question]- 题 2：在 SDTMIG v3.4 中，哪两个新增的 `DM` 变量直接由 `AG` 派生？如何取极值？
+> **`DM.RFCSTDTC`** 和 **`DM.RFCENDTC`**（仅用于方案规定了激发剂的试验）。`RFCSTDTC` = 实际施用激发剂记录中最早的 `AGSTDTC`；`RFCENDTC` = 最晚的 `AGENDTC`（若缺失则回退取最晚的 `AGSTDTC`）。若 AG 里同时有造影剂或麻醉剂，**必须先过滤出激发剂**。
+
+> [!question]- 题 3：在 `AG` 域规范表中，`VISITNUM` 的 Core 是 `Perm` 还是 `Exp`？`AGSTDTC` 呢？
+> **`VISITNUM` 是 `Exp`**（在 Interventions 类中少见，务必建列）；**`AGSTDTC` / `AGENDTC` 均是 `Perm`**（但激发试验或需排序时项目中必须收集）。
+
+> [!question]- 题 4：v3.4 中 `AGDOSFRQ` 的 Role 是什么？`AGROUTE` 在 SDTMIG v3.4 Final PDF 规范表里又是什么？
+> `AGDOSFRQ` 在 v3.4 中正式变更为 **`Record Qualifier`**（Appendix E 6.1 明确规定）；`AGROUTE` 在 SDTMIG v3.4 Final PDF 原表（p.93）中**仍标注为 `Variable Qualifier`**。
+
+> [!question]- 题 5：糖尿病筛查做口服葡萄糖耐量试验（OGTT）时喝的 75 g 葡萄糖溶液，应该放 `ML`（餐食）、`CM` 还是 `AG`？
+> **放 `AG`**。IG 在 [[ML_餐食]] 域假设中明确：葡萄糖耐量试验给的葡萄糖归 AG（而用于治疗低血糖的食物/饮料归 CM，日常餐食归 ML）。
+
+> [!question]- 题 6：为什么一次支气管激发试验（BAC）依次给了生理盐水和 3 个递增剂量草花粉，要记 4 条 AG 而不是压缩成 1 条 `PR`？
+> AG 的设计初衷之一就是支持**单次操作多剂给药**（Assumption 1c），每剂一条才能准确保存各自递增的 `AGDOSE`、`AGSTDTC`/`AGENDTC` 与先后顺序。
+
+> [!question]- 题 7：受试者因急性感染取消了预指定的支气管激发试验（问到了，确定没给激发剂，且记录了取消原因）和“漏问没答”两种情况，分别怎么填？
+> ① **明确没给且有原因**：`AGPRESP = "Y"`、`AGOCCUR = "N"`、原因放入借用的 **`AGREASOC`**（v3.4 晋升标准变量），`AGSTAT` 留空。  
+> ② **问题没回答**：`AGPRESP = "Y"`、`AGOCCUR` 留空、**`AGSTAT = "NOT DONE"`**、原因放入 **`AGREASND`**。
 
 ---
 
@@ -297,7 +488,10 @@ AG 的错误几乎都围绕“**目的判断**”和“**关联缺失**”。目
 - [[PR_操作与程序]]
 - [[CM_合并用药]]
 - [[EX_暴露]]
+- [[ML_餐食]]
+- [[SU_物质使用]]
 - [[RE_呼吸系统发现]]
+- [[DI_器械标识]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
 - [[09_DefineXML与Pinnacle21]]

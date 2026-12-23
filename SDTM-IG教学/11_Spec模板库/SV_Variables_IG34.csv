@@ -1,0 +1,26 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,SV,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,SV,DOMAIN,Domain Abbreviation,Char,2,SV,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""SV""。与该观察最相关的域缩写，也用作变量前缀以确保合并时唯一。"
+3,SV,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须与 DM.USUBJID 完全一致。
+4,SV,VISITNUM,Visit Number,Num,8,,Topic,Req,Assigned / Derived,Standard,临床接触编号（VISIT 的数值版，用于排序和跨域关联）。同一受试者每个 VISITNUM 必须唯一（Assumption 2）；计划外访视用小数编号插入（如 4.1）。
+5,SV,VISIT,Visit Name,Char,40,,Synonym Qualifier,Perm,Assigned / Derived,Standard,方案定义的临床接触名称（如 SCREEN、DAY 1、WEEK 4）。计划访视须与 TV.VISIT 一致；计划外访视可留空。
+6,SV,SVPRESP,Pre-specified,Char,1,(NY),Variable Qualifier,Exp,Assigned,Standard,"v3.4 新增。指示访视是否为方案预先计划（即 TV 中定义的访视）。计划访视填 ""Y""；计划外访视留空（Assumption 4a/4c）。注意 Role 为 Variable Qualifier！"
+7,SV,SVOCCUR,Occurrence,Char,1,(NY),Record Qualifier,Exp,CRF / Derived,Standard,"v3.4 新增。记录计划访视是否实际发生（""Y"" 或 ""N""）。计划外访视留空（Assumption 4b/4c）。SVOCCUR = ""N"" 仅用于受试者退出/死亡/筛败前预期发生的计划访视（Assumption 3 & 16）。"
+8,SV,SVREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Standard,"v3.4 新增。SVOCCUR 取值的原因。当 SVOCCUR = ""N"" 时，用于说明该计划访视未发生的原因（自由文本）。"
+9,SV,SVCNTMOD,Contact Mode,Char,40,(CNTMODE),Record Qualifier,Perm,CRF,Standard,"v3.4 新增。访视开展方式（C171445，可扩展），如 ""IN PERSON""、""TELEPHONE CALL""、""REMOTE AUDIO VIDEO""、""IVRS""。多接触方式参考 IG §4.2.8.3（Assumption 7）。"
+10,SV,SVEPCHGI,Epi/Pandemic Related Change Indicator,Char,1,(NY),Record Qualifier,Perm,CRF / Assigned,Standard,v3.4 新增。指示本次访视是否因流行病或大流行（如 COVID-19）而发生变更（如改为远程、改期等）。
+11,SV,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,计划访视研究日（整数，来自 TV.VISITDY）。计划外访视不得填写（Assumption 8）。
+12,SV,SVSTDTC,Start Date/Time of Observation,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Derived,Standard,访视实际开始日期时间（ISO 8601）。筛选期从评估日期推导时须排除知情同意前的历史检查日期（Assumption 13）。未发生计划访视（SVOCCUR = N）留空。
+13,SV,SVENDTC,End Date/Time of Observation,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Derived,Standard,访视实际结束日期时间（ISO 8601）。单日访视复制 SVSTDTC；跨天访视（常见于筛选期）须反映真实起止跨度（Assumption 11）。未发生计划访视留空。
+14,SV,SVSTDY,Study Day of Start of Observation,Num,8,,Timing,Perm,Derived,Standard,访视实际开始研究日（相对 DM.RFSTDTC，整数，无第 0 天）。与 VISITDY 对比可识别超窗；部分日期或 RFSTDTC 为空（如筛败）时留空（Assumption 9）。
+15,SV,SVENDY,Study Day of End of Observation,Num,8,,Timing,Perm,Derived,Standard,访视实际结束研究日（相对 DM.RFSTDTC，整数，无第 0 天）。部分日期或 RFSTDTC 为空时留空（Assumption 10）。
+16,SV,SVUPDES,Description of Unplanned Visit,Char,200,,Record Qualifier,Perm,CRF,Standard,描述计划外访视中发生的情况或原因（如 EVALUATION OF AE）。仅限计划外访视填写；v3.4 Role 为 Record Qualifier（由 v3.3 Synonym Qualifier 变更）。
+16.1,SV,SVSEQ,Sequence Number,Num,8,,Identifier,Perm,Derived,Additional (Assumption 14),允许追加的 Identifier 变量（SV 标准表无 SVSEQ）。插入位置：USUBJID 之后、VISITNUM 之前。
+16.2,SV,SVGRPID,Group Identifier,Char,40,,Identifier,Perm,Assigned / Derived,Additional (Assumption 14),允许追加的 Identifier 变量。插入位置：Identifier 区末尾、VISITNUM 之前。
+16.3,SV,SVREFID,Reference Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 14),允许追加的 Identifier 变量。插入位置：Identifier 区末尾、VISITNUM 之前。
+16.4,SV,SVSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 14),允许追加的 Identifier 变量。插入位置：Identifier 区末尾、VISITNUM 之前。
+16.5,SV,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Additional (Assumption 15a),谨慎追加：若添加，必须取访视开始时（而非结束时）对应的 TAETORD。插入位置：Timing 区、SVSTDTC 之前。
+16.6,SV,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Additional (Assumption 15a),谨慎追加：若添加，必须取访视开始时（而非结束时）对应的 EPOCH。插入位置：TAETORD 之后、SVSTDTC 之前。
+16.7,SV,SVDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 15b),"谨慎追加：已发生访视通常不需要；但当 SVPRESP = ""Y"" 且 SVOCCUR = ""N"" 时，可用于记录“获知/登记该访视未发生”的日期。"
+16.8,SV,SVDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (Assumption 15b),"谨慎追加：对应 SVDTC 的研究日（当 SVPRESP = ""Y"" 且 SVOCCUR = ""N"" 记录未发生登记日时可用）。"
+16.9,SV,SVDUR,Duration of Visit,Char,20,ISO 8601 duration,Timing,Perm,CRF,Additional (Assumption 15c),谨慎追加：仅当访视持续时间为直接收集（非派生）时允许添加。

@@ -1,0 +1,11 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,SM,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号，全库所有域取值必须一致。
+2,SM,DOMAIN,Domain Abbreviation,Char,2,SM,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 本域两字符缩写，固定填 ""SM""（C66734）。"
+3,SM,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 跨研究唯一受试者标识，必须存在于 DM.USUBJID 中。
+4,SM,SMSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number to ensure uniqueness of subject records. Should be assigned to be consistent chronological order. 同一受试者内唯一序号，建议按时间先后顺序从 1 递增。
+5,SM,MIDS,Disease Milestone Instance Name,Char,40,*,Topic,Req,Derived / Assigned,Standard,"Name of the specific disease milestone. For types of disease milestones that can occur multiple times, the name will end with a sequence number. Example: ""HYPO1"". 同一受试者内必须唯一，并与父域里程碑记录的 MIDS 完全一致。见 Assumption 2 & Section 4.4。"
+6,SM,MIDSTYPE,Disease Milestone Type,Char,40,*,Record Qualifier,Req,Assigned / Derived,Standard,"The type of disease milestone. Example: ""HYPOGLYCEMIC EVENT"". 必须精确等于试验设计域 TM 中的 MIDSTYPE。见 Assumption 1。"
+7,SM,SMSTDTC,Start Date/Time of Milestone,Char,20,ISO 8601 datetime or interval,Timing,Exp,Derived,Standard,Start date/time of milestone instance (if milestone is an intervention or event) or date of milestone (if Milestone is a finding). 复制自父域 --STDTC 或 --DTC；Assumption 3a 强调为关键时间、必须填写（可为部分日期）。
+8,SM,SMENDTC,End Date/Time of Milestone,Char,20,ISO 8601 datetime or interval,Timing,Exp,Derived,Standard,End date/time of disease milestone instance. 复制自父域 --ENDTC；Finding 无结束时间或事件尚未结束/未收集时留空。见 Assumption 3c。
+9,SM,SMSTDY,Study Day of Start of Milestone,Num,8,,Timing,Exp,Derived,Standard,"Study day of start of disease milestone instance, relative to the sponsor-defined RFSTDTC. 整数、无第 0 天；SMSTDTC 仅含年或年月（部分日期）时不计算。见 Assumption 3b。"
+10,SM,SMENDY,Study Day of End of Milestone,Num,8,,Timing,Exp,Derived,Standard,"Study day of end of disease milestone instance, relative to the sponsor-defined RFSTDTC. 整数、无第 0 天；SMENDTC 为空或仅含年/年月时不计算。见 Assumption 3d。"

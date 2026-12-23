@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 事件类
   - HO
+  - Spec参考
 category: 事件类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -12,250 +13,430 @@ related:
   - "[[00_SDTM教程总索引]]"
   - "[[AE_不良事件]]"
   - "[[DS_处置]]"
+  - "[[MH_病史]]"
   - "[[PR_操作与程序]]"
+  - "[[CM_合并用药]]"
+  - "[[DM_人口学]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
+  - "[[09_DefineXML与Pinnacle21]]"
+  - "[[10_版本差异_v3.3与v3.4]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # HO 医疗接触（Healthcare Encounters）
 
-> 一句话：HO 记录受试者“接触医疗系统”这件事本身——住院、住护理院、康复机构、门诊手术、急诊等，一次接触一行；它不记录接触的原因（原因在 AE/MH 等域），也不记录治疗过程（过程在 PR/CM 等域）。
->
-> 读者定位：零基础。读完能判断一次住院该不该进 HO、`HOTERM` 该写“地点”还是“原因”、入院/出院日期怎么填、原因和机构名放哪里。
+> [!summary] 定位：写 HO Spec 的单点参考手册（无需再翻 IG 3.4）
+> - HO 记录受试者的**住院与门诊医疗接触本身**（医院、ICU、护理院、康复机构、门诊手术、急诊、心导管室等），**一次接触一行**；`HOTERM` 通常写**地点/场所**（如 `HOSPITAL`），原因放 **`SUPPHO`**（`HOINDC`/`HOREAS`）或 `AE`/`MH`。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.5（PDF 第 167–171 页）** 及 **Appendix E（p.456）** 的全部元数据、**28 个标准变量逐字规范**、**5 条 Assumptions**（突出 **v3.4 修正引用 Events qualifiers 而非 Findings qualifiers**）、**2 个官方 Examples（含完整 `SUPPHO` 表）**、**与 `AE`（`AESHOSP='Y'`）的 `RELREC` 关联实战及 P21/cSDRG 对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[HO_Variables_IG34.csv](../11_Spec模板库/HO_Variables_IG34.csv)（28 标准变量 + 1 Notes 引用变量 `HOMODIFY`）。
 
-分类：事件类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[AE_不良事件]]、[[DS_处置]]、[[PR_操作与程序]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-HO（Healthcare Encounters，医疗接触）是 Events 类中记录“住院和门诊医疗接触”的域。它回答：
-
-- 受试者接触了什么类型的医疗机构/场所（`HOTERM`）；
-- 什么时候入院/开始、什么时候出院/结束（`HOSTDTC`、`HOENDTC`）；
-- 这次接触属于初次住院、再次住院还是随访期照护（`HOCAT`/`HOSCAT`）；
-- 接触持续多久（`HODUR`，若直接收集）。
-
-典型场景：
-
-- 住院、住护理院、康复机构、临终关怀机构；
-- 门诊手术、日间手术；
-- 急诊就诊、心导管室检查；
-- 因转院、转科产生的多次接触；
-- 随访期的物理治疗、家庭护理等。
-
-**什么时候用 HO**：
-
-- 方案要求收集医疗资源使用（healthcare resource utilization）时。
-- 需要单独分析“住院次数/住院天数”时。
-- AE 导致住院，需要把“住院”这一接触与 AE 分开记录时。
-
-**什么时候不用 HO**：
-
-- **接触的原因**（如肺炎、心衰、卒中）不进 HO 的 `HOTERM`；原因若是 AE，进 [[AE_不良事件]]；若是既往病史，进 [[MH_病史]]。HO 可通过 SUPPHO 的 `HOINDC` 关联“本次接触的医学指征”。
-- **接触期间做的操作/手术**进 [[PR_操作与程序]]；用的药进 [[CM_合并用药]]。
-- **研究状态/退出**进 [[DS_处置]]。
-- 不良事件本身进 [[AE_不良事件]]；HO 只记录“住过院”这个接触。
-- 方案偏离进 [[DV_方案偏离]]。
-
-**接触信息分别放哪里**
-
-| 想记录的信息 | 放哪里 | 示例 |
-|---|---|---|
-| 接触地点/场所 | HO 的 `HOTERM` | `HOSPITAL`、`NURSING HOME`、`ICU` |
-| 医学指征/原因 | SUPPHO 的 `HOINDC` | `CONGESTIVE HEART FAILURE`、`STROKE` |
-| 非医学原因 | SUPPHO 的 `HOREAS` | `ANNUAL CHECKUP`、`REHABILITATION` |
-| 机构/提供者名称 | SUPPHO 的 `HONAM` | `ROOSEVELT HOSPITAL` |
-| 入院/出院日期 | `HOSTDTC` / `HOENDTC` | `2024-03-10` / `2024-03-16` |
-| 住院期间的操作 | PR | 冠脉造影、气管插管 |
-| 住院期间用的药 | CM | 抗生素、利尿剂 |
-| 导致住院的 AE | AE | 肺炎、心衰加重 |
-
-这张表的用途是防止“一个信息找不到家”时随手塞进 `HOTERM`。只要先问“这是地点、原因、机构、日期还是操作”，大多数 HO 记录都能一次写对。
-
-> **零基础提示：HO 记“去了哪里”，不是“为什么去”。**
-> 源表 Assumption 明确说，`HOTERM` 通常描述医疗接触的**地点/场所**，例如写 `HOSPITAL`（医院），而不是 `HOSPITALIZATION`（住院这件事）。为什么住院（如 `CONGESTIVE HEART FAILURE`）应放 SUPPHO 的 `HOINDC`，或放 AE/MH。把原因写进 `HOTERM` 会让“住院次数”统计混入疾病名称。
+分类：事件类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[AE_不良事件]]、[[DS_处置]]、[[MH_病史]]、[[PR_操作与程序]]、[[CM_合并用药]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 2. 数据集结构
+## 1. HO 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院统计与医疗资源使用（HCRU）分析的域，回答四个问题：
+1. **接触了什么医疗场所**：`HOTERM`（如 `HOSPITAL`、`ICU`、`NURSING HOME`、`REHABILITATION FACILITY`）。
+2. **属于哪类接触**：`HOCAT` / `HOSCAT`（如 `INITIAL HOSPITALIZATION`、`REPEAT HOSPITALIZATION`、`FOLLOW-UP CARE`）。
+3. **何时入院/出院、持续多久**：`HOSTDTC`、`HOENDTC`、`HODUR`、`HOENRTPT`/`HOENTPT`。
+4. **是否预先列出询问**：`HOPRESP`、`HOOCCUR`、`HOSTAT`、`HOREASND`。
+
+| ✅ 放 HO | ❌ 不放 HO（应放哪里） |
 |---|---|
-| 所属类别 | Events（事件类域） |
-| 数据集文件 | `ho.xpt` |
-| 数据集 Label | Healthcare Encounters |
-| 数据集版本 | SDTMIG 3.4（对应 SDTM 2.0） |
-| 结构（one record per …） | **One record per healthcare encounter per subject**（每个受试者的每次医疗接触一行） |
-| Key 变量 | `STUDYID, USUBJID, HOTERM, HOSTDTC`（取自 v3.4 structures.txt） |
-| 是否有 `--SEQ` | **有**，`HOSEQ` 为 Req，受试者内唯一 |
-| 典型记录量级 | 取决于研究；医疗资源使用研究可达几十条/受试者，普通研究可能很少 |
-| 排序 | 通常按 `USUBJID, HOSEQ` 或 `USUBJID, HOSTDTC` |
-| 变量前缀 | `HO` |
+| 住院（普通病房/ICU）、再次住院、转院/转科接触 | 导致住院的**医学原因/不良事件** → [[AE_不良事件]]（`AESHOSP = 'Y'`）或 [[MH_病史]] |
+| 护理院、康复机构、专业护理机构（SNF）入住 | 接触的医学指征/非医学原因/机构名称 → **`SUPPHO`**（`HOINDC`/`HOREAS`/`HONAM`） |
+| 急诊就诊、日间/门诊手术、门诊物理治疗、心导管室 | 住院期间进行的手术/操作 → [[PR_操作与程序]] |
+| 医疗资源使用（HCRU）收集的计划外医疗接触 | 住院期间使用的药物 → [[CM_合并用药]] |
+| 预指定清单询问“是否住过院”（`HOPRESP = 'Y'`） | 研究退出/完成/死亡等处置状态 → [[DS_处置]]；方案偏离 → [[DV_方案偏离]] |
 
-**什么进 HO、什么不进**：
+**一次住院相关的全部信息分别放哪里？**
 
-- 进：住院、护理院、康复机构、门诊手术、急诊、心导管室等“接触”本身，以及入院/出院日期、接触类别。
-- 不进：接触原因（AE/MH/SUPPHO）、操作过程（PR）、用药（CM）、研究处置（DS）、方案偏离（DV）。
+| 信息类型 | 归属位置 | 示例 |
+|---|---|---|
+| 接触地点/场所 | `HO.HOTERM` | `HOSPITAL`、`ICU`、`NURSING HOME`、`CARDIAC CATHETERIZATION LABORATORY` |
+| 医学指征/原因 | **`SUPPHO`（`QNAM = HOINDC`）** | `CONGESTIVE HEART FAILURE`、`ATRIAL FIBRILLATION`、`STROKE` |
+| 非医学原因（如体检/康复） | **`SUPPHO`（`QNAM = HOREAS`）** | `REHABILITATION`、`ANNUAL CHECKUP` |
+| 医疗机构/提供者名称 | **`SUPPHO`（`QNAM = HONAM`）** | `GENERAL HOSPITAL`、`EMERSON HOSPITAL`、`ROOSEVELT HOSPITAL` |
+| 入院 / 出院日期时间 | `HO.HOSTDTC` / `HO.HOENDTC` | `2024-03-10` / `2024-03-16`（ICU 可精确到时分） |
+| 住院期间做的操作/用的药 | `PR` / `CM` | 冠脉造影、利尿剂 |
+| 导致住院的 AE | `AE`（标记 `AESHOSP = 'Y'`） | 急性心衰、肺炎（与 `HO` 用 `RELREC` 关联） |
 
-**同一受试者可以有多次同类型接触**。例如两次住院、两次门诊手术，各建一条记录，用 `HOSEQ` 区分；不要合并成一条“住院 2 次”。若需要表达“同一次住院内的转科/转院”，按项目定义拆成多条接触记录，并用 `HOGRPID` 或时间衔接说明关系。
+> [!tip] 零基础口诀：**HO 记“去了哪里”，不是“为什么去”**
+> Assumption 2 明确规定：`HOTERM` 通常写地点/场所（如 **`HOSPITAL`**），而不要写 `"HOSPITALIZATION"`（住院动作）或 `"PNEUMONIA"`（疾病原因）。原因之所以不直接建列在 `HO`，是因为 `--INDC` 属于 **Interventions** 类变量、`--NAM` 属于 **Findings** 类变量，均不是 Events 域标准变量，必须通过 `SUPPHO` 表达（Assumption 3 & 4）。
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-以下按 v3.4 规范表顺序列出 **全部 28 个变量**，包括全部 `Perm` 变量。
+### 2.1 `Datasets` 表标准元数据
 
-### 3.1 标识类（Identifier）
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `HO` | 域缩写大写 |
+| Filename | `ho.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Healthcare Encounters` | ≤40 字符 |
+| Class | `EVENTS` | 事件类域 |
+| Structure | `One record per healthcare encounter per subject` | 每个受试者的每次医疗接触一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者可有多条（如转科、再次住院） |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `HOTERM`, `HOSTDTC` | 取自 IG 3.4 `ALL_Datasets` 结构 Key；行唯一性另由 `HOSEQ` 保证 |
+| 排序建议 | `USUBJID`, `HOSEQ`（或 `USUBJID`, `HOSTDTC`, `HOSEQ`） | |
+| 配套数据集 | `SUPPHO`（`suppho.xpt`） | 存放 `HOINDC`、`HOREAS`、`HONAM` 等标准推荐补充限定词 |
+| 标准变量总数 | **28 个** | **Req 5 / Exp 1 / Perm 22**；**Char 23 / Num 5**（`HOSEQ`/`TAETORD`/`HODY`/`HOSTDY`/`HOENDY` 为 Num） |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
+> [!note] HO 只有 1 个 `Exp` 变量：`HOSTDTC`！
+> 除 5 个 `Req`（`STUDYID`/`DOMAIN`/`USUBJID`/`HOSEQ`/`HOTERM`）外，只有入院/开始时间 **`HOSTDTC`** 是 `Exp`；`HOENDTC`、`HODECOD`、`HODUR` 等均为 `Perm`。
+
+### 2.2 允许追加的常见变量（`HODECOD` Notes & Assumption 5）
+
+| 变量名 | 官方 Variable Label | Type | Role | 来源依据 | 精确插入位置 |
+|---|---|---|---|---|---|
+| `HOMODIFY` | `Modified Reported Term` | Char | Synonym Qualifier | `HODECOD` 的 CDISC Notes 直接提及（`HOTERM or HOMODIFY`） | `HOTERM` 之后、`HODECOD` 之前 |
+
+> [!danger] HO 通常**不使用**的 21 个 Events 类限定词（Assumption 5，v3.4 勘误）
+> `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--BODSYS`, `--LOC`, `--SEV`, `--TOX`, `--TOXGR`, `--PATT`, `--CONTRT`（注：原文 p.169 列出 20 个词干，严禁给 HO 加 `HOSER`、`HOSEV`、`HOBODSYS`、`HOLOC` 等变量）。
+
+---
+
+## 3. 28 个标准变量全量规范表（Variables Spec 直接抄）
+
+### 3.1 功能分组速记导航（3 组共 28 个）
+
+| 分组 | 回答的问题 | 包含变量 | 数量 |
+|---|---|---|---|
+| ① 标识类（Identifier） | 哪项研究、谁、第几次、同组转科吗？ | `STUDYID`、`DOMAIN`、`USUBJID`、`HOSEQ`、`HOGRPID`、`HOREFID`、`HOSPID` | 7 |
+| ② 主题与限定词（Topic & Qualifiers） | 什么场所、编码、类别、预指定/发生状态？ | `HOTERM`、`HODECOD`、`HOCAT`、`HOSCAT`、`HOPRESP`、`HOOCCUR`、`HOSTAT`、`HOREASND` | 8 |
+| ③ 时间类（Timing） | 何时收集/入出院、研究日、持续多久、相对时间？ | `TAETORD`、`EPOCH`、`HODTC`、`HOSTDTC`、`HOENDTC`、`HODY`、`HOSTDY`、`HOENDY`、`HODUR`、`HOSTRTPT`、`HOSTTPT`、`HOENRTPT`、`HOENTPT` | 13 |
+
+### 3.2 官方物理顺序 28 变量逐字规范表
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[HO_Variables_IG34.csv](../11_Spec模板库/HO_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
+
+|   # | Variable Name | 官方 Variable Label                       | Type    | CT / Codelist / Format¹         | Role               | Core    | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则                                                                                                            |
+| --: | ------------- | --------------------------------------- | ------- | ------------------------------- | ------------------ | ------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+|   1 | `STUDYID`     | Study Identifier                        | Char    | —                               | Identifier         | **Req** | Protocol       | 研究唯一编号；全库一致。                                                                                                                     |
+|   2 | `DOMAIN`      | Domain Abbreviation                     | Char    | `HO`                            | Identifier         | **Req** | Assigned       | 域两字符缩写，固定填 `"HO"`。                                                                                                               |
+|   3 | `USUBJID`     | Unique Subject Identifier               | Char    | —                               | Identifier         | **Req** | Derived        | 全局唯一受试者编号；须存在于 `DM.USUBJID`。                                                                                                     |
+|   4 | `HOSEQ`       | Sequence Number                         | **Num** | —                               | Identifier         | **Req** | Derived        | 受试者内唯一记录序号，可为任意有效数字；常用于 `SUPPHO`/`RELREC`。                                                                                  |
+|   5 | `HOGRPID`     | Group ID                                | Char    | —                               | Identifier         | Perm    | Derived        | 将同一受试者下相关接触记录串联成一组（如同次住院转科）。                                                                                                     |
+|   6 | `HOREFID`     | Reference ID                            | Char    | —                               | Identifier         | Perm    | CRF / External | 内部或外部医疗接触标识（如住院病历号）。                                                                                                             |
+|   7 | `HOSPID`      | Sponsor-Defined Identifier              | Char    | —                               | Identifier         | Perm    | CRF            | 申办方自定义标识（如 Healthcare Encounters CRF 页面行号）。                                                                                      |
+|   8 | `HOTERM`      | Healthcare Encounter Term               | Char    | —                               | **Topic**          | **Req** | CRF            | 医疗接触原文或预印术语。Assumption 2：通常描述地点/场所（如 `"HOSPITAL"` 而非 `"HOSPITALIZATION"`）。                                                    |
+|   9 | `HODECOD`     | Dictionary-Derived Term                 | Char    | `(HODECOD)`                     | Synonym Qualifier  | Perm    | Derived        | 词典或申办方派生的 `HOTERM`（或借用 `HOMODIFY`）文本描述。IG 3.4 规范表标注 `(HODECOD)`（对应 CDISC CT `C171444`，按项目锁库版本核对）。                            |
+|  10 | `HOCAT`       | Category for Healthcare Encounter       | Char    | `*`                             | Grouping Qualifier | Perm    | CRF / Assigned | 接触大类。例：`INITIAL HOSPITALIZATION`、`REPEAT HOSPITALIZATION`、`FOLLOW-UP CARE`。                                                    |
+|  11 | `HOSCAT`      | Subcategory for Healthcare Encounter    | Char    | `*`                             | Grouping Qualifier | Perm    | CRF / Assigned | `HOCAT` 的进一步细分。                                                                                                                  |
+|  12 | `HOPRESP`     | Pre-Specified Healthcare Encounter      | Char    | `(NY)`                          | Variable Qualifier | Perm    | Assigned / CRF | `"Y"` 表示该接触在 CRF 上预先列出；自发自由文本报告时为空。                                                                                              |
+|  13 | `HOOCCUR`     | Healthcare Encounter Occurrence         | Char    | `(NY)`                          | Record Qualifier   | Perm    | CRF            | 征集/预指定接触是否发生（`"Y"`/`"N"`）；自发报告为空。                                                                                                 |
+|  14 | `HOSTAT`      | Completion Status                       | Char    | `(ND)`                          | Record Qualifier   | Perm    | CRF            | `"NOT DONE"` 表示预指定问题未回答（此时 `HOOCCUR` 必空）。                                                                                        |
+|  15 | `HOREASND`    | Reason Healthcare Encounter Not Done    | Char    | —                               | Record Qualifier   | Perm    | CRF            | `HOSTAT = "NOT DONE"` 时记录未收集原因。                                                                                                  |
+|  16 | `TAETORD`     | Planned Order of Element within Arm     | **Num** | —                               | **Timing**         | Perm    | Derived        | 接触开始时所在元素在试验臂内的计划顺序号。                                                                                                            |
+|  17 | `EPOCH`       | Epoch                                   | Char    | `(EPOCH)`                       | **Timing**         | Perm    | Derived        | 接触开始日期时间所属试验阶段。例：`"SCREENING"`、`"TREATMENT"`、`"FOLLOW-UP"`。                                                                    |
+|  18 | `HODTC`       | Date/Time of Event Collection           | Char    | `ISO 8601 datetime or interval` | **Timing**         | Perm    | CRF            | 医疗接触信息的收集日期时间（不同于入院日 `HOSTDTC`）。                                                                                                  |
+|  19 | `HOSTDTC`     | Start Date/Time of Healthcare Encounter | Char    | `ISO 8601 datetime or interval` | **Timing**         | **Exp** | CRF            | 接触开始日期时间（如入院日期/时间）。**唯一 Exp 变量**。                                                                                                |
+|  20 | `HOENDTC`     | End Date/Time of Healthcare Encounter   | Char    | `ISO 8601 datetime or interval` | **Timing**         | Perm    | CRF            | 接触结束日期时间（如出院日期/时间）；仍在持续可留空。                                                                                                      |
+|  21 | `HODY`        | Study Day of Event Collection           | **Num** | —                               | **Timing**         | Perm    | Derived        | 收集日相对 `DM.RFSTDTC` 的整数研究日，无第 0 天。                                                                                                |
+|  22 | `HOSTDY`      | Study Day of Start of Encounter         | **Num** | —                               | **Timing**         | Perm    | Derived        | 开始日相对 `DM.RFSTDTC` 的整数研究日，无第 0 天。                                                                                                |
+|  23 | `HOENDY`      | Study Day of End of Healthcare Encounter | **Num** | —                               | **Timing**         | Perm    | Derived        | 结束日相对 `DM.RFSTDTC` 的整数研究日，无第 0 天。                                                                                                |
+|  24 | `HODUR`       | Duration of Healthcare Encounter        | Char    | `ISO 8601 duration`             | **Timing**         | Perm    | CRF            | 仅在 CRF 直接收集持续时间、且不由起止日期推导时使用。例：`"P1DT2H"`（1 天 2 小时）、`"P6D"`。                                                                |
+|  25 | `HOSTRTPT`    | Start Relative to Reference Time Point  | Char    | `(STENRF)`                      | **Timing**         | Perm    | CRF            | 开始相对 `HOSTTPT` 的位置（仅允许点时间合法值，见 Section 4.4.7）。                                                                                   |
+|  26 | `HOSTTPT`     | Start Reference Time Point              | Char    | —                               | **Timing**         | Perm    | CRF / Assigned | `HOSTRTPT` 指向的参考时间点描述或 ISO 8601 日期时间。例：`"2003-12-15"`、`"VISIT 1"`。                                                             |
+|  27 | `HOENRTPT`    | End Relative to Reference Time Point    | Char    | `(STENRF)`                      | **Timing**         | Perm    | CRF            | 结束相对 `HOENTPT` 的位置（如 `"ONGOING"`、`"BEFORE"`；禁填 `"DURING"`/`"DURING/AFTER"`）。                                                        |
+|  28 | `HOENTPT`     | End Reference Time Point                | Char    | —                               | **Timing**         | Perm    | CRF / Assigned | `HOENRTPT` 指向的参考时间点描述或 ISO 8601 日期时间。例：`"2003-12-25"`、`"VISIT 2"`、`"END OF STUDY"`。                                               |
+
+> **IG 原文表注与微勘误**：
+> - ¹ `*` 表示申办方自定义/待控术语；圆括号为 CDISC/NCI 代码表。
+> - **原文微勘误（p.168）**：`HOSTRTPT` 的 Notes 写了 `--STTPT`（实际应为 `HOSTTPT`）；`HOSTTPT` 的 Notes 写了 `STRTPT`（实际应为 `HOSTRTPT`）；`HODECOD` 提及了 `HOMODIFY` 但未列入 28 标准变量表（可按 Events 类规则追加）。
+
+---
+
+## 4. 受控术语（CT）与 `SUPPHO` 标准推荐限定词
+
+### 4.1 涉及的官方代码表
+
+| 变量 | Codelist | NCI Code | Extensible | 合法取值与说明 |
+|---|---|---|---|---|
+| `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定 `HO` |
+| `HODECOD` | `HODECOD` | `C171444`（核对锁定 CT） | — | 见 IG 3.4 规范表 `(HODECOD)`；按项目 CT Excel 核对具体 Submission Value |
+| `HOPRESP` / `HOOCCUR` | `NY` | `C66742` | **No** | `HOPRESP` 填 `Y` 或空；`HOOCCUR` 填 `Y`/`N` 或空 |
+| `HOSTAT` | `ND` | `C66789` | **No** | 仅允许 `NOT DONE` 或空 |
+| `EPOCH` | `EPOCH` | `C99079` | Yes | `SCREENING`、`TREATMENT`、`FOLLOW-UP` 等，须与 `TA.EPOCH` 一致 |
+| `HOSTRTPT` / `HOENRTPT` | `STENRF` | `C66728` | **No** | 仅允许相对**时间点**的取值：`BEFORE`、`COINCIDENT`、`AFTER`、`ONGOING`（仅 `--ENRTPT`）、`UNKNOWN`；**严禁填 `DURING` 或 `DURING/AFTER`** |
+
+### 4.2 `SUPPHO` 官方推荐 3 个 `QNAM`（Assumption 3 & 4，`IDVAR = HOSEQ`）
+
+| `QNAM` | `QLABEL` | 来源依据 | 含义与示例 `QVAL` | `QORIG` |
+|---|---|---|---|---|
+| **`HOINDC`** | `Indication` | Assumption 3a | 接触的**医学指征/疾病原因**（如 `CONGESTIVE HEART FAILURE`、`ATRIAL FIBRILLATION`、`STROKE`）。不能加为 `HO` 主表列（`--INDC` 属 Interventions 类） | `CRF` |
+| **`HOREAS`** | `Reason` | Assumption 3b | **非医学原因**（如 `REHABILITATION`、`ANNUAL CHECKUP`） | `CRF` |
+| **`HONAM`** | `Provider Name` | Assumption 4 | **医疗机构/提供者名称**（如 `GENERAL HOSPITAL`、`EMERSON HOSPITAL`、`ROOSEVELT HOSPITAL`）。不能加为 `HO` 主表列（`--NAM` 属 Findings 类） | `CRF` |
+
+---
+
+## 5. IG 3.4 官方 5 条 Assumptions 逐条精讲（PDF p.169）
+
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | 涵盖范围 | `HO` 包含住院与门诊医疗事件（如住院、护理院入住、康复机构入住、日间/门诊手术）。 |
+| **2** | 地点与日期语义 | `HOTERM` 通常描述医疗接触的**地点/场所**（例如 `"HOSPITAL"` 而非 `"HOSPITALIZATION"`）。`HOSTDTC` 应表示开始或入院日期，`HOENDTC` 表示结束或出院日期。 |
+| **3** | 原因进 `SUPPHO` | 收集到接触原因时使用以下补充限定词：<br>• **3a**：`QNAM = "HOINDC"` 表示医学指征/疾病原因（如卒中）；`--INDC` 属 Interventions 类，不是 `HO` 标准变量。<br>• **3b**：`QNAM = "HOREAS"` 表示非医学原因（如年度体检、康复）。 |
+| **4** | 机构名称进 `SUPPHO` | 收集到医疗机构或提供者名称时，使用 `QNAM = "HONAM"`。`--NAM` 属 Findings 类，不是 `HO` 标准变量。 |
+| **5** | 禁用限定词（v3.4 勘误） | 可按需添加任意 Identifier、Timing 或 **Events** 类限定词，但以下限定词通常不应使用：`--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--BODSYS`, `--LOC`, `--SEV`, `--TOX`, `--TOXGR`, `--PATT`, `--CONTRT`。 |
+
+---
+
+## 6. 核心难点剖析：转科拆分与 `HO` ↔ `AE`（`AESHOSP = 'Y'`）关联
+
+### 6.1 同一次住院内的转科/转院怎么拆？
+
+按 IG Example 1 & 2 的官方示范：
+- **住院总记录 + ICU 子接触**：允许保留 1 条 `HOTERM = HOSPITAL` 表达整次住院区间（如 `06-08` ~ `06-12`），同时单独建记录表达其中的 `ICU` 接触（精确到时分：`06-08T11:00` ~ `06-09T14:30`）；两者可用相同的 **`HOCAT = INITIAL HOSPITALIZATION`** 或 **`HOGRPID`** 串联。**编程统计总住院天数时务必注意去重（防止 `HOSPITAL` 与 `ICU` 天数双计）！**
+- **分段转科/转院**（如 `GENERAL WARD` → `INTENSIVE CARE` → `REHABILITATION FACILITY`）：各自独立建行，前一条 `HOENDTC` 与后一条 `HOSTDTC` 首尾衔接，用 `HOSEQ` 排序。
+- **门诊/急诊转住院**：拆为 2 条记录（急诊一条、住院一条），切勿合并成一条混合记录。
+
+### 6.2 `AE`（`AESHOSP = 'Y'`）与 `HO` 的 `RELREC` 关联写法
+
+当某不良事件导致受试者住院时：
+1. **`AE`** 中保留该医学事件并设置 `AESER = "Y"`、**`AESHOSP = "Y"`**（假设 `AESEQ = 3`）；
+2. **`HO`** 中记录住院接触（`HOTERM = "HOSPITAL"`，填入入院/出院日，假设 `HOSEQ = 1`），`SUPPHO` 可同步记录 `HOINDC`；
+3. **`RELREC`** 建立两条**记录级双向关联**（相同的 `RELID`）：
+
+| STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
 |---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定 `HO` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| HOSEQ | Sequence Number | Num | Identifier | Req | 任意有效数字 | 受试者内唯一 |
-| HOGRPID | Group ID | Char | Identifier | Perm | 自由文本/数字 | 把相关接触记录串成一组 |
-| HOREFID | Reference ID | Char | Identifier | Perm | 自由文本 | 内部/外部医疗接触标识 |
-| HOSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义标识，如 CRF 行号 |
-
-### 3.2 主题、编码与分组类
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| HOTERM | Healthcare Encounter Term | Char | Topic | Req | 自由文本/预印术语 | 医疗接触的术语，通常是地点/场所，HO 的 Topic，必须有值 |
-| HODECOD | Dictionary-Derived Term | Char | Synonym Qualifier | Perm | C171444 | 词典或申办方派生的描述 |
-| HOCAT | Category for Healthcare Encounter | Char | Grouping Qualifier | Perm | `*` | 接触大类，如 `INITIAL HOSPITALIZATION`、`FOLLOW-UP CARE` |
-| HOSCAT | Subcategory for Healthcare Encounter | Char | Grouping Qualifier | Perm | `*` | `HOCAT` 的进一步细分 |
-| HOPRESP | Pre-Specified Healthcare Encounter | Char | Variable Qualifier | Perm | `(NY)`：`Y` 或空 | `Y` 表示该接触在 CRF 上预先列出 |
-| HOOCCUR | Healthcare Encounter Occurrence | Char | Record Qualifier | Perm | `(NY)`：`Y` / `N` 或空 | 预先列出的接触是否发生；自发报告为空 |
-| HOSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` | 预先列出的问题未回答时使用 |
-| HOREASND | Reason Healthcare Encounter Not Done | Char | Record Qualifier | Perm | 自由文本 | `HOSTAT = NOT DONE` 时的原因 |
-
-### 3.3 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 接触开始时所在元素的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 接触开始所属试验阶段 |
-| HODTC | Date/Time of Event Collection | Char | Timing | Perm | ISO 8601 | 接触信息的收集日期/时间 |
-| HOSTDTC | Start Date/Time of Healthcare Encounter | Char | Timing | Exp | ISO 8601 | 接触开始日期/时间，如入院日；**Exp** |
-| HOENDTC | End Date/Time of Healthcare Encounter | Char | Timing | Perm | ISO 8601 | 接触结束日期/时间，如出院日 |
-| HODY | Study Day of Event Collection | Num | Timing | Perm | 整数，无 0 | 收集日相对 `RFSTDTC` 的研究日 |
-| HOSTDY | Study Day of Start of Encounter | Num | Timing | Perm | 整数，无 0 | 开始日相对 `RFSTDTC` 的研究日 |
-| HOENDY | Study Day of End of Healthcare Encounter | Num | Timing | Perm | 整数，无 0 | 结束日相对 `RFSTDTC` 的研究日 |
-| HODUR | Duration of Healthcare Encounter | Char | Timing | Perm | ISO 8601 duration | 仅在 CRF 直接收集持续时间、且不由起止日期推导时使用 |
-| HOSTRTPT | Start Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)` | 开始相对特定参考时间点的位置 |
-| HOSTTPT | Start Reference Time Point | Char | Timing | Perm | 日期或文本 | `HOSTRTPT` 指向的参考点 |
-| HOENRTPT | End Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)` | 结束相对特定参考时间点的位置 |
-| HOENTPT | End Reference Time Point | Char | Timing | Perm | 日期或文本 | `HOENRTPT` 指向的参考点 |
-
-### 3.4 易混变量补充
-
-- **`HOTERM` vs 接触原因**：`HOTERM` 是接触地点/场所（`HOSPITAL`、`NURSING HOME`、`REHABILITATION FACILITY`、`CARDIAC CATHETERIZATION LABORATORY`）；原因不是标准变量，进 SUPPHO 的 `HOINDC`（医学指征）或 `HOREAS`（非医学原因，如年度体检）。
-- **`HOSTDTC` vs `HOENDTC`**：`HOSTDTC` 是入院/开始，Core 为 **Exp**；`HOENDTC` 是出院/结束，Core 为 **Perm**。所以开始日期必须有，结束日期可以空（仍在住院/持续照护）。
-- **`HODTC` vs `HOSTDTC`**：`HODTC` 是“这条接触信息何时被收集”，`HOSTDTC` 是“接触何时开始”。不要把收集日当入院日。
-- **`HOCAT` vs `HOSCAT`**：`HOCAT` 是接触大类（初次住院、再次住院、随访照护），`HOSCAT` 是子类。分类不能与 `HOTERM` 完全重复。
-- **`HODUR` vs 起止日期**：`HODUR` 只在 CRF 直接收集“持续了几天/几小时”且不由起止日期推导时使用；如果能从 `HOSTDTC`/`HOENDTC` 算出，就不要重复填。
-- **HO 没有 `--SEV`/`--SER`/`--BODSYS`/`--LOC`**：Assumptions 明确列出这些 Qualifier 不用于 HO。接触的医学严重性在 AE 中表达，不要给 HO 加 `HOSEV`、`HOSER`。
+| ABC | AE | ABC123101 | AESEQ | 3 | | 1 |
+| ABC | HO | ABC123101 | HOSEQ | 1 | | 1 |
 
 ---
 
-## 4. 关键派生规则
+## 7. IG 3.4 官方 2 个 Examples 完整精编（含 `SUPPHO`）
 
-1. **先判断“是不是一次接触”**：住院、门诊手术、急诊、护理院入住等是接触；接触期间的具体操作是 PR，药物是 CM，原因是 AE/MH。不要把一次肺炎住院写成一条 `HOTERM = PNEUMONIA` 的 HO 记录。
-2. **每次接触一行**：同一受试者两次住院就是两条；同一类型（如两次 `HOSPITAL`）也要分开，用 `HOSEQ` 区分。不要用一条记录加“次数=2”。
-3. **`HOTERM` 写地点/场所**：优先使用 CRF 预印术语或标准化的地点名，如 `HOSPITAL`、`ICU`、`GENERAL WARD`、`NURSING HOME`、`REHABILITATION FACILITY`、`OUTPATIENT PHYSICAL THERAPY`。不要写“因心衰住院”这种原因+事件混合表述。
-4. **入院/出院日期**：`HOSTDTC` 填入院/开始日期，`HOENDTC` 填出院/结束日期；仍在使用护理院、康复机构等未结束时，`HOENDTC` 可空。
-5. **时间精度**：入院/出院通常到日即可；若收集到时间（如 ICU 转入转出），用 `2024-03-10T14:30`。部分日期不要补全。
-6. **`HODTC` 单独填**：如果方案区分“接触发生日”和“信息收集日”，分别填 `HOSTDTC` 与 `HODTC`；`HODTC` 不能替代 `HOSTDTC`。
-7. **`HODUR` 仅在直接收集时填**：CRF 问“住了几天”且没有起止日期时用 `HODUR`；有起止日期时由日期计算，不重复填。ISO 8601 duration 如 `P6D`、`P1DT2H`。
-8. **研究日**：`HOSTDY`、`HOENDY`、`HODY` 都以 DM 的 `RFSTDTC` 为第 1 天，`RFSTDTC` 当天为 1，前一天为 -1，没有 0；日期不完整不计算。
-9. **`EPOCH`/`TAETORD` 按 `HOSTDTC`**：接触开始属于哪个 Epoch，就填哪个；不要按出院日或收集日判断。
-10. **接触原因放 SUPPHO**：医学指征用 `QNAM = HOINDC`（如 `CONGESTIVE HEART FAILURE`、`STROKE`）；非医学原因用 `QNAM = HOREAS`（如 `ANNUAL CHECKUP`、`REHABILITATION`）；机构/提供者名用 `QNAM = HONAM`。这些都不是 HO 标准变量，不能直接加列。
-11. **转科/转院**：同一次住院内从普通病房转 ICU、再转康复机构，按项目定义拆成多条接触记录，用时间衔接（前一条 `HOENDTC` = 后一条 `HOSTDTC`）或 `HOGRPID` 关联；不要用一条记录描述整条路径。
-12. **预先列出的接触**：若 CRF 用清单询问“是否住过院/是否去过急诊”，每个清单项建记录：发生填 `HOPRESP = Y`、`HOOCCUR = Y`；未发生填 `HOPRESP = Y`、`HOOCCUR = N`；未回答填 `HOSTAT = NOT DONE` 并用 `HOREASND` 说明。自发报告的接触 `HOPRESP`/`HOOCCUR` 为空。
-13. **持续中的接触**：`HOENDTC` 空时，可用 `HOENRTPT = ONGOING` + `HOENTPT = END OF STUDY`（或具体日期）表示相对参考时间点仍在持续。
-14. **与 AE 的关联**：AE 导致住院时，AE 的 `AESHOSP = Y`，HO 记录住院接触；需要精确对应时用 RELREC（`AESEQ` ↔ `HOSEQ`）。不要因为 AE 有 `AESHOSP = Y` 就不再建 HO 记录，也不要只建 HO 而不更新 AE 的严重性。
+### Example 1：自由文本医疗接触、转科、`HODUR` 与 `SUPPHO`〔IG p.169–170〕
 
-**医疗资源使用（HCRU）分析的写法**：如果研究的主要目的之一是医疗资源使用，HO 就需要覆盖所有计划外接触，而不仅是住院。常见做法是按 `HOCAT` 区分 `INITIAL HOSPITALIZATION`、`REPEAT HOSPITALIZATION`、`FOLLOW-UP CARE`、`EMERGENCY ROOM`、`OUTPATIENT SURGERY`，并把每次接触的入院/出院日期填全，以便计算住院天数、ICU 天数、再入院率。分析时通常按 `USUBJID` 汇总 `HOSTDTC` 到 `HOENDTC` 的天数；若 `HOENDTC` 缺失，说明接触仍在持续，不能按 0 天处理。注意 HO 只提供“接触”本身，住院期间的费用、操作、用药分别来自其他域或外部数据，不要试图用一个 HO 域装下所有 HCRU 信息。
+**`ho.xpt`**（注：Row 5 原文笔误 `REHABILIATION` 已更正为 `REHABILITATION`）
 
----
+| Row | STUDYID | DOMAIN | USUBJID | HOSEQ | HOTERM | EPOCH | HOSTDTC | HOENDTC | HODUR |
+|---:|---|---|---|---:|---|---|---|---|---|
+| 1 | ABC | HO | ABC123101 | 1 | HOSPITAL | TREATMENT | 2011-06-08 | 2011-06-13 | |
+| 2 | ABC | HO | ABC123101 | 2 | NURSING HOME | TREATMENT | | | P6D |
+| 3 | ABC | HO | ABC123102 | 1 | GENERAL WARD | TREATMENT | 2011-08-06 | 2011-08-08 | |
+| 4 | ABC | HO | ABC123102 | 2 | INTENSIVE CARE | TREATMENT | 2011-08-08 | 2011-08-15 | |
+| 5 | ABC | HO | ABC123102 | 3 | REHABILITATION FACILITY | TREATMENT | 2011-08-15 | 2011-08-20 | |
+| 6 | ABC | HO | ABC123103 | 1 | HOSPITAL | TREATMENT | 2011-09-09 | 2011-09-11 | |
+| 7 | ABC | HO | ABC123103 | 2 | HOSPITAL | TREATMENT | 2011-09-11 | 2011-09-15 | |
+| 8 | ABC | HO | ABC123104 | 1 | CARDIAC CATHETERIZATION LABORATORY | TREATMENT | 2011-10-10 | 2011-10-10 | |
+| 9 | ABC | HO | ABC123105 | 1 | CARDIAC CATHETERIZATION LABORATORY | TREATMENT | 2011-10-11 | 2011-10-11 | |
+| 10 | ABC | HO | ABC123105 | 2 | HOSPITAL | TREATMENT | 2011-10-11 | 2011-10-15 | |
+| 11 | ABC | HO | ABC123106 | 1 | CARDIAC CATHETERIZATION LABORATORY | FOLLOW-UP | 2011-11-07 | 2011-11-07 | |
+| 12 | ABC | HO | ABC123106 | 2 | HOSPITAL | FOLLOW-UP | 2011-11-07 | 2011-11-09 | |
 
-## 5. 与其他域的关系
+**`suppho.xpt`**
 
-- **与 [[AE_不良事件]]**：AE 记录导致住院的事件并标记 `AESHOSP = Y`；HO 记录住院接触（入院/出院日期、机构）。两者是“原因”和“接触”的关系，可用 [[RELREC_记录关系]] 关联。
-- **与 [[MH_病史]]**：入组前的住院/手术史如果作为病史收集，进 MH；如果方案要求单独记录医疗资源使用，入组前的接触也可进 HO（按方案）。入组后的接触进 HO。
-- **与 [[DS_处置]]**：住院导致退出研究时，DS 记录退出处置；HO 记录住院接触。
-- **与 [[PR_操作与程序]]**：住院期间做的手术/操作进 PR；HO 只记录“住院”这一接触。
-- **与 [[CM_合并用药]]**：住院期间用的药进 CM；HO 不记录用药。
-- **与 [[SUPP_补充限定]]（SUPPHO）**：`HOINDC`（医学指征）、`HOREAS`（非医学原因）、`HONAM`（机构/提供者名）放 SUPPHO；关联键为 `RDOMAIN = HO`、`IDVAR = HOSEQ`、`IDVARVAL = HOSEQ 值`。
-- **与 [[RELREC_记录关系]]**：HO 与 AE、HO 与 PR、HO 与 DS 的对应关系可用 RELREC。
-- **与 [[CO_评论]]**：接触的自由文本说明放 CO，不要加非标注释列。
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG | QEVAL |
+|---:|---|---|---|---|---|---|---|---|---|---|
+| 1 | ABC | HO | ABC123101 | HOSEQ | 1 | HOINDC | Indication | CONGESTIVE HEART FAILURE | CRF | |
+| 2 | ABC | HO | ABC123101 | HOSEQ | 2 | HOREAS | Reason | REHABILITATION | CRF | |
+| 3 | ABC | HO | ABC123103 | HOSEQ | 1 | HONAM | Provider Name | GENERAL HOSPITAL | CRF | |
+| 4 | ABC | HO | ABC123103 | HOSEQ | 2 | HONAM | Provider Name | EMERSON HOSPITAL | CRF | |
+| 5 | ABC | HO | ABC123105 | HOSEQ | 1 | HOINDC | Indication | ATRIAL FIBRILLATION | CRF | |
+| 6 | ABC | HO | ABC123105 | HOSEQ | 2 | HONAM | Provider Name | ROOSEVELT HOSPITAL | CRF | |
 
-**门诊、急诊与住院怎么分**：住院通常有入院和出院两个日期，`HOSTDTC` 到 `HOENDTC` 形成一个区间；门诊/急诊往往是当天来当天走，`HOSTDTC` 与 `HOENDTC` 相同或 `HOENDTC` 为空。日间手术、门诊手术按“接触”记录，`HOCAT` 可用 `OUTPATIENT SURGERY` 或项目定义的值；急诊可用 `EMERGENCY ROOM`。如果一次急诊后来转为住院，建议拆成两条接触（急诊、住院），用时间衔接或 `HOGRPID` 关联，而不是用一条记录同时表示急诊和住院，否则住院天数无法准确计算。门诊与急诊的区分也应在 CRF 和 define 中统一，避免同一类接触在不同中心被写成不同术语。
+**要点解读**：
+- Row 2（`NURSING HOME`）：CRF 未采集起止日期、仅直接采集持续 6 天，因此 **`HOSTDTC`/`HOENDTC` 空、`HODUR = "P6D"`**（注意：因 `HOSTDTC` 为 `Exp`，此类缺失可能触发 P21 Warning，须在 cSDRG 解释）。
+- `suppho.xpt` 完整示范了官方 3 大补充限定词：**`HOINDC`**（医学指征）、**`HOREAS`**（非医学原因）、**`HONAM`**（医院名称）。
 
----
+### Example 2：初次住院、ICU 时分精度、随访照护、再入院与 `ONGOING`〔IG p.170–171〕
 
-## 6. 完整示例记录
+**`ho.xpt`**
 
-下面演示受试者 `ABC-001-001` 的 5 次医疗接触。假设 `RFSTDTC = 2024-03-01`。
+| Row | STUDYID | DOMAIN | USUBJID | HOSEQ | HOTERM | HOCAT | HOSTDTC | HOENDTC | HOENRTPT | HOENTPT |
+|---:|---|---|---|---:|---|---|---|---|---|---|
+| 1 | ABC | HO | ABC123101 | 1 | HOSPITAL | INITIAL HOSPITALIZATION | 2011-06-08 | 2011-06-12 | | |
+| 2 | ABC | HO | ABC123101 | 2 | ICU | INITIAL HOSPITALIZATION | 2011-06-08T11:00 | 2011-06-09T14:30 | | |
+| 3 | ABC | HO | ABC123101 | 3 | REHABILITATION FACILITY | FOLLOW-UP CARE | 2011-06-12 | 2011-06-22 | | |
+| 4 | ABC | HO | ABC123101 | 4 | CARDIOLOGY UNIT | FOLLOW-UP CARE | 2011-06-25 | 2011-06-25 | | |
+| 5 | ABC | HO | ABC123101 | 5 | OUTPATIENT PHYSICAL THERAPY | FOLLOW-UP CARE | 2011-06-27 | 2011-06-27 | | |
+| 6 | ABC | HO | ABC123101 | 6 | OUTPATIENT PHYSICAL THERAPY | FOLLOW-UP CARE | 2011-07-12 | 2011-07-12 | | |
+| 7 | ABC | HO | ABC123101 | 7 | HOSPITAL | REPEAT HOSPITALIZATION | 2011-07-23 | 2011-07-24 | | |
+| 8 | ABC | HO | ABC123102 | 1 | HOSPITAL | INITIAL HOSPITALIZATION | 2011-06-19 | 2011-07-02 | | |
+| 9 | ABC | HO | ABC123102 | 2 | ICU | INITIAL HOSPITALIZATION | 2011-06-19T22:00 | 2011-06-23T09:30 | | |
+| 10 | ABC | HO | ABC123102 | 3 | ICU | INITIAL HOSPITALIZATION | 2011-06-25T10:00 | 2011-06-29T19:30 | | |
+| 11 | ABC | HO | ABC123102 | 4 | SKILLED NURSING FACILITY | FOLLOW-UP CARE | 2011-07-02 | | ONGOING | END OF STUDY |
 
-| STUDYID | DOMAIN | USUBJID | HOSEQ | HOTERM | HOCAT | EPOCH | HODTC | HOSTDTC | HOENDTC | HODUR | HOSTDY | HOENDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | HO | ABC-001-001 | 1 | HOSPITAL | INITIAL HOSPITALIZATION | TREATMENT | 2024-03-12 | 2024-03-10 | 2024-03-16 |  | 10 | 16 |
-| ABC-001 | HO | ABC-001-001 | 2 | INTENSIVE CARE | INITIAL HOSPITALIZATION | TREATMENT | 2024-03-12 | 2024-03-10T18:00 | 2024-03-12T09:00 |  | 10 | 12 |
-| ABC-001 | HO | ABC-001-001 | 3 | REHABILITATION FACILITY | FOLLOW-UP CARE | TREATMENT | 2024-03-20 | 2024-03-16 | 2024-04-02 |  | 16 | 33 |
-| ABC-001 | HO | ABC-001-001 | 4 | OUTPATIENT PHYSICAL THERAPY | FOLLOW-UP CARE | FOLLOW-UP | 2024-04-10 | 2024-04-08 | 2024-04-08 |  | 39 | 39 |
-| ABC-001 | HO | ABC-001-001 | 5 | HOSPITAL | REPEAT HOSPITALIZATION | FOLLOW-UP | 2024-05-02 | 2024-05-01 | 2024-05-05 |  | 62 | 66 |
+**`suppho.xpt`**
 
-配套 SUPPHO 说明第 1 次住院的指征和第 5 次住院的机构名：
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG | QEVAL |
+|---:|---|---|---|---|---|---|---|---|---|---|
+| 1 | ABC | HO | ABC123101 | HOSEQ | 7 | HOINDC | Indication | STROKE | CRF | |
 
-| RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
-|---|---|---|---|---|---|---|---|
-| HO | ABC-001-001 | HOSEQ | 1 | HOINDC | Indication | CONGESTIVE HEART FAILURE | CRF |
-| HO | ABC-001-001 | HOSEQ | 5 | HONAM | Provider Name | ROOSEVELT HOSPITAL | CRF |
-
-**这个例子在演示什么**：
-
-- 行 1：首次住院，`HOTERM = HOSPITAL` 是地点，不是“心衰”；原因放在 SUPPHO 的 `HOINDC`。
-- 行 2：同一次住院中的 ICU 接触，单独一条；`HOSTDTC` 带时间，说明转入 ICU 的具体时点，`HOENDTC` 是转出 ICU 的时间。
-- 行 3：出院后转康复机构，`HOCAT = FOLLOW-UP CARE`；康复结束日期明确。
-- 行 4：门诊物理治疗，当天开始当天结束，`HOSTDY = HOENDY = 39`。
-- 行 5：再次住院，`HOCAT = REPEAT HOSPITALIZATION`；机构名放 SUPPHO 的 `HONAM`。
-- 如果行 1 的住院由某个 AE 导致，AE 记录应有 `AESHOSP = Y`，并可用 RELREC 把 `AESEQ` 与 `HOSEQ = 1` 关联。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`HOTERM` 写成接触原因**：如 `PNEUMONIA`、`HEART FAILURE`。`HOTERM` 应是地点/场所；原因放 SUPPHO 的 `HOINDC` 或 AE/MH。
-2. **`HOTERM` 写成 `HOSPITALIZATION`**：源表建议写 `HOSPITAL`（地点），不是“住院这件事”；两者混用会让地点统计不统一。
-3. **`HOSTDTC` 为空**：`HOSTDTC` 是 Exp，必须有值（至少到日）。只有 `HOENDTC` 或只有 `HODUR` 不满足要求。
-4. **把 `HODTC` 当入院日**：`HODTC` 是收集日；入院日应填 `HOSTDTC`。
-5. **日期被补全或格式错误**：`2024/03/10`、`10-MAR-2024`，或只知道月份却补成 `2024-03-01`。
-6. **`HOENDTC` 早于 `HOSTDTC`**：出院日不能早于入院日；P21 常见提示大意是“结束日期早于开始日期”。
-7. **`HODUR` 与起止日期矛盾**：如 `HOSTDTC`/`HOENDTC` 相差 6 天，`HODUR` 却写 `P10D`；或已有起止日期又重复填 `HODUR`。
-8. **多次接触合并成一条**：两次住院写成一条并在 `HOTERM` 里写“住院 2 次”，导致住院次数/天数无法统计。
-9. **转科/转院没有拆分**：一次住院内从普通病房到 ICU 再到康复机构，只用一条 `HOSPITAL` 记录，丢失了 ICU 和康复接触。
-10. **原因写成标准变量**：在 HO 里直接加 `HOINDC` 列，而不是放 SUPPHO。`--INDC` 是 Interventions 类变量，不是 HO 标准变量；P21 常见提示大意是“变量不在标准中”。
-11. **`HOCAT` 过于笼统**：所有记录都填 `HOSPITALIZATION` 或 `MEDICAL CARE`，没有区分初次/再次/随访，分类失去意义。
-12. **`HOPRESP = Y` 但 `HOOCCUR` 空且 `HOSTAT` 也空**：无法判断是没发生、没问还是漏填。
-13. **`HOSTAT = NOT DONE` 却有 `HOOCCUR = Y/N`**：逻辑冲突。
-14. **`HOSTDY`/`HOENDY` 出现 0 或算错**：`HOSTDTC = RFSTDTC` 应为 1；P21 常见提示大意是“--DY 与日期不一致”。
-15. **`EPOCH` 与 `HOSTDTC` 不匹配**：随访期住院填了 `TREATMENT`，或筛选期接触填了 `FOLLOW-UP`。
-16. **HO 与 AE 重复**：把 AE 的“肺炎”直接当 HO 的 `HOTERM`，又没有 AE 记录；或者 AE 有 `AESHOSP = Y` 但 HO 没有住院记录，导致住院次数对不上。
-17. **`HOSEQ` 重复或缺失**：Key 不唯一；P21 常见提示大意是“记录不唯一”。
+**要点解读**：
+- `ABC123101` 的 Row 1–2 与 `ABC123102` 的 Row 8–10 演示了“整次住院记录 + 内部多次 ICU 时分精度记录”并存的经典模式。
+- Row 11 演示了研究结束时仍住在专业护理机构：`HOENDTC` 留空，配合 **`HOENRTPT = "ONGOING"`** 与 **`HOENTPT = "END OF STUDY"`**。
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 8. Spec 撰写与 SAS 编程派生实战手册
 
-**v3.4 基线**：HO 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是“每个受试者的每次医疗接触一行”，结构为“One record per healthcare encounter per subject”，Key 为 `STUDYID, USUBJID, HOTERM, HOSTDTC`，共 **28 个变量**；`HOTERM` 为 Topic，`HOSTDTC` 为 Exp，`HOENDTC` 为 Perm，`HOINDC`/`HOREAS`/`HONAM` 仍通过 SUPPHO 表达。
+### 8.1 编写 HO Spec 的 5 张表必检清单
 
-v3.4 与本域 v3.3 的变量集/结构一致；差异仅在 CT 版本与 define 的版本声明（SDTMIG 3.4 / SDTM 2.0）。
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Dataset=`HO`、Label=`Healthcare Encounters`、Class=`EVENTS`、Structure=`One record per healthcare encounter per subject`、Keys=`STUDYID, USUBJID, HOTERM, HOSTDTC`、Repeating=`Yes`。 |
+| **`Variables`** | 28 列物理顺序逐字对齐；`HOSTDTC` 为唯一 **`Exp`**；`HOSEQ`/`TAETORD`/`HODY`/`HOSTDY`/`HOENDY` 为 `Num`，其余全 `Char`。 |
+| **`Methods`** | 明确 `HOTERM` 仅写地点/场所、转科拆分规则（是否保留总住院行）、`HODUR` 仅在直接收集时填充、`HOSTDY`/`HOENDY`/`HODY` 公式、与 `AE.AESHOSP='Y'` 的关联口径。 |
+| **`CodeLists`** | 绑定 `(HODECOD)`（按项目 CT 版本核对）、`(NY)`、`(ND)`、`(EPOCH)`、`(STENRF)`（并注明 `--RTPT` 禁填 `DURING`/`DURING/AFTER`）。 |
+| **`ValueLevel`（`SUPPHO`）** | 逐一定义 `HOINDC`、`HOREAS`、`HONAM`（`IDVAR = HOSEQ`、`QORIG = CRF`）。 |
 
-**从 3.3 升级到 3.4 的动作**：无需改变量结构，复核 `(NY)`、`(ND)`、`(STENRF)`、`(EPOCH)`、`C171444` 等 codelist 的 Submission Value，define 声明 SDTMIG 3.4 / SDTM 2.0。全项目级差异见 [[10_版本差异_v3.3与v3.4]]。
+### 8.2 SAS 派生与 `SUPPHO` 联动模板
+
+```sas
+/* 1. 主表 HO：注意区分接触发生日 HOSTDTC 与收集日 HODTC */
+data ho_pre;
+    set raw.hosp;
+    hoterm = upcase(strip(place_term)); /* 如 HOSPITAL / ICU / NURSING HOME */
+    hocat  = upcase(strip(enc_cat));    /* 如 INITIAL HOSPITALIZATION */
+    /* HOSTDTC / HOENDTC / HODTC 转为 ISO 8601；HODUR 仅在无起止日期且直接收集时赋值 */
+    if missing(hostdtc) and missing(hoendtc) and not missing(raw_days) then
+        hodur = cats('P', raw_days, 'D');
+    /* 持续中 */
+    if missing(hoendtc) and upcase(ongoing_fl) = 'Y' then do;
+        hoenrtpt = 'ONGOING';
+        hoentpt  = 'END OF STUDY';
+    end;
+run;
+
+/* 2. 排序生成 HOSEQ（同一次转院或再住院各占一行） */
+proc sort data=ho_pre;
+    by studyid usubjid hostdtc hoendtc hoterm;
+run;
+data ho;
+    set ho_pre;
+    by studyid usubjid;
+    if first.usubjid then hoseq = 0;
+    hoseq + 1;
+run;
+
+/* 3. 生成 SUPPHO（HOINDC / HOREAS / HONAM） */
+data suppho;
+    length studyid $20 rdomain $2 usubjid $40 idvar $8 idvarval $20
+           qnam $8 qlabel $40 qval $200 qorig $20 qeval $40;
+    set ho;
+    rdomain  = 'HO';
+    idvar    = 'HOSEQ';
+    idvarval = strip(put(hoseq, best.));
+    qorig    = 'CRF';
+    qeval    = '';
+    if not missing(raw_indc) then do;
+        qnam = 'HOINDC'; qlabel = 'Indication'; qval = upcase(strip(raw_indc)); output;
+    end;
+    if not missing(raw_reas) then do;
+        qnam = 'HOREAS'; qlabel = 'Reason'; qval = upcase(strip(raw_reas)); output;
+    end;
+    if not missing(raw_hospnam) then do;
+        qnam = 'HONAM'; qlabel = 'Provider Name'; qval = upcase(strip(raw_hospnam)); output;
+    end;
+    keep studyid rdomain usubjid idvar idvarval qnam qlabel qval qorig qeval;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[AE_不良事件]] | 存在 `AE.AESHOSP = 'Y'` 时，**原则上应在 `HO` 中存在对应住院记录**（时间重叠）；通过 `RELREC` 关联 `AESEQ` ↔ `HOSEQ`。 |
+| [[DM_人口学]] | `HO.USUBJID ⊆ DM.USUBJID`；`HOSTDY`/`HOENDY`/`HODY` 以 `DM.RFSTDTC` 为 Day 1 基准。 |
+| [[MH_病史]] | 入组前既往住院若仅作为病史收集放 `MH`；若按 HCRU 方案收集入组前接触则放 `HO`（避免双表重复主记录）。 |
+| [[PR_操作与程序]] | 住院期间进行的手术/诊断操作在 `PR`（日期落入 `HO` 起止区间内）。 |
+| [[CM_合并用药]] | 住院期间用药在 `CM`。 |
+| [[DS_处置]] | 因病情住院随后退出研究时，`DS` 记退出处置，`HO` 记接触本身。 |
+| [[SUPP_补充限定]] | `SUPPHO` 的 `RDOMAIN='HO'`、`IDVAR='HOSEQ'`、`IDVARVAL` 精确匹配 `HO.HOSEQ`。 |
+| [[RELREC_记录关系]] | `HO` 与 `AE`/`PR`/`DS` 的精确记录关系在 `RELREC` 表达。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **Topic** | `HOTERM` 写成疾病原因（`PNEUMONIA`）或动作（`HOSPITALIZATION`） | `HOTERM` 写地点/场所（`HOSPITAL`、`ICU`）；原因进 `SUPPHO.HOINDC` |
+| **结构** | 在 `HO` 主表直接添加 `HOINDC`、`HOREAS`、`HONAM`、`HOSEV`、`HOSER` | `HOINDC`/`HOREAS`/`HONAM` 必须放 **`SUPPHO`**；`HOSEV`/`HOSER` 禁用 |
+| **粒度** | 多次住院合并一行，或转科未拆分 | 每次接触各占一行，用 `HOSEQ` 区分（必要时 `HOGRPID` 串联） |
+| **日期** | `HOSTDTC` 为空（`Exp` 变量）或误将收集日 `HODTC` 当入院日 | `HOSTDTC` 填入院日；`HODTC` 填收集日 |
+| **时长** | 已有起止日期却重复填 `HODUR`，或 `HODUR` 与起止天数冲突 | `HODUR` 仅在 CRF 直接收集且无法由起止日期推导时使用 |
+| **相对时间** | `HOENRTPT` 填了 `DURING` 或 `DURING/AFTER` | `--RTPT` 相对时间点仅允许 `BEFORE`/`COINCIDENT`/`AFTER`/`ONGOING`/`UNKNOWN` |
+| **跨表** | `AE.AESHOSP = 'Y'` 但 `HO` 无住院记录 | 核查 HCRU/SAE 收集范围；若有漏收在 cSDRG 声明原因 |
+| **预指定** | `HOPRESP = 'Y'` 但 `HOOCCUR` 与 `HOSTAT` 同时为空；或 `HOSTAT = 'NOT DONE'` 却有 `HOOCCUR` | 严格三选一：发生(`Y`/`Y`)、未发生(`Y`/`N`)、未答(`Y`/空/`NOT DONE`) |
+
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
+
+| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+|---|---|---|
+| `SD0006` / `SD0061`（出现非标变量如 `HOINDC`/`HONAM`） | 直接在 `HO` 加了 `--INDC`/`--NAM` | **真错，必改**。移至 `SUPPHO`（Assumption 3 & 4）。 |
+| `SD0080` / `SD0002`（`Exp` 变量 `HOSTDTC` 为空） | 仅收集了 `HODUR`（类似 IG Example 1 Row 2）或缺失入院日 | 确系 CRF 未收集起止日仅收集持续时间时为**合法例外**，在 cSDRG 引用 Section 6.2.5 Example 1 Row 2 说明。 |
+| `SD0018` / `SD1076`（`HOENDTC < HOSTDTC`） | 出院日早于入院日或时分颠倒 | **真错，必改**。回溯源数据核实。 |
+| `CT2001` / `CT2002`（`HOENRTPT` 值违规） | 填了 `DURING/AFTER` 或拼写错误 | **真错，必改**。改为 `ONGOING` + `HOENTPT`。 |
+| `SD0070` / `SD0071`（`HOSTDY`/`HOENDY` 不一致） | 出现 `0` 或跨月/闰年算错 | **真错，必改**。复核研究日公式。 |
+| `SD1205` 方向（`AE.AESHOSP='Y'` 但无对应 `HO`） | 方案仅对部分中心或特定时期收集 `HO`，或漏做映射 | 核查数据完整性；若因设计未收集须在 cSDRG 明确解释。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.456）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **Assumption 5（及 Appendix E 注记 Example 5）勘误** | 误写引用 Findings qualifiers | **修正为引用 Events general observation-class qualifiers**（注：Appendix E p.456 同时提及 *Example 5 and Assumption 5*；现行 IG v3.4 PDF `HO` 章节正文实际共包含 Example 1–2） | 更新 Spec/文档参考依据。 |
+| **ISO 8601 格式说明** | 笼统写 `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** 与 **`ISO 8601 duration`**（`HODUR`） | 同步更新 Variables Spec 格式列与 Define-XML。 |
+| **`HODECOD` CT 标注** | 需对照项目 CT | 规范表标注 `(HODECOD)`（复核 `C171444`） | 核对锁库版 CDISC CT。 |
+| **数据集结构 / 变量数量 / Key** | 28 变量、Req 5 / Exp 1 / Perm 22、`STUDYID, USUBJID, HOTERM, HOSTDTC` | 不变 | 无需改动结构；TS 中更新 `SDTMIGVER=3.4`、`SDTMVER=2.0`。 |
+
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| HO 变量规范表（Specification，28 变量） | 167–169 |
+| HO Assumptions 1–5（`HOINDC`/`HOREAS`/`HONAM` 与 Events 禁用限定词） | 169 |
+| Example 1（自由文本接触、`HODUR`、`suppho.xpt`） | 169–170 |
+| Example 2（初/再住院、ICU 时分精度、`ONGOING`、`suppho.xpt`） | 170–171 |
+| 相对时间点规则（Section 4.4.7 `--STRTPT`/`--ENRTPT`） | 43–45 |
+| Appendix E（v3.4 相对 v3.3 HO 修订历史） | 456 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：受试者因充血性心力衰竭（CHF）住进 Roosevelt 医院，`HOTERM`、`HOINDC`、`HONAM` 分别放哪里？
+> - **`HO.HOTERM`** = `"HOSPITAL"`（地点/场所，不要写 CHF 或 HOSPITALIZATION）；
+> - **`SUPPHO`**（`QNAM = "HOINDC"`）= `"CONGESTIVE HEART FAILURE"`（医学指征）；
+> - **`SUPPHO`**（`QNAM = "HONAM"`）= `"ROOSEVELT HOSPITAL"`（机构名称）。
+> 不可把 `HOINDC`/`HONAM` 直接加为 `HO` 主表列（Assumption 3 & 4）。
+
+> [!question]- 题 2：如果一次护理院入住是出于“康复训练”而非急性疾病治疗，原因放 `SUPPHO` 的哪个 `QNAM`？
+> 放 **`QNAM = "HOREAS"`**（`QLABEL = "Reason"`，`QVAL = "REHABILITATION"`）。`HOINDC` 用于医学指征/疾病，`HOREAS` 用于非医学原因（Assumption 3b，Example 1 Row 2）。
+
+> [!question]- 题 3：SDTMIG v3.4 对 `HO` 域的 Appendix E 勘误核心内容是什么？
+> 修正 **Assumption 5**（Appendix E p.456 亦写明 *Example 5 and Assumption 5*）为引用 **Events general observation-class qualifiers**，而非错误的 Findings qualifiers。
+
+> [!question]- 题 4：`HO` 域中唯一 `Core = Exp` 的变量是哪个？若 CRF 只收集了“住了 6 天”而没收集入院/出院日期怎么处理？
+> 唯一 `Exp` 变量是 **`HOSTDTC`**。若确实未收集起止日期、仅直接收集了持续天数，可参考 IG Example 1 Row 2：`HOSTDTC`/`HOENDTC` 留空、**`HODUR = "P6D"`**，并在 cSDRG 中解释原因。
+
+> [!question]- 题 5：受试者因严重不良事件“肺炎”住院，`AE`、`HO`、`RELREC` 三表如何协同？
+> `AE` 记录“肺炎”并设 `AESER = "Y"`、**`AESHOSP = "Y"`**（假设 `AESEQ = 3`）；`HO` 记录 `HOTERM = "HOSPITAL"` 及入出院日期（假设 `HOSEQ = 1`），`SUPPHO.HOINDC` 可记 `PNEUMONIA`；**`RELREC`** 通过相同 `RELID` 双向关联 `AE.AESEQ = 3` 与 `HO.HOSEQ = 1`。
+
+> [!question]- 题 6：研究结束时受试者仍在专业护理机构（SNF）居住，没有出院日期。`HOENDTC`、`HOENRTPT`、`HOENTPT` 怎么填？能填 `HOENRTPT = "DURING/AFTER"` 吗？
+> `HOENDTC` 留空，**`HOENRTPT = "ONGOING"`**、**`HOENTPT = "END OF STUDY"`**（见 Example 2 Row 11）。**不能填 `DURING/AFTER`**，因为 `HOENRTPT` 相对的是**时间点**而非时间区间（Section 4.4.7）。
+
+> [!question]- 题 7：受试者同一次住院（`06-08`~`06-12`）中两次转入 ICU，按 IG Example 2 拆成 1 条 `HOSPITAL` + 2 条 `ICU` 记录后，分析“总住院天数”时要注意什么？
+> 注意**不能直接把 3 条记录的间隔天数简单相加**，否则 ICU 天数会被重复计算！分析时须按 `HOTERM = "HOSPITAL"` 汇总总住院天数，按 `HOTERM = "ICU"` 单独统计 ICU 天数（或先做区间合并）。
 
 ---
 

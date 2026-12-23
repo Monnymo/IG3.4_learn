@@ -1,0 +1,10 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,TD,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 全库所有域取值必须完全一致。
+2,TD,DOMAIN,Domain Abbreviation,Char,2,TD,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""TD""。"
+3,TD,TDORDER,Sequence of Planned Assessment Schedule,Num,8,,Timing,Req,Assigned,Standard,A number given to ensure ordinal sequencing of the planned assessment schedules within a trial. 排序的是恒定评估模式而非单次评估。
+4,TD,TDANCVAR,Anchor Variable Name,Char,8,,Timing,Req,Assigned,Standard,引用 ADaM ADSL 中保存锚点日期的变量名（如 ANCH1DT、ANCH2DT），并非日期值本身；默认首个模式用 ANCH1DT，且该变量必须真实存在于 ADSL。
+5,TD,TDSTOFF,Offset from the Anchor,Char,20,ISO 8601 duration,Timing,Req,Protocol,Standard,IG 3.4 明确为正值或零（如 P0D、P48W、P96W）。按新增 Assumption 4，TDSTOFF 指向本模式首个评估间隔的起点（非首次评估当天），首次评估日 = 锚点 + TDSTOFF + TDTGTPAI。
+6,TD,TDTGTPAI,Planned Assessment Interval,Char,20,ISO 8601 duration,Timing,Req,Protocol,Standard,The planned interval between disease assessments represented in ISO 8601 character format（如 P8W、P12W、P24W）。须满足 TDMINPAI <= TDTGTPAI <= TDMAXPAI。
+7,TD,TDMINPAI,Planned Assessment Interval Minimum,Char,20,ISO 8601 duration,Timing,Req,Protocol,Standard,The lower limit of the allowed range for the planned interval in ISO 8601 duration format（绝对时长，如目标 P8W 提前 3 天填 P53D，不可填负值）。
+8,TD,TDMAXPAI,Planned Assessment Interval Maximum,Char,20,ISO 8601 duration,Timing,Req,Protocol,Standard,The upper limit of the allowed range for the planned interval in ISO 8601 duration format（绝对时长，如目标 P8W 延后 1 周填 P9W）。
+9,TD,TDNUMRPT,Maximum Number of Actual Assessments,Num,8,,Record Qualifier,Req,Protocol / Derived,Standard,该评估模式对应的最大评估次数。固定次数填方案规定次数；开放式模式（如直到进展/死亡）填分析时全研究任意受试者在该模式下的最大实际评估次数。

@@ -1,0 +1,64 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,AE,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,AE,DOMAIN,Domain Abbreviation,Char,2,AE,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""AE""。"
+3,AE,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须存在于 DM.USUBJID。
+4,AE,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,v3.4 新增。申办方自定义器械唯一标识，用于关联与 AE 相关的器械；取值须定义在 DI 域中。非器械研究可省略或留空。
+5,AE,AESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内唯一记录序号，可为任意有效数字；常用于 SUPPAE 和 RELREC 的 IDVAR。
+6,AE,AEGRPID,Group ID,Char,20,,Identifier,Perm,Derived / Assigned,Standard,用于将同一受试者下相关联的多条 AE 记录（如拆分记录）串联成一组（见 Example 4）。
+7,AE,AEREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Assigned,Standard,内部或外部参考编号，如 SAE 报告表序列号。
+8,AE,AESPID,Sponsor-Defined Identifier,Char,20,,Identifier,Perm,CRF,Standard,申办方自定义标识，如 AE CRF 页面预印行号。
+9,AE,AETERM,Reported Term for the Adverse Event,Char,200,,Topic,Req,CRF,Standard,不良事件报告术语原文（Verbatim），AE 域的 Topic 变量，必填。
+10,AE,AEMODIFY,Modified Reported Term,Char,200,,Synonym Qualifier,Perm,Assigned,Standard,如申办方 SOP 允许为便于编码而修改原文，则在此存放修改后的术语（非 PT）。
+11,AE,AELLT,Lowest Level Term,Char,200,MedDRA,Variable Qualifier,Exp,Derived,Standard,MedDRA 最低层级术语（LLT）文本。仅适用于 MedDRA 编码提交（Assumption 12）。
+12,AE,AELLTCD,Lowest Level Term Code,Num,8,MedDRA,Variable Qualifier,Exp,Derived,Standard,MedDRA 最低层级术语（LLT）数字代码。仅适用于 MedDRA 编码提交。
+13,AE,AEDECOD,Dictionary-Derived Term,Char,200,MedDRA,Synonym Qualifier,Req,Derived,Standard,由 AETERM 或 AEMODIFY 经词典编码所得首选术语（MedDRA PT），必填。须在 Define-XML external codelist 声明词典名称与版本。
+14,AE,AEPTCD,Preferred Term Code,Num,8,MedDRA,Variable Qualifier,Exp,Derived,Standard,MedDRA 首选术语（PT）数字代码。仅适用于 MedDRA 编码提交。
+15,AE,AEHLT,High Level Term,Char,200,MedDRA,Variable Qualifier,Exp,Derived,Standard,主 SOC（Primary SOC）下的高位术语（HLT）文本。仅适用于 MedDRA 编码提交。
+16,AE,AEHLTCD,High Level Term Code,Num,8,MedDRA,Variable Qualifier,Exp,Derived,Standard,主 SOC 下的高位术语（HLT）数字代码。仅适用于 MedDRA 编码提交。
+17,AE,AEHLGT,High Level Group Term,Char,200,MedDRA,Variable Qualifier,Exp,Derived,Standard,主 SOC 下的高位组术语（HLGT）文本。仅适用于 MedDRA 编码提交。
+18,AE,AEHLGTCD,High Level Group Term Code,Num,8,MedDRA,Variable Qualifier,Exp,Derived,Standard,主 SOC 下的高位组术语（HLGT）数字代码。仅适用于 MedDRA 编码提交。
+19,AE,AECAT,Category for Adverse Event,Char,100,*,Grouping Qualifier,Perm,CRF / Assigned,Standard,预先定义的 AE 分类（如 AESI、BLEEDING、NEUROPSYCHIATRIC），不得与词典层级重复，也不可用于事后分类。
+20,AE,AESCAT,Subcategory for Adverse Event,Char,100,*,Grouping Qualifier,Perm,CRF / Assigned,Standard,AECAT 的进一步细分（如 NEUROLOGIC）。
+21,AE,AEPRESP,Pre-Specified Adverse Event,Char,1,(NY),Variable Qualifier,Perm,CRF / Assigned,Standard,"仅填 ""Y"" 或空。""Y"" 表示该 AE 在 CRF 上预先列出（征集性事件）；自发自由文本报告留空。"
+22,AE,AEBODSYS,Body System or Organ Class,Char,200,*,Record Qualifier,Exp,Derived,Standard,申办方用于分析/汇总的 SOC（可不同于主 SOC）。IG 3.4 CT 列标 *；须与 AEBDSYCD 一致。
+23,AE,AEBDSYCD,Body System or Organ Class Code,Num,8,MedDRA,Variable Qualifier,Exp,Derived,Standard,AEBODSYS 对应的 SOC 数字代码。仅适用于 MedDRA 编码提交。
+24,AE,AESOC,Primary System Organ Class,Char,200,MedDRA,Variable Qualifier,Exp,Derived,Standard,MedDRA 主 SOC（Primary SOC）文本；若分析采用主 SOC，则与 AEBODSYS 相同。仅适用于 MedDRA 编码提交。
+25,AE,AESOCCD,Primary System Organ Class Code,Num,8,MedDRA,Variable Qualifier,Exp,Derived,Standard,MedDRA 主 SOC 数字代码；若分析采用主 SOC，则与 AEBDSYCD 相同。仅适用于 MedDRA 编码提交。
+26,AE,AELOC,Location of Event,Char,100,(LOC),Record Qualifier,Perm,CRF,Standard,事件发生的解剖部位（如皮疹部位 ARM），关联 (LOC) C74456。
+27,AE,AESEV,Severity/Intensity,Char,20,(AESEV),Record Qualifier,Perm,CRF,Standard,事件严重程度/强度（MILD/MODERATE/SEVERE，封闭 C66769）。注意与严重性 AESER 和 CTCAE 分级 AETOXGR 区分。
+28,AE,AESER,Serious Event,Char,1,(NY),Record Qualifier,Exp,CRF,Standard,"是否为严重不良事件（SAE），有效值 ""Y"" 或 ""N""（注意 Core 为 Exp，非 Req）。"
+29,AE,AEACN,Action Taken with Study Treatment,Char,40,(ACN),Record Qualifier,Exp,CRF,Standard,仅记录因事件对试验治疗采取的行动（封闭 C66767）。对器械动作放 AEACNDEV，其他动作放 AEACNOTH（Assumption 6）。
+30,AE,AEACNOTH,Other Action Taken,Char,200,,Record Qualifier,Perm,CRF,Standard,与试验治疗剂量调整及器械无关的其他行动，通常为自由文本（如 TREATMENT UNBLINDED）。
+31,AE,AEACNDEV,Action Taken with Device,Char,100,(DEACNDEV),Record Qualifier,Perm,CRF,Standard,v3.4 新增。因事件对器械（试验用或辅助器械）采取的行动，关联可扩展代码表 (DEACNDEV) C111110。
+32,AE,AEREL,Causality,Char,40,*,Record Qualifier,Exp,CRF,Standard,研究者对事件与试验治疗因果关系的判断。ICH 无强制 CT，须在 Define-XML 声明申办方词表并核对监管机构要求。
+33,AE,AERLDEV,Relationship of Event to Device,Char,40,*,Record Qualifier,Perm,CRF,Standard,v3.4 新增。事件与 SPDEVID 指定器械之间的因果关系判断（EU 参考 MEDDEV 2.7/3，US 无强制 CT）。
+34,AE,AERELNST,Relationship to Non-Study Treatment,Char,200,,Record Qualifier,Perm,CRF,Standard,研究者判断事件是否更可能由非试验治疗导致，可填自由文本。
+35,AE,AEPATT,Pattern of Adverse Event,Char,40,*,Record Qualifier,Perm,CRF,Standard,事件随时间模式，如 INTERMITTENT、CONTINUOUS、SINGLE EVENT。
+36,AE,AEOUT,Outcome of Adverse Event,Char,40,(OUT),Record Qualifier,Perm,CRF,Standard,事件结局（封闭 C66768）。FATAL 时应与 AESDTH=Y、DS DEATH、DM DTHDTC/DTHFL 一致。
+37,AE,AESCAN,Involves Cancer,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,历史遗留 SAE 标准（不属于 ICH E2A/E2B）：是否涉及癌症，Y/N。
+38,AE,AESCONG,Congenital Anomaly or Birth Defect,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,ICH E2A SAE 标准：是否与先天畸形或出生缺陷有关，Y/N。
+39,AE,AESDISAB,Persist or Signif Disability/Incapacity,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,ICH E2A SAE 标准：是否导致持续或显著残疾/功能丧失，Y/N。
+40,AE,AESDTH,Results in Death,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,ICH E2A SAE 标准：是否导致死亡，Y/N。
+41,AE,AESHOSP,Requires or Prolongs Hospitalization,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,ICH E2A SAE 标准：是否导致住院或延长住院，Y/N。
+42,AE,AESLIFE,Is Life Threatening,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,ICH E2A SAE 标准：是否危及生命，Y/N。
+43,AE,AESOD,Occurred with Overdose,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,历史遗留 SAE 标准（不属于 ICH E2A/E2B）：是否在过量用药时发生，Y/N。
+44,AE,AESMIE,Other Medically Important Serious Event,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,ICH E2A SAE 标准：是否属于其他医学重要严重事件，Y/N；描述文本放 SUPPAE.AESOSP。
+45,AE,AESINTV,Needs Intervention to Prevent Impairment,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,v3.4 新增。是否需要医学或手术干预以防止永久性功能/结构损害（21 CFR 803.3(w)(3)），Y/N。
+46,AE,AEUNANT,Unanticipated Adverse Device Effect,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,v3.4 新增。是否为非预期严重器械不良反应 UADE（21 CFR 812.3(s)），仅适用于 SAE 且存收集值（派生值放 ADaM）。
+47,AE,AERLPRT,Rel of AE to Non-Dev-Rel Study Activity,Char,40,*,Record Qualifier,Perm,CRF,Standard,v3.4 新增。事件与方案规定的非器械相关研究操作/活动的关系（关联 SPDEVID 所在语境）。
+48,AE,AERLPRC,Rel of AE to Device-Related Procedure,Char,40,*,Record Qualifier,Perm,CRF,Standard,v3.4 新增。事件与器械相关研究操作（植入/调整/取出等）的关系（关联 SPDEVID 所在语境）。
+49,AE,AECONTRT,Concomitant or Additional Trtmnt Given,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,是否因该事件给予合并或其他治疗，Y/N；具体治疗放 CM/PR 并通过 RELREC 关联。
+50,AE,AETOXGR,Standard Toxicity Grade,Char,20,*,Record Qualifier,Perm,CRF,Standard,"按 CTCAE 等标准毒性量表的分级；数字量表仅存数字（如 ""2"" 而非 ""Grade 2""）。须在 Define-XML 声明量表名称和版本。"
+51,AE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,事件开始时所在元素在臂内的计划顺序（基于 AESTDTC）。
+52,AE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,事件开始所属试验阶段（基于 AESTDTC，而非 AEENDTC），关联 (EPOCH) C99079 及 TA.EPOCH。
+53,AE,AESTDTC,Start Date/Time of Adverse Event,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,事件开始日期时间（ISO 8601），允许部分日期（严禁强行补全）。
+54,AE,AEENDTC,End Date/Time of Adverse Event,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,事件结束日期时间（ISO 8601）；未结束事件留空并配 AEENRF/AEENRTPT。
+55,AE,AESTDY,Study Day of Start of Adverse Event,Num,8,,Timing,Perm,Derived,Standard,开始日相对 DM.RFSTDTC 的研究日（当天=1，前一天=-1，无第 0 天；部分日期为空）。
+56,AE,AEENDY,Study Day of End of Adverse Event,Num,8,,Timing,Perm,Derived,Standard,结束日相对 DM.RFSTDTC 的研究日（当天=1，前一天=-1，无第 0 天；部分日期为空）。
+57,AE,AEDUR,Duration of Adverse Event,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,"仅在 CRF 直接收集持续时间且非由起止日期派生时使用（如 ""P1DT2H""）。"
+58,AE,AEENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,事件结束相对研究参考期（RFSTDTC~RFENDTC）的位置（持续中常填 AFTER）。
+59,AE,AEENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,事件结束相对 AEENTPT 指定参考时间点的位置（如 ONGOING）。
+60,AE,AEENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"AEENRTPT 所指向参考时间点的 ISO 8601 日期或文本描述（如 ""2003-12-25""、""VISIT 2""）。"
+26.1,AE,AELAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF,Additional (IG Ex5 / Model),IG 3.4 Example 5 借用的模型侧向性限定词（如 LEFT/RIGHT），不在 60 变量标准表中；置于 AELOC 之后。
+52.1,AE,AEDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 5b),IG 3.4 Assumption 5b 及 Example 3 允许按需添加的收集日期时间；置于 EPOCH 之后、AESTDTC 之前。
+54.1,AE,AEDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (Assumption 5b),IG 3.4 Example 3 允许按需添加的收集研究日（基于 AEDTC）；置于 AEENDTC 之后、AESTDY 之前。

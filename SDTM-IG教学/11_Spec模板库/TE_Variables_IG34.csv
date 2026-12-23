@@ -1,0 +1,8 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,TE,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 全研究唯一标识，必须与 TA、DM、TS、SE、TV 等所有域完全一致。
+2,TE,DOMAIN,Domain Abbreviation,Char,2,TE,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""TE""。"
+3,TE,ETCD,Element Code,Char,8,*,Topic,Req,Assigned,Standard,最长 8 字符，无特殊字符限制。TE 中为 Topic（TA 中为 Record Qualifier）；主键 STUDYID+ETCD，每个唯一元素仅一行，且与 TA/SE 逐字一致。
+4,TE,ELEMENT,Description of Element,Char,200,*,Synonym Qualifier,Req,Assigned / Protocol,Standard,The name of the element. 描述该时间段的治疗或活动目的（如 Screen、Drug A、Rest、Follow-up）；不得引用具体臂名或 Epoch；起止规则不同必须拆分为不同元素。
+5,TE,TESTRL,Rule for Start of Element,Char,200,,Rule,Req,Protocol,Standard,Describes condition for beginning element. 描述进入本元素的可采集事件（用于派生 SE.SESTDTC）；应保持 arm-neutral 与 epoch-neutral；盲态试验建议区分盲态可见部分与揭盲信息。见 Assumption 3–10。
+6,TE,TEENRL,Rule for End of Element,Char,200,,Rule,Perm,Protocol,Standard,Describes condition for ending element. 描述应当离开本元素的条件（不写下一步去向，去向归 TA）；与 TEDUR 至少填一个（可同时填）。见 Assumption 11–13。
+7,TE,TEDUR,Planned Duration of Element,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,Planned duration of element in ISO 8601 format（如 P7D、P14D、P12W）。固定时长元素使用；与 TEENRL 至少填一个（可同时填）。见 Assumption 12 & 14。

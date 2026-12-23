@@ -1,0 +1,18 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,DS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,DS,DOMAIN,Domain Abbreviation,Char,2,DS,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""DS""。"
+3,DS,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须存在于 DM.USUBJID。
+4,DS,DSSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内唯一记录序号，可为任意有效数字；常用于 SUPPDS 和 RELREC 的 IDVAR。
+5,DS,DSGRPID,Group ID,Char,20,,Identifier,Perm,Derived / Assigned,Standard,用于将同一受试者下相关联的多条 DS 记录串联成一组。
+6,DS,DSREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Assigned,Standard,内部或外部参考编号。
+7,DS,DSSPID,Sponsor-Defined Identifier,Char,20,,Identifier,Perm,CRF,Standard,申办方自定义标识，如 Disposition CRF 页面预印行号。
+8,DS,DSTERM,Reported Term for the Disposition Event,Char,200,,Topic,Req,CRF,Standard,"处置事件或方案里程碑的报告术语原文（Topic）。完成时填 ""COMPLETED""，未完成填原文（如 ""Subject moved""）；OTHER EVENT 若收集了原因则填原因。"
+9,DS,DSDECOD,Standardized Disposition Term,Char,60,(NCOMPLT)(PROTMLST)(OTHEVENT),Synonym Qualifier,Req,CRF / Derived,Standard,标准化处置术语。绑定的代码表取决于 DSCAT：DISPOSITION EVENT→NCOMPLT(C66727)；PROTOCOL MILESTONE→PROTMLST(C114118)；OTHER EVENT→OTHEVENT(C150811)/申办方术语。
+10,DS,DSCAT,Category for Disposition Event,Char,40,(DSCAT),Grouping Qualifier,Exp,Assigned / CRF,Standard,区分三类记录：DISPOSITION EVENT / PROTOCOL MILESTONE / OTHER EVENT（C74558）。与 DSDECOD 联动见官方 DS Codetable。
+11,DS,DSSCAT,Subcategory for Disposition Event,Char,60,(DSSCAT),Grouping Qualifier,Perm,Assigned / CRF,Standard,"DSCAT=DISPOSITION EVENT 时区分 ""STUDY PARTICIPATION"" 与 ""STUDY TREATMENT""（多药研究写具体药名）；亦可用于其他大类的细分。"
+12,DS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,CRF / Derived,Standard,事件发生所属试验阶段（按 DSSTDTC 判断，取值来自 TA.EPOCH 与 C99079）。
+13,DS,DSDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,处置观测信息的收集日期时间（ISO 8601），允许不同于 DSSTDTC（如死亡后数日获知）。
+14,DS,DSSTDTC,Start Date/Time of Disposition Event,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,处置事件/方案里程碑发生的日期时间（ISO 8601）。DS 为时间点事件，无 DSENDTC。
+15,DS,DSDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,v3.4 Core 修正（原 v3.3 为 Exp→改为 Perm，与 DSDTC=Perm 一致）：收集日相对 DM.RFSTDTC 的研究日，无第 0 天。
+16,DS,DSSTDY,Study Day of Start of Disposition Event,Num,8,,Timing,Exp,Derived,Standard,v3.4 Core 修正（原 v3.3 为 Perm→改为 Exp，与 DSSTDTC=Exp 一致）：处置发生日相对 DM.RFSTDTC 的研究日，无第 0 天。
+11.1,DS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Additional (Assumption 6 / Ex11),IG 3.4 Example 11 借用的 Timing 变量，表示事件发生所在元素的计划顺序；置于 DSSCAT 之后、EPOCH 之前。
