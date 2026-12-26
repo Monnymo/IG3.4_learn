@@ -1,0 +1,19 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,IE,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,IE,DOMAIN,Domain Abbreviation,Char,2,IE,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""IE""。"
+3,IE,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须与 DM.USUBJID 完全一致（含筛败受试者）。
+4,IE,IESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字。
+5,IE,IESPID,Sponsor-Defined Identifier,Char,20,,Identifier,Perm,CRF / Assigned,Standard,"申办方自定义引用编号，例如 CRF 页面上的入排标准编号（如 ""3""、""17""）。"
+6,IE,IETESTCD,Inclusion/Exclusion Criterion Short Name,Char,8,*,Topic,Req,Assigned / CRF,Standard,"未满足入排标准短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。须与 TI.IETESTCD 严格一致；示例：""IN01""、""EX01""、""INCL03""、""EXCL17""。"
+7,IE,IETEST,Inclusion/Exclusion Criterion,Char,200,,Synonym Qualifier,Req,Protocol / CRF,Standard,未满足入排标准原文描述。40 字符通用规则的官方例外（§4.5.3.1），上限 200 字符；超过 200 字符放有意义摘要，完整文本放研究元数据（Define-XML/cSDRG/aCRF）。须与 TI.IETEST 对齐。
+8,IE,IECAT,Inclusion/Exclusion Category,Char,10,(IECAT),Grouping Qualifier,Req,Assigned / CRF,Standard,"入排类别，绑定封闭代码表 C66797（Extensible=No）：""INCLUSION"" 或 ""EXCLUSION""。须与 TI.IECAT 一致。"
+9,IE,IESCAT,Inclusion/Exclusion Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,"进一步分类（如区分主/次要例外 ""MAJOR""/""MINOR"" 或子研究标准）。须与 TI.IESCAT 一致。"
+10,IE,IEORRES,I/E Criterion Original Result,Char,1,(NY),Result Qualifier,Req,CRF,Standard,"对入排标准问题的原始回答（C66742，Extensible=No）。注意方向：入选未满足填 ""N""，排除被触发填 ""Y""。"
+11,IE,IESTRESC,I/E Criterion Result in Std Format,Char,1,(NY),Result Qualifier,Req,Derived / CRF,Standard,"标准格式回答（C66742，Extensible=No），通常与 IEORRES 一致（""Y"" 或 ""N""）。"
+12,IE,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / CRF,Standard,判定发生时的临床访视编号，用于排序；须与 SV/TV 一致。
+13,IE,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,"方案定义的临床访视名称，如 ""WEEK -8""、""SCREENING""。"
+14,IE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+15,IE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所在 Element 在试验臂内的计划顺序（整数）。
+16,IE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"与入排判定观察日期对应的研究阶段（C99079，Extensible=Yes；通常为 ""SCREENING""）。"
+17,IE,IEDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,入排标准判定/收集日期时间（ISO 8601 字符格式）。通常早于 RFSTDTC。
+18,IE,IEDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,基于 IEDTC 与 DM.RFSTDTC 计算的收集研究日（整数，无第 0 天；筛选期通常为负数）。

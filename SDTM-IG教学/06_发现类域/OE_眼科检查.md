@@ -4,317 +4,497 @@ tags:
   - SDTM
   - SDTMIG34
   - 发现类
+  - 身体系统域
   - OE
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[MO_形态学]]"
   - "[[DM_人口学]]"
   - "[[PR_操作与程序]]"
   - "[[AE_不良事件]]"
   - "[[NV_神经系统发现]]"
-  - "[[MO_形态学]]"
+  - "[[SC_受试者特征]]"
+  - "[[LB_实验室检查]]"
+  - "[[QS_问卷]]"
+  - "[[DI_器械标识]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # OE 眼科检查（Ophthalmic Examinations）
 
-> 一句话：OE 装的是**眼睛和视觉功能的检查结果**——视力、眼压、裂隙灯、眼底、OCT、视野等；一个“检查项目 × 方法 × 部位 × 时间点”一行，左右眼靠 `OELAT` 区分，研究关注眼靠 `FOCID` 标识。
->
-> 读者定位：零基础。读完能看懂 OE 的 spec、知道 52 个标准变量各装什么、能正确处理 OD/OS/OU 与 `OELAT`、能判断眼-related 数据该进 OE、AE、PR 还是 SC。
->
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）；与 v3.3 的差异见第 8 节。
+> [!summary] 定位：写 OE Spec 的单点参考手册（无需再翻 IG 3.4）
+> - `OE` 是 **SDTMIG v3.4 Section 6.3.7.5（PDF p.298–305）** 定义的身体系统发现域，承载测量**眼部健康与视觉状态**的检查与发现（视力、眼压、裂隙灯、眼底、OCT、角膜/晶状体/虹膜/黄斑检查、眼部舒适度等）。
+> - **v3.4 关键变化**：① `MO`（Morphology）域在 SDTMIG v3.4 正式退役（Section 6.3.6, p.285），**眼部形态学 + 生理学发现统一归入 `OE`**；② **`--CLSIG` 已晋升为 Findings 通用标准变量**（Section 4.5.5, Appendix E p.454/456），因此 **`OECLSIG` 直接放在 `oe.xpt` 主表**（IG Ex1–Ex3），不再误放 `SUPPOE`；③ 移除各域独立 `Domain Version` 编号（Appendix E, p.453）。
+> - 本文完整收录 Section 6.3.7.1 通用规范对照、**52 个标准变量逐字规范（Req 6 / Exp 12 / Perm 34；Char 42 / Num 10）+ 1 个常用主表追加变量 `OECLSIG`**、CT 摘要、3 条 Assumptions、**4 个官方案例全量数据（含 `suppoe`/`pr`/`di`/`relrec`/`ae` 联表与原文笔误提示）**、Spec/SAS 实战、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - Excel 可直接复制粘贴的 Spec 模板：[OE_Variables_IG34.csv](../11_Spec模板库/OE_Variables_IG34.csv)（52 标准变量 + 1 追加 `OECLSIG`，UTF-8 BOM）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[PR_操作与程序]]、[[AE_不良事件]]、[[NV_神经系统发现]]、[[MO_形态学]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-OE 属于 **Findings（发现类）**，原文定义是：承载测量**眼部健康与视觉状态**的检查，用于发现视觉系统各组成部分的异常，并判断受试者“看得有多好”。它覆盖从眼前段到眼后段、从结构到功能的各类眼科检查。
-
-**典型进 OE 的内容**：
-
-- **视力（visual acuity）**：ETDRS 字母数、Snellen 小数/分数、logMAR；
-- **眼压（intraocular pressure, IOP）**：mmHg；
-- **裂隙灯检查（slit lamp）**：结膜、角膜、前房、虹膜、晶体的异常与判读；
-- **眼底/检眼镜检查（ophthalmoscopy）**：视盘、黄斑、视网膜；
-- **光学相干断层扫描（OCT）**：视网膜厚度、黄斑水肿等；
-- **视野（visual field）**、对比敏感度（contrast sensitivity）、色觉；
-- **角膜内皮细胞计数、角膜厚度**等眼前段测量；
-- **眼科总体判读**：正常/异常（`INTP`）；
-- **滴眼液舒适度**等以量表形式收集的眼部主观评价（方案把它作为“检查结果”时）。
-
-**典型不进 OE 的内容**：
-
-| 数据 | 应去的域 | 原因 |
-|---|---|---|
-| 眼痛、结膜炎、干眼加重、视物模糊等不良事件 | [[AE_不良事件]] | 是“发生的事件”，有起止、严重程度、转归；眼相关 AE 可填 `FOCID` |
-| OCT/眼底照相/视野检查的**操作过程**（设备、是否完成、扫描参数） | [[PR_操作与程序]] | OE 记录操作产生的结果；操作本身进 PR |
-| 眼科设备型号、序列号、使用设置 | DI/DU | 设备标识/器械使用单独成域 |
-| 虹膜颜色等**不随研究变化的固有特征** | [[SC_受试者特征]] | 固定特征放 SC；只有“药物可能改变、需随访”时才放 OE |
-| 视觉诱发电位（VEP）等视觉通路神经电生理 | [[NV_神经系统发现]] | 结果反映视神经/视觉通路，属神经系统 |
-|  tear 或房水的实验室检测 | [[LB_实验室检查]] | 标本检测属实验室域 |
-| 视觉相关生活质量量表 | [[QS_问卷]] | 标准化问卷放 QS |
-| 眼科肿瘤的识别与测量 | [[TU_肿瘤识别]] / [[TR_肿瘤结果]] | 肿瘤追踪有专门域 |
-
-> **零基础提示：`FOCID` 和 `OELAT` 到底有什么区别？**
-> `FOCID` 是“**研究关注点**”（Focus of Study-Specific Interest），回答“这个研究特别关注哪个治疗/观察对象”，眼科研究里通常用 `OD`（右眼）、`OS`（左眼）、`OU`（双眼）。`OELAT` 是“**解剖侧别**”（Laterality），回答“这个结果来自哪一侧”，取 `RIGHT`/`LEFT`/`BILATERAL`。两者可以同时填，但语义不同：`FOCID=OD` 表示“这是右眼这个研究关注点”，`OELAT=RIGHT` 表示“测量部位在右侧”。**只填 `FOCID` 不填 `OELAT`，在非眼科研究里也许能过，但在眼科研究里会被审阅者质疑。**
+分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
 
 ---
 
-## 2. 数据集结构
+## 1. OE 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**IG 3.4 官方定义**（p.298）：
+> *A findings domain that contains tests that measure a person's ocular health and visual status, to detect abnormalities in the components of the visual system, and to determine how well the person can see.*
+
+**核心判准**：问自己三个问题——① 这是**眼球结构或视觉功能**的检查结果（而非操作过程/设备参数）吗？② 它**不是**视神经/视觉通路神经电生理（如 VEP）吗？③ 若涉及虹膜颜色，药物**可能改变**且需随访吗？都回答“是”，就放 `OE`。
+
+| ✅ 放 OE（眼部健康与视觉状态） | ❌ 不放 OE（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `oe.xpt` |
-| 数据集 Label | Ophthalmic Examinations |
-| 结构（one record per …） | **One record per ophthalmic finding per method per location, per time point per visit per subject**（每个受试者、每次访视、每个时间点、每种方法、每个部位、每项眼科发现一行） |
-| Key | `STUDYID, USUBJID, OETESTCD, OELOC, VISITNUM, OETPTREF, OETPTNUM` |
-| 业务识别键 | `USUBJID + OETESTCD + OELOC + OELAT + OEMETHOD + OEDTC + OETPT`（重复测量再加 `OEREPNUM`） |
-| 是否有 `--SEQ` | **有**，`OESEQ`，Num、Identifier、Req |
-| 典型记录量级 | 眼科研究可达数百到数千条（每只眼、每项检查、每次访视都有一行）；一般研究几十到几百条 |
-| 排序 | 通常 `USUBJID, OEDTC, VISITNUM, OETESTCD, OELAT, OESEQ` |
-| 变量前缀 | `OE` |
-| 数据集版本声明 | `SDTMIGVER = 3.4`、`SDTMVER = 2.0`（define 中声明） |
+| 视力检查（ETDRS 字母数 `NUMLCOR`、Snellen、logMAR、对比敏感度） | 视觉诱发电位 **VEP**（`N75LAT`/`P100LAT`/`N145LAT`/`P100AMP`/`INTP`） → [[NV_神经系统发现]]（`NVMETHOD="EEG"`） |
+| 眼压（IOP, `mmHg`）、杯盘比（`CUPDISC`, `RATIO`） | **不预期随药物改变**的固有虹膜颜色 → [[SC_受试者特征]]（IG Ex2 p.302 明文边界） |
+| 裂隙灯 / 眼底检查：晶状体状态（`LENSSTAT`）、结膜充血（`HYPERMIA`）、黄斑水肿（`EDEMA`）、总体判读（`INTP`） | 眼痛、结膜炎、干眼加重等不良事件 → [[AE_不良事件]]（可同步填 **`FOCID`**=`OD`/`OS`/`OU`） |
+| 光学相干断层扫描（OCT）测量结果：视网膜/黄斑厚度（`THICK`, `um`）、角膜厚度等形态学结果（原 `MO` 内容） | OCT / 眼底照相 / 视野检查的**操作过程**（操作时间、是否完成、未做原因、设备编号） → [[PR_操作与程序]] |
+| 药物**可能改变**、需随访监测的虹膜颜色（`COLOR`, `OELOC="IRIS"`，IG Ex2） | OCT 仪、裂隙灯、眼压计型号/制造商/序列号 → [[DI_器械标识]]（以及变化属性 `DO`/`DU`） |
+| 方案作为检查结果收集的滴眼液舒适度 VAS 评分（`EYDCOMGR`, `OECAT="OCULAR COMFORT"`，IG Ex4） | 泪液、房水标本实验室检测 → [[LB_实验室检查]] |
+| 视野、色觉、角膜内皮细胞计数 | 视觉相关生活质量标准化问卷（如 NEI VFQ-25） → [[QS_问卷]] |
+| | 眼部肿瘤病灶识别与追踪测量 → [[TU_肿瘤识别]] / [[TR_肿瘤结果]] |
 
-**一句话判断**：“这条数据是不是眼睛/视觉某项检查的结果？”是，就进 OE；是“眼睛出了什么事”进 AE，“检查怎么做/用了什么设备”进 PR/DI/DU，“眼睛长什么样且不变”可能进 SC。
-
-结构上有五个要点：
-
-1. **每只眼、每项检查各一行**：右眼视力和左眼视力是两行，不是“一行两个结果列”。
-2. **方法参与定义一行**：同一只眼的视力用 ETDRS 和 Snellen 两种方法测，应各成一行，用 `OEMETHOD` 区分。
-3. **部位要写清**：`OELOC` 可以是 `EYE`（整眼）、`RETINA`、`CORNEA`、`LENS`、`MACULA`、`OPTIC DISC` 等；不能只写“眼”。
-4. **侧别是 Exp**：`OELAT` 在 OE 中是 Exp，眼科记录应尽量填；`FOCID` 是 Perm，但眼科研究常用。
-5. **总体判读单独一行**：`OETESTCD=INTP`，与具体测量记录靠 `OEGRPID` 或同一访视/部位关联。
+> [!tip] 零基础速记：`FOCID` vs `OELAT` 到底有什么区别？
+> - **`FOCID`（研究关注点）**：不可扩展 codelist **`(OEFOCUS)`**，仅允许 **`OD`**（右眼）、**`OS`**（左眼）、**`OU`**（双眼）。在眼科研究中它不仅放在 `OE`，还应同步放入 **`AE`、`PR` 等所有眼相关域**（Assumption 2, p.301）。
+> - **`OELAT`（解剖侧别）**：codelist `(LAT)`，取 **`RIGHT` / `LEFT` / `BILATERAL`**。**即使已经填了 `FOCID`，也必须同时填写 `OELOC` 和 `OELAT`**（Assumption 2 原话：*"Whether or not FOCID is used in a study, --LOC and --LAT should be populated in records related to the eyes."*）。
+> - **绝对禁止**：在 `OELAT` 填 `OD`/`OS`/`OU`，或在 `FOCID` 填 `RIGHT`/`LEFT`/`BOTH`！
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-按原文规范表顺序分组列出，**52 个变量全部出现，`Perm` 变量不省略**。
+### 2.1 `Datasets` 表标准元数据（Section 3.2.1 p.19 & Section 6.3.7.5 p.298–299）
 
-### 3.1 标识类（Identifier）
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `OE` | 域缩写大写 |
+| Filename | `oe.xpt` | SAS Transport V5 小写 |
+| Dataset Label | `Ophthalmic Examinations` | 23 字符（≤40） |
+| Class | `FINDINGS` | 发现类（Section 6.3.7 形态/生理组） |
+| Structure | `One record per ophthalmic finding per method per location, per time point per visit per subject` | 每个受试者、每次访视、每个时点、每个部位、每种方法、每项眼科发现一行（注意原文 `location,` 后带逗号） |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 受试者内多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `FOCID`, `OETESTCD`, `OETSTDTL`, `OEMETHOD`, `OELOC`, `OELAT`, `OEDIR`, `VISITNUM`, `OEDTC`, `OETPTREF`, `OETPTNUM`, `OEREPNUM` | **共 14 个字段**（Section 3.2.1 官方表 p.19，注意旧版教程严重漏写！） |
+| 配套数据集 | `SUPPOE`（`suppoe.xpt`）、`RELREC`（`relrec.xpt`） | 多方位 `OEDIR1/2`、散瞳状态 `OEEDILST`、读片日期 `OEEVLDTC`、量表标准 `OERESCRT` 等放 `SUPPOE` |
+| 标准变量总数 | **52 个**（另附 1 个主表常用 `OECLSIG`） | **Req 6 / Exp 12 / Perm 34**；**Char 42 / Num 10** |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `OE` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| FOCID | Focus of Study-Specific Interest | Char | Identifier | Perm | `(OEFOCUS)`：`OD` / `OS` / `OU` | 研究关注点；眼科研究推荐用 OD（右眼）、OS（左眼）、OU（双眼） |
-| OESEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一 |
-| OEGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 域内编组，如把同一次检查的多条记录编在一起 |
-| OELNKID | Link ID | Char | Identifier | Perm | 自由文本 | 跨域关联，如把 OE 结果接到 PR 的 OCT 操作 |
-| OELNKGRP | Link Group | Char | Identifier | Perm | 自由文本 | 多对一链接组 |
+### 2.2 `OE` 与通用表（6.3.7.1）及姊妹域（`CV`/`RE`/`RP`）的核心差异
 
-> `FOCID` 的 `(OEFOCUS)` 是**不可扩展** codelist，只有 `OD`/`OS`/`OU` 三个 Submission Value（分别对应 Oculus Dexter/右眼、Oculus Sinister/左眼、Oculus Uterque/双眼）。不要写 `RIGHT EYE`、`R`、`RE`。
+| 对比项 | Section 6.3.7.1 通用表（p.286） | `OE` 专表（p.299–301） | `RE` 专表（p.308–310） | `RP` 专表（p.305–306） |
+|---|---|---|---|---|
+| **总标准变量数** | 12 个骨架 | **52 个**（全组最多！） | **47 个** | **36 个**（全组最少！） |
+| **`FOCID` / `SPDEVID`** | 未单列 | 有 **`FOCID`** `(OEFOCUS)`，无 `SPDEVID` | 有 **`SPDEVID`**，无 `FOCID` | 两者皆无 |
+| **`--TESTDTL` / `--XFN` / `--ACPTFL` / `--PORTOT`** | 未单列 | **全部具备**（`OETSTDTL`, `OEXFN`, `OEACPTFL`, `OEPORTOT`） | 均无 | 均无 |
+| **正常范围 vs 参考值** | 未单列 | 有 **正常范围 7 列**（`ORNRLO/HI`, `STNRLO/HI`, `STNRC`, `NRIND`, `RESCAT`），**无** `ORREF`/`STREF*` | 有 **预计值 3 列**（`ORREF`, `STREFC`, `STREFN`），**无** `ORNRLO/HI` | 两者皆无 |
+| **结果与单位 Core** | `--ORRES`/`--STRESC` 为 `Exp` | **`OEORRESU`、`OESTRESN`、`OESTRESU` 均为 `Exp`!** | 均为 `Perm` | 均为 `Perm` |
+| **部位/侧别/方法 Core** | 未单列 | **`OELOC`、`OELAT`、`OEMETHOD` 均为 `Exp`!** | 均为 `Perm` | **无此 3 列** |
+| **`--LOBXFL` / `--DY` Core** | 均为 `Exp` | **均为 `Exp`!**（与通用表一致） | `RELOBXFL=Exp`, `REDY=Perm` | **均为 `Perm`!** |
+| **`--LNKGRP` Label** | 未单列 | `Link Group`（无 ID） | `Link Group`（无 ID） | `Link Group ID`（带 ID） |
 
-### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| OETESTCD | Short Name of Ophthalmic Test or Exam | Char | Topic | Req | `(OETESTCD)`，≤8 字符 | 检查短名，如 `NUMLCOR`、`IOP`、`LENSSTAT`、`CUPDISC`、`INTP` |
-| OETEST | Name of Ophthalmic Test or Exam | Char | Synonym Qualifier | Req | `(OETEST)`，≤40 字符 | 对应全名，如 `Number of Letters Correct`、`Intraocular Pressure` |
-| OETSTDTL | Ophthalmic Test or Exam Detail | Char | Variable Qualifier | Perm | `*` | 对 `OETESTCD`/`OETEST` 的进一步说明，如具体分级/条件 |
-| OECAT | Category for Ophthalmic Test or Exam | Char | Grouping Qualifier | Perm | `*` | 大类，如 `VISUAL ACUITY`、`CONTRAST SENSITIVITY`、`OCULAR COMFORT` |
-| OESCAT | Subcategory for Ophthalmic Test or Exam | Char | Grouping Qualifier | Perm | `*` | 对 `OECAT` 的再细分，如 `HIGH CONTRAST`/`LOW CONTRAST` |
-
-> `OETESTCD` 与 `OETEST` 必须一一对应；`OETSTDTL` 是可选的“细节层”，不要用它替代 `OETESTCD`。
-
-### 3.3 结果类（Result / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| OEORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始文本/数值 | 原始结果，如 `85`、`16`、`PHAKIC`、`RED SPOT VISIBLE` |
-| OEORRESU | Original Units | Char | Variable Qualifier | Exp | `(UNIT)` | `OEORRES` 的原始单位，如 `mmHg`、`um`、`mm` |
-| OEORNRLO | Normal Range Lower Limit-Original Units | Char | Variable Qualifier | Perm | 原始单位数值 | 原始单位下的正常范围下限 |
-| OEORNRHI | Normal Range Upper Limit-Original Units | Char | Variable Qualifier | Perm | 原始单位数值 | 原始单位下的正常范围上限 |
-| OESTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准化文本 | 由 `OEORRES` 复制/换算的标准字符结果；所有结果都要有 |
-| OESTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Exp | 数值 | 连续/数值结果的标准数值；定性结果留空 |
-| OESTRESU | Standard Units | Char | Variable Qualifier | Exp | `(UNIT)` | `OESTRESC`/`OESTRESN` 的标准单位 |
-| OESTNRLO | Normal Range Lower Limit-Standard Units | Num | Variable Qualifier | Perm | 数值 | 标准单位下的正常范围下限 |
-| OESTNRHI | Normal Range Upper Limit-Standard Units | Num | Variable Qualifier | Perm | 数值 | 标准单位下的正常范围上限 |
-| OESTNRC | Normal Range for Character Results | Char | Variable Qualifier | Perm | 文本 | 字符/等级结果的正常范围，如 `Negative to Trace` |
-| OENRIND | Normal/Reference Range Indicator | Char | Variable Qualifier | Perm | `(NRIND)` | 是否超出正常范围，如 `NORMAL`、`ABNORMAL`、`HIGH`、`LOW` |
-| OERESCAT | Result Category | Char | Variable Qualifier | Perm | 自由文本 | 结果分类，如 `POSITIVE`、`NEGATIVE`；不替代 `OENRIND` |
-
-> OE 与其他发现域的一个显著区别：**`OEORRESU`、`OESTRESC`、`OESTRESN`、`OESTRESU` 都是 Exp**，不是 Perm。也就是说，眼科结果通常要求同时提供原始值、标准字符值、标准数值和标准单位（定性结果 `OESTRESN` 可空，但列必须存在）。
-
-### 3.4 记录限定与评估者类（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| OESTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 检查未做/未生成结果时填 `NOT DONE`；有结果时必须空 |
-| OEREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本 | 未做原因，如 `SUBJECT REFUSED`、`EQUIPMENT FAILURE` |
-| OEXFN | External File Path | Char | Record Qualifier | Perm | 文件路径 | 指向外部文件，如视网膜 OCT 图像 |
-| OELOC | Location Used for the Measurement | Char | Record Qualifier | Exp | `(LOC)` | 解剖部位，如 `EYE`、`RETINA`、`CORNEA`、`LENS`、`MACULA`、`OPTIC DISC` |
-| OELAT | Laterality | Char | Variable Qualifier | Exp | `(LAT)` | 侧别：`RIGHT`、`LEFT`、`BILATERAL` |
-| OEDIR | Directionality | Char | Variable Qualifier | Perm | `(DIR)` | 方位，如 `ANTERIOR`、`SUPERIOR`、`TEMPORAL`、`MULTIPLE` |
-| OEPORTOT | Portion or Totality | Char | Variable Qualifier | Perm | `(PORTOT)` | 整体/部分，如 `ENTIRE`、`SINGLE`、`SEGMENT`、`MANY` |
-| OEMETHOD | Method of Test or Examination | Char | Record Qualifier | Exp | `(METHOD)` | 检查方法，如 `ETDRS EYE CHART`、`SLIT LAMP`、`OPTICAL COHERENCE TOMOGRAPHY` |
-| OELOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Exp | `(NY)`：`Y` 或空 | 暴露前最后一次非缺失观测 |
-| OEBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 基线标志；为向后兼容保留，统计基线以 ADaM 为准 |
-| OEDRVFL | Derived Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 派生记录标志 |
-| OEEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)` | 评估者角色，如 `INVESTIGATOR`、`INDEPENDENT ASSESSOR` |
-| OEEVALID | Evaluator Identifier | Char | Variable Qualifier | Perm | `(MEDEVAL)` | 区分同一角色下的不同评估者 |
-| OEACPTFL | Accepted Record Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 多评估者时，标记被独立评估者“接受”的那条记录 |
-| OEREPNUM | Repetition Number | Num | Record Qualifier | Perm | 整数 | 同一时间窗内重复测量的序号，如连续测 3 次眼压 |
-
-> `OELOC` 和 `OEMETHOD` 在 OE 中都是 **Exp**，这与 NV/RE/UR 不同；眼科检查必须能说清“测的是哪个部位、用什么方法测的”。`OELAT` 也是 Exp，左右眼不能靠 `FOCID` 代替。
-
-### 3.5 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 方案访视名 | 如 `SCREENING`、`VISIT 1` |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所属元素的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 试验阶段 |
-| OEDTC | Date/Time of Collection | Char | Timing | Exp | ISO 8601 | 检查日期时间 |
-| OEDY | Study Day of Visit/Collection/Exam | Num | Timing | Exp | 整数，无 0 | 相对 `RFSTDTC` 的研究日；OE 中是 Exp |
-| OETPT | Planned Time Point Name | Char | Timing | Perm | 自由文本 | 计划时间点名称，如 `UPON INSTILLATION`、`1 MINUTE POST-INSTILLATION` |
-| OETPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | 时间点排序用 |
-| OEELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 相对参考点的计划经过时间 |
-| OETPTREF | Time Point Reference | Char | Timing | Perm | 自由文本 | 时间点参考，如 `PREVIOUS DOSE` |
-| OERFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | 参考点的实际日期时间 |
-
-### 3.6 易混变量补充
-
-- **`FOCID` vs `OELAT`**：`FOCID` 是研究关注点（`OD`/`OS`/`OU`），`OELAT` 是解剖侧别（`RIGHT`/`LEFT`/`BILATERAL`）。眼科研究两者都填；`FOCID=OU` 时 `OELAT` 可以是 `BILATERAL`，但不要用 `OELAT=OU`。
-- **`OEORRES` / `OESTRESC` / `OESTRESN`**：原始视力 `20/20` 要标准化为字符结果（如 `0.0 logMAR` 或 `85 letters`），数值结果才进 `OESTRESN`。不要把 `20/20` 直接塞进数值变量。
-- **`OEORRESU` vs `OESTRESU`**：原始/标准单位。眼压原始 `mmHg` 与标准 `mmHg` 相同也要两列都填；OCT 厚度原始 `um`、标准 `um` 同理。
-- **`OEORNRLO`/`OEORNRHI` vs `OESTNRLO`/`OESTNRHI`**：前两个是原始单位下的范围（Char），后两个是标准单位下的范围（Num）。不要只填一半。
-- **`OENRIND` vs `OERESCAT`**：`OENRIND` 表示“是否超出正常范围”（`NORMAL`/`ABNORMAL`/`HIGH`/`LOW`）；`OERESCAT` 是“结果分类”（`POSITIVE`/`NEGATIVE`）。有正常范围时优先用 `OENRIND`，不要用 `OERESCAT` 代替。
-- **`OELOC` vs `OELAT` vs `OEDIR` vs `OEPORTOT`**：部位 → 侧别 → 方位 → 整体/部分。例如 `LENS` + `LEFT` + 空 + `ENTIRE`；或 `KIDNEY`（若在 OE 里不会出现）式的组合逻辑同样适用。
-- **`OETESTCD` vs `OETSTDTL`**：前者决定“测什么”，后者补充“哪个细节/分级”；不要用 `OETSTDTL` 装另一个 test。
-- **`OEEVAL` vs `OEEVALID` vs `OEACPTFL`**：角色 → 具体评估者 → 多评估者时哪条被接受。三者解决的是不同层次的问题。
-- **`OEREPNUM` vs `OESEQ`**：`OESEQ` 是数据集内唯一序号；`OEREPNUM` 是业务上的“第几次重复测量”，同一次访视测 3 次眼压就是 1/2/3。
-- **`OEXFN` vs `OELNKID`**：`OEXFN` 是外部文件路径；`OELNKID` 是跨域业务链接。OCT 图像路径放 `OEXFN`，OCT 操作关系放 `OELNKID`。
+> [!warning] OE 的 Core 要求是身体系统域里最严格的
+> 在 52 个标准变量里，**多达 12 个是 `Exp`**：除常规 5 个外，额外把 **`OEORRESU`、`OESTRESN`、`OESTRESU`、`OELOC`、`OELAT`、`OEMETHOD`、`OEDY`** 全部定为 `Exp`！做 Spec 时切忌直接照抄 `CV`/`RE` 的 `Perm`。
 
 ---
 
-## 4. 关键派生规则
+## 3. 52 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：每只眼、每项检查、每种方法、每个时间点建一行。右眼视力和左眼视力是两行；同一次检查的“原始值 + 判读”通常也是不同 `OETESTCD` 的多行（如 `CUPDISC` 与 `INTP`）。
-2. **`FOCID` 映射**：眼科研究统一用 `OD`/`OS`/`OU`，来自 `(OEFOCUS)` 不可扩展 codelist；不要写 `RIGHT`/`LEFT`/`BOTH`。非眼科研究若也用 `FOCID` 标识眼，同样遵循此规则。
-3. **`OELAT` 映射**：`OD`→`RIGHT`、`OS`→`LEFT`、`OU`→`BILATERAL`；`OELAT` 是 Exp，不能整列空。
-4. **`OETESTCD`/`OETEST` 映射**：优先用 CDISC CT（`NUMLCOR`、`IOP`、`LENSSTAT`、`CUPDISC`、`INTP`）；自定义代码 ≤8 字符、不以数字开头、只含字母/数字/下划线，并在 define 声明。
-5. **结果三件套 + 正常范围**：`OEORRES` 原样保留；`OESTRESC` 标准化；数值结果复制到 `OESTRESN`；能用正常范围的填 `OEORNRLO/HI` 与 `OESTNRLO/HI`，并据判定 `OENRIND`。
-6. **单位**：眼压 `mmHg`、OCT 厚度 `um`、角膜厚度 `um`、杯盘比 `RATIO`（无量纲）；原始与标准单位分别落列，换算因子可追溯。
-7. **方法**：视力用 `ETDRS EYE CHART`，眼压用 `NON-CONTACT TONOMETER`/`GOLDMANN APPLANATION TONOMETER`，眼前段用 `SLIT LAMP`，眼底用 `OPHTHALMOSCOPY`，OCT 用 `OPTICAL COHERENCE TOMOGRAPHY`；方法不同不能合并成一行。
-8. **未做处理**：检查未做/受试者拒绝/设备故障时，建记录并填 `OESTAT=NOT DONE`、`OEREASND`；结果变量全空。不要因为“没测”就删掉该访视。
-9. **日期与 `OEDY`**：`OEDTC` 用 ISO 8601；`OEDY = OEDTC - RFSTDTC`，无 0，日期不完整不计算。`OEDY` 在 OE 是 Exp，不能整列空（除非 `RFSTDTC` 缺失且无法计算）。
-10. **基线标志**：`OELOBXFL` 按“暴露前最后一次非缺失”机械派生；`OEBLFL` 按 SAP 基线定义置 `Y`。同组一般只有一条。
-11. **多评估者**：同一结果有申办方读片与独立评估者读片时，用 `OEEVAL` 区分角色、`OEEVALID` 区分具体评估者；`OEACPTFL=Y` 标记被接受的那条。不要把两个评估者的结果合成一条。
-12. **重复测量**：同一时间窗内多次测眼压/多次验光，用 `OEREPNUM` 编号；不要用多个 `OESEQ` 却没有任何“第几次”的信息。
-13. **与操作/设备关联**：OCT、眼底照相、视野检查的操作放 PR（可含 `SPDEVID`），设备信息放 DI/DU；OE 用 `OELNKID` ↔ `PRLNKID`，或用 RELREC 表达一对多。`OEXFN` 只放图像文件路径。
-14. **形态学结果的归属**：v3.4 中 MO 已退役，视网膜厚度、角膜厚度等形态学结果统一放 OE；不要再建 [[MO_形态学]] 数据集（见第 8 节）。
-15. **眼科 AE 的 `FOCID`**：眼相关 AE 也建议填 `FOCID`（`OD`/`OS`/`OU`），以便与 OE 按眼汇总；AE 的 `AELOC`/`AELAT` 与 OE 的 `OELOC`/`OELAT` 语义一致，但不要互相替代。
+按 **SDTMIG v3.4 PDF p.299–301** 官方物理顺序逐字核对，**Req 6 / Exp 12 / Perm 34**，**Num 10**（`OESEQ`、`OESTRESN`、`OESTNRLO`、`OESTNRHI`、`OEREPNUM`、`VISITNUM`、`VISITDY`、`TAETORD`、`OEDY`、`OETPTNUM`）、**Char 42**。另在 3.4 末尾以斜体 `*39.1*` 标出 v3.4 晋升并在 Examples 1–3 主表出现的 **`OECLSIG`**。
 
-> 计算示例：`RFSTDTC=2024-03-01`，`OEDTC=2024-02-25` → `OEDY=-5`；`OEDTC=2024-03-01` → `OEDY=1`。
+> 整列复制粘贴直接打开：[OE_Variables_IG34.csv](../11_Spec模板库/OE_Variables_IG34.csv)（UTF-8 with BOM）。
+
+### 3.1 标识类（Identifier，8 个）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---:|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `OE` | Identifier | **Req** | 固定填 `OE` |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
+| 4 | `FOCID` | Focus of Study-Specific Interest | Char | `(OEFOCUS)` | Identifier | Perm | 不可扩展：`OD` / `OS` / `OU`；眼科研究强烈建议填并同步至关联 `AE`/`PR`（已入官方 Keys） |
+| 5 | `OESEQ` | Sequence Number | **Num** | | Identifier | **Req** | 受试者内唯一正数（原文：May be any valid number） |
+| 6 | `OEGRPID` | Group ID | Char | | Identifier | Perm | 域内编组 |
+| 7 | `OELNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 关联键（如 Ex3 对接 `PR.PRLNKID`） |
+| 8 | `OELNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一关联键（注意 Label 无 `ID` 后缀） |
+
+### 3.2 主题与分组类（Topic / Synonym / Variable / Grouping Qualifier，5 个）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---:|---|---|---|---|---|---|---|
+| 9 | `OETESTCD` | Short Name of Ophthalmic Test or Exam | Char | `(OETESTCD)` | Topic | **Req** | ≤8 字符，仅字母/数字/下划线，不以数字开头（如 `NUMLCOR`、`INTP`、`CUPDISC`、`THICK`） |
+| 10 | `OETEST` | Name of Ophthalmic Test or Exam | Char | `(OETEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `OETESTCD` 一一对应 |
+| 11 | `OETSTDTL` | Ophthalmic Test or Exam Detail | Char | `*` | Variable Qualifier | Perm | 对 `OETESTCD`/`OETEST` 的进一步细节描述（已入官方 Keys） |
+| 12 | `OECAT` | Category for Ophthalmic Test or Exam | Char | `*` | Grouping Qualifier | Perm | 检查大类（如 `VISUAL ACUITY`、`CONTRAST SENSITIVITY`、`OCULAR COMFORT`） |
+| 13 | `OESCAT` | Subcategory for Ophthalmic Test or Exam | Char | `*` | Grouping Qualifier | Perm | 细分小类（如 `HIGH CONTRAST`、`LOW CONTRAST`） |
+
+### 3.3 结果与正常范围类（Result / Variable Qualifier，12 个）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---:|---|---|---|---|---|---|---|
+| 14 | `OEORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（如 `120`、`NORMAL`、`RED SPOT VISIBLE`） |
+| 15 | `OEORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 原始单位（如 `mm`、`um`、`mmHg`、`RATIO`）；★ `Exp` |
+| 16 | `OEORNRLO` | Normal Range Lower Limit-Original Units | Char | | Variable Qualifier | Perm | 原始单位下正常范围下限（Char） |
+| 17 | `OEORNRHI` | Normal Range Upper Limit-Original Units | Char | | Variable Qualifier | Perm | 原始单位下正常范围上限（Char） |
+| 18 | `OESTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；所有有效结果必填 |
+| 19 | `OESTRESN` | Numeric Result/Finding in Standard Units | **Num** | | Result Qualifier | **Exp** | 标准化数值结果；★ `Exp`（定性结果留空，但列须存在） |
+| 20 | `OESTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 标准化单位；★ `Exp` |
+| 21 | `OESTNRLO` | Normal Range Lower Limit-Standard Units | **Num** | | Variable Qualifier | Perm | 标准单位下正常范围下限（Num） |
+| 22 | `OESTNRHI` | Normal Range Upper Limit-Standard Units | **Num** | | Variable Qualifier | Perm | 标准单位下正常范围上限（Num） |
+| 23 | `OESTNRC` | Normal Range for Character Results | Char | | Variable Qualifier | Perm | 字符/等级结果的正常范围（如 `Negative to Trace`） |
+| 24 | `OENRIND` | Normal/Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | 超范围指示（如 `Y`/`N`、`HIGH`/`LOW`、`NORMAL`/`ABNORMAL`） |
+| 25 | `OERESCAT` | Result Category | Char | | Variable Qualifier | Perm | 结果分类（如 `POSITIVE`/`NEGATIVE`）；有正常范围时**不替代** `OENRIND` |
+
+### 3.4 记录限定、部位、方法与评估者类（Record / Variable Qualifier，15 个 + 追加 `OECLSIG`）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---:|---|---|---|---|---|---|---|
+| 26 | `OESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
+| 27 | `OEREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因，与 `OESTAT="NOT DONE"` 配套 |
+| 28 | `OEXFN` | External File Path | Char | | Record Qualifier | Perm | 外部文件路径（如视网膜 OCT 图像文件），**不是**检查流水号 |
+| 29 | `OELOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | **Exp** | 解剖部位（如 `EYE`、`RETINA`、`CORNEA`、`LENS`、`CONJUNCTIVA`、`IRIS`、`MACULA`、`OPTIC DISC`）；★ `Exp` + Keys |
+| 30 | `OELAT` | Laterality | Char | `(LAT)` | Variable Qualifier | **Exp** | 侧别（`RIGHT`、`LEFT`、`BILATERAL`）；★ `Exp` + Keys |
+| 31 | `OEDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方位（`ANTERIOR`、`LOWER`、`PROXIMAL`、`MULTIPLE`）；已入官方 Keys；多方位见 Ex1 `SUPPOE` |
+| 32 | `OEPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | 整体/部分分布（`ENTIRE`、`SINGLE`、`SEGMENT`、`MANY`） |
+| 33 | `OEMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | **Exp** | 检查方法（如 `ETDRS EYE CHART`、`SLIT LAMP`、`OPHTHALMOSCOPY`、`OPTICAL COHERENCE TOMOGRAPHY`）；★ `Exp` + Keys |
+| 34 | `OELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空 |
+| 35 | `OEBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM |
+| 36 | `OEDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志（如均值），填 `Y` 或空 |
+| 37 | `OEEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读评价者角色（`INDEPENDENT ASSESSOR`、`INVESTIGATOR`、`STUDY SUBJECT`） |
+| 38 | `OEEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同角色多评估者（`RADIOLOGIST1`、`RADIOLOGIST2`） |
+| 39 | `OEACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 多评估者时标记被独立评估者接受的记录（`Y` 或空） |
+| *39.1* | *`OECLSIG`* | *Clinically Significant, Collected* | *Char* | *`(NY)`* | *Record Qualifier* | *Perm* | *Additional（v3.4 Section 4.5.5 晋升 + Ex1–Ex3 主表直接收录）：直接放在 `oe.xpt` 主表，勿误放 `SUPPOE`* |
+| 40 | `OEREPNUM` | Repetition Number | **Num** | | Record Qualifier | Perm | 同一时间窗内重复测量序号（如连续测 3 次眼压）；已入官方 Keys |
+
+### 3.5 时间类（Timing，12 个）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---:|---|---|---|---|---|---|---|
+| 41 | `VISITNUM` | Visit Number | **Num** | | Timing | **Exp** | 访视编号（排序用） |
+| 42 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
+| 43 | `VISITDY` | Planned Study Day of Visit | **Num** | | Timing | Perm | 计划访视日（相对 `DM.RFSTDTC`） |
+| 44 | `TAETORD` | Planned Order of Element within Arm | **Num** | | Timing | Perm | 评估所属元素在臂内的计划顺序 |
+| 45 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 |
+| 46 | `OEDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/采集日期时间（Ex3 中独立读片行填 OCT 图像采集日，读片日期放 `SUPPOE.OEEVLDTC`）；已入官方 Keys |
+| 47 | `OEDY` | Study Day of Visit/Collection/Exam | **Num** | | Timing | **Exp** | 相对 `DM.RFSTDTC` 整数研究日，无 0；★ `Exp`（不同于 `CV`/`MK`/`NV`/`RE`/`RP`） |
+| 48 | `OETPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（如 `UPON INSTILLATION`、`1 MINUTE POST-INSTILLATION`） |
+| 49 | `OETPTNUM` | Planned Time Point Number | **Num** | | Timing | Perm | 计划时点编号（排序用）；已入官方 Keys |
+| 50 | `OEELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时长（ISO 8601 duration，非钟表时刻） |
+| 51 | `OETPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述；已入官方 Keys |
+| 52 | `OERFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际日期时间 |
+
+> [!note] 明确通常不使用的 Findings 通用限定变量（Assumption 3, p.301）
+> `--MODIFY`, `--NSPCES`, `--POS`, `--BODSYS`, `--ORREF`, `--STREFC`, `--STREFN`, `--CHRON`, `--DISTR`, `--ANTREG`, `--LEAD`, `--FAST`, `--TOX`, `--TOXGR`, `--LLOQ`, `--ULOQ`（注意 `OE` 用正常范围变量，**不使用** `--ORREF`/`--STREFC`/`--STREFN`）。
 
 ---
 
-## 5. 与其他域的关系
+## 4. 受控术语（CT）摘要与常用 `SUPPOE` 清单
 
-- **与 [[DM_人口学]]**：`USUBJID`、`STUDYID` 一致；`OEDY`/`VISITDY` 以 `RFSTDTC` 为基准；`OELOBXFL` 以 `RFXSTDTC` 为界。
-- **与 [[PR_操作与程序]]**：OCT、眼底照相、视野、裂隙灯检查的“操作”放 PR；OE 只放结果。原文示例用 `OELNKID` ↔ `PRLNKID` 并在 RELREC 中表达 PR→OE 的一对多。
-- **与 DI/DU（器械标识/器械使用）**：OCT 设备、验光仪、眼压计的型号/序列号放 DI，使用设置放 DU；PR 记录 `SPDEVID`，OE 通过 PR 间接关联。OE 表本身没有 `SPDEVID`，不要硬加。
-- **与 [[AE_不良事件]]**：眼相关 AE 放 AE，可填 `FOCID` 与 `AELOC`/`AELAT`；OE 记录检查结果。两者不能互相替代，必要时用 RELREC 关联。
-- **与 [[NV_神经系统发现]]**：VEP、视觉通路诱发电位属于神经系统，放 NV；眼球结构/视力/眼压放 OE。视神经检查的归属要看“测的是神经电生理还是眼部结构/功能”。
-- **与 [[MO_形态学]]**：v3.4 中 MO 已退役，视网膜厚度、角膜厚度、晶状体形态等归 OE；不要再两边重复提交。
-- **与 [[SC_受试者特征]]**：虹膜颜色等固定特征放 SC；只有“药物可能改变、需随访”时才放 OE（原文示例明确这一点）。
-- **与 [[QS_问卷]]**：视觉相关生活质量、症状问卷放 QS；只有方案把眼部舒适度作为“检查结果”收集时才放 OE（`OECAT=OCULAR COMFORT`）。
-- **与 [[LB_实验室检查]]**：泪液、房水的实验室检测放 LB；OE 不放标本检测。
-- **与 [[SUPP_补充限定]]（SUPPOE）**：临床显著性（`OECLSIG`）、测试条件（`TSTCND=DILATED`）、量表标准（`RESCRT`）、评估日期（`EVLDTC`）等非标信息放 SUPPOE，用 `OESEQ` 或 `OELNKID` 作为 `IDVAR`。
-- **与 [[RELREC_记录关系]]**：PR↔OE 一对多、多评估者/多设备关系用 RELREC；能用 `OELNKID` 唯一对应时可不建。
+### 4.1 绑定代码表摘要
 
----
-
-## 6. 完整示例记录
-
-下面演示受试者 `ABC-001-001` 在筛查期的一次眼科检查：双眼 ETDRS 视力、双眼眼压、双眼晶状体状态。`RFSTDTC=2024-03-01`，`OEDTC=2024-02-25` 对应 `OEDY=-5`。
-
-| STUDYID | DOMAIN | USUBJID | FOCID | OESEQ | OETESTCD | OETEST | OECAT | OEORRES | OEORRESU | OESTRESC | OESTRESN | OESTRESU | OELOC | OELAT | OEMETHOD | OEEVAL | VISITNUM | VISIT | OEDTC | OEDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | OE | ABC-001-001 | OD | 1 | NUMLCOR | Number of Letters Correct | VISUAL ACUITY | 85 | | 85 | 85 | | EYE | RIGHT | ETDRS EYE CHART | INVESTIGATOR | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | OE | ABC-001-001 | OS | 2 | NUMLCOR | Number of Letters Correct | VISUAL ACUITY | 82 | | 82 | 82 | | EYE | LEFT | ETDRS EYE CHART | INVESTIGATOR | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | OE | ABC-001-001 | OD | 3 | IOP | Intraocular Pressure | INTRAOCULAR PRESSURE | 16 | mmHg | 16 | 16 | mmHg | EYE | RIGHT | NON-CONTACT TONOMETER | INVESTIGATOR | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | OE | ABC-001-001 | OS | 4 | IOP | Intraocular Pressure | INTRAOCULAR PRESSURE | 15 | mmHg | 15 | 15 | mmHg | EYE | LEFT | NON-CONTACT TONOMETER | INVESTIGATOR | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | OE | ABC-001-001 | OD | 5 | LENSSTAT | Lens Status | LENS | PHAKIC | | PHAKIC | | | LENS | RIGHT | SLIT LAMP | INVESTIGATOR | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | OE | ABC-001-001 | OS | 6 | LENSSTAT | Lens Status | LENS | PSEUDOPHAKIC | | PSEUDOPHAKIC | | | LENS | LEFT | SLIT LAMP | INVESTIGATOR | 1 | SCREENING | 2024-02-25 | -5 |
-
-**这个例子在演示什么**：
-
-- 行 1–2：视力用 ETDRS 字母数，数值结果同时进 `OESTRESC` 与 `OESTRESN`；左右眼用 `FOCID` + `OELAT` 双重区分。
-- 行 3–4：眼压数值 `16`/`15`，原始与标准单位都是 `mmHg`，两列都填。
-- 行 5–6：晶状体状态是定性结果（`PHAKIC` 有晶状体、`PSEUDOPHAKIC` 人工晶体），只到 `OESTRESC`，`OESTRESN` 空。
-- 所有检查都填了 `OELOC`（`EYE`/`LENS`）与 `OEMETHOD`，因为二者在 OE 中是 Exp。
-- `OEEVAL=INVESTIGATOR` 表示由研究者判读；若为独立读片中心，应改为 `INDEPENDENT ASSESSOR` 并用 `OEEVALID` 区分具体评估者。
-- 若左眼视力实际未测，应保留一行、`OESTAT=NOT DONE`、`OEREASND=SUBJECT REFUSED`，而不是直接删行。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`FOCID` 用了非标准值**：`RIGHT`、`LEFT`、`RE`、`LE`、`BOTH`；`(OEFOCUS)` 只接受 `OD`/`OS`/`OU`。
-2. **`OELAT` 整列为空**：眼科记录无法区分左右眼；`OELAT` 是 Exp。
-3. **`OELOC` 只写 `EYE` 且从不细化**：结果无法解释到具体结构；至少应区分 `EYE`/`RETINA`/`CORNEA`/`LENS` 等。
-4. **`OEMETHOD` 为空**：视力、眼压、裂隙灯的方法不同，结果不可比；`OEMETHOD` 是 Exp。
-5. **定性结果塞进 `OESTRESN`**：`PHAKIC`、`ABSENT`、`NORMAL` 进入数值变量。
-6. **`OESTRESC` 为空**：只填了 `OEORRES`，忘了标准化字符结果；`OESTRESC` 是 Exp。
-7. **`OESTAT=NOT DONE` 但有结果**：状态与结果矛盾；或未做却没有 `OEREASND`。
-8. **`OESEQ` 重复**：同一受试者内两条记录同序号。
-9. **`OEDY` 出现 0 或日期不完整硬算**：`OEDTC=RFSTDTC` 应为 1。
-10. **`OEDTC` 非 ISO 8601**：如 `2024/02/25`；部分日期被强行补全。
-11. **`USUBJID` 在 DM 中找不到**：常见于筛败者漏交或测试数据。
-12. **`OETESTCD` 超过 8 字符/含非法字符**：如 `INTRAOCULAR_PRESSURE`。
-13. **`OETESTCD` 与 `OETEST` 不匹配**：代码与全名一一对应关系被破坏。
-14. **多评估者结果混在一起**：申办方读片与独立读片没有用 `OEEVAL`/`OEEVALID` 区分，也没有 `OEACPTFL`。
-15. **`OEXFN` 填了业务编号**：`OEXFN` 是外部文件路径，不是检查号；检查号应放 `OELNKID`/`OEREFID`（若项目扩展）。
-16. **`OELNKID` 与 PR 断链**：OE 的 `OELNKID` 在 PR 中找不到对应 `PRLNKID`，RELREC 关系不成立。
-17. **把眼睛结构检查放进 NV 或把 VEP 放进 OE**：前者应 OE，后者应 NV。
-18. **固定虹膜颜色既放 SC 又放 OE**：重复提交，审阅者无法判断哪个是分析用的。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：OE 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是系统特异性 Findings 域，数据集 `oe.xpt`，结构为 one record per ophthalmic finding per method per location, per time point per visit per subject，Key 为 `STUDYID, USUBJID, OETESTCD, OELOC, VISITNUM, OETPTREF, OETPTNUM`，共 **52 个变量**；`OELOC`、`OELAT`、`OEMETHOD` 仍为 Exp。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 变量 | Codelist | 可扩展性 | 高频标准值示例（IG 3.4 正文与 Examples） |
 |---|---|---|---|
-| 变量集 | 52 个 | 52 个（延续） | v3.4 延续 3.3 的变量集 |
-| 结构/Key | one record per ophthalmic finding per method per location, per time point per visit per subject | 同左 | 无结构变化 |
-| 形态学承接 | MO 可承载视网膜/角膜等形态学结果 | MO 退役，眼科形态学结果归 OE | v3.4 中 OE 承接更多形态学结果，复用 `OETESTCD`/`OELOC` |
-| CT/版本 | `SDTMIGVER = 3.3`、`SDTMVER = 1.7` | `SDTMIGVER = 3.4`、`SDTMVER = 2.0` | define 版本声明与 CT 包需同步升级 |
+| `DOMAIN` | 固定值 | 非可扩展 | `OE` |
+| `FOCID` | **`(OEFOCUS)`** | **非可扩展** | **`OD`**（右眼）、**`OS`**（左眼）、**`OU`**（双眼）——仅此 3 值 |
+| `OETESTCD` / `OETEST` | `(OETESTCD)` / `(OETEST)` | 可扩展（核对最新 CT） | `NUMLCOR` / `Number of Letters Correct`、`INTP` / `Interpretation`、`OEEXAM` / `Ophthalmic Examination`、`COLOR` / `Color`、`LENSSTAT` / `Lens Status`、`HYPERMIA` / `Hyperemia`、`CUPDISC` / `Cup-to-Disc Ratio`、`EDEMA` / `Edema`、`THICK` / `Thickness`、`EYDCOMGR` / `Eye Drop Comfort Grade` |
+| `OECAT` / `OESCAT` | `*` | 申办方/CT | `VISUAL ACUITY`、`CONTRAST SENSITIVITY`、`OCULAR COMFORT`；`HIGH CONTRAST` / `LOW CONTRAST` |
+| `OEORRESU` / `OESTRESU` | `(UNIT)` | 可扩展 | `mm`、`um`、`mmHg`、`RATIO` |
+| `OENRIND` | `(NRIND)` | 可扩展 | `NORMAL`、`ABNORMAL`、`HIGH`、`LOW` |
+| `OELOC` | `(LOC)` | 可扩展 | `EYE`、`RETINA`、`CORNEA`、`LENS`、`CONJUNCTIVA`、`IRIS`、`MACULA`、`OPTIC DISC` |
+| `OELAT` | `(LAT)` | 可扩展 | `RIGHT`、`LEFT`、`BILATERAL` |
+| `OEDIR` | `(DIR)` | 可扩展 | `ANTERIOR`、`LOWER`、`PROXIMAL`、`SUPERIOR`、`TEMPORAL`、`MULTIPLE` |
+| `OEPORTOT` | `(PORTOT)` | 可扩展 | `ENTIRE`、`SINGLE`、`SEGMENT`、`MANY` |
+| `OEMETHOD` | `(METHOD)` | 可扩展 | `ETDRS EYE CHART`、`SLIT LAMP`、`SLIT LAMP BIOMICROSCOPY`、`OPHTHALMOSCOPY`、`OPTICAL COHERENCE TOMOGRAPHY`、`VISUAL ANALOG SCALE` |
+| `OEEVAL` / `OEEVALID` | `(EVAL)` / `(MEDEVAL)` | 可扩展 | `INVESTIGATOR`、`INDEPENDENT ASSESSOR`、`STUDY SUBJECT`；`RADIOLOGIST1` |
+| `OESTAT` | `(ND)` | 非可扩展 | `NOT DONE` 或空 |
+| `OELOBXFL` / `OEBLFL` / `OEDRVFL` / `OEACPTFL` | `(NY)` | 非可扩展（此处限 `Y` 或空） | `Y` 或空 |
+| `OECLSIG` | `(NY)` | 非可扩展 | 允许 `Y`、`N` 或空（参见 Section 4.5.5 p.57） |
 
-**从 3.3 升级到 3.4 的动作**：更新 define 版本声明为 3.4/2.0；复核 `(OETESTCD)`/`(OETEST)`、`(LOC)`、`(LAT)`、`(METHOD)` 等 CT 版本；把原 MO 的眼部形态学结果按 `OETESTCD` + `OELOC` 迁入 OE；设备信息继续通过 PR/DI/DU 关联，不硬加 `SPDEVID`。
+常用通用代码表见 [[CT_通用_基础受控术语]]。
+
+### 4.2 官方 Examples 中的 `SUPPOE` 标准非标限定词（NSV）
+
+| `QNAM`（带 `OE` 前缀） | `QLABEL` | `IDVAR` | `QVAL` 示例 | 来源与用途 |
+|---|---|---|---|---|
+| `OEDIR1`, `OEDIR2`… | `Directionality 1`, `Directionality 2`… | `OESEQ` | `SUPERIOR`, `TEMPORAL` | Ex1（p.302）：当 `OEDIR="MULTIPLE"` 时展开多个解剖方位 |
+| `OEEDILST` | `Eye Dilation Status` | `OESEQ` | `DILATED` | Ex2（p.303）：杯盘比等检查的散瞳状态测试条件 |
+| `OEEVLDTC` | `Evaluation Date` | `OELNKID` | `2012-04-30` | Ex3（p.303）：独立评估者实际读片日期（主表 `OEDTC` 填图像采集日） |
+| `OERESCRT` | `Result Criteria` | `OECAT` | `10-point VAS (1=Best, 10=Worst)` | Ex4（p.305）：舒适度量表评分标准描述（按 `OECAT` 批量关联） |
+
+---
+
+## 5. IG 3.4 官方 Assumptions 精讲（PDF p.301）
+
+1. **Assumption 1（`FOCID` 与 `(OEFOCUS)`）**：在眼科研究中，眼睛通常是治疗/观察部位，适合用 **`FOCID`** 标识，推荐使用不可扩展码表 **`(OEFOCUS)`** 中的 **`OD`**（右眼）、**`OS`**（左眼）、**`OU`**（双眼）。
+2. **Assumption 2（跨域 `FOCID` 与必填 `--LOC`/`--LAT`）**：
+   - 任何使用 `FOCID` 的研究，都应在**所有受试者级眼相关域**（Findings、Interventions、Events，如 `AE`、`PR`）中纳入 `FOCID`。
+   - **无论是否使用 `FOCID`**，眼相关记录都必须填充 **`--LOC`** 与 **`--LAT`**；`OELOC` 可填 `EYE`（整眼）或具体子结构（如 `RETINA`、`CORNEA`、`LENS`、`MACULA`）。
+3. **Assumption 3（可扩展与通常不用的变量）**：允许追加任意 Identifiers、Timing 或 Findings 通用限定变量（如 v3.4 晋升的 **`OECLSIG`**），但通常不使用：`--MODIFY`、`--NSPCES`、`--POS`、`--BODSYS`、`--ORREF`、`--STREFC`、`--STREFN`、`--CHRON`、`--DISTR`、`--ANTREG`、`--LEAD`、`--FAST`、`--TOX`、`--TOXGR`、`--LLOQ`、`--ULOQ`。
+
+---
+
+## 6. IG 3.4 官方 4 个 Examples 全量精编（PDF p.301–305）
+
+### Example 1：眼前段裂隙灯检查与多方位 `SUPPOE`（p.301–302）
+
+演示单次访视双眼总体判读（`INTP`）+ 右眼结膜多方位红斑（`OEDIR="MULTIPLE"` + `OECLSIG="Y"`）。
+
+**`oe.xpt`**
+
+| Row | STUDYID | DOMAIN | USUBJID | FOCID | OESEQ | OETESTCD | OETEST | OEORRES | OESTRESC | OELOC | OELAT | OEDIR | OEMETHOD | OEEVAL | OECLSIG | VISITNUM | VISIT | OEDTC |
+|---:|---|---|---|---|---:|---|---|---|---|---|---|---|---|---|---|---:|---|---|
+| 1 | XXX | OE | XXX-450-110 | OS | 1 | INTP | Interpretation | NORMAL | NORMAL | LENS | LEFT | | SLIT LAMP | INVESTIGATOR | | 1 | SCREENING | 2012-03-20 |
+| 2 | XXX | OE | XXX-450-110 | OD | 2 | INTP | Interpretation | ABNORMAL | ABNORMAL | LENS | RIGHT | | SLIT LAMP | INVESTIGATOR | | 1 | SCREENING | 2012-03-20 |
+| 3 | XXX | OE | XXX-450-110 | OD | 3 | OEEXAM | Ophthalmic Examination | RED SPOT VISIBLE | RED SPOT VISIBLE | CONJUNCTIVA | RIGHT | MULTIPLE | SLIT LAMP | INVESTIGATOR | Y | 1 | SCREENING | 2012-03-20 |
+
+**`suppoe.xpt`**
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | XXX | OE | XXX-450-110 | OESEQ | 3 | OEDIR1 | Directionality 1 | SUPERIOR |
+| 2 | XXX | OE | XXX-450-110 | OESEQ | 3 | OEDIR2 | Directionality 2 | TEMPORAL |
+
+### Example 2：从前段到后段评估 + 虹膜颜色边界 + 散瞳 `OEEDILST`（p.302–303）
+
+> **IG 重要规则**：本例把虹膜颜色（`COLOR`）放进 `OE`，是因为**该研究药物可能改变虹膜颜色**；否则必须放 **[[SC_受试者特征]]**！
+
+**`oe.xpt`**（`STUDYID="XXX"`, `DOMAIN="OE"`, `USUBJID="XXX-450-120"`, `VISITNUM=1`, `VISIT="SCREENING"`, `OEDTC="2012-04-20"`）
+
+| Row | FOCID | OESEQ | OETESTCD | OETEST | OEORRES | OEORRESU | OESTRESC | OESTRESN | OESTRESU | OELOC | OELAT | OEMETHOD | OEEVAL | OECLSIG |
+|---:|---|---:|---|---|---|---|---|---:|---|---|---|---|---|---|
+| 1 | OD | 1 | COLOR | Color | BLUE | | BLUE | | | IRIS | RIGHT | SLIT LAMP BIOMICROSCOPY | INVESTIGATOR | |
+| 2 | OS | 2 | COLOR | Color | BLUE | | BLUE | | | IRIS | LEFT | SLIT LAMP BIOMICROSCOPY | INVESTIGATOR | |
+| 3 | OD | 3 | LENSSTAT | Lens Status | PHAKIC | | PHAKIC | | | LENS | RIGHT | SLIT LAMP BIOMICROSCOPY | INVESTIGATOR | |
+| 4 | OS | 4 | LENSSTAT | Lens Status | PSEUDOPHAKIC | | PSEUDOPHAKIC | | | LENS | LEFT | SLIT LAMP BIOMICROSCOPY | INVESTIGATOR | |
+| 5 | OD | 5 | HYPERMIA | Hyperemia | PRESENT | | PRESENT | | | CONJUNCTIVA | RIGHT | OPHTHALMOSCOPY | INVESTIGATOR | Y |
+| 6 | OS | 6 | HYPERMIA | Hyperemia | ABSENT | | ABSENT | | | CONJUNCTIVA | LEFT | OPHTHALMOSCOPY | INVESTIGATOR | |
+| 7 | OD | 7 | CUPDISC | Cup-to-Disc Ratio | 0.5 | RATIO | 0.5 | 0.5 | RATIO | OPTIC DISC | RIGHT | OPHTHALMOSCOPY | INVESTIGATOR | |
+| 8 | OS | 8 | CUPDISC | Cup-to-Disc Ratio | 0.6 | RATIO | 0.6 | 0.6 | RATIO | OPTIC DISC | LEFT | OPHTHALMOSCOPY | INVESTIGATOR | |
+
+**`suppoe.xpt`**
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | XXX | OE | XXX-450-120 | OESEQ | 7 | OEEDILST | Eye Dilation Status | DILATED |
+| 2 | XXX | OE | XXX-450-120 | OESEQ | 8 | OEEDILST | Eye Dilation Status | DILATED |
+
+### Example 3：黄斑 OCT 多评估者 + `PR` + `DI` + `RELREC` 联表（p.303–304）
+
+演示研究者检眼镜检查 vs 独立评估者 OCT 读片；**独立读片行的 `OEDTC` 填 OCT 图像采集日（`2012-04-25`），实际读片日（`2012-04-30`）放 `SUPPOE.OEEVLDTC`（`IDVAR="OELNKID"`）**。
+
+**`oe.xpt`**（`STUDYID="XYZ"`, `DOMAIN="OE"`, `USUBJID="XYZ-100-001"`, `VISITNUM=1`, `VISIT="SCREENING"`, `OEDTC="2012-04-25"`）
+
+| Row | FOCID | OESEQ | OELNKID | OETESTCD | OETEST | OEORRES | OEORRESU | OESTRESC | OESTRESN | OESTRESU | OELOC | OELAT | OEMETHOD | OEEVAL | OECLSIG |
+|---:|---|---:|---|---|---|---|---|---:|---|---|---|---|---|---|---|
+| 1 | OS | 1 | | EDEMA | Edema | PRESENT | | PRESENT | | | MACULA | LEFT | OPHTHALMOSCOPY | INVESTIGATOR | Y |
+| 2 | OD | 2 | | EDEMA | Edema | ABSENT | | ABSENT | | | MACULA | RIGHT | OPHTHALMOSCOPY | INVESTIGATOR | N |
+| 3 | OS | 3 | 1 | EDEMA | Edema | PRESENT | | PRESENT | | | MACULA | LEFT | OPTICAL COHERENCE TOMOGRAPHY | INDEPENDENT ASSESSOR | |
+| 4 | OD | 4 | 2 | EDEMA | Edema | ABSENT | | ABSENT | | | MACULA | RIGHT | OPTICAL COHERENCE TOMOGRAPHY | INDEPENDENT ASSESSOR | |
+| 5 | OS | 5 | 1 | THICK | Thickness | 1030 | um | 1030 | 1030 | um | MACULA | LEFT | OPTICAL COHERENCE TOMOGRAPHY | INDEPENDENT ASSESSOR | |
+| 6 | OD | 6 | 2 | THICK | Thickness | 1005 | um | 1005 | 1005 | um | MACULA | RIGHT | OPTICAL COHERENCE TOMOGRAPHY | INDEPENDENT ASSESSOR | |
+
+**`suppoe.xpt`**
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | XYZ | OE | XYZ-100-001 | OELNKID | 1 | OEEVLDTC | Evaluation Date | 2012-04-30 |
+| 2 | XYZ | OE | XYZ-100-001 | OELNKID | 2 | OEEVLDTC | Evaluation Date | 2012-04-30 |
+
+**`pr.xpt`**（行 5 展示未做 OCT 使用 `PROCCUR="N"` + `PRREASOC`）
+
+| Row | STUDYID | DOMAIN | USUBJID | FOCID | SPDEVID | PRSEQ | PRLNKID | PRTRT | PRPRESP | PROCCUR | PRREASOC | PRLOC | PRLAT | PRSTDTC | VISITNUM | VISIT |
+|---:|---|---|---|---|---|---:|---|---|---|---|---|---|---|---|---:|---|
+| 1 | XYZ | PR | XYZ-100-001 | OS | 100 | 1 | 1 | OCT | Y | Y | | EYE | LEFT | 2012-04-25T09:30:00 | 1 | SCREENING |
+| 2 | XYZ | PR | XYZ-100-001 | OD | 100 | 2 | 2 | OCT | Y | Y | | EYE | RIGHT | 2012-04-25T10:10:00 | 1 | SCREENING |
+| 3 | XYZ | PR | XYZ-100-001 | OS | 100 | 3 | 3 | OCT | Y | Y | | EYE | LEFT | 2012-05-25T08:00:00 | 2 | VISIT 1 |
+| 4 | XYZ | PR | XYZ-100-001 | OD | 100 | 4 | 4 | OCT | Y | Y | | EYE | RIGHT | 2012-05-25T08:30:00 | 2 | VISIT 1 |
+| 5 | XYZ | PR | XYZ-100-001 | OU | | 5 | | OCT | Y | N | PATIENT WAS SICK FOR SEVERAL WEEKS | | | | 3 | VISIT 2 |
+
+**`di.xpt`**（`SPDEVID="100"`）
+
+| Row | STUDYID | DOMAIN | SPDEVID | DISEQ | DIPARMCD | DIPARM | DIVAL |
+|---:|---|---|---|---:|---|---|---|
+| 1 | XYZ | DI | 100 | 1 | TYPE | Device Type | OCT |
+| 2 | XYZ | DI | 100 | 2 | MANUF | Manufacturer | ZEISS |
+| 3 | XYZ | DI | 100 | 3 | MODEL | Model | CIRRUS |
+| 4 | XYZ | DI | 100 | 4 | SERIAL | Serial Number | yyyyyy |
+
+**`relrec.xpt`**（注：IG 原文表头笔误写作 `IDVARAL`，正确变量名必为 **`IDVARVAL`**）
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
+|---:|---|---|---|---|---|---|---|
+| 1 | XYZ | PR | | PRLNKID | | ONE | 13 |
+| 2 | XYZ | OE | | OELNKID | | MANY | 13 |
+
+### Example 4：滴眼液舒适度 VAS + 眼部 `AE` 带 `FOCID`（p.304–305）
+
+> **IG 原文勘误提示**：① Ex4 `oe.xpt` 原文把 `OECAT` 拼错为 `"OCCULAR COMFORT"`（多一个 `C`），规范表 p.299 正确拼写为 **`"OCULAR COMFORT"`**；② 原文 Row 3–4 的 `OESEQ` 从 1 重新起编且日期为 `2011-05-01`（与 `OD` 冲突），实际项目必须保证**受试者内 `OESEQ` 全局唯一**（本表按原貌标注供对照）。
+
+**`oe.xpt`**（`STUDYID="XYZ"`, `DOMAIN="OE"`, `USUBJID="XYZ-100-0001"`, `VISITNUM=1`, `VISIT="VISIT 1"`）
+
+| Row | FOCID | OESEQ | OETESTCD | OETEST | OECAT | OEORRES | OESTRESC | OESTRESN | OELOC | OELAT | OEMETHOD | OEEVAL | OEDTC | OETPT | OETPTNUM |
+|---:|---|---:|---|---|---|---|---|---:|---|---|---|---|---|---|---:|
+| 1 | OD | 1 | EYDCOMGR | Eye Drop Comfort Grade | OCULAR COMFORT | 1 | 1 | 1 | EYE | RIGHT | VISUAL ANALOG SCALE | STUDY SUBJECT | 2011-02-11T09:00 | UPON INSTILLATION | 1 |
+| 2 | OD | 2 | EYDCOMGR | Eye Drop Comfort Grade | OCULAR COMFORT | 10 | 10 | 10 | EYE | RIGHT | VISUAL ANALOG SCALE | STUDY SUBJECT | 2011-02-11T09:01 | 1 MINUTE POST-INSTILLATION | 2 |
+| 3 | OS | 1* | EYDCOMGR | Eye Drop Comfort Grade | OCULAR COMFORT | 1 | 1 | 1 | EYE | LEFT | VISUAL ANALOG SCALE | STUDY SUBJECT | 2011-05-01T09:00 | UPON INSTILLATION | 1 |
+| 4 | OS | 2* | EYDCOMGR | Eye Drop Comfort Grade | OCULAR COMFORT | 10 | 10 | 10 | EYE | LEFT | VISUAL ANALOG SCALE | STUDY SUBJECT | 2011-05-01T09:01 | 1 MINUTE POST-INSTILLATION | 2 |
+
+（注：`*` 原文笔误导致 `OESEQ` 重复，实际提交必须改编为 3、4！）
+
+**`suppoe.xpt`**
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | XYZ | OE | XYZ-100-0001 | OECAT | OCULAR COMFORT | OERESCRT | Result Criteria | 10-point VAS (1=Best, 10=Worst) |
+
+**`ae.xpt`**（演示眼部 AE 必须填 `FOCID`，非眼部 AE `FOCID` 留空）
+
+| Row | FOCID | AESEQ | AESPID | AETERM | AEDECOD | AEBODSYS | AELOC | AELAT | AESEV | AESER | AEACN | AEREL | AEOUT | AESTDTC | AEENDTC |
+|---|---|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | | 5 | 1 | Headaches | Headache | Nervous system disorders | | | MILD | N | DOSE NOT CHANGED | NOT RELATED | RECOVERED/RESOLVED | 2011-05-02 | 2011-05-06 |
+| 2 | OD | 6 | 2 | Worsening Dry Eyes | Dry eye | Eye disorders | EYE | RIGHT | MODERATE | N | DOSE NOT CHANGED | NOT RELATED | RECOVERED/RESOLVED | 2011-05-03 | 2011-05-05 |
+| 3 | OS | 7 | 2 | Worsening Dry Eyes | Dry eye | Eye disorders | EYE | LEFT | MODERATE | N | DOSE NOT CHANGED | NOT RELATED | RECOVERED/RESOLVED | 2011-05-03 | 2011-05-04 |
+
+---
+
+## 7. Spec 撰写与 SAS 编程派生实战手册
+
+### 7.1 编写 OE Spec 必检清单
+
+- **Datasets 表**：Primary Keys 按 Section 3.2.1 写全 14 项（含 `FOCID, OETSTDTL, OEMETHOD, OELOC, OELAT, OEDIR, OEREPNUM`）；
+- **Variables 表**：严格复制 [OE_Variables_IG34.csv](../11_Spec模板库/OE_Variables_IG34.csv)，核对 12 个 `Exp` 变量（尤其是 `OEORRESU`、`OESTRESN`、`OESTRESU`、`OELOC`、`OELAT`、`OEMETHOD`、`OEDY`）与主表 `OECLSIG`；
+- **CodeLists 表**：`(OEFOCUS)` 设为封闭（仅 `OD`/`OS`/`OU`），逐字核对 `(OETESTCD)`/`(OETEST)`、`(LOC)`、`(LAT)`、`(DIR)`、`(METHOD)`、`(UNIT)`；
+- **VLM 设计**：按 `OETESTCD` 区分定量（如 `NUMLCOR`/`IOP`/`THICK`/`CUPDISC`，必填 `OESTRESN`/`OESTRESU`）与定性（如 `LENSSTAT`/`EDEMA`/`INTP`，`OESTRESN` 留空）。
+
+### 7.2 SAS 核心派生逻辑示例
+
+```sas
+/* 1. FOCID 与 OELAT 联动校验及标准化 */
+select (upcase(strip(raw_eye)));
+    when ('OD', 'RIGHT', 'R', 'RE') do; focid = 'OD'; oelat = 'RIGHT';     end;
+    when ('OS', 'LEFT',  'L', 'LE') do; focid = 'OS'; oelat = 'LEFT';      end;
+    when ('OU', 'BOTH',  'BILATERAL') do; focid = 'OU'; oelat = 'BILATERAL'; end;
+    otherwise;
+end;
+
+/* 2. 多方位拆分（OEDIR='MULTIPLE' -> 写 SUPPOE OEDIR1/OEDIR2） */
+if countw(raw_dir, ',') > 1 then do;
+    oedir = 'MULTIPLE';
+    /* 另步输出至 SUPPOE: IDVAR='OESEQ', IDVARVAL=strip(put(oeseq,best.)), QNAM='OEDIR1', ... */
+end;
+else oedir = upcase(strip(raw_dir));
+
+/* 3. 派生研究日 OEDY（OE 中为 Exp，无第 0 天） */
+if length(strip(oedtc)) >= 10 and length(strip(rfstdtc)) >= 10 then do;
+    _oedt = input(substr(oedtc, 1, 10), e8601da.);
+    _rfdt = input(substr(rfstdtc, 1, 10), e8601da.);
+    if n(_oedt, _rfdt) = 2 then oedy = _oedt - _rfdt + (_oedt >= _rfdt);
+end;
+
+/* 4. 派生暴露前最后一次非缺失标志 OELOBXFL（分组务必含 FOCID/OELOC/OELAT/OEMETHOD/OEEVAL） */
+proc sort data=oe_pre;
+    by usubjid focid oetestcd oetstdtl oeloc oelat oemethod oeeval oedtc oetptnum oerepnum oeseq;
+run;
+/* 过滤 OEDTC < RFXSTDTC 且结果非缺失，取 last. 回填 OELOBXFL = 'Y' */
+```
+
+---
+
+## 8. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `OE.USUBJID ⊆ DM.USUBJID`；`OEDY` 基于 `DM.RFSTDTC`（无 0）；`OELOBXFL` 基于 `DM.RFXSTDTC`。 |
+| [[PR_操作与程序]] | OCT/眼底照相操作放 `PR`，结果放 `OE`；`PR` 填 `FOCID`、`SPDEVID`、`PRLNKID`，与 `OE.OELNKID` 通过 `RELREC`（`ONE`-to-`MANY`）关联；无孤儿 `OELNKID`。 |
+| [[DI_器械标识]] | OCT/裂隙灯/眼压计属性在 `DI`，`OE` 不硬加 `SPDEVID`，经 `PR.SPDEVID` 间接关联 `DI`。 |
+| [[AE_不良事件]] | 眼相关 AE 同步填 `FOCID`（`OD`/`OS`/`OU`）与 `AELOC`/`AELAT`，与 `OE` 语义一致；非眼部 AE `FOCID` 留空。 |
+| [[NV_神经系统发现]] | 视觉诱发电位 VEP（`N75LAT`/`P100LAT` 等）归 `NV`（`NVMETHOD="EEG"`），不进 `OE`。 |
+| [[SC_受试者特征]] | 固有不变的虹膜颜色归 `SC`；预期随药物变化的虹膜颜色归 `OE`（两域不同时重复）。 |
+| [[LB_实验室检查]] | 泪液/房水实验室标本检测归 `LB`。 |
+| [[SUPP_补充限定]] | `SUPPOE` 的 `RDOMAIN="OE"`；`IDVAR` 可为 `OESEQ`/`OELNKID`/`OECAT`，对应 `IDVARVAL` 必匹配主表；`OECLSIG` 放主表不放 `SUPPOE`。 |
+| [[RELREC_记录关系]] | `PR.PRLNKID (ONE) ↔ OE.OELNKID (MANY)` 时确认 `RELID` 与列名拼写正确（`IDVARVAL`）。 |
+
+---
+
+## 9. 常见错误清单、Pinnacle 21 提示与 cSDRG 模板
+
+| 高频错误 / P21 提示方向 | 典型原因 | 解决方式 / cSDRG 解释话术 |
+|---|---|---|
+| `CT2001` / `CT2002`（`FOCID` 非法值） | `FOCID` 填了 `RIGHT`、`LEFT`、`RE`、`LE`、`BOTH` | `(OEFOCUS)` 为**封闭码表**，仅允许 `OD`/`OS`/`OU`。 |
+| 填了 `FOCID` 却漏填 `OELOC` / `OELAT` | 误以为 `FOCID` 可替代解剖部位与侧别 | Assumption 2 明确：**不论是否有 `FOCID`，`OELOC`、`OELAT` 均须填**（且为 `Exp`）。 |
+| `SD0003`（主键重复 / `OESEQ` 重复） | 重复测眼压漏填 `OEREPNUM`，或按眼分别从 1 起编 `OESEQ`（如原文 Ex4 笔误） | 受试者内 `OESEQ` 全局唯一；同窗重复测量填 `OEREPNUM=1,2,3`。 |
+| 把 `OECLSIG` 放 `SUPPOE` 或错写 `IDVARAL` | 沿用旧版 v3.3 习惯或照抄 IG Ex3 原文笔误 | v3.4 **`OECLSIG` 直接放 `oe.xpt` 主表**；`RELREC` 变量名必为 `IDVARVAL`。 |
+| 把 VEP 放进 `OE` 或固定虹膜色双域重复 | 按“器官=眼”粗暴分域 | VEP → `NV`；固定虹膜颜色 → `SC`。 |
+| `SD1092`（`OESTAT="NOT DONE"` 但有结果） | 未做检查却填结果或漏写 `OEREASND` | 未做时清空所有结果变量，填 `OESTAT="NOT DONE"` + `OEREASND`。 |
+| 定性结果误填 `OESTRESN` / 漏填 `OESTRESC` | 把 `PHAKIC`/`NORMAL` 转数值，或忘写标准列 | `OESTRESC` 必有值；`OESTRESN` 列必须存在（`Exp`），定性行留空。 |
+| `OEDY` 缺列或出现 `0` / `OEXFN` 填流水号 | 误将 `OEDY` 当 `Perm` 或混淆 `OEXFN` 与 `OEREFID` | `OEDY` 在 `OE` 为 **`Exp`**，公式须加 `(_oedt >= _rfdt)`；`OEXFN` 只放外部图像文件路径。 |
+
+> **cSDRG 常用说明模板**：
+> *"Per SDTMIG v3.4 Section 6.3.6 and 6.3.7.5, ophthalmic morphological and physiological findings (including OCT retinal thickness and anterior/posterior segment exams) are submitted in `OE`. In accordance with Assumption 1 and 2, `FOCID` uses the non-extensible `(OEFOCUS)` codelist (`OD`/`OS`/`OU`), and `OELOC`, `OELAT`, and `OEMETHOD` are populated on all records. Consistent with Section 4.5.5, `OECLSIG` is included directly in `oe.xpt` rather than `SUPPOE`."*
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 差异清单
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **MO 域退役整合** | `MO` 与 `OE` 并存 | **`MO` 正式退役**（Section 6.3.6, p.285）；眼部形态学与生理学发现统一归 `OE` | 将视网膜/角膜厚度等形态学结果迁入 `OE`，不提交 `mo.xpt`。 |
+| **`--CLSIG` 晋升主表变量** | 多在 `SUPPOE` 或 Appendix C2 中 | **晋升为 Findings 标准变量**（Section 4.5.5, Appendix E p.454/456）；Ex1–Ex3 直接放 `oe.xpt` 主表 | 临床显著性统一映射为 `oe.xpt` 主表列 `OECLSIG`。 |
+| **域独立版本号与格式粒度** | 规范表含域版本号；笼统写 `ISO 8601` | **移除域独立版本号**；细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 同步清理版本号声明并更新 Format 列。 |
+| **SUPP `QNAM` 前缀规范** | 部分示例省略前缀（如 `EVLDTC`） | 统一加 2 字符域前缀（如 `OEDIR1/2`, `OEEDILST`, `OEEVLDTC`, `OERESCRT`） | 检查 `SUPPOE` 全部 `QNAM` 均以 `OE` 开头。 |
+| **标准变量数与 Core** | 52 个 | **52 个延续**（12 个 `Exp` 含 `OEORRESU`/`OESTRESN`/`OESTRESU`/`OELOC`/`OELAT`/`OEMETHOD`/`OEDY`） | 逐项核对 12 个 `Exp` 与 14 字段官方 Keys。 |
+
+---
+
+## 11. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| Section 3.2.1 Dataset-level Metadata（`OE` 14 字段官方 Keys） | 19 |
+| Section 4.5.5 Clinical Significance for Findings（`--CLSIG`） | 57 |
+| Section 6.3.6 Morphology (`MO`) Decommissioning Update | 285 |
+| Section 6.3.7.5 `OE` Description & 52-Variable Specification | 298–301 |
+| `OE` Assumptions 1–3 | 301 |
+| `OE` Example 1（裂隙灯 + `OEDIR="MULTIPLE"` + `SUPPOE`） | 301–302 |
+| `OE` Example 2（虹膜颜色边界 + 晶状体/结膜/杯盘比 + `OEEDILST`） | 302–303 |
+| `OE` Example 3（黄斑 OCT + `OEEVLDTC` + `PR` + `DI` + `RELREC`） | 303–304 |
+| `OE` Example 4（滴眼液舒适度 VAS + `OERESCRT` + 眼部 `AE.FOCID`） | 304–305 |
+| Appendix E Revision History（`--CLSIG` 晋升 / 域前缀 / `MO` 退役） | 452–456 |
+
+---
+
+## 12. 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：在眼科研究中已经填了 `FOCID="OD"`，还需要填 `OELAT="RIGHT"` 和 `OELOC` 吗？
+> **需要！** IG 3.4 `OE` Assumption 2（p.301）明确规定：无论是否使用 `FOCID`，眼相关记录都必须填充 `--LOC` 和 `--LAT`；而且在 `OE` 专表中 `OELOC`、`OELAT`、`OEMETHOD` 全都是 **`Exp`**。
+
+> [!question]- 题 2：`FOCID` 绑定的 `(OEFOCUS)` 代码表允许哪些值？可以写 `RIGHT` 或 `RE` 吗？
+> **`(OEFOCUS)` 是不可扩展（封闭）代码表**，只允许 **`OD`**（右眼）、**`OS`**（左眼）、**`OU`**（双眼）三个值，严禁写 `RIGHT`/`LEFT`/`RE`/`LE`/`BOTH`。
+
+> [!question]- 题 3：虹膜颜色（Iris Color）和视觉诱发电位（VEP）分别应该放哪个域？
+> - **虹膜颜色**：研究药物**不预期改变**时放 **[[SC_受试者特征]]**；药物**可能改变、需动态随访**时放 **`OE`**（`OETESTCD="COLOR"`, `OELOC="IRIS"`）。
+> - **VEP**：无论是否刺激眼睛，VEP 反映视神经→视觉皮层电生理通路，按 IG Ex2 放 **[[NV_神经系统发现]]**（`NVMETHOD="EEG"`）。
+
+> [!question]- 题 4：相比 `CV`/`RE`/`RP`，`OE` 的 Core 属性有哪些特殊加严的地方？
+> `OE` 有 **12 个 `Exp` 变量**，额外把 **`OEORRESU`、`OESTRESN`、`OESTRESU`、`OELOC`、`OELAT`、`OEMETHOD`、`OEDY`** 全部设为 **`Exp`**（这些在 `CV`/`RE` 中多为 `Perm`）。
+
+> [!question]- 题 5：在 SDTMIG v3.4 中，眼科检查的临床显著性 `OECLSIG` 应该放 `SUPPOE` 还是 `oe.xpt` 主表？
+> 应该**直接放 `oe.xpt` 主表**。v3.4 已将 `--CLSIG` 晋升为 Findings 类通用标准变量（Section 4.5.5 / Appendix E p.454, p.456），`OE` Example 1–3 全部直接将其列于 `oe.xpt`。
+
+> [!question]- 题 6：独立评估者读取 OCT 图像（图像采集日 `2012-04-25`，实际读片日 `2012-04-30`），这两个日期分别放哪里？
+> `OEDTC` 放 **OCT 图像采集日 `2012-04-25`**；独立评估者的**读片日期 `2012-04-30`** 放 **`SUPPOE`（`QNAM="OEEVLDTC"`, `IDVAR="OELNKID"`）**（见 Example 3 p.303）。
+
+> [!question]- 题 7：裂隙灯发现右眼结膜上方和颞侧同时有异常，`OEDIR` 怎么表达？
+> 主表 `oe.xpt` 的 `OEDIR` 填 **`"MULTIPLE"`**，然后在 `suppoe.xpt` 用 `IDVAR="OESEQ"` 拆分记录 **`OEDIR1 = "SUPERIOR"`**、**`OEDIR2 = "TEMPORAL"`**（见 Example 1 p.302）。
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
-- [[10_版本差异_v3.3与v3.4]]
-- [[DM_人口学]]
-- [[PR_操作与程序]]
-- [[AE_不良事件]]
-- [[NV_神经系统发现]]
-- [[MO_形态学]]
-- [[SC_受试者特征]]
-- [[QS_问卷]]
-- [[LB_实验室检查]]
-- [[SUPP_补充限定]]
-- [[RELREC_记录关系]]
-- [[09_DefineXML与Pinnacle21]]
+- [[MO_形态学]]（v3.4 已退役）
+- [[CV_心血管系统发现]] ｜ [[MK_肌肉骨骼系统发现]] ｜ [[NV_神经系统发现]] ｜ [[RE_呼吸系统发现]] ｜ [[RP_生殖系统发现]] ｜ [[UR_泌尿系统发现]]
+- [[DM_人口学]] ｜ [[PR_操作与程序]] ｜ [[AE_不良事件]] ｜ [[SC_受试者特征]] ｜ [[LB_实验室检查]] ｜ [[QS_问卷]] ｜ [[DI_器械标识]]
+- [[SUPP_补充限定]] ｜ [[RELREC_记录关系]]
+- [[CT_通用_基础受控术语]] ｜ [[09_DefineXML与Pinnacle21]] ｜ [[10_版本差异_v3.3与v3.4]]

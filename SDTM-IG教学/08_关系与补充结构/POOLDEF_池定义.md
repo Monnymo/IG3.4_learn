@@ -5,11 +5,13 @@ tags:
   - SDTM-v2.0
   - 关系与补充结构
   - POOLDEF
+  - Spec参考
 category: 关系与补充结构
 ig_version: SDTM v2.0（POOLDEF）
 compare_version: SDTMIG v3.4
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[08_关系结构总览_SUPP_RELREC_POOLDEF]]"
   - "[[RELREC_记录关系]]"
   - "[[RELSUB_受试者关系]]"
   - "[[SUPP_补充限定]]"
@@ -18,196 +20,131 @@ related:
   - "[[PP_药代动力学参数]]"
   - "[[DM_人口学]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # POOLDEF 池定义（Pool Definition）
 
-> 一句话：POOLDEF 只回答一件事——**这个 `POOLID` 里到底装了哪些受试者**；它是一条“池成员映射表”，不是人群定义，也不是治疗臂或中心列表。
-> 读者定位：零基础；读完能判断什么时候该用 `POOLID`、为什么 `POOLID` 与 `USUBJID` 不能同时有值、以及 POOLDEF 为什么不在 SDTMIG v3.4 的域章节里。
+> [!summary] 定位：SDTM v2.0 模型结构参考手册（不在 SDTMIG v3.4 域章节内）
+> - `POOLDEF`（Pool Definition，池定义）**所属标准为 SDTM v2.0 Model / SEND**，**不在 SDTMIG v3.4 的域清单中**；因此本结构**无 IG 式 Core 列、无 `DOMAIN`、无 `--SEQ`**，也不单独生成 IG 域变量 CSV 模板。
+> - 它只回答一件事：**“这个 `POOLID` 里面到底装了哪些受试者（或关联人员）？”**——精确 **4 列**（`STUDYID`、`POOLID`、`USUBJID`、`APID`）。
+> - **核心铁律**：只要任意观测域或 `RELSUB` 使用了 `POOLID`，就**必须提交 `POOLDEF`**；且在**观测域中 `POOLID` 与 `USUBJID` 互斥**，在 **`POOLDEF` 中两者并存**。
 
-分类：关系与补充结构 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[RELREC_记录关系]]、[[RELSUB_受试者关系]]、[[SUPP_补充限定]]、[[PC_药代动力学浓度]]、[[PP_药代动力学参数]]
-
----
-
-## 1. 用途与适用场景
-
-POOLDEF（Pool Definition，池定义）用于一种很特殊的情况：**一条观测结果来自一组受试者，无法归属到其中任何一个人。**
-
-SDTM Model（v1.7 起沿用，v3.4 对应 v2.0）对 `POOLID` 的定义是：“An identifier used to identify a result from a group of subjects that is not assignable to a specific subject.” 翻成中文就是：用来标识“一组受试者共同产生、但不能归给某一个受试者”的结果。
-
-最典型的人用研究场景是 **pooled PK/PD**：为了减少采血次数或满足检测灵敏度，把 3 个受试者的血样混合后测一个浓度。这个浓度是 3 个人的混合值，不能写成其中任何一个人的 `PCORRES`；这时 PC 记录里 `USUBJID` 留空、`POOLID = POOL-A-01`，再由 POOLDEF 说明 `POOL-A-01` 里有哪 3 个 `USUBJID`。
-
-非临床研究中，动物常按笼/组给药和检测，一个笼的结果也无法归属到单只动物，`POOLID` 同样适用。IG 在 RELSUB 的 Assumptions 里也提到：`POOLID` 最初就是为非临床研究设计的，人用研究如确有必要也可以使用。
-
-### 1.1 什么时候用
-
-| 场景 | 用 POOLID/POOLDEF？ | 说明 |
-|---|---|---|
-| 3 个受试者的血样混合后测一个 PK 浓度 | 用 | 结果无法归属个体，典型 pooled PK |
-| 一组动物的笼内样品测一个结果 | 用 | 非临床常见 |
-| 一组受试者共用一个环境样本/群体检测 | 用 | 结果归属到池 |
-| 某个受试者的多个 aliquots 混合成一个样本 | **不用** | 这是“样本池”，不是“受试者池”；v3.4 用 RELSPEC，旧版用 RELREC/SUPP 变通 |
-| 想标记 ITT、SAFETY、FAS 人群 | **不用** | 人群标志属于 ADaM 的 ADSL，不是 SDTM |
-| 想标记治疗臂、中心、队列 | **不用** | 分别用 `ARMCD`/`SITEID`/`--CAT`，不是 POOLID |
-| 想把同一组的受试者“归在一起”做统计 | **不用** | 用 `--GRPID` 或分析数据集，不是 POOLDEF |
-
-### 1.2 它为什么不在 SDTMIG v3.4 的域章节里
-
-这是一个必须讲清的点：**POOLDEF 属于 SDTM Model 的关系结构，不在 SDTMIG v3.4 的域清单里。** v3.4 项目按 **SDTM v2.0** 的 POOLDEF 结构提交，而不是把它当作一个 IG 域。
-
-- SDTM Model（v1.7 第 4.1.3 节 “Pool Definition Dataset”，v2.0 延续该结构）定义了 POOLDEF 的 4 个变量和用法；
-- SDTMIG v3.4 是“实施指南”，它的域章节没有给 POOLDEF 单独开一节，只在标识变量、RELSUB 等地方引用它；
-- 因此，v3.4 项目可以提交 `POOLDEF` 数据集，但不要指望在 IG 的域清单/域目录里找到“POOLDEF 域”；它的规范依据是 SDTM Model（v3.4 对应 SDTM v2.0）。
-
-这也解释了为什么 POOLDEF 的变量表**没有 Core 列**：SDTM Model 的表格只给 Variable、Label、Type、Role、Description，不给 `Req/Exp/Perm`；Core 是 IG 层面对“变量是否必须出现”的约束，而 POOLDEF 不属于 IG 域章节。写 define 时，POOLDEF 的变量按 Model 的结构描述，不要硬套某个域的 Core。
-
-### 1.3 一句话判断
-
-只有“**一条结果无法归属到单个受试者，但需要说明它由哪些受试者共同产生**”时，才用 POOLDEF。能归属到个体，就老老实实写 `USUBJID`，不要为了“看起来整齐”去 pool。
-
-> **零基础提示：`POOLID` 不是“分组编号”**
-> 很多人看到 `POOLID` 就把它当成 `--GRPID` 的同类，用来给受试者分组。两者完全不同：
-> - `--GRPID` 是“同一受试者、同一域内，把多条记录归成一组”，受试者还是那个受试者；
-> - `POOLID` 是“这条结果根本不属于某一个受试者”，所以记录里 `USUBJID` 必须为空。
-> 如果一条记录既有明确的 `USUBJID`，又想加 `POOLID` 表示“他属于某个组”，那一定是用错了：这种“组”应该用 `--GRPID`、`ARMCD` 或分析数据集来表达。
+分类：关系与补充结构 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[08_关系结构总览_SUPP_RELREC_POOLDEF]]、[[RELREC_记录关系]]、[[RELSUB_受试者关系]]、[[RELSPEC_相关样本_v3.4]]、[[PC_药代动力学浓度]]、[[PP_药代动力学参数]]
 
 ---
 
-## 2. 数据集结构
+## 1. 用途、标准归属与边界
 
-| 项目 | 内容 |
-|---|---|
-| 所属类别 | SDTM Model 关系结构（v3.4 项目按 SDTM v2.0 的 POOLDEF 提交），**不在 SDTMIG v3.4 的域清单内** |
-| 数据集名 | `POOLDEF`（物理文件名以项目 define 的约定为准） |
-| 数据集 Label | Pool Definition |
-| 结构（one record per …） | **One record per subject per pool**（每个池中的每个受试者一行；一个池有 N 个成员就写 N 行） |
-| Key | `STUDYID + POOLID + USUBJID`（如使用 `APID`，则为 `STUDYID + POOLID + APID`） |
-| 是否有 `--SEQ` | **没有**。POOLDEF 是纯映射表，不用 `POOLDEFSEQ` |
-| 典型记录量级 | 池数 × 每个池的成员数；例如 10 个池、每池 3 人 = 30 行 |
-| 排序 | 通常按 `POOLID`、`USUBJID` |
-| 变量前缀 | **无**。POOLDEF 不是 `--` 域，没有 `DOMAIN` |
-| 一句话判断 | “这条结果属于一个池，需要列出池里有哪些受试者”时才建 POOLDEF |
+> [!warning] 所属标准声明（SDTM v2.0 / SEND，非 IG 3.4 主域）
+> 在 **`SDTMIG v3.4`** 中，`POOLDEF` **没有**独立的域章节，也不出现在 **Section 3.2.1（p.20）** 数据集级元数据表中。**Section 2.7（p.16）** 原文仅指出：
+> *"The following identifier variable can be used for nonclinical studies (SEND), and may be used in human clinical trials when appropriate: `POOLID`. The use of `POOLID` additionally requires the use of the Pool Definition dataset."*
+> 因此，人用临床试验提交 `POOLDEF` 的规范依据是 **SDTM Model v2.0**（自 v1.7 第 4.1.3 节延续），不是 SDTMIG v3.4 的域规范表。
 
-补充说明：
+### 1.1 适用场景与边界判断
 
-- **POOLDEF 没有 `DOMAIN`。** 它不描述“某条观测”，只描述“池的成员”；不要给它加 `DOMAIN = POOLDEF`。
-- **POOLDEF 没有日期、没有结果、没有描述性变量。** 它是一个非常“薄”的映射表，只有 4 个标识变量。不要往里加“池类型”“混合方法”“池体积”等列；这些如果需要，应按项目约定放 SUPP 或 cSDRG，而不是擅自扩展 POOLDEF。
-- **`POOLID` 与 `USUBJID` 在“观测数据集”里二选一，但在 POOLDEF 里两者都要有。** 这是最容易绕晕的地方：
-  - 在 PC 等观测数据集里，一条池级记录：`USUBJID` 空、`POOLID` 有值；
-  - 在 POOLDEF 里，同一行：`POOLID` 有值、`USUBJID` 也有值——因为它就是在说“这个池包含这个受试者”。
-- **一个 `POOLID` 至少对应两行 POOLDEF**（至少两个成员），否则“池”没有意义。虽然 Model 没有明文禁止单成员池，但业务上单成员池就是普通受试者，应该直接用 `USUBJID`。
+`POOLDEF` 用于**一条观测结果来自一组受试者、无法归属到其中任何单一个体**的情形。最常见的人用研究场景是 **pooled PK/PD**（例如将 3 名受试者的血样混合后测一个药物浓度）；非临床研究（SEND）中同笼/同组动物的混合检测更为常见。
 
----
+| 场景 | 用 `POOLID` / `POOLDEF`？ | 说明 / 替代去向 |
+| --- | --- | --- |
+| 3 个受试者的血样混合测出 1 个 PK 浓度 | **用** | 结果无法归属个体；`PC` 填 `POOLID`（空 `USUBJID`），`POOLDEF` 列 3 行成员 |
+| 一组动物笼内样本测出 1 个结果（SEND） | **用** | 非临床典型场景 |
+| 一组受试者共用群体/环境检测结果 | **用** | 结果归属到受试者池 |
+| 同一受试者的多个等分样本（aliquots）混合 | **不用** | 这是**样本池**，不是受试者池；v3.4 用 [[RELSPEC_相关样本_v3.4]] 或 `RELREC` |
+| 标记 `ITT`、`SAFETY`、`FAS` 等分析人群 | **不用** | 人群标志属于 ADaM `ADSL`（`ITTFL`/`SAFFL`） |
+| 标记治疗臂、中心或队列 | **不用** | 分别用 `ARMCD`、`SITEID`、`--CAT` |
+| 同一受试者、同一域内把多条记录分组 | **不用** | 用 `--GRPID`，不是 `POOLID` |
 
-## 3. 变量逐个说明
-
-按 SDTM Model（v3.4 对应 SDTM v2.0；结构自 v1.7 第 4.1.3 节沿用）的顺序：`STUDYID` → `POOLID` → `USUBJID` → `APID`。**4 个变量全部列出。**
-
-POOLDEF 不属于 SDTMIG v3.4 的域清单，因此下表没有 IG 式 Core；v3.4 项目按 SDTM v2.0 的 POOLDEF 结构提交。
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | —（Model 表无 Core 列） | 研究编号 | 池所属研究的标识 |
-| POOLID | Pool Identifier | Char | Identifier | —（Model 表无 Core 列） | 申办方自定义；同一研究内唯一 | 池的标识；一个 `POOLID` 代表一组共同产生结果、但结果不能归属到个体的受试者 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | —（Model 表无 Core 列） | 全研究唯一的受试者 ID | 池内成员；每个成员一行；必须能在 DM 中找到 |
-| APID | Associated Persons Identifier | Char | Identifier | —（Model 表无 Core 列） | 申办方自定义；关联人员/人员组/人员池的标识 | 关联人员池的成员标识；人用临床研究的普通受试者池通常为空 |
-
-### 3.1 `POOLID`
-
-`POOLID` 是整个结构的核心。注意它的语义不是“组”，而是“**结果归属单元**”：
-
-- 一个 `POOLID` 对应一个池；
-- 池内的成员由 POOLDEF 的 N 行列出；
-- 观测数据集（PC、LB、MB 等）里出现 `POOLID` 时，该记录的 `USUBJID` 必须为空；
-- `POOLID` 在同一研究内必须唯一，不能两个组成不同的池共用一个 `POOLID`；
-- 如果池的组成变了（例如第二周期重新分组），应使用新的 `POOLID`，不要复用旧 ID。
-
-`POOLID` 的命名由申办方决定。建议用统一前缀 + 序号（如 `POOL-A-01`），不要在 `POOLID` 里编码治疗臂、剂量、中心等会变化的信息；这些信息应放在池级记录的其他标准变量或 define 说明里。
-
-### 3.2 `USUBJID`
-
-`USUBJID` 是池内成员。POOLDEF 的每一行就是一个“成员关系”：
-
-- 同一个 `POOLID` 下可以有多行，每行一个 `USUBJID`；
-- 同一个 `USUBJID` 也可以出现在多个 `POOLID` 下（例如不同时间点进入不同的池），这是允许的；
-- 每个 `USUBJID` 必须能在 [[DM_人口学]] 中找到；池里不能出现 DM 没有的人；
-- 如果受试者是筛败者、未入组者，一般不应进入池（除非研究设计明确把其样本纳入混合检测，此时也要在 DM 中有记录并说明）。
-
-### 3.3 `APID`
-
-`APID`（Associated Persons Identifier）是“关联人员”的标识。SDTM Model（v2.0）的定义是：标识单个关联人员、一组关联人员，或一个关联人员池。若 `APID` 标识的是一个池，则必须为每个关联人员保留 POOLDEF 记录。
-
-在人用临床研究的普通受试者池里，`APID` 通常为空；它更多出现在涉及 Associated Persons（如照顾者、家庭成员、非受试者伴侣）的研究中。不要把 `APID` 和 `USUBJID` 混用：`USUBJID` 是受试者，`APID` 是关联人员。
-
-> 本教程不展开 Associated Persons 的完整规则；如果项目涉及 AP，请以 SDTMIG 的 Associated Persons Implementation Guide 和 SDTM Model（v2.0）相关章节为准。
-
-### 3.4 为什么没有 Core
-
-再强调一次：POOLDEF 的规范表来自 SDTM Model（v3.4 对应 SDTM v2.0），不是 SDTMIG v3.4 的域规范表。Model 表没有 Core 列，所以本笔记的 Core 列写“—”。这**不**意味着这些变量可以不填：
-
-- `STUDYID`、`POOLID` 是定位一个池所必需的；
-- `USUBJID`（或 `APID`）是定位池成员所必需的；
-- 没有这些键，POOLDEF 就无法和观测数据集 join。
-
-写 define 时，可以按“Identifier、必填”来描述，但不要虚构一个 `Req` 标签说“这是 IG 规定的 Core”。
+> [!tip] 零基础提示：`POOLID` ≠ `--GRPID`
+> - **`--GRPID`**：同一受试者内部的多条记录分组，每行仍有明确的 `USUBJID`；
+> - **`POOLID`**：这条结果**根本无法归属给某个个体**，所以在观测域里 **`USUBJID` 必须留空**，改由 `POOLID` 占位，再通过 `POOLDEF` 反查成员名单。
 
 ---
 
-## 4. 关键派生规则
+## 2. 数据集级元数据与物理结构
 
-1. **只在结果无法归属个体时用池**：如果能确定结果来自某个受试者，就必须写 `USUBJID`，不要用 `POOLID` 偷懒。池是“不得已”的结构，不是“分组”的工具。
+由于 `POOLDEF` 属于 **SDTM v2.0 Model 关系结构**，下表按 SDTM Model 口径整理（无 IG 域章节的 Core 标签）：
 
-2. **池至少两个成员**：一个池只有一个人，等于普通受试者记录；应直接用 `USUBJID`。业务上建议池成员数 ≥2，并在方案/统计分析计划中说明混合规则。
+| 元数据属性 | 标准取值 | 备注 |
+| --- | --- | --- |
+| 所属标准 | **SDTM v2.0 Model / SEND** | **不在 SDTMIG v3.4 域清单内**（故不造 IG 域 CSV 模板） |
+| Dataset Name | `POOLDEF` | 池定义数据集 |
+| Filename | `pooldef.xpt` | SAS Transport V5 文件名小写（以提交约定为准） |
+| Dataset Label | `Pool Definition` | 池成员映射表 |
+| Class | `RELATIONSHIP` | 模型级关系结构 |
+| Structure | `One record per subject per pool` | 每个池中的每个成员（`USUBJID` 或 `APID`）一行 |
+| Primary Keys | `STUDYID, POOLID, USUBJID` | 若为关联人员池，则为 `STUDYID, POOLID, APID` |
+| 是否有 `Core` 列 | **没有** | SDTM Model 表不设 `Req`/`Exp`/`Perm` |
+| 是否有 `DOMAIN` | **没有** | 非 `--` 域，严禁添加 `DOMAIN = "POOLDEF"` |
+| 是否有 `--SEQ` | **没有** | 纯映射表，严禁添加 `POOLDEFSEQ` |
+| 变量总数 | **精确 4 个** | 全部为 `Char` 标识变量（`Identifier`），无日期/结果列 |
+| 典型记录量级 | 池数 × 各池成员数 | 例：10 个池、每池 3 人 = 30 行 |
+| 建议排序 | `STUDYID, POOLID, USUBJID` | 若有 `APID`，可按 `STUDYID, POOLID, USUBJID, APID` |
 
-3. **观测数据集里 `POOLID` 与 `USUBJID` 二选一**：SDTM Model（v2.0）明确，每个观测类域至少要有一个受试者标识（`USUBJID`、`APID`、`SPDEVID` 或 `POOLID`）。当一条记录用 `POOLID` 时，`USUBJID` 必须为空；两者同时有值会让审阅者无法判断这条结果到底归谁。
+### 2.1 最容易混淆的并存/互斥对照
 
-4. **POOLDEF 必须覆盖池内每个成员**：观测数据集里出现的每个 `POOLID`，都必须在 POOLDEF 中有记录；每个成员都要有一行。缺一个成员，这个池的组成就不完整。
+| 所在数据集 | `POOLID` 与 `USUBJID` 关系 | 原因 |
+| --- | --- | --- |
+| **观测域**（`PC`/`PP`/`LB`/`MB`/`IS` 等） | **严格互斥（二选一）** | 一条结果要么属于某个人（填 `USUBJID`），要么属于某个池（填 `POOLID`） |
+| **`RELSUB`**（Section 8.7） | **严格互斥（二选一）** | 关系主体要么是某个人，要么是某个池（详见 [[RELSUB_受试者关系]]） |
+| **`POOLDEF`**（SDTM v2.0） | **必须并存（同时有值）** | 此表本身就是“池 → 成员”的映射，一行表示“该 `POOLID` 包含该 `USUBJID`” |
 
-5. **成员必须存在于 DM**：POOLDEF 的 `USUBJID` 必须能在 [[DM_人口学]] 中找到。P21 常见提示大意是“POOLDEF 中的 USUBJID 不在 DM 中”。
+---
 
-6. **`POOLID` 在研究内唯一**：不能两个组成不同的池共用一个 `POOLID`；也不能在不同研究间复用同一个 `POOLID` 而不加研究前缀。建议命名时带研究/项目前缀。
+## 3. 4 个标准变量全量规范表（SDTM v2.0）
 
-7. **池组成变化要换新 `POOLID`**：如果一个池在第一周期是 A/B/C，第二周期变成 A/B/D，这不是同一个池；应使用新的 `POOLID`，并在 POOLDEF 中分别列出两套成员。
+按 SDTM Model 规范顺序（`STUDYID` → `POOLID` → `USUBJID` → `APID`），**精确 4 列**：
 
-8. **不要在 `POOLID` 里编码治疗臂/剂量/中心**：这些信息会变化，且会让 `POOLID` 变成“业务代码”。`POOLID` 只应是稳定的池标识；治疗臂等信息放在池级记录的 `ARMCD`/`ARMNRS` 或 define 说明中。
+| # | Variable Name | Variable Label | Type | Role | Core（IG 式） | 取值 / 说明 |
+| --: | --- | --- | --- | --- | --- | --- |
+| 1 | `STUDYID` | Study Identifier | Char | Identifier | —（Model 无 Core） | 研究唯一编号；与 `DM` 及全库一致。 |
+| 2 | `POOLID` | Pool Identifier | Char | Identifier | —（Model 无 Core） | 申办方自定义的池标识；同一研究内唯一，且池组成变化时必须换新 ID。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | Identifier | —（Model 无 Core） | 池内受试者成员；每个成员一行，必须存在于 `DM.USUBJID`。 |
+| 4 | `APID` | Associated Persons Identifier | Char | Identifier | —（Model 无 Core） | 关联人员/关联人员池的成员标识；人用临床研究的普通受试者池通常留空。 |
 
-9. **POOLDEF 不是人群定义**：ITT、SAFETY、FAS、PK 人群等标志属于 ADaM 的 ADSL，不是 SDTM 的 POOLDEF。不要用 `POOLID` 代替人群标志，也不要在 POOLDEF 里加 `ITTFL`。
+### 3.1 逐变量说明与实务约束
 
-10. **POOLDEF 不是样本池**：这是最关键的一条。POOLDEF 的“池”是**受试者池**；如果是一个受试者的多个 aliquots 混合成一个样本，或把多个样本混合后检测，那属于**样本级关系**，v3.4 用 [[RELSPEC_相关样本_v3.4]]，旧版用 [[RELREC_记录关系]] 或 [[SUPP_补充限定]] 变通。不要因为都叫“pool”就混用。
+- **`POOLID`**：语义是“结果归属单元”。建议采用稳定命名（如 `POOL-A-01`），不要把治疗臂、剂量、中心编码进 `POOLID`（这些信息变化时会造成 ID 失效）。若某池第一周期为 A/B/C，第二周期变为 A/B/D，**必须分配新的 `POOLID`**。
+- **`USUBJID`**：同一 `POOLID` 下多行分别列各个成员；同一 `USUBJID` 也允许出现在多个不同的 `POOLID` 中（例如不同访视参与不同混合检测）。所有 `USUBJID` 必须能在 [[DM_人口学]] 中找到。
+- **`APID`**：用于涉及 `SDTMIG-AP`（Associated Persons）的研究，代表关联人员标识；**不可与 `USUBJID` 混用**。
+- **关于“无 Core 列”的 Define-XML 写法**：Model 层虽无 IG 式 `Core`，但在 `Define-XML` 中应按项目实际明确 `Mandatory`（`STUDYID`、`POOLID` 必有值；受试者池 `USUBJID` 必有值），**不要虚构“IG 规定的 Core = Req”**。
 
-11. **用 `POOLID` 时必须提交 POOLDEF**：这是硬配对。观测数据集里有 `POOLID`，却没有 POOLDEF，审阅者无法知道池里是谁；P21 会报“缺少 POOLDEF”或“POOLID 无定义”。
+---
 
-12. **`POOLID` 可以出现在 RELSUB 中**：RELSUB 允许用 `POOLID` 代替 `USUBJID`，但前提是 POOLDEF 存在，且 `USUBJID` 与 `POOLID` 在每条记录中二选一。详见 [[RELSUB_受试者关系]]。
+## 4. 关键规则与使用约束
 
-13. **池级记录的 `--SEQ` 仍然要有**：例如 PC 的池级记录，`PCSEQ` 仍然按域内顺序编号；`POOLID` 只是替代 `USUBJID` 作为受试者标识，不替代 `--SEQ`。
-
-14. **不要给 POOLDEF 加列**：POOLDEF 只有 4 个变量。池的类型、混合方法、混合体积等信息，如果确实需要，应按项目约定放 SUPP 或 cSDRG，并在 define 中说明；不要擅自扩展 POOLDEF。
+1. **使用 `POOLID` 必交 `POOLDEF`（硬配对）**：观测域或 `RELSUB` 只要出现非空 `POOLID`，必须提交 `POOLDEF`；反之若全库无任何 `POOLID` 引用，**不应提交**空的或无用的 `POOLDEF`。
+2. **仅在无法归属个体时使用**：凡能归属到单个受试者的观测，必须填写 `USUBJID`。
+3. **业务上池成员数应 ≥ 2**：虽然 Model 未从语法上禁止单成员池，但单成员池本质就是普通受试者，应直接写 `USUBJID`。
+4. **观测域 / `RELSUB` 行级互斥，`POOLDEF` 行级并存**：这是最核心的校验逻辑，绝不可混淆。
+5. **成员完整性与 `DM` 闭环**：每个池在 `POOLDEF` 中的行数须等于实际参与混合的成员数；每个 `USUBJID` 须 ∈ `DM.USUBJID`。
+6. **`POOLID` 研究内唯一且不可复用**：池成员集合一旦改变，必须新建 `POOLID`。
+7. **不替代 `--SEQ`**：池级观测记录（如池级 `PC`）仍然必须保留域内连续的 `--SEQ`（例如 `PCSEQ`）。
+8. **不擅自加列**：`POOLDEF` 严格保留 4 列。池类型、混合比例、混合方法、总体积等说明应放在父域 `SUPP--` 或 `cSDRG` 中。
+9. **严格区分“受试者池”与“样本池”**：多个受试者的样品混合 → `POOLDEF`；同一受试者的多个 aliquots 混合 → [[RELSPEC_相关样本_v3.4]]（或 `RELREC`）。
 
 ---
 
 ## 5. 与其他域的关系
 
-- **与 [[DM_人口学]]**：POOLDEF 的每个 `USUBJID` 都必须能在 DM 中找到；DM 是“人”的根，POOLDEF 是“人属于哪个池”的映射。DM 本身不记录池。
-- **与 [[PC_药代动力学浓度]]**：最典型的引用域。池级 PC 记录的 `USUBJID` 为空、`POOLID` 有值；`PCSEQ`、`PCTESTCD`、`PCORRES` 等照常填。POOLDEF 说明这个池由哪些受试者组成。
-- **与 [[PP_药代动力学参数]]**：如果 PP 参数是基于池级浓度计算的，PP 记录也可能使用 `POOLID`；具体哪些参数允许池级，按 PP 规范和统计分析计划执行。不要为了“统一”把个体 PP 硬改成池级。
-- **与 [[LB_实验室检查]] / [[MB_微生物学样本]] / [[IS_免疫原性样本评估]]**：理论上任何观测类域都可以用 `POOLID` 表示“结果无法归属个体”的池级检测；但是否使用取决于研究设计。使用时要确保该域的 `USUBJID` 为空、`POOLID` 有值。
-- **与 [[RELSUB_受试者关系]]**：RELSUB 的 `USUBJID`/`POOLID` 二选一，`RSUBJID` 也可以是池。若 RELSUB 使用 `POOLID`，POOLDEF 必须存在；这表示“一个池与另一个受试者/池的关系”。
-- **与 [[RELREC_记录关系]]**：RELREC 可以描述池级记录之间的关系；在 SDTM Model 的 RELID 说明里，唯一性范围可以是 `USUBJID`、`APID`、`POOLID` 或 `SPDEVID`。但 RELREC 不能替代 POOLDEF 的成员映射。
-- **与 [[RELSPEC_相关样本_v3.4]]**：分工要清楚——POOLDEF 是“受试者池”，RELSPEC 是“样本关系”。一个池级检测结果可能既涉及“受试者池”（POOLDEF），又涉及“样本混合”（RELSPEC），这时两张表都要有，不要合并。
-- **与 [[SUPP_补充限定]]**：POOLDEF 没有非标变量的位置；如果池级记录需要补充属性，应在对应的父域 SUPP 中处理（如果该域支持池级键），或在 define/cSDRG 中说明。不要给 POOLDEF 加 SUPP 式的伪列。
+- **[[DM_人口学]]**：`POOLDEF.USUBJID` 必须全部在 `DM` 中存在；`DM` 本身不含 `POOLID`。
+- **[[PC_药代动力学浓度]] / [[PP_药代动力学参数]]**：人用试验最典型的池级应用域；池级记录 `USUBJID` 空、`POOLID` 必填、`PCSEQ`/`PPSEQ` 照常编号。
+- **[[LB_实验室检查]] / [[MB_微生物学样本]] / [[IS_免疫原性样本评估]]**：若方案设计存在跨受试者混合检测，同样按“观测域互斥、`POOLDEF` 映射”处理。
+- **[[RELSUB_受试者关系]]**：`RELSUB` 允许 `USUBJID`/`POOLID` 行级二选一，`RSUBJID` 也可能引用池；前提是 `POOLDEF` 完整存在。
+- **[[RELREC_记录关系]]**：`RELREC` 可关联池级记录，但不能替代 `POOLDEF` 的成员定义。
+- **[[RELSPEC_相关样本_v3.4]]**：`POOLDEF` 描述“受试者池”，`RELSPEC` 描述“样本谱系”，两者维度正交；若同时涉及跨受试者混样与多级衍生，两张表分别记录。
+- **[[SUPP_补充限定]]**：不要往 `POOLDEF` 增加非标属性列；需要补充的检测/混合信息归入对应观测域或 `cSDRG`。
 
 ---
 
 ## 6. 完整示例记录
 
-下面演示两个池：`POOL-A-01` 含 `ABC-001-001`、`ABC-001-002`、`ABC-001-003`；`POOL-B-01` 含 `ABC-001-004`、`ABC-001-005`、`ABC-001-006`。两个池分别做 pooled PK 检测。
+假设研究 `ABC-001` 设置两个受试者池做 pooled PK：`POOL-A-01`（含 `001/002/003`）、`POOL-B-01`（含 `004/005/006`）。
 
-### 6.1 `POOLDEF` 数据集
-
-这个例子在演示：一个池几行，取决于池里有几个成员；`POOLID` 与 `USUBJID` 同时有值，因为这张表就是“成员映射”。
+### 6.1 `pooldef.xpt`（`POOLID` 与 `USUBJID` 并存）
 
 | Row | STUDYID | POOLID | USUBJID | APID |
-|---|---|---|---|---|
+| --: | --- | --- | --- | --- |
 | 1 | ABC-001 | POOL-A-01 | ABC-001-001 | |
 | 2 | ABC-001 | POOL-A-01 | ABC-001-002 | |
 | 3 | ABC-001 | POOL-A-01 | ABC-001-003 | |
@@ -215,80 +152,161 @@ POOLDEF 不属于 SDTMIG v3.4 的域清单，因此下表没有 IG 式 Core；v3
 | 5 | ABC-001 | POOL-B-01 | ABC-001-005 | |
 | 6 | ABC-001 | POOL-B-01 | ABC-001-006 | |
 
-读法：
-
-- `POOL-A-01` 有 3 行，说明这个池由 3 个受试者组成；`POOL-B-01` 同理。
-- `APID` 全空，说明是人用临床研究的普通受试者池，不涉及关联人员。
-- 这 6 行的 `USUBJID` 都必须能在 DM 中找到；如果 DM 里没有 `ABC-001-006`，这个池的成员映射就不完整。
-
-### 6.2 `pc.xpt`：池级 PK 浓度
-
-这个例子在演示：池级记录的 `USUBJID` 必须为空、`POOLID` 必须有值；`PCSEQ` 仍然是域内序号。
+### 6.2 `pc.xpt`（池级 PK 浓度：`USUBJID` 空、`POOLID` 有值）
 
 | Row | STUDYID | DOMAIN | USUBJID | POOLID | PCSEQ | PCTESTCD | PCTEST | PCORRES | PCORRESU | PCSTRESC | PCSTRESN | PCSTRESU | PCDTC |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| --: | --- | --- | --- | --- | --: | --- | --- | --- | --- | --- | --: | --- | --- |
 | 1 | ABC-001 | PC | | POOL-A-01 | 1 | DRUGX | Drug X | 12.5 | ng/mL | 12.5 | 12.5 | ng/mL | 2024-03-15T08:30 |
 | 2 | ABC-001 | PC | | POOL-B-01 | 2 | DRUGX | Drug X | 9.8 | ng/mL | 9.8 | 9.8 | ng/mL | 2024-03-15T08:30 |
 
 读法：
 
-- 第 1 行是 `POOL-A-01` 的混合浓度，不能写成 `ABC-001-001` 的浓度；因此 `USUBJID` 为空。
-- 第 2 行是 `POOL-B-01` 的混合浓度，`PCSEQ = 2` 继续按域内顺序编号。
-- 如果同一受试者又有自己的个体浓度记录，那是另一条 `USUBJID` 有值的记录，与池级记录并存；不要用同一条记录同时表达“个体”和“池”。
+- `pooldef.xpt` 每一行同时有 `POOLID` 与 `USUBJID`，用于展开池成员；
+- `pc.xpt` 池级记录中 `USUBJID` 留空、`POOLID` 填值，`PCSEQ` 照常连续编号；
+- 若同一受试者另有单独采血测得的个体浓度，则另写一行 `USUBJID` 有值、`POOLID` 为空的记录，二者并存不冲突。
 
-### 6.3 对照：什么时候不该用 POOLDEF
+### 6.3 反例对照：何时不该用 `POOLDEF`
 
-如果 `ABC-001-001` 一个人的血样被分成 3 个 aliquots，分别测出 3 个浓度，这不是 POOLDEF 的场景：
-
-- 每条记录都属于 `ABC-001-001`，`USUBJID` 应该有值；
-- 3 个 aliquots 是同一个人的样本，样本关系应通过 `PCREFID`/`PCSPID` 区分，或用 [[RELSPEC_相关样本_v3.4]]（v3.4）/[[RELREC_记录关系]]（旧版变通）表达；
-- 把它们 pool 成一个 `POOLID` 会错误地丢掉“这是同一个人的样本”这一信息。
+若 `ABC-001-001` **单个人**的血样分为 3 个 aliquots 分别测浓度或再混合成 1 个个体样本：全部结果均能归属到 `ABC-001-001`，**不得**建 `POOLDEF`；应保留 `USUBJID = "ABC-001-001"`，并用 `PCREFID`/`PCSPID` 或 [[RELSPEC_相关样本_v3.4]] 追溯样本关系。
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 7. SAS 完整性校验模板
 
-1. **有 `POOLID` 但没有 POOLDEF**：观测数据集里出现 `POOLID`，却没有对应的成员映射。P21 常见提示大意是“POOLID 没有 POOLDEF 定义”。
+以下脚本用于对已生成的 `pooldef.xpt` 与引用域（以 `PC` 为例）做全量闭环 QC：
 
-2. **POOLDEF 缺成员**：池里有 3 个人，POOLDEF 只写了 2 行。审阅者无法知道第三个是谁；池的组成不完整。
+```sas
+/*====================================================================
+ * 功能：POOLDEF 与观测域（以 PC 为例）及 DM 的完整性闭环校验
+ * 适用：SDTM v2.0 Model / SDTMIG v3.4 联合提交项目
+ *====================================================================*/
 
-3. **POOLDEF 的 `USUBJID` 不在 DM 中**：成员是筛败者、测试数据，或拼写错误。P21 常见提示大意是“USUBJID 不在 DM 中”。
+/* 1. 检查 POOLDEF 自身结构：主键唯一、排除空 POOLID 与双空成员 */
+proc sql;
+    title "POOL-QC1: POOLDEF 重复成员行或关键标识缺失";
+    select STUDYID, POOLID, USUBJID, APID, count(*) as n_dup
+    from sdtm.pooldef
+    group by STUDYID, POOLID, USUBJID, APID
+    having count(*) > 1
+        or missing(STUDYID)
+        or missing(POOLID)
+        or (missing(USUBJID) and missing(APID));
 
-4. **`POOLID` 与 `USUBJID` 同时有值（观测数据集）**：一条 PC 记录既写 `USUBJID` 又写 `POOLID`，无法判断结果归属。应二选一：个体记录填 `USUBJID`，池级记录填 `POOLID`。
+    /* 2. 检查成员人数：预警单成员池（n_mem = 1） */
+    title "POOL-QC2: 仅含 1 名成员的疑似单成员池";
+    select STUDYID, POOLID, count(*) as n_mem
+    from sdtm.pooldef
+    group by STUDYID, POOLID
+    having count(*) < 2;
 
-5. **`POOLID` 重复但组成不同**：两个不同的池共用一个 `POOLID`，或池组成变化后复用旧 `POOLID`。应保证 `POOLID` 在研究内唯一，且一个 `POOLID` 对应一套固定成员。
+    /* 3. 检查受试者存在性：所有非空 USUBJID 必须存在于 DM */
+    title "POOL-QC3: POOLDEF 中不在 DM 的 USUBJID";
+    select a.*
+    from sdtm.pooldef a
+    left join sdtm.dm b
+        on a.STUDYID = b.STUDYID and a.USUBJID = b.USUBJID
+    where not missing(a.USUBJID) and missing(b.USUBJID);
 
-6. **把 POOLDEF 当人群定义**：在 POOLDEF 里加 `ITTFL`、`SAFFL`、`FASFL`，或用 `POOLID` 标记“全分析集”。这些属于 ADaM ADSL，不是 SDTM。
+    /* 4. 检查观测域（PC）行级互斥规则：USUBJID 与 POOLID 必须二选一 */
+    title "POOL-QC4: PC 中 USUBJID 与 POOLID 同时有值或同时为空";
+    select STUDYID, USUBJID, POOLID, PCSEQ, PCTESTCD
+    from sdtm.pc
+    where (missing(USUBJID) + missing(POOLID)) ne 1;
 
-7. **把 `POOLID` 当 `--GRPID` 用**：受试者有明确 `USUBJID`，却为了“分组”加 `POOLID`。这种“组”应该用 `--GRPID`、`ARMCD` 或分析数据集。
+    /* 5. 检查双向引用完整性：PC.POOLID 必须在 POOLDEF 有定义 */
+    title "POOL-QC5: PC 中引用了但 POOLDEF 未定义的 POOLID";
+    select distinct a.STUDYID, a.POOLID
+    from sdtm.pc a
+    left join sdtm.pooldef b
+        on a.STUDYID = b.STUDYID and a.POOLID = b.POOLID
+    where not missing(a.POOLID) and missing(b.POOLID);
 
-8. **把样本池当受试者池**：一个受试者的多个 aliquots 混合，却建了 `POOLID`。这是样本级关系，不是受试者池；v3.4 用 RELSPEC，旧版用 RELREC/SUPP 变通。
+    /* 6. 检查孤立池：POOLDEF 定义了但全库（此处仅示 PC）未引用的 POOLID */
+    title "POOL-QC6: POOLDEF 中未被 PC 引用的孤立 POOLID（需结合其他域复核）";
+    select distinct a.STUDYID, a.POOLID
+    from sdtm.pooldef a
+    left join sdtm.pc b
+        on a.STUDYID = b.STUDYID and a.POOLID = b.POOLID
+    where missing(b.POOLID);
+quit;
+title;
+```
 
-9. **`POOLID` 里编码了治疗臂/剂量**：例如 `POOL-DRUG-A-50MG-01`。一旦剂量调整或池重组，ID 就失效；应使用稳定的池标识。
-
-10. **池级记录仍然填了 `USUBJID` 的 `--SEQ` 逻辑**：池级记录的 `--SEQ` 仍要按域内顺序编号，但不能因为 `USUBJID` 为空就不填 `--SEQ`；`--SEQ` 是域级序号，不是受试者级序号。
-
-11. **POOLDEF 加了非标列**：例如“池类型”“混合方法”“池体积”。POOLDEF 只有 4 个变量；这些信息应放 SUPP/cSDRG，或按项目约定处理。
-
-12. **`APID` 与 `USUBJID` 混用**：把关联人员写成 `USUBJID`，或把受试者写成 `APID`。两者语义不同；人用普通受试者池的 `APID` 通常为空。
-
-13. **`POOLID` 大小写/空格不一致**：PC 里写 `POOL-A-01`，POOLDEF 里写 `pool-a-01` 或 `POOL A 01`，join 不上。ID 必须逐字符一致。
-
-14. **提交了 POOLDEF 但没有任何 `POOLID` 引用**：POOLDEF 是“按需”数据集；没有池级记录就不需要提交。多余的数据集会让审阅者困惑。
+> 若研究中除 `PC` 外还有 `PP`、`LB`、`MB`、`IS` 或 `RELSUB` 引用了 `POOLID`，请在校验 4–6 中将全部引用域纳入联合检查（例如用 `union` 汇总所有引用的 `(STUDYID, POOLID)`）。
 
 ---
 
-## 8. 版本定位：v3.4 主 IG 与 SDTM v2.0 的 POOLDEF（对照）
+## 8. 跨表一致性勾稽矩阵
 
-**v3.4 基线**：SDTMIG v3.4 的域清单**不含 POOLDEF**；POOLDEF 是 SDTM 模型的关系结构，v3.4 项目按 **SDTM v2.0** 的 POOLDEF 结构提交，共 4 个变量（`STUDYID`、`POOLID`、`USUBJID`、`APID`）。
+| 勾稽规则 | QC 必查项 |
+| --- | --- |
+| **结构合规** | 仅含 4 列（`STUDYID, POOLID, USUBJID, APID`），无 `DOMAIN`、无 `POOLDEFSEQ`、无非标属性列。 |
+| **主键唯一** | `STUDYID + POOLID + USUBJID`（或 `+ APID`）绝对唯一。 |
+| **观测域互斥** | 所有含 `POOLID` 的观测域及 `RELSUB` 中，每行 `USUBJID` 与 `POOLID` 有且仅有一个非空。 |
+| **成员闭环** | `POOLDEF` 中每个非空 `USUBJID` 均 ∈ `DM.USUBJID`；无成员遗漏。 |
+| **引用闭环** | 任意域引用的每个 `POOLID` 均在 `POOLDEF` 有定义；无未被任何域引用的孤立 `POOLDEF`。 |
+| **命名一致** | `POOLID` 跨表逐字符一致（区分大小写与空格），成员变化则启用新 ID。 |
 
-| 事项 | v3.3 体系 | v3.4 体系 | 影响 |
-|---|---|---|---|
-| POOLDEF 定位 | SDTM Model v1.7 关系结构 | SDTM Model v2.0 关系结构，不在 IG 域清单 | 变量不变，依据版本更新 |
-| 4 个变量 | STUDYID / POOLID / USUBJID / APID | 同左 | 保留 4 变量表 |
-| 样本级关系 | RELREC / SUPP 变通 | RELSPEC 正式域 | 受试者池仍用 POOLDEF，样本池用 RELSPEC |
+---
 
-**升级动作**：从 v3.3 升 v3.4 时，POOLDEF 的结构不用改，但要把 define 的版本依据改为 SDTM v2.0；复核 `POOLID` 命名是否与新增域的样本标识冲突，并在 cSDRG/define 中写清 RELSPEC 与 POOLDEF 的分工。全项目级差异见 [[10_版本差异_v3.3与v3.4]]。
+## 9. 常见错误清单 + Pinnacle 21 防坑与 cSDRG 话术模板
+
+| 典型错误 / P21 提示方向 | 常见触发原因 | 处理方式 / cSDRG 话术 |
+| --- | --- | --- |
+| 观测域出现 `POOLID` 但缺 `pooldef.xpt` | 漏交配套表 | **真错，必改**。补交完整 `POOLDEF` 并核对所有成员。 |
+| 观测域中 `USUBJID` 与 `POOLID` 同时有值 | 把 `POOLID` 当 `--GRPID` 分组使用 | **真错，必改**。池级记录清空 `USUBJID`；分组需求改用 `--GRPID`。 |
+| `POOLDEF` 中 `USUBJID` 不在 `DM` 中 | 混入筛败未入库记录或拼写错误 | **真错，必改**。核实成员清单与 `DM` 保持一致。 |
+| `POOLDEF` 漏成员或仅 1 个成员 | 混合名单维护不全 / 误将个体当池 | **真错，必改**。补齐全部成员；单成员直接改写 `USUBJID`。 |
+| 池组成改变却复用旧 `POOLID` | 按访视/组名硬编码命名 | **真错，必改**。重新分配全局唯一 `POOLID`。 |
+| 添加 `DOMAIN`、`POOLDEFSEQ` 或非标列 | 套用 IG 域模板 | **真错，必改**。严格保留 4 个标识列；属性说明放 `SUPP--` 或 `cSDRG`。 |
+| 在 `POOLDEF` 放样本混合或 `ITTFL` 人群 | 混淆概念边界 | **真错，必改**。样本池走 `RELSPEC`，分析人群放 ADaM `ADSL`。 |
+| 提交了 `POOLDEF` 但全库无任何 `POOLID` 引用 | 模板空跑未清理 | **真错，必改**。按需提交，无池级数据时删除 `pooldef.xpt`。 |
+| 审阅者询问为何 IG 3.4 申报包含 `POOLDEF` | 易误认为不在 IG 域清单内 | 在 cSDRG 写明：*"POOLDEF is submitted per SDTM Model v2.0 (referenced in SDTMIG v3.4 Section 2.7, p.16) to define subject pools referenced by POOLID in [PC/PP/...]."* |
+| 审阅者询问为何 `POOLDEF` 无 `Core` / `DOMAIN` | Define-XML 模板习惯 | 在 Define-XML 与 cSDRG 说明其为 SDTM v2.0 模型结构而非 IG 域，故不适用 IG `Core` 标签与 `DOMAIN`。 |
+
+---
+
+## 10. 版本定位：v3.4 主 IG 与 SDTM v2.0 对照
+
+| 事项 | v3.3 体系（SDTM v1.7） | v3.4 体系（SDTM v2.0） | 影响 |
+| --- | --- | --- | --- |
+| `POOLDEF` 标准归属 | SDTM Model v1.7 第 4.1.3 节关系结构 | SDTM Model v2.0 关系结构，不在 IG 3.4 域清单 | 结构不变，规范依据升级为 SDTM v2.0 |
+| 变量清单 | `STUDYID, POOLID, USUBJID, APID` | 同左（4 列，无 Core / 无 `DOMAIN` / 无 `--SEQ`） | 无需增减列 |
+| 与样本级关系分工 | 样本池靠 `RELREC` / `SUPP--` 变通 | 新增正式域 [[RELSPEC_相关样本_v3.4]] | 受试者池仍用 `POOLDEF`，样本池走 `RELSPEC` |
+| IG 3.4 入口引用 | Section 2.7 / `RELSUB` | Section 2.7（p.16）/ `RELSUB`（p.438） | `Define-XML` 与 `cSDRG` 注明版本依据 |
+
+---
+
+## 11. 规范依据速查与进阶自测题
+
+### 11.1 规范依据速查
+
+| 内容 | 来源位置 |
+| --- | --- |
+| 人用试验允许使用 `POOLID` 且必交 `Pool Definition` | `SDTMIG v3.4` Section 2.7（PDF p.16） |
+| `SDTMIG v3.4` 数据集级元数据清单不含 `POOLDEF` | `SDTMIG v3.4` Section 3.2.1（PDF p.20） |
+| `RELSUB` 中 `POOLID` 的硬配对与互斥规则 | `SDTMIG v3.4` Section 8.7（PDF p.438） |
+| `POOLDEF` 4 变量规范表与定义 | **SDTM Model v2.0**（自 v1.7 第 4.1.3 节延续） |
+
+### 11.2 进阶自测题（6 题，点击展开答案）
+
+> [!question]- 题 1：为什么在 SDTMIG v3.4 的域目录（Section 3.2.1）里找不到 `POOLDEF`，也没有 IG 式 Core 列和域变量 CSV 模板？
+> 因为 `POOLDEF` 属于 **SDTM v2.0 Model / SEND** 模型级关系结构，**不在 SDTMIG v3.4 的域章节中**；IG 3.4 仅在 Section 2.7（p.16）与 `RELSUB`（p.438）中引用它。Model 表不包含 IG 层的 `Core`（`Req`/`Exp`/`Perm`）列。
+
+> [!question]- 题 2：`POOLDEF` 精确包含哪 4 个变量？是否包含 `DOMAIN` 或 `POOLDEFSEQ`？
+> 精确 **4 个变量**：`STUDYID`、`POOLID`、`USUBJID`、`APID`（全为 `Char` 标识变量）。**不包含** `DOMAIN`、`POOLDEFSEQ`、日期或任何描述性属性列。
+
+> [!question]- 题 3：同一研究里，`POOLID` 和 `USUBJID` 在 `pc.xpt` 中与在 `pooldef.xpt` 中的填写规则有什么根本区别？
+> 在**观测域（如 `pc.xpt`）**及 `RELSUB` 中，二者**行级互斥（二选一）**——池级记录 `USUBJID` 留空、`POOLID` 填值；在 **`pooldef.xpt`** 中，二者**必须并存**——同一行表达“该 `POOLID` 包含该 `USUBJID`”。
+
+> [!question]- 题 4：只要观测域或 `RELSUB` 使用了 `POOLID`，申报包中就必须满足什么硬条件？如果全库没用到 `POOLID` 呢？
+> 使用了 `POOLID` 就**必须提交 `POOLDEF`** 并覆盖每个池的所有成员（成员须在 `DM` 中存在）；若全库没有任何 `POOLID` 引用，则**不应提交**多余的 `POOLDEF`。
+
+> [!question]- 题 5：把受试者 `001` 个人的 3 管血样混合测一个浓度，是否应该建立 `POOLDEF`？应该用什么？
+> **不应该。** `POOLDEF` 仅用于“多个受试者混合、结果无法归属个体”的**受试者池**。单人多样本属于样本级关系，应保留 `USUBJID = 001` 并使用 [[RELSPEC_相关样本_v3.4]]（或 `RELREC`）表达。
+
+> [!question]- 题 6：某个池第一周期成员为 `001/002/003`，第二周期人员调整为 `001/002/004`，能否继续复用原来的 `POOLID`？
+> **不能。** 一个 `POOLID` 必须对应一套固定不变的成员集合；池组成发生变化时必须分配**新的 `POOLID`**，并在 `POOLDEF` 中分别列出两套完整成员。
 
 ---
 

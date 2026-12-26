@@ -63,7 +63,7 @@ flowchart LR
 | `define.pdf`（推荐） | `define.xml` 的可读 PDF 样式渲染版 | 与 `define.xml` 完全同源导出 | 工具自动生成 |
 | `acrf.pdf` | 注释版 CRF（标注每个采集字段去向及域/变量） | `Origin/@Type="Collected"` 的页码引用 | 数据管理 / 编程 |
 | `csdrg.pdf` | 临床研究数据审阅者指南（Clinical Study Data Reviewer's Guide） | P21 遗留差异、CT/词典版本、特殊约定 | 统计 / 编程 |
-| `ts.xpt` | 试验摘要数据集（含 `SDTMIGVER`、`SDTMVER`、CT 版本、`INDIC`） | 与 `define.xml` `<def:Standards>` 及 cSDRG 一致 | 统计 / 编程 |
+| `ts.xpt` | 试验摘要数据集（含 `SDTIGVER`、`SDTMVER`、CT 版本、`INDIC`） | 与 `define.xml` `<def:Standards>` 及 cSDRG 一致 | 统计 / 编程 |
 
 > 监管审阅者通常先读 **cSDRG + `define.xml`**，再下钻查验 `*.xpt`。说明书与实物不符，或版本声明互相打架，是最先被退回或发问的问题。
 
@@ -172,7 +172,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 </ODM>
 ```
 
-> **提示**：`<def:Standard>` 中的 `CT Version` 应填写项目**实际锁定**的发布日期（如 `YYYY-MM-DD`），并须与 `ts.xpt`（`SDTMCTVER` 或对应约定参数）及 P21 校验配置完全一致。
+> **提示**：`<def:Standard>` 中的 `CT Version` 应填写项目**实际锁定**的发布日期（如 `YYYY-MM-DD`），并与 `cSDRG` 及 P21 校验配置完全一致（CDISC `C66738` 无 9 字符 `SDTMCTVER`，若内部 SOP 要求写入 `ts.xpt` 须采用 ≤8 字符合规扩展代码）。
 
 ### 3.2 `ItemGroupDef`（数据集定义示例：`AE`）
 
@@ -575,7 +575,7 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 - [ ] 日期时间均为合法 ISO 8601，部分日期未擅自补全；`--DY` 无 Day 0 且部分日期为空。
 - [ ] `DM` 无重复 `USUBJID`（无 `SD0083`）；跨域 `USUBJID` 一致；`--SEQ` 唯一且按 Key 排序。
 - [ ] `SUPP--` / `RELREC` / `POOLDEF` / `RELSPEC` 关联键有效且指向真实记录。
-- [ ] 试验设计域（`TA`/`TE`/`TV`/`TI`/`TS`）完整；`TS` 含 `SDTMIGVER=3.4`、`SDTMVER=2.0`、`INDIC` 及 CT/词典版本。
+- [ ] 试验设计域（`TA`/`TE`/`TV`/`TI`/`TS`）完整；`TS` 含 `SDTIGVER=3.4`、`SDTMVER=2.0`、`INDIC`（CT 与外部词典版本以 `define.xml` 与 `cSDRG` 为主声明位置）。
 - [ ] 未误交已退役域 **`MO`**（v3.4 基准）。
 
 ### B. `define.xml`（2.1）与 `define.pdf` 层

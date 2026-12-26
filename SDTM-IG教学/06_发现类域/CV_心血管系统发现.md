@@ -1,298 +1,401 @@
-﻿---
+---
 title: CV 心血管系统发现（Cardiovascular System Findings）
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
+  - 身体系统域
   - CV
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[MO_形态学]]"
   - "[[EG_心电图检查]]"
   - "[[VS_生命体征]]"
   - "[[LB_实验室检查]]"
   - "[[PR_操作与程序]]"
+  - "[[PE_体格检查]]"
+  - "[[MI_显微镜发现]]"
+  - "[[DI_器械标识]]"
   - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # CV 心血管系统发现（Cardiovascular System Findings）
 
-> 一句话：CV 装的是“**心脏、血管、淋巴管在形态和功能上被看到/测到的发现**”——主动脉有没有动脉瘤、瓣膜结构如何、血管直径多少、射血分数多少；它**不装**心电图波形（[[EG_心电图检查]]）、不装血压脉搏（[[VS_生命体征]]）、不装肌钙蛋白（[[LB_实验室检查]]）。
+> [!summary] 定位：写 CV Spec 的单点参考手册（无需再翻 IG 3.4）
+> - `CV` 是 **SDTMIG v3.4 Section 6.3.7.2（PDF p.286–289）** 定义的身体系统发现域，承载**心血管系统（心脏、血管与淋巴管）**的**生理学与形态学发现**。
+> - **v3.4 关键变化**：由于 `MO`（Morphology）域在 SDTMIG v3.4 正式退役（Section 6.3.6, p.285），**心血管形态学 + 生理学发现全部统一归入 `CV`**；且 v3.4 已取消各域独立的 `Domain Version` 编号（Appendix E, p.453）。
+> - 本文完整收录 Section 6.3.7.1 通用规范摘要、**42 个标准变量逐字规范（Req 6 / Exp 5 / Perm 31；Char 35 / Num 7）**、CT 摘要、2 条 Assumptions、**2 个官方案例全量数据**、Spec/SAS 实战、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - Excel 可直接复制粘贴的 Spec 模板：[CV_Variables_IG34.csv](../11_Spec模板库/CV_Variables_IG34.csv)（42 个标准变量，UTF-8 BOM）。
+
+分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
+
+---
+
+## 1. CV 定位与边界（放什么 / 不放什么）
+
+**IG 3.4 官方定义**（p.286）：
+> *A findings domain that contains physiological and morphological findings related to the cardiovascular system, including the heart, blood vessels and lymphatic vessels.*
+
+**核心判准**：问自己两个问题——① 这是**心血管系统诊断性检查产生的结果/发现**（而非操作过程）吗？② 它**不属于**专用域（`EG` 电生理、`VS` 生命体征、`LB` 血生化标志物、`MI` 组织镜检）吗？两题都是“是”，就放 `CV`。
+
+| ✅ 放 CV（生理学 + 形态学） | ❌ 不放 CV（应放哪里） |
+|---|---|
+| 超声心动图（TTE/TEE）：主动脉瘤/夹层指示、Stanford 分型、**LVEF（左室射血分数）**、室壁厚度、心腔内径、瓣膜结构与瓣环径线 | 12 导联心电图波形、心率、PR/QRS/QT/QTc 间期、心律失常判读 → [[EG_心电图检查]] |
+| 血管影像（CTA/MRA/血管超声）：动脉瘤、狭窄、扩张、血栓、内膜中层厚度 | 常规血压、脉搏、心率（听诊/袖带）、体温、体重 → [[VS_生命体征]] |
+| 心脏 MRI / 核素心室造影的形态学与心功能参数（如 EDV、ESV、SV、EF） | 肌钙蛋白、BNP/NT-proBNP、CK-MB、D-二聚体、血脂 → [[LB_实验室检查]] |
+| 心导管/冠脉造影的病变定量与判读（如血管狭窄百分比、血流分级） | 超声/造影/导管检查的**操作过程**（探头、造影剂、设备、执行时间、是否完成） → [[PR_操作与程序]] |
+| 心脏组织以外的淋巴管/血管形态学发现（v3.4 原 `MO` 域迁移内容） | 心肌/血管活检标本的**显微镜下组织病理发现** → [[MI_显微镜发现]] |
+| 专项心血管体检结构化指标（若方案约定不放 PE） | 常规系统体格检查（听诊杂音、一般外观） → [[PE_体格检查]] |
+| | 心肌梗死、心力衰竭、房颤等临床诊断/事件 → [[MH_病史]] / [[AE_不良事件]] / [[CE_临床事件]] |
+| | 支架、起搏器、人工瓣膜等器械身份信息 → [[DI_器械标识]] |
+| | 肿瘤心脏毒性分级（如 LVEF 下降的综合分级判断） → 原始值在 `CV`，分级在 [[RS_疾病反应与临床分类]] 或 ADaM |
+| | 射血分数较基线变化、均值汇总、Z 评分 → **ADaM** |
+
+> [!tip] 零基础速记：“电/床/血/影/操”五分法
+> - **电**（心电图波形与间期）→ [[EG_心电图检查]]
+> - **床**（床旁血压/脉搏/体温）→ [[VS_生命体征]]
+> - **血**（血液/体液标志物）→ [[LB_实验室检查]]
+> - **影**（超声心动图 LVEF/室壁厚度/瓣膜/血管形态与功能）→ **`CV`**
+> - **操**（检查怎么做、造影剂、导管操作）→ [[PR_操作与程序]]
 >
-> 读者定位：零基础。读完能看懂 CV 的 spec、能用 `CVLOC` 把“胸主动脉/肾上/肾下”分清楚、能判断一条心血管数据该进 CV 还是 EG/VS/LB/PR。
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）；与 v3.3 的差异见第 8 节。
-
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[EG_心电图检查]]、[[VS_生命体征]]、[[LB_实验室检查]]、[[PR_操作与程序]]、[[SUPP_补充限定]]
+> **关于 LVEF 与室壁厚度**：左室射血分数（LVEF）、室间隔厚度、左室后壁厚度均由超声心动图或心脏 MRI 测得，既不是电生理（`EG`）也不是床旁体征（`VS`），是 `CV` 最典型的生理+形态学指标。
 
 ---
 
-## 1. 用途与适用场景
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-CV 是 **Findings（发现类）** 域。IG 的定义是：包含与**心血管系统**（心脏、血管和淋巴管）相关的**生理学与形态学发现**。数据集标签为 Cardiovascular System Findings，规范表标注 Version 1.0，结构是“每个受试者、每次访视、每个时点、每个发现/结果一行”。
+### 2.1 `Datasets` 表标准元数据（Section 3.2.1 p.18 & Section 6.3.7.2 p.286）
 
-IG 的 Assumption 特别强调了一句：**CV 用来表示心血管诊断性检查的结果与发现；检查“怎么做的”这类操作过程信息，如果采集了，应提交到 Procedure 域（PR）**。这句话是 CV 与 PR 分工的核心。
-
-一条 CV 记录通常回答：
-
-1. **发现了什么**：`CVTESTCD`/`CVTEST`（如 `ANEURIND` / `Aneurysm Indicator`）；
-2. **结果是什么**：`CVORRES` → `CVSTRESC`（`Y`/`N`、`CLASS A`、`REDUCED`、`2.18`）；
-3. **在哪个解剖位置**：`CVLOC`（`THORACIC AORTA`、`AORTIC VALVE ANNULUS`），必要时 `CVLAT`/`CVDIR`；
-4. **用什么方法看到的**：`CVMETHOD`（`TRANSTHORACIC ECHOCARDIOGRAPHY`、`MRI`、`CT SCAN`）；
-5. **什么时候看到的**：`CVDTC`/`CVDY`/`VISITNUM`。
-
-**什么时候用 CV**：
-
-- 超声心动图的结构与功能判读：主动脉瘤/夹层指示、瓣膜结构（`NCVALTYP`）、瓣环径线（`MNDIAEVS`/`MJDIAEVS` 等）、心腔大小、收缩功能。
-- 血管影像（CTA/MRA/血管超声）的发现：动脉瘤、狭窄、扩张、血栓。
-- 心导管/造影的判读结果（如“罪犯血管狭窄程度”）。
-- 心脏 MRI 的形态学/功能参数。
-- 体检中听到的心脏杂音、颈动脉杂音，若按项目约定作为心血管系统发现记录（多数项目仍放 [[PE_体格检查]]，需在 spec 中统一）。
-- 多项相关发现同属一个结构/一次检查时，用 `CVGRPID` 分组。
-
-**什么时候不用 CV**：
-
-| 数据 | 应该去 | 原因 |
+| 元数据属性 | 标准取值 | 备注 |
 |---|---|---|
-| 12 导联心电图的波形、心率、PR/QRS/QT/QTc 间期、整体判读 | [[EG_心电图检查]] | 电生理检查有专用域，CV 不重复 |
-| 血压、脉搏、体温、体重 | [[VS_生命体征]] | 常规生命体征 |
-| 肌钙蛋白、BNP/NT-proBNP、CK-MB、血脂 | [[LB_实验室检查]] | 样本分析结果 |
-| 超声/造影这个“操作”本身（探头、造影剂、设备、操作者） | [[PR_操作与程序]] | 过程信息进 PR，用 RELREC 关联结果 |
-| 心肌梗死、心力衰竭、房颤等诊断 | [[MH_病史]] / [[AE_不良事件]] / [[CE_临床事件]] | 诊断/事件，不是检查发现 |
-| 心血管器械（支架、起搏器、瓣膜）的标识 | [[DI_器械标识]] | 器械身份信息 |
-| 肿瘤治疗的疗效判读（如心脏超声用于心脏毒性监测的“EF 下降分级”） | CV 原始值 + [[RS_疾病反应与临床分类]]/ADaM | 原始测量在 CV，分级判断在 RS 或 ADaM |
-| 射血分数较基线的变化、Z 评分 | ADaM | 派生分析量 |
+| Dataset Name | `CV` | 域缩写大写 |
+| Filename | `cv.xpt` | SAS Transport V5 小写 |
+| Dataset Label | `Cardiovascular System Findings` | 30 字符（≤40） |
+| Class | `FINDINGS` | 发现类（Section 6.3.7 形态/生理组） |
+| Structure | `One record per finding or result per time point per visit per subject` | 每个受试者、每次访视、每个时点、每项发现/结果一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 受试者内多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `VISITNUM`, `CVTESTCD`, `CVTPTREF`, `CVTPTNUM` | Section 3.2.1 官方表（p.18） |
+| 典型 Natural Key（项目实践） | `STUDYID, USUBJID, VISITNUM, CVTESTCD, CVLOC, CVLAT, CVMETHOD, CVTPTREF, CVTPTNUM` | 同访视多解剖部位/多检查方法时强烈建议在 Define 中细化 Natural Key |
+| 配套数据集 | `SUPPCV`（`suppcv.xpt`） | 有非标准补充信息时提交 |
+| 标准变量总数 | **42 个** | **Req 6 / Exp 5 / Perm 31**；**Char 35 / Num 7** |
 
-> **零基础提示：CV 不是“心电图域”，也不是“血压域”**
-> 很多人看到“Cardiovascular”就以为心电图、血压都该进来，这是最常见的误解。SDTM 把心血管相关数据拆得很细：**电**（心电图）在 EG，**床旁基本数字**（血压/脉搏）在 VS，**血液里的标志物**在 LB，**影像/形态/功能判读**才在 CV，**操作过程**在 PR。
-> 判断方法很简单：问自己“这个结果是从哪种检查来的”。12 导联心电图机打印的间期 → EG；超声医生对主动脉瓣的判读 → CV；护士量的血压 → VS；化验室出的肌钙蛋白 → LB。一个受试者可以同时在 CV、EG、VS、LB 里都有记录，这是正常的，因为它们描述的是不同检查。
+### 2.2 Section 6.3.7.1 通用规范（Generic Morphology/Physiology）与 CV 的 3 点差异
 
----
+SDTMIG v3.4 新增了 Section 6.3.7.1（PDF p.285–286）通用形态学/生理学规范表（12 个 Req/Exp 变量），所有身体系统域（`CV`/`MK`/`NV`/`OE`/`RE`/`RP`/`UR`）共用其骨架，但在落地到具体域时存在差异：
 
-## 2. 数据集结构
+| 对比项 | Section 6.3.7.1 通用表（p.286） | `CV` 专表（p.286–288） | `MK` 专表（p.290–291） | `NV` 专表（p.294–296） |
+|---|---|---|---|---|
+| **总标准变量数** | 仅列 12 个 Req/Exp 骨架 | **42 个** | **42 个** | **42 个** |
+| **`FOCID` vs `--POS`** | 未单列 | 有 **`CVPOS`**，无 `FOCID` | 有 **`MKPOS`**，无 `FOCID` | 有 **`FOCID`**，无 `--POS` |
+| **`--LOC` Core** | 未单列 | `Perm`（实践几乎必填） | **`Exp`**（纳入官方 Keys） | `Perm`（纳入官方 Keys） |
+| **`--LOBXFL` Core** | `Exp` | **`Exp`** | **`Exp`** | **`Perm`**（★ 特例） |
+| **`--DY` Core** | `Exp` | **`Perm`**（★ 特例） | **`Perm`**（★ 特例） | **`Perm`**（★ 特例） |
+| **`--DTC` Label** | `Date/Time of Collection` | **`Date/Time of Test`** | `Date/Time of Collection` | `Date/Time of Collection` |
+| **`--LNKGRP` Label** | 未单列 | **`Link Group`** | **`Link Group ID`** | **`Link Group`** |
+| **Test Code CT** | 域专属 CT | `(CVTESTCD)` / `(CVTEST)` | **`(MUSCTSCD)` / `(MUSCTS)`** | `(NVTESTCD)` / `(NVTEST)` |
+| **官方 Keys（p.18–19）** | 无时间点骨架 | `STUDYID, USUBJID, VISITNUM, CVTESTCD, CVTPTREF, CVTPTNUM` | `STUDYID, USUBJID, VISITNUM, MKTESTCD, MKLOC, MKLAT` | `STUDYID, USUBJID, VISITNUM, NVTPTNUM, NVLOC, NVTESTCD` |
 
-| 项目 | 内容 |
-|---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `cv.xpt` |
-| 数据集 Label | Cardiovascular System Findings |
-| 结构（one record per …） | **One record per finding or result per time point per visit per subject**（每个受试者、每次访视、每个时点、每个发现/结果一行；规范表标注 Version 1.0） |
-| Key 变量 | `STUDYID, USUBJID, CVTESTCD, VISITNUM, CVTPTREF, CVTPTNUM` |
-| 是否有 `--SEQ` | **有**，`CVSEQ` 为 Req；IG 明确允许小数、且不必从 1 开始 |
-| 典型记录量级 | 受试者数 × 检查次数 × 每次检查的发现条数。一次完整的超声心动图可能产生十几到几十条（每个结构/参数一条）；心血管结局研究常达几万行 |
-| 排序 | 通常按 `USUBJID`、`VISITNUM`、`CVGRPID`、`CVSEQ` 排序 |
-| 变量前缀 | `CV` |
-| 数据集版本声明 | `SDTMIGVER = 3.4`、`SDTMVER = 2.0`（define 中声明） |
-
-**关于 `CVGRPID`**：IG 的示例专门演示了“胸主动脉的动脉瘤、夹层、Stanford 分型三条记录同属一次评估”，用同一个 `CVGRPID` 串起来。它的作用是让审阅者知道“这几条说的是同一件事”，但**不能替代 `CVLOC`**——位置仍要逐条写清。
-
-**一句话判断**：这条数据是“**通过影像/超声/造影等检查看到的心血管形态或功能结果**”，进 CV；是“电生理波形/间期”进 EG；是“血压脉搏”进 VS；是“抽血测的指标”进 LB。
+> [!warning] 常见坑：勿直接照抄通用表的 `--DY = Exp` 或把 3 域变量名全套复制
+> 通用表 `6.3.7.1` 标的是 `--DY = Exp`（历史表格标题甚至残留 `Version 3.3`），但在 `CV`/`MK`/`NV` 三个专表中 **`CVDY`/`MKDY`/`NVDY` 的 Core 全是 `Perm`**；且 `CV`/`MK` 有 `--POS` 没 `FOCID`，`NV` 有 `FOCID` 没 `--POS`。写 Spec 必须以各域专表为准。
 
 ---
 
-## 3. 变量逐个说明
+## 3. 42 个标准变量全量规范表（Variables Spec 直接抄）
 
-按原文规范表顺序，共 **42 个变量**：标识 9 个、主题与分组 4 个、结果与限定 12 个、标志 5 个、时间 12 个。**全部列出，`Perm` 变量一个不省。**
+按 **SDTMIG v3.4 PDF p.286–288** 官方物理顺序逐字核对，**Req 6 / Exp 5 / Perm 31**，**Num 7**（`CVSEQ`、`CVSTRESN`、`VISITNUM`、`VISITDY`、`TAETORD`、`CVDY`、`CVTPTNUM`）、**Char 35**。
 
-### 3.1 标识类（Identifier）
+### 3.1 标识类（Identifier，9 个）
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号，如 `ABC-001` | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `CV` | 每行都填 `CV` |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须与 [[DM_人口学]] 一致 |
-| CVSEQ | Sequence Number | Num | Identifier | Req | 任意有效数字（可含小数，不必从 1 开始） | 受试者内唯一，保证唯一性与排序 |
-| CVGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把同一结构/同一次评估的一组发现串起来（如胸主动脉的三条记录） |
-| CVREFID | Reference ID | Char | Identifier | Perm | 自由文本 | 内部/外部引用号，如影像检查号、超声报告号 |
-| CVSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义编号，常放 CRF 预印行号 |
-| CVLNKID | Link ID | Char | Identifier | Perm | 自由文本 | 与其他域记录做一对一/一对多关联的标识 |
-| CVLNKGRP | Link Group | Char | Identifier | Perm | 自由文本 | 与其他域记录做多对一关联的组标识 |
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `CV` | Identifier | **Req** | 固定填 `CV` |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
+| 4 | `CVSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；允许小数且不必从 1 开始 |
+| 5 | `CVGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如 Ex1 将胸主动脉 3 条评估标为 `2`） |
+| 6 | `CVREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部标识，如影像报告号、超声检查单号 |
+| 7 | `CVSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号，如 CRF 预印行号 |
+| 8 | `CVLNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 链接键（常对接 `PR.PRLNKID`） |
+| 9 | `CVLNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一链接组（注意 Label 无 `ID` 后缀） |
 
-> CV 的 `CVLNKID`/`CVLNKGRP` 都是 **Perm**，与 TU 的 `TULNKID`（Exp）不同。CV 的常规使用不依赖跨域链接键，只有需要把“某个发现”挂到其他域记录时才填。
+### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，4 个）
 
-### 3.2 主题与分组（Topic / Synonym / Grouping Qualifier）
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 10 | `CVTESTCD` | Short Name of Cardiovascular Test | Char | `(CVTESTCD)` | Topic | **Req** | ≤8 字符，仅字母/数字/下划线，不能数字开头；如 `ANEURIND`、`DISECIND`、`STANFADC`、`MNDIAEVS` |
+| 11 | `CVTEST` | Name of Cardiovascular Test | Char | `(CVTEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `CVTESTCD` 一一对应 |
+| 12 | `CVCAT` | Category for Cardiovascular Test | Char | `*` | Grouping Qualifier | Perm | 大类；如 `VALVULAR STRUCTURE, COMMON` |
+| 13 | `CVSCAT` | Subcategory for Cardiovascular Test | Char | `*` | Grouping Qualifier | Perm | 对 `CVCAT` 的进一步细分 |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| CVTESTCD | Short Name of Cardiovascular Test | Char | Topic | Req | `(CVTESTCD)`；如 `ANEURIND`、`DISECIND`、`STANFADC`、`SIZE` | 检查项短名；≤8 字符，只能字母/数字/下划线，不能以数字开头 |
-| CVTEST | Name of Cardiovascular Test | Char | Synonym Qualifier | Req | `(CVTEST)`；如 `Aneurysm Indicator`、`Dissection Indicator`、`Stanford AoD Classification` | `CVTESTCD` 的全名，≤40 字符，必须成对 |
-| CVCAT | Category for Cardiovascular Test | Char | Grouping Qualifier | Perm | 自由文本（无固定 CT）；如 `VALVULAR STRUCTURE, COMMON` | 类别，用于把同类的检查项归组 |
-| CVSCAT | Subcategory for Cardiovascular Test | Char | Grouping Qualifier | Perm | 自由文本（无固定 CT） | `CVCAT` 的进一步细分 |
+### 3.3 结果与限定类（Result / Record / Variable Qualifier，12 个）
 
-> `CVTESTCD` 的 CT 是一个“大表”，既包含定性指示（`ANEURIND` 动脉瘤指示、`DISECIND` 夹层指示），也包含分型（`STANFADC` Stanford 分型）和定量径线（`MNDIAEVS`、`MJDIAEVS`）。**同一个域里定性、定量混排是正常的**，靠 `CVORRES`/`CVSTRESC` 的写法区分。
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 14 | `CVPOS` | Position of Subject During Observation | Char | `(POSITION)` | Record Qualifier | Perm | 检查体位，如 `SUPINE`、`STANDING`、`SITTING` |
+| 15 | `CVORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（字符型） |
+| 16 | `CVORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `CVORRES` 原始单位；定性结果留空 |
+| 17 | `CVSTRESC` | Character Result/Finding in Std Format | Char | `*` | Result Qualifier | **Exp** | 标准化字符结果（如 `NONE`/`NEG`/`NEGATIVE` 统一为 `NEGATIVE`）；规范表 CT 列标 `*` |
+| 18 | `CVSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 连续/数值结果的数值版；定性结果必须留空 |
+| 19 | `CVSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | `CVSTRESC`/`CVSTRESN` 标准单位；定性结果留空 |
+| 20 | `CVSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
+| 21 | `CVREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未完成原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`），与 `CVSTAT="NOT DONE"` 配套 |
+| 22 | `CVLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖位置（如 `HEART`、`LEFT VENTRICLE`、`THORACIC AORTA`、`AORTIC VALVE ANNULUS`）；虽为 Perm 但实践极关键 |
+| 23 | `CVLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 偏侧性（`RIGHT`、`LEFT`、`BILATERAL`、`UNILATERAL`） |
+| 24 | `CVDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向性（`ANTERIOR`、`LOWER`、`PROXIMAL`） |
+| 25 | `CVMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（如 `TRANSTHORACIC ECHOCARDIOGRAPHY`、`MRI`、`CT SCAN`） |
 
-### 3.3 结果与限定（Record Qualifier / Variable Qualifier）
+### 3.4 标志与评估者类（Record / Variable Qualifier，5 个）
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| CVPOS | Position of Subject During Observation | Char | Record Qualifier | Perm | `(POSITION)`：`SUPINE`、`SITTING`、`STANDING` | 检查时受试者体位；超声/心导管常用 `SUPINE` |
-| CVORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 自由文本/数值，如 `Y`、`N`、`CLASS A`、`2.18` | 原始结果，按采集值记录 |
-| CVORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)`：`cm`、`mm`、`%` 等 | `CVORRES` 的采集单位；定性结果可空 |
-| CVSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准化字符结果；受 CT 约束（`*`） | `CVORRES` 的标准化版本；`NONE`/`NEG`/`NEGATIVE` 统一成 `NEGATIVE`，`Y`/`YES` 统一成 `Y` |
-| CVSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | `CVSTRESC` 的数值版；**Perm**，定性结果不需要 |
-| CVSTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)`：`cm`、`mm`、`%` | 标准单位，只对数值结果有意义 |
-| CVSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 检查未做/尝试了但没产生结果；有结果时必须为空 |
-| CVREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本，如 `SUBJECT REFUSED`、`INADEQUATE IMAGE QUALITY` | 未做原因，与 `CVSTAT = NOT DONE` 配套 |
-| CVLOC | Location Used for the Measurement | Char | Record Qualifier | Perm | `(LOC)`：`HEART`、`LEFT VENTRICLE`、`THORACIC AORTA`、`SUPRARENAL AORTA` | 解剖位置。**CV 最关键的限定变量**：同一个 `ANEURIND`，位置不同结论可能完全不同 |
-| CVLAT | Laterality | Char | Variable Qualifier | Perm | `(LAT)`：`RIGHT`、`LEFT`、`BILATERAL`、`UNILATERAL` | 偏侧性，细化 `CVLOC` |
-| CVDIR | Directionality | Char | Variable Qualifier | Perm | `(DIR)`：`ANTERIOR`、`LOWER`、`PROXIMAL` | 方向性，如近端/远端、前/后 |
-| CVMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | `(METHOD)`：`TRANSTHORACIC ECHOCARDIOGRAPHY`、`MRI`、`CT SCAN` | 产生该结果的方法。影像类项目通常必须填，否则无法解释结果 |
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 26 | `CVLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空 |
+| 27 | `CVBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM |
+| 28 | `CVDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志（如均值记录），填 `Y` 或空 |
+| 29 | `CVEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读评价者角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） |
+| 30 | `CVEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 同角色多读片人区分（`RADIOLOGIST1`、`RADIOLOGIST2`）；填则必有 `CVEVAL` |
 
-> **`CVLOC` 在 CV 里几乎是“第二个主题变量”**：主动脉瘤的“有/无”必须结合位置才有意义——胸主动脉有、肾上/肾下没有，是完全不同的临床图景。IG 的示例正是用 `CVLOC` 区分 `THORACIC AORTA`、`SUPRARENAL AORTA`、`INFRARENAL AORTA`。因此 `CVLOC` 即使 Core 是 Perm，实际项目几乎都会填。
+### 3.5 时间类（Timing，12 个）
 
-### 3.4 标志类（Record Qualifier / Variable Qualifier）
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 31 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号（排序用） |
+| 32 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
+| 33 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（整数） |
+| 34 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属元素在臂内的计划顺序 |
+| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 |
+| 36 | `CVDTC` | Date/Time of Test | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/测量实际日期时间（★ Label 为 `of Test`） |
+| 37 | `CVDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 Perm） |
+| 38 | `CVTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称 |
+| 39 | `CVTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时点编号（排序用） |
+| 40 | `CVELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时长（如 `PT2H`，非时刻） |
+| 41 | `CVTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`） |
+| 42 | `CVRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际 ISO 8601 日期时间 |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| CVLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Exp | `(NY)`：`Y` 或空 | 首次暴露（`RFXSTDTC`）前最后一条非缺失记录标 `Y`；程序派生 |
-| CVBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 申办方定义的基线；仅为向后兼容，权威基线在 ADaM |
-| CVDRVFL | Derived Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 标记派生记录，如机器算出并回填的均值、计算得到的指数 |
-| CVEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)`：`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST` | 评价者角色；只用于主观判读（如影像读片）的条目 |
-| CVEVALID | Evaluator Identifier | Char | Variable Qualifier | Perm | `(MEDEVAL)`：`RADIOLOGIST1`、`RADIOLOGIST2` | 区分同一角色下的多个读片人；填了它必须同时有 `CVEVAL` |
-
-> `CVLOBXFL` 是 **Exp**，与 VS/FT/MK 一致；`CVBLFL`/`CVDRVFL` 是 Perm。`CVEVALID` 与 TU/TR 的写法一致：多读片人场景才需要，且必须与 `CVEVAL` 成对。
-
-### 3.5 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号，用于排序 |
-| VISIT | Visit Name | Char | Timing | Perm | 方案定义，如 `BASELINE`、`MONTH 2` | 访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日，以 `RFSTDTC` 为基准 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 评估所属元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 评估所属试验阶段 |
-| CVDTC | Date/Time of Test | Char | Timing | Exp | ISO 8601 | 检查/测量的实际日期时间 |
-| CVDY | Study Day of Visit/Collection/Exam | Num | Timing | Perm | 整数，无 0 | 以 `RFSTDTC` 为基准的研究日 |
-| CVTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本 | 计划时点名称；同一次访视多次测量时区分 |
-| CVTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | `CVTPT` 的数值版，用于排序 |
-| CVELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 Duration，如 `PT2H` | 相对参考时点的计划经过时长，不是时刻 |
-| CVTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本，如 `PREVIOUS DOSE` | 上述参考点名称 |
-| CVRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | 参考点的实际日期时间 |
-
-### 3.6 易混变量对照
-
-| 容易混的一对 | 区别 |
-|---|---|
-| `CVTESTCD` vs `CVTEST` | 短名（≤8 字符）与全名（≤40 字符），必须按 `(CVTESTCD)`/`(CVTEST)` 成对 |
-| `CVORRES` vs `CVSTRESC` vs `CVSTRESN` | 原始值 → 标准化字符值 → 标准化数值；定性结果只有前两个 |
-| `CVLOC` vs `CVCAT` | 解剖位置（胸主动脉）vs 检查类别（瓣膜结构）；位置不能塞进 `CVCAT` |
-| `CVMETHOD` vs `CVCAT` | 方法（超声）vs 类别（瓣膜结构）；同一种方法可以产生多个类别 |
-| `CVGRPID` vs `CVLNKGRP` | 域内分组 vs 跨域组链接；前者不跨数据集 |
-| `CVEVAL` vs `CVEVALID` | 角色 vs 具体读片人 |
-| `CVLOBXFL` vs `CVBLFL` vs `CVDRVFL` | 暴露前最后一次 / 申办方基线 / 派生记录 |
+> [!note] 允许追加的通用 Findings 变量与明确不建议使用的变量（Assumption 2）
+> IG 明确指出可按需增加其他 Identifiers、Timing 或 Findings 通用限定变量（如设备标识 `SPDEVID`、临床显著性 `CVCLSIG`），但**通常不使用**：`--MODIFY`、`--BODSYS`、`--FAST`、`--ORNRLO`、`--ORNRHI`、`--TNRLO`（**IG 原文对 `--STNRLO` 的拼写笔误**）、`--STNRHI`、`--LOINC`。
 
 ---
 
-## 4. 关键派生规则
+## 4. 受控术语（CT）与代码表摘要
 
-1. **什么时候建记录**：每完成一次心血管检查、每产生一个独立发现/结果，就建一条。一次超声心动图报告中“胸主动脉瘤 Y”“夹层 N”“Stanford 分型 A”“肾上主动脉瘤 N”“肾下主动脉瘤 N”是 5 条，而不是一条大记录。
-2. **`CVTESTCD`/`CVTEST` 取自 CT**：定性指示（`ANEURIND`/`Aneurysm Indicator`）、分型（`STANFADC`/`Stanford AoD Classification`）、定量径线（`MNDIAEVS` 等）都必须来自 `(CVTESTCD)`/`(CVTEST)`。不得自造 `AORTIC`、`VALVE` 这类测试名。
-3. **定性结果的标准化**：`CVORRES` 照抄 CRF（`Y`、`YES`、`有` → 统一为 `Y`；`N`、`NO`、`无` → `N`）。`CVSTRESC` 写 CT 的标准值；定性结果**不填** `CVSTRESN`/`CVSTRESU`。
-4. **定量结果的单位**：径线统一到 `cm` 或 `mm` 中项目规定的一种，`CVORRESU` 保留采集单位，`CVSTRESU` 写标准单位；`CVSTRESN` 与 `CVSTRESC` 数值一致。例如 `2.18 cm` → `CVSTRESN = 2.18`、`CVSTRESU = cm`。
-5. **`CVLOC` 必须写到能定位的层级**：`THORACIC AORTA`、`SUPRARENAL AORTA`、`INFRARENAL AORTA` 是三个不同位置，不能统一写成 `AORTA`。若位置被拆成“部位 + 左/右 + 近端/远端”，分别落 `CVLOC`/`CVLAT`/`CVDIR`，不要把拼接串塞进 `CVLOC`。
-6. **`CVMETHOD` 与 PR 保持一致**：CV 的 `CVMETHOD` 写产生结果的方法（`TRANSTHORACIC ECHOCARDIOGRAPHY`），PR 里记录该操作的执行细节。两边的检查名称/日期要对得上，否则审阅者会怀疑结果与操作不是同一次。
-7. **`CVGRPID` 分组**：同一结构、同一次评估的多条相关发现填同一个 `CVGRPID`（IG 示例中胸主动脉的三条为 `2`）。分组不改变“一条一个发现”的结构，只是加了一层可读性。
-8. **`CVLOBXFL` 的派生**：按 `USUBJID + CVTESTCD + CVLOC`（必要时加 `CVMETHOD`）分组，取 `CVDTC < RFXSTDTC` 且结果非缺失的最后一条标 `Y`，其余为空；`RFXSTDTC` 缺失时不标。
-9. **`CVDTC`/`CVDY`**：`CVDTC` 是检查实际日期时间，不是报告出具日；`CVDY = CVDTC - RFSTDTC`，当天及之后 `+1`，之前不加，**无第 0 天**。
-10. **`CVSTAT = NOT DONE`**：检查没做成（如受试者拒绝、图像质量不合格无法判读），结果留空，`CVSTAT = NOT DONE`、`CVREASND` 写原因。若检查做了但某个结构“未评估”，也应在对应结构上建 `NOT DONE` 记录，而不是整条省略。
-11. **派生量标 `CVDRVFL`**：由原始径线计算出的指数（如相对体表面积的 Z 评分）、机器自动回填的均值等，`CVDRVFL = Y`，并在 define 中说明算法。**射血分数较基线的变化、应答分级**应在 ADaM 完成，不塞回 CV。
-12. **读片人多套数据**：独立评审与研究者各有一套时，用 `CVEVAL`/`CVEVALID` 区分；不要用 `CVSPID` 兼职表达评价者。
-
----
-
-## 5. 与其他域的关系
-
-- **与 [[EG_心电图检查]]（最需要划界）**：EG 装 12 导联心电图的波形判读与间期（`EGTESTCD = QT`、`PR`、`QRS`、`HR` 等），CV 装超声/影像/造影的形态与功能发现。**同一份“心脏检查”报告，如果来源是心电图机，进 EG；如果来源是超声，进 CV。** 不要把 ECG 的“左室肥厚”判读放进 CV，也不要把超声的“瓣膜反流”放进 EG。
-- **与 [[VS_生命体征]]**：血压、脉搏、体温、体重在 VS；CV 不放这些床旁数字。若心血管研究需要“血压”作为结局，也在 VS，分析时在 ADaM 合并。
-- **与 [[LB_实验室检查]]**：肌钙蛋白、BNP/NT-proBNP、CK-MB、血脂、血糖都在 LB。CV 不含任何来自血液样本的指标。
-- **与 [[PR_操作与程序]]**：超声/造影/心导管的**操作过程**（设备、造影剂、入路、操作者、并发症）在 PR；CV 只放判读结果。两者用 [[RELREC_记录关系]] 关联，或靠 `USUBJID + VISITNUM + CVDTC` 自然对齐。
-- **与 [[PE_体格检查]]**：心脏听诊杂音、颈动脉杂音、下肢水肿这类体检发现通常在 PE；若项目把“心血管系统专项体检”作为结构化发现，也可按 CV 记录（需在 spec 中统一，不能两处都放）。
-- **与 [[MH_病史]] / [[AE_不良事件]] / [[CE_临床事件]]**：心肌梗死、房颤、心衰等诊断/事件不进 CV；CV 只描述检查看到的形态/功能状态。
-- **与 [[DI_器械标识]]**：支架、起搏器、人工瓣膜等器械的身份信息在 DI；CV 可以记录“瓣膜结构为人工瓣”这类发现，但器械型号不放 CV。
-- **与 [[DM_人口学]]**：`USUBJID` 一致；`CVDY` 依赖 `RFSTDTC`，`CVLOBXFL` 依赖 `RFXSTDTC`。
-- **与 [[SUPP_补充限定]]（SUPPCV）**：读片备注、图像质量说明、未列入 CT 的参数等放 SUPPCV，`RDOMAIN = CV`、`IDVAR = CVSEQ`。
-- **与 [[RS_疾病反应与临床分类]]**：肿瘤研究中的心脏毒性分级（如 EF 下降的 CTCAE 分级）属于“分级判断”，原始 EF 在 CV，分级可在 RS 或 ADaM；不要在 CV 里加一列 `GRADE`。
-
----
-
-## 6. 完整示例记录
-
-下面演示一名受试者在基线（`VISITNUM = 1`，`CVDTC = 2024-02-20`，`CVDY = -10`）做经胸超声心动图，评估胸主动脉（动脉瘤、夹层、Stanford 分型三条，用 `CVGRPID = 1` 分组）、肾上与肾下主动脉，以及主动脉瓣环的一条径线。设 `RFSTDTC = 2024-03-01`。
-
-| USUBJID | CVSEQ | CVGRPID | CVTESTCD | CVTEST | CVCAT | CVORRES | CVORRESU | CVSTRESC | CVSTRESN | CVSTRESU | CVLOC | CVMETHOD | CVLOBXFL | VISITNUM | VISIT | CVDTC | CVDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001-001 | 1 | 1 | ANEURIND | Aneurysm Indicator | | Y | | Y | | | THORACIC AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | Y | 1 | BASELINE | 2024-02-20 | -10 |
-| ABC-001-001 | 2 | 1 | DISECIND | Dissection Indicator | | Y | | Y | | | THORACIC AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | Y | 1 | BASELINE | 2024-02-20 | -10 |
-| ABC-001-001 | 3 | 1 | STANFADC | Stanford AoD Classification | | CLASS A | | CLASS A | | | THORACIC AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | Y | 1 | BASELINE | 2024-02-20 | -10 |
-| ABC-001-001 | 4 | | ANEURIND | Aneurysm Indicator | | N | | N | | | SUPRARENAL AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | Y | 1 | BASELINE | 2024-02-20 | -10 |
-| ABC-001-001 | 5 | | ANEURIND | Aneurysm Indicator | | N | | N | | | INFRARENAL AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | Y | 1 | BASELINE | 2024-02-20 | -10 |
-| ABC-001-001 | 6 | | MNDIAEVS | Minor Axis Cross-sec Diameter, EVS | VALVULAR STRUCTURE, COMMON | 2.18 | cm | 2.18 | 2.18 | cm | AORTIC VALVE ANNULUS | TRANSTHORACIC ECHOCARDIOGRAPHY | Y | 1 | BASELINE | 2024-02-20 | -10 |
-
-**这个例子在演示什么**：
-
-- 行 1–3：同一个位置（胸主动脉）的三个发现——有动脉瘤、有夹层、Stanford A 型。三条各自独立成行，用 `CVGRPID = 1` 说明它们同属一次评估；`CVLOC` 仍逐条重复写，因为它是判读的一部分。
-- 行 4–5：同一个 `CVTESTCD = ANEURIND` 在肾上、肾下两个位置都是 `N`。**这两条不能省**——“没有动脉瘤”本身就是重要的阴性发现；如果没有这两行，审阅者无法判断是“评估了没有”还是“没评估”。
-- 行 6：定量径线，`CVORRES` 与 `CVSTRESC` 都是 `2.18`，`CVSTRESN = 2.18`、`CVSTRESU = cm`；`CVCAT` 标为瓣膜结构类别。
-- `CVMETHOD` 全部为 `TRANSTHORACIC ECHOCARDIOGRAPHY`：说明这些发现来自超声，不是 CT/MRI；对应 PR 里应有同一次超声操作的记录。
-- `CVLOBXFL = Y`：基线检查在 `RFXSTDTC = 2024-03-01` 之前，且是各测试项暴露前最后的非缺失值。
-- 定性结果（行 1–5）的 `CVSTRESN`/`CVSTRESU` 全空，是正确的；只有行 6 有数值。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **把 ECG 结果放进 CV**：`CVTESTCD = QT`、`PR`、`QRS` 等间期出现在 CV。这些应在 [[EG_心电图检查]]。
-2. **把血压放进 CV**：`CVTESTCD = SYSBP` 或 `DIABP`。血压属于 [[VS_生命体征]]。
-3. **把肌钙蛋白/BNP 放进 CV**：实验室指标属于 [[LB_实验室检查]]，CV 不含样本分析结果。
-4. **`CVLOC` 缺失或过粗**：主动脉瘤只写 `AORTA`，无法区分胸主动脉与肾上/肾下；或整列为空，导致同一测试项的多个结果无法区分。
-5. **阴性发现被省略**：只记录“有动脉瘤”的位置，不记录“无动脉瘤”的位置。这样无法判断评估范围，也丢失了完整性信息。
-6. **`CVTESTCD` 自创**：用 `AORTIC`、`VALVE`、`EF` 等非 CT 值；或 `CVTEST` 与 `CVTESTCD` 不成对。
-7. **定性结果填了 `CVSTRESN`**：`Y`/`N`/`CLASS A` 同时写数值列，导致类型冲突；`CVSTRESN` 只用于真正的数值结果。
-8. **`CVORRES` 与 `CVSTRESC` 不一致**：`CVORRES = YES`、`CVSTRESC = Y` 是正确映射；但 `CVORRES = Y`、`CVSTRESC = N` 就是录入错误。
-9. **`CVSTAT = NOT DONE` 却有结果**：或图像质量不合格时直接删行，不写 `NOT DONE` + `CVREASND`。
-10. **`CVMETHOD` 为空**：影像类发现无法说明来源方法；也无法与 PR 的操作记录对应。
-11. **`CVGRPID` 跨时点复用**：把不同访视的记录填了同一个 `CVGRPID`，导致分组失去意义。分组应限于同一时点/同一次评估。
-12. **`CVEVALID` 有值但 `CVEVAL` 空**：两者必须成对，且 `CVEVALID` 必须在 `(MEDEVAL)` 中。
-13. **`CVDY` 算错或出现 0**：`CVDTC = RFSTDTC` 时应为 1；日期不完整时不应硬算。
-14. **`CVDTC` 非 ISO 8601**：`2024/02/20`、`20-FEB-2024`，或把只有日期的记录补成 `T00:00`。
-15. **把操作过程写进 CV**：造影剂用量、导管型号、操作者姓名出现在 CV 列里；这些应进 [[PR_操作与程序]]。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：CV 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是系统特异性 Findings 域，数据集 `cv.xpt`，结构为 one record per finding or result per time point per visit per subject，Key 为 `STUDYID, USUBJID, CVTESTCD, VISITNUM, CVTPTREF, CVTPTNUM`，共 **42 个变量**；`CVLOC`、`CVMETHOD` 等核心限定变量的角色与 Core 保持不变。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 变量 | Codelist | 可扩展性说明 | 高频标准取值示例（来源于 IG 3.4 正文与示例） |
 |---|---|---|---|
-| 变量集 | 42 个 | 42 个（延续） | v3.4 延续 3.3 的变量集 |
-| 结构/Key | one record per finding or result per time point per visit per subject | 同左 | 无结构变化 |
-| 形态学承接 | MO 可承载部分心血管形态学结果 | MO 退役，形态学结果归 CV 等身体系统域 | v3.4 中 CV 承接更多形态学结果，优先复用现有 `CVTESTCD`/`CVLOC` 映射 |
-| CT/版本 | `SDTMIGVER = 3.3`、`SDTMVER = 1.7` | `SDTMIGVER = 3.4`、`SDTMVER = 2.0` | define 版本声明与 CT 包需同步升级 |
+| `DOMAIN` | 固定值 | 非可扩展 | `CV` |
+| `CVTESTCD` / `CVTEST` | `(CVTESTCD)` / `(CVTEST)` | 可扩展（优先查最新 CDISC CT） | `ANEURIND` / `Aneurysm Indicator`、`DISECIND` / `Dissection Indicator`、`STANFADC` / `Stanford AoD Classification`、`NCVALTYP` / `Native Cardiac Valve Intervention Type`、`SIZE` / `Size`、`MNDIAEVS` / `Minor Axis Cross-sec Diameter, EVS`、`MJDIAEVS` / `Major Axis Cross-sec Diameter, EVS`、`MNDIAEVD` / `Minor Axis Cross-sec Diameter, EVD`、`MJDIAEVD` / `Major Axis Cross-sec Diameter, EVD`、`MNDIAMVS` / `Minor Axis Cross-sec. Diameter, MVS`、`MJDIAMVS` / `Major Axis Cross-sec. Diameter, MVS` |
+| `CVPOS` | `(POSITION)` | 可扩展 | `SUPINE`、`SITTING`、`STANDING` |
+| `CVORRESU` / `CVSTRESU` | `(UNIT)` | 可扩展 | `cm`、`mm`、`%`、`mL` |
+| `CVSTAT` | `(ND)` | 非可扩展 | `NOT DONE` 或空 |
+| `CVLOC` | `(LOC)` | 可扩展 | `HEART`、`LEFT VENTRICLE`、`THORACIC AORTA`、`SUPRARENAL AORTA`、`INFRARENAL AORTA`、`AORTIC VALVE`、`AORTIC VALVE ANNULUS` |
+| `CVLAT` | `(LAT)` | 可扩展 | `RIGHT`、`LEFT`、`BILATERAL`、`UNILATERAL` |
+| `CVDIR` | `(DIR)` | 可扩展 | `ANTERIOR`、`LOWER`、`PROXIMAL` |
+| `CVMETHOD` | `(METHOD)` | 可扩展 | `TRANSTHORACIC ECHOCARDIOGRAPHY`、`MRI`、`CT SCAN` |
+| `CVLOBXFL` / `CVBLFL` / `CVDRVFL` | `(NY)` | 非可扩展（此处仅允许 `Y` 或空） | `Y` 或空 |
+| `CVEVAL` | `(EVAL)` | 可扩展 | `ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST` |
+| `CVEVALID` | `(MEDEVAL)` | 可扩展 | `RADIOLOGIST1`、`RADIOLOGIST2` |
+| `EPOCH` | `(EPOCH)` | 可扩展 | `SCREENING`、`TREATMENT`、`FOLLOW-UP` |
 
-**从 3.3 升级到 3.4 的动作**：把 define 版本声明改为 3.4/2.0；复核 `(CVTESTCD)`/`(CVTEST)`、`(LOC)`、`(METHOD)` 等 CT 版本；将原 MO 中的心血管形态学结果按 `CVTESTCD` + `CVLOC` 迁入 CV，不再提交 MO；回归校验 `CVSEQ` 唯一性与 `CVDTC` 的 ISO 8601 格式。
+常用通用代码表见 [[CT_通用_基础受控术语]]；与 `EG`/`VS`/`PE` 的术语边界见 [[CT_VS_EG_PE_体征心电体格]]。
+
+---
+
+## 5. IG 3.4 官方 Assumptions 精讲（PDF p.288）
+
+1. **Assumption 1（CV 与 PR 的职责分界）**：
+   - `CV` 用于表示**心血管诊断性检查的结果与发现**（results and findings of cardiovascular diagnostic procedures）。
+   - 如果采集了检查**执行过程**信息（如操作时长、造影剂剂量、入路、是否使用镇静、操作并发症），应提交到 **Procedures (`PR`)** 域。
+2. **Assumption 2（可扩展与通常不用的变量）**：
+   - 允许补充任意 Identifiers、Timing 或 Findings 通用观察类限定变量（如中心影像多设备场景补充 `SPDEVID`、v3.4 提升为标准 Findings 变量的 `CVCLSIG`）。
+   - 但以下限定变量**通常不使用**：`--MODIFY`、`--BODSYS`、`--FAST`、`--ORNRLO`、`--ORNRHI`、`--TNRLO`（注：原文拼写笔误，实指 `--STNRLO`）、`--STNRHI`、`--LOINC`。
+   - **实务提示**：若超声心动图项目确实由中心实验室出具了定量正常参考范围（如 LVEF 正常下限 50%），在 Define-XML 与 cSDRG 中说明后，是否引入 `CVORNRLO`/`CVORNRHI` 需与审阅标准及 P21 核查口径一致。
+
+---
+
+## 6. IG 3.4 官方 Examples 全量精编（PDF p.289）
+
+### Example 1：主动脉瘤与主动脉夹层评估（`CVLOC` + `CVGRPID` 示范）
+
+某受试者在基线经胸超声心动图检查了胸主动脉、肾上主动脉、肾下主动脉三个部位。第 1–3 行均为胸主动脉动脉瘤相关评估，使用 **`CVGRPID = "2"`** 串联；第 4–5 行记录肾上/肾下阴性发现（`ANEURIND = "N"`）。
+
+| Row | STUDYID | DOMAIN | USUBJID | CVSEQ | CVGRPID | CVTESTCD | CVTEST | CVORRES | CVSTRESC | CVLOC | CVMETHOD | VISITNUM | VISIT | CVDTC |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | ABC123 | CV | 002-2004 | 1 | 2 | ANEURIND | Aneurysm Indicator | Y | Y | THORACIC AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | 2 | BASELINE | 2015-06-09T14:20 |
+| 2 | ABC123 | CV | 002-2004 | 2 | 2 | DISECIND | Dissection Indicator | Y | Y | THORACIC AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | 2 | BASELINE | 2015-06-09T14:20 |
+| 3 | ABC123 | CV | 002-2004 | 3 | 2 | STANFADC | Stanford AoD Classification | CLASS A | CLASS A | THORACIC AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | 2 | BASELINE | 2015-06-09T14:20 |
+| 4 | ABC123 | CV | 002-2004 | 4 | | ANEURIND | Aneurysm Indicator | N | N | SUPRARENAL AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | 2 | BASELINE | 2015-06-09T14:20 |
+| 5 | ABC123 | CV | 002-2004 | 5 | | ANEURIND | Aneurysm Indicator | N | N | INFRARENAL AORTA | TRANSTHORACIC ECHOCARDIOGRAPHY | 2 | BASELINE | 2015-06-09T14:20 |
+
+> **关键看点**：① 同一 `CVTESTCD = ANEURIND` 靠 `CVLOC` 区分三个主动脉节段，阴性发现（行 4–5）**不可省略**；② `CVGRPID = "2"` 只表达域内关联，**不能替代 `CVLOC`**；③ 定性结果 `CVSTRESN`/`CVSTRESU` 留空。
+
+### Example 2：主动脉瓣结构与瓣环多径线测量（`CVCAT` + 定性/定量混排）
+
+受试者 `1001` 在第 5 访视（`MONTH 2`）行经胸超声心动图评估主动脉瓣结构（`CVCAT = "VALVULAR STRUCTURE, COMMON"`），包含 2 条定性结果（行 1–2）与 6 条瓣环径线定量结果（行 3–8）。
+
+| Row | CVSEQ | CVTESTCD | CVTEST | CVCAT | CVORRES | CVORRESU | CVSTRESC | CVSTRESN | CVSTRESU | CVLOC | CVMETHOD | VISITNUM | VISIT | CVDTC |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | NCVALTYP | Native Cardiac Valve Intervention Type | VALVULAR STRUCTURE, COMMON | NATIVE, WITHOUT INTERVENTION | | NATIVE, WITHOUT INTERVENTION | | | AORTIC VALVE | TRANSTHORACIC ECHOCARDIOGRAPHY | 5 | MONTH 2 | 2015-08-05T11:15 |
+| 2 | 2 | SIZE | Size | VALVULAR STRUCTURE, COMMON | REDUCED | | REDUCED | | | AORTIC VALVE ANNULUS | TRANSTHORACIC ECHOCARDIOGRAPHY | 5 | MONTH 2 | 2015-08-05T11:15 |
+| 3 | 3 | MNDIAEVS | Minor Axis Cross-sec Diameter, EVS | VALVULAR STRUCTURE, COMMON | 2.18 | cm | 2.18 | 2.18 | cm | AORTIC VALVE ANNULUS | TRANSTHORACIC ECHOCARDIOGRAPHY | 5 | MONTH 2 | 2015-08-05T11:15 |
+| 4 | 4 | MJDIAEVS | Major Axis Cross-sec Diameter, EVS | VALVULAR STRUCTURE, COMMON | 2.48 | cm | 2.48 | 2.48 | cm | AORTIC VALVE ANNULUS | TRANSTHORACIC ECHOCARDIOGRAPHY | 5 | MONTH 2 | 2015-08-05T11:15 |
+| 5 | 5 | MNDIAEVD | Minor Axis Cross-sec Diameter, EVD | VALVULAR STRUCTURE, COMMON | 1.92 | cm | 1.92 | 1.92 | cm | AORTIC VALVE ANNULUS | TRANSTHORACIC ECHOCARDIOGRAPHY | 5 | MONTH 2 | 2015-08-05T11:15 |
+| 6 | 6 | MJDIAEVD | Major Axis Cross-sec Diameter, EVD | VALVULAR STRUCTURE, COMMON | 2.58 | cm | 2.58 | 2.58 | cm | AORTIC VALVE ANNULUS | TRANSTHORACIC ECHOCARDIOGRAPHY | 5 | MONTH 2 | 2015-08-05T11:15 |
+| 7 | 7 | MNDIAMVS | Minor Axis Cross-sec. Diameter, MVS | VALVULAR STRUCTURE, COMMON | 2.11 | cm | 2.11 | 2.11 | cm | AORTIC VALVE ANNULUS | TRANSTHORACIC ECHOCARDIOGRAPHY | 5 | MONTH 2 | 2015-08-05T11:15 |
+| 8 | 8 | MJDIAMVS | Major Axis Cross-sec. Diameter, MVS | VALVULAR STRUCTURE, COMMON | 2.39 | cm | 2.39 | 2.39 | cm | AORTIC VALVE ANNULUS | TRANSTHORACIC ECHOCARDIOGRAPHY | 5 | MONTH 2 | 2015-08-05T11:15 |
+
+（注：上表 `STUDYID="ABC123"`、`DOMAIN="CV"`、`USUBJID="1001"`。）
+
+> **关键看点**：行 7–8 的 `CVTEST` 在 IG 原文及 CT 中带有缩写句点 `Cross-sec. Diameter`，而行 3–6 没有句点 `Cross-sec Diameter`！**编程映射时必须逐字对齐官方 CT `(CVTEST)`，严禁凭肉眼自行“统一去掉或加上句点”。**
+
+---
+
+## 7. Spec 撰写与 SAS 编程派生实战手册
+
+### 7.1 编写 CV Spec 必检清单
+
+- **Datasets 表**：确认 Structure、Primary Keys（`STUDYID, USUBJID, VISITNUM, CVTESTCD, CVTPTREF, CVTPTNUM`），若含多 `CVLOC`/`CVMETHOD` 在 Define 中给出细化 Natural Key；
+- **Variables 表**：严格复制 [CV_Variables_IG34.csv](../11_Spec模板库/CV_Variables_IG34.csv)，核对 `CVLOBXFL = Exp`、`CVDY = Perm`、`CVLOC = Perm`（但项目上建议保留）；
+- **Value-Level Metadata（VLM）**：按 `CVTESTCD` 拆分定量（`CVSTRESN` + `CVSTRESU` 必填）与定性（仅 `CVSTRESC`）校验规则；
+- **CodeLists 表**：逐字对齐 `(CVTESTCD)`/`(CVTEST)`、`(LOC)`、`(METHOD)`、`(UNIT)`，特别核对大小写与标点（如 `Cross-sec.`）；
+- **SUPPCV 设计**：读片备注、图像质量受限细节、未入 CT 的设备参数放 `SUPPCV`（`RDOMAIN="CV"`, `IDVAR="CVSEQ"`）。
+
+### 7.2 SAS 核心派生逻辑示例
+
+```sas
+/* 1. 派生研究日 CVDY（无第 0 天） */
+if length(strip(cvdtc)) >= 10 and length(strip(rfstdtc)) >= 10 then do;
+    _cvdt = input(substr(cvdtc, 1, 10), e8601da.);
+    _rfdt = input(substr(rfstdtc, 1, 10), e8601da.);
+    if n(_cvdt, _rfdt) = 2 then cvdy = _cvdt - _rfdt + (_cvdt >= _rfdt);
+end;
+
+/* 2. 派生暴露前最后一次非缺失标志 CVLOBXFL
+      分组务必包含 CVLOC / CVLAT / CVMETHOD（避免同一 TESTCD 多部位互挤） */
+proc sort data=cv_pre;
+    by usubjid cvtestcd cvloc cvlat cvmethod cvdtc cvtptnum cvseq;
+run;
+
+data cv_lobx;
+    set cv_pre;
+    by usubjid cvtestcd cvloc cvlat cvmethod;
+    /* 筛选 CVDTC < RFXSTDTC 且结果非缺失的记录另建临时集取 last.，再回填 CVLOBXFL='Y' */
+run;
+
+/* 3. 定性 vs 定量结果分流（防止将 'Y'/'N'/'CLASS A' 传入 input() 产生 ERROR） */
+if not missing(cvorres) and missing(cvstat) then do;
+    if upcase(strip(cvorres)) in ('Y' 'YES') then cvstresc = 'Y';
+    else if upcase(strip(cvorres)) in ('N' 'NO') then cvstresc = 'N';
+    else if not missing(input(cvorres, ?? best32.)) then do;
+        cvstresn = input(cvorres, best32.);
+        /* 若需单位换算（如 mm -> cm），在此处统一换算并同步写 CVSTRESU */
+        cvstresc = strip(put(cvstresn, best32.));
+    end;
+    else cvstresc = upcase(strip(cvorres));
+end;
+```
+
+---
+
+## 8. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `CV.USUBJID ⊆ DM.USUBJID`；`CVDY` 基于 `DM.RFSTDTC`（无 0）；`CVLOBXFL` 基于 `DM.RFXSTDTC`。 |
+| [[EG_心电图检查]] | 无 ECG 间期/心律数据（`QT`/`PR`/`QRS`/`HR` 等）误入 `CV`；若两域同日检查可交叉核对访视一致性。 |
+| [[VS_生命体征]] | 血压/脉搏/体温均在 `VS`，`CV` 不重复存储。 |
+| [[LB_实验室检查]] | 肌钙蛋白、BNP/NT-proBNP 等实验室指标仅在 `LB`。 |
+| [[PR_操作与程序]] | 超声/造影/导管操作过程在 `PR`，结果在 `CV`；通过 `CVLNKID = PRLNKID` 或 [[RELREC_记录关系]] 关联，且检查日期/方法一致。 |
+| [[MI_显微镜发现]] | 心脏/血管组织切片镜检发现归 `MI`，影像/功能发现归 `CV`。 |
+| [[DI_器械标识]] | 支架/瓣膜/起搏器型号或超声仪标识在 `DI`，如需关联可追加 `SPDEVID`。 |
+| [[SUPP_补充限定]] | `SUPPCV` 的 `RDOMAIN='CV'`、`IDVAR='CVSEQ'`、`IDVARVAL` 必须精确匹配 `CV.CVSEQ`。 |
+| [[SV_受试者访视]] / [[TV_试验访视]] | `VISITNUM`/`VISIT` 应与 `SV`/`TV` 一致（计划外访视按规则编号）。 |
+
+---
+
+## 9. 常见错误清单、Pinnacle 21 提示与 cSDRG 模板
+
+| 高频错误 / P21 提示方向 | 典型原因 | 解决方式 / cSDRG 解释话术 |
+|---|---|---|
+| `SD0003` / `SD0083`（主键重复 / 孤儿受试者） | ① 同一 `USUBJID+VISITNUM+CVTESTCD` 下有多个 `CVLOC` 却未填 `CVLOC` 或误判重复；② 漏交筛败者 `DM` | ① 补全 `CVLOC`/`CVLAT` 并说明 Natural Key 含 `CVLOC`；② 补齐 `DM`。 |
+| `CT2001` / `CT2002`（`CVTESTCD`/`CVTEST` 不在 CT） | 自造 `EF`、`VALVE` 或擅自增删句点（如 `Cross-sec Diameter` vs `Cross-sec. Diameter`） | 逐字对齐 `(CVTESTCD)`/`(CVTEST)`；确属可扩展码表新增项则在 Define 与 cSDRG 声明。 |
+| 把 `EG`/`VS`/`LB` 指标放进 `CV` | 把心电图左室肥厚、血压、BNP 塞入 `CV` | 按“电/床/血/影/操”五分法迁移至对应域。 |
+| `SD1092`（`CVSTAT="NOT DONE"` 但结果非空） | 状态与结果未互斥，或图像质量不合格直接删行 | 未做时清空 `CVORRES`/`CVSTRESC`/`CVSTRESN`，填 `CVSTAT="NOT DONE"` + `CVREASND`。 |
+| 定性结果误填 `CVSTRESN` / 漏填 `CVSTRESC` | 把 `Y`/`N` 留空标准列，或产生数值转换警告 | 所有有效结果必有 `CVSTRESC`；仅纯数值结果填 `CVSTRESN`/`CVSTRESU`。 |
+| `SD0063`（Label / 顺序不符） | 沿用通用表 Label（如把 `CVDTC` 写成 `Date/Time of Collection` 或把 `CVLNKGRP` 写成 `Link Group ID`） | 严格对照第 3 节与 CSV 修正为 `Date/Time of Test`、`Link Group`。 |
+| `CVEVALID` 有值但 `CVEVAL` 空 | 仅填 `RADIOLOGIST1` 未填角色 `RADIOLOGIST` | `CVEVAL` 与 `CVEVALID` 必须成对出现。 |
+| `CVDY` 出现 `0` / 日期非 ISO 8601 | 公式漏加 `(_cvdt >= _rfdt)`，或将日期写成 `2024/02/20` | 按 ISO 8601 格式化；无第 0 天。 |
+
+> **cSDRG 常用说明模板（MO 退役与 Natural Key）**：
+> *"Per SDTMIG v3.4 Section 6.3.6, the Morphology (MO) domain has been decommissioned; all cardiovascular morphological and physiological findings are represented in the CV domain. Because multiple anatomical locations are evaluated per visit, the natural key for CV is defined as `STUDYID, USUBJID, VISITNUM, CVTESTCD, CVLOC, CVLAT, CVMETHOD`."*
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 差异清单
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **MO 域退役整合** | `MO` 与 `CV` 并存，形态学可放 `MO` 或 `CV` | **`MO` 正式退役**（Section 6.3.6, p.285）；心血管形态学与生理学发现统一归 `CV` | 将原 `MO` 心血管形态学记录迁入 `CV`，不再提交 `mo.xpt`。 |
+| **域独立版本号** | 规范表标题标注 `Version 1.0` | **移除域独立版本号**（Appendix E, p.453） | 删除 Spec / 文档中过时的 `Domain Version 1.0` 声明。 |
+| **ISO 8601 格式粒度** | 笼统写 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 同步更新 Variables 表 Format 列与 Define-XML。 |
+| **标准变量数与 Core** | 42 个 | **42 个延续**（`CVLOBXFL=Exp`、`CVDY=Perm`、`CVLOC=Perm`） | 复核 `CVLOBXFL` 必填、`CVDY` 可选口径。 |
+| **TS 版本声明** | `SDTIGVER=3.3`、`SDTMVER=1.7` | `SDTIGVER=3.4`、`SDTMVER=2.0` | 同步升级 `TS` 与 CT 版本包。 |
+
+---
+
+## 11. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| Section 3.2.1 Dataset-level Metadata（`CV` 官方 Keys） | 18 |
+| Section 6.3.6 Morphology (`MO`) Decommissioning Update | 285 |
+| Section 6.3.7.1 Generic Morphology/Physiology Specification | 285–286 |
+| Section 6.3.7.2 `CV` Description & 42-Variable Specification | 286–288 |
+| `CV` Assumptions 1–2 | 288 |
+| `CV` Example 1（主动脉瘤/夹层/Stanford 分型） & Example 2（主动脉瓣结构与径线） | 289 |
+| Appendix E Revision History（通用变更 / 移除域版本号 / `MO` 退役） | 452–453 |
+
+---
+
+## 12. 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：超声心动图测得的左室射血分数（LVEF）和室间隔厚度、12 导联心电图的 QTc 间期、袖带血压分别进哪个域？
+> LVEF 与室间隔厚度进 **`CV`**（影像形态/生理发现）；QTc 间期进 **[[EG_心电图检查]]**（电生理）；袖带血压进 **[[VS_生命体征]]**（床旁生命体征）。
+
+> [!question]- 题 2：在 SDTMIG v3.4 中，如果主动脉瘤的形态学影像结果原本放在 `MO` 域，现在应该怎么提交？
+> **`MO` 在 SDTMIG v3.4 已正式退役（Section 6.3.6）**，不可再提交 `mo.xpt`。所有心血管形态学与生理学发现统一归入 **`CV`**。
+
+> [!question]- 题 3：`CV` 专表中 `CVDY` 和 `CVLOBXFL` 的 Core 属性分别是什么？和 Section 6.3.7.1 通用表一样吗？
+> **`CVDY` 是 `Perm`**（与通用表标注的 `--DY = Exp` 不同！），**`CVLOBXFL` 是 `Exp`**（与通用表一致；但注意 `NV` 域的 `NVLOBXFL` 是 `Perm`）。
+
+> [!question]- 题 4：`CV` 专表中的 `CVLOC` Core 是 `Perm` 还是 `Exp`？如果同一访视评估了胸主动脉、肾上、肾下主动脉的 `ANEURIND`，能省略阴性行或只填 `AORTA` 吗？
+> `CVLOC` 的 Core 是 **`Perm`**（注意 `MKLOC` 才是 `Exp`）。**不能省略阴性行，也不能笼统填 `AORTA`**——`ANEURIND="N"` 代表“已评估且无动脉瘤”，必须按 `THORACIC AORTA`、`SUPRARENAL AORTA`、`INFRARENAL AORTA` 逐条记录。
+
+> [!question]- 题 5：心血管诊断性造影操作中记录的“造影剂用量”和“手术持续时间”应该放在 `CV` 里吗？
+> **不应该**（Assumption 1）。`CV` 只装检查的结果/发现；操作执行过程（造影剂、时长、设备、并发症）应放 **[[PR_操作与程序]]**，用 `CVLNKID`/`PRLNKID` 或 [[RELREC_记录关系]] 关联。
+
+> [!question]- 题 6：`CV` 有 `CVPOS` 还是 `FOCID`？`CVDTC` 和 `CVLNKGRP` 的官方英文 Variable Label 分别是什么？
+> `CV` 有 **`CVPOS`**（无 `FOCID`；`NV` 恰恰相反）。`CVDTC` 的 Label 是 **`Date/Time of Test`**（不是 `Collection`）；`CVLNKGRP` 的 Label 是 **`Link Group`**（无 `ID` 后缀）。
+
+> [!question]- 题 7：`CV` Example 2 中 `MNDIAMVS` 的 `CVTEST` 为什么和 `MNDIAEVS` 的写法略有不同？编写 SAS 映射时要注意什么？
+> IG 原文及官方 CT 中，`MNDIAEVS` 的 `CVTEST` 是 `Minor Axis Cross-sec Diameter, EVS`（**无句点**），而 `MNDIAMVS` 是 `Minor Axis Cross-sec. Diameter, MVS`（**`Cross-sec.` 带句点**）。映射时必须逐字以官方 CT 包为准，不可手工“统一格式”。
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
-- [[EG_心电图检查]]
-- [[VS_生命体征]]
-- [[LB_实验室检查]]
-- [[PR_操作与程序]]
-- [[PE_体格检查]]
-- [[MH_病史]]
-- [[AE_不良事件]]
-- [[DI_器械标识]]
-- [[SUPP_补充限定]]
-- [[RELREC_记录关系]]
-- [[09_DefineXML与Pinnacle21]]
-- [[10_版本差异_v3.3与v3.4]]
+- [[MO_形态学]]（v3.4 已退役）
+- [[MK_肌肉骨骼系统发现]] ｜ [[NV_神经系统发现]]
+- [[EG_心电图检查]] ｜ [[VS_生命体征]] ｜ [[LB_实验室检查]] ｜ [[MI_显微镜发现]]
+- [[PR_操作与程序]] ｜ [[PE_体格检查]] ｜ [[DI_器械标识]]
+- [[DM_人口学]] ｜ [[SV_受试者访视]] ｜ [[TV_试验访视]]
+- [[SUPP_补充限定]] ｜ [[RELREC_记录关系]]
+- [[CT_VS_EG_PE_体征心电体格]] ｜ [[CT_通用_基础受控术语]]
+- [[09_DefineXML与Pinnacle21]] ｜ [[10_版本差异_v3.3与v3.4]]

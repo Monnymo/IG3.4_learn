@@ -5,297 +5,411 @@ tags:
   - SDTMIG34
   - 发现类
   - QS
+  - Spec参考
+  - QRS
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
-  - "[[LB_实验室检查]]"
-  - "[[RS_疾病反应与临床分类]]"
   - "[[FT_功能测试]]"
+  - "[[RS_疾病反应与临床分类]]"
+  - "[[LB_实验室检查]]"
   - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # QS 问卷（Questionnaires）
 
-> 一句话：QS 装的是“**有名字、有固定结构、有评分规则**”的量表/问卷——每一道题（或每一个子分数）一行，原始回答与世界统一的标准分数分开存放。
->
-> 读者定位：零基础。读完能看懂 QS 的 spec，能判断一道题该不该单独成行、`QSORRES` 与 `QSSTRESC` 的分工、量表总分怎么标“派生”、以及 QS 与 RS、FT 的边界。
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）为基准；v3.3 仅作对照，差异见第 8 节。
+> [!summary] 定位：写 QS Spec 的单点参考手册（无需再翻 IG 3.4）
+> - QS 装的是“**有名称（named）、独立成套（stand-alone）、结构/格式/内容标准化、通常计分且有书面施测分析方法**”的问卷/量表——**一道题（或一个子分数/总分）一行**。
+> - 它归属 **QRS（Section 6.3.9）** 家族。**SDTMIG v3.4 关键变更**：**新增 `QSMETHOD`（绑定 `(QRSMTHOD)` `C158113`）与 `QSEVINTX`**、**移除 `QSEVAL`**（通用 QRS Assump 8 禁 `--EVAL`/`--EVALID`）、更新 **Section 4.1.7.1 拆域示例（`QSCG`/`QSPI`/`QSSW`）**、澄清 **Section 4.1.8.2 混合 Origin（VLM）** 与 **Section 4.5.1.2 两条 QRS 监管例外**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.2（PDF 第 318、324–329 页）** 及引用章节（3.2.1 / 4.1.7.1 / 4.1.8.2 / 4.5.1.2 / Appendix E）的全部元数据、**35 个标准变量逐字规范**、**CT 摘要**、**10 条 QRS 共享 Assumptions**、**官方案例（SWLS + 拆域三表）**、**Spec/SAS 实战与 P21/cSDRG 指南**。
+> - Excel 可直接复制粘贴的 Spec 模板：[QS_Variables_IG34.csv](../11_Spec模板库/QS_Variables_IG34.csv)（35 标准变量，UTF-8 with BOM）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[RS_疾病反应与临床分类]]、[[FT_功能测试]]、[[LB_实验室检查]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[FT_功能测试]]、[[RS_疾病反应与临床分类]]、[[LB_实验室检查]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 1. 用途与适用场景
+## 1. QS 定位与边界（放什么 / 不放什么）
 
-QS 是 **Findings（发现类）** 域，专门承载 **QRS（Questionnaires, Ratings and Scales，问卷、量表与评分）** 中“问卷”这一类工具的数据。原文对它的定义有三个关键词：
+**核心三要素**（IG Section 6.3.9.2）：
+1. **named（有名称）**：如 `ADAS-COG`、`MDS-UPDRS`、`EQ-5D-5L`、`SF-36`、`SWLS`、`CGI`、`PI`、`HAMD`。
+2. **stand-alone（独立成套）**：完整、可重复施测的工具，不是零散几个自编问题。
+3. **defined standard structure, format, and content**：题目、选项、计分与施测分析方法均已标准化。
 
-1. **named（有名字）**：工具有确定名称，如 `ADAS-COG`、`MDS-UPDRS`、`EQ-5D-5L`、`SF-36`、`HAMD`。
-2. **stand-alone（独立成套）**：不是零散问几个问题，而是一份完整、可重复施测的工具。
-3. **defined standard structure, format, and content（结构/格式/内容标准化）**：题目、选项、计分方法都有公开或方案规定的标准，不同中心、不同时间可以比较。
-
-QS 的每一行 = **某个受试者、某次访视/时间点、某一份问卷、某一道题（或某个子分数）** 的结果。它和 [[LB_实验室检查]] 在结构上高度相似：都有 `--TESTCD`/`--TEST`、`--ORRES`/`--STRESC`/`--STRESN`、`--STAT`、`--BLFL`、`--DTC`/`--DY`，只是“检项”变成了“题目”。
-
-**什么时候用 QS**：
-
-- 方案要求施测一份或多份标准量表：抑郁（HAMD、MADRS）、认知（ADAS-Cog、MMSE）、生活质量（EQ-5D、SF-36）、症状日记（PRO）、疼痛评分（NRS/VAS）等。
-- 量表有**条目级（item-level）**数据需要提交：每道题的原始回答、以及按评分手册换算出的分数。
-- 需要提交**子分数/总分**（如 SF-36 的 8 个维度分、HAMD 总分），只要它是由评价者记录或由采集工具（eCRF/ePRO）算出的，就仍属于 QS 数据（可能需 `QSDRVFL = Y`）。
-
-**什么时候不用 QS**：
-
-| 数据 | 应该去 | 原因 |
+| ✅ 放 QS | ❌ 不放 QS（应放哪里） | 边界判据 |
 |---|---|---|
-| 单个实验室指标（如 HbA1c） | [[LB_实验室检查]] | 不是成套量表 |
-| 步态、握力、6 分钟步行、认知功能测试（如 TMT、SDMT 的操作型测试） | [[FT_功能测试]] | QRS 中“功能测试”类，按测试方式建模 |
-| 疾病反应评价（RECIST 的 CR/PR/SD/PD）、临床分类（Child-Pugh 分级） | [[RS_疾病反应与临床分类]] | QRS 中“临床分类/反应标准”类 |
-| 生命体征、体检结论 | [[VS_生命体征]]、[[PE_体格检查]] | 不是量表 |
-| 单个不良事件相关的症状严重程度 | [[AE_不良事件]]（或 [[FA_发现类About总论]]） | 属于事件本身的属性 |
-| 申办方自己算出来、评价者没有给出的“最佳应答” | ADaM | 派生分析结果不进 SDTM |
-| 量表版本号、施测语言、计分规则说明 | define 的 Comments / value-level metadata，或 [[SUPP_补充限定]]（SUPPQS） | 不是逐条观测值 |
+| 成套抑郁/焦虑/认知/生活质量/症状量表（HAMD、MADRS、ADAS-Cog、EQ-5D、SF-36、SWLS、CGI、疼痛 VAS/NRS） | 步态、6 分钟步行、9-Hole Peg Test 等任务表现测试 → [[FT_功能测试]] | **回答问题/自评或访谈计分**进 QS；**当场做动作量表现**进 FT |
+| **条目级**原始回答与标准分（每题一行） | RECIST 疾病反应、ECOG/Child-Pugh/GCS 等临床分类 → [[RS_疾病反应与临床分类]] | **成套问卷**进 QS；**反应判定/临床分类**进 RS |
+| 评价者记录或 eCRF/ePRO/vendor 给出的**子分数与总分**（操作性派生须标 `QSDRVFL = "Y"`） | 对原始数值响应做变换/插补后生成的分析总分 → ADaM `ADQS` | SDTM 仅收采集或简单操作性派生；复杂插补分析放 ADaM |
+| | 单个非量表检验指标 / 生命体征 / 体检 → [[LB_实验室检查]] / [[VS_生命体征]] / [[PE_体格检查]] | 非成套 QRS 工具 |
+| | 单个 AE 相关症状严重度 → [[AE_不良事件]] 或 [[FA_发现类About总论]] | 事件属性归 AE/FA |
+| | 量表版本（若未体现在 `QSCAT`）、语言、锚点文字 → `SUPPQS` / Define-XML Comments | 非逐条观测值 |
 
-**常见量表在 QS 里的建模要点**（结构决定了要建多少行、哪些行算派生）：
+**常见量表在 QS 中的建模要点**：
 
 | 量表 | 典型结构 | 建模注意点 |
 |---|---|---|
-| EQ-5D-5L | 5 个维度题 + 1 个 EQ VAS | 每题一行；维度回答是 5 级文字，`QSSTRESC` 为 1～5；VAS 是 0～100 的数值，`QSSTRESN` 必须有值；若还提交效用指数（index value），由工具算出时标 `QSDRVFL = Y` |
-| SF-36 | 36 个条目 → 8 个维度分 → 2 个总结分 | 条目、维度分、总结分是**三层记录**；维度/总结分若由评分工具计算，标 `QSDRVFL = Y`；`QSSCAT` 用来标维度（如 `PHYSICAL FUNCTIONING`） |
-| HAMD-17 / HAMD-21 | 17 或 21 个条目，部分 0～4 分、部分 0～2 分 | 版本不同题数不同，必须用 `QSCAT` 或 SUPPQS 区分；`QSSTRESC` 严格按手册，不能一律 0～4；总分由工具算时标派生 |
-| ADAS-Cog | 多个认知子测验（单词回忆、定向、命令等） | `QSTESTCD` 按子测验编号；子分数与总分可能都有记录；注意不同版本（如 ADAS-Cog 11/14）的题号差异 |
-| MDS-UPDRS | Part I～IV 四大部分 | 用 `QSSCAT` 区分部分；Part III 由医生检查评定，患者问卷部分由受试者自评；v3.4 的 QS 无评价者变量，确需区分评价者时放 SUPPQS |
-
-> **零基础提示：为什么“一道题一行”而不是“一份问卷一行”？**
-> 因为不同题的答案类型不同（有的 0–4 分，有的是“是/否”，有的是可视化刻度），合在一行就没法用统一的数值列表达。SDTM 用“**竖直结构（vertical structure）**”：一行一个检项。这样 `QSTESTCD` 就像 `LBTESTCD` 一样，可以把数据“转置”成宽表做分析。代价是记录数变多——一份 36 题的 SF-36、5 次访视、300 个受试者，就是 54000 行。
+| `EQ-5D-5L` | 5 个维度题 + 1 个 EQ VAS | 维度题 `QSORRES` 存文字（decode），`QSSTRESC`/`QSSTRESN` 存 1～5；VAS 存 0～100；效用指数若后台派生标 `QSDRVFL = "Y"` |
+| `SF-36` | 36 条目 → 8 维度分 → 2 总结分 | **三层结构**靠 `QSTESTCD` 与 `QSSCAT` 区分；操作性派生维度/总结分标 `QSDRVFL = "Y"` |
+| `HAMD-17` / `HAMD-21` | 17/21 条目（部分 0～4，部分 0～2） | 严格按手册转换标准分；版本差异尽量通过 `QSCAT` 区分（或 `QSGRPID`/Define Comments） |
+| `SWLS`（官方 Ex1） | 5 条 1～7 级李克特量表 | `QSORRES` 存 `Slightly agree` 等文字，`QSSTRESC`/`QSSTRESN` 存 `5` 等分值 |
+| `PI`（官方 4.1.7.1） | 疼痛强度 VAS（100 mm） | 示范 `QSMETHOD = "VISUAL ANALOG SCALE (100 MM)"`、`QSEVLINT = "-PT24H"`、及锚点放 `SUPPQSPI` |
 
 ---
 
-## 2. 数据集结构
+## 2. 数据集级元数据、物理结构与按 `QSCAT` 拆域规则
 
-| 项目 | 内容 |
+### 2.1 `Datasets` 表标准元数据
+
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `QS`（拆域时为 4 字符如 `QSCG`、`QSPI`、`QSSW`） | 拆域后 `DOMAIN` 列值仍固定为 **`QS`** |
+| Filename | `qs.xpt`（拆域时如 `qscg.xpt`） | SAS Transport V5 文件名小写 |
+| Dataset Label | `Questionnaires` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类（QRS 家族） |
+| Structure | `One record per questionnaire per question per time point per visit per subject` | 每个受试者、每次访视、每个时间点、每份问卷、每道题一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者有多条记录 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys（IG 3.2.1） | `STUDYID`, `USUBJID`, `QSCAT`, `QSSCAT`, `VISITNUM`, `QSTESTCD` | 含多时点/多重复时实务上须叠加 `QSTPTREF`、`QSTPTNUM`（及追加的 `QSREPNUM`） |
+| 配套数据集 | `SUPPQS`（拆域时 `SUPPQSCG`/`SUPPQSPI`/`SUPPQSSW`） | 拆域时 `RDOMAIN` 仍填 **`QS`** |
+| 标准变量总数 | **35 个**（v3.3 为 34 个：**`+QSMETHOD`、`+QSEVINTX`、`-QSEVAL`**） | **Req 7 / Exp 5 / Perm 23**；**Char 28 / Num 7**（`QSSEQ`, `QSSTRESN`, `VISITNUM`, `VISITDY`, `TAETORD`, `QSDY`, `QSTPTNUM` 为 Num） |
+| 版本声明 | `SDTIGVER = 3.4`、`SDTMVER = 2.0` | Define-XML 头声明（v3.4 已取消域级版本号） |
+
+### 2.2 按 `QSCAT` 拆域规则（IG Section 4.1.7.1，PDF p.24–26）
+
+QRS 数据集在实务和审评中**常规按单个工具（单个 `QSCAT`）拆分**。v3.4 官方更新示例将 `QS` 拆为 3 个物理数据集：
+
+| 拆分物理数据集 | 文件名 | 对应的单一 `QSCAT` | 配套 `SUPP` 文件名 | 关键硬规则 |
+|---|---|---|---|---|
+| `QSCG` | `qscg.xpt` | `CGI`（Clinical Global Impressions） | `suppqscg.xpt` | `DOMAIN` 列仍填 **`QS`**；`SUPP` 的 `RDOMAIN` 仍填 **`QS`** |
+| `QSPI` | `qspi.xpt` | `PI`（Pain Intensity） | `suppqspi.xpt` | 同上；示范了 `QSLOC = BACK`、`QSMETHOD`、`QSEVLINT` 及锚点 `SUPPQSPI` |
+| `QSSW` | `qssw.xpt` | `SWLS`（Satisfaction With Life Scale） | `suppqssw.xpt` | 同上；`QSSEQ` 在该物理数据集内受试者内唯一 |
+
+> [!important] 拆域 4 条铁律（切勿踩坑！）
+> 1. **物理名最多 4 字符**（如 `QSCG`/`QSPI`/`QSSW`），必须以 `QS` 开头；
+> 2. **变量列 `DOMAIN` 仍固定填 `"QS"`**（**严禁**改成 `"QSCG"` 或 `"QSADAS"`）；
+> 3. **变量前缀仍为 `QS`**（如 `QSSEQ`、`QSTESTCD`）；配套 `SUPP` 的 **`RDOMAIN` 仍填 `"QS"`**；
+> 4. 拆分依据与数据集映射须写入 **Define-XML** 与 **cSDRG**（同时注意符合目标监管机构技术规范）。
+
+---
+
+## 3. 35 个标准变量全量规范表（Variables Spec 直接抄）
+
+### 3.1 功能分组速记导航（4 组共 35 个）
+
+| 分组 | 包含变量 | 数量 |
+|---|---|---:|
+| ① 标识类（Identifier） | `STUDYID`、`DOMAIN`、`USUBJID`、`QSSEQ`、`QSGRPID`、`QSSPID` | 6 |
+| ② 主题与分类（Topic / Synonym / Grouping） | `QSTESTCD`、`QSTEST`、`QSCAT`、`QSSCAT` | 4 |
+| ③ 结果、状态、方法与标志（Result / Variable / Record Qualifier） | `QSORRES`、`QSORRESU`、`QSSTRESC`、`QSSTRESN`、`QSSTRESU`、`QSSTAT`、`QSREASND`、`QSMETHOD`、`QSLOBXFL`、`QSBLFL`、`QSDRVFL` | 11 |
+| ④ 访视、时间点与回顾区间（Timing） | `VISITNUM`、`VISIT`、`VISITDY`、`TAETORD`、`EPOCH`、`QSDTC`、`QSDY`、`QSTPT`、`QSTPTNUM`、`QSELTM`、`QSTPTREF`、`QSRFTDTC`、`QSEVLINT`、`QSEVINTX` | 14 |
+
+### 3.2 官方物理顺序 35 变量逐字规范表（IG v3.4 Section 6.3.9.2，PDF p.324–326）
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[QS_Variables_IG34.csv](../11_Spec模板库/QS_Variables_IG34.csv)（UTF-8 with BOM，Excel 双击不乱码）。
+
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 要点 |
+|--:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `QS` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `QS`（拆域也不变）。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报全局唯一的受试者编号；须与 [[DM_人口学]] 一致。 |
+| 4 | `QSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内确保记录唯一的序号（拆域时在该物理数据集内唯一），可为任意有效数字。 |
+| 5 | `QSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 串联同受试者内一组相关记录（若 `QSCAT` 未含版本，可暂用于标识量表版本号）。 |
+| 6 | `QSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / eDT | 申办方参考编号，原文举例为问卷上的题号。 |
+| 7 | `QSTESTCD` | Question Short Name | Char | `*` | **Topic** | **Req** | CRF / eDT | 题目短名（≤8 字符，字母/数字/下划线，不能以数字开头）；按各问卷**独立发布的 codelist** 取值。举例：`ADCCMD01`、`BPR0103`。 |
+| 8 | `QSTEST` | Question Name | Char | `*` | **Synonym Qualifier** | **Req** | CRF / eDT | 题目全名（≤40 字符，超长截短并将全文写入 study metadata）；按各问卷专属 codelist。举例：`BPR01 - Emotional Withdrawal`。 |
+| 9 | `QSCAT` | Category of Question | Char | `(QSCAT)` | Grouping Qualifier | **Req** | CRF / Assigned | 题目所属问卷名称（如 `ADAS-COG`、`MDS-UPDRS`）。**Req，严禁为空**。 |
+| 10 | `QSSCAT` | Subcategory for Question | Char | `*` | Grouping Qualifier | Perm | CRF / Assigned | 问卷内进一步细分维度/子量表（非 CDISC CT 管控）。举例：`MENTAL HEALTH`、`DEPRESSION`、`WORD RECALL`。 |
+| 11 | `QSORRES` | Finding in Original Units | Char | — | Result Qualifier | **Exp** | CRF / eDT | 原始接收或收集的回答（如 `RARELY`、`SOMETIMES`）。**当 code 值具备统计意义标准分时，`QSORRES` 须存文字 decode**，标准分放 `QSSTRESC`/`QSSTRESN`。 |
+| 12 | `QSORRESU` | Original Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF / eDT | `QSORRES` 的原始采集单位（如分钟/秒或 VAS 单位 `mm`）。 |
+| 13 | `QSSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived / CRF | 标准格式或标准单位下的字符结果（如分数 `"0"`、`"1"`）；数值型同时填入 `QSSTRESN`。 |
+| 14 | `QSSTRESN` | Numeric Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | `QSSTRESC` 的数值版本，存放全部数值型结果或分数。 |
+| 15 | `QSSTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `QSSTRESC`/`QSSTRESN` 的标准单位。 |
+| 16 | `QSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Assigned | 标记题目未做/未答（`NOT DONE`）；只要 `QSORRES` 有值就必须为空。 |
+| 17 | `QSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF / Assigned | 题目未答原因（如 `SUBJECT REFUSED`），与 `QSSTAT = "NOT DONE"` 配套；**QRS 逻辑跳题亦须填本列**（4.5.1.2 例外）。 |
+| 18 | **`QSMETHOD`** | **Method of Test or Examination** | **Char** | **`(QRSMTHOD)`** | **Record Qualifier** | **Perm** | **CRF / eDT** | **⭐ v3.4 新增！** 测试或检查方法，绑定可扩展 **`(QRSMTHOD)`（`C158113`）**；官方 `qspi.xpt` 示例为 `VISUAL ANALOG SCALE (100 MM)`。 |
+| 19 | `QSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | 操作性派生标志：`RFXSTDTC` 之前最后一条非缺失记录标 `"Y"`，否则为空。 |
+| 20 | `QSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 申办方定义基线标志（`"Y"` 或空）；仅为向后兼容保留，权威基线在 ADaM。 |
+| 21 | `QSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空），如非来自 CRF 的平均值或申办方操作派生子分数/总分；为 `"Y"` 时 `QSORRES` 可空。 |
+| 22 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | Protocol / Assigned | 临床访视编号（数值版），用于排序。 |
+| 23 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Protocol / Assigned | 方案定义的临床访视名称。 |
+| 24 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日。 |
+| 25 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Protocol / Derived | 评估所属 Element 在 Arm 中的计划顺序。 |
+| 26 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估日期所属试验阶段。*(注：IG 3.4 原文 Note 误印为 `physical exam finding`，按本域含义理解即可。)* |
+| 27 | `QSDTC` | Date/Time of Finding | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / eDT | 问卷日期时间。 |
+| 28 | `QSDY` | Study Day of Finding | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的整数研究日（无第 0 天）。 |
+| 29 | `QSTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 问卷应施测的计划时间点文字描述（如相对末次给药）。 |
+| 30 | `QSTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | 计划时间点数值版，辅助排序。 |
+| 31 | `QSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol / Assigned | 相对 `QSTPTREF` 的计划经过时长（如 `-PT15M`、`PT8H`，非时刻）。 |
+| 32 | `QSTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol / Assigned | `QSELTM`/`QSTPTNUM`/`QSTPT` 参照的固定时间点（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 |
+| 33 | `QSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | 参照点 `QSTPTREF` 的实际日期时间。 |
+| 34 | `QSEVLINT` | Evaluation Interval | Char | `ISO 8601 duration or interval` | **Timing** | Perm | CRF / Assigned | 题目回顾评估区间（ISO 8601 格式），如 `-P2Y` 表示“过去 2 年”。 |
+| 35 | **`QSEVINTX`** | **Evaluation Interval Text** | **Char** | — | **Timing** | **Perm** | **CRF / Assigned** | **⭐ v3.4 新增！** 无法用 ISO 8601 表示的回顾区间文本，如 `LIFETIME`、`LAST NIGHT`、`RECENTLY`、`OVER THE LAST FEW WEEKS`。 |
+
+> **说明**：① **v3.4 规范表已移除 `QSEVAL`**；② 虽然 35 列默认不含 `QSREPNUM`、`QSLOC`，但按 General Observation Class 规则在确实需要时可合法追加（例如 `qspi.xpt` 官方示范了 `QSLOC = BACK`，QRS Assump 5 说明了重复答题用 `--REPNUM`）。
+
+### 3.3 易混变量对照
+
+| 易混对 | 核心区别 |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `qs.xpt` |
-| 数据集 Label | Questionnaires |
-| 结构（one record per …） | **One record per questionnaire per question per time point per visit per subject**（每个受试者、每次访视、每个时间点、每份问卷、每道题一行） |
-| Key 变量 | `STUDYID, USUBJID, QSCAT, QSTESTCD, VISITNUM, QSTPTREF, QSTPTNUM`（v3.4 `structures.txt`） |
-| 是否有 `--SEQ` | **有**，`QSSEQ` 为 Req，受试者内唯一；它是序号变量，不在 Key 中 |
-| 典型记录量级 | 受试者数 × 访视数 × 题目数；一份 30～50 题的量表、5 次访视、数百例受试者，通常是**几万到几十万行**，是发现类里记录量最大的域之一 |
-| 排序 | 通常按 `USUBJID`、`QSCAT`、`VISITNUM`、`QSTPTNUM`、`QSSEQ` 排序 |
-| 变量前缀 | `QS` |
-
-**关于“问卷拆分数据集”**：当一项研究同时施测多份量表（例如 ADAS-Cog + ADCS-ADL + NPI + EQ-5D）时，一个 `qs.xpt` 会非常庞大且难以审阅。项目上的常见做法是**按量表或按类别把 QS 拆成多个物理数据集**（例如 `qsadas.xpt`、`qseq5d.xpt`，或 `qs1.xpt`/`qs2.xpt`），但要注意：
-
-- 拆分后 **`DOMAIN` 仍然是 `QS`**，变量名仍然是 `QS` 前缀，`QSSEQ` 仍在**该物理数据集内**唯一（跨拆分数据集的唯一性由 `USUBJID + QSCAT + QSTESTCD + 时间点` 保证）。
-- 拆分依据写进 define 与 cSDRG；不要因为拆了文件就改 `DOMAIN` 值，也不要造 `QSADAS` 这种“域缩写”。
-- 如果只是量表多、记录量不大，保留单一 `qs.xpt` 更省事，审阅者也更容易做跨量表一致性检查。
-- 拆分方案属于项目约定，IG 允许按类别拆分数据集，但**不规定必须拆**；以 define 与项目 spec 为准。
-
-**一句话判断**：数据来自一份**有名字、有标准结构、逐题作答**的量表，就进 QS；是单项检查/测量就去 LB/VS/FT，是“对疾病状态的分类判断”就去 RS。
+| `QSCAT` vs `QSSCAT` | 问卷工具名称（Req，受 `(QSCAT)` CT 管控）vs 问卷内维度/子量表（Perm，非 CDISC CT 管控） |
+| `QSORRES` vs `QSSTRESC` vs `QSSTRESN` | 原始选项文字（decode，如 `Slightly agree`）→ 标准字符分（`"5"`）→ 标准数值分（`5`） |
+| `QSELTM` vs `QSEVLINT` vs `QSEVINTX` | 相对参照点时间偏移（`-PT15M`）vs ISO 回顾窗（`-P2Y`）vs 非 ISO 文字回顾窗（`LIFETIME`/`LAST NIGHT`） |
+| `QSSTAT` vs `QSREASND` | 未答状态（仅 `NOT DONE` 或空）vs 未答/逻辑跳题原因 |
+| `QSLOBXFL` vs `QSBLFL` vs `QSDRVFL` | 暴露前最后非缺失（Exp）/ 申办方基线（Perm）/ 操作性派生记录（Perm） |
 
 ---
 
-## 3. 变量逐个说明
+## 4. 受控术语（CT）摘要与命名规则
 
-按 v3.4 规范表顺序，共 **35 个变量**（含全部 `Perm` 变量）。注意 `QSCAT` 在本域是 **Req**，这是 QS 区别于其他发现类域的一个显著特点。本域 v3.4 新增 `QSMETHOD`、`QSEVINTX`，并移除了 v3.3 的 `QSEVAL`。
-
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `QS` | 每行都填 `QS`，拆分数据集也不变 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 [[DM_人口学]] 一致 |
-| QSSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一；**拆分数据集时在本数据集内唯一** |
-| QSGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把同一组记录串起来，例如同一次施测的全部题目、或同一维度的题目 |
-| QSSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方编号，IG 举例为**问卷上的题号**；多版本或多语言时也可用来区分 |
-
-### 3.2 主题与分类（Topic / Grouping）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| QSTESTCD | Question Short Name | Char | Topic | Req | `*`；每个问卷一套专属 codelist | 题目短名，≤8 字符、不能以数字开头、只能字母/数字/下划线；IG 举例 `ADCCMD01`、`BPR0103`。**编码规则见 CDISC QRS Naming Rules** |
-| QSTEST | Question Name | Char | Synonym Qualifier | Req | `*`；每个问卷一套专属 codelist | 题目全名，≤40 字符；IG 举例 `BPR01 - Emotional Withdrawal`。超过 40 字符时用有意义的缩写，全文写进 study metadata |
-| QSCAT | Category of Question | Char | Grouping Qualifier | Req | `(QSCAT)`，如 `ADAS-COG`、`MDS-UPDRS`、`EQ-5D-5L` | **量表名称**；QS 里它必须填，用来回答“这道题属于哪份问卷”。命名遵循 QRS Naming Rules 与 CDISC CT |
-| QSSCAT | Subcategory for Question | Char | Grouping Qualifier | Perm | `*`，如 `MENTAL HEALTH`、`DEPRESSION`、`WORD RECALL` | 量表内部的维度/子量表；用于把题目分组（如 SF-36 的 8 个维度） |
-
-> `QSCAT` 是 Req，这一点非常关键：QS 的数据字典是“按问卷切分”的，`QSTESTCD` 只有放在某个 `QSCAT` 下才有唯一含义。同一个短名在不同量表里可能重复，靠 `QSCAT` 消歧。
-
-### 3.3 结果类（Result Qualifier / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| QSORRES | Finding in Original Units | Char | Result Qualifier | Exp | 自由文本，如 `RARELY`、`SOMETIMES`、`Strongly Agree` | **原始回答**：按 CRF/ePRO 上受试者看到并勾选的文字（decode）记录，大小写随采集介质；不要在这里直接放标准分 |
-| QSORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)` | `QSORRES` 的单位，如 VAS 的 `mm`、时间的 `MIN`/`SEC` |
-| QSSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准分数/标准化文本，如 `0`、`1`、`4` | **标准化结果**：把 `QSORRES` 按评分规则转成统一格式；如果该题有分值，这里就是分值 |
-| QSSTRESN | Numeric Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | `QSSTRESC` 的数值版；凡是数值型分数都应填 |
-| QSSTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)` | `QSSTRESC`/`QSSTRESN` 的单位 |
-| QSSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` | 题目未做/未答；只要 `QSORRES` 有值就必须为空 |
-| QSREASND | Reason Not Performed | Char | Record Qualifier | Perm | 自由文本，如 `SUBJECT REFUSED` | 不做的原因，与 `QSSTAT = NOT DONE` 配套 |
-
-> **最重要的一组区分**：`QSORRES` 存“**受试者/评价者看到的那个词**”，`QSSTRESC`/`QSSTRESN` 存“**评分手册换算出的分**”。例如 5 级 Likert 题，`QSORRES = "Strongly Agree"`，`QSSTRESC = "4"`，`QSSTRESN = 4`。如果直接把 4 写进 `QSORRES`，就丢失了原始回答，审阅者无法核对转录是否正确。
-
-### 3.4 方法、标志（Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| QSMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | C158113，如 `PAPER`、`ELECTRONIC`、`INTERVIEW` | 量表的**施测方式**：纸笔、电子（ePRO/eCOA）、电话/面访等；用于说明同一题在不同采集方式下的可比性，不是“评分方法” |
-| QSLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Exp | `(NY)`：`Y` 或空 | `RFXSTDTC` 之前**最后一条非缺失**记录标 `Y`（操作性派生）。v3.4 起 Core 为 **Exp**，列必须有明确的取值逻辑 |
-| QSBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 申办方定义的基线标志；仅为向后兼容保留，**权威基线在 ADaM** |
-| QSDRVFL | Derived Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 标记**派生记录**：如总分、维度分、平均值；`QSDRVFL = Y` 时 `QSORRES` 可以为空，`QSSTRESC`/`QSSTRESN` 放派生值 |
-
-> `QSDRVFL` 是 QS 的高频变量。IG 的口径是：**总分/子分数如果由评价者记录，算“采集数据”；如果由 eCRF/ePRO 等采集工具在后台算出，则算派生，标 `QSDRVFL = Y`**。这条规则直接决定审阅者是否接受“多出来的那些行”。
-
-### 3.5 访视与时间（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号，与 [[SV_受试者访视]] 对齐 |
-| VISIT | Visit Name | Char | Timing | Perm | 自由文本 | 方案定义的访视名 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所属元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 观察日期所属试验阶段（原文 Note 误写为“physical exam finding”，按 EPOCH 本义使用即可） |
-| QSDTC | Date/Time of Finding | Char | Timing | Exp | ISO 8601 | 问卷**填写/完成**日期；只收集日期就写日期，不补时间 |
-| QSDY | Study Day of Finding | Num | Timing | Perm | 整数，无 0 | `QSDTC` 相对 `RFSTDTC` 的研究日 |
-
-### 3.6 时间点与区间（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| QSTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本，如 `PRE-DOSE` | 计划时间点的文字描述（可相对于末次给药等固定参照） |
-| QSTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | `QSTPT` 的数值版，用于排序 |
-| QSELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration，如 `-PT15M`、`PT8H` | 相对参照点的**计划经过时间**；不是时刻，也不是日期时间 |
-| QSTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本，如 `PREVIOUS DOSE`、`PREVIOUS MEAL` | `QSELTM`/`QSTPTNUM`/`QSTPT` 所参照的固定时间点 |
-| QSRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | 上述参照点的实际日期时间 |
-| QSEVLINT | Evaluation Interval | Char | Timing | Perm | ISO 8601 duration，如 `-P2Y` | 题目所问的**回顾区间**；“过去 2 年内是否……”这种题干就用它表达 |
-| QSEVINTX | Evaluation Interval Text | Char | Timing | Perm | 自由文本，如 `PAST 7 DAYS`、`LIFETIME` | 回顾区间的**文字表述**：区间无法用 ISO 8601 duration 表示时填；同一区间若两者都能表达，优先 `QSEVLINT`，`QSEVINTX` 不得编造与题干不符的文字 |
-
-> **易混补充**：
-> - `QSCAT` / `QSSCAT`：问卷名 vs 问卷内维度；`QSCAT` 是 Req。
-> - `QSTESTCD` / `QSTEST`：题号短名 vs 题干；二者都来自该量表**专属**的 CT codelist。
-> - `QSORRES` / `QSSTRESC` / `QSSTRESN`：原始回答文本 → 标准分（字符）→ 标准分（数值）。三件套的顺序不能颠倒。
-> - `QSORRESU` / `QSSTRESU`：原始单位 vs 标准单位；VAS 用 `mm`，多数问卷为空。
-> - `QSSTAT` / `QSREASND`：未答状态 vs 未答原因。
-> - `QSLOBXFL` / `QSBLFL`：机械规则 vs 统计定义；两者可不同。
-> - `QSDRVFL`：只在“派生记录”上标 `Y`，不是“所有计算过的记录”。
-> - `QSELTM` / `QSEVLINT`：前者是“相对于参照点的时间偏移”（如给药前 15 分钟），后者是“题目回顾的时间窗”（如过去 2 年），语义完全不同。
-> - `QSTPT` / `VISIT`：同一访视内可有多个时间点（如给药前、给药后 1h），所以 `VISIT` 不能替代 `QSTPT`。
+| 变量 | Codelist Name | NCI Code | Extensible | 代表性提交值与使用要点 |
+|---|---|---|---|---|
+| `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定填 `QS`（拆域后依然为 `QS`） |
+| `QSCAT` | `QSCAT`（Category of Questionnaire） | —（CDISC CT） | Yes | 如 `ADAS-COG`、`MDS-UPDRS`、`CGI`、`PI`、`SWLS`、`EQ-5D-5L`；全研究写法必须唯一 |
+| `QSTESTCD` / `QSTEST` | 按问卷**独立发布**的 codelist | — | — | 见 CDISC CT 网页与 QRS Naming Rules；如 `SWLS0101`/`SWLS01-My Life is Close to Ideal`、`CGI0201`/`CGI02-Severity` |
+| `QSMETHOD`（v3.4 新增） | `QRSMTHOD`（QRS Method） | `C158113` | Yes | 官方 `qspi.xpt` 示范值：`VISUAL ANALOG SCALE (100 MM)`；可扩展，务必核对锁定版 CT Submission Value |
+| `QSORRESU` / `QSSTRESU` | `UNIT` | `C71620` | Yes | 如 `mm`、`min`、`sec`（多数分类问卷留空；见 [[CT_通用_基础受控术语]]） |
+| `QSSTAT` | `ND` | `C66789` | No | 仅 `NOT DONE` 或空 |
+| `QSLOBXFL` / `QSBLFL` / `QSDRVFL` | `NY` | `C66742` | No | **变量级约束**：仅允许 `Y` 或空（严禁填 `N`） |
+| `EPOCH` | `EPOCH` | `C99079` | Yes | `SCREENING`、`RUN-IN`、`TREATMENT`、`FOLLOW-UP` |
 
 ---
 
-## 4. 关键派生规则
+## 5. 核心 Assumptions 与官方 Examples 精讲
 
-1. **记录何时创建**：受试者完成一份问卷后，**每道题（或每个记录在案的子分数）建一条记录**；同一访视内有多个时间点（如给药前/后），用 `QSTPT`/`QSTPTNUM` 区分，仍各占记录。
-2. **`QSCAT` 必填**：填写量表的标准名称，遵循 CDISC QRS Naming Rules（通常大写、用连字符），如 `ADAS-COG`、`MDS-UPDRS`、`EQ-5D-5L`、`SF-36`、`HAMD`。**同一个量表在研究内只能有一种写法**，不能一半 `EQ5D` 一半 `EQ-5D-5L`。
-3. **`QSTESTCD` / `QSTEST` 映射**：从 CDISC CT 中**该量表专属的 codelist** 取 Submission Value。一般形态是“量表前缀 + 两位题号 + 两位子题号”，如 `BPR0103` = BPR01 量表第 3 题；`QSTEST` 形如 `BPR01 - Emotional Withdrawal`。**不要自创缩写**；确实没有标准 codelist 的量表，走项目自建 CT 并在 define 中说明。
-4. **题目顺序与编号**：`QSTESTCD` 的编号应保持量表原始题号，不要按 CRF 页面顺序重排；维度信息放 `QSSCAT`，不要塞进 `QSTESTCD`。
-5. **`QSORRES` 原样保留**：按受试者/评价者看到并选择的**文字**记录（如 `Not at all`、`Somewhat`、`Very much`），大小写与采集介质一致；数字型量表（如 VAS 0–100 mm）可直接记数值，但要放到 `QSSTRESN` 并保留 `QSORRES` 的一致性。
-6. **`QSSTRESC` / `QSSTRESN` 派生**：按量表评分手册把原始回答转成标准分：
-   - 有序分类 → 整数分（`0`～`4`）；
-   - **反向计分题（reverse-scored item）** 在这里翻转（例如原始 1 分对应标准 5 分），务必逐题核对评分手册；
-   - 数值型 → `QSSTRESC` 写数值的字符形式，`QSSTRESN` 写数值；
-   - `QSSTRESC` 必须始终填，`QSSTRESN` 只在数值型时填。
-7. **总分/维度分**：如果评价者直接记录（纸质评分）→ 作为采集数据，正常填 `QSORRES`/`QSSTRESC`/`QSSTRESN`，`QSDRVFL` 为空；如果由 eCRF/ePRO 后台算出 → `QSDRVFL = Y`，`QSORRES` 可空，`QSSTRESC`/`QSSTRESN` 放结果，`QSTESTCD` 用该量表的 Total/Domain Score 条目。
-8. **`QSSTAT` / `QSREASND`**：整份问卷未做、或某题未答，都可建一条 `QSSTAT = NOT DONE` 的记录并给 `QSREASND`。未答**不要用 0 分代替**——0 分是“最低分”，语义完全不同。
-9. **`QSBLFL` / `QSLOBXFL`**：按 `QSCAT + QSTESTCD` 分组，各自标基线；同一题同一访视只能有一条 `QSBLFL = Y`。基线定义以方案/SAP 为准，`QSLOBXFL` 只做机械的“给药前最后一条”。
-10. **`QSDTC` / `QSDY`**：`QSDTC` 用问卷实际完成日期；`QSDY = QSDTC − RFSTDTC`，无 0，日期不完整则不计算。
-11. **时间点派生**：重复测量（如“给药前 15 分钟”“给药后 8 小时”）用 `QSTPTREF = PREVIOUS DOSE` + `QSELTM = -PT15M` / `PT8H`，并给 `QSRFTDTC`；排序用 `QSTPTNUM`。
-12. **回顾区间**：题干含“过去 2 年”“过去 7 天”时，用 `QSEVLINT = -P2Y` / `-P7D` 表达，不要写进 `QSTEST`。
-13. **缺失与不可评分**：量表有“不适用（N/A）”选项时，按该量表 supplement 的约定处理（通常是 `QSORRES = NOT APPLICABLE` 或 `QSSTAT = NOT DONE`），不要一律当缺失。
-14. **版本管理**：量表版本（如 HAMD-17 vs HAMD-21、EQ-5D-3L vs EQ-5D-5L）应能在数据中区分——优先用不同的 `QSCAT`；同一 `QSCAT` 下多版本并存时，把版本作为 SUPPQS 的 `QNAM` 逐条记录，并在 define 的 Comments / value-level metadata 中说明。
-15. **拆分数据集时**：`DOMAIN` 仍为 `QS`，变量前缀不变，`QSSEQ` 在物理数据集内唯一；拆分依据写入 define 与 cSDRG。
-16. **`QSMETHOD`**：记录施测方式（`PAPER`、`ELECTRONIC`、`INTERVIEW` 等）。同一量表在研究内更换采集方式（如从纸笔改为 ePRO）时，必须能靠它区分，否则同一题的数据来源不清。
-17. **`QSEVINTX`**：题干用文字描述回顾区间（如 `PAST 7 DAYS`、`LIFETIME`）且不适合转成 ISO 8601 duration 时填；能转成 `QSEVLINT` 的优先用 `QSEVLINT`，不要两者写互相矛盾的内容。
-18. **三层结构要分清**：条目（item）→ 维度/子量表（domain/subscale）→ 总分（total）。三层都可以有记录，但必须靠 `QSTESTCD`（条目/分数条目）与 `QSSCAT`（维度）区分；不要把维度分写成某个条目的分数，也不要把总分复制到每个条目上。
-19. **CT 版本锁定**：`QSTESTCD`/`QSTEST` 的取值随 CDISC CT 版本变化（新增条目、修订措辞）。项目应在 define 中声明所用 CT 版本，并在 cSDRG 记录量表的版本、语言与计分规则来源；否则同一 `QSTESTCD` 在不同 CT 版本下可能含义不同。
-20. **同一受试者同一量表同一时点只能有一套答案**：如果 CRF 允许重复填写（如补填），要按方案规则取一次有效记录，不能把两次填写的题都提交，否则 `QSCAT + QSTESTCD + VISITNUM` 会重复。
+### 5.1 QRS 共享 10 条 Assumptions（QS 无额外专属 Assumptions，PDF p.326–328）
 
----
+IG 明确指出：*There are no additional QS-specific assumptions; all are included in the QRS Shared Assumptions.* 核心要点如下：
 
-## 5. 与其他域的关系
+1. **`QSCAT` 与 `QSTESTCD`/`QSTEST`**：工具名放 `QSCAT`（参考 `(QSCAT)` 与 QRS Naming Rules）；题目短名/全名从各量表专属 codelist 获取。
+2. **`QSSCAT`**：不在 CDISC CT 体系内，由对应 QRS supplement 管控。
+3. **数值型标准响应**：仅在 CRF 说明、量表手册、工具网站或其他参考文档明确记录时才填入数值标准化分值。
+4. **单题采集 vs 小计/总分派生（`QSDRVFL` 与 VLM 混合 Origin 铁律！）**：
+   - CRF 上列出、手册/文献中有、或 eData 中已含的小计/总分均视为**采集数据**并纳入工具 CT（eData 特例可申请扩展 CT；**变换/插补后生成的总分一律放 ADaM**）。
+   - **研究者手填**或**中心供应商/vendor 回传**的小计/总分：结果放 `QSORRES`/`QSSTRESC`/`QSSTRESN`，**`QSDRVFL` 为空**。
+   - **申办方操作性后台派生**的小计/总分：**`QSDRVFL = "Y"`**，`QSORRES` 可空，`QSSTRESC`/`QSSTRESN` 放派生值。
+   - **配合 Section 4.1.8.2（PDF p.26）**：同一列（如 `QSORRES`/`QSSTRESC`/`QSSTRESN`）同时存在单题采集值（`Collected`）与派生总分（`Derived`）时，**必须在 Define-XML 的 Value-Level Metadata（VLM）中分条目声明 `Origin`**！
+5. **`--REPNUM`**：同一题目重复施测时按 `1, 2, ...` 连续编号（如追加 `QSREPNUM`）。
+6. **版本管理**：版本号尽量体现在 `QSCAT` 中；否则通知 QRS Terminology Team，暂用 `QSGRPID` 标识，并在 Define-XML Comments（VLM for `QSCAT`）写明**版本**与**评分规则**。
+7. **超长文本**：`QSTEST` >40 字符或 `QSORRES` >200 字符时截短有意义文本，全文记入 study metadata 与 aCRF。
+8. **禁用 `QSEVAL` / `QSEVALID`**：**严禁用于 SDTM QRS 数据建模！** 确需区分自评/他评或评价者信息时放 `SUPPQS`。
+9. **建模前必查 supplement**：访问 https://www.cdisc.org/standards/foundational/qrs 核查专属规范。
+10. **一般不使用的 17 个限定词**：`--POS`、`--BODSYS`、`--ORNRLO`、`--ORNRHI`、`--STNRLO`、`--STNRHI`、`--STRNC`、`--NRIND`、`--XFN`、`--LOINC`、`--SPEC`、`--SPCCND`、`--LOC`、`--FAST`、`--TOX`、`--TOXGR`、`--SEV`。（注：特殊量表如 `qspi.xpt` 官方示例按需启用了 `QSLOC = BACK`。）
 
-- **与 [[DM_人口学]]**：`USUBJID` 必须一致；`QSDY` 依赖 `DM.RFSTDTC`；年龄/性别可用于判断某些量表（如老年抑郁量表）的适用性，但不进 QS。
-- **与 [[SV_受试者访视]] / [[TV_试验访视]]**：`VISITNUM`/`VISIT`/`VISITDY` 来自访视体系；同一访视内的多个施测时点靠 `QSTPT` 区分。
-- **与 [[RS_疾病反应与临床分类]]**：两者都属于 QRS。**QS 是“问卷/量表”，RS 是“疾病反应标准与临床分类”**。像 Child-Pugh 分级、RECIST 应答这类“对疾病状态做分级/分类判断”的工具进 RS；像 HAMD、SF-36 这类“逐题作答、按手册计分”的工具进 QS。判据不是“有没有分数”，而是**工具的性质**：成套问卷 → QS；分类/反应判定 → RS。
-- **与 [[FT_功能测试]]**：三者合起来构成 QRS。步态、握力、6 分钟步行、TMT 等“让受试者做动作、由测试者记录表现”的工具进 FT；问卷式自评/他评进 QS。判断口诀是：**问题问出来、对方回答 → QS；让对方做动作、测试者打分 → FT；按标准把疾病状态归到某一类 → RS**。
-- **与 [[LB_实验室检查]]**：结构同构（`--TESTCD` + 结果三件套 + `--STAT` + `--BLFL`），是学习 QS 的最佳参照物；区别是 QS 的“检项”来自量表 CT，且 `QSCAT` 为 Req。
-- **与 [[AE_不良事件]] / [[CO_评论]]**：问卷中报告的不良事件应另行进入 AE；问卷记录本身留在 QS。需要说明“这条 AE 是由哪份问卷的哪道题引出的”，用 [[RELREC_记录关系]] 关联。
-- **与 [[SUPP_补充限定]]（SUPPQS）**：量表版本、施测语言、计分规则来源、题目原文（>40 字符时）等非标信息放 SUPPQS，`RDOMAIN = QS`、`IDVAR = QSSEQ`。v3.4 的 QS 没有评价者变量，确需区分自评/他评时也放 SUPPQS。**不要为了放版本号而在 QS 里新增列。**
-- **与 [[RELREC_记录关系]]**：QS 记录与 AE、CM、PR 等“由问卷结果触发的后续数据”之间需要显式关联时使用；同一受试者多份量表之间的对应关系一般不需要 RELREC。
-- **与 ADaM（ADQS）**：QS 是 ADQS 的源数据；基线、变化值、应答分析都在 ADaM 完成，**不要把分析派生值反填回 QS**。
+### 5.2 v3.4 新增：Section 4.5.1.2 两条 QRS 监管例外（PDF p.52，Appendix E p.454）
 
----
+1. **保留 CRF 全部条目**：监管机构可能要求 `QS` 保留 **CRF 上的全部题目记录**（即使未显式问 Done/Not Done）；未答项填 `QSSTAT = "NOT DONE"`。
+2. **逻辑跳题须填 `QSREASND`**：对于因问卷跳转规则而未作答的条目（**QRS logically skipped items**），必须保留记录并在 `QSREASND` 填入跳题原因（如 `LOGICALLY SKIPPED` 或具体跳题说明）。
 
-## 6. 完整示例记录
+### 5.3 官方 Example 1：生活满意度量表 `SWLS`〔IG p.328–329〕
 
-下面演示一位受试者在第 2 次访视完成 **EQ-5D-5L** 的 5 个维度题 + 1 个 EQ VAS 题。`RFSTDTC = 2024-03-01`，问卷日 `2024-03-05`，故 `QSDY = 5`；通过电子问卷采集，故 `QSMETHOD = ELECTRONIC`。
+**`qs.xpt`**（节选第 1 位受试者基线 `SWLS` 5 题，含 `QSLOBXFL = Y`；原文共 2 位受试者 10 行）
 
-> 说明：`QSTESTCD` 的具体编码此处仅用于示意 QRS 命名规则（量表前缀 + 题号），实际提交请以 CDISC CT 中该量表**专属 codelist** 的 Submission Value 为准，不要照抄本文示例编码。
+| STUDYID | DOMAIN | USUBJID | QSSEQ | QSTESTCD | QSTEST | QSCAT | QSORRES | QSSTRESC | QSSTRESN | QSLOBXFL | VISITNUM | QSDTC | QSDY |
+|---|---|---|---:|---|---|---|---|---:|---|---:|---|---:|---:|
+| CDISC01 | QS | CDISC01.100008 | 1 | SWLS0101 | SWLS01-My Life is Close to Ideal | SWLS | Slightly agree | 5 | 5 | Y | 1 | 2003-04-15 | 1 |
+| CDISC01 | QS | CDISC01.100008 | 2 | SWLS0102 | SWLS01-My Life Conditions are Excellent | SWLS | Neither agree nor disagree | 4 | 4 | Y | 1 | 2003-04-15 | 1 |
+| CDISC01 | QS | CDISC01.100008 | 3 | SWLS0103 | SWLS01-I Am Satisfied with My Life | SWLS | Agree | 6 | 6 | Y | 1 | 2003-04-15 | 1 |
+| CDISC01 | QS | CDISC01.100008 | 4 | SWLS0104 | SWLS01-Have Gotten Important Things | SWLS | Disagree | 2 | 2 | Y | 1 | 2003-04-15 | 1 |
+| CDISC01 | QS | CDISC01.100008 | 5 | SWLS0105 | SWLS01-Live Life Over Change Nothing | SWLS | Strongly disagree | 1 | 1 | Y | 1 | 2003-04-15 | 1 |
 
-| STUDYID | DOMAIN | USUBJID | QSSEQ | QSTESTCD | QSTEST | QSCAT | QSSCAT | QSORRES | QSSTRESC | QSSTRESN | QSMETHOD | QSEVINTX | QSBLFL | VISITNUM | VISIT | QSDTC | QSDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | QS | ABC-001-001 | 1 | EQ5D0101 | EQ5D01-Mobility | EQ-5D-5L | MOBILITY | No problems | 1 | 1 | ELECTRONIC | | | 2 | WEEK 2 | 2024-03-05 | 5 |
-| ABC-001 | QS | ABC-001-001 | 2 | EQ5D0102 | EQ5D01-Self-care | EQ-5D-5L | SELF-CARE | Slight problems | 2 | 2 | ELECTRONIC | | | 2 | WEEK 2 | 2024-03-05 | 5 |
-| ABC-001 | QS | ABC-001-001 | 3 | EQ5D0103 | EQ5D01-Usual activities | EQ-5D-5L | USUAL ACTIVITIES | Moderate problems | 3 | 3 | ELECTRONIC | | | 2 | WEEK 2 | 2024-03-05 | 5 |
-| ABC-001 | QS | ABC-001-001 | 4 | EQ5D0104 | EQ5D01-Pain/discomfort | EQ-5D-5L | PAIN/DISCOMFORT | Severe problems | 4 | 4 | ELECTRONIC | | | 2 | WEEK 2 | 2024-03-05 | 5 |
-| ABC-001 | QS | ABC-001-001 | 5 | EQ5D0105 | EQ5D01-Anxiety/depression | EQ-5D-5L | ANXIETY/DEPRESSION | No problems | 1 | 1 | ELECTRONIC | | | 2 | WEEK 2 | 2024-03-05 | 5 |
-| ABC-001 | QS | ABC-001-001 | 6 | EQ5D0106 | EQ5D01-EQ VAS | EQ-5D-5L | GLOBAL HEALTH | 75 | 75 | 75 | ELECTRONIC | | | 2 | WEEK 2 | 2024-03-05 | 5 |
-
-**这个例子在演示什么**：
-
-- 一行一题：5 个维度题 + 1 个 VAS 题，共 6 行；`QSCAT` 全部为 `EQ-5D-5L`（Req），`QSSCAT` 标出维度。
-- `QSORRES` 保留受试者看到的原始文字（`Slight problems`），`QSSTRESC`/`QSSTRESN` 是标准分（`2`）。**分级题不是把 2 直接写进 `QSORRES`**。
-- VAS 行是数值型：`QSORRES = 75`、`QSSTRESC = "75"`、`QSSTRESN = 75`，三者一致。
-- `QSMETHOD = ELECTRONIC` 表示电子采集（ePRO）；若同一研究改用纸笔，应填 `PAPER`，不能省略。
-- `QSEVINTX` 为空：EQ-5D-5L 问的是“今天”的状态，没有回顾区间；若题目改为“过去 7 天”，可填 `QSEVLINT = -P7D` 或 `QSEVINTX = PAST 7 DAYS`。
-- `QSBLFL` 留空是因为第 2 次访视不是基线；基线访视（如 SCREENING）的同一题目才标 `Y`。
-
-如果该量表还有一个“总分”行，且是 eCRF 自动算出的，则应写成：`QSTESTCD` = 总分条目、`QSORRES` 为空、`QSSTRESC`/`QSSTRESN` = 总分、`QSDRVFL = Y`。
+> **拆域配套亮点（Section 4.1.7.1，PDF p.24–26）**：
+> - `qscg.xpt`（`QSCAT = CGI`）：`suppqscg.xpt` 用 `RDOMAIN = QS`、`IDVAR = QSCAT`、`IDVARVAL = CGI` 挂接问卷语言 **`QSLANG = GERMAN/FRENCH`**；
+> - `qspi.xpt`（`QSCAT = PI`）：示范 **`QSMETHOD = "VISUAL ANALOG SCALE (100 MM)"`**、`QSEVLINT = "-PT24H"`、`QSLOC = "BACK"`；`suppqspi.xpt` 用 `QNAM = QSANTXLO`/`QSANTXHI`/`QSANVLLO`/`QSANVLHI` 记录疼痛刻度两端锚点文字与数值（`NO PAIN`/`WORST PAIN IMAGINABLE`、`0`/`100`）；
+> - `qssw.xpt`（`QSCAT = SWLS`）：结构同上 `SWLS` 案例，`QSSEQ` 在该文件内唯一。
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 6. Spec 撰写与 SAS 编程派生实战
 
-1. **`QSCAT` 为空**：这是 Req 变量，缺了就无法知道题目属于哪份量表。P21 常见提示大意是“Required variable is null”。
-2. **`QSCAT` 写法不统一**：同一量表出现 `EQ5D`、`EQ-5D`、`EQ-5D-5L` 三种写法，或大小写混用；应按 QRS Naming Rules 与 CT 统一。
-3. **`QSTESTCD` 不在 CT**：用了自创缩写（如把 `BPR0103` 写成 `BPR_03`），或把量表前缀省掉，导致 CT 校验失败、也无法与其他研究比较。
-4. **`QSTESTCD` 超 8 字符 / 含空格 / 小写 / 以数字开头**：都是硬性格式错误。
-5. **`QSTEST` 超 40 字符**：把整段题干塞进去；应缩写，全文写进 study metadata（define 的 Comments）。
-6. **`QSORRES` 里直接放分数**：原始回答文本丢失，审阅者无法核对“Strongly Agree → 4”的转换是否正确。
-7. **`QSSTRESC` 整列为空**：它是 `Exp`，列必须存在；有结果时必须有值。
-8. **`QSSTRESN` 有值但 `QSSTRESC` 为空**：数值必须能由字符结果得到，顺序不能颠倒。
-9. **`QSSTAT = NOT DONE` 却有 `QSORRES`**：状态与结果互斥；P21 常见提示大意是“Result present when --STAT = NOT DONE”。
-10. **未答的题被填成 0 分**：0 分是量表的最低等级，不是“缺失”；会导致总分与维度分系统性偏低。
-11. **派生总分没标 `QSDRVFL`**：eCRF 自动算出的总分当成采集数据提交，`QSORRES` 却为空，审阅者无法判断来源。P21 常见提示大意是“Derived record not flagged”。
-12. **`QSBLFL` 同一题多条 `Y`**：同一受试者、同一 `QSCAT + QSTESTCD` 只能有一条基线。
-13. **`QSDTC` 非 ISO 8601 或被补全**：`2024/03/05`、`05-MAR-2024`，或只有年月却补成 `2024-03-01`。
-14. **`QSDY` 算成 0**：`QSDTC = RFSTDTC` 时应为 1。
-15. **`QSSEQ` 重复**：拆分数据集后跨文件重复，或在合并多份 CRF 模块时重复。
-16. **拆分数据集时把 `DOMAIN` 改成 `QSADAS`**：`DOMAIN` 必须仍是 `QS`；改域名会让 P21 认为出现了未知域。
-17. **版本信息丢失**：同一研究混用 EQ-5D-3L 与 5L、HAMD-17 与 21，却没有 `QSCAT` 区分或 SUPPQS 记录版本，分析时无法解释分数差异。
-18. **仍按 v3.3 的 34 变量旧表提交**：保留了 `QSEVAL` 列（v3.4 已无该变量），或漏建 `QSMETHOD`/`QSEVINTX`；define 的变量清单会与 IG 对不上。
-19. **`QSLOBXFL` 的 Core 仍写成 Perm**：v3.4 起该变量为 **Exp**；define 中 Core 未更新、或该列无取值逻辑，都会被审阅者指出。
-20. **维度分/总分与条目混为一谈**：把 SF-36 的 `PHYSICAL FUNCTIONING` 维度分写成第 1 题的分数，或把总分重复写进每一条条目记录，导致分析时重复计算。
-21. **同一时点重复作答未去重**：补填、重复录入导致同一 `QSCAT + QSTESTCD + VISITNUM` 出现两套答案，P21 常见提示大意是“duplicate records”。
-22. **量表语言未记录**：多语言研究（如中文版 SF-36 与英文版并存）没有在 SUPPQS 或 define 中标明语言，分数无法解释。
+### 6.1 编写 QS Spec 的 5 张表必检清单（含 VLM 混合 Origin 示范！）
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | 拆域时分别登记 `QSCG`/`QSPI`/`QSSW`（标注 `DOMAIN=QS`），Label ≤40 字符，Structure 与 Keys 精确对齐。 |
+| **`Variables`** | 严格 35 列物理顺序；**绝不包含 `QSEVAL`/`QSEVALID`**；**必须核对新增 `QSMETHOD`/`QSEVINTX`** 以及 **`QSLOBXFL` 的 Core 为 `Exp`**；7 个 Num 变量类型正确。 |
+| **`Methods`** | 写明 `QSCAT`/`QSTESTCD` 映射、反向计分规则、单题 vs 总分 `QSDRVFL` 判定、逻辑跳题 `QSREASND` 填充、拆域策略及 `QSDY`/`QSLOBXFL` 算法。 |
+| **`CodeLists`** | 绑定 `(QSCAT)`、`(QRSMTHOD)` `C158113`、`(UNIT)`、`(ND)`、`(NY)`、`(EPOCH)` 及各量表专属 `QSTESTCD`/`QSTEST` codelist（锁定 CT 版本）。 |
+| **`ValueLevel`** | **重点**：① 为每个 `QSCAT` Comments 写明**版本号与评分规则**；② 同一变量同时含采集项与派生总分时，必须按 `QSTESTCD` 逐项拆开声明 **`Origin`**！ |
+
+**Section 4.1.8.2 混合 `Origin`（VLM）Spec 写法示范**：
+
+| Dataset | Variable | WhereClause（VLM 条件） | `Origin` | `QSDRVFL` | 备注 |
+|---|---|---|---|---|---|
+| `QS` | `QSORRES` | `QSTESTCD IN ('EQ5D0101'..'EQ5D0106')` | `Collected`（CRF/eDT） | 空 | 单题原始回答文字/VAS 数值 |
+| `QS` | `QSSTRESC` / `QSSTRESN` | `QSTESTCD IN ('EQ5D0101'..'EQ5D0105')` | `Derived` | 空 | 由原始文字按评分手册映射为 1～5 分 |
+| `QS` | `QSSTRESC` / `QSSTRESN` | `QSTESTCD = 'EQ5D01IX'`（后台派生总分/指数） | `Derived` | **`Y`** | 申办方操作性派生，`QSORRES` 可空 |
+
+### 6.2 实战扩展案例（`EQ-5D-5L` + 派生总分 + `NOT DONE` / 逻辑跳题）
+
+| USUBJID | QSSEQ | QSTESTCD | QSTEST | QSCAT | QSSCAT | QSORRES | QSSTRESC | QSSTRESN | QSMETHOD | QSEVINTX | QSDRVFL | QSSTAT | QSREASND | VISITNUM | QSDTC | QSDY |
+|---|---:|---|---|---|---|---|---|---:|---|---|---|---|---|---:|---|---:|
+| ABC-001-001 | 1 | EQ5D0101 | EQ5D01-Mobility | EQ-5D-5L | MOBILITY | No problems | 1 | 1 | | | | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 2 | EQ5D0102 | EQ5D01-Self-care | EQ-5D-5L | SELF-CARE | Slight problems | 2 | 2 | | | | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 3 | EQ5D0106 | EQ5D01-EQ VAS | EQ-5D-5L | GLOBAL HEALTH | 75 | 75 | 75 | VISUAL ANALOG SCALE (100 MM) | | | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 4 | EQ5D01IX | EQ5D01-Index Score | EQ-5D-5L | SUMMARY | | 0.85 | 0.85 | | | **Y** | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 5 | DEMO0102 | DEMO01-Follow-up Item | DEMO | DETAIL | | | | | PAST 7 DAYS | | **NOT DONE** | **LOGICALLY SKIPPED** | 2 | 2024-03-05 | 5 |
+
+> *注：示例行 3 展示 `(QRSMTHOD)` 官方 Submission Value 形式，行 4 展示后台派生总分（`QSDRVFL='Y'`、`QSORRES` 空，VLM `Origin=Derived`），行 5 展示逻辑跳题（`QSSTAT='NOT DONE'` + `QSREASND='LOGICALLY SKIPPED'`）与 `QSEVINTX`（无法/未用 ISO duration 时的文字回顾窗）。*
+
+### 6.3 SAS 核心映射与拆域代码骨架
+
+```sas
+/* 目的：构建符合 SDTMIG v3.4 的 QS，并示范按 QSCAT 拆域（严禁含 QSEVAL/QSEVALID） */
+data work.qs_all;
+    length STUDYID $20 DOMAIN $2 USUBJID $40 QSGRPID QSSPID $40
+           QSTESTCD $8 QSTEST $40 QSCAT $60 QSSCAT $40
+           QSORRES QSSTRESC $200 QSORRESU QSSTRESU $20
+           QSSTAT $8 QSREASND $200 QSMETHOD $60
+           QSLOBXFL QSBLFL QSDRVFL $1 VISIT $40 QSDTC $20
+           QSEVLINT $40 QSEVINTX $100;
+    merge raw_qs(in=a) dm(keep=usubjid rfstdtc rfxstdtc);
+    by usubjid;
+    if a;
+
+    STUDYID = "ABC-001";
+    DOMAIN  = "QS";  /* 拆域后每个物理表仍固定为 QS */
+
+    /* 1. 保留原始文字；数值评分（含反向计分）单独写入 QSSTRESC/QSSTRESN */
+    if derived_score_fl = 1 then do;
+        QSDRVFL = "Y";
+        call missing(QSORRES);
+        QSSTRESC = strip(put(calc_score, best32.));
+        QSSTRESN = calc_score;
+    end;
+    else if missing(raw_orres) then do;
+        /* Section 4.5.1.2：保留全部条目；逻辑跳题填 QSREASND */
+        QSSTAT = "NOT DONE";
+        QSREASND = ifc(skip_flag = 1 and missing(raw_reasnd),
+                       "LOGICALLY SKIPPED", upcase(strip(raw_reasnd)));
+        call missing(QSORRES, QSSTRESC, QSSTRESN);
+    end;
+    else do;
+        QSORRES = strip(raw_orres);
+        /* 按量表评分手册映射 QSSTRESC / QSSTRESN（注意逐题核对反向计分！） */
+    end;
+
+    /* 2. 研究日 QSDY（无第 0 天；部分日期留空） */
+    if lengthn(strip(QSDTC)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+        _qsdt = input(substr(QSDTC, 1, 10), yymmdd10.);
+        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if not missing(_qsdt) and not missing(_rfdt) then
+            QSDY = _qsdt - _rfdt + (_qsdt >= _rfdt);
+    end;
+run;
+
+/* 3. 按 QSCAT 拆域（如 QSCG/QSPI/QSSW）并在各物理数据集内独立重排 QSSEQ */
+%macro split_qs(cat_val=, out_ds=);
+    proc sort data=work.qs_all(where=(QSCAT="&cat_val.")) out=sdtm.&out_ds.;
+        by usubjid qscat qstestcd visitnum qstptnum qsdtc;
+    run;
+    data sdtm.&out_ds.;
+        set sdtm.&out_ds.;
+        by usubjid;
+        if first.usubjid then QSSEQ = 1;
+        else QSSEQ + 1;
+    run;
+%mend;
+/* %split_qs(cat_val=CGI,  out_ds=qscg); */
+/* %split_qs(cat_val=PI,   out_ds=qspi); */
+/* %split_qs(cat_val=SWLS, out_ds=qssw); */
+```
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 7. 跨表一致性勾稽矩阵
 
-**v3.4 基线**：本域在 SDTMIG v3.4（对应 SDTM v2.0）中为 Findings 域，结构为 “One record per questionnaire per question per time point per visit per subject”，共 **35 个变量**；`QSCAT` 仍为 Req，结果三件套与 `QSDRVFL` 的用法不变。
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `QS.USUBJID ⊆ DM.USUBJID`；`QSDY` 依赖 `DM.RFSTDTC`；`QSLOBXFL` 依赖 `DM.RFXSTDTC`。 |
+| [[SV_受试者访视]] / [[TV_试验访视]] | `VISITNUM`/`VISIT`/`VISITDY` 须与访视体系对齐；同访视多时点用 `QSTPT`/`QSTPTNUM` 区分。 |
+| [[FT_功能测试]] / [[RS_疾病反应与临床分类]] | 严格按 QRS 官方归域（问卷 → QS、任务表现 → FT、反应/临床分类 → RS），禁跨域重复或混装。 |
+| [[LB_实验室检查]] | 同构 Findings 域对照；实验室检验值不进 QS。 |
+| [[AE_不良事件]] / [[CO_评论]] / [[RELREC_记录关系]] | 问卷触发报告的 AE 须独立进入 AE，需要显式关联时使用 `RELREC`。 |
+| [[SUPP_补充限定]] | 拆域时 `SUPPQSCG`/`SUPPQSPI`/`SUPPQSSW` 的 **`RDOMAIN` 仍为 `"QS"`**；用于存语言 `QSLANG`、锚点 `QSANTXLO`/`QSANVLLO`、必要时的评价者信息及版本补充说明。 |
+| ADaM `ADQS` | 复杂插补、较基线变化、权威基线（`ABLFL`）及应答者分析一律在 ADaM 完成。 |
 
-| 变化 | v3.3 | v3.4 | 影响 |
+---
+
+## 8. 常见错误清单、Pinnacle 21 核查与 cSDRG 解释模板
+
+1. **仍按 v3.3 的 34 变量表提交**：保留了已移除的 **`QSEVAL`**，或漏掉新增的 **`QSMETHOD`/`QSEVINTX`**，或把 **`QSLOBXFL`** 的 Core 仍写为 `Perm`（v3.4 为 `Exp`）。
+2. **拆域时改坏 `DOMAIN` 或 `RDOMAIN`**：把 `qscg.xpt` 的 `DOMAIN` 写成 `QSCG`，或把 `suppqscg.xpt` 的 `RDOMAIN` 写成 `QSCG`（均必须保持 **`QS`**）。
+3. **`QSORRES` 直接存数字分值丢掉原始文字**：如李克特量表直接放 `5` 而不放 `Slightly agree`，无法核对转录与反向计分。
+4. **混合 `Origin` 未在 Define-XML 做 VLM 拆分**：单题为 `Collected`、总分为 `Derived`（`QSDRVFL = "Y"`），整列笼统填 `Collected` 会引发溯源质疑。
+5. **把未答/逻辑跳题填成 `0` 分或直接删行**：`0` 是最低有效分而非缺失；违反 Section 4.5.1.2 两条 QRS 监管例外。
+6. **`QSSTAT = "NOT DONE"` 却有结果，或未填 `QSREASND`**（含逻辑跳题漏填原因）。
+7. **把 `QSCAT` 留空或写法不统一**：Req 变量空值触发 Error；混用 `EQ5D`/`EQ-5D-5L`。
+8. **`QSTESTCD` 超 8 字符/不在专属 codelist；`QSTEST` 超 40 字符未截短**。
+9. **`QSMETHOD` 使用非 `(QRSMTHOD)` 受控词或误填评分方法**。
+10. **忽略反向计分题或量表版本/语言差异**：应在 cSDRG 记录所用 CT 版本、量表版本、施测语言与评分手册依据。
+11. **cSDRG 必写要点**：拆域清单（如 `QSCG`/`QSPI`/`QSSW` 均属于 `DOMAIN=QS`）、各量表 `QSCAT`/版本/语言/计分规则、单题 vs 派生总分的 `QSDRVFL` 与 VLM `Origin` 说明、CRF 全条目保留与逻辑跳题 `QSREASND` 策略、`QSMETHOD` 与 `QSEVINTX` 启用情况、以及 `QSEVAL` 已移除的说明。
+
+---
+
+## 9. SDTMIG v3.4 vs v3.3 完整差异对照
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
 |---|---|---|---|
-| 新增变量 | — | `QSMETHOD`（Record Qualifier，Perm，C158113） | 可区分纸笔/电子/访谈等施测方式 |
-| 新增变量 | — | `QSEVINTX`（Timing，Perm） | 回顾区间可用文字表达，补充 `QSEVLINT` |
-| 删除变量 | `QSEVAL` | — | 变量表与 define 中删除该列，正文不再引用 |
-| Core 变化 | `QSLOBXFL` Perm | `QSLOBXFL` Exp | define 中 Core 必须改为 Exp |
-| 变量数 | 34 | 35 | 变量表 +2/−1 |
-| CT | QRS codelists 旧版 | 随 CT 版本更新 | 核对各量表 supplement 与 `(QSCAT)` 术语版本 |
+| **变量总数** | 34 个 | **35 个**（**`+QSMETHOD`、`+QSEVINTX`、`-QSEVAL`**） | 删 `QSEVAL`，评估并补齐 `QSMETHOD`/`QSEVINTX` |
+| **新增 `QSMETHOD`** | 无 | Perm，Record Qualifier，绑定 **`(QRSMTHOD)`（`C158113`）** | 对齐锁定版 CT；如 `VISUAL ANALOG SCALE (100 MM)` |
+| **新增 `QSEVINTX`** | 无 | Perm，Timing | 无法用 ISO 8601 duration 表达的回顾窗填此列 |
+| **移除 `QSEVAL`** | 存在 | **移除**，QRS Assump 8 **禁 `--EVAL`/`--EVALID`** | 彻底删除；确需评价者放 `SUPPQS` |
+| **`QSLOBXFL` Core** | Perm | **Exp** | Define-XML Core 必改 `Exp` 并确保派生逻辑 |
+| **4.1.7.1 拆域示例** | 旧版示例 | 更新为 **`QSCG`/`QSPI`/`QSSW`** 与 **`SUPPQSCG`/`SUPPQSPI`/`SUPPQSSW`** | 按单 `QSCAT` 拆域，保持 `DOMAIN`/`RDOMAIN = "QS"` |
+| **4.1.8.2 混合 `Origin`** | 笼统描述 | 明确以 **QS** 举例：单题采集 + 总分派生须用 **VLM** 声明 `Origin` | Define-XML `ValueLevel` 分项标注 |
+| **4.5.1.2 监管例外** | 无 | **新增**：保留 CRF 全部条目；**逻辑跳题填 `QSREASND`** | ETL 保留跳过行并填 `QSREASND` |
+| **域级版本号 / ISO 格式** | 有 / `ISO 8601` | **取消域级版本** / 细化为 `datetime or interval`、`duration` | 更新 Define-XML 头与格式声明 |
+| **原文笔误提示** | — | `EPOCH` CDISC Notes 误印为 `physical exam finding` | Spec 中按 QS 实际含义表述 |
 
-**从 v3.3 升级到 v3.4 的动作**：删 `QSEVAL` 列并清理 define/注释；补 `QSMETHOD`、`QSEVINTX` 两列；把 `QSLOBXFL` 的 Core 改为 Exp；按 `structures.txt` 复核 Key（含 `QSTPTREF`）；核对各量表 `QSTESTCD`/`QSTEST` 的 CT 版本与 `QSCAT` 的 value-level metadata。
+---
+
+## 10. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 章节 / 内容 | PDF 页码 |
+|---|---|
+| 3.2.1 Dataset-level Metadata（QS 行与默认 Key） | p.19 |
+| 4.1.7.1 Example of Splitting Questionnaires（`QSCG`/`QSPI`/`QSSW` + `SUPP`） | p.24–26 |
+| 4.1.8.2 Origin Metadata for Records（VLM 混合 `Origin`） | p.26 |
+| 4.5.1.2 Tests Not Done（新增两条 QRS 监管例外） | p.52 |
+| 6.3.9 QRS Domains 总述 | p.318 |
+| 6.3.9.2 QS Description & Specification（35 变量，含 `QSMETHOD`/`QSEVINTX`） | p.324–326 |
+| QS Assumptions（无专属，全引 QRS Shared Assumptions 1–10） | p.326–328 |
+| QS Example 1：Satisfaction With Life Scale（`SWLS`） | p.328–329 |
+| Appendix E：修订历史（4.1 拆域/Origin、4.5.1.2 例外、全局变更） | p.452–454 |
+
+---
+
+## 11. 进阶自测题（8 道，点击展开核对答案）
+
+> [!question]- 题 1：SDTMIG v3.4 相比 v3.3，QS 域在变量集和 Core 上有哪些变化？
+> 变量数从 34 增至 **35 个**：**新增 `QSMETHOD`**（Record Qualifier，Perm，`(QRSMTHOD)` `C158113`）和 **`QSEVINTX`**（Timing，Perm）；**移除 `QSEVAL`**（QRS Assump 8 严禁使用 `--EVAL`/`--EVALID`）；`QSLOBXFL` 的 Core 为 **`Exp`**。
+
+> [!question]- 题 2：按 IG Section 4.1.7.1 把 `QS` 拆分为 `QSCG`、`QSPI`、`QSSW` 后，`DOMAIN`、`QSSEQ` 和 `SUPPQSCG.RDOMAIN` 分别怎么填？
+> 三个物理数据集内的 **`DOMAIN` 都必须仍填 `"QS"`**；`QSSEQ` 在各自物理数据集内受试者内唯一；`suppqscg.xpt` 的 **`RDOMAIN` 仍必须填 `"QS"`**（不是 `"QSCG"`）。
+
+> [!question]- 题 3：同一列 `QSSTRESC`/`QSSTRESN` 里既有 CRF 收集的单题回答，又有申办方后台计算的总分（`QSDRVFL = "Y"`），Define-XML 怎么标注 `Origin`？
+> 遵循 **Section 4.1.8.2**：不能在变量级笼统写死 `Collected` 或 `Derived`，必须在 Define-XML 的 **Value-Level Metadata（VLM）** 中按 `QSTESTCD` 逐项拆分，分别标注 `Collected` 与 `Derived`。
+
+> [!question]- 题 4：问卷题干写着“过去 2 年内”和“一生中（Lifetime）”，分别应填入哪个时间变量？
+> “过去 2 年内”能用 ISO 8601 duration 表达，填 **`QSEVLINT = "-P2Y"`**；“Lifetime”无法用 ISO 8601 duration 表达，填 **v3.4 新增的 `QSEVINTX = "LIFETIME"`**。
+
+> [!question]- 题 5：5 级李克特量表中受试者勾选“Slightly agree”（评分手册对应 5 分），`QSORRES`、`QSSTRESC`、`QSSTRESN` 分别填什么？
+> **`QSORRES = "Slightly agree"`**（保留原始 decode 文字）、**`QSSTRESC = "5"`**、**`QSSTRESN = 5`**。切忌把 `5` 直接写进 `QSORRES` 丢掉原始回答文本。
+
+> [!question]- 题 6：第 3 题因为第 2 题选了“否”而按 CRF 跳转规则跳过（未显示给受试者），按 v3.4 Section 4.5.1.2 应该怎么处理？
+> 监管机构可能要求 QRS 保留 CRF 全部条目，且 **QRS 逻辑跳题须填 `QSREASND`**：因此保留第 3 题记录，`QSORRES`/`QSSTRESC`/`QSSTRESN` 留空，**`QSSTAT = "NOT DONE"`**，**`QSREASND = "LOGICALLY SKIPPED"`**（或项目约定的跳题说明）。
+
+> [!question]- 题 7：总分出现在 CRF 上由研究者手填，还是由中心供应商（vendor）直接回传，需要把 `QSDRVFL` 标成 `"Y"` 吗？
+> **不需要。** 按 QRS Shared Assumption 4b-i，CRF 上研究者手填的总分或来自中心供应商/vendor 的总分均视作采集数据（放 `QSORRES`），**`QSDRVFL` 必须留空**；只有**申办方操作性后台派生**的小计/总分才标 **`QSDRVFL = "Y"`**。
+
+> [!question]- 题 8：在 IG 3.4 的 `QS` 规范表中，`EPOCH` 的 CDISC Notes 有什么印刷小笔误？
+> PDF p.325 `EPOCH` 的 Notes 误印为 `"Epoch associated with the observation date/time of the physical exam finding."`（复制自 PE 域忘记改词）；实际建模时按问卷 `QSDTC` 所属试验阶段理解即可。
 
 ---
 
@@ -307,13 +421,15 @@ QS 的每一行 = **某个受试者、某次访视/时间点、某一份问卷�
 - [[05_变量命名与派生规则]]
 - [[06_日期时间与ISO8601]]
 - [[07_受控术语与编码]]
+- [[CT_通用_基础受控术语]]
 - [[DM_人口学]]
 - [[SV_受试者访视]]
 - [[TV_试验访视]]
 - [[LB_实验室检查]]
-- [[RS_疾病反应与临床分类]]
 - [[FT_功能测试]]
+- [[RS_疾病反应与临床分类]]
 - [[AE_不良事件]]
+- [[FA_发现类About总论]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
 - [[09_DefineXML与Pinnacle21]]

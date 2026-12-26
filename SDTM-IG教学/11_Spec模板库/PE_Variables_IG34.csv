@@ -1,0 +1,31 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,PE,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,PE,DOMAIN,Domain Abbreviation,Char,2,PE,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""PE""。"
+3,PE,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须与 DM 一致。
+4,PE,PESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字。
+5,PE,PEGRPID,Group ID,Char,20,,Identifier,Perm,Derived / Assigned,Standard,用于将同一受试者内一组相关体格检查记录关联。
+6,PE,PESPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义参考号，常为 CRF 行号（Ex1 中区分同一体系统多条异常）。
+7,PE,PETESTCD,Body System Examined Short Name,Char,8,*,Topic,Req,CRF / Assigned,Standard,"被检查体系统短名（≤8 字符，无固定官方 Codelist）。如 HEAD、ENT、SKIN；整份体检合并一行时填 ""PHYSEXAM""。"
+8,PE,PETEST,Body System Examined,Char,40,*,Synonym Qualifier,Req,CRF / Assigned,Standard,"被检查体系统全名（≤40 字符）。整份体检合并一行时填 ""Physical Examination""。"
+9,PE,PEMODIFY,Modified Reported Term,Char,200,,Synonym Qualifier,Perm,Assigned,Standard,为编码目的改写后的 PEORRES 文本。⚠️ IG 3.4 提示未来版本拟弃用 --MODIFY。
+10,PE,PECAT,Category for Examination,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,"检查类别，如 ""GENERAL""。"
+11,PE,PESCAT,Subcategory for Examination,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,对 PECAT 的进一步细分。
+12,PE,PEBODSYS,Body System or Organ Class,Char,200,,Record Qualifier,Perm,Derived / MedDRA,Standard,编码后异常所属的 MedDRA SOC。⚠️ IG 3.4 提示未来版本拟限制 --BODSYS 仅用于非临床。
+13,PE,PEORRES,Verbatim Examination Finding,Char,200,,Result Qualifier,Exp,CRF,Standard,"异常发现原始文本；正常无异常固定填 ""NORMAL""；未查须为空且 PESTAT=""NOT DONE""。"
+14,PE,PEORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,CRF,Standard,PEORRES 的原始单位（C71620）；定性体检结论通常为空。
+15,PE,PESTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / MedDRA,Standard,有发现时填词典 PT（已编码）或 PEORRES 原值（未编码）；正常填 NORMAL。PEORRES 为空时 PESTRESC 必空。
+16,PE,PESTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"表示未检查；仅填 ""NOT DONE"" 或空。PEORRES/PESTRESC 有值时必须为空。"
+17,PE,PEREASND,Reason Not Examined,Char,200,,Record Qualifier,Perm,CRF,Standard,未检查原因；与 PESTAT='NOT DONE' 配套，如 SUBJECT REFUSED。
+18,PE,PELOC,Location of Physical Exam Finding,Char,40,(LOC),Record Qualifier,Perm,CRF,Standard,异常解剖部位（C74456），如 FACE、HANDS、ARM。
+19,PE,PELAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF,Standard,偏侧性（C99073）：RIGHT、LEFT、BILATERAL。⚠️ IG 3.4 中 PE 的 PELAT Role 为 Variable Qualifier（与 VS 不同）。
+20,PE,PEMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,CRF,Standard,检查方法（C85492），如 PALPATION、PERCUSSION、AUSCULTATION。
+21,PE,PELOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"RFXSTDTC 之前最后一条非缺失结果标 ""Y""，其余为空。⚠️ PE 中 Core 为 Perm（与 VS/EG 的 Exp 不同）。"
+22,PE,PEBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"仅向后兼容保留（""Y"" 或空）；统计权威基线在 ADaM。"
+23,PE,PEEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF,Standard,"评估者角色（C78735）；仅用于主观评估，如 ""INVESTIGATOR""。"
+24,PE,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床访视数值编号，用于排序，须与 SV/TV 对齐。
+25,PE,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的临床访视名称。
+26,PE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,计划访视研究日（整数）。
+27,PE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所属元素在臂内的计划顺序。
+28,PE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段（C99079）。
+29,PE,PEDTC,Date/Time of Examination,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,体格检查实际日期时间（ISO 8601）；只有日期时不补 T00:00。
+30,PE,PEDY,Study Day of Examination,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的研究日（整数，无第 0 天）。

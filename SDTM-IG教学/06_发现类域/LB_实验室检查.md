@@ -339,6 +339,7 @@ data lb_std;
     _orig_n = input(_numtxt, ?? best32.);
     if not missing(_orig_n) and not missing(factor) then do;
         _std_n = _orig_n * factor;
+        lbstresu = std_unit; /* 来自单位映射字典表的标准 SI 单位 */
         if missing(_op) then do;
             /* 纯数值：同步写入 LBSTRESC 与 LBSTRESN */
             lbstresn = _std_n;
@@ -353,6 +354,7 @@ data lb_std;
     else do;
         /* 定性结果标准化（如 - / NEG / NONE → NEGATIVE） */
         lbstresn = .;
+        lbstresu = ifc(not missing(_orig_n), lborresu, '');
         select (upcase(strip(lborres)));
             when ('-', 'NEG', 'NONE', 'NEGATIVE') lbstresc = 'NEGATIVE';
             when ('+', 'POS', 'POSITIVE')         lbstresc = 'POSITIVE';
@@ -387,7 +389,7 @@ proc sql;
 quit;
 
 proc sort data=lb_pre;
-    by usubjid lbtestcd lbspec lbdtc lbseq;
+    by usubjid lbtestcd lbspec lbdtc _raw_seq;
 run;
 
 data lb_flag;
@@ -399,12 +401,12 @@ data lb_flag;
 run;
 
 proc sort data=lb_flag;
-    by usubjid lbtestcd lbspec _is_pre lbdtc lbseq;
+    by usubjid lbtestcd lbspec _is_pre lbdtc _raw_seq;
 run;
 
 data lb_final;
     set lb_flag;
-    by usubjid lbtestcd lbspec _is_pre lbdtc lbseq;
+    by usubjid lbtestcd lbspec _is_pre lbdtc _raw_seq;
     if _is_pre = 1 and last._is_pre then lblobxfl = 'Y';
     /* 最终按 62 标准变量物理顺序排序并计算 LBSEQ */
 run;
@@ -485,7 +487,7 @@ run;
 | LB Example 3（妊娠试验阴性标准化与男性未做） | 247 |
 | LB Example 4（毒理 `LBTSTOPO`：SCREEN/CONFIRM/QUANTIFY） | 248 |
 | LB Example 5（结合剂 `LBBDAGNT`） | 248 |
-| 通用规则：4.5.1 原值/标准值/不等号/`LBALL` & 4.5.5 `--CLSIG` | 51–56 |
+| 通用规则：4.5.1 原值/标准值/不等号/`LBALL` & 4.5.5 `--CLSIG` | 51–53, 57 |
 | Appendix E（v3.4 相对 v3.3 LB 修订历史，注意 `LBRSLSCL` 勘误） | 457 |
 
 ### 12.2 进阶自测题（10 题，点击展开答案）

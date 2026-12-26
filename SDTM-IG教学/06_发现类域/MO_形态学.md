@@ -1,302 +1,214 @@
-﻿---
-title: MO 形态学（Morphology，v3.4 已退役）
+---
+title: MO 形态学（Morphology，v3.4 正式退役）
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
   - MO
   - 已退役
+  - 迁移指南
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
+created: 2026-12-06
+updated: 2026-12-20
 related:
   - "[[00_SDTM教程总索引]]"
-  - "[[PR_操作与程序]]"
   - "[[CV_心血管系统发现]]"
   - "[[MK_肌肉骨骼系统发现]]"
-  - "[[RP_生殖系统发现]]"
+  - "[[NV_神经系统发现]]"
   - "[[OE_眼科检查]]"
+  - "[[RE_呼吸系统发现]]"
+  - "[[RP_生殖系统发现]]"
+  - "[[UR_泌尿系统发现]]"
+  - "[[TU_肿瘤识别]]"
+  - "[[TR_肿瘤结果]]"
+  - "[[PR_操作与程序]]"
+  - "[[SC_受试者特征]]"
+  - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
-created: 2026-12-06
+  - "[[09_DefineXML与Pinnacle21]]"
+  - "[[10_版本差异_v3.3与v3.4]]"
 ---
 
-# MO 形态学（Morphology，v3.4 已退役）
+# MO 形态学（Morphology，v3.4 正式退役）
 
-> 一句话：**MO 在 SDTMIG v3.4 已退役（decommission），v3.4 项目不得提交；本笔记只用于读取旧数据、理解旧 spec 和做迁移。** MO 曾用于记录“肉眼或影像/内镜能看到的形态”——器官大小、体积、宽度、质量、解释结论等；v3.4 起这些发现应放入按身体系统划分的 Findings 域（CV/MK/NV/OE/RE/UR/RP 等）。
->
-> 读者定位：零基础。读完能看懂 v3.3 历史 MO 的 spec、知道它为什么在 v3.4 退役、能判断一个形态学结果在旧数据里为什么进了 MO，以及在 v3.4 迁移时该归到哪个身体系统域。
+> [!CAUTION] Decommissioned — SDTMIG v3.4 严禁提交 `mo.xpt`！
+> - `MO`（Morphology）已在 **SDTMIG v3.4 Section 6.3.6（PDF p.285）与 Appendix E（PDF p.452）** 中**正式退役（decommissioned）**，**不在 v3.4 合法数据集清单中**。
+> - **没有 `MO_Variables_IG34.csv`**：为防止误建退役域，本教程 Spec 模板库**故意不提供** `MO` 的 v3.4 变量 CSV。新项目必须直接采用对应的身体系统发现域（`CV` / `MK` / `NV` / `OE` / `RE` / `RP` / `UR`）或自定义身体系统域。
+> - 本篇唯一用途：**① 说明官方退役理由与过渡期兼容规则；② 提供“MO → 7 大身体系统域”完整迁移映射表（含目标域变量坑点）；③ 辅助读懂 v3.2/v3.3 历史数据与撰写 cSDRG 迁移说明。**
 
-分类：发现类域（v3.4 已退役） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[PR_操作与程序]]、[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[RP_生殖系统发现]]、[[OE_眼科检查]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
-
----
-
-## 1. 用途与适用场景
-
-> **版本定位**：本章描述的是 **v3.3 及更早版本**的 MO 用途。**v3.4 项目一律不得使用 MO**；如果当前项目是 v3.4，请直接跳到第 8 节看迁移去向，不要按本章建域。
-
-MO（Morphology）属于 **Findings（发现类）**，原文定义为“关于生物体或其各部分形态与结构的科学”，具体承载：
-
-- **肉眼可见**的形态结果：大小、形状、颜色、异常；
-- 通过**影像模态**（MRI、CT、超声）、**内镜**或其他技术观察到的宏观结果；
-- 器官/部位的测量：体积（Volume）、面积（Area）、宽度（Width）、长度（Length）、深度（Depth）、质量（Mass）；
-- 影像的总体解释：正常/异常（Interpretation）；
-- 其他形态学描述：病灶数量、血管数量等。
-
-**什么时候曾用 MO（v3.3 及更早，仅历史）**：
-
-- 研究按 SDTMIG v3.3 或更早版本提交（历史项目），且形态学结果不属于某个专门的身体系统域；
-- 结果是“看到的结构/尺寸/形态”，不是“功能指标”（如射血分数、肺功能）；
-- 不是以病灶/肿瘤为主要研究对象、需要长期追踪的场景。
-
-**什么时候不用 MO（v3.4 一律不用；旧项目也应按下列边界分流）**：
-
-- **肿瘤/病灶是研究主要兴趣**，需要识别和追踪 → [[TU_肿瘤识别]] / [[TR_肿瘤结果]]。原文明确：MO 不用于“lesions or tumors are of primary interest and are identified and tracked throughout the study”。
-- **操作本身**（内镜、活检、影像检查过程）→ [[PR_操作与程序]]；MO 只记录操作看到的形态结果。
-- **功能检查**（心电图、超声多普勒血流、肺功能）→ 对应的身体系统/功能域，如 [[CV_心血管系统发现]]、[[RE_呼吸系统发现]]。
-- **受试者固有特征**（眼色、胎记等）在旧版本曾放 [[SC_受试者特征]]；v3.3 过渡期可按 MO 的形态学检查处理；**v3.4 应归入相应身体系统域，或按项目定义保留在 SC**，不要再新建 MO。
-- **临床前数据**：SENDIG 有独立的 MA（Macroscopic Findings）和 OM（Organ Measurements），不要用临床 MO 去套。
-- **v3.4 项目**：MO 已退役，不能用；改用 CV/MK/NV/OE/RE/UR/RP 等身体系统域。
-
-> **零基础提示：MO 为什么会被“退役”？**
-> 最初设计时想把“形态（morphology）”和“生理/功能（physiology）”拆成两套域：形态进 MO，功能进各身体系统域。后来发现二者在真实数据里很难分开（比如心脏“壁厚”是形态，“射血分数”是功能，但常在同一次超声里产生），拆开既费劲又没什么额外价值。于是 CDISC 决定把身体系统域扩展成“形态 + 功能”都能装，并逐步废弃 MO。v3.3 是“MO 与身体系统域并存”的过渡版本，所以同一个形态结果可能有两种合法放法；v3.4 只剩身体系统域。
+分类：发现类域（**v3.4 已退役**） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 承接域：[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
 
 ---
 
-## 2. 数据集结构
+## 1. 生命周期与官方退役理由（PDF p.285 & p.452）
 
-> **历史表说明**：本章结构与变量描述的是 **v3.3 的 MO**。v3.4 已没有 MO 域，`mo.xpt` 不得出现在 v3.4 提交中；本章只用于读取旧数据或设计迁移方案。
+### 1.1 版本演进时间轴
 
-| 项目 | 内容 |
-|---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `mo.xpt` |
-| 数据集 Label | Morphology — Findings |
-| 结构（one record per …） | **One record per Morphology finding per location per time point per visit per subject**（每个受试者、每次访视、每个时间点、每个部位、每项形态学发现一行） |
-| Key | `STUDYID, USUBJID, MOSEQ`；业务上常用 `USUBJID + MOTESTCD + MOLOC + MOLAT + MODTC` 识别 |
-| 是否有 `--SEQ` | **有**，`MOSEQ`，Req |
-| 典型记录量级 | 影像研究可较多（一次 MRI 十几条测量），一般研究几条到几十条 |
-| 排序 | 通常按 `USUBJID, MODTC, MOLOC, MOTESTCD, MOSEQ` |
-| 变量前缀 | `MO` |
+| SDTMIG 版本 | `MO` 状态 | 允许的建模策略 |
+|---|---|---|
+| v3.2 | **引入** | 曾计划将“形态学（`MO`）”与“生理学（身体系统域）”分域存储 |
+| v3.3 | **过渡共存** | `MO` 与身体系统域同时存在，形态学结果**可二选一**；`MOTESTCD`/`MOTEST` 官方 CT 已移除 |
+| **v3.4** | **正式退役（Decommissioned）** | **严禁提交 `mo.xpt`！** 全部非肿瘤形态学结果必须迁入对应的身体系统发现域（`CV`/`MK`/`NV`/`OE`/`RE`/`RP`/`UR`）或自定义身体系统域 |
 
-**一句话判断“什么进、什么不进”**：v3.3 中，主题是“肉眼/影像/内镜看到的形态或尺寸”，且不属于肿瘤追踪、不是操作过程本身，就进 MO；v3.4 中则按身体系统归入 CV/MK/NV/OE/RE/UR 等域。
+### 1.2 官方退役理由（逐义翻译自 Appendix E p.452 / Section 6.3.6 p.285）
 
-**结构上的关键点**：
+> *When the Morphology domain was introduced in SDTMIG v3.2, the SDS Team planned to represent morphology and physiology findings in separate domains: morphology findings in the MO domain and physiology findings in separate domains by body systems. Since then, the team found that separating morphology and physiology findings was more difficult than anticipated and provided little added value. This led to the decision to expand the body system-based domains to cover both morphology and physiology findings and to deprecate MO in SDTMIG v3.4.*
 
-1. 一个部位可以有多项测量（体积、宽度、长度），每项一行，用 `MOTESTCD` 区分。
-2. 成对器官（左/右肾、左/右心房）必须用 `MOLAT` 区分，否则同 `MOTESTCD` 的记录无法解释。
-3. 影像文件本身不进 MO；`MOXFN` 只放外部文件路径，或用 `MOREFID` 与 DI/DU 关联。
+用大白话讲，核心原因只有两条：
+1. **“形态”和“生理/功能”在真实临床数据中很难切干净**：例如心脏超声一次检查同时产出血流射血分数（生理）和室壁厚度（形态），硬拆到两个域既增加建模与审阅成本，又割裂上下文。
+2. **拆分几乎没有额外价值**：把各身体系统域扩展成“同时装生理 + 形态”更加自然直观，也能让审阅者在同一器官域内一次看全该系统的结构与功能信息。
 
----
+### 1.3 过渡期兼容规则（v3.2 / v3.3 旧项目）
 
-## 3. 变量逐个说明
-
-> **这是 v3.3 的历史变量表，v3.4 不可用。** 下列 44 个变量只对应旧的 MO 域规范，**不是 v3.4 的标准域**；v3.4 项目不能建 `mo.xpt`、也不能照搬这套变量。保留本表的目的，是让读者在读旧数据/旧 define 时能对上变量，并为迁移做映射。
-
-按 v3.3 原文规范表顺序，全部 44 个变量逐一列出，`Perm` 变量不省略。
-
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `MO` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| MOSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一 |
-| MOGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 同一部位/同一次检查的多条记录编组 |
-| MOREFID | Reference ID | Char | Identifier | Perm | 影像/操作编号 | 内部或外部操作标识；示例中用于与 DU 的 `DUGRPID` 做 RELREC |
-| MOSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方编号 | CRF 行号或系统行标识 |
-| MOLNKID | Link ID | Char | Identifier | Perm | 自由文本 | 把结果与产生它的操作（PR）关联 |
-
-### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MOTESTCD | Test or Examination Short Name | Char | Topic | Req | `*` | 形态学检查短名，≤8 字符，如 `VOLUME`、`AREA`、`WIDTH`、`LENGTH`、`DEPTH`、`MASS`、`INTP`、`NUMDVSL` |
-| MOTEST | Test or Examination Name | Char | Synonym Qualifier | Req | `*` | 对应全名，≤40 字符，如 `Volume`、`Interpretation`、`Number of Diseased Vessels` |
-| MOCAT | Category for Test | Char | Grouping Qualifier | Perm | `*` | 跨受试者的记录大类 |
-| MOSCAT | Subcategory for Test | Char | Grouping Qualifier | Perm | `*` | 对 `MOCAT` 的再细分 |
-
-> **重要**：原文 Assumptions 明确，`MOTESTCD` 和 `MOTEST` 的 CDISC 受控术语 codelist 已经**被移除**（因为 MO 要退役）。在 v3.3 历史项目中，这两个变量曾可用申办方自定义值，但同一研究内必须一致、可解释；不要期待能在最新 CT 包里查到 `VOLUME` 等代码。
-
-### 3.3 结果类（Result Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MOORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始文本/数值 | 原始结果，如 `20`、`NORMAL`、`2` |
-| MOORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)` | `MOORRES` 的原始单位，如 `cm2`、`ml`、`mm`、`g` |
-| MOSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准化文本 | 标准化后的字符结果 |
-| MOSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | 数值结果从 `MOSTRESC` 复制；定性结果留空 |
-| MOSTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)` | `MOSTRESC`/`MOSTRESN` 的标准单位 |
-| MOSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 检查未做/未测量时填 `NOT DONE` |
-| MOREASND | Reason Test Not Performed | Char | Record Qualifier | Perm | 自由文本 | 如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED` |
-| MOXFN | External File Path | Char | Record Qualifier | Perm | 文件路径 | 指向影像/原始报告等外部文件 |
-| MONAM | Vendor Name | Char | Record Qualifier | Perm | 自由文本 | 提供结果的实验室/影像中心/供应商 |
-
-### 3.4 部位与方法类（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MOPOS | Position of Subject | Char | Record Qualifier | Perm | `(POSITION)` | 测量/检查时受试者的体位，如 `SUPINE`、`STANDING`、`SITTING`；结果受体位影响时填 |
-| MOLOC | Location Used for Measurement | Char | Record Qualifier | Perm | `(LOC)` | 测量部位，如 `BRAIN`、`KIDNEY`、`LIVER`、`HEART, ATRIUM` |
-| MOLAT | Specimen Laterality within Subject | Char | Variable Qualifier | Perm | `(LAT)` | 左右侧，如 `LEFT`、`RIGHT`、`BILATERAL` |
-| MODIR | Specimen Directionality within Subject | Char | Variable Qualifier | Perm | `(DIR)` | 方向，如 `DORSAL`、`PROXIMAL` |
-| MOPORTOT | Portion or Totality | Char | Variable Qualifier | Perm | `(PORTOT)` | 整体/部分，如 `ENTIRE`、`PARTIAL` |
-| MOMETHOD | Method of Procedure Test | Char | Record Qualifier | Perm | `(METHOD)` | 检查方法，如 `MRI`、`CT SCAN`、`ULTRASOUND` |
-| MOANMETH | Analysis Method | Char | Record Qualifier | Perm | `*` | 得到汇总结果的分析方法，如 `STEREOLOGY` |
-
-### 3.5 标志与评估者类（Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MOLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 暴露前最后一次非缺失观测 |
-| MOBLFL | Baseline Flag | Char | Record Qualifier | **Exp** | `(NY)`：`Y` 或空 | 基线标志；为向后兼容保留，统计基线以 ADaM 为准 |
-| MODRVFL | Derived Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 派生记录标志；派生时 `MOORRES` 可为空，`MOSTRESN` 放派生值 |
-| MOEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)` | 评估者角色，如 `INVESTIGATOR`、`ADJUDICATION COMMITTEE`、`VENDOR` |
-
-### 3.6 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 方案访视名 | 访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划研究日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所处元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 观察所属试验阶段 |
-| MODTC | Date/Time of Test | Char | Timing | Exp | ISO 8601 | 检查日期时间 |
-| MODY | Study Day of Test | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` 的研究日 |
-| MOTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本 | 计划时间点名称，如 `Start`、`5 min post` |
-| MOTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | 时间点排序用 |
-| MOELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 相对参考点的计划经过时间 |
-| MOTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本 | 时间点参考，如 `PREVIOUS DOSE`、`PREVIOUS MEAL` |
-| MORFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | 参考时间点的实际日期时间 |
-
-### 3.7 易混变量补充
-
-- **`MOORRES`/`MOSTRESC`/`MOSTRESN`**：原始值 → 标准文本 → 标准数值。`NORMAL` 只到 `MOSTRESC`；体积/面积等数值才进 `MOSTRESN`。
-- **`MOLOC` vs `MOLAT` vs `MOPORTOT`**：`MOLOC` 是“哪个器官/部位”，`MOLAT` 是“左还是右”，`MOPORTOT` 是“整个还是部分”。三者可以同时有值，例如 `HEART, LEFT VENTRICLE` + `LEFT` + `ENTIRE`。
-- **`MOMETHOD` vs `MOANMETH`**：前者是“怎么做的检查”（MRI、CT），后者是“怎么从原始数据算出汇总值”（STEREOLOGY）。不是所有记录都有 `MOANMETH`。
-- **`MOREFID` vs `MOLNKID`**：`MOREFID` 是影像/操作的参考号（示例中与 DU 的 `DUGRPID` 做 RELREC）；`MOLNKID` 是把形态结果与 PR 操作关联的链接 ID。
-- **`MOXFN` vs `MOREFID`**：`MOXFN` 是外部文件路径；`MOREFID` 是业务标识。不要把影像文件路径塞进 `MOREFID`。
-- **`MOTESTCD`/`MOTEST` 无 CT**：v3.3 的这两个 codelist 已从 CDISC CT 移除，值由申办方定义；define 中要说明自定义 codelist。
+- 对于**采用同时包含 `MO` 和身体系统域的旧版 SDTMIG（如 v3.2 / v3.3）**准备的数据：形态学发现可以放在 `MO`，**也可以**放在对应的身体系统生理/形态域（同一研究内建议保持一致，避免一半放 `MO`、一半放身体系统域）。
+- 如果旧项目或 v3.4 项目需要表示**标准 IG 尚未收录的解剖系统**（如消化系统、内分泌系统、肝脏等），**允许使用自定义身体系统域（custom body system-based domain）**，而不是退回 `MO`。
 
 ---
 
-## 4. 关键派生规则（历史规则与迁移提示）
+## 2. 核心：MO → 7 大身体系统域完整迁移映射表
 
-> 以下规则描述的是 **v3.3 历史 MO 的派生逻辑**，用于读懂旧数据；**不是让你在 v3.4 新建 MO**。v3.4 项目请按第 8 节迁移到身体系统域。
+**迁移铁律：按“解剖部位 / 身体系统”决定去向，绝不按“检查方法（CT/MRI/超声）”决定去向！**
 
-1. **先判断版本与域的选择（最重要）**：v3.3 及更早的历史项目曾可用 MO，也可按当时的身体系统域表示形态结果；**v3.4 项目不能用 MO**，必须用 CV/MK/NV/OE/RE/UR/RP 等身体系统域。旧项目同一研究内要保持一致，不能一半进 MO、一半进身体系统域（除非方案/define 明确说明）。新项目不要因为本笔记存在就继续用 MO。
-2. **记录何时创建**：每项形态学发现、每个部位、每个时间点建一条。一次 MRI 测了 7 个部位，就是 7 条（或按 `MOTESTCD` 更多）。
-3. **`MOTESTCD`/`MOTEST` 映射**：使用项目自定义但语义清晰的短名/全名（`VOLUME`/`Volume`、`AREA`/`Area`、`WIDTH`/`Width`、`LENGTH`/`Length`、`MASS`/`Mass`、`INTP`/`Interpretation`）。`MOTESTCD` ≤8 字符且不能以数字开头。
-4. **结果三件套**：`MOORRES` 保留原始值；`MOSTRESC` 标准化；数值结果才进 `MOSTRESN`。定性结果（`NORMAL`/`ABNORMAL`）只到 `MOSTRESC`。
-5. **单位换算**：`cm2`、`ml`、`mm`、`g` 等原始单位映射到 `MOSTRESU`；换算因子在 define 中可追溯。`MOSTRESN` 必须与 `MOSTRESU` 配套。
-6. **部位与侧别**：`MOLOC` 必尽量填；成对器官必须用 `MOLAT`。同一 `MOTESTCD` + `MOLOC` 出现多条时，`MOLAT`/`MODIR`/`MOPORTOT` 是区分键。
-7. **`MOPOS` 体位**：当测量结果受体位影响（如心脏、肾脏）时填 `SUPINE`/`STANDING`/`SITTING`，否则可空。
-8. **`MOSTAT`/`MOREASND`**：检查未做、设备故障、受试者拒绝时，建记录并填 `NOT DONE` + 原因；结果变量全空。
-9. **派生记录**：如体积由立体学（STEREOLOGY）估算，`MODRVFL=Y`、`MOORRES` 可空、`MOSTRESN` 放派生值，`MOANMETH=STEREOLOGY`。
-10. **基线标志**：`MOLOBXFL` 按 `USUBJID + MOTESTCD + MOLOC + MOLAT` 分组，取 `MODTC < RFXSTDTC` 的最后非缺失值置 `Y`；`MOBLFL` 按 SAP 基线定义置 `Y`，同组一般只有一条。
-11. **日期与 `MODY`**：`MODTC` 是检查日期；`MODY = MODTC - RFSTDTC`，无 0，日期不完整不计算。
-12. **与操作关联**：若同时收集了 PR（如内镜、影像操作），用 `MOLNKID` 或 [[RELREC_记录关系]] 关联；若没收集 PR，只交 MO 即可，不必硬造 PR。
-13. **与设备关联**：使用 DI/DU 记录影像设备时，`MOREFID` 与 `DUGRPID` 做 RELREC（原文示例），把形态结果绑到具体设备参数。
-14. **不要用 MO 做肿瘤追踪**：病灶识别/测量走 TU/TR；MO 只做“顺带发现的形态”。
-15. **旧数据迁移**：以前放 SC 的“Eye Color”等形态特征，v3.3 起应映射为 MO 的 test；迁移时注意 `MOTESTCD` 自定义 codelist 的一致性。
-
----
-
-## 5. 与其他域的关系
-
-- **与 [[DM_人口学]]**：`USUBJID`、`STUDYID` 一致；`MODY`、`VISITDY`、`EPOCH` 以 `RFSTDTC` 为基准；`MOLOBXFL` 以 `RFXSTDTC` 为界。
-- **与 [[PR_操作与程序]]**：形态结果常来自某项操作（内镜、影像、穿刺）。操作信息放 PR，形态结果放 MO；两者用 `MOLNKID` 或 [[RELREC_记录关系]] 关联。若只收集了形态结果、没收集操作，PR 可以不建。
-- **与 [[CV_心血管系统发现]] / [[MK_肌肉骨骼系统发现]] / [[NV_神经系统发现]] / [[OE_眼科检查]] / [[RE_呼吸系统发现]] / [[UR_泌尿系统发现]] / [[RP_生殖系统发现]]**：这些是按身体系统划分的 Findings 域，v3.4 起承接原 MO 的形态学结果（RP 承接生殖系统形态学发现）。v3.3 中它们与 MO 并存；**v3.4 中 MO 已退役，只剩这些身体系统域**，迁移时按解剖部位/系统归入对应域。
-- **与 [[TU_肿瘤识别]] / [[TR_肿瘤结果]]**：肿瘤病灶的识别与测量走 TU/TR，不用 MO。
-- **与 [[SC_受试者特征]]**：受试者固有形态特征（如眼色）在旧版本放 SC，v3.3 起按 MO 处理；迁移时不要重复放两处。
-- **与 DI/DU（器械标识/器械使用）**：影像设备参数放 DI/DU，形态测量放 MO，二者用 `MOREFID`↔`DUGRPID` 做 RELREC。
-- **与 [[SUPP_补充限定]]**：MO 没有标准变量承载的细节（如影像序列号、读片软件、额外方法学）放 SUPP--。
-- **与 [[RELREC_记录关系]]**：MO 与 PR、DU、TU 等需要精确配对时使用；能靠 `MOREFID`/`MOLNKID` 唯一对应时可不建。
-
----
-
-## 6. 完整示例记录（v3.3 历史示例）
-
-> **注意**：下表是 **v3.3 的 MO 历史示例**，只用于帮助理解旧数据长什么样；v3.4 项目不能按此提交 `mo.xpt`。迁移时应把脑部形态学结果改放到 [[NV_神经系统发现]] 等对应身体系统域。
-
-下面演示一名受试者（`ABC-001-001`）在筛查期做脑部 MRI 的 5 条形态学记录：总体解释、全脑体积、左/右海马体积、脑室体积。
-
-| STUDYID | DOMAIN | USUBJID | MOSEQ | MOREFID | MOTESTCD | MOTEST | MOORRES | MOORRESU | MOSTRESC | MOSTRESN | MOSTRESU | MOLOC | MOLAT | MOMETHOD | MOEVAL | VISITNUM | VISIT | MODTC | MODY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | MO | ABC-001-001 | 1 | IMG-0001 | INTP | Interpretation | NORMAL | | NORMAL | | | BRAIN | | MRI | INVESTIGATOR | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | MO | ABC-001-001 | 2 | IMG-0001 | VOLUME | Volume | 1200 | mL | 1200 | 1200 | mL | BRAIN | | MRI | | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | MO | ABC-001-001 | 3 | IMG-0001 | VOLUME | Volume | 2725 | mL | 2725 | 2725 | mL | HIPPOCAMPUS | LEFT | MRI | | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | MO | ABC-001-001 | 4 | IMG-0001 | VOLUME | Volume | 2685 | mL | 2685 | 2685 | mL | HIPPOCAMPUS | RIGHT | MRI | | 1 | SCREENING | 2024-02-25 | -5 |
-| ABC-001 | MO | ABC-001-001 | 5 | IMG-0001 | VOLUME | Volume | 7505 | mL | 7505 | 7505 | mL | BRAIN VENTRICLE | | MRI | | 1 | SCREENING | 2024-02-25 | -5 |
-
-**这个例子在演示什么**：
-
-- 行 1：总体解释 `NORMAL` 是定性结果，只到 `MOSTRESC`，`MOSTRESN` 为空；`MOEVAL=INVESTIGATOR` 因为这是主观判读。
-- 行 2–5：同一影像（`MOREFID=IMG-0001`）的多个部位体积，用 `MOLOC` 区分；海马是成对结构，用 `MOLAT` 区分左右。
-- 数值体积同时有 `MOORRES`、`MOSTRESC`、`MOSTRESN`，单位 `mL`。
-- `MODTC=2024-02-25`、`RFSTDTC=2024-03-01`，故 `MODY=-5`（给药前）。
-- 注意：本表 `MOTESTCD`/`MOTEST` 是项目自定义值，因为 v3.3 的 MO CT 已被移除。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **v3.4 项目仍提交 MO**：v3.4 已退役 MO，P21 会报“domain 不在该 IG 版本”。应改用 CV/MK/NV/OE/RE/UR/RP 等身体系统域。
-2. **同一研究混用 MO 与身体系统域**：同一类形态结果一半在 MO、一半在 CV/RE，审阅者无法汇总。项目开始前就要定好边界。
-3. **把肿瘤病灶放进 MO**：原文明确 MO 不用于主要兴趣的病灶/肿瘤追踪，应走 TU/TR。
-4. **`MOTESTCD` 超过 8 字符或含非法字符**：如 `LEFT_VENTRICLE_VOLUME`。
-5. **`MOTEST` 超过 40 字符**。
-6. **`MOTESTCD`/`MOTEST` 在 define 中没有自定义 codelist**：因为 CDISC 已移除 MO 的 CT，项目必须自己声明，否则 P21/审阅者无法验证。
-7. **成对器官缺 `MOLAT`**：左/右肾、左/右海马出现两条同 `MOTESTCD`/同 `MOLOC` 的记录却无法区分。
-8. **定性结果塞进 `MOSTRESN`**：`NORMAL`、`ABNORMAL` 进入数值变量。
-9. **`MOSTAT=NOT DONE` 但 `MOORRES` 有值**：状态与结果矛盾。
-10. **派生体积没标 `MODRVFL=Y`**：审阅者无法区分实测与立体学估算。
-11. **`MODY` 出现 0 或日期不完整硬算**：`MODTC=RFSTDTC` 应为 1。
-12. **`MOXFN` 填了业务编号**：`MOXFN` 是文件路径，业务编号应放 `MOREFID`。
-13. **`MOREFID` 与 DU 的 RELREC 关联键错**：原文示例用 `MOREFID=DUGRPID`，不是随意拼接。
-14. **把功能指标放进 MO**：如射血分数、肺活量；这些应进对应身体系统/功能域。
-15. **旧 SC 数据迁移重复**：眼色等特征既留在 SC 又进了 MO。
-16. **`MOPOS` 滥填**：与测量无关时填体位，反而造成噪音。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：SDTMIG v3.4 的 Findings 域清单中**没有 MO**。`mo.xpt` 不是 v3.4 的标准数据集，v3.4 项目不得提交；本笔记第 2–6 节的 MO 结构、44 个变量和示例，全部是 **v3.3 的历史表**，只用于读旧数据/做迁移。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 原 `MO` 典型内容 / 解剖部位 | v3.4 目标域 | 数据集文件 | 官方变量数 & 关键差异提示（防直接改前缀踩坑！） |
 |---|---|---|---|
-| 域是否存在 | 存在，可作为形态学发现域 | **已退役（decommission），不存在** | v3.4 项目不得建 `mo.xpt`；P21 会报“域不在该 IG 版本” |
-| 引入/退役时间 | v3.2 引入，v3.3 沿用 | v3.4 正式退役 | 旧数据仍可读；新项目必须迁移 |
-| 形态学发现去向 | MO 与身体系统域并存，可二选一 | 按解剖部位/系统迁入 **CV、MK、NV、OE、RE、UR、RP** 等身体系统域 | 迁移的核心工作：按器官/系统确定目标域 |
-| `MOTESTCD`/`MOTEST` CT | 因退役决定，CDISC CT 已移除，需申办方自定义 | 不再有 MO 的 CT | 迁移时把自定义 test 映射到目标域的 `--TESTCD`/`--TEST` |
-| 变量表 | 44 个变量（本笔记第 3 节） | 不可用 | 保留本表只为读旧 define；不能照搬到新域 |
+| 心脏瓣膜/腔室尺寸、室壁厚度、血管内径、斑块形态、病变血管数（`NUMDVSL`） | [[CV_心血管系统发现]] | `cv.xpt` | **42 变量**（含 `CVLOC`/`CVLAT`/`CVDIR`/`CVMETHOD` 与 `CVPOS`；无 `FOCID`；`CVLOBXFL`=`Exp`） |
+| 骨骼密度/几何尺寸、关节间隙宽度、软骨厚度、骨折形态学定量 | [[MK_肌肉骨骼系统发现]] | `mk.xpt` | **42 变量**（含 `MKLOC`/`MKLAT`/`MKDIR`/`MKMETHOD` 与 `MKPOS`；官方 Keys 含 `MKLOC`/`MKLAT`；`MKLOBXFL`=`Exp`） |
+| 全脑体积、左右海马体积、脑室体积、皮层厚度、白质病变体积、脑 MRI 判读 | [[NV_神经系统发现]] | `nv.xpt` | **42 变量**（★ 有 `FOCID`，**无 `NVPOS`**；**`NVLOBXFL` 为 `Perm`**；官方 Keys 含 `NVTPTNUM`/`NVLOC`） |
+| 视网膜厚度（OCT）、视盘形态、角膜地形/厚度、眼轴长度、眼底影像判读 | [[OE_眼科检查]] | `oe.xpt` | **52 变量**（专有眼科结构，注意 `OD`/`OS`/`OU` 与 `OELAT` 及 `FOCID` 配合） |
+| 肺结节外形态测量（非肿瘤追踪）、气管/支气管内径、胸腔/肺容积影像测量 | [[RE_呼吸系统发现]] | `re.xpt` | **47 变量**（显式含 `SPDEVID` 等肺功能与影像相关列；按 `RETESTCD` 对齐） |
+| 子宫大小、子宫内膜厚度、卵巢体积、睾丸体积等生殖器官形态学测量 | [[RP_生殖系统发现]] | `rp.xpt` | **36 变量**（★ 高危坑点：**不含 `RPLOC`、`RPLAT`、`RPMETHOD`、`RPSPEC`**！不得直接把 `MOLOC`/`MOLAT`/`MOMETHOD` 改前缀搬入） |
+| 肾脏长/宽/体积、肾动脉/静脉数量、肾血肿/手术损伤标志、膀胱壁厚度 | [[UR_泌尿系统发现]] | `ur.xpt` | **43 变量**（含 `URLOC`/`URLAT`/`URDIR`/`URMETHOD`；**不含 `URSPEC`/`URSPCUFL`**；官方 Keys 含 `URLOC`/`URLAT`/`URDIR`） |
+| **其他未覆盖系统**（如肝脏、脾脏、胰腺、胃肠道、甲状腺等非肿瘤形态测量） | **自定义身体系统域** | `x*.xpt` / `y*.xpt` / `z*.xpt` | 遵循 IG 3.4 Section 2.6（域名规则，优先查阅 CDISC 域缩写 CT 与 TAUG 是否已有预留缩写如 `LI`/`GI`/`IG` 等；按 Findings 一般规则与 Section 6.3.7.1 通用模板构建，并在 Define-XML/cSDRG 说明） |
+| **主要研究对象为肿瘤/病灶**（需识别并在随访中追踪大小变化） | [[TU_肿瘤识别]] / [[TR_肿瘤结果]] | `tu.xpt` / `tr.xpt` | **绝对禁止**因 `MO` 退役把靶/非靶肿瘤病灶塞进身体系统域 |
+| 检查操作本身（CT/MRI/超声/内镜执行时间与状态） | [[PR_操作与程序]] | `pr.xpt` | 与目标身体系统域通过 `--LNKID` ↔ `PRLNKID` 或 `RELREC` 关联 |
+| 受试者固有特征（如眼色、先天标记等旧版遗留） | [[SC_受试者特征]]（或对应系统域） | `sc.xpt` | 保持全研究唯一落点，**不要在两处重复提交** |
 
-**MO 的来龙去脉**：MO 在 **SDTMIG v3.2 引入**。SDS 团队最初想把“形态（morphology）”与“生理/功能（physiology）”拆成两套域：形态进 MO，功能进各身体系统域。后来发现真实数据里二者很难分开（例如心脏“壁厚”是形态，“射血分数”是功能，却常在同一次超声里产生），拆开既费劲又没什么额外价值。于是 CDISC 决定**扩展身体系统域，使其同时覆盖形态与生理**，并废弃 MO。v3.3 是“MO 与身体系统域并存”的过渡版本；**v3.4 完成退役，只剩身体系统域**。
+> [!tip] 零基础口诀：迁移 3 步检查法
+> 1. **先问是不是肿瘤追踪**：是 → `TU`/`TR`；否 → 第 2 步。
+> 2. **再看是哪个器官/系统**：对照上表进 `CV`/`MK`/`NV`/`OE`/`RE`/`RP`/`UR`；IG 3.4 没覆盖 → 建合规自定义身体系统域。
+> 3. **最后核对目标域变量表**：绝对不能做简单的 `MO* → XX*` 批量改名（尤其 `RP` 无 `--LOC`/`--LAT`/`--METHOD`，`NV` 无 `--POS`）。
 
-**迁移去向（按解剖部位/系统，不按检查方法）**：
+---
 
-- 心血管形态/测量 → [[CV_心血管系统发现]]；
-- 肌肉骨骼形态/测量 → [[MK_肌肉骨骼系统发现]]；
-- 神经/脑形态/测量 → [[NV_神经系统发现]]；
-- 眼科形态/测量 → [[OE_眼科检查]]；
-- 呼吸系统形态/测量 → [[RE_呼吸系统发现]]；
-- 泌尿系统形态/测量 → [[UR_泌尿系统发现]]；
-- **生殖系统形态/测量 → [[RP_生殖系统发现]]**（本教程新增的 RP 域）；
-- 肿瘤/病灶的识别与测量仍走 [[TU_肿瘤识别]] / [[TR_肿瘤结果]]，不要因为 MO 退役就塞进身体系统域；
-- 如果 v3.4 的 IG 没有覆盖某解剖部位的身体系统域，允许使用**自定义身体系统域**（custom body system-based domain），命名和变量集遵循 Findings 一般规则并在 define 中说明；**不要因为“没有现成域”就退回 MO**，v3.4 已不提供 MO。
+## 3. 历史 MO 变量映射对照骨架（仅供旧项目迁出参考）
 
-**从 3.3 升级到 3.4 的动作**：
+> [!note] 仅用于读取 v3.3 历史数据
+> 以下为 v3.3 历史 `MO` 常用变量向 v3.4 目标身体系统域迁移时的**通用对照规则**（完整历史 44 变量仅在旧版 IG v3.3 中定义，本文不再充当 v3.4 规范表）。
 
-1. **盘点旧 MO 数据**：列出所有 `MOTESTCD`、`MOLOC`、`MOLAT`、`MOMETHOD`、`MOORRES` 等，按解剖部位/系统分组。
-2. **确定目标域**：按上表把每条形态学发现映射到 CV/MK/NV/OE/RE/UR/RP 或自定义身体系统域；肿瘤相关转 TU/TR。
-3. **重命名变量**：`MOTESTCD`→目标域 `--TESTCD`、`MOTEST`→`--TEST`、`MOORRES`→`--ORRES`、`MOSTRESC`→`--STRESC`、`MOSTRESN`→`--STRESN`、`MOSTRESU`→`--STRESU`、`MODTC`→`--DTC`、`MODY`→`--DY`；`MOLOC`/`MOLAT`/`MOMETHOD` 是否能在目标域保留，要用目标域 v3.4 IG 表核对（例如 RP 的 36 变量表就没有 `RPLOC`/`RPLAT`/`RPMETHOD`，不能原样改名）。
-4. **重做 CT**：把 MO 的自定义 `MOTESTCD` 映射到目标域的标准 CT；无法映射的扩展值在 define 中声明。
-5. **更新 define 与 P21**：删除 MO 数据集定义，`SDTMIGVER = 3.4`、`SDTMVER = 2.0`，按目标域重跑 P21；确认不再出现 `mo.xpt` 和 `MO*` 变量。
-6. **保留可追溯性**：迁移前后用 RELREC 或映射表记录“旧 MO 记录 → 新域记录”的对应关系，便于审阅和回溯。
+| 旧版 `MO` 变量（v3.3） | 迁移后目标变量（`--` 替换为目标域缩写） | 迁移注意事项 |
+|---|---|---|
+| `STUDYID`, `USUBJID` | `STUDYID`, `USUBJID` | 原样保留，确保存在于 `DM` |
+| `DOMAIN` (`"MO"`) | `DOMAIN` (`"CV"`/`"MK"`/`"NV"`/`"OE"`/`"RE"`/`"RP"`/`"UR"` 等) | 拆域后必须按目标域重写 |
+| `MOSEQ` | `--SEQ` | 按目标域重新受试者内排序编号，保证唯一 |
+| `MOGRPID`, `MOREFID`, `MOSPID`, `MOLNKID` | `--GRPID`, `--REFID`, `--SPID`, `--LNKID` | 核对目标域是否包含对应变量；关联 `PR`/`DU` 的 `RELREC` 须同步更新 `RDOMAIN`/`IDVAR` |
+| `MOTESTCD`, `MOTEST` | `--TESTCD`, `--TEST` | ★ **重做 CT 映射！** 旧 `MO` 无官方 CT，迁移时须优先对齐目标域专属 CT（如 `UR` 的 `(URNSTSCD)`/`(URNSTS)`），自定义扩展词在 Define-XML 声明 |
+| `MOCAT`, `MOSCAT` | `--CAT`, `--SCAT` | 核对目标域规范表 CT 标注 |
+| `MOORRES`, `MOORRESU`, `MOSTRESC`, `MOSTRESN`, `MOSTRESU` | `--ORRES`, `--ORRESU`, `--STRESC`, `--STRESN`, `--STRESU` | 数值型同时入 `--STRESN`；定性判读（如 `NORMAL`）仅到 `--STRESC` |
+| `MOSTAT`, `MOREASND` | `--STAT`, `--REASND` | 未做记录保留 `NOT DONE` + 原因 |
+| `MOLOC`, `MOLAT`, `MODIR`, `MOMETHOD` | `--LOC`, `--LAT`, `--DIR`, `--METHOD` | ★ **先查目标域表！** `CV`/`MK`/`NV`/`UR` 支持；**`RP`（36 列）不含 `--LOC`/`--LAT`/`--METHOD`**，须压入 `RPTESTCD`/`RPCAT` 或存 `SUPPRP` |
+| `MOPOS` | `--POS` | `CV`/`MK` 支持；`NV`/`UR`/`RP` 无 `--POS`（需评估是否改放 `SUPP--`） |
+| `MOPORTOT`, `MOANMETH`, `MOXFN`, `MONAM` | 核对目标域规范表 / `SUPP--` | 多数身体系统域标准表不直接列出这 4 列，若非必需或属扩展信息须放入 `SUPP--`（`MOXFN` 文件路径切勿塞进 `--REFID`！） |
+| `MOLOBXFL`, `MOBLFL`, `MODRVFL`, `MOEVAL` | `--LOBXFL`, `--BLFL`, `--DRVFL`, `--EVAL` | 注意 `NV.NVLOBXFL` 与 `RP.RPLOBXFL` 为 `Perm`（`CV`/`MK`/`OE`/`RE`/`UR` 为 `Exp`）；`MOEVAL` 可按需配合目标域 `--EVALID` |
+| `VISITNUM`, `VISIT`, `VISITDY`, `TAETORD`, `EPOCH`, `MODTC`, `MODY`, `MOTPT*`, `MOELTM`, `MORFTDTC` | 同名或 `--DTC`, `--DY`, `--TPT*`, `--ELTM`, `--RFTDTC` | 按目标域时间列规范核对，重新校验 `--DY` 无第 0 天 |
 
-全项目级差异见 [[10_版本差异_v3.3与v3.4]]；升级时 MO 是必须做迁移方案的重点域之一。
+### 3.1 历史示例怎么迁？（脑部 MRI 形态测量：v3.3 `MO` → v3.4 `NV`）
+
+旧版 v3.3 常见把脑部 MRI 的 `INTP`（Interpretation）及 `VOLUME`（全脑、左/右海马、脑室体积）放在 `MO`（5 行）。迁至 v3.4 后应**全部移入 [[NV_神经系统发现]]（`nv.xpt`）**：
+
+| 迁移前（v3.3 `MO`，严禁在 v3.4 提交） | 迁移后（v3.4 `NV` 对应写法） |
+|---|---|
+| `DOMAIN="MO"`, `MOREFID="IMG-0001"` | `DOMAIN="NV"`, `NVREFID="IMG-0001"` |
+| `MOTESTCD="VOLUME"`, `MOORRES="2725"`, `MOORRESU="mL"` | `NVTESTCD="VOLUME"`（按当期 `NVTESTCD` CT 核对）, `NVORRES="2725"`, `NVORRESU="mL"`, `NVSTRESC="2725"`, `NVSTRESN=2725`, `NVSTRESU="mL"` |
+| `MOLOC="HIPPOCAMPUS"`, `MOLAT="LEFT"` | `NVLOC="HIPPOCAMPUS"`（纳入 `NV` 官方 Keys！）, `NVLAT="LEFT"` |
+| `MOMETHOD="MRI"`, `MODTC="2024-02-25"`, `MODY=-5` | `NVMETHOD="MRI"`, `NVDTC="2024-02-25"`, `NVDY=-5` |
+| `MOSEQ=3` | 按 `NV` 官方 Keys 重排生成唯一 `NVSEQ` |
+
+---
+
+## 4. cSDRG 退役说明 / 迁移映射模板
+
+若项目从旧版 v3.3 升级至 v3.4，或监管/申办方历史方案 CRF 仍标有 `MO` 注释（aCRF 沿用旧模板），建议在 **cSDRG** 中写入如下说明（按实际涉及域删改）：
+
+> **Decommissioning of Morphology (`MO`) Domain in SDTMIG v3.4**
+> 1. **Regulatory Basis**: Per SDTMIG v3.4 Section 6.3.6 and Appendix E, the `MO` (Morphology) domain has been formally decommissioned and is not submitted (`mo.xpt` is excluded from this submission package and Define-XML).
+> 2. **Target Domain Mapping**: Non-oncology morphology findings collected in this study have been mapped to the corresponding body system-based physiology/morphology findings domains based on anatomical location (and to `TU`/`TR` where lesions/tumors were tracked for response evaluation), as summarized below:
+>    - Brain/spinal cord MRI morphometry → `NV` (`nv.xpt`)
+>    - Renal/urinary tract imaging dimensions and vessel counts → `UR` (`ur.xpt`)
+>    - [Cardiovascular / Musculoskeletal / Ophthalmic / Respiratory / Reproductive findings → `CV` / `MK` / `OE` / `RE` / `RP`]
+>    - [Organ/system not covered by standard SDTMIG v3.4 domains → Custom domain `XX` (`xx.xpt`), structured per Section 6.3.7.1]
+> 3. **Legacy Consistency & Traceability**: Controlled terminology, domain keys, and variable names were updated to match each target domain's SDTMIG v3.4 specification (e.g., `MO*` variables were not mechanically renamed where target domains differ, such as `RP`). Related `RELREC` and `SUPP--` entries were updated accordingly.
+
+---
+
+## 5. Pinnacle 21 核查防踩坑清单
+
+| # | 风险点 / 常见错误 | Pinnacle 21（SDTMIG v3.4）后果 | 防避措施 |
+|---|---|---|---|
+| 1 | 仍生成并提交 `mo.xpt` 或在 `define.xml` 保留 `MO` | **Error / Reject 级风险**：Domain `MO` 不在 SDTMIG v3.4 标准域清单中 | 删除 `mo.xpt` 及 Define-XML 中的 `MO` 定义，全部迁入身体系统域 |
+| 2 | 误把 `MO` 拆迁后仍遗留重复数据 | 同一检查在两个域同时出现，触发交叉核查与审阅质疑 | 核对迁移盘点表，确保“一源一去向”，旧程序/旧数据集隔离归档 |
+| 3 | 对 `RP` 直接改前缀产生 `RPLOC`/`RPLAT`/`RPMETHOD` | Unexpected variable in `RP` | 迁入目标域前**必须逐列核对目标域 v3.4 变量表** |
+| 4 | 直接把自定义 `MOTESTCD` 塞入目标域却未对 CT | CT / Codelist 校验报错 | 先映射目标域官方 CT；确无标准词再按可扩展原则在 Define-XML 声明 |
+| 5 | 遇 IG 未覆盖器官（如肝脏）强行退回 `MO` | 非法域报错 | 按 IG 3.4 Section 2.6 创建合规自定义身体系统域（并查 CDISC 缩写表），不得退回 `MO` |
+| 6 | 把 `MOXFN`（文件路径）机械映射进目标域 `--REFID` | 语义错误 / 审阅质询 | `--REFID` 仅存 UUID 或业务标识；文件路径如确需保留请走 `SUPP--` 或按审阅指南处理 |
+| 7 | 忘记更新 `RELREC` 与 `SUPP--` 的 `RDOMAIN` / `IDVAR` | 孤链 / 无法关联父记录 | 迁移后同步重生成 `RELREC`（`RDOMAIN`/`IDVAR`/`IDVARVAL`）与 `SUPP--` |
+| 8 | 将主要兴趣的肿瘤病灶测量塞入 `CV`/`UR`/`RE` 等域 | 建模错误 / 无法对接 ADaM 疗效分析 | 肿瘤识别与追踪必须走 [[TU_肿瘤识别]] / [[TR_肿瘤结果]] |
+
+---
+
+## 6. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容模块 | PDF 页码 | 章节 |
+|---|---|---|
+| `MO` 正式退役声明与原因（Domain Decommissioning Update） | p.285 | Section 6.3.6 |
+| 身体系统形态/生理域整合总说明 | p.285 | Section 6.3.7 |
+| 身体系统域通用模板（自定义域可参照） | p.285–286 | Section 6.3.7.1 |
+| 7 大标准身体系统域规范 | p.286–315 | Section 6.3.7.2–6.3.7.8（`CV`/`MK`/`NV`/`OE`/`RP`/`RE`/`UR`） |
+| `MO` 从 `Section 3.2.1` 移除说明与退役附录全文 | p.452–453 | Appendix E |
+
+---
+
+## 7. 进阶自测题（6 题，点击展开答案）
+
+<details>
+<summary><b>Q1.</b> SDTMIG v3.4 项目中是否允许提交 `mo.xpt`？本教程为什么不提供 `MO_Variables_IG34.csv`？</summary>
+
+**严禁提交 `mo.xpt`。** `MO` 在 SDTMIG v3.4（PDF p.285, p.452）已正式退役（decommissioned）。模板库故意不生成 `MO_Variables_IG34.csv`，就是为了防止误建已退役数据集。
+</details>
+
+<details>
+<summary><b>Q2.</b> 根据 Appendix E（p.452），CDISC 决定退役 `MO` 的核心原因是什么？</summary>
+
+v3.2 引入时本想将“形态（`MO`）”和“生理（身体系统域）”分域存储，但实践发现二者**难以稳定拆分且拆分几乎没有额外价值**；因此 CDISC 扩展身体系统域以同时覆盖形态与生理发现，并在 v3.4 退役 `MO`。
+</details>
+
+<details>
+<summary><b>Q3.</b> 旧项目使用 SDTMIG v3.3，里面有心脏壁厚、海马体积、卵巢体积和左肾长度 4 类 `MO` 记录，迁至 v3.4 应分别去哪些域？</summary>
+
+- 心脏壁厚 → [[CV_心血管系统发现]]（`cv.xpt`）；
+- 海马体积 → [[NV_神经系统发现]]（`nv.xpt`）；
+- 卵巢体积 → [[RP_生殖系统发现]]（`rp.xpt`）；
+- 左肾长度 → [[UR_泌尿系统发现]]（`ur.xpt`）。
+</details>
+
+<details>
+<summary><b>Q4.</b> 把 `MO` 的生殖系统测量迁入 `RP` 时，直接把 `MOLOC`/`MOLAT`/`MOMETHOD` 改名为 `RPLOC`/`RPLAT`/`RPMETHOD` 合法吗？为什么？</summary>
+
+**不合法。** `RP` 在 SDTMIG v3.4 的官方规范表只有 **36 个变量**，不包含 `RPLOC`、`RPLAT`、`RPMETHOD`、`RPSPEC`。强行改前缀加列会被 P21 报“变量不在域中”，必须按 `RP` 规则通过 `RPTESTCD`/`RPCAT`/`RPSCAT` 或 `SUPPRP` 重新建模。
+</details>
+
+<details>
+<summary><b>Q5.</b> 如果某个 v3.4 项目收集了非肿瘤目的的“肝脏超声体积”或“甲状腺结节体积”，但 IG 3.4 没有对应的标准身体系统域，应该退回 `MO` 吗？</summary>
+
+**不能退回 `MO`。** IG 3.4 已无 `MO`。应按照 Section 2.6 与 6.3.7.1 规则构建**自定义身体系统域**（先查阅 CDISC 域缩写受控术语与相应治疗领域指南 TAUG 是否已有预留缩写），并在 Define-XML / cSDRG 中完整说明。若属肿瘤追踪病灶，则直接走 `TU`/`TR`。
+</details>
+
+<details>
+<summary><b>Q6.</b> 从 v3.3 把 `MO` 数据迁到 `NV`/`UR` 后，除了更新数据集本身和 Define-XML，还有哪两个关联数据集必须同步核查？</summary>
+
+**`SUPP--` 和 `RELREC`。** 原先指向 `RDOMAIN="MO"` 与 `IDVAR="MOSEQ"` 的补充限定和跨表关系（如关联 `PR` 检查操作或 `DU` 器械使用）必须同步拆改并重写 `RDOMAIN`、`IDVAR` 与重排后的 `IDVARVAL`，否则会产生孤链错误。
+</details>
 
 ---
 
@@ -304,23 +216,19 @@ MO（Morphology）属于 **Findings（发现类）**，原文定义为“关于�
 
 - [[00_SDTM教程总索引]]
 - [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
 - [[07_受控术语与编码]]
+- [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]
-- [[PR_操作与程序]]
 - [[CV_心血管系统发现]]
 - [[MK_肌肉骨骼系统发现]]
 - [[NV_神经系统发现]]
 - [[OE_眼科检查]]
 - [[RE_呼吸系统发现]]
-- [[UR_泌尿系统发现]]
 - [[RP_生殖系统发现]]
+- [[UR_泌尿系统发现]]
 - [[TU_肿瘤识别]]
 - [[TR_肿瘤结果]]
+- [[PR_操作与程序]]
 - [[SC_受试者特征]]
-- [[DM_人口学]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
-- [[09_DefineXML与Pinnacle21]]

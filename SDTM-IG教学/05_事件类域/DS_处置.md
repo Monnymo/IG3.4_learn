@@ -91,7 +91,7 @@ DS（Disposition，处置）通过 **`DSCAT`** 将受试者的时间点事件分
 |---|---|---|---|---|---|
 | `TAETORD` | `Planned Order of Element within Arm` | Num | Timing | IG 3.4 **Example 11**（p.167）借用 | `DSSCAT` 之后、`EPOCH` 之前 |
 
-> Assumption 6 说明：可按需添加任意 Identifier、Timing 变量或适用 Events 限定词，但明确列出了 25 个**通常不应使用**的限定词（见第 5 节）。
+> Assumption 6 说明：可按需添加任意 Identifier、Timing 变量或适用 Events 限定词，但明确列出了 24 个**通常不应使用**的限定词（见第 5 节）。
 
 ---
 
@@ -170,7 +170,7 @@ DS（Disposition，处置）通过 **`DSCAT`** 将受试者的时间点事件分
 | **3a–d** | `DSTERM` 与 `DSDECOD` 映射 | • **3a**：`DSDECOD` 的代码表取决于 `DSCAT`。<br>• **3b**：`DISPOSITION EVENT` 完成时双填 `COMPLETED`；未完成时 `DSTERM` 填原文、`DSDECOD` 填 `NCOMPLT`。<br>• **3c**：`PROTOCOL MILESTONE` 的 `DSTERM` 填原文或标准词，`DSDECOD` 填 `PROTMLST`。<br>• **3d**：`OTHER EVENT` 若收集了原因，**原因进 `DSTERM`**、事件名进 `DSDECOD`；无原因则两者同值。 |
 | **4a–c** | 时间变量规则 | • **4a**：`DSSTDTC` 为 `Exp`，**DS 无结束日期（时间点事件）**。<br>• **4b**：非完成事件的 `DSSTDTC` 是“Epoch 完成/退出决定日”，**不一定等于导致退出的 AE 起止日**（例：6月1日眩晕起、6月6日决定停药 `DSSTDTC`、6月8日眩晕愈）。<br>• **4c**：`EPOCH` 按 **`DSSTDTC`** 判断，取值源自 `TA.EPOCH`。 |
 | **5** | **★ 多重退出原因（Section 4.2.8.1 例外！）** | **常规规则**：SDTMIG Section 4.2.8.1 要求事件/干预 Topic 多值应**拆分为多行**（如 `"Headache and nausea"` 拆 2 行 AE）。<br>**`DS` 是明确例外！** 依据 ICH E3 §10.1“按主要原因汇总”原则，**每个处置事件只能有 1 个标准化 `DSDECOD` 主行**：选出**主要原因**填入 `DS` 的 `DSTERM`/`DSDECOD`，**其余次要原因必须放入 `SUPPDS`**（如 `DSTERM1`/`DSDECOD1`）。严禁拆成两行冲突处置，也严禁在 `DSTERM` 里用分号堆砌！ |
-| **6** | 一般不使用的限定词 | 可按需加 Identifier/Timing/Events 限定词，但以下 **25 个**一般不用：`--PRESP`、`--OCCUR`、`--STAT`、`--REASND`、`--BODSYS`、`--LOC`、`--SEV`、`--SER`、`--ACN`、`--ACNOTH`、`--REL`、`--RELNST`、`--PATT`、`--OUT`、`--SCAN`、`--SCONG`、`--SDISAB`、`--SDTH`、`--SHOSP`、`--SLIFE`、`--SOD`、`--SMIE`、`--CONTRT`、`--TOXGR`（另：虽然原文未列 `--ENRF` 等，但 DS 为时间点同样不用）。 |
+| **6** | 一般不使用的限定词 | 可按需加 Identifier/Timing/Events 限定词，但以下 **24 个**一般不用：`--PRESP`、`--OCCUR`、`--STAT`、`--REASND`、`--BODSYS`、`--LOC`、`--SEV`、`--SER`、`--ACN`、`--ACNOTH`、`--REL`、`--RELNST`、`--PATT`、`--OUT`、`--SCAN`、`--SCONG`、`--SDISAB`、`--SDTH`、`--SHOSP`、`--SLIFE`、`--SOD`、`--SMIE`、`--CONTRT`、`--TOXGR`（另：虽然原文未列 `--ENRF` 等，但 DS 为时间点同样不用）。 |
 
 ---
 
@@ -321,7 +321,7 @@ if dscat = 'DISPOSITION EVENT' and dsdecod = 'RANDOMIZED' then
 | **`DS Codetable` 引用** | 未显式引用 | **Assumption 2f 新增官方 `DS Codetable` 引用** | 按 `DSCAT` 核对 `DSDECOD` 与 `DSSCAT` 的官方搭配关系，并在 VLM 绑定 3 个代码表。 |
 | **Example 9 更新** | 旧版 Ex9 | **更新 Example 9**（展示多次知情同意与 `EPOCH`） | 核对重签知情 `DSTERM` 与 `DM.RFICDTC` 取最早逻辑。 |
 | **ISO 8601 格式描述** | 笼统 `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** | 同步更新 Variables Spec 与 Define-XML。 |
-| **变量数与结构** | 16 个变量、状态/里程碑一行 | **无增删变量**，结构与 Key 不变 | TS 更新 `SDTMIGVER=3.4`、`SDTMVER=2.0`。 |
+| **变量数与结构** | 16 个变量、状态/里程碑一行 | **无增删变量**，结构与 Key 不变 | TS 更新 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 

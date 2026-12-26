@@ -32,7 +32,7 @@ updated: 2026-12-20
 > - ML 是干预类（Interventions）中的餐食**“兜底域”**，记录受试者**吃了什么食物/营养品、吃了多少、什么时候吃的**——既用于临床事件的诱因回溯（如低血糖前一餐、疑似 DILI 前一周食物排查），也用于**食物效应/PK 餐食设计**（与 `EX`/`PC` 时间对齐）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.4（PDF 第 121–124 页）** 及联动章节（`DM` / `EX.EXFAST` / `TM` / `SM` / `FA` / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要与 `SUPPML`/`FA` 营养补充建模**、**3 条官方 Assumptions**、**2 个官方案例**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
 > - **关键避坑**：① **仅收集到开始时间时严禁将 `MLSTDTC` 复制到 `MLENDTC`**（Assumption 2b）；② **含咖啡因饮料进 [[SU_物质使用]]、治疗低血糖食物进 [[CM_合并用药]]、糖耐量葡萄糖进 [[AG_操作剂]]**；③ 标准表不含 `MLDOSFRQ`/`MLDOSRGM`，按需借用时 Role 须为 **`Record Qualifier`**（Appendix E 6.1）。
-> - 大体积给药途径/频次/剂型码表见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+> - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[ML_Variables_IG34.csv](../11_Spec模板库/ML_Variables_IG34.csv)（UTF-8 with BOM，37 标准变量 + 5 常用可借用变量）。
 
 分类：干预类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[SU_物质使用]]、[[CM_合并用药]]、[[AG_操作剂]]、[[EX_暴露]]、[[PC_药代动力学浓度]]、[[SM_受试者疾病里程碑]]、[[FA_发现类About总论]]
@@ -178,7 +178,7 @@ ML（Meal Data）定义：*An interventions domain that contains information des
 
 ### 4.1 `ML` 绑定的主要 CDISC 官方代码表
 
-通用 `(NY)`/`(ND)`/`(EPOCH)` 详见 [[CT_通用_基础受控术语]]；大体积 `(UNIT)`/`(FRM)` 见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+通用 `(NY)`/`(ND)`/`(EPOCH)` 详见 [[CT_通用_基础受控术语]]；大体积 `(UNIT)`/`(FRM)` 见配套 [[CT_干预类_给药途径频次剂型]]。
 
 | 代码表 | 变量 | Extensible | ML 常用取值示例 | 避坑提示 |
 |---|---|---|---|---|
@@ -402,7 +402,7 @@ run;
 | **ISO 8601 格式说明** | 笼统写 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Variables Spec Format 列 |
 | **借用 `--DOSFRQ` / `--DOSRGM` Role** | `Variable Qualifier` | 若按需借用 `MLDOSFRQ`/`MLDOSRGM`，按 Appendix E 6.1 均为 **`Record Qualifier`** | 仅借用时核对 Role |
 | **通用变量 `--REASOC`** | 仅作补充限定词 | 晋升为 SDTM v2.0 标准变量（可按需借用 `MLREASOC`） | 预指定未吃有原因时优先用 `MLREASOC` |
-| **结构 / Key / 示例** | 相同 | 不变（`Example 1`、`Example 2` 延续） | `TS` 升级 `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| **结构 / Key / 示例** | 相同 | 不变（`Example 1`、`Example 2` 延续） | `TS` 升级 `SDTIGVER=3.4`、`SDTMVER=2.0` |
 
 ---
 

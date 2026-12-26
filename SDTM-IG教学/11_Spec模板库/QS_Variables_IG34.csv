@@ -1,0 +1,36 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,QS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一标识符；全库所有域取值必须完全一致。
+2,QS,DOMAIN,Domain Abbreviation,Char,2,QS,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""QS""（按 QSCAT 拆域为 QSCG/QSPI/QSSW 时仍填 ""QS""）。"
+3,QS,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报全局唯一的受试者编号；必须能在 DM 中找到。
+4,QS,QSSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内确保记录唯一的序号（拆域时在物理数据集内唯一），可为任意有效数字。
+5,QS,QSGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,串联同受试者内一组相关记录（当 QSCAT 未体现版本时可暂用于标识量表版本号）。
+6,QS,QSSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / eDT,Standard,申办方自定义参考号，如问卷上的题号。
+7,QS,QSTESTCD,Question Short Name,Char,8,*,Topic,Req,CRF / eDT,Standard,题目短名（≤8字符，仅字母/数字/下划线，不能以数字开头）；CT 按各问卷独立发布，如 ADCCMD01、BPR0103。
+8,QS,QSTEST,Question Name,Char,40,*,Synonym Qualifier,Req,CRF / eDT,Standard,题目全名（≤40字符，超长截短并记入 study metadata）；CT 按各问卷独立发布，如 BPR01 - Emotional Withdrawal。
+9,QS,QSCAT,Category of Question,Char,60,(QSCAT),Grouping Qualifier,Req,CRF / Assigned,Standard,题目所属问卷名称（如 ADAS-COG、MDS-UPDRS、SWLS）。Req 必填；按 Section 4.1.7.1 拆域时每表仅含单个 QSCAT。
+10,QS,QSSCAT,Subcategory for Question,Char,40,*,Grouping Qualifier,Perm,CRF / Assigned,Standard,问卷内进一步细分维度/子量表（非 CDISC CT 管控），如 MENTAL HEALTH、DEPRESSION、WORD RECALL。
+11,QS,QSORRES,Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / eDT,Standard,原始接收或收集的回答（如 RARELY、SOMETIMES）。有意义数值评分时本列须存文字 decode；单题 Collected 与总分 Derived 混合时须配 VLM Origin。
+12,QS,QSORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,CRF / eDT,Standard,QSORRES 的原始采集单位（如分钟/秒、VAS 单位 mm）。
+13,QS,QSSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / CRF,Standard,"标准格式/标准单位下的字符结果（如分数 ""0""、""1""）；数值型结果须同步填入 QSSTRESN。"
+14,QS,QSSTRESN,Numeric Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,QSSTRESC 的数值版，存放全部数值型结果或分数。
+15,QS,QSSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,QSSTRESC/QSSTRESN 的标准单位。
+16,QS,QSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Assigned,Standard,"标记题目未做或未答（""NOT DONE""）；只要 QSORRES 有值就必须为空。"
+17,QS,QSREASND,Reason Not Performed,Char,200,,Record Qualifier,Perm,CRF / Assigned,Standard,"题目未答原因（如 SUBJECT REFUSED），与 QSSTAT = ""NOT DONE"" 配套。v3.4 Section 4.5.1.2 例外：QRS 逻辑跳题亦须填本列。"
+18,QS,QSMETHOD,Method of Test or Examination,Char,60,(QRSMTHOD),Record Qualifier,Perm,CRF / eDT,Standard,v3.4 新增！测试或检查方法，绑定可扩展代码表 (QRSMTHOD)（C158113），官方 qspi.xpt 示例为 VISUAL ANALOG SCALE (100 MM)。
+19,QS,QSLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"操作性派生标志：RFXSTDTC 之前最后一条非缺失记录填 ""Y""，否则为空（Core 为 Exp）。"
+20,QS,QSBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"基线标志（""Y"" 或空）；仅为向后兼容保留，权威基线在 ADaM。"
+21,QS,QSDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标志（""Y"" 或空），如申办方操作性派生的均值/子分数/总分；为 ""Y"" 时 QSORRES 可空。研究者手填/供应商直报不标。"
+22,QS,VISITNUM,Visit Number,Num,8,,Timing,Exp,Protocol / Assigned,Standard,临床访视编号（数值版），用于排序。
+23,QS,VISIT,Visit Name,Char,40,,Timing,Perm,Protocol / Assigned,Standard,方案定义的临床访视名称。
+24,QS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+25,QS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Protocol / Derived,Standard,评估所属 Element 在 Arm 中的计划顺序。
+26,QS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期所属试验阶段（注：IG 3.4 原文 Note 笔误印为 physical exam finding，按 QS 本义理解）。
+27,QS,QSDTC,Date/Time of Finding,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,问卷日期时间（ISO 8601）。
+28,QS,QSDY,Study Day of Finding,Num,8,,Timing,Perm,Derived,Standard,相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
+29,QS,QSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,问卷计划施测时间点文字描述（如相对末次给药）。
+30,QS,QSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,计划时间点数值版，辅助排序。
+31,QS,QSELTM,Planned Elapsed Time from Time Point Ref,Char,40,ISO 8601 duration,Timing,Perm,Protocol / Assigned,Standard,相对 QSTPTREF 的计划经过时长（ISO 8601 duration，如 -PT15M、PT8H，非时刻）。
+32,QS,QSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol / Assigned,Standard,QSELTM/QSTPTNUM/QSTPT 参照的固定时间点，如 PREVIOUS DOSE、PREVIOUS MEAL。
+33,QS,QSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,参照点 QSTPTREF 的实际日期时间。
+34,QS,QSEVLINT,Evaluation Interval,Char,40,ISO 8601 duration or interval,Timing,Perm,CRF / Assigned,Standard,题目回顾评估区间（ISO 8601 格式），如 -P2Y 表示“过去 2 年”。
+35,QS,QSEVINTX,Evaluation Interval Text,Char,100,,Timing,Perm,CRF / Assigned,Standard,v3.4 新增！无法用 ISO 8601 表示的回顾区间文本，如 LIFETIME、LAST NIGHT、RECENTLY、OVER THE LAST FEW WEEKS。

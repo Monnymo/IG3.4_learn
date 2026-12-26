@@ -45,7 +45,7 @@ updated: 2026-12-20
 | 7 | `LOC` | `C74456` | **Yes**（可扩展） | `AE.AELOC` | 解剖部位（常用高频子集） |
 | 8 | `EPOCH` | `C99079` | **Yes**（可扩展） | `AE.EPOCH`、`DS.EPOCH` | 须同时存在于 `TA.EPOCH` |
 | 9 | `STENRF` | `C66728` | **No**（封闭） | `AE.AEENRF`、`AE.AEENRTPT` | 相对参考期/参考点位置（注意变量级子集限制） |
-| 10 | `DSCAT` | `C74558` | **Yes**（可扩展） | `DS.DSCAT` | 处置记录三大类别 |
+| 10 | `DSCAT` | `C74558` | **No**（封闭） | `DS.DSCAT` | 处置记录三大类别 |
 | 11 | `NCOMPLT` | `C66727` | **Yes**（可扩展） | `DS.DSDECOD`（`DISPOSITION EVENT`） | 完成状态/未完成原因 |
 | 12 | `PROTMLST` | `C114118` | **Yes**（可扩展） | `DS.DSDECOD`（`PROTOCOL MILESTONE`） | 方案里程碑术语 |
 | 13 | `OTHEVENT` | `C150811` | **Yes**（可扩展） | `DS.DSDECOD`（`OTHER EVENT`） | 其他重要事件（如 `TREATMENT UNBLINDED`） |
@@ -135,13 +135,13 @@ SDTMIG v3.4 新增 `AEACNDEV` 绑定此代码表（来自 SDTMIG-MD 体系，**�
 |---|---|---|---|---|
 | `LOC` | `C74456` | Yes | `ARM`、`LEG`、`HEAD`、`ABDOMEN`、`CHEST`、`BACK`、`HIP`、`ANKLE JOINT`、`INJECTION SITE` | 仅取项目锁定 CT 解剖部位词汇 |
 | `EPOCH` | `C99079` | Yes | `SCREENING`、`RUN-IN`、`TREATMENT`、`TREATMENT 1`、`TREATMENT 2`、`WASHOUT`、`FOLLOW-UP` | 须与 `TA.EPOCH` 集合完全一致；按事件/处置开始日判断 |
-| `STENRF` | `C66728` | No | `BEFORE`、`DURING`、`AFTER`、`COINCIDENT`、`ONGOING`、`U`（核对锁定版本是否用 `UNKNOWN`） | ⚠️ 见 IG Section 4.4.7：**`AEENRF` 仅允许 `BEFORE`/`DURING`/`AFTER` 等参考期相对值**（持续中常用 `AFTER`）；**`ONGOING` 仅用于 `AEENRTPT`** |
+| `STENRF` | `C66728` | No | `BEFORE`、`BEFORE/DURING`、`DURING`、`DURING/AFTER`、`AFTER`、`COINCIDENT`、`ONGOING`、`UNKNOWN` | ⚠️ 旧版 CT 曾用 `U`，SDTMIG v3.4 与现行 CT 统一用 `UNKNOWN`；见 IG Section 4.4.7：**`AEENRF` 仅允许 `BEFORE`/`DURING`/`AFTER` 等参考期相对值**（持续中常用 `AFTER`）；**`ONGOING` 仅用于 `AEENRTPT`** |
 
 ---
 
 ## 3. DS（处置）受控术语详表
 
-### 3.1 `(DSCAT)` — 处置记录类别（`C74558`，Extensible = **Yes**）
+### 3.1 `(DSCAT)` — 处置记录类别（`C74558`，Extensible = **No**）
 
 | Submission Value | Decode | 中文含义 | `DSDECOD` 联动代码表 |
 |---|---|---|---|

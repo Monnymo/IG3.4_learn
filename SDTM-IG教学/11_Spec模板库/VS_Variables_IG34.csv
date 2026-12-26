@@ -1,0 +1,43 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,VS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,VS,DOMAIN,Domain Abbreviation,Char,2,VS,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""VS""。"
+3,VS,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须与 DM 一致。
+4,VS,VSSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字。
+5,VS,VSGRPID,Group ID,Char,20,,Identifier,Perm,Derived / Assigned,Standard,用于将同一受试者内一组相关记录关联（如同时点收缩压+舒张压+脉搏）。
+6,VS,VSSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义参考号，如 CRF 预印行号或操作库记录号。
+7,VS,VSTESTCD,Vital Signs Test Short Name,Char,8,(VSTESTCD),Topic,Req,Assigned / CRF,Standard,测量项短名；≤8 字符，不可数字开头，仅允许字母/数字/下划线。如 SYSBP、DIABP、BMI。
+8,VS,VSTEST,Vital Signs Test Name,Char,40,(VSTEST),Synonym Qualifier,Req,Assigned / CRF,Standard,测量项全名；≤40 字符，与 VSTESTCD 严格一一对应。如 Systolic Blood Pressure。
+9,VS,VSCAT,Category for Vital Signs,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,用于对相关生命体征记录分类（受控术语可选）。
+10,VS,VSSCAT,Subcategory for Vital Signs,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,对 VSCAT 的进一步细分。
+11,VS,VSPOS,Vital Signs Position of Subject,Char,40,(POSITION),Record Qualifier,Perm,CRF,Standard,测量时受试者体位；如 SUPINE、STANDING、SITTING。体位性血压必须区分。
+12,VS,VSORRES,Result or Finding in Original Units,Char,40,,Result Qualifier,Exp,CRF,Standard,原始采集结果（字符型），保留原始精度与单位体系。派生记录（VSDRVFL=Y）可空。
+13,VS,VSORRESU,Original Units,Char,20,(VSRESU),Variable Qualifier,Exp,CRF,Standard,VSORRES 对应的原始单位（C66770）；如 in、LB、F、mmHg、beats/min。
+14,VS,VSSTRESC,Character Result/Finding in Std Format,Char,40,,Result Qualifier,Exp,Derived / CRF,Standard,标准化格式或单位后的字符型结果（所有发现均存此列；定性结果同义词统一如 NEGATIVE）。
+15,VS,VSSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived,Standard,连续或数值型结果的标准单位数值版（从 VSSTRESC 转换）。定性结果留空。
+16,VS,VSSTRESU,Standard Units,Char,20,(VSRESU),Variable Qualifier,Exp,Derived / Assigned,Standard,VSSTRESC 与 VSSTRESN 对应的标准单位（C66770）。
+17,VS,VSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"表示未测量；仅填 ""NOT DONE"" 或空。VSORRES 有值时必须为空。"
+18,VS,VSREASND,Reason Not Performed,Char,200,,Record Qualifier,Perm,CRF,Standard,未测量原因；与 VSSTAT='NOT DONE' 配套。如 SUBJECT REFUSED、BROKEN EQUIPMENT。
+19,VS,VSLOC,Location of Vital Signs Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF,Standard,测量部位（C74456）；如血压填 ARM，口腔体温填 SUBLINGUAL REGION/ORAL CAVITY。
+20,VS,VSLAT,Laterality,Char,20,(LAT),Result Qualifier,Perm,CRF,Standard,偏侧性（C99073）：LEFT、RIGHT、BILATERAL。⚠️ IG 3.4 中 VS 的 VSLAT Role 为 Result Qualifier。
+21,VS,VSLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"RFXSTDTC 之前最后一条非缺失结果标 ""Y""，其余为空。"
+22,VS,VSBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"仅向后兼容保留（""Y"" 或空）；统计权威基线在 ADaM（ADVS.ABLFL）。"
+23,VS,VSDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标 ""Y""（如均值、BMI/BSA）。此时 VSORRES 可空，派生值放 VSSTRESC/VSSTRESN。"
+24,VS,VSTOX,Toxicity,Char,100,*,Variable Qualifier,Perm,CRF / Assigned,Standard,由 VSTOXGR 量化的毒性描述。须在 Define-XML external codelist 声明量表名称与版本。
+25,VS,VSTOXGR,Standard Toxicity Grade,Char,20,*,Record Qualifier,Perm,CRF / Derived,Standard,"标准毒性分级（如 NCI CTCAE）；数值量表只填数字（如 ""2"" 而非 ""Grade 2""）。须在 Define-XML 声明量表与版本。"
+26,VS,VSCLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF,Standard,采集到的临床意义判断（Y/N/空），见 Section 4.5.5；区分于正常范围异常与毒性分级。
+27,VS,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床访视数值编号，用于排序，须与 SV/TV 对齐。
+28,VS,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的临床访视名称。
+29,VS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
+30,VS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所属元素在臂内的计划顺序（对应 TA.TAETORD）。
+31,VS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估开始日期时间所属的试验阶段（C99079）。
+32,VS,VSDTC,Date/Time of Measurements,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,生命体征实际测量日期时间（ISO 8601 字符型）；仅有日期时不补 T00:00。
+33,VS,VSDY,Study Day of Vital Signs,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的研究日（整数，无第 0 天）。
+34,VS,VSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,"计划测量时点名称，如 ""START""、""5 MIN POST""。重复测量时区分次序。"
+35,VS,VSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned,Standard,VSTPT 的数值版本，用于排序。
+36,VS,VSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned,Standard,"相对 VSTPTREF 的计划经过时长（ISO 8601 Duration，如 ""-PT15M""、""PT8H""）；不是钟表时刻。"
+37,VS,VSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Assigned,Standard,"VSELTM/VSTPTNUM/VSTPT 所指固定参考点名称，如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""。"
+38,VS,VSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,参考时点 VSTPTREF 的实际日期时间（ISO 8601）。
+16.1,VS,VSORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围下限。插入位置：VSSTRESU 之后、VSSTAT 之前。
+16.2,VS,VSORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围上限。插入位置：VSORNRLO 之后。
+16.3,VS,VSNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Derived / CRF,Additional (Assumption 2),允许追加变量：相对参考范围的高低指示（如 HIGH、LOW、NORMAL）。
+8.1,VS,VSLOINC,LOINC Code,Char,20,LOINC,Synonym Qualifier,Perm,Assigned,Additional (Assumption 1),允许追加变量：使用 LOINC 映射生命体征项时添加；须在 Define-XML 声明外部词典名称与版本。

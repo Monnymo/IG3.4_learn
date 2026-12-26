@@ -5,263 +5,393 @@ tags:
   - SDTMIG34
   - 发现类
   - SC
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
   - "[[DM_人口学]]"
-  - "[[LB_实验室检查]]"
-  - "[[SUPP_补充限定]]"
   - "[[SS_受试者状态]]"
+  - "[[SU_物质使用]]"
+  - "[[MH_病史]]"
+  - "[[OE_眼科检查]]"
+  - "[[SV_受试者访视]]"
+  - "[[TV_试验访视]]"
+  - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # SC 受试者特征（Subject Characteristics）
 
-> 一句话：SC 是 DM 的“**补集**”——凡是“受试者身上固定的属性”，又没被 DM 的标准变量收走，就按“一个特征一行”放进 SC（婚姻状况、国籍/民族来源、教育程度、职业……）。v3.4 还可带 `VISITNUM`/`VISIT`/`VISITDY`，用于表达“这个特征是在哪次访视收集的”。
->
-> 读者定位：零基础。读完能判断一条受试者属性该进 DM、SC、[[SU_物质使用]] 还是 [[MH_病史]]，能看懂 SC 的垂直结构，知道 `SCDTC` 为什么是 Perm 却仍建议填，也理解 v3.4 为什么要加访视变量。
-> 版本：SDTMIG v3.4；v3.3 对照见第 8 节。
+> [!summary] 定位：写 SC Spec 的单点参考手册（无需再翻 IG 3.4）
+> - SC 是 [[DM_人口学]] 的“**扩展补集**”，基于 **Findings（发现类）** 通用观察类构建，承载**其他域未收集的、与受试者本人相关的宽泛或社会经济特征**（如国籍来源、婚姻状况、教育程度、学生身份、估计胎龄、静息非变动的虹膜颜色等）。
+> - **v3.4 重大范围扩展**：**Section 1.3（PDF p.8）明列 SC 支持随时间多次收集！** 结构由 v3.3 的“每受试者每特征一行”正式变更为 **`One record per characteristic per visit per subject.`**，新增 **`VISITNUM`、`VISIT`、`VISITDY`** 三个 Timing 变量，Primary Keys 扩展为 **`STUDYID, USUBJID, SCTESTCD, VISITNUM`**，并新增 **Example 2（多次估计胎龄，追加 `SCMETHOD`）** 与 **Example 3（多年研究每年重复收集婚姻状况与学生身份）**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.10（PDF 第 339–342 页）** 及引用章节（1.3 p.8 / 3.2.1 / 6.3.7.5 p.302）的全部元数据、**24 个标准变量逐字规范**（另说明官方 Example 2 借用的 `SCMETHOD`）、核心 CT 摘要、**3 条 Assumptions**、**3 个官方案例**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[SC_Variables_IG34.csv](../11_Spec模板库/SC_Variables_IG34.csv)（24 个标准变量 + 1 个官方示例追加变量 `SCMETHOD`，UTF-8 with BOM）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[SS_受试者状态]]、[[SU_物质使用]]、[[MH_病史]]、[[SUPP_补充限定]]
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[SS_受试者状态]]、[[SU_物质使用]]、[[MH_病史]]、[[OE_眼科检查]]、[[SUPP_补充限定]]
 
 ---
 
-## 1. 用途与适用场景
+## 1. SC 定位与边界（放什么 / 不放什么）
 
-SC 是 **Findings（发现类）** 域，原文定义非常克制：**“contains subject-related data not collected in other domains”**——装“其他域没装的、与受试者本人有关的数据”。它的典型例子是教育程度、婚姻状况、国籍/民族来源。
+**核心定义（IG 3.4 §6.3.10）**：*"A findings domain that contains subject-related data not collected in other domains."* —— 装“其他域没装的、与受试者本人有关的数据”，作为 DM 固定人口学结构之外的垂直扩展容器。
 
-为什么 DM 不够？因为 DM 的结构是**固定**的：出生日期、年龄、性别、种族、族裔、国家这六类人群学变量，加上参考时间、治疗臂、中心信息，就是 DM 的全部。研究方案往往还会收集很多“人本身”的属性——婚姻状况、教育年限、职业、居住情况、民族/国籍来源、宠物、家庭收入等——这些既不是 DM 标准变量，也不是“事件”或“干预”，更不是反复测量的发现。它们需要一个**通用的、垂直结构的容器**，这就是 SC。
+> [!important] 纠正一个常见误区：v3.4 中 SC **已经支持随时间重复收集**！
+> 旧版（v3.3 及更早）教科书常说“SC 只收一次、会变化就必须进 SS”。但在 **SDTMIG v3.4** 中：
+> - Section 1.3（p.8）明确声明：*"Expanded the scope of the SC domain to support collection over time."*
+> - Example 3 直接在 SC 中每年重复记录同一受试者的 **`MARISTAT`（Marital Status）** 和 **`STDNTIND`（Student Indicator）**，展示随时间的变化！
+> - 因此选 **SC** 还是 **SS**，不再只看“问一次还是问多次”，而要看**内容本质与 CT 归属**：
+>   - **社会经济/人口学扩展/个体固有或长期背景特征**（即便跨年重采，如婚姻状况、学生身份、教育水平、多次估计的胎龄）→ **SC**；
+>   - **为监测是否发生临床/状态转归而周期性评估的“一般状态特征”**（如生存状态 `SURVSTAT`）→ **[[SS_受试者状态]]**。
 
-为什么不在 DM 里直接加列？因为 DM 的变量集是**全研究统一、跨研究可比**的固定集合，每加一列都会让“一人一行”的宽表变宽；而不同研究收集的受试者属性差异很大，硬加列会导致不同研究的 DM 结构各不相同。SC 改用垂直结构：把“特征名”放进 `SCTESTCD`，新增一个特征只是多几行，表结构不变。这也是 SDTM 处理“开放式属性集合”的通用手法——[[LB_实验室检查]] 用同一思路处理“任意检验项目”。
-
-**v3.4 的一个实际扩展**：SC 增加了 `VISITNUM`、`VISIT`、`VISITDY` 三个 Timing 变量。这使得“某个特征是在哪次访视收集的”可以用标准方式表达，而不必只靠 `SCDTC` 推断。典型场景是：受试者特征在入组/基线等某次访视收集，需要在 define/审阅时明确其访视归属。需要注意：**SC 的结构仍是 one record per characteristic per subject**，访视变量是给“该特征的这次收集”定位用的，不是把 SC 改造成反复测量的状态域（会反复评估的状态仍应进 [[SS_受试者状态]]）。
-
-**什么时候用 SC**：
-
-- 只在筛选期收集一次、之后不再变化（或变化不是研究关注点）的受试者属性。
-- 属性是“分类/文本/少量数值”，不适合放进 [[VS_生命体征]] 或 [[LB_实验室检查]]。
-- 该属性没有专门的域可放（例如“婚姻状况”没有专属域）。
-- 需要标明该特征是某次访视收集的（用 `VISITNUM`/`VISIT`/`VISITDY`）。
-
-**什么时候不用 SC**（放进 SC 前必须先排除这些）：
-
-| 数据 | 应该去 | 原因 |
+| ✅ 放 SC | ❌ 不放 SC（应放哪里） | 边界说明 |
 |---|---|---|
-| 出生日期、年龄、性别、种族、族裔、国家 | [[DM_人口学]] | DM 的标准变量，**不能**在 SC 里重复一份 |
-| 吸烟、饮酒、咖啡因、 recreational drug 使用 | [[SU_物质使用]] | 有专属域，按物质使用建模 |
-| 既往病史、手术史、家族史中的疾病 | [[MH_病史]] | 是“病史事件”，不是受试者属性 |
-| 身高、体重、BMI、血压 | [[VS_生命体征]] | 可测量的生命体征 |
-| 每次访视都在变的状态（生存状态、绝经状态、体能状态） | [[SS_受试者状态]] | 需要**周期性评估**，SC 只收“一次性”的属性 |
-| 问卷/量表得分 | [[QS_问卷]] | 成套量表有专门的 QS 域 |
-| 不良事件、合并用药、操作 | [[AE_不良事件]]、[[CM_合并用药]]、[[PR_操作与程序]] | 属于事件/干预 |
-| 受试者人群标志（ITT、FAS、SAFFL） | ADaM（ADSL） | 分析人群标志不进 SDTM |
-
-> **零基础提示：SC 和 SS 长得一样，怎么选？**
-> 两者都是一行一个“测试项”，都有 `--ORRES`/`--STRESC`/`--DTC`。区别在**时间维度**：
-> - **SC = 只收一次**（或方案规定只在入组时收一次），例如“婚姻状况”“国籍来源”；
-> - **SS = 要反复评估**，看它有没有变化，例如“生存状态”每月电话随访一次、“绝经状态”每年评估一次。
->
-> 换句话说：**问一次就够的 → SC；需要随访追踪的 → SS。** 如果某个属性第一次在 SC、后来又要跟踪变化，那它从一开始就应该设计成 SS。v3.4 给 SC 加访视变量，只是让“这一次收集”有明确的访视归属，并不改变“SC 不追踪变化”的定位。
+| 国籍来源（`NATORIG`）、婚姻状况（`MARISTAT`）、学生身份（`STDNTIND`） | 出生日期、年龄、性别、种族、族裔、研究中心国家（`BRTHDTC`/`AGE`/`SEX`/`RACE`/`ETHNIC`/`COUNTRY`） → [[DM_人口学]] | DM 6 大固定人口学变量**严禁**在 SC 重复（细分种族/中国民族等走 `SUPPDM`） |
+| 教育程度（`EDLEVEL`）、职业/就业状态（`EMPLOY`）、虹膜颜色（`EYECLR`，不预期随试验药物变化时） | 研究期间预期受药物影响的虹膜颜色/眼科检查 → [[OE_眼科检查]] | IG 3.4 §6.3.7.5（p.302）明文规定：若预期不会变化，虹膜颜色进 SC；若预期药物可能改变，进 OE |
+| 胎儿/婴儿的估计胎龄（`EGESTAGE`，IG 3.4 Ex2；注意非生殖系统检查） | 烟、酒、咖啡因、滥用药物的**暴露使用情况**（种类、剂量、频率、起止时间） → [[SU_物质使用]] | ⚠️ 某些 CT 版本存在 `SMOKSTAT` 等静态分类，若项目同时收集吸烟量/频率/起止史，优先归入 SU 并避免与 SC 重复 |
+| 需随访视记录的多年重采特征（如年度 `MARISTAT`、`STDNTIND`） | 生存状态等周期性一般状态评估（`SURVSTAT`） → [[SS_受试者状态]] | 按 `(SCTESTCD)` vs `(SSTESTCD)` CT 归属区分 |
+| 关联人员（Associated Person，如母亲入组研究中的婴儿）的特征 | 关联人员若作为非受试者（AP）提交 → `APSC` 域（IG 3.4 Ex2 提及） | 使用 `APID`、`RSUBJID`、`SREL` 替代 `USUBJID` |
+| | 既往病史、手术史、疾病家族史 → [[MH_病史]] | 属事件类病史，非受试者特征 |
+| | 身高、体重、血压、实验室检验 → [[VS_生命体征]]、[[LB_实验室检查]] | 专属测量/检验域 |
+| | 成套标准化问卷/量表 → [[QS_问卷]] | 属 QRS 家族 |
+| | 分析人群标志（ITT/FAS/SAFFL）与派生分组（如年龄分组） → ADaM `ADSL` | 派生分析变量不进 SDTM |
 
 ---
 
-## 2. 数据集结构
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-| 项目 | 内容 |
-|---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `sc.xpt` |
-| 数据集 Label | Subject Characteristics（Version 3.4） |
-| 结构（one record per …） | **One record per characteristic per subject**（每个受试者、每个特征一行） |
-| Key 变量 | `STUDYID, USUBJID, SCTESTCD` |
-| 是否有 `--SEQ` | **有**，`SCSEQ` 为 Req，受试者内唯一 |
-| 典型记录量级 | 受试者数 × 特征数（通常 3～15 个特征），一份 500 例的研究约 1500～7500 行，属于**小域** |
-| 排序 | 通常按 `USUBJID`、`SCSEQ`（或 `SCTESTCD`）排序 |
-| 变量前缀 | `SC` |
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `SC` | 域缩写大写 |
+| Filename | `sc.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Subject Characteristics` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类 |
+| Structure | `One record per characteristic per visit per subject.` | **v3.4 更新**（v3.3 无 `per visit`） |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 多特征及（v3.4）多访视重复 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys（IG 3.4 §3.2.1） | `STUDYID`, `USUBJID`, `SCTESTCD`, `VISITNUM` | **v3.4 新增 `VISITNUM`**（同访视多估计时用 `SCSEQ` / `SCMETHOD` 区分） |
+| 是否有 `--SEQ` | **有**，`SCSEQ`（`Num`, `Req`） | 受试者内唯一 |
+| 配套数据集 | `SUPPSC`（`suppsc.xpt`） | 有补充非标限定词时生成 |
+| 标准变量总数 | **24 个**（v3.3 为 21 个：**`+VISITNUM`、`+VISIT`、`+VISITDY`**） | **Req 6 / Exp 2 / Perm 16**；**Char 18 / Num 6**（`SCSEQ`, `SCSTRESN`, `VISITNUM`, `VISITDY`, `TAETORD`, `SCDY` 为 Num） |
+| 变量前缀 | `SC` | 除 `STUDYID`/`DOMAIN`/`USUBJID`/`VISITNUM`/`VISIT`/`VISITDY`/`TAETORD`/`EPOCH` 外 |
+| 官方示例借用追加变量 | `SCMETHOD`（来自 Findings 通用变量 `--METHOD`） | Assumption 3 **未**禁用 `--METHOD`；IG 3.4 Example 2 实际使用 |
 
-**注意一个反直觉点**：SC 的时间变量 `SCDTC` 是 **Perm（可选）**，不是 Exp。这符合“一次性属性”的定位——婚姻状况、国籍来源这类信息即使没有明确采集日期，也仍然有意义。但在实务上**强烈建议填写** `SCDTC`，否则审阅者无法判断这条属性是什么时候收集的、与哪个访视对应。
-
-**一句话判断**：这条数据是“**受试者本人的、一次性的、非标准 DM 的属性**”，就进 SC；会随访变化、属于事件/干预/测量、或已在 DM 里的，都不进。
-
----
-
-## 3. 变量逐个说明
-
-按 v3.4 规范表顺序，共 **24 个变量**（含全部 `Perm` 变量）。
-
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `SC` | 每行都填 `SC` |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 [[DM_人口学]] 一致 |
-| SCSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一；保证记录唯一性并用于排序 |
-| SCGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把一组相关特征串起来（如“社会经济状况”一组题）；通常不用 |
-| SCSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方编号，IG 举例为 CRF 行号或运营数据库中的行标识 |
-
-### 3.2 主题与分类（Topic / Grouping）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| SCTESTCD | Subject Characteristic Short Name | Char | Topic | Req | C74559（SCTESTCD），如 `MARISTAT`、`NATORIG` | 特征的短名，≤8 字符、不能以数字开头、只能字母/数字/下划线。**优先用 CT 中已有的 Submission Value**，不要自创 |
-| SCTEST | Subject Characteristic | Char | Synonym Qualifier | Req | C103330（SCTEST），如 `Marital Status`、`National Origin` | 特征全名，≤40 字符；与 `SCTESTCD` 一一对应 |
-| SCCAT | Category for Subject Characteristic | Char | Grouping Qualifier | Perm | `*` | 特征的大类，如 `SOCIOECONOMIC`、`DEMOGRAPHIC SUPPLEMENT`；用于把同类特征分组 |
-| SCSCAT | Subcategory for Subject Characteristic | Char | Grouping Qualifier | Perm | `*` | `SCCAT` 的再细分 |
-
-> `SCTESTCD` 和 `SSTESTCD` 是两套不同的 CT。SC 的常见术语包括婚姻状况（`MARISTAT`/`Marital Status`）、国籍来源（`NATORIG`/`National Origin`）等；具体有哪些值，**必须查项目所用 CT 版本的 `(SCTESTCD)` codelist**。CT 里没有的项，要么在 define 中说明为 sponsor-defined，要么改放 SUPPSC。
-
-### 3.3 结果类（Result Qualifier / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| SCORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 自由文本，如 `UNITED STATES`、`DIVORCED` | 原始收集值，按 CRF/EDC 上实际收集的写法记录 |
-| SCORRESU | Original Units | Char | Variable Qualifier | Perm | C71620（UNIT） | `SCORRES` 的单位；分类属性通常为空，数值属性（如教育年限）才用 |
-| SCSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准化文本，如 `USA`、`DIVORCED` | 标准化结果：把同义写法统一（`UNITED STATES`/`USA`/`U.S.A.` → `USA`） |
-| SCSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | `SCSTRESC` 的数值版；只有数值型特征（如教育年限 16）才填 |
-| SCSTRESU | Standard Units | Char | Variable Qualifier | Perm | C71620（UNIT），如 `YEARS` | 标准单位，配合 `SCSTRESN` |
-| SCSTAT | Completion Status | Char | Record Qualifier | Perm | C66789（ND）：`NOT DONE` | 该特征未收集（受试者拒答等）；有结果时必须为空 |
-| SCREASND | Reason Not Performed | Char | Record Qualifier | Perm | 自由文本，如 `SUBJECT REFUSED` | 未收集的原因，与 `SCSTAT = NOT DONE` 配套 |
-
-> **`SCORRES` 与 `SCSTRESC` 的关系**是本域的核心。IG 的原例是 `SCORRES = UNITED STATES` → `SCSTRESC = USA`、`SCORRES = CANADA` → `SCSTRESC = CAN`、`SCORRES = JAPAN` → `SCSTRESC = JPN`：**原始值保留，标准值统一到可比较的编码**。如果直接把 `USA` 写进 `SCORRES`，就丢失了“受试者当时填的是全称还是缩写”这一层信息。
-
-### 3.4 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Perm | 数值；计划外可用小数 | **访视编号**：该特征是在哪次访视收集的；v3.4 明确 SC 可按访视收集。计划外访视可用小数编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 如 `SCREEN`、`BASELINE` | **访视名称**：`VISITNUM` 的文字描述，应与 [[TV_试验访视]]、[[SV_受试者访视]] 一致 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数，可为负 | **计划访视研究日**：来自 TV，表示本次访视计划在第几天；不随实际收集日期变化 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该特征收集时所属元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | C99079（EPOCH） | 收集日期所属试验阶段；一次性属性通常落在 `SCREENING` |
-| SCDTC | Date/Time of Collection | Char | Timing | Perm | ISO 8601 datetime or interval | 特征收集日期/时间；虽为 Perm，实务上建议填 |
-| SCDY | Study Day of Examination | Num | Timing | Perm | 整数，无 0 | `SCDTC` 相对 `RFSTDTC` 的研究日 |
-
-> **本域 v3.4 新增变量**：`VISITNUM`、`VISIT`、`VISITDY`。三者都是 Timing / Perm，用于说明“这个特征是在哪次访视收集的”。它们不是把 SC 变成多次测量域，而是给“按访视收集的受试者特征”提供标准的访视归属；与 `SCDTC` 配合使用时，`VISITNUM`/`VISIT` 表达计划访视，`SCDTC` 表达实际收集日期。
-
-> **易混补充**：
-> - `SCTESTCD` / `SCTEST`：短名/全名，都来自 `(SCTESTCD)`/`(SCTEST)` CT；`SCTESTCD` 是 Topic，不能空。
-> - `SCORRES` / `SCSTRESC` / `SCSTRESN`：原始值 → 标准文本 → 标准数值；分类属性通常只到 `SCSTRESC`。
-> - `SCORRESU` / `SCSTRESU`：原始单位/标准单位，分类属性为空。
-> - `SCSTAT` / `SCREASND`：未收集状态 vs 原因。
-> - `SCDTC` / `SCDY`：收集日期与研究日；`SCDTC` 是 Perm，但没有它就算不出 `SCDY`。
-> - `VISITNUM` / `VISIT` / `VISITDY`：实际访视编号 / 访视名称 / 计划研究日；三者的计划值应与 TV 一致。
-> - `SCCAT` / `SCSCAT`：大类/子类，都是 Perm；不要用它们代替 `SCTESTCD`。
+> [!tip] 为什么 `SCDTC` 和 `VISITNUM` 都是 **Perm**？
+> 尽管 SC 在 v3.4 支持随访视重复收集，但仍有大量传统研究只在筛选期收一次婚姻状况/国籍来源，甚至未记录精确采集日期。因此 `SCDTC` 与 `VISITNUM`/`VISIT`/`VISITDY` 均保持 **Perm**（不像 `SS` 为 `Exp`）。**实务建议**：只要数据存在采集日期或访视归属，一律填齐 `SCDTC` 与 `VISITNUM`/`VISIT`，否则跨访视重采时无法区分记录时点。
 
 ---
 
-## 4. 关键派生规则
+## 3. 24 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：受试者签署知情、进入筛选后，每收集到一个“非 DM 的受试者属性”就建一条记录；**一个特征一行**，同一特征不要重复建记录。
-2. **先做“归属判定”**：在写 spec 前逐项过一遍——是 DM 标准变量吗（SEX/RACE/ETHNIC/AGE/COUNTRY/BRTHDTC）？是物质使用吗（→ [[SU_物质使用]]）？是病史吗（→ [[MH_病史]]）？是需要随访的状态吗（→ [[SS_受试者状态]]）？是量表吗（→ [[QS_问卷]]）？**四问都否**，才留在 SC。
-3. **`SCTESTCD` / `SCTEST` 映射**：优先取 `(SCTESTCD)`/`(SCTEST)` 中已有的 Submission Value（如 `MARISTAT`/`Marital Status`、`NATORIG`/`National Origin`）。短名必须 ≤8 字符、大写、无空格。CT 中没有的项，在 define 中声明为 sponsor-defined，并在 cSDRG 说明来源。
-4. **`SCORRES` 原样保留**：按 CRF/EDC 上实际收集的文字记录，不做同义合并、不翻译、不改大小写。
-5. **`SCSTRESC` 标准化**：
-   - 国家/国籍来源：统一为 **ISO 3166-1 Alpha-3**（`USA`、`CAN`、`JPN`、`CHN`），不是二字母、不是中文；
-   - 婚姻状况：统一为 CT/项目约定的 Submission Value（`MARRIED`、`DIVORCED`、`NEVER MARRIED`、`WIDOWED` 等）；
-   - 教育程度：按项目定义的等级或年限统一（如 `YEARS` 数值，或 `HIGH SCHOOL`/`COLLEGE` 等等级）。
-6. **`SCSTRESN` / `SCSTRESU`**：只有数值型特征才填。例如“受教育年限”15 年 → `SCORRES = 15`、`SCSTRESC = "15"`、`SCSTRESN = 15`、`SCSTRESU = YEARS`。
-7. **多选特征**：一个特征允许多个答案时（如“民族来源”可多选），**拆成多条记录**（用 `SCGRPID` 分组）或放到 [[SUPP_补充限定]]（SUPPSC）；**不要**用分号/逗号把多个值塞进一个 `SCORRES`。
-8. **`SCDTC` / `SCDY`**：填写实际收集日期；`SCDY = SCDTC − RFSTDTC`，无 0；`SCDTC` 不完整则不计算 `SCDY`。
-9. **`SCSTAT` / `SCREASND`**：受试者拒答、无法获得时用 `NOT DONE` + 原因；结果与状态互斥。
-10. **访视变量（v3.4）**：如果该特征是在某次访视收集的，填 `VISITNUM`/`VISIT`；计划访视的 `VISITNUM`/`VISIT`/`VISITDY` 必须与 [[TV_试验访视]] 一致，并能与 [[SV_受试者访视]] 对应。计划外访视用小数 `VISITNUM`，`VISITDY` 留空。若特征没有明确访视归属，这三个变量可留空，只用 `SCDTC`。
-11. **“一次性”原则**：SC 只承载“入组时收集、之后不关注变化”的属性。如果某属性在研究期间会反复评估（如体能状态 ECOG、绝经状态），应设计为 [[SS_受试者状态]]，不要在 SC 里堆多行不同日期的记录。
-12. **与 DM 不重复**：`SEX`、`RACE`、`ETHNIC`、`AGE`、`COUNTRY`、`BRTHDTC` **只能出现在 DM**。需要“更细的种族/族裔子项”时，走 SUPPDM，而不是在 SC 里再建 `RACE` 记录。
-13. **隐私与敏感信息**：家庭收入、宗教、性取向等敏感属性，收集与提交都要符合法规与伦理要求；SC 不因为“能放”就必须放。
-14. **与 CRF 对齐**：`SCSPID` 可记录 CRF 行号，便于双向溯源；`SCCAT` 用于把“社会经济”“人口学补充”等分组，便于 define 与审阅。
-15. **派生/计算属性**：如“BMI 分类”这类由其他变量算出的属性，不应作为 SC 采集记录提交；放 ADaM。
+### 3.1 功能分组速记导航（4 组共 24 个标准变量）
 
----
+| 分组 | 包含变量 | 数量 |
+|---|---|---:|
+| ① 标识类（Identifier） | `STUDYID`、`DOMAIN`、`USUBJID`、`SCSEQ`、`SCGRPID`、`SCSPID` | 6 |
+| ② 主题与分类（Topic / Synonym / Grouping） | `SCTESTCD`、`SCTEST`、`SCCAT`、`SCSCAT` | 4 |
+| ③ 结果与状态（Result / Variable / Record Qualifier） | `SCORRES`、`SCORRESU`、`SCSTRESC`、`SCSTRESN`、`SCSTRESU`、`SCSTAT`、`SCREASND` | 7 |
+| ④ 访视与时间（Timing） | **`VISITNUM`**、**`VISIT`**、**`VISITDY`**、`TAETORD`、`EPOCH`、`SCDTC`、`SCDY` | 7 |
 
-## 5. 与其他域的关系
+### 3.2 官方物理顺序 24 变量逐字规范表（IG v3.4 §6.3.10，PDF p.340–341）
 
-- **与 [[DM_人口学]]（最重要）**：SC 与 DM 是**互补**关系，不是包含关系。DM 装固定的人群学标准变量，SC 装“DM 装不下的受试者属性”。`USUBJID` 必须一致；`SCDY` 依赖 `DM.RFSTDTC`。**绝不能把 `RACE`/`SEX`/`COUNTRY` 在 SC 里再抄一遍。**
-- **与 [[SS_受试者状态]]**：SC 是“问一次”，SS 是“反复问、看变化”。婚姻状况通常进 SC；生存状态、绝经状态进 SS。两者如果都出现，说明归属判定没做清楚。
-- **与 [[SV_受试者访视]] / [[TV_试验访视]]**：v3.4 的 `VISITNUM`/`VISIT`/`VISITDY` 必须与 SV/TV 对齐。SC 记录特征本身，SV 记录访视时间；不要把整次访视的信息重复写进 SC。
-- **与 [[SU_物质使用]]**：吸烟、饮酒、咖啡因、药物滥用有专属域，**不要**用 `SCTESTCD = SMOKER` 之类塞进 SC。
-- **与 [[MH_病史]]**：既往疾病、手术、家族史进 MH；SC 只放“属性”，不放“事件”。
-- **与 [[QS_问卷]]**：成套量表（含单题量表）进 QS；SC 只放单个、无评分规则的属性。
-- **与 [[VS_生命体征]] / [[LB_实验室检查]]**：身高体重、实验室指标是可测量发现，走 VS/LB，不进 SC。
-- **与 [[SUPP_补充限定]]（SUPPSC）**：多选值、CT 未覆盖的原始文本、需要保留的补充说明放 SUPPSC，`RDOMAIN = SC`、`IDVAR = SCSEQ`。
-- **与 [[CO_评论]]**：对某条特征的文字补充说明放 CO。
-- **与 [[RELREC_记录关系]]**：一般不需要；只有要把 SC 记录与其他域的记录做非标准关联时才用。
-- **与 ADaM（ADSL）**：SC 的很多特征会被 ADSL 引用（如教育程度分组）；但人群标志、派生分类只在 ADaM，不回填 SC。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[SC_Variables_IG34.csv](../11_Spec模板库/SC_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码；末尾另附官方 Ex2 使用的 `SCMETHOD`）。
 
----
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
+|--:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域完全一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SC` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"SC"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM`。 |
+| 4 | `SCSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
+| 5 | `SCGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 把同一受试者的一组相关记录串起来（如多选特征拆分或同类题组）。 |
+| 6 | `SCSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | Assigned / CRF | 申办方参考编号（可为 CRF 预印行号或运营数据库标识）。 |
+| 7 | `SCTESTCD` | Subject Characteristic Short Name | Char | `(SCTESTCD)` | **Topic** | **Req** | Assigned / CRF | 特征短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。IG 示例：`"MARISTAT"`、`"NATORIG"`（Ex2/Ex3 另有 `"EGESTAGE"`、`"STDNTIND"`）。 |
+| 8 | `SCTEST` | Subject Characteristic | Char | `(SCTEST)` | **Synonym Qualifier** | **Req** | Assigned / CRF | 特征全名，≤40 字符，与 `SCTESTCD` 一一对应。IG 示例：`"Marital Status"`、`"National Origin"`。 |
+| 9 | `SCCAT` | Category for Subject Characteristic | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 特征大类（如 `"PREGNANCY-RELATED FINDINGS"`、`"SOCIOECONOMIC"`）。 |
+| 10 | `SCSCAT` | Subcategory for Subject Characteristic | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `SCCAT` 的进一步细分。 |
+| 11 | `SCORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | CRF | 原始收集的受试者特征结果（原样保留写法，如 `"UNITED STATES"`）。 |
+| 12 | `SCORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `SCORRES` 的原始单位（数值型特征如 `"DAYS"` 才填；分类特征留空）。 |
+| 13 | `SCSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived / CRF | 从 `SCORRES` 复制或标准化后的字符结果（如 `"USA"`、`NONE`/`NEG`/`NEGATIVE` → `"NEGATIVE"`）；数值结果也须同步存为字符形式。 |
+| 14 | `SCSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型特征的标准数值结果（如胎龄 `100`）；从 `SCSTRESC` 复制为数值型。 |
+| 15 | `SCSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived / CRF | 配合 `SCSTRESC`/`SCSTRESN` 的标准单位（如 `"DAYS"`）。 |
+| 16 | `SCSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示该测量/评估未执行（`"NOT DONE"`）；`SCORRES` 有值时必须为空。 |
+| 17 | `SCREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF | 未获得结果的原因（如 `"Subject refused"`），与 `SCSTAT="NOT DONE"` 配套。 |
+| 18 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：访视编号（数值型，用于排序；计划外可用小数如 `13.1`）。 |
+| 19 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：方案定义的访视名称，须与 [[TV_试验访视]]/[[SV_受试者访视]] 一致。 |
+| 20 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | **v3.4 新增**：基于 `DM.RFSTDTC` 的计划访视研究日（计划外访视留空）。 |
+| 21 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 所属 Element 在受试者试验臂内的计划顺序号。 |
+| 22 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估/收集开始日期所属的试验阶段（须与 `TA`/`SE` 匹配）。 |
+| 23 | `SCDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 收集日期时间（ISO 8601，v3.4 细化标注）；实务强烈建议填写。 |
+| 24 | `SCDY` | Study Day of Examination | **Num** | — | **Timing** | Perm | Derived | 收集日相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天；部分日期不计算）。 |
 
-## 6. 完整示例记录
-
-这个例子演示 3 位受试者在筛选访视收集的“国籍来源”和“婚姻状况”：`SCORRES` 保留原始写法，`SCSTRESC` 标准化（国家统一为 ISO Alpha-3）；第 3 位受试者拒绝回答婚姻状况，用 `SCSTAT = NOT DONE`。`RFSTDTC = 2024-03-01`，收集日 `2024-02-25`，故 `SCDY = -5`。三行都由筛选访视（`VISITNUM = 1`、`VISIT = SCREEN`、`VISITDY = -7`）收集。
-
-| STUDYID | DOMAIN | USUBJID | SCSEQ | SCTESTCD | SCTEST | SCORRES | SCSTRESC | SCSTAT | SCREASND | VISITNUM | VISIT | VISITDY | SCDTC | SCDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | SC | ABC-001-001 | 1 | NATORIG | National Origin | UNITED STATES | USA | | | 1 | SCREEN | -7 | 2024-02-25 | -5 |
-| ABC-001 | SC | ABC-001-001 | 2 | MARISTAT | Marital Status | MARRIED | MARRIED | | | 1 | SCREEN | -7 | 2024-02-25 | -5 |
-| ABC-001 | SC | ABC-001-002 | 1 | NATORIG | National Origin | CANADA | CAN | | | 1 | SCREEN | -7 | 2024-02-26 | -4 |
-| ABC-001 | SC | ABC-001-002 | 2 | MARISTAT | Marital Status | NEVER MARRIED | NEVER MARRIED | | | 1 | SCREEN | -7 | 2024-02-26 | -4 |
-| ABC-001 | SC | ABC-001-003 | 1 | NATORIG | National Origin | JAPAN | JPN | | | 1 | SCREEN | -7 | 2024-02-27 | -3 |
-| ABC-001 | SC | ABC-001-003 | 2 | MARISTAT | Marital Status | | | NOT DONE | SUBJECT REFUSED | 1 | SCREEN | -7 | 2024-02-27 | -3 |
-
-**这个例子在演示什么**：
-
-- 一行一个特征：每位受试者两行（国籍来源、婚姻状况），`SCSEQ` 在受试者内唯一。
-- `SCORRES = UNITED STATES` → `SCSTRESC = USA`；`CANADA` → `CAN`；`JAPAN` → `JPN`。标准化只发生在 `SCSTRESC`，原始值必须保留。
-- `MARRIED`、`NEVER MARRIED` 本身已是标准写法，`SCSTRESC` 与 `SCORRES` 相同。
-- 第 3 位受试者的婚姻状况：`SCORRES`/`SCSTRESC` 为空、`SCSTAT = NOT DONE`、`SCREASND` 给原因——这条记录仍然存在，表达“问过、但拒答”。
-- `VISITNUM = 1`、`VISIT = SCREEN`、`VISITDY = -7` 表示这些特征都是筛选访视收集的；计划值须与 TV 一致，实际访视须能在 SV 找到。
-- 所有行 `SCDTC` 都有值，`SCDY` 为负数，表示在首次给药前收集。
+> **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为 v3.4 细化格式标注。
+> **官方 Example 2 追加变量提示**：`SCMETHOD`（Label: `Method of Test or Examination`，Char，CT: `(METHOD)`，Role: Record Qualifier，Core: Perm）——插入位置在 `SCREASND` 之后、`VISITNUM` 之前（按 Record Qualifier 区在 Timing 区之前的顺序规则）。
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 4. 受控术语（CT）与 `SC Codetable` 摘要
 
-1. **把 DM 变量抄进 SC**：出现 `SCTESTCD = RACE`、`SEX`、`COUNTRY` 等记录，与 DM 重复。审阅者会质疑哪个是权威值。
-2. **该进 SU 的放 SC**：吸烟史、饮酒史写成 `SCTESTCD = SMOKER`/`ALCOHOL`，应进 [[SU_物质使用]]。
-3. **该进 MH 的放 SC**：把“高血压病史”“阑尾切除术”当特征记录；应进 [[MH_病史]]。
-4. **该进 SS 的放 SC**：把每月随访的生存状态、绝经状态堆在 SC 里，导致同一受试者同一 `SCTESTCD` 多条不同 `SCDTC` 的记录。
-5. **多选值挤在一列**：`SCORRES = "WHITE; ASIAN"` 或 `"MARRIED,DIVORCED"`；应拆记录或放 SUPPSC。
-6. **`SCTESTCD` 自创且不在 CT**：如 `MSTATUS`、`NATIONALITY`（应为 `MARISTAT`、`NATORIG`）；P21 常见提示大意是“value not found in codelist”。
-7. **`SCTESTCD` 超 8 字符、含空格/小写**：格式错误。
-8. **`SCSTRESC` 未标准化**：国家仍写 `United States`、`U.S.`、`美国`，或婚姻状态在同一列里混用 `Single`/`NEVER MARRIED`。
-9. **`SCORRES` 直接被标准值覆盖**：只留 `USA`，无法核对原始回答。
-10. **`SCSTAT = NOT DONE` 却有 `SCORRES`**：状态与结果互斥；P21 常见提示大意是“Result present when --STAT = NOT DONE”。
-11. **`SCSEQ` 重复**：合并多个 CRF 模块或多个中心数据时最常见。
-12. **`SCDTC` 缺失或非 ISO 8601**：`2024/02/25`、`25-FEB-2024`；虽为 Perm，但缺失会让 `SCDY` 无法计算，也失去时间溯源。
-13. **`SCDY` 出现 0**：`SCDTC = RFSTDTC` 时应为 1。
-14. **`SCCAT` 用来代替 `SCTESTCD`**：把“婚姻状况”写进 `SCCAT` 而 `SCTESTCD` 留空或写成 `OTHER`。
-15. **把变化型数据当“一次性”提交**：同一特征多次收集却不进 SS，导致 SC 的“one record per characteristic”假设被破坏。
-16. **敏感信息无授权收集/提交**：收入、宗教等超范围收集，或未按法规去标识化。
-17. **`SCCAT`/`SCSCAT` 滥用**：把本该由 `SCTESTCD` 表达的信息塞进 `SCCAT`。
-18. **（v3.4）`VISITNUM` 与 SV/TV 不一致**：SC 写第 2 次访视，SV/TV 中该编号是别的访视，或 TV 根本没有这个编号。
-19. **（v3.4）`VISIT` 与 `VISITNUM` 不匹配**：`VISITNUM = 1` 却写 `VISIT = WEEK 4`。
-20. **（v3.4）给计划外访视填了 `VISITDY`**：`VISITDY` 只表示计划日，计划外访视应留空。
-21. **（v3.4）用访视变量把 SC 当成 SS**：同一特征按多次访视重复提交，却不进 [[SS_受试者状态]]，破坏 SC 的结构假设。
+| # | Codelist Name | NCI Code | 对应 SC 变量 | 典型/官方 Submission Value 示例 | 硬约束与避坑 |
+|--:|---|---|---|---|---|
+| 1 | `DOMAIN` | `C66734` | `DOMAIN` | `SC` | 本域固定值 `SC` |
+| 2 | `SCTESTCD` | `C74559` | `SCTESTCD` | IG 原文：`NATORIG`、`MARISTAT`、`EGESTAGE`、`STDNTIND`<br>常见（**核对当期 CT**）：`EDLEVEL`、`EMPLOY`、`EYECLR`、`SMOKSTAT` | ≤8 字符大写无空格；**优先取 CT 已有值**。⚠️ 若研究收集吸烟详情（频次/量），归入 [[SU_物质使用]] 而非用 `SMOKSTAT` 重复 |
+| 3 | `SCTEST` | `C103330` | `SCTEST` | IG 原文：`National Origin`、`Marital Status`、`Estimated Gestational Age`、`Student Indicator` | 与 `SCTESTCD` 严格一一对应，≤40 字符 |
+| 4 | `UNIT` | `C71620` | `SCORRESU`、`SCSTRESU` | `DAYS`、`YEARS` | 仅数值特征填；区分大小写 |
+| 5 | `ND` | `C66789` | `SCSTAT` | `NOT DONE` | 非可扩展；有结果时必空 |
+| 6 | `EPOCH` | `C99079` | `EPOCH` | `SCREENING`、`TREATMENT`、`FOLLOW-UP` | 详见 [[CT_通用_基础受控术语]] |
+
+> [!important] `SC Codetable`（Assumption 2）
+> `SCTESTCD`/`SCTEST` 与**各自响应值 codelist**（如婚姻状况对应的编码表、国籍来源对应的国家代码等）之间的配对关系发布在官方 **`SC Codetable`** 中（[CDISC Controlled Terminology](https://www.cdisc.org/standards/terminology/controlled-terminology)）。写 Spec 时须下载项目锁定日期的 `SC Codetable` 逐项核对，切勿把不同 `SCTESTCD` 的响应值混用或自造编码。
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 5. IG 3.4 官方 3 条 Assumptions 逐条精讲（PDF p.341）
 
-**v3.4 基线**：SC 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 one record per characteristic per subject，Key 为 `STUDYID, USUBJID, SCTESTCD`，共 **24 个变量**。结果变量 `SCORRES`/`SCSTRESC` 为 Exp，`SCDTC` 仍为 Perm；新增 `VISITNUM`、`VISIT`、`VISITDY` 三个 Timing 变量，使 SC 可按访视收集并标明访视归属。
+1. **Assumption 1（定位与跨时间收集）**：SC 基于 Findings 通用观察类，是固定人口学数据（DM：出生日期、年龄、性别、种族、族裔、国家）的扩展，包括社会经济或其他宽泛特征。**“Subject characteristics may be collected periodically over time.”** 典型例子包括教育程度、婚姻状况与国籍来源。
+2. **Assumption 2（`SC Codetable`）**：部分 SC 检测项与其响应值 codelist 的绑定关系在官方 **`SC Codetable`** 中说明。
+3. **Assumption 3（可追加与一般不使用的 Findings 限定词）**：可向 SC 追加任意 Identifier、Timing 或 Findings 通用观察类限定词（如 Ex2 追加的 `SCMETHOD`），但以下 **22 个**限定词**一般不应在 SC 中使用**：
+   - `--MODIFY`、`--POS`、`--BODSYS`、`--ORNRLO`、`--ORNRHI`、`--STNRLO`、`--STNRHI`、`--STNRC`、`--NRIND`、`--RESCAT`、`--XFN`、`--NAM`、`--LOINC`、`--SPEC`、`--SPCCND`、`--BLFL`、`--LOBXFL`、`--FAST`、`--DRVFL`、`--TOX`、`--TOXGR`、`--SEV`。
 
-| 变化 | v3.3 | v3.4 | 影响 |
+> [!tip] 留意清单里**没有** `--METHOD`！
+> 正因为 Assumption 3 未禁用 `--METHOD`，IG 3.4 Example 2 才能合法追加 **`SCMETHOD`**（用于记录“末次月经史 / 超声 / Ballard 评分”三种胎龄估算方法）。此外也注意：**不要**在 SC 中强塞 `--BLFL`/`--LOBXFL` 或参考范围变量。
+
+---
+
+## 6. 核心难点深度剖析
+
+### 6.1 混合单位结果禁止直接写进 `SCORRES`（Ex2 规则）
+IG 3.4 p.342 明确提醒：胎龄常以“**20 周 5 天**”这种混合单位（mixed units）表述或采集，但 **SDTM 不支持单条 Findings 记录同时带两种单位**。因此必须在 ETL 阶段统一换算成单一单位（例如天数：`20×7+5 = 145 DAYS`），存入 `SCORRES="145"`、`SCORRESU="DAYS"`、`SCSTRESC="145"`、`SCSTRESN=145`、`SCSTRESU="DAYS"`（若需保留原始混合文本供审计溯源，可放 `SUPPSC` 或在 Spec/cSDRG 中说明转换算法）。
+
+### 6.2 多选特征怎么建模？
+同一受试者、同一特征（如语言或民族补充属性）允许勾选多个选项时：
+- **禁止**把多值用逗号/分号拼接进同一条 `SCORRES`；
+- 应拆分为多条记录并用 `SCGRPID` 串联，或通过 [[SUPP_补充限定]]（`SUPPSC`）保存（注意若存在同一 `VISITNUM` 相同 `SCTESTCD` 多行，须核查 Primary Key 唯一性说明并确保 `SCSEQ` 唯一）。
+
+### 6.3 与 `DM`、`SU`、`OE`、`SS` 的快速判定决策表
+- **DM 已有标准列？**（`AGE`/`BRTHDTC`/`SEX`/`RACE`/`ETHNIC`/`COUNTRY`）→ 仅放 **DM**（细化多选种族等放 `SUPPDM`）。
+- **烟/酒/咖啡因/药物使用暴露？** → **[[SU_物质使用]]**（勿与 `SCTESTCD=SMOKSTAT` 双重提交）。
+- **虹膜颜色？** → 研究期预期不随药变 → **SC**；预期药物可能改变 → **[[OE_眼科检查]]**（IG 3.4 §6.3.7.5）。
+- **生存状态等临床周期状态？** → **[[SS_受试者状态]]**。
+- **其余受试者宽泛/社会经济属性（可单次亦可多年重采）？** → **SC**。
+
+---
+
+## 7. IG 3.4 官方 3 个 Examples 全量精编（PDF p.341–342）
+
+### 7.1 Example 1：一次性收集（国籍来源与婚姻状况标准化）
+展示每人仅收集一次的特征：`SCORRES` 保留原始写法，`SCSTRESC` 统一标准编码（如 `UNITED STATES` → `USA`）。
+
+| Row | STUDYID | DOMAIN | USUBJID | SCSEQ | SCTESTCD | SCTEST | SCORRES | SCSTRESC | SCDTC |
+|--:|---|---|---|--:|---|---|---|---|---|
+| 1 | ABC | SC | ABC-001-001 | 1 | NATORIG | National Origin | UNITED STATES | USA | 1999-06-19 |
+| 2 | ABC | SC | ABC-001-001 | 2 | MARISTAT | Marital Status | DIVORCED | DIVORCED | 1999-06-19 |
+| 3 | ABC | SC | ABC-001-002 | 1 | NATORIG | National Origin | CANADA | CAN | 1999-03-19 |
+| 4 | ABC | SC | ABC-001-002 | 2 | MARISTAT | Marital Status | MARRIED | MARRIED | 1999-03-19 |
+| 5 | ABC | SC | ABC-001-003 | 1 | NATORIG | National Origin | USA | USA | 1999-05-03 |
+| 6 | ABC | SC | ABC-001-003 | 2 | MARISTAT | Marital Status | NEVER MARRIED | NEVER MARRIED | 1999-05-03 |
+| 7 | ABC | SC | ABC-001-201 | 1 | NATORIG | National Origin | JAPAN | JPN | 1999-06-14 |
+| 8 | ABC | SC | ABC-002-001 | 2 | MARISTAT | Marital Status | WIDOWED | WIDOWED | 1999-06-14 |
+
+> [!note] 原文勘误提示
+> IG 3.4 PDF p.341 Example 1 第 7–8 行 `USUBJID` 原文印作 `ABC-001-201`（`SCSEQ=1`）和 `ABC-002-001`（`SCSEQ=2`），疑似排版笔误，实际编程中同一受试者 `SCSEQ` 须受试者内从 1 连续编号。
+
+### 7.2 Example 2（v3.4 新增重点）：同一特征多次记录 + 追加 `SCMETHOD` + `VISITNUM`
+婴儿为研究受试者（若婴儿是母亲研究中的关联人，则改用 **`APSC`** 域并用 `APID`/`RSUBJID`/`SREL`）。展示同一受试者不同访视、不同方法估算的 `EGESTAGE`（混合单位统一换算为 `DAYS`）。
+
+| Row | STUDYID | DOMAIN | USUBJID | SCSEQ | SCTESTCD | SCTEST | SCCAT | SCORRES | SCORRESU | SCSTRESC | SCSTRESN | SCSTRESU | SCMETHOD | VISITNUM | SCDTC | SCDY |
+|--:|---|---|---|--:|---|---|---|---|---|---|--:|---|---|--:|---|--:|
+| 1 | ABC-123 | SC | 101 | 1 | EGESTAGE | Estimated Gestational Age | PREGNANCY-RELATED FINDINGS | 100 | DAYS | 100 | 100 | DAYS | MENSTRUAL HISTORY | 10 | 2017-03-02 | 196 |
+| 2 | ABC-123 | SC | 101 | 2 | EGESTAGE | Estimated Gestational Age | PREGNANCY-RELATED FINDINGS | 135 | DAYS | 135 | 135 | DAYS | ULTRASOUND | 11 | 2017-04-01¹ | 226 |
+| 3 | ABC-123 | SC | 101 | 3 | EGESTAGE | Estimated Gestational Age | PREGNANCY-RELATED FINDINGS | 265 | DAYS | 265 | 265 | DAYS | BALLARD | 13.1 | 2017-06-10¹ | 297 |
+
+> ¹ 注：IG 3.4 PDF p.342 原文排版误印为 `20-17-04-01` 和 `20-17-06-10`，上表已按合法 ISO 8601 更正为 `2017-04-01`、`2017-06-10`。原文亦提醒：本例中的部分 `METHOD` 值在当时未必已全部收录于 `(METHOD)` codelist，实务须核对当期 CT。
+
+### 7.3 Example 3（v3.4 新增重点）：多年随访重复收集婚姻状况与学生身份
+展示同一受试者在 3 年间每年收集一次 `MARISTAT` 与 `STDNTIND` 的纵向变化（直接验证 v3.4 范围扩展）。
+
+| Row | STUDYID | DOMAIN | USUBJID | SCSEQ | SCTESTCD | SCTEST | SCORRES | SCSTRESC | SCDTC | SCDY |
+|--:|---|---|---|--:|---|---|---|---|---|--:|
+| 1 | ABC123 | SC | 305 | 1 | MARISTAT | Marital Status | NEVER MARRIED | NEVER MARRIED | 2012-01-14 | -2 |
+| 2 | ABC123 | SC | 305 | 2 | STDNTIND | Student Indicator | Y | Y | 2012-01-14 | -2 |
+| 3 | ABC123 | SC | 305 | 3 | MARISTAT | Marital Status | DOMESTIC PARTNER | DOMESTIC PARTNER | 2013-01-22 | 374 |
+| 4 | ABC123 | SC | 305 | 4 | STDNTIND | Student Indicator | Y | Y | 2013-01-22 | 374 |
+| 5 | ABC123 | SC | 305 | 5 | MARISTAT | Marital Status | MARRIED | MARRIED | 2014-01-16 | 734 |
+| 6 | ABC123 | SC | 305 | 6 | STDNTIND | Student Indicator | N | N | 2014-01-16 | 734 |
+
+> ¹ 注：IG 3.4 p.342 原文将 Row 3–4/5–6 的 `SCDY` 印为 `374`/`734`；按 2012 闰年无第 0 天公式由 `RFSTDTC=2012-01-16` 精确计算应为 `373`/`732`，属官方示例算术小误。
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 Spec 关键字段填写口径
+- **`Origin`**：`SCTESTCD`/`SCTEST` 通常为 `Assigned`（或 `CRF`）；`SCORRES`/`SCORRESU`/`SCSTAT`/`SCREASND`/`SCDTC` 为 `CRF`；`SCSTRESC`/`SCSTRESN`/`SCSTRESU`/`SCDY`/`EPOCH`/`SCSEQ` 为 `Derived`。
+- **`Define-XML` VLM（值级元数据）**：因不同 `SCTESTCD` 的结果数据类型不同（`MARISTAT` 为字符、`EGESTAGE` 为数值带单位），**强烈建议**对 `SCORRES`/`SCSTRESC` 基于 `SCTESTCD` 配置 **Value-Level Metadata（VLM）**，分别绑定各自的响应 codelist 与单位限制。
+
+### 8.2 SAS 纵向构造 `SC` 核心代码示例（含 `VISITNUM`、`NOT DONE` 与混合类型安全处理）
+
+```sas
+/* 假设 raw_sc 已完成纵向展开，每行一条原始特征记录；已关联 dm.rfstdtc */
+data sc_base;
+    length STUDYID $20 DOMAIN $2 USUBJID $40
+           SCTESTCD $8 SCTEST $40 SCCAT $40
+           SCORRES SCSTRESC $200 SCORRESU SCSTRESU $20
+           SCSTAT $8 SCREASND $200 VISIT $40 SCDTC $20;
+    merge raw_sc(in=a) dm(keep=USUBJID RFSTDTC);
+    by USUBJID;
+    if a;
+
+    DOMAIN = "SC";
+
+    /* 原始结果与标准化示例：仅保留原值，标准值独立映射 */
+    select (upcase(SCTESTCD));
+        when ("NATORIG") do;
+            SCTEST = "National Origin";
+            if upcase(SCORRES) = "UNITED STATES" then SCSTRESC = "USA";
+            else if upcase(SCORRES) = "CANADA" then SCSTRESC = "CAN";
+            else SCSTRESC = upcase(strip(SCORRES));
+        end;
+        when ("MARISTAT") do;
+            SCTEST = "Marital Status";
+            SCSTRESC = upcase(strip(SCORRES));
+        end;
+        when ("EGESTAGE") do;
+            SCTEST = "Estimated Gestational Age";
+            /* 假设已在 raw_sc 将周+天统一换算为天，避免混合单位 */
+            SCSTRESC = strip(SCORRES);
+            if not missing(SCSTRESC) then do;
+                SCSTRESN = input(SCSTRESC, ?? best.);
+                SCSTRESU = "DAYS";
+            end;
+        end;
+        otherwise;
+    end;
+
+    /* NOT DONE 互斥保护 */
+    if upcase(SCSTAT) = "NOT DONE" then do;
+        call missing(SCORRES, SCORRESU, SCSTRESC, SCSTRESN, SCSTRESU);
+    end;
+    else do;
+        call missing(SCSTAT, SCREASND);
+    end;
+
+    /* SCDY 计算：完整日期且 RFSTDTC 存在时派生，无第 0 天 */
+    if length(strip(SCDTC)) >= 10 and length(strip(RFSTDTC)) >= 10 then do;
+        _scdt = input(substr(strip(SCDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
+        if n(_scdt, _rfdt) = 2 then SCDY = _scdt - _rfdt + (_scdt >= _rfdt);
+    end;
+    drop _scdt _rfdt RFSTDTC;
+run;
+
+/* 按主键排序并生成受试者内唯一 SCSEQ */
+proc sort data=sc_base;
+    by STUDYID USUBJID SCTESTCD VISITNUM SCDTC;
+run;
+
+data sdtm.sc(label="Subject Characteristics");
+    retain STUDYID DOMAIN USUBJID SCSEQ SCTESTCD SCTEST SCCAT
+           SCORRES SCORRESU SCSTRESC SCSTRESN SCSTRESU
+           SCSTAT SCREASND VISITNUM VISIT VISITDY SCDTC SCDY;
+    set sc_base;
+    by STUDYID USUBJID;
+    if first.USUBJID then SCSEQ = 0;
+    SCSEQ + 1;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 勾稽规则 | 不一致风险 |
+|---|---|---|
+| [[DM_人口学]] | `SC.USUBJID` 必须全部存在于 `DM`；`SCDY` 依赖 `DM.RFSTDTC`；**严禁**在 SC 中重复 `SEX`/`RACE`/`ETHNIC`/`AGE`/`BRTHDTC`/`COUNTRY` | 孤立记录；权威值冲突 |
+| [[TV_试验访视]] / [[SV_受试者访视]] | 若填 `VISITNUM`/`VISIT`/`VISITDY`，计划访视必须与 TV 一致、实际访视能在 SV 找到；计划外访视 `VISITDY` 必须为空 | P21 跨表访视核查失败 |
+| [[SU_物质使用]] | 烟酒咖啡因暴露数据归 `SU`，不可同时在 `SC` 用 `SMOKSTAT` 重复建立相同数据 | 域归属冲突 |
+| [[OE_眼科检查]] | 虹膜颜色（Iris Color）：预期不随药改变放 `SC`，预期可能改变放 `OE` | 域选择错误（IG §6.3.7.5） |
+| [[SS_受试者状态]] | 生存状态（`SURVSTAT`）等周期性临床状态进 `SS`；社会经济/人口学扩展属性进 `SC` | 域归属混淆 |
+| [[SUPP_补充限定]] | 多选值、混合单位原文备注、非标特征补充说明存 `SUPPSC`（`RDOMAIN="SC"`, `IDVAR="SCSEQ"`） | 主表列污染 |
+| [[RELREC_记录关系]] | 一般不常用；需与他域显式关联时使用 | — |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+| # | 常见错误 / P21 触发场景 | 严重度 / 核查方向 | 修正动作或 cSDRG 解释口径 |
+|--:|---|---|---|
+| 1 | 仍沿用 v3.3 认知，强行删除重复访视的 SC 记录或错放去 `SS` | 建模错误 | IG 3.4 §6.3.10 已允许按访视重复收集；对照 `SCTESTCD` CT 与方案判定归属 |
+| 2 | `SC` 里重复提交 `SEX`/`RACE`/`AGE`/`COUNTRY` | 审阅高频质询 | 删除 SC 重复行，统一保留在 [[DM_人口学]] |
+| 3 | 胎龄等混合单位直接填 `SCORRES="20 weeks 5 days"` | 结构/校验违规 | 统一换算为单一单位（如 `DAYS`），在 cSDRG 写明换算公式 |
+| 4 | `SCTESTCD`/`SCTEST` 不在 `(SCTESTCD)`/`(SCTEST)` CT 或超 8/40 字符 | `CT` 校验报错 | 优先改用官方 Submission Value；确为申办方扩展须在 Define 标 `Extended` 并在 cSDRG 说明 |
+| 5 | `SCSTAT="NOT DONE"` 同时 `SCORRES`/`SCSTRESC` 非空 | 逻辑冲突 | 置空结果变量，仅保留 `SCSTAT` + `SCREASND` |
+| 6 | 同一 `(STUDYID, USUBJID, SCTESTCD, VISITNUM)` 出现多行且未说明 | Primary Key 重复 | 检查是否因同访视多种 `SCMETHOD`（如 Ex2）或漏设 `VISITNUM`；在 cSDRG 解释实际唯一键 |
+| 7 | `SCSTRESC` 未标准化或直接覆盖了 `SCORRES` | 溯源丢失 | 保留 `SCORRES` 原始采集写法，标准化值仅写入 `SCSTRESC` |
+| 8 | 计划外访视（如 `VISITNUM=13.1`）误填 `VISITDY` | 跨表一致性报错 | 计划外访视 `VISITDY` 必须为空 |
+| 9 | 仍追加 `SCBLFL`/`SCLOBXFL` 或参考范围列 | Assumption 3 提示 | 移除；SC 不使用基线标志与正常范围 |
+
+**cSDRG 解释模板（当存在 sponsor-defined `SCTESTCD` 或 `SCMETHOD` 扩展示例时）**：
+> *"Subject Characteristics (`SC`) follows SDTMIG v3.4 (`One record per characteristic per visit per subject`), supporting repeated collection across visits using `VISITNUM`/`VISIT`. Where `EGESTAGE` was collected using mixed units (weeks and days), values were converted to total days (`DAYS`) in `SCORRES`/`SCSTRESC`/`SCSTRESN`. Any `SCTESTCD` or `SCMETHOD` terms not present in the locked CDISC CT release are documented as extended/sponsor-defined terms in `define.xml`."*
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单
+
+| 变更维度 | SDTMIG v3.3 | SDTMIG v3.4 | 迁移与 Spec 调整要点 |
 |---|---|---|---|
-| 新增变量 | — | `VISITNUM`、`VISIT`、`VISITDY` | SC 可按访视收集，访视归属标准化 |
-| 变量数 | 21 | 24 | spec 需补三列 |
-| 结构 | one record per characteristic per subject | 同左 | 无变化；访视变量不改变结构 |
-| 角色/Core | — | 三新增变量均为 Timing / Perm | 可空；有访视归属时填 |
-| CT | `(SCTESTCD)`/`(SCTEST)` | 同上（C74559/C103330），另 `(UNIT)` C71620、`(ND)` C66789、`(EPOCH)` C99079 | 复核 CT 版本 |
-| 数据集版本 | — | Version 3.4 | define 中版本声明改为 3.4 |
+| 范围与定位 | 偏向单次收集 | **支持随时间多次收集**（Section 1.3 p.8 明列） | 允许同一 `SCTESTCD` 多条记录表达时间变化 |
+| Structure | One record per characteristic per subject | **`One record per characteristic per visit per subject.`** | 同步更新 Datasets Spec 与 Define-XML |
+| Primary Keys | `STUDYID, USUBJID, SCTESTCD` | **`STUDYID, USUBJID, SCTESTCD, VISITNUM`** | 更新主键定义与查重逻辑 |
+| 变量总数 | 21 个 | **24 个**（新增 `VISITNUM`、`VISIT`、`VISITDY`，均为 Timing/Perm） | Variables Spec 增补 3 列并核对物理顺序 |
+| 官方 Examples | 仅 Ex1（单次 `NATORIG`/`MARISTAT`） | **新增 Ex2（`EGESTAGE`+`SCMETHOD`）与 Ex3（多年 `MARISTAT`/`STDNTIND`）** | 掌握混合单位换算、`APSC` 提示与纵向记录范式 |
+| Format 标注 | `ISO 8601` | `ISO 8601 datetime or interval` | 更新 Define-XML/Spec 描述 |
+| Appendix E 记录 | — | **未单列 6.3.10 变更**（注：属“overview only, not all revisions included”） | 以 Section 1.3（p.8）与 §6.3.10 正文为准 |
+| 域级版本号 | 曾标域版本号 | **取消域级版本号**（Appendix E §2.5） | 移除旧版域版本声明 |
 
-**从 3.3 升级到 3.4 的动作**：
+---
 
-1. 变量表补 `VISITNUM`、`VISIT`、`VISITDY`，放在 `SCDY` 之前的 Timing 区；
-2. 对“按访视收集”的特征，补填访视变量，并核对与 [[TV_试验访视]]、[[SV_受试者访视]] 一致；
-3. 复核 `(SCTESTCD)`/`(SCTEST)` 与 CT 版本，确认 sponsor-defined 术语说明仍成立；
-4. 确认没有把“反复评估”的特征留在 SC 而应迁往 [[SS_受试者状态]]。
+## 12. 原文页码速查与进阶自测题
 
-全项目级变化（新增 GF/CP/BE/BS/RELSPEC、MO 退役、SV 扩展、IS 修订等）见 [[10_版本差异_v3.3与v3.4]]。
+### 12.1 IG v3.4 原文页码速查
+
+| 章节内容 | PDF 页码 |
+|---|---|
+| §1.3 重大变更清单（明列 SC 扩展支持随时间收集） | p.8 |
+| §3.2.1 Dataset-level Metadata（SC 结构与 Keys） | 见总表 |
+| §6.3.7.5 `OE` 交叉引用（虹膜颜色进 SC vs OE） | p.302 |
+| §6.3.10 SC Description / Overview | p.339 |
+| §6.3.10 SC Specification（24 标准变量） | p.340–341 |
+| §6.3.10 SC Assumptions（3 条 + 22 个禁用限定词） | p.341 |
+| §6.3.10 SC Example 1（`NATORIG`/`MARISTAT`） | p.341 |
+| §6.3.10 SC Example 2（`EGESTAGE` + `SCMETHOD` + `APSC` 说明） | p.341–342 |
+| §6.3.10 SC Example 3（多年 `MARISTAT`/`STDNTIND`） | p.342 |
+
+### 12.2 进阶自测题（点击展开核对答案）
+
+> [!question]- Q1：SDTMIG v3.4 中 SC 的结构描述与 Primary Keys 是什么？相比 v3.3 新增了哪 3 个标准变量？
+> **答案**：结构为 `One record per characteristic per visit per subject.`；Primary Keys 为 `STUDYID, USUBJID, SCTESTCD, VISITNUM`；新增 `VISITNUM`、`VISIT`、`VISITDY`（均为 `Timing` / `Perm`），标准变量总数由 21 增至 **24 个**。
+
+> [!question]- Q2：SC 的 24 个标准变量中，Req / Exp / Perm 各有几个？数值型（Num）变量是哪 6 个？
+> **答案**：**Req 6**（`STUDYID`, `DOMAIN`, `USUBJID`, `SCSEQ`, `SCTESTCD`, `SCTEST`）、**Exp 2**（`SCORRES`, `SCSTRESC`）、**Perm 16**；**Num 6** 个：`SCSEQ`、`SCSTRESN`、`VISITNUM`、`VISITDY`、`TAETORD`、`SCDY`（其余 18 个为 Char）。
+
+> [!question]- Q3：如果某项多年随访研究每年采集一次婚姻状况（`MARISTAT`）和学生身份（`STDNTIND`），在 v3.4 中是否可以继续放在 SC？
+> **答案**：**可以！** IG 3.4 §1.3（p.8）、§6.3.10 Assumption 1 及 **Example 3** 明确支持在 SC 中随时间多次收集受试者特征。
+
+> [!question]- Q4：研究收集了婴儿的估计胎龄，原始写法是 `"20 weeks and 5 days"`，能直接存进 `SCORRES` 吗？如果该婴儿是母亲入组研究中的非受试者关联人员，该放哪个域？
+> **答案**：**不能直接存混合单位！** 须统一换算成单一单位（如 `DAYS`：`"145"`，`SCORRESU="DAYS"`、`SCSTRESN=145`、`SCSTRESU="DAYS"`）。如果婴儿是关联人员而非受试者，应存入 **`APSC`** 域（用 `APID`/`RSUBJID`/`SREL` 替代 `USUBJID`）。
+
+> [!question]- Q5：IG 3.4 Example 2 用到了 `SCMETHOD`，但 24 个标准变量表里并没有它，这是否合规？
+> **答案**：**合规。** SC Assumption 3 允许追加 Findings 通用观察类限定词，且列出的 22 个一般不用变量清单中**不包含 `--METHOD`**。
+
+> [!question]- Q6：研究收集了受试者虹膜颜色（Iris Color），什么时候放 SC，什么时候放 OE？
+> **答案**：依据 IG 3.4 §6.3.7.5（p.302）：若研究药物**不预期**改变虹膜颜色，放 **SC**；若药物**可能改变**虹膜颜色（需动态监测变化），放 **[[OE_眼科检查]]**（`OELOC="IRIS"`）。
+
+> [!question]- Q7：如果受试者同时有“吸烟状态”（`SMOKSTAT`）和每日吸烟包数/起止日期，应如何建模避免冲突？
+> **答案**：应将吸烟暴露信息统一放进 **[[SU_物质使用]]**，避免在 SC 中再用 `SMOKSTAT` 重复提交同一概念导致双域权威值冲突。
 
 ---
 
@@ -277,13 +407,14 @@ SC 是 **Findings（发现类）** 域，原文定义非常克制：**“contain
 - [[SS_受试者状态]]
 - [[SU_物质使用]]
 - [[MH_病史]]
-- [[QS_问卷]]
+- [[OE_眼科检查]]
 - [[VS_生命体征]]
 - [[LB_实验室检查]]
+- [[QS_问卷]]
 - [[SV_受试者访视]]
 - [[TV_试验访视]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
-- [[CO_评论]]
 - [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]
+- [[CT_通用_基础受控术语]]

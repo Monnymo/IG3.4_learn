@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 发现类
   - IE
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -13,217 +14,303 @@ related:
   - "[[TI_入排标准]]"
   - "[[DM_人口学]]"
   - "[[DV_方案偏离]]"
+  - "[[SV_受试者访视]]"
   - "[[SUPP_补充限定]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # IE 未满足入排标准（Inclusion/Exclusion Criteria Not Met）
 
-> 一句话：IE 只记录“受试者没满足的那几条入排标准”，不是把全部入排标准抄一遍；全部标准的“计划清单”在 TI，IE 是“实际未满足”的发现。
->
-> 读者定位：零基础。读完能看懂 IE 的 spec，理解 `IEORRES` 的 Y/N 到底怎么填、IE 与 TI/DV 的边界，能判断一条“入排问题”该不该进 IE。
->
-> 版本：SDTMIG v3.4；与 v3.3 的差异见第 8 节。
+> [!summary] 定位：写 IE Spec 的单点参考手册（无需再翻 IG 3.4）
+> - IE 是受试者入组资格判定时的**“错题本”**——**仅记录受试者未满足的那几条入排标准**，绝不抄录全部标准；全部入排标准的完整清单放在试验设计域 [[TI_入排标准]]（“考卷”）。
+> - **两大官方特例必背**：① **`IETEST` 上限 200 字符**（通用 `--TEST` 40 字符规则的官方例外，见 IG §4.5.3.1）；② **`IEORRES` / `IESTRESC` 方向须结合 `IECAT`**：**入选未满足填 `"N"`，排除被触发填 `"Y"`**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.4（PDF 第 193–194 页）** 与 §4.5.3.1（PDF 第 54–56 页）、§7.4.1（TI 联动）的全部元数据、**18 个标准变量逐字规范**、CT 摘要、**4 条 Assumptions**、**官方案例**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[IE_Variables_IG34.csv](../11_Spec模板库/IE_Variables_IG34.csv)（18 个标准变量，UTF-8 with BOM）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TI_入排标准]]、[[DM_人口学]]、[[DV_方案偏离]]、[[SUPP_补充限定]]、[[SV_受试者访视]]
-
----
-
-## 1. 用途与适用场景
-
-IE（Inclusion/Exclusion Criteria Not Met）属于 **Findings（发现类）** 域，原文定义非常克制：包含**导致受试者违反入排标准（in violation of the inclusion/exclusion criteria）的那些标准**。也就是说，IE 不是“入排标准全集”，而是“这个受试者具体卡在哪几条”。
-
-IE 回答的问题：
-
-1. **这个受试者没满足哪条入选标准**：如“可接受的乳腺 X 线片”没满足。
-2. **这个受试者触犯了哪条排除标准**：如“心室率”这条排除标准被触发。
-3. **这条标准属于入选还是排除**：`IECAT = INCLUSION` / `EXCLUSION`。
-4. **是主要还是次要例外**：`IESCAT = MAJOR` / `MINOR`（按项目约定）。
-5. **在什么时间点判定、对应哪个访视**：`IEDTC`、`VISITNUM`/`VISIT`/`VISITDY`。
-
-**什么时候用 IE：**
-
-- 筛选期/导入期结束时判定受试者是否符合入排标准，且存在“未满足”的条目；
-- 受试者带着某些例外被纳入研究（原文示例就是“failed to meet all inclusion/exclusion criteria but who were included in the study”）；
-- 需要把“哪条标准没满足”作为结构化数据提交，供审阅者判断入组合理性。
-
-**什么时候不用 IE：**
-
-- **全部入排标准的清单** → 进 [[TI_入排标准]]。TI 是“计划”，IE 是“实际未满足”，两者不是一回事。
-- **随机后/给药后发生的方案偏离**（漏服、访视超窗、违禁用药） → 进 [[DV_方案偏离]]。原文明确：IE 只用于“入组资格判定时点”的例外，不用于收集研究过程中发生的 protocol deviations/violations。
-- **入组资格的整体结论**（合格/不合格） → 不是 IE 的职责；受试者是否入组体现在 DM/DS 等域。
-- **筛败原因的详细叙述** → 可以用 IE 结构化记录“哪条没满足”，自由文本放 [[CO_评论]] 或 SUPPIE。
-
-> **零基础提示：IE 与 TI 到底什么关系？**
-> 把它们想成“考卷”和“错题本”：
-> - **TI（Trial Inclusion/Exclusion Criteria）** 是“考卷”——方案里计划好的全部入排标准，一条一条列清楚，是试验设计域；
-> - **IE** 是“错题本”——这个受试者实际没满足的那几条，是发现类域。
-> 所以 TI 里可以有 20 条标准，IE 里只有 2 条，完全正常；IE 里出现的标准应当能在 TI 里找到对应条目，但 IE 绝不需要把 20 条都抄一遍。原文 Assumption 第一句就说得很清楚：这个域的意图是“只收集受试者没满足的那些标准的回答，而不是所有标准的回答”。
-
-> **零基础提示：`IEORRES` 的 Y/N 到底表示“满足”还是“未满足”？**
-> `IEORRES` 是“对入排标准问题的原始回答”，不是“是否合格”的总结。要结合 `IECAT` 看：
-> - **入选标准（INCLUSION）**：问题是“是否满足该入选标准”，没满足就填 `N`；
-> - **排除标准（EXCLUSION）**：问题是“是否触发该排除标准”，触发了就填 `Y`。
-> 原文示例中，`INCL03`（可接受的乳腺 X 线片）填 `N`，`EXCL17`（心室率）填 `Y`，正好说明这一点。**同样是“未满足入排”，入选标准填 N、排除标准填 Y**，不要一律填 N 或一律填 Y。
-
-IE 的“判定时点”通常是一个很具体的窗口：导入期结束、随机前、首次给药前。方案可能允许多次筛选访视，但 IE 记录的是“最终判定不符合”的那几条标准，而不是每次筛选的流水账。若受试者先不符合、复查后又符合，应按项目约定记录最终判定结果，或在 SUPPIE/CO 中说明过程；不要把“曾经不符合但后来符合”的条目当作最终未满足提交。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TI_入排标准]]、[[DM_人口学]]、[[DV_方案偏离]]、[[SV_受试者访视]]、[[SUPP_补充限定]]
 
 ---
 
-## 2. 数据集结构
+## 1. IE 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准**：只有在**入组资格判定时点**（如导入期结束、随机化前、首次给药前）判定为**未满足/被触发**的入选或排除标准，才进 IE。
+
+| ✅ 放 IE | ❌ 不放 IE（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `ie.xpt` |
-| 数据集 Label | Inclusion/Exclusion Criteria Not Met |
-| 数据集版本 | SDTMIG 3.4（对应 SDTM 2.0） |
-| 结构（one record per …） | One record per inclusion/exclusion criterion not met per subject（每个受试者每条未满足的入排标准一行） |
-| Key | `STUDYID, USUBJID, IETESTCD`（取自 v3.4 structures.txt） |
-| 是否有 `--SEQ` | **有**，即 `IESEQ`，Req |
-| 典型记录量级 | 很小：筛败者可能 1–5 行，入组者可能 0 行或 1–2 行 |
-| 排序 | 常按 `USUBJID, IESEQ`，或按 `IECAT`（入选在前/排除在前）+ `IETESTCD` |
-| 变量前缀 | `IE` |
+| 筛败受试者未满足的入选标准 / 触发的排除标准 | 方案全部入排标准清单（无论是否有人违反） → [[TI_入排标准]] |
+| 带着豁免/例外仍被纳入研究的受试者之未满足条目（IG Ex1） | **随机后/给药后研究过程中发生的方案偏离/违背**（漏服、超窗、违禁用药等） → [[DV_方案偏离]] |
+| 判定时间点与访视（`IEDTC`、`VISITNUM`/`VISIT`/`VISITDY`） | 入组/筛败整体处置结论 → [[DM_人口学]]（`ARMNRS="SCREEN FAILURE"`）与 [[DS_处置]] |
+| 主要/次要例外分类或子研究标记（`IESCAT`） | 判定理由/豁免审批说明/大段自由文本 → [[SUPP_补充限定]]（`SUPPIE`）或 [[CO_评论]] |
 
-**一句话判断“什么进 IE、什么不进”**：只有在“入组资格判定时点”被判定为**未满足**的入选/排除标准，才进 IE；全部标准清单进 TI，随机后的方案偏离进 DV。
-
-IE 的记录量通常很小，而且很多受试者可能一条都没有（全部满足）。它是“例外清单”，不是“常规清单”。原文示例中三个受试者共 4 条记录，就是这个量级。
-
-
+> [!note] 零基础提示：全满足的受试者没有 IE 记录，完全正常！
+> IE 的核心 Assumption 第 1 条就强调：*“collect responses to **only those criteria that the subject did not meet**, and **not the responses to all criteria**.”* 若受试者符合全部入排标准，则 **IE 中 0 行**。
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-下面按 v3.4 规范表顺序列出 **全部 18 个变量**，`Perm` 变量一个不省。
-
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `IE` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须是 DM 中存在的受试者 |
-| IESEQ | Sequence Number | Num | Identifier | Req | 任意有效整数 | 域内序号，保证同一受试者记录唯一 |
-| IESPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方自定义 | CRF 上的入排标准编号（如 `17`、`3`），便于回溯原始 CRF |
-
-### 3.2 主题与分组（Topic / Synonym / Grouping）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| IETESTCD | Inclusion/Exclusion Criterion Short Name | Char | Topic | Req | `*`（项目自定义/CT） | 标准短名，≤8 字符、不能以数字开头；如 `INCL03`、`EXCL17` |
-| IETEST | Inclusion/Exclusion Criterion | Char | Synonym Qualifier | Req | 自由文本，≤200 字符 | 未满足标准的原文描述，如 `Acceptable mammogram from local radiologist?` |
-| IECAT | Inclusion/Exclusion Category | Char | Grouping Qualifier | Req | C66797（IECAT）：`INCLUSION` / `EXCLUSION` | 该标准是入选还是排除；Req，不能空 |
-| IESCAT | Inclusion/Exclusion Subcategory | Char | Grouping Qualifier | Perm | `*`，如 `MAJOR`、`MINOR` | 进一步分类，可用于区分主/次要例外，或子研究标准 |
-
-### 3.3 结果类（Result Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| IEORRES | I/E Criterion Original Result | Char | Result Qualifier | Req | `(NY)`：`Y`/`N` | 对入排标准问题的原始回答；入选未满足填 `N`，排除被触发填 `Y` |
-| IESTRESC | I/E Criterion Result in Std Format | Char | Result Qualifier | Req | `(NY)`：`Y`/`N` | 标准化后的回答；通常与 `IEORRES` 一致，若有原始值映射则在此统一 |
-
-### 3.4 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Perm | 访视编号 | 判定发生时的访视编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 访视名称 | 如 `WEEK -8`、`SCREENING` |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 计划研究日 | 以 `RFSTDTC` 为基准的计划访视日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所在元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 评估所属研究阶段，常为筛选期 |
-| IEDTC | Date/Time of Collection | Char | Timing | Perm | ISO 8601 | 入排标准判定/收集的日期时间 |
-| IEDY | Study Day of Collection | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` 的研究日 |
-
-### 3.5 易混变量补充说明
-
-- **`IETESTCD` vs `IETEST`**：短名/长名一对。IE 的 `IETESTCD` 在源表中标为 `*`（可受 CT 约束，但项目常自定义），常见写法是 `INCL01`、`EXCL01` 这类“入选/排除 + 编号”。`IETEST` 是标准的原文描述，≤200 字符。原文 Assumption 特别说明：**`IETEST` 只用于原文描述**；若原文超过 200 字符，`IETEST` 放有意义的摘要，完整文本放研究元数据。
-- **`IECAT` vs `IESCAT`**：`IECAT` 是入选/排除（`INCLUSION`/`EXCLUSION`），Req；`IESCAT` 是进一步分类（如 `MAJOR`/`MINOR`），Perm。不要用 `IESCAT` 代替 `IECAT`，也不要只填 `IECAT` 却把主/次要信息塞进 `IETEST`。
-- **`IEORRES` vs `IESTRESC`**：原值/标准值。两者都是 `(NY)`，且都是 Req。通常直接相同；若 CRF 用了 `Y`/`N` 之外的勾选方式，`IEORRES` 保留原样（但 CT 要求最终为 Y/N），`IESTRESC` 统一为标准值。**注意 Y/N 的方向**：入选未满足 = N，排除被触发 = Y。
-- **`IESPID` vs `IETESTCD`**：`IESPID` 是 CRF 上的原始编号（如“第 17 条”），`IETESTCD` 是 SDTM 的标准短名（如 `EXCL17`）。两者可以相同也可以不同，但都应能回溯到同一条标准。
-- **`IEDTC` vs `VISITDY`**：`IEDTC` 是实际判定日期，`VISITDY` 是计划访视日；两者可以差几天（原文示例 `IEDTC = 1999-01-10`，`VISITDY = -56`，`IEDY = -58`，就体现了这种差异）。
-- **IE 没有 `--STAT`**：原文的 Assumption 明确把 `--STAT` 列入“一般不会使用”的限定变量。IE 的记录本身就是“未满足”的发现，不需要用 `NOT DONE` 表达。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `IE` | 域缩写大写 |
+| Filename | `ie.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Inclusion/Exclusion Criteria Not Met` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类 |
+| Structure | `One record per inclusion/exclusion criterion not met per subject` | 每个受试者每条未满足的入排标准一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者可能未满足多条标准 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `IETESTCD` | 取自 IG 3.4 §3.2.1 |
+| 是否有 `--SEQ` | **有**，`IESEQ`（`Num`, `Req`） | 受试者内唯一 |
+| 配套数据集 | `SUPPIE`（`suppie.xpt`） | 有额外属性时生成 |
+| 标准变量总数 | **18 个** | **Req 9 / Exp 0 / Perm 9**；**Char 13 / Num 5**（`IESEQ`、`VISITNUM`、`VISITDY`、`TAETORD`、`IEDY` 为 Num） |
+| 变量前缀 | `IE` | 除 `STUDYID`/`DOMAIN`/`USUBJID`/`VISIT*`/`TAETORD`/`EPOCH` 外 |
 
 ---
 
-## 4. 关键派生规则
+## 3. 18 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：只有当受试者在“入组资格判定时点”被判定为未满足某条入选标准或触发某条排除标准时，才建 IE 记录。全部满足的受试者不建任何 IE 记录，这是正常的。
-2. **只收“未满足”的条目**：原文 Assumption 第一句明确：域模型的意图是“只收集受试者没满足的那些标准的回答，而不是所有标准的回答”。不要把 TI 的全部条目复制进 IE。
-3. **`IETESTCD` 的确定**：建议与 TI 的条目编号体系对齐，采用 `INCLxx`/`EXCLxx` 形式（原文示例用 `INCL03`、`EXCL17`）。同一条标准在全研究内应使用同一个 `IETESTCD`，不能这个受试者叫 `INCL03`、那个受试者叫 `INC3`。
-4. **`IETEST` 的填写**：原样填写未满足标准的描述，≤200 字符。若原文超过 200 字符，`IETEST` 放有意义的摘要，完整文本放研究元数据/define。原文明确 `IETEST` 只用于原文描述，不要在这里写判定理由或评论。
-5. **`IECAT` 的确定**：入选标准填 `INCLUSION`，排除标准填 `EXCLUSION`，必须来自 `(IECAT)`。这是 Req，不能空。
-6. **`IEORRES` 的方向**：入选标准未满足填 `N`；排除标准被触发（即存在排除情形）填 `Y`。这是最容易错的地方，务必结合 `IECAT` 判断，不能机械地“未满足就填 N”。
-7. **`IESTRESC` 的标准化**：把 `IEORRES` 统一到 `(NY)` 的 `Y`/`N`。若 CRF 收集的是“是/否”“满足/不满足”等，先映射为 Y/N，再写入 `IESTRESC`；`IEORRES` 可保留原始符号（但最终 CT 仍要求 Y/N）。
-8. **`IESPID` 的回溯**：把 CRF 上的入排标准编号填入 `IESPID`，保证审阅者能从 SDTM 追回原始 CRF 条目。它与 `IETESTCD` 不要求相同。
-9. **`IESCAT` 的使用**：若方案区分主要/次要例外，或区分主研究与子研究的入排标准，用 `IESCAT` 标注（如 `MAJOR`、`MINOR`）。没有这种区分就留空，不要硬造分类。
-10. **`IEDTC` 的填写**：填入排标准判定/收集的日期时间，ISO 8601。它通常早于 `RFSTDTC`（筛选期），所以 `IEDY` 常为负数。
-11. **`IEDY` 的计算**：`IEDY = IEDTC - RFSTDTC`，规则同其他域：给药前为负、给药当天及以后为正、没有 0。`IEDTC` 或 `RFSTDTC` 不完整时不计算。
-12. **与 TI 的对应**：IE 中出现的每条 `IETESTCD` 应能在 TI 中找到对应条目（或至少在方案/研究元数据中有定义）。TI 是计划全集，IE 是实际未满足子集；IE 不应出现 TI 里完全没有的“新标准”，除非在研究元数据中补充说明。
-13. **与 DV 的边界**：随机后发生的方案偏离（访视超窗、漏服、违禁用药）进 DV，不进 IE。IE 只处理“入组资格判定时点”的例外。原文对此有明确区分。
-14. **筛败受试者的处理**：筛败者也可能有 IE 记录（记录其未满足的标准），同时应在 DM 中体现 `ARMNRS = SCREEN FAILURE`。IE 本身不负责“是否入组”的结论。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[IE_Variables_IG34.csv](../11_Spec模板库/IE_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
----
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `IE` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"IE"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨研究/申报唯一受试者编号；须存在于 `DM`（含筛败者）。 |
+| 4 | `IESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
+| 5 | `IESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用编号，例如 CRF 上的入排标准编号。 |
+| 6 | `IETESTCD` | Inclusion/Exclusion Criterion Short Name | Char | `*` | **Topic** | **Req** | Assigned / CRF | 标准短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"IN01"`、`"EX01"`；须与 `TI.IETESTCD` 严格一致。 |
+| 7 | `IETEST` | Inclusion/Exclusion Criterion | Char | — | **Synonym Qualifier** | **Req** | Protocol / CRF | 未满足标准的原文描述。**40 字符通用规则的官方例外：上限 200 字符**；超 200 字符放有意义摘要，全文放研究元数据。 |
+| 8 | `IECAT` | Inclusion/Exclusion Category | Char | `(IECAT)` | Grouping Qualifier | **Req** | Assigned / CRF | 入选/排除大类，封闭代码表：`INCLUSION` / `EXCLUSION`。 |
+| 9 | `IESCAT` | Inclusion/Exclusion Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 进一步分类（如子研究标准、主要/次要例外 `MAJOR` / `MINOR`）。 |
+| 10 | `IEORRES` | I/E Criterion Original Result | Char | `(NY)` | Result Qualifier | **Req** | CRF | 原始回答：**入选未满足填 `N`，排除被触发填 `Y`**。 |
+| 11 | `IESTRESC` | I/E Criterion Result in Std Format | Char | `(NY)` | Result Qualifier | **Req** | Derived / CRF | 标准格式回答（通常与 `IEORRES` 一致，为 `Y` 或 `N`）。 |
+| 12 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | Assigned / CRF | 判定发生时的访视编号，用于排序。 |
+| 13 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | 方案定义的访视名称。 |
+| 14 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日。 |
+| 15 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在 Element 在臂内的计划顺序。 |
+| 16 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 判定日期对应的试验阶段（通常为筛选期）。 |
+| 17 | `IEDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 入排标准收集/判定日期时间（ISO 8601）。 |
+| 18 | `IEDY` | Study Day of Collection | **Num** | — | **Timing** | Perm | Derived | 收集研究日（整数，相对 `DM.RFSTDTC`，无第 0 天；筛选期通常为负）。 |
 
-## 5. 与其他域的关系
-
-- **与 [[TI_入排标准]]**：这是 IE 的“计划对照”。TI 列出全部入排标准（`IETESTCD`/`IETEST`/`IECAT` 等），IE 记录实际未满足的子集。两者的 `IETESTCD` 口径应一致，便于对照“计划 vs 实际”。
-- **与 [[DM_人口学]]**：`USUBJID` 必须存在于 DM；`IEDY` 依赖 DM 的 `RFSTDTC`。筛败者的 DM 记录应体现 `ARMNRS = SCREEN FAILURE`，IE 只说明“卡在哪条标准”。
-- **与 [[DV_方案偏离]]**：IE 处理“入组资格判定时点”的例外；DV 处理“随机后/给药后”的方案偏离。二者时间点和用途不同，不能互相替代。原文明确 IE 不用于收集研究过程中的 protocol deviations/violations。
-- **与 [[SV_受试者访视]]**：`VISITNUM`/`VISIT`/`VISITDY` 应与 SV 的计划访视一致；IE 的判定常发生在筛选访视。
-- **与 [[SE_受试者元素]]**：若入排判定与筛选期元素相关，可用 `TAETORD`/`EPOCH` 与 SE 的元素顺序对齐，但 IE 本身不记录元素。
-- **与 [[SUPP_补充限定]]（SUPPIE）**：非标准信息（如判定理由、额外说明、标准全文的超长文本）放 SUPPIE，不要擅自给 IE 加列。IE 的 Assumption 列出了“一般不用”的限定变量（`--ORRESU`、`--STRESN`、`--STRESU`、`--STAT`、`--METHOD`、`--BLFL` 等）。
-- **与 [[CO_评论]]**：对未满足标准的自由文本叙述放 CO，不要塞进 `IETEST`。
+> **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；注意 `IE` 中 **9 个 Req 变量无一为 Exp**（`VISIT*`/`IEDTC`/`IEDY` 全部为 `Perm`）。
 
 ---
 
-## 6. 完整示例记录
+## 4. 固定受控术语（CT）与代码表摘要
 
-下面演示受试者 `ABC-001-001` 在筛选期有 3 条未满足的入排标准：一条入选标准未满足（填 N）、两条排除标准被触发（填 Y）。假设 `RFSTDTC = 2024-03-01`，判定日期为 2024-02-20，因此 `IEDY = -10`。
+| # | Codelist Name | NCI Code | Extensible | 对应 IE 变量 | Submission Value | Decode / 含义 | 硬约束与避坑 |
+|---:|---|---|---|---|---|---|---|
+| 1 | `DOMAIN` | `C66734` | Yes | `DOMAIN` | `IE` | Inclusion/Exclusion Criteria Not Met | 本域固定值 `IE` |
+| 2 | `IECAT` | `C66797` | **No** | `IECAT` | `INCLUSION` | Inclusion | 严禁填 `INC` / `入选` |
+| | | | | | `EXCLUSION` | Exclusion | 严禁填 `EXC` / `排除` |
+| 3 | `NY` | `C66742` | **No** | `IEORRES` / `IESTRESC` | `N` | No | 用于 **入选未满足**（`IECAT="INCLUSION"`） |
+| | | | | | `Y` | Yes | 用于 **排除被触发**（`IECAT="EXCLUSION"`） |
+| 4 | `EPOCH` | `C99079` | **Yes** | `EPOCH` | `SCREENING` / `RUN-IN` 等 | 试验阶段 | 须与 `TA`/`SE` 一致 |
 
-| STUDYID | DOMAIN | USUBJID | IESEQ | IESPID | IETESTCD | IETEST | IECAT | IESCAT | IEORRES | IESTRESC | VISITNUM | VISIT | VISITDY | IEDTC | IEDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | IE | ABC-001-001 | 1 | 3 | INCL03 | Acceptable mammogram from local radiologist? | INCLUSION | MAJOR | N | N | 1 | SCREENING | -10 | 2024-02-20 | -10 |
-| ABC-001 | IE | ABC-001-001 | 2 | 17 | EXCL17 | Ventricular Rate | EXCLUSION | MAJOR | Y | Y | 1 | SCREENING | -10 | 2024-02-20 | -10 |
-| ABC-001 | IE | ABC-001-001 | 3 | 5 | EXCL05 | History of significant cardiovascular disease | EXCLUSION | MINOR | Y | Y | 1 | SCREENING | -10 | 2024-02-20 | -10 |
-
-**这个例子在演示什么**：
-
-- 行 1：入选标准 `INCL03` 未满足，`IEORRES = N`、`IESTRESC = N`，表示“这条入选标准没有满足”。
-- 行 2–3：两条排除标准被触发，`IEORRES = Y`、`IESTRESC = Y`，表示“存在该排除情形”。同样是“未满足入排”，排除标准填 Y，与入选标准的 N 形成对照。
-- `IECAT` 必填，分别写 `INCLUSION`/`EXCLUSION`；`IESCAT` 用 `MAJOR`/`MINOR` 标注主/次要例外。
-- `IESPID` 保留 CRF 上的原始编号（3、17、5），`IETESTCD` 是 SDTM 短名（`INCL03`、`EXCL17`、`EXCL05`），二者可不同但都指向同一条标准。
-- `IEDTC = 2024-02-20` 早于 `RFSTDTC = 2024-03-01`，所以 `IEDY = -10`；`VISITDY` 也是 -10（计划筛选日与实际判定日相同）。
+> [!tip] 为什么 `IEORRES` / `IESTRESC` 在实际 IE 数据里几乎只见 `N` 和 `Y`？
+> 虽然 `(NY)` 全表含 `Y`/`N`/`U`/`NA`，但在 IE 只收“确定未满足/触发”的语境下，标准回答通常严格为 `N`（入选未满足）或 `Y`（排除被触发）。
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 5. IG 3.4 官方 4 条 Assumptions 逐条精讲（PDF p.194）
 
-1. **把全部入排标准都放进 IE**：20 条标准全抄一遍，违反“只收未满足条目”的 Assumption。应只保留未满足的条目，全集放 TI。
-2. **`IEORRES` 方向搞反**：入选标准未满足填 `Y`、排除标准被触发填 `N`。应结合 `IECAT`：入选未满足 = N，排除触发 = Y。
-3. **`IECAT` 为空**：`IECAT` 是 Req，必须填 `INCLUSION`/`EXCLUSION`。P21 常见提示大意是“必需变量缺失”。
-4. **`IECAT` 取值不在 `(IECAT)`**：写成 `INC`、`EXC`、`入选`。应使用标准 Submission Value。
-5. **`IETESTCD` 超过 8 字符或以数字开头**：如 `INCLUSION03`、`3INCL`。变量命名规则不允许。
-6. **`IETEST` 超过 200 字符或写成判定理由**：`IETEST` 只放标准原文描述，超长时放摘要并把全文放元数据；不要写“受试者因……不符合”。
-7. **`IEORRES`/`IESTRESC` 用了非 Y/N 值**：如 `YES`、`NO`、`满足`、`不满足`。`(NY)` 要求 `Y`/`N`。
-8. **`IEORRES` 与 `IESTRESC` 不一致且无说明**：两者通常应一致；若做了映射，应在 define/cSDRG 说明。
-9. **把随机后的方案偏离写进 IE**：访视超窗、漏服、违禁用药应进 DV。P21/审阅常见提示大意是“IE 只用于入组资格判定”。
-10. **`IEDTC` 非 ISO 8601**：写成 `2024/02/20`、`20-FEB-2024`，或把不完整日期补全。
-11. **`IEDY` 算成 0 或差一天**：`IEDTC = RFSTDTC` 时应为 1；筛选期通常为负数。
-12. **`IESEQ` 重复**：同一 `USUBJID` 内两条记录 `IESEQ` 相同。P21 常见提示大意是“--SEQ 在受试者内不唯一”。
-13. **`USUBJID` 不在 DM 中**：P21 常见提示大意是“USUBJID 不在 DM 中”。筛败者也必须有 DM 记录。
-14. **IE 与 TI 的 `IETESTCD` 口径不一致**：TI 用 `INCL03`，IE 用 `INCL3` 或 `INC03`，导致无法对照。应在研究层面统一编号。
-15. **给 IE 擅自加列**：如 `IEREASON`、`IESTAT`。非标信息应进 SUPPIE。
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | 仅收未满足条目 | IE 域的意图是**仅收集受试者没满足的那些标准**，而不是所有标准的回答。全部入排标准清单见 **Section 7.4.1 `TI`**。 |
+| **2** | 限定时间点、区别于 DV | 用于记录**确定入组资格时点**（如导入期结束、随机前）的例外；**不用于收集研究过程中（随机后/给药后）发生的方案偏离/违背**（见 Section 6.2.7 `DV`）。 |
+| **3** | **`IETEST` 200 字符上限** | `IETEST` **仅用于标准原文描述**。不超过 200 字符时直接放入 `IETEST`；**超过 200 字符时，在 `IETEST` 放有意义的摘要文本，在研究元数据（Define-XML / cSDRG / aCRF）中描述完整文本**（见 **§4.5.3.1**，不要按 §4.5.3.2 拆分到 `SUPPIE`！）。 |
+| **4** | 一般不使用的限定词 | `--MODIFY`, `--POS`, `--BODSYS`, `--ORRESU`, `--ORNRLO`, `--ORNRHI`, `--STRESN`, `--STRESU`, `--STNRLO`, `--STNRHI`, `--STNRC`, `--NRIND`, `--RESCAT`, `--XFN`, `--NAM`, `--LOINC`, `--SPEC`, `--SPCCND`, `--LOC`, `--METHOD`, `--BLFL`, `--LOBXFL`, `--FAST`, `--DRVFL`, `--TOX`, `--TOXGR`, `--SEV`, `--STAT`。 |
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 6. 核心难点深度剖析
 
-**v3.4 基线**：IE 在 SDTMIG v3.4（对应 SDTM v2.0）中属于 Findings 类，结构为“One record per inclusion/exclusion criterion not met per subject”，Key 为 `STUDYID, USUBJID, IETESTCD`，共 **18 个变量**；`IETESTCD`/`IETEST` 为 Topic/Synonym，`IECAT` 区分入选/排除，`IEORRES`/`IESTRESC` 为结果。
+### 6.1 `IEORRES` / `IESTRESC` 方向判别矩阵（最易错！）
 
-v3.4 与本域 v3.3 的变量集/结构一致；差异仅在 CT 版本与 define 的版本声明（SDTMIG 3.4 / SDTM 2.0）。
+| `IECAT` | 标准问法示例 | 合格情况（**不进 IE**） | 未满足/违背情况（**进 IE**） |
+|---|---|---|---|
+| `INCLUSION` | *Acceptable mammogram from local radiologist?* | `Y`（满足 → 不建记录） | **`IEORRES = "N"`, `IESTRESC = "N"`** |
+| `EXCLUSION` | *Ventricular Rate (excluded condition present)?* | `N`（未触发 → 不建记录） | **`IEORRES = "Y"`, `IESTRESC = "Y"`** |
 
-**从 3.3 升级到 3.4 的动作**：无需改变量结构；复核 `(IECAT)`（C66797）的 `INCLUSION`/`EXCLUSION` 写法、`(NY)`（C66742）取值，以及项目自定义 `IETESTCD` 与 TI 的一致性；define 声明 SDTMIG 3.4 / SDTM 2.0。全项目级差异（含 GF/CP/BE/BS/RELSPEC 新增、MO 退役、IS 修订）见 [[10_版本差异_v3.3与v3.4]]。
+> [!danger] 千万警惕“反向提问”的排除标准！
+> 如果极少数 CRF 把排除标准写成正向肯定句（如“受试者未妊娠？”），映射到 SDTM 前必须仔细核对原始问句语义，确保 **`IEORRES` 的真实语义与 `TI` 对应标准及 `IECAT` 严格一致**，并在 Spec/cSDRG 中明确写清转换规则，避免审阅误读。
+
+### 6.2 `IETEST` 超过 200 字符怎么处理？（§4.5.3.1 & §4.5.3.2 特例对照）
+
+- **普通 Findings 域 `--TEST`**：上限 **40 字符**（因为转置横向表时要作为列标签）。
+- **`IE.IETEST` 和 `TI.IETEST`**：**上限 200 字符**（官方明确例外，因为不预期转置为列标签）。
+- **超过 200 字符时**：**不是**拆到 `SUPPIE`（如 `IETEST1`），而是遵循 **§4.5.3.2 汇总表特例**：在 `IETEST` 存放**有意义的摘要文本（≤200 字符）**，并将**完整原文写入研究元数据**（Define-XML ValueLevel / Origin 指向 aCRF，或在 cSDRG 附表列出完整原文）。
+
+### 6.3 `IE` vs `TI`（含 `TIVERS` 版本控制）vs `DV`
+
+```text
+方案定义阶段 (TI 试验设计域)         入组资格判定时点 (IE 发现类域)          随机/给药后研究期间 (DV 事件类域)
+• 全部标准清单 (无 USUBJID)          • 仅未满足的条目 (有 USUBJID)           • 方案偏离/违背事件 (有 USUBJID)
+• IETESTCD, IETEST, IECAT, IESCAT    • IETESTCD, IETEST, IECAT, IESCAT       • DVTERM, DVDECOD, DVCAT
+• TIVERS (多版本修正区分)             • IEORRES / IESTRESC (N / Y)            • DVSTDTC / DVENDTC
+  若标准改了 → 新 IETESTCD (INCL02A)  └─ 可在 SUPPIE 按需记录 TIVERS 回溯      (如漏服、超窗、违禁合并药)
+```
+
+- **多版本方案修正与 `TIVERS`**：按 IG §7.4.1（TI Assumption 1–3），如果试验期间修订了入排标准，`TI` 必须保留每一版的完整集合，并用 **`TIVERS`** 区分版本；若某条标准内容被修改，**必须分配新的 `IETESTCD`**（如 `INCL02` → `INCL02A`）。这样，`IE.IETESTCD` 就能精确对应到受试者筛选时实际适用的那一版标准（若项目需显式记录受试者适用的版本，可在 `SUPPIE` 放 `QNAM="TIVERS"`）。
+
+---
+
+## 7. IG 3.4 官方 Example 1 全量精编（PDF p.194）
+
+本例展示 3 名**未满足全部入排标准但仍被纳入研究**的受试者（共 4 条记录）。
+
+`ie.xpt`
+
+| Row | STUDYID | DOMAIN | USUBJID | IESEQ | IESPID | IETESTCD | IETEST | IECAT | IEORRES | IESTRESC | VISITNUM | VISIT | VISITDY | IEDTC | IEDY |
+|---:|---|---|---|---:|---|---|---|---|---|---|---:|---|---:|---|---:|
+| 1 | XYZ | IE | XYZ-0007 | 1 | 17 | EXCL17 | Ventricular Rate | EXCLUSION | Y | Y | 1 | WEEK -8 | -56 | 1999-01-10 | -58 |
+| 2 | XYZ | IE | XYZ-0007 | 2 | 3 | INCL03 | Acceptable mammogram from local radiologist? | INCLUSION | N | N | 1 | WEEK -8 | -56 | 1999-01-10 | -58 |
+| 3 | XYZ | IE | XYZ-0047 | 1 | 3 | INCL03 | Acceptable mammogram from local radiologist? | INCLUSION | N | N | 1 | WEEK -8 | -56 | 1999-01-12 | -56 |
+| 4 | XYZ | IE | XYZ-0096 | 1 | 3 | INCL03 | Acceptable mammogram from local radiologist? | INCLUSION | N | N | 1 | WEEK -8 | -56 | 1999-01-13 | -55 |
+
+**要点解读**：
+- `XYZ-0007` 同时触发排除标准 `EXCL17`（**`Y`**）且未满足入选标准 `INCL03`（**`N`**）。
+- `VISITDY = -56` 为计划筛选日，`IEDY = -58/-56/-55` 为实际判定研究日，体现计划日与实际日可不同。
+- `IESPID` 保留 CRF 原始编号 `17`/`3`，`IETESTCD` 使用与 `TI` 一致的短名 `EXCL17`/`INCL03`。
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 IE Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Label = `Inclusion/Exclusion Criteria Not Met`；Class = `FINDINGS`；Structure = `One record per inclusion/exclusion criterion not met per subject`；Keys = `STUDYID, USUBJID, IETESTCD`。 |
+| **`Variables`** | 18 列物理顺序对齐；`IETEST` 长度设为 `200`；Req 9 个（无 Exp），Num 5 个。 |
+| **`Methods`** | 写明只保留未满足条目的过滤条件、与 `TI` 的 `IETESTCD`/`IETEST`/`IECAT`/`IESCAT` 关联规则、`IEORRES` 方向核对、超 200 字符摘要处理、以及与 `DV` 的边界约定。 |
+| **`CodeLists`** | `IECAT`(`C66797`, Extensible=No)、`NY`(`C66742`, Extensible=No)、`EPOCH`(`C99079`)。 |
+| **`ValueLevel` / 元数据** | 若有 `IETEST` 原始描述 >200 字符，在 Define-XML / cSDRG 完整记录原文映射表。 |
+
+### 8.2 SAS 派生核心模板（中文注释）
+
+```sas
+/* IE 未满足入排标准派生示例：仅保留未满足条目，并严格对齐 TI 元数据 */
+proc sql;
+    create table ie_prep as
+    select
+        a.studyid,
+        'IE' as domain length=2,
+        a.usubjid,
+        strip(a.iespid) as iespid length=20,
+        strip(a.ietestcd) as ietestcd length=8,
+        /* 严格从 TI 关联标准的原文、大类与小类，避免手工拼写不一致 */
+        substr(strip(t.ietest), 1, 200) as ietest length=200,
+        strip(t.iecat) as iecat length=10,
+        strip(t.iescat) as iescat length=40,
+        upcase(strip(a.raw_resp)) as ieorres length=1,
+        upcase(strip(a.raw_resp)) as iestresc length=1,
+        a.visitnum,
+        strip(a.visit) as visit length=40,
+        a.visitdy,
+        strip(a.iedtc) as iedtc length=20,
+        /* 筛选期通常早于 RFSTDTC，注意无第 0 天 */
+        case
+            when lengthn(strip(a.iedtc)) >= 10 and lengthn(strip(d.rfstdtc)) >= 10
+                then input(substr(a.iedtc, 1, 10), yymmdd10.)
+                   - input(substr(d.rfstdtc, 1, 10), yymmdd10.)
+                   + (input(substr(a.iedtc, 1, 10), yymmdd10.) >= input(substr(d.rfstdtc, 1, 10), yymmdd10.))
+            else .
+        end as iedy
+    from raw_ie as a
+    inner join ti_latest_map as t
+        on a.ietestcd = t.ietestcd and a.tivers = t.tivers
+    left join dm as d
+        on a.usubjid = d.usubjid
+    /* 核心过滤：仅保留入选未满足 (N) 或排除被触发 (Y) */
+    where (upcase(strip(t.iecat)) = 'INCLUSION' and upcase(strip(a.raw_resp)) = 'N')
+       or (upcase(strip(t.iecat)) = 'EXCLUSION' and upcase(strip(a.raw_resp)) = 'Y')
+    order by a.studyid, a.usubjid, t.iecat, a.ietestcd;
+quit;
+
+data ie;
+    set ie_prep;
+    by studyid usubjid;
+    if first.usubjid then ieseq = 0;
+    ieseq + 1;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[TI_入排标准]] | `IE.IETESTCD` ⊆ `TI.IETESTCD`；同一标准在 `IE` 与 `TI` 的 `IETEST`、`IECAT`、`IESCAT` 须逐字一致（多版本方案修正时结合 `TIVERS` 与新 `IETESTCD` 核对）。 |
+| [[DM_人口学]] | `IE.USUBJID` ⊆ `DM.USUBJID`（含筛败受试者）；筛选失败者 `DM.ARMNRS="SCREEN FAILURE"`，且其 `DM.RFSTDTC` 为空时 `IE.IEDY` 也须为空。 |
+| [[DS_处置]] | 筛败受试者在 `DS` 的 `SCREEN FAILURE` 处置与 `IE` 记录逻辑相呼应。 |
+| [[DV_方案偏离]] | 入组资格判定时点例外进 `IE`，随机/给药后过程偏离进 `DV`；若豁免入组同时在项目 SOP 中登记为重大偏离，须在 cSDRG 说明 `IE` 与 `DV` 的交叉引用策略，避免无说明重复。 |
+| [[SV_受试者访视]] / [[TV_试验访视]] | `VISITNUM`/`VISIT`/`VISITDY` 须与 `SV`/`TV` 一致。 |
+| [[SUPP_补充限定]] / [[CO_评论]] | 豁免说明、适用 `TIVERS`、额外理由放 `SUPPIE`；叙述性说明放 `CO`。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+| 典型问题 / P21 提示方向 | 常见触发原因 | 真错？ / 处理方案与 cSDRG 话术 |
+|---|---|---|
+| **把全部入排标准（含 `INCLUSION="Y"`、`EXCLUSION="N"`）都导入 `IE`** | 违反 Assumption 1 | **真错，必改**。仅保留未满足/被触发的条目；全部标准放在 `TI`。 |
+| **`IEORRES` 方向填反（入选填 `Y` / 排除填 `N`）** | 机械地将“未满足”全填成 `N` 或 `Y` | **真错，必改**。严格按 `IECAT` 区分：`INCLUSION→N`、`EXCLUSION→Y`。 |
+| **`IE.IETESTCD`/`IETEST`/`IECAT` 与 `TI` 不一致** | 各自手工维护映射、未从 `TI` join | **真错，必改**。核查拼写、大小写及多版本 `TIVERS` 对应的 `IETESTCD`。 |
+| **`IETEST` 超 200 字符或被截断到 40 字符** | 误用 40 字符规则，或未在元数据记录全文 | **真错，必改**。≤200 字符完整保留；>200 字符填摘要并在 Define-XML/cSDRG 附完整原文。 |
+| **将随机后方案偏离（超窗/漏服）写入 `IE`** | 未区分 `IE` 与 `DV` 边界 | **真错，必改**。随机后偏离一律移入 `DV`。 |
+| **筛败者有 `IE` 记录但 `DM` 缺失** | 过滤掉了筛败受试者 | **真错，必改**。补齐 `DM` 记录（`ARMNRS="SCREEN FAILURE"`）。 |
+| **`SD0063`/变量 Label 或擅自增加 `IESTAT`/`IEREASON`** | 违反 Assumption 4 | **真错，必改**。`IE` 无 `--STAT`，额外信息进 `SUPPIE`。 |
+
+> [!tip] 超 200 字符 cSDRG 常用英文说明模板
+> *"Per SDTMIG v3.4 Section 4.5.3.1 and Section 6.3.4 Assumption 3, inclusion/exclusion criteria text exceeding 200 characters was summarized in IE.IETEST (and TI.IETEST) with meaningful text up to 200 characters; the complete verbatim protocol text is provided in Define-XML / Appendix [X] of this cSDRG."*
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.456）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **变量清单与结构** | 18 变量（Req 9 / Perm 9） | **无变化**（仍为 18 变量；Key = `STUDYID, USUBJID, IETESTCD`） | 无需增删列；确认 `IETEST` 长度设为 `200`。 |
+| **ISO 8601 格式标注** | 笼统写 `ISO 8601` | `IEDTC` 细化为 `ISO 8601 datetime or interval` | 同步更新 Variables Spec 与 Define-XML。 |
+| **关联域 `TI` 提醒** | `TIRL` 存在 | `TI` 新增对拟移除 `TIRL` 的说明（Appendix E p.458） | 同步复核 `IE` 与 `TI` 的 `IETESTCD`/`IETEST`/`IECAT`/`IESCAT`/`TIVERS` 对齐及 TS 版本声明 `SDTIGVER=3.4`。 |
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| §3.2.1 `IE` Dataset-level Metadata（Primary Keys） | 18 |
+| §4.5.3.1 `--TEST` >40 字符规则（`IE.IETEST`/`TI.IETEST` 200 字符例外） | 54–55 |
+| §4.5.3.2 >200 字符特例汇总表 | 56 |
+| §6.3.4 `IE` 概述与 18 变量 Specification 表 | 193 |
+| `IE` Assumptions 1–4 与 Example 1 | 194 |
+| §7.4.1 `TI`（与 `IE` 勾稽及 `TIVERS` 说明） | 416–417 |
+
+### 12.2 进阶自测题（6 题，点击展开答案）
+
+> [!question]- 题 1：为什么 `IE.IETEST` 的长度上限是 200 字符，而不是其他 Findings 域 `--TEST` 的 40 字符？如果原文超过 200 字符怎么办？
+> 因为 `IE.IETEST`（以及 `TI.IETEST`）**不预期在转置横向表时被用作列标签**（IG §4.5.3.1）。若超过 200 字符，**不要拆进 `SUPPIE`**，而是在 `IETEST` 放 ≤200 字符的有意义摘要，并将完整原文写入研究元数据（Define-XML / cSDRG / aCRF）。
+
+> [!question]- 题 2：受试者未满足入选标准 `INCL03`，又触发了排除标准 `EXCL17`。`IEORRES` 和 `IESTRESC` 分别填什么？
+> `INCL03`（`IECAT="INCLUSION"`）：**`IEORRES="N"`、`IESTRESC="N"`**；`EXCL17`（`IECAT="EXCLUSION"`）：**`IEORRES="Y"`、`IESTRESC="Y"`**。
+
+> [!question]- 题 3：某试验共 25 条入排标准，某受试者全部满足。这个受试者在 `IE` 里有几行？
+> **0 行。** IE 只记录受试者**未满足**的标准（Assumption 1）；完整 25 条标准保存在试验设计域 `TI` 中。
+
+> [!question]- 题 4：受试者随机化入组后第 4 周漏服研究药 5 天，且访视超窗 7 天。这些信息应该进 `IE` 还是 `DV`？
+> 进 **`DV`（方案偏离）**。Assumption 2 明确规定 `IE` 只用于**入组资格判定时点**的例外，不用于收集研究过程中（随机后/给药后）发生的方案偏离。
+
+> [!question]- 题 5：研究进行到一半方案修订，将入选标准 `INCL02`（年龄 ≥21 岁）改为 ≥18 岁。`TI` 和 `IE` 如何保持准确勾稽？
+> 按 `TI` Assumption 1–3，在 `TI` 中用 **`TIVERS`** 区分两个版本，并给修改后的标准分配**新的 `IETESTCD`**（如 **`INCL02A`**）。这样 `IE.IETESTCD` 可精确回溯到受试者实际适用的标准版本原文。
+
+> [!question]- 题 6：`IE` 的 18 个标准变量中，`VISITNUM` 和 `IEDTC` 是 `Exp` 还是 `Perm`？`IE` 里有几个 `Exp` 变量？
+> `VISITNUM` 与 `IEDTC` 在 `IE` 中均为 **`Perm`**；`IE` 的 18 个变量是 **9 个 `Req` + 0 个 `Exp` + 9 个 `Perm`**。
 
 ---
 
@@ -237,6 +324,7 @@ v3.4 与本域 v3.3 的变量集/结构一致；差异仅在 CT 版本与 define
 - [[07_受控术语与编码]]
 - [[TI_入排标准]]
 - [[DM_人口学]]
+- [[DS_处置]]
 - [[DV_方案偏离]]
 - [[SV_受试者访视]]
 - [[SE_受试者元素]]

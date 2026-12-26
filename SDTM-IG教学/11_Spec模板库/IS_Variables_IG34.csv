@@ -1,0 +1,55 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,IS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一标识；全库所有域取值必须一致。
+2,IS,DOMAIN,Domain Abbreviation,Char,2,IS,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""IS""。"
+3,IS,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,全局唯一受试者标识，必须存在于 DM。
+4,IS,NHOID,Non-host Organism ID,Char,40,,Identifier,Perm,Vendor / Assigned,Standard,"v3.4 新增。仅当非宿主生物是检测对象时填写（如微量中和/OPK 试验中的病原菌株），使用直观名称（如 ""RESPIRATORY SYNCYTIAL VIRUS""、""STAPHYLOCOCCUS AUREUS 04-02981""），配合 OI 域。"
+5,IS,ISSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内序号，确保同一 USUBJID 下记录唯一；可为任意有效数值（含小数）。
+6,IS,ISGRPID,Group ID,Char,20,,Identifier,Perm,Derived / Assigned,Standard,组标识，将同一受试者相关记录串起来（如 ADA 三层检测 SCREEN→CONFIRM→QUANTIFY，或 ANA 滴度与核型 1a/1b）。
+7,IS,ISREFID,Reference ID,Char,40,,Identifier,Perm,Vendor / eDT,Standard,"内部或外部样本标识，如 ""458975-01""；可对接 BS/BE/RELSPEC 的样本编号。"
+8,IS,ISSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Standard,申办方自定义标识。
+9,IS,ISTESTCD,Immunogenicity Test/Exam Short Name,Char,8,(ISTESTCD),Topic,Req,Assigned / Vendor,Standard,免疫原性检测短名（≤8 字符，不得以数字开头，仅字母/数字/下划线）；受 C120525 控制，如 ADA_BAB、ADA_NAB、MBIGGAB、ABSCCL、CYKSCCL、MBNAB、MBFAB、ATAB、ARIGEAB。
+10,IS,ISTEST,Immunogenicity Test or Examination Name,Char,40,(ISTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,ISTESTCD 对应的完整名称（≤40 字符）；受 C120526 控制，与 ISTESTCD 一一对应。
+11,IS,ISTSTCND,Test Condition,Char,60,(TESTCOND),Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。检测系统在执行时对样本施加的计划条件（C181175），如 ""WITH STIMULATING AGENT""、""WITHOUT STIMULATING AGENT""。"
+12,IS,ISCNDAGT,Test Condition Agent,Char,60,,Record Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。用于施加检测条件的试剂名称描述，如 IGRA 刺激抗原 ESAT-6/CFP-10/Mitogen 或 ""RSV-EPITOPE B""。"
+13,IS,ISBDAGNT,Binding Agent,Char,80,(MICROORG)(ISBDAGT),Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。与 ISTEST 实体存在结合关系的靶分子/抗原（Assumption 7：受 C85491/C181169 支持）。ADA 填药物名（Define 中作为 ISBDAGT 扩展值）；混合过敏原填 ""XXX, Multiple""（单组分放 SUPPIS）。"
+14,IS,ISTSTOPO,Test Operational Objective,Char,20,(TSTOPOBJ),Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。检测操作目标，受非可扩展代码表 C181170 控制（Assumption 8）：仅允许 ""SCREEN""、""CONFIRM""、""QUANTIFY""。"
+15,IS,ISMSCBCE,Molecule Secreted by Cells,Char,60,,Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。ISTEST 表示分泌细胞时，填写被分泌的分子（如 ""IGG ANTIBODY""、""INFLUENZA H1-SPECIFIC IGG ANTIBODY""、""INTERFERON GAMMA""），避免预协调过度复杂的 ISTEST。"
+16,IS,ISTSTDTL,Test Detail,Char,60,,Variable Qualifier,Perm,Vendor / eDT,Standard,"对 ISTESTCD/ISTEST 的进一步说明，如 ""NEUTRALIZING TITER 50%""、""OPSONIZATION INDEX""、""STAINING PATTERN""、""RAST SCORE""。"
+17,IS,ISCAT,Category for Immunogenicity Test,Char,60,*,Grouping Qualifier,Perm,Assigned,Standard,检测大类（Grouping Qualifier）。疫苗研究推荐：STUDY VACCINE-RELATED IMMUNOGENICITY vs NON-STUDY-RELATED IMMUNOGENICITY（Assumption 9）；ADA 示例用 ANTIDRUG ANTIBODIES。
+18,IS,ISSCAT,Subcategory for Immunogenicity Test,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,检测子类。疫苗/免疫研究推荐：HUMORAL IMMUNITY 或 CELLULAR IMMUNITY（Assumption 9）。
+19,IS,ISORRES,Results or Findings in Original Units,Char,200,,Result Qualifier,Exp,Vendor / eDT,Standard,原始检测结果（字符型），如 POSITIVE、NEGATIVE、50、1:340、1:25、2019。
+20,IS,ISORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Exp,Vendor / eDT,Standard,ISORRES 的原单位（C71620），如 titer、U/mL、SFC/10^6 PBMC、Index Value、gpELISA、unit/mL。
+21,IS,ISORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Exp,Vendor / eDT,Standard,连续测定结果的原单位参考范围下限（字符型）；仅用于连续型结果。
+22,IS,ISORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Exp,Vendor / eDT,Standard,连续测定结果的原单位参考范围上限（字符型）；仅用于连续型结果。
+23,IS,ISSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / Vendor,Standard,"标准化字符格式结果；如滴度 ""1:25"" 可标准化为 ""25""（见 Example 5/8）。数值结果必须同步写入 ISSTRESN。"
+24,IS,ISSTRESN,Numeric Results/Findings in Std. Units,Num,8,,Result Qualifier,Exp,Derived,Standard,标准单位下的连续/数值型结果（Exp）；定性结果留空。
+25,IS,ISSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Exp,Derived / Assigned,Standard,ISSTRESC/ISSTRESN 的标准单位（C71620）。
+26,IS,ISSTNRLO,Reference Range Lower Limit-Std Units,Num,8,,Variable Qualifier,Exp,Derived / Vendor,Standard,标准单位下的参考范围下限（数值型）；仅用于连续型结果。
+27,IS,ISSTNRHI,Reference Range Upper Limit-Std Units,Num,8,,Variable Qualifier,Exp,Derived / Vendor,Standard,标准单位下的参考范围上限（数值型）；仅用于连续型结果。
+28,IS,ISSTNRC,Reference Range for Char Rslt-Std Units,Char,60,,Variable Qualifier,Perm,Vendor / Assigned,Standard,"字符/有序等级或分类参考范围，如 ""-1 to +1""、""NEGATIVE TO TRACE""。"
+29,IS,ISNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Exp,Derived / Vendor,Standard,相对参考范围指示（C78736），如 NORMAL/ABNORMAL/HIGH/LOW；须在 Define-XML 中说明参照原值还是标准范围，且不得用于表达临床意义。
+30,IS,ISSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,Vendor / CRF,Standard,"仅允许 ""NOT DONE"" 或空；ISORRES 有值时必须为空。"
+31,IS,ISREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,Vendor / CRF,Standard,"与 ISSTAT=""NOT DONE"" 配对填写未做原因。"
+32,IS,ISNAM,Vendor Name,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,提供检测结果的实验室或供应商名称。
+33,IS,ISSPEC,Specimen Type,Char,40,(SPECTYPE),Record Qualifier,Perm,Vendor / eDT,Standard,样本类型（C78734），如 SERUM、PLASMA、PERIPHERAL BLOOD MONONUCLEAR CELL。
+34,IS,ISSPCCND,Specimen Condition,Char,40,(SPECCOND),Record Qualifier,Perm,Vendor / eDT,Standard,样本状态（C78733），如 HEMOLYZED、ICTERIC、LIPEMIC。
+35,IS,ISSPCUFL,Specimen Usability for the Test,Char,1,(NY),Record Qualifier,Perm,Vendor / eDT,Standard,"样本是否可用：不可用填 ""N""，可用留空（严禁填 ""Y""！参见 IG 3.4 CDISC Notes）。"
+36,IS,ISMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Perm,Vendor / eDT,Standard,检测方法（C85492），如 ELISA、ELISPOT、ELECTROCHEMILUMINESCENCE IMMUNOASSAY、HEMAGGLUTINATION INHIBITION ASSAY、MICRONEUTRALIZATION ASSAY、OPSONOPHAGOCYTIC KILLING ASSAY、RIA。
+37,IS,ISLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"RFXSTDTC 之前最后一条非缺失观测标志，仅允许 ""Y"" 或空。"
+38,IS,ISBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"基线标志，仅允许 ""Y"" 或空（向后兼容；正式基线以 ADaM 为准）。"
+39,IS,ISDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标志，仅允许 ""Y"" 或空；若为 Y 则 ISORRES 可空，值填入 ISSTRESC/ISSTRESN。"
+40,IS,ISLLOQ,Lower Limit of Quantitation,Num,8,,Variable Qualifier,Exp,Vendor / eDT,Standard,定量下限，单位与 ISSTRESU 一致。
+41,IS,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,访视数值编号，用于排序。
+42,IS,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的访视名称。
+43,IS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Protocol,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+44,IS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,臂内元素计划顺序号（对齐 TA.TAETORD）。
+45,IS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,观测所属研究阶段（对齐 SE.EPOCH）。
+46,IS,ISDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（ISO 8601）。
+47,IS,ISENDTC,End Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Standard,观测/采集结束日期时间（ISO 8601）。
+48,IS,ISDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,相对 DM.RFSTDTC 的实际研究日（整数，无第 0 天）。
+49,IS,ISENDY,Study Day of End of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,结束日期相对 DM.RFSTDTC 的研究日（整数，无第 0 天）。
+50,IS,ISTPT,Planned Time Point Name,Char,40,,Timing,Perm,CRF / Protocol,Standard,"计划时间点名称，如 ""Start""、""5 min post""。"
+51,IS,ISTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,ISTPT 的数值版本，用于排序。
+52,IS,ISELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol / Derived,Standard,"相对 ISTPTREF 的计划经过时间（ISO 8601 duration），如 ""-PT15M""、""PT8H""。"
+53,IS,ISTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol / Assigned,Standard,"固定参考点名称，如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""。"
+54,IS,ISRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,ISTPTREF 所指参考点的实际日期时间。

@@ -1,0 +1,47 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,RS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一标识符；全库所有域取值必须完全一致。
+2,RS,DOMAIN,Domain Abbreviation,Char,2,RS,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""RS""。"
+3,RS,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨产品所有研究及申报全局唯一的受试者编号；必须能在 DM 中找到。
+4,RS,RSSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内确保记录唯一的序号，可为任意有效数字。
+5,RS,RSGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,可选组标识，用于关联同受试者内一组相关记录（临床分类亦可用于暂存量表版本号，见 6.3.9.3.2 通用 QRS Assumption 6b）。
+6,RS,RSREFID,Reference ID,Char,40,,Identifier,Perm,CRF / eDT,Standard,内部或外部引用标识。
+7,RS,RSSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / eDT,Standard,申办方自定义标识符。
+8,RS,RSLNKID,Link ID,Char,40,,Identifier,Perm,CRF / Derived,Standard,将本条应答记录链接到另一域（如 TR）单条测量记录的标识；值在 USUBJID 内成组，需配 RELREC。
+9,RS,RSLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,将本条应答记录链接到支撑它的多条源记录组（如 TR.TRLNKGRP、LB、CM.CMLNKGRP、PR.PRLNKGRP）；需配 RELREC。
+10,RS,RSTESTCD,Assessment Short Name,Char,8,(ONCRTSCD),Topic,Req,CRF / eDT,Standard,评估项短名（≤8字符）。依赖 RSCAT：肿瘤应答用 (ONCRTSCD)（C96782），如 TRGRESP、NTRGRESP、OVRLRESP、SYMPTDTR；临床分类按 QRS 命名规则使用该工具专属 codelist（如 CPS0102、GCS0101）。
+11,RS,RSTEST,Assessment Name,Char,40,(ONCRTS),Synonym Qualifier,Req,CRF / eDT,Standard,评估项全名（≤40字符）。依赖 RSCAT：肿瘤应答用 (ONCRTS)（C96781）；临床分类用该工具专属 codelist。
+12,RS,RSCAT,Category for Assessment,Char,60,(ONCRSCAT)(CCCAT),Grouping Qualifier,Exp,CRF / Assigned,Standard,评估所属标准/工具名。肿瘤应答用 (ONCRSCAT)（C124298，如 RECIST 1.1）；其他临床分类必须填写，用 (CCCAT)（C118971，如 GCS NINDS VERSION、CHILD-PUGH CLASSIFICATION）。标准未知填 UNSPECIFIED。
+13,RS,RSSCAT,Subcategory,Char,40,,Grouping Qualifier,Perm,CRF / Assigned,Standard,对 RSCAT 的进一步细分（非 CDISC CT 管控，临床分类按 QRS supplement）。
+14,RS,RSORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / eDT,Standard,原始接收、收集或计算工具给出的评估结果。症状性恶化（SYMPTDTR）特例：RSORRES 放症状原文，RSSTRESC 放 PD。
+15,RS,RSORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,CRF / eDT,Standard,RSORRES 的原始单位（临床分类引用检查范围时使用；肿瘤应答一般为空）。
+16,RS,RSSTRESC,Character Result/Finding in Std Format,Char,200,(ONCRSR),Result Qualifier,Exp,Derived / CRF,Standard,标准化字符结果。肿瘤应答用 (ONCRSR)（C96785，如 CR/PR/SD/PD/NE）；临床分类可为分值或序数等级。
+17,RS,RSSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived / CRF,Standard,标准化数值结果（自 RSSTRESC 复制数值版）。肿瘤应答通常为空；临床分类评分/总分填写此列。
+18,RS,RSSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / CRF,Standard,RSSTRESC 与 RSSTRESN 对应的标准单位。
+19,RS,RSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / eDT,Standard,标记评估未执行（NOT DONE）；有 RSORRES 时必须为空。
+20,RS,RSREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / eDT,Standard,评估未执行原因（如 All target tumors not evaluated、Subject does not have non-target tumors），与 RSSTAT=NOT DONE 配套。
+21,RS,RSNAM,Vendor Name,Char,100,,Record Qualifier,Perm,eDT / Assigned,Standard,执行评估的影像/评审供应商名称（如 ACE IMAGING）；仅研究者提供全部数据时可留空。
+22,RS,RSMETHOD,Method of Test or Examination,Char,40,(QRSMTHOD),Record Qualifier,Perm,CRF / eDT,Standard,v3.4 新增！测试或检查方法，绑定可扩展 codelist (QRSMTHOD)（C158113）。
+23,RS,RSLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"首次暴露（RFXSTDTC）前最后一条非缺失记录标志（""Y"" 或空）。注意：RS 中为 Perm（TU/TR 为 Exp）；临床分类多次评估含基线时应包含本列。"
+24,RS,RSBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"申办方基线标志（""Y"" 或空）。仅为向后兼容保留，权威分析基线在 ADaM。"
+25,RS,RSDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived / eDT,Standard,标记申办方操作性派生的记录（如 eCRF 自动计算的总分）。注意：肿瘤应答严禁提交申办方派生的应答/最佳应答（应入 ADaM）。
+26,RS,RSEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / eDT,Standard,评估者角色。关键区分：肿瘤应答（6.3.9.3.1）期望填写（含 IRC 时整列不可有空，研究者行填 INVESTIGATOR）；临床分类（6.3.9.3.2 通用 QRS Assumption 8）禁止使用！
+27,RS,RSEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,eDT / Assigned,Standard,区分同一评估角色下的多个具体读片人（如 RADIOLOGIST 1、RADIOLOGIST 2）。仅用于肿瘤应答用例且受 (MEDEVAL)（C96777）约束；临床分类禁用。
+28,RS,RSACPTFL,Accepted Record Flag,Char,1,(NY),Record Qualifier,Perm,eDT,Standard,"多独立评审时标记被采纳的应答记录（""Y"" 或空）。必须由独立评审方提供，严禁申办方自行派生。"
+29,RS,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,临床访视编号，用于排序，须与 SV/TV 对齐。
+30,RS,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的临床访视名称。
+31,RS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+32,RS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,执行评估所属 Element 在 Arm 中的计划顺序号。
+33,RS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段。
+34,RS,RSDTC,Date/Time of Assessment,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT / Derived,Standard,评估日期时间（ISO 8601）。肿瘤应答基于多个不同日期的扫描/体检时，RSDTC 可以派生（Assumption 10）。
+35,RS,RSDY,Study Day of Assessment,Num,8,,Timing,Perm,Derived,Standard,评估日期相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
+36,RS,RSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,方案定义的计划时间点文本描述。
+37,RS,RSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,计划时间点数值版，用于排序。
+38,RS,RSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol / Derived,Standard,相对 RSTPTREF 的计划经过时间（ISO 8601 duration，如 PT2H），非时刻。
+39,RS,RSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol / CRF,Standard,RSELTM/RSTPTNUM/RSTPT 所引用的固定参照点描述（如 PREVIOUS DOSE）。
+40,RS,RSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,RSTPTREF 参照点的实际日期时间（ISO 8601）。
+41,RS,RSEVLINT,Evaluation Interval,Char,20,ISO 8601 duration or interval,Timing,Perm,Protocol / CRF,Standard,评估覆盖的回顾时间区间（ISO 8601 duration，如 -P2M 表示过去 2 个月）。
+42,RS,RSEVINTX,Evaluation Interval Text,Char,100,,Timing,Perm,CRF,Standard,无法用 ISO 8601 表达的评估时间区间文本（如 LIFETIME、LAST NIGHT、RECENTLY）。
+43,RS,RSSTRTPT,Start Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Assigned,Standard,观察起点相对 RSSTTPT 的时间关系（如 BEFORE、AFTER；见 SDTMIG 4.4.7）。
+44,RS,RSSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,RSSTRTPT 参照的起点描述或 ISO 8601 日期（如 STUDY TREATMENT DISCONTINUATION）。
+45,RS,RSENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Assigned,Standard,观察终点相对 RSENTPT 的时间关系（如 BEFORE、AFTER；见 SDTMIG 4.4.7）。
+46,RS,RSENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,RSENRTPT 参照的终点描述或 ISO 8601 日期（如 SCREEN）。

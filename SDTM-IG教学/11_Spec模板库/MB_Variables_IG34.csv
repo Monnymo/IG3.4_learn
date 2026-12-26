@@ -1,0 +1,51 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,MB,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库所有域取值必须完全一致。
+2,MB,DOMAIN,Domain Abbreviation,Char,2,MB,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""MB""。"
+3,MB,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 DM。
+4,MB,FOCID,Focus of Study-Specific Interest,Char,40,,Identifier,Perm,CRF / Assigned,Standard,Identification of a focus of study-specific interest on or within a subject or specimen as called out in the protocol. 值本身应具语义。
+5,MB,MBSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number to ensure uniqueness of records within a dataset for a subject. May be any valid number.
+6,MB,MBGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Vendor,Standard,"Optional group identifier, used to link together a block of related records within a subject in a domain. 将同一菌的鉴定记录与培养特征记录编组（见 Assumption 1.c.iii）；不用于跨域关联。"
+7,MB,MBREFID,Reference ID,Char,40,,Identifier,Perm,Vendor / CRF,Standard,"Internal or external specimen identifier (e.g., sample ID for a subject sample from which a microbial culture was generated). 关联 BE.BEREFID / BS.BSREFID / MS.MSREFID / RELSPEC.REFID。"
+8,MB,MBSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,"Sponsor-defined reference number (e.g., preprinted CRF line identifier or operational database ID)."
+9,MB,MBLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (1:1 or 1:many). 如关联 GF 微生物基因发现或 MS 药敏记录（见 Ex1 RELREC）。
+10,MB,MBLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (usually many:1). 如 Ex3 RELREC 连接 BE.BELNKID。
+11,MB,MBTESTCD,Microbiology Test or Finding Short Name,Char,8,(MBTESTCD),Topic,Req,Assigned / Vendor,Standard,"Short name (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: MCORGIDN, GMNCOC, MTB, AFB."
+12,MB,MBTEST,Microbiology Test or Finding Name,Char,40,(MBTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Verbatim name of the test or examination (<=40 chars). Examples: Microbial Organism Identification, Gram Negative Cocci, HIV-1 RNA."
+13,MB,MBTSTDTL,"Measurement, Test or Examination Detail",Char,40,(MBFTSDTL),Variable Qualifier,Perm,Assigned / Vendor,Standard,"Further description of MBTESTCD and MBTEST. Examples: DETECTION, VIRAL LOAD, QUANTIFICATION, COLONY COUNT, CELL COUNT. 注意 Role 为 Variable Qualifier（MI 中为 Record Qualifier）。"
+14,MB,MBCAT,Category,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a category of related records.
+15,MB,MBSCAT,Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a further categorization of MBCAT values.
+16,MB,MBORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / CRF,Standard,"Result as originally received or collected. Examples: +3 MODERATE, +2 FEW, <10, KLEBSIELLA PNEUMONIAE, STREPTOCOCCUS PNEUMONIAE. 非目标鉴定时取 Microorganism Codelist (C85491)。"
+17,MB,MBORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,"Original unit for MBORRES (e.g., mcg/mL, CFU, CFU/mL, IU/mL)."
+18,MB,MBSTRESC,Result or Finding in Standard Format,Char,200,,Result Qualifier,Exp,Derived,Standard,All findings copied or derived from MBORRES in standard format/units (character). Numeric results also stored in MBSTRESN.
+19,MB,MBSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Used for continuous or numeric results in standard format; copied in numeric format from MBSTRESC. 定性或含 </> 字符结果留空。
+20,MB,MBSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,Standardized units used for MBSTRESC and MBSTRESN.
+21,MB,MBRESCAT,Result Category,Char,40,,Variable Qualifier,Perm,Assigned / Vendor,Standard,Used to categorize the result of a finding in a standard format.
+22,MB,MBSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,Vendor / CRF,Standard,"Null or ""NOT DONE"". Indicates test not done or attempted without generating a result."
+23,MB,MBREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,Vendor / CRF,Standard,"Reason not done. Used in conjunction with MBSTAT=""NOT DONE"" (e.g., BROKEN EQUIPMENT, SUBJECT REFUSED)."
+24,MB,MBNAM,Laboratory/Vendor Name,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,"Name or identifier of the vendor (e.g., laboratory) that provided the test results."
+25,MB,MBLOINC,LOINC Code,Char,20,,Synonym Qualifier,Perm,Assigned / Vendor,Standard,Logical Observation Identifiers Names and Codes (LOINC) code for the topic variable.
+26,MB,MBSPEC,Specimen Material Type,Char,40,(SPECTYPE),Record Qualifier,Perm,CRF / Vendor,Standard,"Defines the type of specimen used for a measurement (e.g., SPUTUM, BLOOD, PUS, FLUID)."
+27,MB,MBSPCCND,Specimen Condition,Char,40,(SPECCOND),Record Qualifier,Perm,Vendor / CRF,Standard,"Free or standardized text describing the condition of the specimen (e.g., CONTAMINATED, CONCENTRATED)."
+28,MB,MBLOC,Specimen Collection Location,Char,40,(LOC),Record Qualifier,Perm,CRF / Vendor,Standard,"Anatomical location relevant to the collection of the measurement (e.g., LUNG, SKIN, STOMACH)."
+29,MB,MBLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Qualifier for specimen collection location further detailing laterality (RIGHT, LEFT, BILATERAL)."
+30,MB,MBDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Standard,"Qualifier for specimen collection location further detailing directionality (ANTERIOR, LOWER, PROXIMAL)."
+31,MB,MBMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Exp,Vendor / CRF,Standard,"Method of the test or examination (e.g., GRAM STAIN, MICROBIAL CULTURE, LIQUID, MICROBIAL CULTURE, SOLID, ZIEHL NEELSEN ACID FAST STAIN). 注意 MB 中为 Exp！"
+32,MB,MBLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Operationally derived indicator for last non-missing value prior to DM.RFXSTDTC. ""Y"" or null."
+33,MB,MBBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicator used to identify a baseline value (""Y"" or null). Retained for backward compatibility; authoritative baseline is in ADaM."
+34,MB,MBFAST,Fasting Status,Char,1,(NY),Record Qualifier,Perm,CRF / Vendor,Standard,"Valid values: Y, N, U, or null if not relevant. 注：Assumption 4 提示 --FAST 在 MB 中一般不使用，建列以规范表为准。"
+35,MB,MBDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Used to indicate a derived record (""Y"" or null)."
+36,MB,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting."
+37,MB,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of a clinical encounter.
+38,MB,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,TV / Derived,Standard,Planned study day of VISIT (integer).
+39,MB,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Planned order of the element within the arm for the element in which the specimen collection occurred.
+40,MB,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,Epoch associated with the date/time at which the specimen was collected.
+41,MB,MBDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Date/time of specimen collection（不是培养起止日期；培养起止放 BE.BESTDTC/BEENDTC）。
+42,MB,MBDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,"Study day of specimen collection, measured as integer days relative to DM.RFSTDTC（无第 0 天）。"
+43,MB,MBTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of time when specimen should be taken (e.g., Start, 5 min post)."
+44,MB,MBTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,Numeric version of MBTPT used in sorting.
+45,MB,MBELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to MBTPTREF as ISO 8601 duration (e.g., -PT15M, PT8H)."
+46,MB,MBTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Name of the fixed reference point referred to by MBELTM, MBTPTNUM, and MBTPT (e.g., PREVIOUS DOSE)."
+47,MB,MBRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,"Date/time for a fixed reference time point, MBTPTREF."
+3.1,MB,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / CRF,Additional (Ex3),未列入 47 变量规范表，但在 Ex3 Row 3 示范表中使用：指向 DI 域的检测设备/试剂盒标识（如 HAIN GENOTYPE MTBDRplus）。
+17.1,MB,MBRSLSCL,Result Scale,Char,20,(RSLSCLRS),Record Qualifier,Perm,Assigned / Vendor,Additional (Ex2-Ex4),未列入 47 变量规范表，但在 Ex2/Ex3/Ex4 示范表中使用（例示值为 Ord/Nom/Qn），标明原始结果量表类型。（注：IG 3.4 MB Ex2–Ex4 原文表头印作 MBRSLSCL，但 SDTM v2.0 与 LB/CP 标准词干为 --RESSCL 即 MBRESSCL，实际建库请以项目锁定标准与 P21 规则为准。）
+41.1,MB,MBENDTC,End Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Additional (Ex4),未列入 47 变量规范表，但在 Ex4 示范表中使用：表示过夜混合痰等时段性样本的采集结束日期时间（MBDTC 为采集开始时间，非培养结束时间）。

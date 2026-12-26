@@ -1,0 +1,39 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,MI,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库一致。
+2,MI,DOMAIN,Domain Abbreviation,Char,2,MI,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""MI""。"
+3,MI,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Globally unique subject identifier. 必须存在于 DM。
+4,MI,MISEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number given to ensure uniqueness of subject records within a domain. May be any valid number.
+5,MI,MIGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Vendor,Standard,Used to tie together a block of related records in a single domain for a subject (not treatment group number). 如将 Allred/H-Score 多行与 SUPPMI.MISCELOC 编组（见 Ex2/Ex3）。
+6,MI,MIREFID,Reference ID,Char,40,,Identifier,Perm,Vendor / CRF,Standard,"Internal or external specimen identifier (e.g., specimen barcode number, pathology slide ID). 关联 BE/BS/RELSPEC。"
+7,MI,MISPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,"Sponsor-defined reference number (e.g., line number from the MI Findings page)."
+8,MI,MITESTCD,Microscopic Examination Short Name,Char,8,(MITSCD),Topic,Req,Assigned / Vendor,Standard,"Short name (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: HER2, BRCA1, TTF1, ESTRCPT, NKX2_1."
+9,MI,MITEST,Microscopic Examination Name,Char,40,(MITS),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Verbatim name of the test or examination (<=40 chars). Examples: Human Epidermal Growth Factor Receptor 2, Breast Cancer Susceptibility Gene 1, Thyroid Transcription Factor 1."
+10,MI,MITSTDTL,Microscopic Examination Detail,Char,60,(MIFTSDTL),Record Qualifier,Perm,Assigned / Vendor,Standard,"Further description of test performed (e.g., STAINING INTENSITY, H SCORE TOTAL SCORE, PERCENT POSITIVE CELL, ALLRED TOTAL SCORE). 注意 MI 中 Role 为 Record Qualifier（MB 中为 Variable Qualifier）。"
+11,MI,MICAT,Category for Microscopic Finding,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a category of related records.
+12,MI,MISCAT,Subcategory for Microscopic Finding,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a further categorization of MICAT.
+13,MI,MIORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / CRF,Standard,Result of the histopathology measurement or finding as originally received or collected. 派生总分行（如 Allred/H-Score Total）留空（见 Ex2/Ex3）。
+14,MI,MIORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,"Original unit for MIORRES (e.g., %)."
+15,MI,MISTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,Contains result value copied or derived from MIORRES in standard format/units (character). Numeric results also stored in MISTRESN.
+16,MI,MISTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Continuous or numeric results copied in numeric format from MISTRESC. 如 STRONG->3、H-Score->110；2+ 留空。
+17,MI,MISTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,"Standardized unit used for MISTRESC and MISTRESN (e.g., %)."
+18,MI,MIRESCAT,Result Category,Char,40,*,Variable Qualifier,Perm,Assigned / Vendor,Standard,"Used to categorize the result of a finding (e.g., MALIGNANT, BENIGN, POSITIVE, NEGATIVE)."
+19,MI,MISTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,Vendor / CRF,Standard,"Null if result exists in MIORRES, or ""NOT DONE"" when MIORRES is null."
+20,MI,MIREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,Vendor / CRF,Standard,"Reason not done. Used in conjunction with MISTAT=""NOT DONE"" (e.g., SAMPLE AUTOLYZED, SPECIMEN LOST)."
+21,MI,MINAM,Laboratory/Vendor Name,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,"Name or identifier of the vendor (e.g., laboratory) that provided the test results."
+22,MI,MISPEC,Specimen Material Type,Char,40,(SPECTYPE),Record Qualifier,Req,CRF / Vendor,Standard,"Subject of the observation. Type of specimen (e.g., TISSUE, BLOOD, BONE MARROW). 注意 MI 中为 Req 必填！"
+23,MI,MISPCCND,Specimen Condition,Char,40,(SPECCOND),Record Qualifier,Exp,Vendor / CRF,Standard,"Free or standardized text describing the condition of the specimen (e.g., AUTOLYZED). 注意 MI 中为 Exp！"
+24,MI,MILOC,Specimen Collection Location,Char,40,(LOC),Record Qualifier,Perm,CRF / Vendor,Standard,"Location relevant to specimen collection (e.g., LUNG, BREAST, KNEE JOINT, ARM, THIGH)."
+25,MI,MILAT,Specimen Laterality within Subject,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Laterality qualifier of MILOC (LEFT, RIGHT, BILATERAL)."
+26,MI,MIDIR,Specimen Directionality within Subject,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Standard,"Directionality qualifier of MILOC (DORSAL, PROXIMAL)."
+27,MI,MIMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,Vendor / CRF,Standard,"Technique or type of staining used for slides (e.g., IHC, Crystal violet, Safranin, Trypan blue, Propidium iodide). 注意：IHC 归 MI 不归 CP！"
+28,MI,MILOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"Operationally derived indicator for last non-missing value prior to DM.RFXSTDTC (""Y"" or null). 注意 IG 3.4 MI 原表 Core 为 Exp！"
+29,MI,MIBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicator used to identify a baseline value (""Y"" or null). Retained for backward compatibility; authoritative baseline is in ADaM. 注意 IG 3.4 MI 原表 Core 为 Perm（非 Exp）！"
+30,MI,MIEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of the person who provided the evaluation (e.g., PATHOLOGIST, PEER REVIEW, SPONSOR PATHOLOGIST)."
+31,MI,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting."
+32,MI,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of a clinical encounter.
+33,MI,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,TV / Derived,Standard,Planned study day of the visit based upon DM.RFSTDTC.
+34,MI,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Planned order of the element within the arm for the element in which the assessment was made.
+35,MI,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,Epoch associated with the date/time at which the specimen was collected.
+36,MI,MIDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,"Date/time of specimen collection, in ISO 8601 format（非报告签发日期）。"
+37,MI,MIDY,Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,Study day of specimen collection in integer days relative to DM.RFSTDTC（无第 0 天）。
+27.1,MI,MIDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Additional (Ex2/Ex3),未列入 37 变量规范表（Assumption 3 提示 --DRVFL 一般不用），但在 Ex2（正确拼写 MIDRVFL）及 Ex3（表头误拼为 MIDRVL）中用于标记派生总分行（Allred/H-Score Total Score）。

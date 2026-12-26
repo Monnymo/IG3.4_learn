@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 发现类
   - PP
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -13,283 +14,381 @@ related:
   - "[[PC_药代动力学浓度]]"
   - "[[EX_暴露]]"
   - "[[DM_人口学]]"
-  - "[[SUPP_补充限定]]"
+  - "[[LB_实验室检查]]"
+  - "[[IS_免疫原性样本评估]]"
   - "[[RELREC_记录关系]]"
+  - "[[SUPP_补充限定]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # PP 药代动力学参数（Pharmacokinetics Parameters）
 
-> 一句话：PP 装的是“由浓度-时间曲线算出来的 PK 参数”——AUC、Cmax、Tmax、t1/2、CL、Vz 等；它**不是**实测浓度（实测浓度在 [[PC_药代动力学浓度]]），而是派生结果。
->
-> 读者定位：零基础。读完能看懂 PP 的 spec、能区分 `PPCAT`（分析物）与 `PPSCAT`（模型类型）、能正确使用 `PPRFTDTC` 把参数与 PC 曲线对上、能处理单位归一化与“参数算不出来”的情况。版本基准为 SDTMIG v3.4，v3.3 仅作对照（第 8 节）。
+> [!summary] 定位：写 PP Spec 的单点参考手册（无需再翻 IG 3.4）
+> - `PP` 是 PK 数据的**“成品库”**：存放由 [[PC_药代动力学浓度]] 浓度-时间曲线计算得到的**药代动力学参数**（如 `AUCLST`、`AUCIFO`、`CMAX`、`TMAX`、`LAMZHL`、`CLFO`、`VZFO` 等）。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.2（PDF 第 271–275 页）** 及 **Section 6.3.5.9.3（PC–PP `RELREC` 关联，PDF 第 275–284 页）** 的全部元数据、**26 个标准变量逐字规范（v3.4 相对 v3.3 新增 `PPANMETH`、`PPTPTREF`）**、另附 3 个按需/Key 追加 Timing 变量（`VISITNUM`/`VISIT`/`VISITDY`）、**5 套单位子码表规则**、官方 3 个 PP Examples + 4 种 `RELREC` 关联模式、Spec/SAS 实战、P21/cSDRG 与 IG 原书勘误。
+> - Excel 可直接复制粘贴的 Spec 模板：[PP_Variables_IG34.csv](../11_Spec模板库/PP_Variables_IG34.csv)（26 标准变量 + 3 追加 Timing 变量）｜ [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)（含 **35 个高频 `PKPARMCD`/`PKPARM`** + 5 套 PK 单位码表 + `PKANMET` 等共 89 行）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[PC_药代动力学浓度]]、[[EX_暴露]]、[[DM_人口学]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-PP（Pharmacokinetics Parameters）属于 **Findings（发现类）**，原文定义：contains pharmacokinetic parameters derived from pharmacokinetic concentration-time (PC) data。它承载由 PC 浓度数据计算出的参数，常见包括：
-
-- **暴露参数**：`AUCALL`（AUC All）、`AUCINT`（AUC from T1 to T2）、`CMAX`（Max Conc）；
-- **时间参数**：`TMAX`（Time of CMAX）、`LAMZHL`（Half-Life Lambda z）；
-- **清除/分布参数**：`CLO`（Total CL Obs）、`CLFO`（Total CL Obs by F）、`VZO`（Vz Obs）、`VZFO`（Vz Obs by F）、`VD`（Vol of Distribution）、`CL`（Clearance）；
-- 其他由曲线衍生的参数。
-
-**什么时候用 PP**：
-
-- 数据来自 PK 分析（非房室分析 NCA 或房室模型），是“参数”而不是“浓度”；
-- 需要把 PK 参数作为 SDTM 提交（即使分析时用 ADaM，PP 仍是 SDTM 侧的参数数据集）；
-- 参数需要与 PC 曲线对应，供审阅者复算。
-
-**什么时候不用 PP**：
-
-- **实测浓度、样本属性** → [[PC_药代动力学浓度]]。
-- **给药剂量/途径/时间** → [[EX_暴露]]。
-- **临床化验** → [[LB_实验室检查]]。
-- **PD/生物标志物**（如受体占据、酶抑制）→ 相应的 PD/生物标志物域。
-- **群体 PK 的模型参数**（如群体典型值、个体间变异）→ 通常放分析数据集/专门结构，不是个体水平的 PP。
-
-> **零基础提示：PP 是“算出来的”，所以它的很多规则和 PC 不一样。**
-> PC 的结果是“测到的”，所以 `PCSTRESN` 是 Exp；PP 的结果是“算出来的”，`PPORRES` 可以空，值直接放 `PPSTRESC`/`PPSTRESN`。PP 也没有“原始样本”的概念，`PPSPEC` 只表示“这个参数是用哪种样本算的”，而且如果一个参数同时用了血浆和尿（如清除率），`PPSPEC` 要留空。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 药代配对：[[PC_药代动力学浓度]] ｜ 相关：[[EX_暴露]]、[[DM_人口学]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
 
 ---
 
-## 2. 数据集结构
+## 1. PP 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准**：PP 原文定义是 *"A findings domain that contains pharmacokinetic parameters derived from pharmacokinetic concentration-time (PC) data."* PP 是一个**派生数据集（Derived Dataset）**，每一行代表某受试者在某条药时曲线下、某种建模方法算出的一个 PK 参数。
+
+| ✅ 放 PP | ❌ 不放 PP（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `pp.xpt` |
-| 数据集 Label | Pharmacokinetics Parameters — Findings |
-| 结构（one record per …） | **One record per PK parameter per time-concentration profile per modeling method per subject**（每个受试者、每个浓度-时间曲线、每种建模方法、每个 PK 参数一行） |
-| Key | `STUDYID, USUBJID, PPTESTCD, PPCAT, VISITNUM, PPTPTREF`（v3.4 `structures.txt`）；业务上常用 `USUBJID + PPCAT + PPSPEC + PPRFTDTC + PPTESTCD + PPSCAT` 识别 |
-| 是否有 `--SEQ` | **有**，`PPSEQ`，Req |
-| 典型记录量级 | 每个受试者每个周期 5–20 个参数；多分析物/多周期可上百条 |
-| 排序 | 通常按 `USUBJID, PPRFTDTC, PPCAT, PPTESTCD, PPSEQ` |
-| 变量前缀 | `PP` |
+| 暴露参数：`AUCALL`、`AUCLST`、`AUCIFO`、`AUCIFP`、`AUCINT`、`AUCTAU`、`CMAX`、`CMIN`、`CAVG`、`CTROUGH` | 实测时间点血药/尿药浓度、尿体积、pH → [[PC_药代动力学浓度]] |
+| 时间与速率参数：`TMAX`、`TLST`、`TLAG`、`LAMZ`、`LAMZHL`、`MRTEVLST`、`MRTIBLST` | 给药剂量、途径、给药时间 → [[EX_暴露]] |
+| 清除率/分布容积/比值：`CLO`、`CLFO`、`VZO`、`VZFO`、`VSSO`、`RAAUC`、`RACMAX` | 群体 PK（PopPK）典型值、个体间变异（ETA/OMEGA）→ 分析/建模提交包，非个体级 PP |
+| 剂量/体重归一化参数：`AUCLSTD`、`AUCIFOD`、`CMAXD` 等 | 常规临床化验与抗药抗体滴度 → [[LB_实验室检查]]、[[IS_免疫原性样本评估]] |
+| 数据不足无法拟合的计划参数（`PPSTAT="NOT DONE"` + `PPREASND`） | 全参数共用的建模条件（如指数个数、权重、稳态/单剂量条件 `PKCOND`）→ [[SUPP_补充限定]]（`SUPPPP`） |
 
-**一句话判断“什么进、什么不进”**：主题是“由浓度曲线算出的参数”，进 PP；主题是“某时间点测到的浓度”，进 PC。
-
-**结构上的关键点**：
-
-1. **一条曲线 × 一个参数 = 一行**。同一曲线有 Cmax、Tmax、AUC 等，就是多行；靠 `PPGRPID`/`PPCAT`/`PPRFTDTC` 归组。
-2. **`PPCAT` 是分析物名**，必须与 PC 的 `PCTEST` 对应；`PPSCAT` 是模型类型（`COMPARTMENTAL`/`NON-COMPARTMENTAL`）。
-3. **`PPRFTDTC` 是与 PC 对齐的关键**：它必须等于对应 PC 记录的 `PCRFTDTC`。
-4. PP 是派生数据集，原文也承认“可能由结构不同的分析数据集归一化而来”；因此 define 中要说明派生规则与来源。
-5. v3.4 的 PP 规范表仍**没有** `VISITNUM`/`VISIT`，但 `structures.txt` 的 Key 含 `VISITNUM`；因此按一般规则增加这两个 Timing 变量，并在 define 中声明，不能默认它们一定出现在源表。
-6. 一条曲线的识别还依赖 `PPTPTREF`（时间点参照名），它与 `PPRFTDTC` 配对使用：前者是“参照点叫什么”，后者是“参照点的实际时间”。
+> [!tip] 记住 `PP` 和 `PC` 主题变量的错位对应
+> `PC.PCTESTCD`/`PCTEST` = **分析物名**（如 `DRGA_PAR`/`Drug A Parent`）
+> `PP.PPTESTCD`/`PPTEST` = **PK 参数名**（如 `CMAX`/`Max Conc`）
+> `PP.PPCAT` = **分析物名**（必须等于对应 `PC.PCTEST`！）
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-按 v3.4 规范表顺序，全部 **26 个变量**逐一列出，`Perm` 变量不省略。v3.4 相对 v3.3 新增 `PPANMETH`、`PPTPTREF` 两个变量。
+### 2.1 `Datasets` 表标准元数据
 
-### 3.1 标识类（Identifier）
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `PP` | 域缩写大写 |
+| Filename | `pp.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Pharmacokinetics Parameters` | 官方描述；Findings 类 |
+| Class | `FINDINGS` | 发现类（6.3.5 样本型发现类） |
+| Structure | `One record per PK parameter per time-concentration profile per modeling method per subject` | 每个受试者、每条药时曲线、每种建模方法、每个 PK 参数一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者多参数/多分析物/多周期重复 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `PPTESTCD`, `PPCAT`, `VISITNUM`, `PPRFTDTC` | **源自 IG 3.4 Section 3.2.1.1（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)）**；含分段 `AUCINT` 时业务唯一键还需加 `PPSTINT`、`PPENINT`、`PPSPEC`、`PPSCAT` |
+| 是否有 `--SEQ` | **有**，`PPSEQ`（Req，Num） | 受试者内唯一 |
+| 配套数据集 | `SUPPPP`（`supppp.xpt`）、`RELREC`（`relrec.xpt`） | `SUPPPP` 存共用模型条件；`RELREC` 回溯到 `PC` |
+| 标准变量总数 | **26 个**（v3.3 为 24 个，**新增 2 个**） | **Req 6 / Exp 8 / Perm 12**；**Char 22 / Num 4** |
+| 典型排序顺序 | `STUDYID, USUBJID, PPRFTDTC, PPCAT, PPSCAT, PPSPEC, PPTESTCD, PPSTINT, PPSEQ` | 最终按受试者递增生成 `PPSEQ` |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `PP` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| PPSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一 |
-| PPGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把同一条曲线的多个参数编组，如 `DAY1_PAR` |
+### 2.2 `VISITNUM` / `VISIT` / `VISITDY` 追加说明（必看）
 
-### 3.2 参数主题与分组类（Topic / Synonym / Grouping Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| PPTESTCD | Parameter Short Name | Char | Topic | Req | `(PKPARMCD)` | PK 参数短名，≤8 字符，如 `AUCALL`、`TMAX`、`CMAX`、`LAMZHL`、`VZO`、`CLO` |
-| PPTEST | Parameter Name | Char | Synonym Qualifier | Req | `(PKPARM)` | 参数全名，≤40 字符，如 `AUC All`、`Time of CMAX`、`Max Conc` |
-| PPCAT | Parameter Category | Char | Grouping Qualifier | Exp | 自由文本 | **对应分析物名**，必须与 PC 的 `PCTEST` 一致，如 `DRUG A PARENT` |
-| PPSCAT | Parameter Subcategory | Char | Grouping Qualifier | Perm | 自由文本 | 模型类型，如 `COMPARTMENTAL`、`NON-COMPARTMENTAL` |
-
-### 3.3 结果与分析方法类（Result / Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| PPORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始文本/数值 | 原始结果；派生参数常直接由计算得到，可为空 |
-| PPORRESU | Original Units | Char | Variable Qualifier | Exp | `(PKUNIT)`、`(PKUWG)`、`(PKUWKG)`、`(PKUDMG)`、`(PKUDUG)` | `PPORRES` 的单位；是否归一化决定用哪套 codelist |
-| PPSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准化文本 | 标准化后的字符结果 |
-| PPSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Exp | 数值 | 数值结果从 `PPSTRESC` 复制；非数值参数（极少）留空 |
-| PPSTRESU | Standard Units | Char | Variable Qualifier | Exp | 同上五套 codelist | `PPSTRESC`/`PPSTRESN` 的标准单位 |
-| PPSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 参数未计算时填 `NOT DONE` |
-| PPREASND | Reason Parameter Not Calculated | Char | Record Qualifier | Perm | 自由文本 | 如 `INSUFFICIENT DATA`，配合 `PPSTAT=NOT DONE` |
-| PPSPEC | Specimen Material Type | Char | Record Qualifier | Exp | `(SPECTYPE)` | 计算参数所用样本类型，如 `SERUM`、`PLASMA`、`URINE`；**多样本来源时留空**（如清除率同时用血浆和尿） |
-| PPANMETH | Analysis Method | Char | Record Qualifier | Perm | C172330 | 得到该参数所用的**分析方法**：如线性/对数梯形法、非房室分析、房室模型拟合等；同一 `PPSCAT` 下不同算法靠它区分 |
-
-> **PP 结果变量的 Core 与 PC 不同**：`PPORRES`、`PPORRESU`、`PPSTRESC`、`PPSTRESN`、`PPSTRESU` 在 PP 全是 **Exp**；而 PC 的 `PCSTRESN` 虽也是 Exp，但 `PCULOQ` 是 Perm。写 define 时不要跨域套模板。
-
-### 3.4 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该参数所属元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 参数对应观察所属试验阶段 |
-| PPDTC | Date/Time of Parameter Calculations | Char | Timing | Perm | ISO 8601 | 参数计算的**名义**日期时间，不是采样时间 |
-| PPDY | Study Day of Parameter Calculations | Num | Timing | Perm | 整数，无 0 | 参数计算日期相对 `RFSTDTC` 的研究日 |
-| PPTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本，如 `PREVIOUS DOSE`、`DAY 1 DOSE` | 参数所对应曲线的**时间点参照名称**；应与 PC 的 `PCTPTREF` 一致，`PPRFTDTC` 则给出该参照点的实际日期时间 |
-| PPRFTDTC | Date/Time of Reference Point | Char | Timing | Exp | ISO 8601 | 计算该参数所用 PC 记录的参考时间点；必须等于对应 PC 的 `PCRFTDTC` |
-| PPSTINT | Planned Start of Assessment Interval | Char | Timing | Perm | ISO 8601 duration | 计划评估区间起点，相对 `PPRFTDTC`；用于 `AUCINT` 等分段参数 |
-| PPENINT | Planned End of Assessment Interval | Char | Timing | Perm | ISO 8601 duration | 计划评估区间终点，相对 `PPRFTDTC`；与 `PPSTINT` 配对 |
-
-### 3.5 易混变量补充
-
-- **`PPCAT` vs `PPSCAT`**：`PPCAT` 是“哪个分析物”（对应 PC 的 `PCTEST`），`PPSCAT` 是“用什么模型算的”（房室/非房室）。两者维度不同，不要互换。
-- **`PPTESTCD` vs `PCTESTCD`**：前者是参数名（`CMAX`、`AUCALL`），后者是分析物名（`DRGA_PAR`）。PP 的 `PPCAT` 才对应 PC 的分析物。
-- **`PPORRES`/`PPSTRESC`/`PPSTRESN`**：PP 是派生数据，`PPORRES` 常为空，值直接放 `PPSTRESC`/`PPSTRESN`；不要为了“看起来像原始数据”硬造 `PPORRES`。
-- **`PPORRESU`/`PPSTRESU` 的五套 codelist**：
-  - 非归一化参数 → `(PKUNIT)`；
-  - 按剂量（mg）归一化 → `(PKUDMG)`；
-  - 按剂量（ug）归一化 → `(PKUDUG)`；
-  - 按体重（g）归一化 → `(PKUWG)`；
-  - 按体重（kg）归一化 → `(PKUWKG)`。
-  单位选择必须与参数定义一致，不能同一参数一半用 `PKUNIT`、一半用 `PKUDMG`。
-- **`PPSPEC` 什么时候空**：一个参数由多种样本共同计算（如清除率同时用血浆浓度和尿量/尿浓度）时留空；只用血浆算的参数填 `PLASMA`。
-- **`PPSCAT` vs `PPANMETH`**：`PPSCAT` 说明“用什么类型的模型”（`COMPARTMENTAL`/`NON-COMPARTMENTAL`），`PPANMETH` 说明“用哪种具体分析方法/算法”（如线性梯形法）。同一 `PPSCAT` 下可以有多种 `PPANMETH`，不要只填一个。
-- **`PPRFTDTC` vs `PPTPTREF`**：`PPTPTREF` 是参照点的名称（如 `DAY 1 DOSE`），`PPRFTDTC` 是这个参照点的实际日期时间；两者配对使用，且要与 PC 的 `PCTPTREF`/`PCRFTDTC` 一致。
-- **`PPRFTDTC` vs `PPDTC`**：`PPRFTDTC` 是“这条曲线对应的给药/零点时间”（来自 PC 的 `PCRFTDTC`），`PPDTC` 是“哪天算的参数”。两者语义完全不同，不能混填。
-- **`PPSTINT`/`PPENINT` 只用于分段参数**：如 `AUCINT` 的 T1→T2；对 `CMAX`、`TMAX` 这类整条曲线参数应留空。
-- **`PPSEQ` 不是排序键**：排序应按 `PPRFTDTC`、`PPCAT`、`PPTESTCD` 等业务变量；`PPSEQ` 只保证唯一。
-- **示例中的 `VISITNUM`/`VISIT`**：v3.4 的 PP 规范表没有这两个变量，但 `structures.txt` 的 Key 含 `VISITNUM`；按一般规则增加，并在 define 中声明，不要误以为它们是 PP 源表的固定列。
-- **一般不用于 PP 的限定词**：原文明确 `--BODSYS`、`--SEV` 一般不用；PP 是派生参数集，不要把临床检验/事件类变量硬塞进来。
+IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISITNUM`、`VISIT`、`VISITDY`；但 **Section 3.2.1.1 的 PP Primary Keys 包含 `VISITNUM`**，且 IG 官方案例 **Example 1 和 Example 3 均实际使用了 `VISITNUM` 与 `VISIT`**。因此实操中**建议追加这 3 个 Timing 变量**（并在 Define-XML 明确声明），避免触发主键变量缺失检查。
 
 ---
 
-## 4. 关键派生规则
+## 3. 26 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **先有 PC，才有 PP**：PP 必须由同一受试者、同一曲线、同一分析物的 PC 浓度数据计算。没有对应 PC 记录却出现 PP 参数，审阅者无法复算。
-2. **曲线识别**：用 `PPCAT`（分析物）+ `PPSPEC`（样本）+ `PPTPTREF`/`PPRFTDTC`（参照点名称与实际时间）+ `PPSCAT`（模型）+ `PPGRPID` 共同定义一条曲线；同一受试者多周期（Day 1、Day 11）必须用不同 `PPRFTDTC`/`PPGRPID` 区分。
-3. **`PPCAT` 必须等于 PC 的 `PCTEST`**：如 PC 用 `Drug A Parent`，PP 的 `PPCAT` 也用 `Drug A Parent`；拼写/大小写要一致，否则无法对齐。
-4. **`PPTESTCD`/`PPTEST` 取自 PK 参数 CT**：`AUCALL`/`AUC All`、`CMAX`/`Max Conc`、`TMAX`/`Time of CMAX`、`LAMZHL`/`Half-Life Lambda z`、`VZO`/`Vz Obs`、`CLO`/`Total CL Obs` 等；不要自创与 CT 冲突的代码。
-5. **AUC 的算法与区间**：`AUCALL` 表示整条曲线；`AUCINT` 表示 T1→T2 的分段 AUC，用 `PPSTINT`/`PPENINT` 表示 T1、T2（ISO 8601 duration，相对 `PPRFTDTC`）。线性/对数梯形法的选择写进 define/SAP。
-6. **BLQ 处理**：低于定量限的浓度在计算 AUC/Cmax 时怎么处理（剔除、按 0、按 LLOQ/2）必须在 SAP/define 中说明；PP 只呈现结果，不呈现插补规则。
-7. **`TMAX`**：取实测浓度最大值对应的时间，单位通常为 `h`；若多个时间点并列最大，按 SAP 规定取第一个或最后一个，并在 define 说明。
-8. **`LAMZHL`（半衰期）**：由末端消除速率常数 λz 计算；末端相选点规则、最少点数要写进 SAP。数据不足时不要硬算，填 `PPSTAT=NOT DONE`、`PPREASND=INSUFFICIENT DATA`。
-9. **清除率/分布容积**：`CLO`/`CL` 等若同时使用血浆和尿数据，`PPSPEC` 留空；`VZO`/`VZFO` 用血浆曲线时填 `PLASMA`。
-10. **单位与归一化**：先确定参数是否按剂量/体重归一化，再选 `(PKUNIT)`/`(PKUDMG)`/`(PKUDUG)`/`(PKUWG)`/`(PKUWKG)`；`PPORRESU` 与 `PPSTRESU` 必须同属一套逻辑，换算因子可追溯。
-11. **`PPRFTDTC` 对齐**：直接复制对应 PC 记录的 `PCRFTDTC`；同一曲线的所有参数 `PPRFTDTC` 必须一致。
-12. **`PPDTC`/`PPDY`**：填参数计算的名义日期与其研究日；不要用采样日期替代。`PPDY = PPDTC - RFSTDTC`，无 0。
-13. **`PPSTAT`/`PPREASND`**：参数算不出来（数据不足、曲线无法拟合）时建记录并填 `NOT DONE` + 原因；结果变量全空。
-14. **精度与舍入**：`PPORRES` 保留分析输出的原始精度，`PPSTRESN` 按 define 声明的有效数字/小数位存储；不要在 SDTM 里反复四舍五入导致复算不一致。
-15. **模型细节**：指数个数、权重、拟合算法等“全参数共用”的信息放 SUPPPP（[[SUPP_补充限定]]），不要塞进 PP 的每条记录；单条参数特有的算法差异用 `PPANMETH` 表达。
-16. **`PPANMETH` 的填法**：只在需要说明“这个参数是怎么算出来的”时填，取 CT C172330 的 Submission Value（如线性梯形法）；同一曲线所有参数若用同一方法，可统一填；`PPANMETH` 不能替代 `PPSCAT`。
-17. **`PPTPTREF` 的填法**：与对应 PC 记录的 `PCTPTREF` 保持同一写法（如 `DAY 1 DOSE`、`PREVIOUS DOSE`），并与 `PPRFTDTC` 配对；同一曲线的所有参数 `PPTPTREF` 必须一致，不能一个参数写 `DAY 1 DOSE`、另一个写 `DOSE 1`。
+### 3.1 功能分组速记导航（4 组共 26 个）
 
-**常见 PK 参数速查（零基础版）**：
-
-- `CMAX`（Max Conc）：给药后观察到的最高浓度，反映暴露峰值。
-- `TMAX`（Time of CMAX）：达到 Cmax 的时间，反映吸收速度。
-- `AUCALL`（AUC All）：整条浓度-时间曲线下的面积，反映总暴露；`AUCINT` 是其中 T1→T2 的一段。
-- `LAMZHL`（Half-Life Lambda z）：末端消除半衰期，反映药物从体内消除的快慢。
-- `CLO`/`CL`（Clearance）：单位时间内被清除的血浆体积；`CLFO` 是按生物利用度 F 校正后的口服清除率。
-- `VZO`/`VZFO`/`VD`（Volume of Distribution）：表观分布容积，反映药物在体内分布得广不广。
-
-这些参数不是“越多越好”，而是按方案/SAP 预先定义；没有定义的参数不要为了“完整”硬加。每个参数都要能回答三个问题：由哪条 PC 曲线算的（`PPRFTDTC`）、用什么模型/方法算的（`PPSCAT`）、单位是什么（`PPSTRESU`）。
-
-**归一化参数怎么选单位**：如果方案要求“按剂量归一化”，先确认剂量单位是 mg 还是 ug，再分别用 `(PKUDMG)` 或 `(PKUDUG)`；如果按体重归一化，先确认体重单位是 g 还是 kg，再用 `(PKUWG)` 或 `(PKUWKG)`。不要在同一参数上混用两套归一化；也不要把“剂量归一化”和“体重归一化”同时塞进一个单位字符串。define 中要写清归一化公式，审阅者才能复算。
-
-**既然 PP 是派生的，为什么还要作为 SDTM 提交？** 因为审阅者需要在不重建分析数据集的情况下，直接把参数与浓度曲线对上、检查单位与算法是否合理。PP 不是“可交可不交”的附件，而是 PK 研究结果的可追溯载体；因此 `PPRFTDTC`、`PPCAT`、`PPSPEC`、`PPSCAT` 这几个“定位变量”比参数值本身更容易出错，也更值得在 define 中解释清楚。如果项目同时有 ADaM 的 PK 参数集，PP 与 ADaM 的数值应一致；不一致时要以“哪个是提交主数据”为准并在 define 说明，不能两边各说各话。
-
----
-
-## 5. 与其他域的关系
-
-- **与 [[PC_药代动力学浓度]]**：最核心的一对。PC 是原料，PP 是成品。关联键：`USUBJID` + `PPCAT = PCTEST` + `PPRFTDTC = PCRFTDTC` + `PPTPTREF = PCTPTREF`（+ `PPSPEC`/周期）。审阅者用这组键把参数回溯到浓度曲线。
-- **与 [[EX_暴露]]**：`PPRFTDTC` 的零点通常就是给药时间，应与 EX 的 `EXSTDTC` 对应；剂量、途径、频次在 EX，不在 PP。
-- **与 [[DM_人口学]]**：`USUBJID`、`STUDYID` 一致；`PPDY`、`EPOCH` 以 `RFSTDTC` 为基准；体重归一化的参数还会用到 DM 的体重（但体重本身在 VS/SC，不在 PP）。
-- **与 [[LB_实验室检查]]**：临床化验放 LB；PK 参数放 PP。
-- **与 [[SUPP_补充限定]]（SUPPPP）**：模型指数个数、权重、末端相选点规则、算法版本等全参数信息放 SUPPPP；单条参数的算法差异用 `PPANMETH`，不要放 SUPP。
-- **与 [[RELREC_记录关系]]**：当 PP 需要与多条 PC 记录精确关联，或一个 PP 参数对应多个分析物/样本时，用 RELREC 明确关系；能靠 `PPRFTDTC` + `PPCAT` 唯一对应时可不建。
-- **与 ADaM**：PP 是 SDTM 侧的派生参数集；统计分析用的 PK 参数可能在 ADaM（如 ADPP）。两者值应一致，但用途不同；不要拿 ADaM 的变量名套 PP。
-- **与 [[IS_免疫原性样本评估]]**：免疫原性参数（抗体滴度等）放 IS，不是 PP；PP 只放 PK 参数。
-
----
-
-## 6. 完整示例记录
-
-下面演示一名受试者（`ABC-001-001`）Day 1 单次给药后，由血浆浓度曲线算出的 6 个 PK 参数（非房室分析）。
-
-| STUDYID | DOMAIN | USUBJID | PPSEQ | PPGRPID | PPTESTCD | PPTEST | PPCAT | PPSCAT | PPORRES | PPORRESU | PPSTRESC | PPSTRESN | PPSTRESU | PPSPEC | PPANMETH | VISITNUM | VISIT | PPDTC | PPDY | PPTPTREF | PPRFTDTC |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | PP | ABC-001-001 | 1 | DAY1_PAR | TMAX | Time of CMAX | DRUG A PARENT | NON-COMPARTMENTAL | 1.87 | h | 1.87 | 1.87 | h | PLASMA | | 1 | DAY 1 | 2024-03-20 | 20 | DAY 1 DOSE | 2024-03-01T08:00 |
-| ABC-001 | PP | ABC-001-001 | 2 | DAY1_PAR | CMAX | Max Conc | DRUG A PARENT | NON-COMPARTMENTAL | 44.5 | ug/L | 44.5 | 44.5 | ug/L | PLASMA | | 1 | DAY 1 | 2024-03-20 | 20 | DAY 1 DOSE | 2024-03-01T08:00 |
-| ABC-001 | PP | ABC-001-001 | 3 | DAY1_PAR | AUCALL | AUC All | DRUG A PARENT | NON-COMPARTMENTAL | 294.7 | h*ug/L | 294.7 | 294.7 | h*ug/L | PLASMA | LINEAR TRAPEZOIDAL | 1 | DAY 1 | 2024-03-20 | 20 | DAY 1 DOSE | 2024-03-01T08:00 |
-| ABC-001 | PP | ABC-001-001 | 4 | DAY1_PAR | LAMZHL | Half-Life Lambda z | DRUG A PARENT | NON-COMPARTMENTAL | 0.75 | h | 0.75 | 0.75 | h | PLASMA | | 1 | DAY 1 | 2024-03-20 | 20 | DAY 1 DOSE | 2024-03-01T08:00 |
-| ABC-001 | PP | ABC-001-001 | 5 | DAY1_PAR | VZO | Vz Obs | DRUG A PARENT | NON-COMPARTMENTAL | 10.9 | L | 10.9 | 10.9 | L | PLASMA | | 1 | DAY 1 | 2024-03-20 | 20 | DAY 1 DOSE | 2024-03-01T08:00 |
-| ABC-001 | PP | ABC-001-001 | 6 | DAY1_PAR | CLO | Total CL Obs | DRUG A PARENT | NON-COMPARTMENTAL | 1.68 | L/h | 1.68 | 1.68 | L/h | | | 1 | DAY 1 | 2024-03-20 | 20 | DAY 1 DOSE | 2024-03-01T08:00 |
-
-**这个例子在演示什么**：
-
-- 6 行参数都属于同一条曲线：`PPCAT=DRUG A PARENT`、`PPTPTREF=DAY 1 DOSE`、`PPRFTDTC=2024-03-01T08:00`、`PPGRPID=DAY1_PAR`。
-- `PPTESTCD` 用 CT 中的参数代码（`TMAX`、`CMAX`、`AUCALL`、`LAMZHL`、`VZO`、`CLO`），`PPTEST` 用对应全名。
-- `PPSCAT=NON-COMPARTMENTAL` 表示非房室分析；`AUCALL` 行的 `PPANMETH=LINEAR TRAPEZOIDAL` 说明曲线下面积用线性梯形法计算，其余参数不需要填积分方法。
-- `PPTPTREF=DAY 1 DOSE` 与 `PPRFTDTC` 配对：前者是参照点名称，后者是它的实际时间；两者都应与 PC 的 `PCTPTREF`/`PCRFTDTC` 一致。
-- `CLO` 用血浆和尿数据共同计算，所以 `PPSPEC` 留空；其余血浆参数填 `PLASMA`。
-- `PPDTC=2024-03-20` 是参数计算日期，`RFSTDTC=2024-03-01`，故 `PPDY=20`；`PPRFTDTC` 是给药零点，不是计算日期。
-- `VISITNUM`/`VISIT` 是按一般规则增加的 Timing 变量（v3.4 规范表未列，但 `structures.txt` 的 Key 含 `VISITNUM`）。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **把实测浓度放进 PP**：`PCTESTCD`/浓度值出现在 PP，或 `PPTESTCD` 写了分析物名。应放 [[PC_药代动力学浓度]]。
-2. **`PPCAT` 与 PC 的 `PCTEST` 不一致**：拼写、大小写、空格不同，导致参数无法回溯到曲线。
-3. **`PPRFTDTC` 为空或与 PC 的 `PCRFTDTC` 不一致**：无法证明参数由哪条曲线算出。
-4. **`PPTESTCD` 不在 `(PKPARMCD)` 中**：自创参数代码，P21 报“value not in codelist”。
-5. **`PPTEST` 超过 40 字符**。
-6. **`PPORRESU`/`PPSTRESU` 选错 codelist**：归一化参数用了 `(PKUNIT)`，或非归一化参数用了 `(PKUDMG)`。
-7. **`PPORRESU` 与 `PPSTRESU` 单位不一致却数值没换算**：如原始 `mg/L`、标准 `ug/mL`，数值未乘 1000。
-8. **`PPSPEC` 该空不空**：清除率同时用血浆和尿，却填了 `PLASMA`；或只用血浆却留空。
-9. **`PPSTINT`/`PPENINT` 用在整条曲线参数上**：`CMAX`、`TMAX` 也填区间，语义错误。
-10. **`PPSTINT`/`PPENINT` 不是 ISO 8601 duration**：如 `0-24h`、`T1-T2`。
-11. **`PPSTAT=NOT DONE` 但结果有值**：状态与结果矛盾。
-12. **参数算不出来却硬填 0**：数据不足应 `NOT DONE` + `INSUFFICIENT DATA`，不要用 0 冒充。
-13. **`PPDTC` 填成采样日期**：`PPDTC` 是参数计算日期；采样时间在 `PPRFTDTC`/PC。
-14. **`PPDY` 出现 0 或日期不完整硬算**：`PPDTC=RFSTDTC` 应为 1。
-15. **`PPGRPID` 把不同曲线混在一组**：Day 1 与 Day 11 参数共用组 ID，审阅者无法区分。
-16. **模型细节塞进每条 PP 记录**：指数个数、权重等应放 SUPPPP，不是 PP 的变量。
-17. **`PPSEQ` 重复**：Req 变量，受试者内必须唯一。
-18. **单位大小写不一致**：`h`/`H`、`L`/`l` 混用，P21 可能报 CT 不匹配。
-19. **仍按 v3.3 的 24 变量旧表提交**：漏建 v3.4 新增的 `PPANMETH`/`PPTPTREF`，define 与 IG 变量清单不一致。
-20. **`PPANMETH` 与 `PPSCAT` 填成同一个值**：把模型类型重复写进分析方法，结果无法区分“用什么模型”和“用什么算法”。
-21. **`PPTPTREF` 与 PC 的 `PCTPTREF` 不一致**：如 PP 写 `DAY 1 DOSE`、PC 写 `DOSE 1`，按参照点回溯曲线会对不上。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：本域在 SDTMIG v3.4（对应 SDTM v2.0）中为 Findings 域，结构为 “One record per PK parameter per time-concentration profile per modeling method per subject”，共 **26 个变量**；`PPCAT` 对应分析物、`PPRFTDTC` 对应参照点、`PPSTINT`/`PPENINT` 表示分段区间。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 分组 | 回答的问题 | 包含变量 | 数量 |
 |---|---|---|---|
-| 新增变量 | — | `PPANMETH`（Record Qualifier，Perm，C172330） | 可记录得到参数的分析方法/算法 |
-| 新增变量 | — | `PPTPTREF`（Timing，Perm） | 参照点名称与 `PPRFTDTC` 配对 |
-| 变量数 | 24 | 26 | 变量表 +2 |
-| 结构/Key | 结构不变 | 结构不变；v3.4 Key 为 `STUDYID, USUBJID, PPTESTCD, PPCAT, VISITNUM, PPTPTREF` | Key 按 structures.txt 复核，`VISITNUM` 需增加 |
-| Core/Role | — | 无变化 | 结果变量仍全为 Exp |
-| CT | 旧版 | 更新 | `(PKPARMCD)`/`(PKPARM)`、五套单位 codelist、C172330 复核 |
+| ① 标识类（Identifier） | 谁的哪条参数、归哪条曲线？ | `STUDYID`、`DOMAIN`、`USUBJID`、`PPSEQ`、`PPGRPID` | 5 |
+| ② 主题与分组（Topic / Synonym / Grouping） | 哪个参数、哪个分析物、哪种模型？ | `PPTESTCD`、`PPTEST`、`PPCAT`、`PPSCAT` | 4 |
+| ③ 结果、状态与方法（Result / Record / Variable Qualifiers） | 算出多少、什么单位、用哪种样本和算法？ | `PPORRES`、`PPORRESU`、`PPSTRESC`、`PPSTRESN`、`PPSTRESU`、`PPSTAT`、`PPREASND`、`PPSPEC`、`PPANMETH`（🆕 v3.4） | 9 |
+| ④ 时间与评估区间（Timing） | 何时计算、对应哪次给药零点、评估哪段区间？ | `TAETORD`、`EPOCH`、`PPDTC`、`PPDY`、`PPTPTREF`（🆕 v3.4）、`PPRFTDTC`、`PPSTINT`、`PPENINT` | 8 |
 
-**从 v3.3 升级到 v3.4 的动作**：补 `PPANMETH`、`PPTPTREF` 两列并写明 CT 与语义；Key 按 `STUDYID, USUBJID, PPTESTCD, PPCAT, VISITNUM, PPTPTREF` 复核（`VISITNUM` 按 structures.txt 增加）；复核 `(PKPARMCD)`/`(PKPARM)` 与单位 codelist 版本；`PPORRESU`/`PPSTRESU` 仍为 Exp，不得留空。
+### 3.2 官方物理顺序 26 变量逐字规范表（IG 3.4 p.271–272）
+
+| # | Variable Name | Variable Label | Type | CT / Format | Role | Core | 要点说明 |
+|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | Req | 研究唯一编号 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `PP` | Identifier | Req | 固定填 `PP` |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Req | 全研究唯一，与 `DM` 一致 |
+| 4 | `PPSEQ` | Sequence Number | Num | — | Identifier | Req | 受试者内唯一数值序号 |
+| 5 | `PPGRPID` | Group ID | Char | — | Identifier | Perm | 编组同一曲线/计算集的参数，供 `RELREC` 关联 `PC` |
+| 6 | `PPTESTCD` | Parameter Short Name | Char | `(PKPARMCD)` | Topic | Req | ≤8 字符，绑 `C85839`，如 `AUCALL`、`AUCLST`、`CMAX`、`TMAX` |
+| 7 | `PPTEST` | Parameter Name | Char | `(PKPARM)` | Synonym Qualifier | Req | ≤40 字符，绑 `C85493`，与 `PPTESTCD` 严格一一对应 |
+| 8 | `PPCAT` | Parameter Category | Char | `*` | Grouping Qualifier | Exp | **对应 `PC.PCTEST`（分析物全名）**，如 `DRUG A PARENT` |
+| 9 | `PPSCAT` | Parameter Subcategory | Char | `*` | Grouping Qualifier | Perm | 模型类型，如 `NON-COMPARTMENTAL`、`COMPARTMENTAL` |
+| 10 | `PPORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | 原始结果（字符型） |
+| 11 | `PPORRESU` | Original Units | Char | `(PKUNIT)` `(PKUWG)` `(PKUWKG)` `(PKUDMG)` `(PKUDUG)` | Variable Qualifier | Exp | 按归一化类型选 5 套码表之一（见 4.2 / Assumption 3） |
+| 12 | `PPSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | 标准格式字符结果 |
+| 13 | `PPSTRESN` | Numeric Result/Finding in Standard Units | Num | — | Result Qualifier | Exp | 标准单位数值结果；算不出留空 |
+| 14 | `PPSTRESU` | Standard Units | Char | `(PKUNIT)` `(PKUWG)` `(PKUWKG)` `(PKUDMG)` `(PKUDUG)` | Variable Qualifier | Exp | 同 `PPORRESU` 规则；比值参数可空 |
+| 15 | `PPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未能计算填 `NOT DONE`；有结果必须为空 |
+| 16 | `PPREASND` | Reason Parameter Not Calculated | Char | — | Record Qualifier | Perm | 如 `INSUFFICIENT DATA` |
+| 17 | `PPSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Exp | **多样本共同计算时必须留空！**（如血浆+尿算清除率） |
+| 18 | `PPANMETH` 🆕 | Analysis Method | Char | `(PKANMET)` | Record Qualifier | Perm | **v3.4 新增**，绑 `C172330`；记录梯形积分公式或后协调比值分子/分母 |
+| 19 | `TAETORD` | Planned Order of Element within Arm | Num | — | Timing | Perm | 元素在臂内的计划顺序 |
+| 20 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 所属试验阶段 |
+| 21 | `PPDTC` | Date/Time of Parameter Calculations | Char | ISO 8601 datetime or interval | Timing | Perm | 参数计算的**名义日期时间**（不是采样/给药日） |
+| 22 | `PPDY` | Study Day of Parameter Calculations | Num | — | Timing | Perm | 计算日期相对 `RFSTDTC` 的研究日，无第 0 天 |
+| 23 | `PPTPTREF` 🆕 | Time Point Reference | Char | — | Timing | Perm | **v3.4 新增**，参照点名称（如 `DAY 1 DOSE`），与 `PC.PCTPTREF` 对齐 |
+| 24 | `PPRFTDTC` | Date/Time of Reference Point | Char | ISO 8601 datetime or interval | Timing | Exp | 必须等于对应 `PC.PCRFTDTC`；在 v3.4 Primary Keys 中 |
+| 25 | `PPSTINT` | Planned Start of Assessment Interval | Char | ISO 8601 duration | Timing | Perm | 分段区间起点（相对 `PPRFTDTC`），如 `PT0M`、`PT24H` |
+| 26 | `PPENINT` | Planned End of Assessment Interval | Char | ISO 8601 duration | Timing | Perm | 分段区间终点（相对 `PPRFTDTC`），如 `PT24H`、`PT48H` |
+
+---
+
+## 4. 受控术语（CT）与 5 套单位代码表速查（CodeLists Spec 直接抄）
+
+### 4.1 `PP` 直接绑定的官方代码表
+
+完整 **35 个高频 `PKPARMCD`/`PKPARM` 参数**（含 `AUCLST`、`AUCIFO`、`AUCIFP`、`AUCIFOD`、`AUCLSTD`、`AUCINT`、`AUCTAU`、`AUCPEO`、`AUCPEP`、`AUCPBEO`、`AUMCLST`、`AUMCIFO`、`CMAX`、`CMAXD`、`CMIN`、`CTROUGH`、`CAVG`、`CLST`、`TMAX`、`TLST`、`TLAG`、`LAMZ`、`LAMZHL`、`LAMZNPT`、`CLO`、`CLFO`、`VZO`、`VZFO`、`VSSO`、`MRTEVLST`、`MRTIBLST`、`RAAUC`、`RACMAX`）与全量单位/方法值均已收录于 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)。
+
+| 目标变量 | Codelist Name | NCI C-Code | 可扩展 | 核心要点 |
+|---|---|---|---|---|
+| `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定填 `PP` |
+| `PPTESTCD` | `PKPARMCD` | **`C85839`** | Yes | 参数短名，如 `AUCLST`、`AUCIFO`、`CMAX`、`TMAX`、`LAMZHL`、`CLFO`、`VZFO` |
+| `PPTEST` | `PKPARM` | **`C85493`** | Yes | 参数长名，与 `PKPARMCD` 严格一一对应 |
+| `PPANMETH` 🆕 | `PKANMET` | **`C172330`** | Yes | 官方值含 **`METHOD` 后缀**：`LINEAR TRAPEZOIDAL METHOD`、`LIN-LOG TRAPEZOIDAL METHOD`、`LINEAR UP LOG DOWN METHOD`、`LINEAR TRAPEZOIDAL - LOG INTERPOLATION METHOD` |
+| `PPSPEC` | `SPECTYPE` | `C78734` | Yes | `PLASMA`、`SERUM`、`WHOLE BLOOD`、`URINE`；多样本联合计算时留空 |
+| `PPSTAT` | `ND` | `C66789` | No | `NOT DONE` 或空 |
+| `EPOCH` | `EPOCH` | `C99079` | Yes | `SCREENING`、`TREATMENT`、`FOLLOW-UP` |
+
+### 4.2 `PPORRESU` / `PPSTRESU` 的 5 套官方单位子码表（PP Assumption 3）
+
+| 适用参数类型 | Codelist Name | NCI C-Code | 常用 Submission Value 示例 |
+|---|---|---|---|
+| 非归一化参数（默认） | `PKUNIT` | **`C85494`** | `ng/mL`、`ug/mL`、`h*ng/mL`、`h*ug/mL`、`h`、`L`、`L/h`、`mL/min`、`/h`、`%` |
+| 按体重（**g**）归一化 | `PKUWG` | **`C128684`** | `(L/h)/g`（多见于非临床/特殊体重归一化） |
+| 按体重（**kg**）归一化 | `PKUWKG` | **`C128683`** | `(L/h)/kg`、`L/kg` |
+| 按剂量（**mg**）归一化 | `PKUDMG` | **`C128685`** | `h*ng/mL/mg`、`ng/mL/mg` |
+| 按剂量（**ug**）归一化 | `PKUDUG` | **`C128686`** | `day*ng/mL/ug`（`C112247`） |
+
+> [!important] 常见拼写陷阱：`MRTEVLST`/`MRTIBLST` vs `MRTLAST`、`H` vs `h`、`METHOD` 后缀
+> - 正式 NCI EVS `PKPARMCD` 中，平均滞留时间区分给药途径：`MRTEVLST`（血管外）与 `MRTIBLST`（静脉推注），旧资料常见的 `MRTLAST` 或非官方 `MRTIVLST` 易触发 CT 校验提示，需核对项目锁定版本。
+> - 时间单位在 `PKUNIT` 中为**小写 `h`**（勿用大写 `H`，IG Example 1 Row 1/4 误印为 `H`）。
+> - `PPANMETH` 绑定 `C172330 (PKANMET)`，正式提交值为 `LINEAR TRAPEZOIDAL METHOD` / `LIN-LOG TRAPEZOIDAL METHOD`（含 `METHOD` 后缀，勿简写）。
+
+---
+
+## 5. IG 3.4 官方 5 条 Assumptions 逐条精讲（PDF p.272–273）
+
+1. **PP 是派生数据集（Assumption 1）**：可来源于不同结构的分析数据集（如 Phoenix WinNonlin 宽表导出），申办方需将其归一化为竖表（长表）结构适配 SDTM `PP`。
+2. **全参数共用模型信息放 `SUPPPP`（Assumption 2）**：如指数个数（number of exponents）、模型权重（model weighting）、给药条件（`PKCOND`，如单剂量 vs 稳态）等。
+3. **5 套归一化单位码表（Assumption 3）**：按非归一化（`PKUNIT`）、按剂量 mg/ug（`PKUDMG`/`PKUDUG`）、按体重 g/kg（`PKUWG`/`PKUWKG`）分别选择子码表，严禁混用。
+4. **子码表避免同一概念重复冲突（Assumption 4）**：CDISC PK CT 规则通过多套子码表支持不同 PK 分析亚型的精确单位表达；最新规则见 CDISC 官网 CT 页面。
+5. **通用限定词扩展与排除（Assumption 5）**：可按需添加 Identifier、Timing（如 `VISITNUM`/`VISIT`）及 Findings 通用限定词，但一般不使用 `--BODSYS`、`--SEV`。
+
+---
+
+## 6. 三大核心难点深度剖析
+
+### 6.1 难点一：`PPSCAT` vs `PPANMETH`（以及后协调表达比值 `RAAUC`）
+
+- **`PPSCAT`** 回答“**哪类模型**”：`NON-COMPARTMENTAL`（或 `NCA`）、`COMPARTMENTAL`。
+- **`PPANMETH`（🆕 v3.4）** 回答“**具体算法/公式**”：
+  1. 梯形积分方法：`LIN-LOG TRAPEZOIDAL METHOD`、`LINEAR TRAPEZOIDAL METHOD`、`LINEAR UP LOG DOWN METHOD`；
+  2. **后协调表达比值（Post-coordination）**（IG Example 2 Row 4–5 经典用法）：不用在 `PPTEST` 里堆砌超长的 `"Ratio AUC of Drug Metabolite 1 to Drug Parent"`，只需填 **`PPTESTCD="RAAUC"`、`PPTEST="Ratio AUC"`**，同时用 **`PPANMETH="DRUG METABOLITE 1 TO DRUG PARENT"`** 说明分子与分母！
+
+### 6.2 难点二：`PPTPTREF` 与 `PPRFTDTC` 配对 + 多样本 `PPSPEC` 留空规则
+
+- **`PPTPTREF`（🆕 v3.4）** 与 **`PPRFTDTC`** 配对使用，直接对应 `PC.PCTPTREF` 与 `PC.PCRFTDTC`：前者是人类可读的参照点名（`DAY 1 DOSE`），后者是实际零点时间戳（`2001-02-01T08:00`）。
+- **`PPSPEC` 何时必须留空**：若某参数由**单一样本**计算（如仅血浆），填 `PLASMA`；若由**多种样本联合计算**（如同时使用血浆浓度和尿液排出量计算肾清除率 `CLR` 或总清除率 `CLO`），则 **`PPSPEC` 必须留空**（IG Example 1 Row 6/12/18/24）。
+
+### 6.3 难点三：`PC` ↔ `PP` 在 `RELREC` 中的数据集级与 4 种记录级关联（Section 6.3.5.9.3, p.275–284）
+
+申办方**必须**记录计算每个 PP 参数使用了哪些 PC 浓度记录（在分析元数据或 `RELREC` 中）。IG 3.4 给出 **1 种数据集级 + 4 种记录级** 方案：
+
+| 场景 / 方案 | `RELREC` 写法 | 优缺点与适用条件 |
+|---|---|---|
+| **数据集级关联（最简）** | 仅 **2 行**：`PC` / `PCGRPID` / `MANY` / `A` 与 `PP` / `PPGRPID` / `MANY` / `A`（`USUBJID`、`IDVARVAL` 均留空） | **前提**：所有受试者的**全部参数**都使用了**全部 PC 时间点浓度**；`--GRPID` 须唯一区分分析物×参考时间点 |
+| **记录级 Method A（多对多）** | `PC.PCGRPID` ↔ `PP.PPGRPID`（同一 `RELID`） | 记录数最少；需在 `PC` 和 `PP` 两端都构建 `--GRPID`（被剔除的 PC 点单独标如 `EXCLUDE` 或 `DY1_DRGX_B`） |
+| **记录级 Method B（一对多）** | `PC.PCSEQ` ↔ `PP.PPGRPID` | 混合法：仅需在 `PP` 端赋 `PPGRPID`，适合中等复杂度（如 Example 1–3） |
+| **记录级 Method C（多对一）** | `PC.PCGRPID` ↔ `PP.PPSEQ` | 混合法：仅需在 `PC` 端赋 `PCGRPID`，适合中等复杂度 |
+| **记录级 Method D（一对一）** | `PC.PCSEQ` ↔ `PP.PPSEQ` | **无需**维护 `--GRPID`，完全依赖必填 `--SEQ`，最易通用化但 `RELREC` 行数最多（如 Example 4 各参数剔除点各异） |
+
+```text
+数据集级 RELREC 示例（全量使用场景）：
+STUDYID  | RDOMAIN | USUBJID | IDVAR   | IDVARVAL | RELTYPE | RELID
+ABC-123  | PC      |         | PCGRPID |          | MANY    | A
+ABC-123  | PP      |         | PPGRPID |          | MANY    | A
+```
+
+---
+
+## 7. IG 3.4 官方 Examples 精选解读（PDF p.273–275）
+
+### 7.1 Example 1（Day 1 原药血浆/尿联合参数）+ Example 2（`PPANMETH` 后协调）+ Example 3（`AUCINT` 分段区间）
+
+| 案例来源 | PPSEQ | PPGRPID | PPTESTCD | PPTEST | PPCAT | PPSCAT | PPORRES | PPORRESU | PPSTRESC | PPSTRESN | PPSTRESU | PPSPEC | PPANMETH | VISIT | PPDTC | PPRFTDTC | PPSTINT | PPENINT |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ex1 R1 | 1 | DAY1_PAR | TMAX | Time of CMAX | DRUG A PARENT | | 1.87 | h | 1.87 | 1.87 | `H`* | PLASMA | | DAY 1 | 2001-03-01 | 2001-02-01T08:00 | | |
+| Ex1 R6 | 6 | DAY1_PAR | CLO | Total CL Obs | DRUG A PARENT | | 1.68 | L/h | 1.68 | 1.68 | L/h | *(空)* | | DAY 1 | 2001-03-01 | 2001-02-01T08:00 | | |
+| Ex2 R1 | 1 | — | AUCINT | AUC from T1 to T2 | DRUG PARENT | NCA | 154.1 | h*ng/L | 154.1 | 154.1 | h*ng/L | PLASMA | LIN-LOG TRAPEZOIDAL METHOD | | | 2001-02-01T12:00 | | |
+| Ex2 R4 | 4 | — | RAAUC | Ratio AUC | DRUG METABOLITE 1 | NCA | 1.07 | | 1.07 | 1.07 | | PLASMA | DRUG METABOLITE 1 TO DRUG PARENT | | | 2001-02-01T12:00 | | |
+| Ex3 R4 | 4 | DRUGA_DAY1 | AUCINT | AUC from T1 to T2 | DRUG A PARENT | | 43.6 | h*ng/mL | 43.6 | 43.6 | h*ng/mL | PLASMA | | DAY 1 | 2001-02-25 | 2001-02-01T08:00 | `PT0M` | `PT24H` |
+| Ex3 R13 | 20 | DRUGA_DAY14 | AUCINT | AUC from T1 to T2 | DRUG A PARENT | | 2.78 | h*ng/mL | 2.78 | 2.78 | h*ng/mL | PLASMA | | DAY 14 | 2001-02-25 | 2001-02-15T08:00 | `PT24H` | `PT48H` |
+
+> [!warning] IG 3.4 原书 PP 章节排版勘误清单（千万别照抄！）
+> 1. **Example 1（p.273）**：Row 1/4 的 `PPSTRESU` 误印为大写 `H`（标准值为小写 `h`）。
+> 2. **Example 2（p.274）**：表头误印 `PPRFID`（应为 `PPREFID`）和 `PPNOMDY`（v3.4 规范表无此变量）；且 Row 6–7 `PPSEQ` 重新从 `1、2` 编号（与 Row 1–2 冲突！）。
+> 3. **Example 3（p.275）**：Row 6 `VZFO` `PPORRES=256 L` 却误印 `PPSTRESC=256000`、`PPSTRESU=L`；Row 7 `CLFO` `PPORRES=20.2 L/hr` 却误印 `PPSTRESC=20200`、`PPSTRESU=L/h`（数值乘了 1000 但标准单位忘了换算为 mL！）。
+> 4. **Section 6.3.5.9.3 `PC-PP` 关联表（p.276–278）**：`PC` 表多印了 `PCBLFL`（PC 规范表无此列）；`PP` 表 Row 1–6 的 `PPTESTCD` 错列印成 `TMAX`/`CMAX`/`AUC`/`OTHER`；Method A Row 3 把 `PC` 的 `IDVAR` 误印成 `PPGRPID`（应为 `PCGRPID`）；Method B Row 13/26 把 `PP` 的 `RDOMAIN` 误印成 `PC`（应为 `PP`），Row 26 `IDVARVAL` 和 `RELID` 也错拷了 Day 1 的值。
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 PP Spec 的 5 项必检清单
+
+1. **确认是否纳入 `VISITNUM`/`VISIT`**：推荐纳入并在 Define-XML 声明，以对齐 v3.4 Primary Keys。
+2. **映射 `PPTESTCD`/`PPTEST` 到 `C85839`/`C85493`**：核实 Phoenix WinNonlin / PKNCA 原始参数名到 CDISC 标准代码的映射表。
+3. **核对 5 套单位子码表**：为每个参数逐一标记属于 `PKUNIT`/`PKUDMG`/`PKUDUG`/`PKUWG`/`PKUWKG` 哪一套（及无量纲比值置空）。
+4. **明确 `PPSPEC` 留空条件与 `PPTPTREF`/`PPRFTDTC` 对齐**：明确哪些清除率是多样本综合参数。
+5. **规划 `RELREC` 策略与 `SUPPPP`**：记录剔除点规则（Method A–D 或数据集级），并在 `SUPPPP` 预留 `PKCOND` 等共用属性。
+
+### 8.2 SAS 关键派生参考代码（UTF-8 中文注释）
+
+```sas
+/* 假设 nca_out 为 Phoenix WinNonlin / PKNCA 导出的参数宽表转长表后数据 */
+/* 并已合并 pc_ref（唯一提取 USUBJID + PPCAT(=PCTEST) + PPTPTREF(=PCTPTREF) -> PPRFTDTC）及 dm(RFSTDTC) */
+data pp_step1;
+    length PPTESTCD $8 PPTEST PPCAT PPSCAT PPSPEC $40
+           PPANMETH $60 PPORRES PPSTRESC $200 PPORRESU PPSTRESU $40
+           PPSTAT $8 PPREASND $200 PPSTINT PPENINT $20;
+    set nca_out;
+
+    /* 1. v3.4 新增字段赋值：算法与参照点名 */
+    if PPTESTCD in ('AUCALL', 'AUCLST', 'AUCIFO', 'AUCIFP', 'AUCINT', 'AUCTAU') then
+        PPANMETH = 'LIN-LOG TRAPEZOIDAL METHOD'; /* 严格遵循 C172330 含 METHOD 后缀 */
+    else if PPTESTCD = 'RAAUC' then
+        PPANMETH = strip(ratio_desc);            /* 后协调表达：分子 TO 分母 */
+
+    /* 2. 多样本综合计算参数（如血浆+尿计算的肾清除率/总清除率）PPSPEC 置空 */
+    if PPTESTCD in ('CLO', 'CLR') and multi_spec_flag = 'Y' then call missing(PPSPEC);
+
+    /* 3. 分段参数 AUCINT 必填 PPSTINT / PPENINT；整曲线参数必须置空 */
+    if PPTESTCD ne 'AUCINT' then call missing(PPSTINT, PPENINT);
+
+    /* 4. 处理无法计算的参数（禁止填 0） */
+    if missing(raw_num) and not missing(raw_reasnd) then do;
+        PPSTAT   = 'NOT DONE';
+        PPREASND = strip(raw_reasnd);
+        call missing(PPORRES, PPORRESU, PPSTRESC, PPSTRESN, PPSTRESU);
+    end;
+    else if not missing(raw_num) then do;
+        call missing(PPSTAT, PPREASND);
+        PPSTRESN = raw_num * conv_factor;
+        PPSTRESC = strip(put(PPSTRESN, best32.));
+        PPORRES  = strip(raw_char);
+        /* 仅保留标准精度，避免反复四舍五入影响复算 */
+    end;
+    else do;
+        /* 防止 raw_num 与 raw_reasnd 同时缺失时将 "." 写入 PPSTRESC */
+        PPSTAT = 'NOT DONE';
+        call missing(PPORRES, PPORRESU, PPSTRESC, PPSTRESN, PPSTRESU);
+    end;
+
+    /* 5. PPDY 基于参数计算日期 PPDTC 与 DM.RFSTDTC（无第 0 天） */
+    if length(PPDTC) >= 10 and length(RFSTDTC) >= 10 then do;
+        _ppdt = input(substr(PPDTC, 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+        if nmiss(_ppdt, _rfdt) = 0 then
+            PPDY = (_ppdt - _rfdt) + (_ppdt >= _rfdt);
+    end;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 对照域 | 关联键 | 必须满足的一致性规则 |
+|---|---|---|
+| [[PC_药代动力学浓度]] | `USUBJID`, `PPCAT`=`PCTEST`, `PPRFTDTC`=`PCRFTDTC`, `PPTPTREF`=`PCTPTREF` | 每条 PP 曲线须能在 `PC` 中找到对应浓度记录；通过 `RELREC`（`PCGRPID`/`PCSEQ` ↔ `PPGRPID`/`PPSEQ`）文档化精确来源 |
+| [[EX_暴露]] | `USUBJID`, `PPRFTDTC` ↔ `EXSTDTC` | 曲线参考零点通常对应给药时间；剂量归一化参数的分母剂量须与 `EX.EXDOSE` 一致 |
+| [[DM_人口学]] | `STUDYID`, `USUBJID` | 所有 `USUBJID` 必须在 `DM` 中存在；`PPDY` 基于 `DM.RFSTDTC` |
+| [[SUPP_补充限定]]（`SUPPPP`） | `IDVAR="PPSEQ"`, `IDVARVAL` | 稳态/单剂量条件（`PKCOND`）、权重、拟合指数数等共用属性放 `SUPPPP` |
+| [[LB_实验室检查]] / [[IS_免疫原性样本评估]] | — | 互斥域边界：PK 参数仅入 `PP` |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
+
+### 10.1 高频错误快速自查表
+
+| 编号 | 常见错误 | 正确做法 |
+|---|---|---|
+| 1 | `PPCAT` 与 `PC.PCTEST` 拼写/大小写不一致 | 直接从 `PC.PCTEST` 派生 `PPCAT` |
+| 2 | 仍按 v3.3 24 变量旧模板建表，遗漏 `PPANMETH`/`PPTPTREF` | 对齐 v3.4 26 变量规范（见第 3 节） |
+| 3 | `PPANMETH` 简写为 `LINEAR TRAPEZOIDAL`（缺 `METHOD`） | 使用 `C172330` 官方值（含 `METHOD` 后缀） |
+| 4 | 归一化参数误选 `PKUNIT` 或混用剂量/体重子码表 | 严格按 Assumption 3 对应 `PKUDMG`/`PKUDUG`/`PKUWG`/`PKUWKG` |
+| 5 | 血浆+尿计算的清除率仍硬填 `PPSPEC="PLASMA"` | 多样本综合计算参数必须将 `PPSPEC` 留空 |
+| 6 | 给 `CMAX`/`TMAX` 也填了 `PPSTINT`/`PPENINT` | 仅 `AUCINT` 等分段区间参数填写 |
+| 7 | `LAMZHL` 点数不足硬填 `0` | 填 `PPSTAT="NOT DONE"`、`PPREASND="INSUFFICIENT DATA"` |
+| 8 | `PPORRESU` 单位变了但 `PPSTRESN` 漏乘/多乘换算因子（类似 IG Ex3 勘误） | 建立自动化量纲交叉 QC 检查（如 `CMAX` 与 `PCSTRESN` 最大值量级核对） |
+
+### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
+
+| P21 规则示例 | 触发原因 | cSDRG / 修复处理 |
+|---|---|---|
+| `SD0083`（主键重复） | 同一曲线下多条 `AUCINT`（不同 `PPSTINT`/`PPENINT`）或不同 `PPSCAT` | Primary Keys 未含区间变量属 IG 定义限制，在 cSDRG 说明完整自然键含 `PPSTINT`/`PPENINT`/`PPSCAT` |
+| `SD1001`（`PPSPEC` 为空） | 多样本联合计算参数（如 `CLO`/`CLR`） | IG 明确要求留空，在 cSDRG 列示受影响的 `PPTESTCD` 即可 |
+| `CT2002`（`PKPARMCD`/`PKUNIT`/`PKANMET` 不匹配） | 使用旧版 `MRTLAST`、大写 `H` 或缺 `METHOD` 后缀 | 对照 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv) 逐项修正 |
+| `SD1078`（`VISITNUM` 不在 PP 规范表） | 追加了 `VISITNUM`/`VISIT` | 在 Define-XML 说明系按 Section 3.2.1.1 PP Primary Keys 及 IG Ex1/Ex3 追加 |
+
+> [!note] cSDRG 关于 `PC`–`PP` 关联与 `PPANMETH` 的标准说明模板
+> *"Pharmacokinetic parameters in `PP` were derived via non-compartmental analysis (NCA) from plasma/urine concentration data in `PC`. Linear-up log-down trapezoidal rule is documented in `PPANMETH` (`C172330`). Records in `PP` are linked to the contributing concentration records in `PC` via `RELREC` using `[dataset-level PCGRPID-to-PPGRPID / record-level Method A/D]`. Parameters involving multiple specimen matrices (e.g., `CLO`) intentionally leave `PPSPEC` null per IG 3.4."*
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E 核对）
+
+| 维度 | SDTMIG v3.3 | SDTMIG v3.4 | 影响与升级动作 |
+|---|---|---|---|
+| 章节位置 | Section 6.3 独立列出 | 归入 **Section 6.3.5.9.2**（`Specimen-based Findings Domains`） | 与 `PC` 合并为 PK 域对 |
+| **新增变量 1** | — | **`PPANMETH`**（`Analysis Method`, Record Qualifier, Perm, **`(PKANMET)` / `C172330`**） | 记录 AUC 梯形算法及后协调比值分子/分母 |
+| **新增变量 2** | — | **`PPTPTREF`**（`Time Point Reference`, Timing, Perm） | 与 `PPRFTDTC` 配对，对齐 `PC.PCTPTREF` |
+| 标准变量总数 | 24 | **26（+2）** | 升级 Spec 必须补齐两列并声明 `C172330` |
+| Primary Keys | 不含 `PPRFTDTC`（旧版差异） | **`STUDYID, USUBJID, PPTESTCD, PPCAT, VISITNUM, PPRFTDTC`**（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)） | 注意是 `PPRFTDTC` 而非 `PPTPTREF`！且需核查是否追加 `VISITNUM` |
+| Core / 单位码表 | Result 全 Exp；5 套单位码表 | 保持不变（`PKUNIT`/`PKUWG`/`PKUWKG`/`PKUDMG`/`PKUDUG`） | ISO 列描述细化为 `datetime or interval` / `duration` |
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容模块 | PDF 页码 |
+|---|---|
+| Section 6.3.5.9.2 `PP` Description & 26-Variable Specification | p.271–272 |
+| `PP` Assumptions (1–5) | p.272–273 |
+| `PP` Example 1（Day 1 & Day 11 原药/代谢物、`CLO` 留空 `PPSPEC`） | p.273 |
+| `PP` Example 2（`PPANMETH` 梯形法与 `RAAUC` 后协调 + `SUPPPP`） | p.273–274 |
+| `PP` Example 3（`AUCINT` 与 `PPSTINT`/`PPENINT`） | p.274–275 |
+| Section 6.3.5.9.3 Relating PP Records to PC Records（数据集级 + Method A–D） | p.275–284 |
+| Appendix E Revision History（6.3.5 分组新增说明） | p.456 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 1. SDTMIG v3.4 相对 v3.3 在 `PP` 域新增了哪两个标准变量？分别属于什么 Role？
+> **答案**：新增了 **`PPANMETH`**（`Analysis Method`，**Record Qualifier**，Perm，绑 `PKANMET`/`C172330`）和 **`PPTPTREF`**（`Time Point Reference`，**Timing**，Perm）。`PP` 标准变量总数由 24 增至 **26 个**。
+
+> [!question]- 2. 为什么 `PP.PPCAT` 必须等于 `PC.PCTEST` 而不是 `PP.PPTESTCD`？
+> **答案**：因为 `PP` 的 Topic 变量 `PPTESTCD` 已经被 PK 参数名（如 `CMAX`、`AUCLST`）占用了，所以必须借助 `PPCAT` 标识“这个参数算的是哪个分析物”，并与 `PC.PCTEST` 严格一致才能回溯药时曲线。
+
+> [!question]- 3. 计算肾清除率 `CLR` 或总清除率 `CLO` 时若同时使用了血浆浓度和尿药数据，`PPSPEC` 应该填什么？
+> **答案**：必须**留空（null）**！`PP` 规范明确规定当参数使用多种样本类型计算时 `PPSPEC` 留空，不能填 `"PLASMA; URINE"` 或只填 `"PLASMA"`。
+
+> [!question]- 4. 用 `PPANMETH` 后协调表达“代谢物 1 与原型药的 AUC 比值”时，`PPTESTCD`、`PPTEST`、`PPANMETH`、`PPSTRESU` 分别怎么填？
+> **答案**：`PPTESTCD="RAAUC"`、`PPTEST="Ratio AUC"`、`PPANMETH="DRUG METABOLITE 1 TO DRUG PARENT"`、`PPSTRESU` 留空（无量纲）。
+
+> [!question]- 5. 按剂量 mg 归一化的 `AUCLSTD` 和按体重 kg 归一化的 `CLFO`，分别必须从哪个 NCI EVS 单位子码表取值？
+> **答案**：按剂量 **mg** 归一化用 **`PKUDMG`（`C128685`）**；按体重 **kg** 归一化用 **`PKUWKG`（`C128683`）**。详见 `PP` Assumption 3。
+
+> [!question]- 6. 在 `RELREC` 中关联 `PC` 和 `PP` 时，什么情况下才允许只写 2 行数据集级关联？如果某受试者仅在半衰期计算中剔除了第 8、9 两个时间点，应该用什么方案？
+> **答案**：只有当**所有受试者的全部参数均使用了全部 PC 浓度记录**时，才可用 2 行数据集级关联（`PC.PCGRPID` ↔ `PP.PPGRPID`，`RELTYPE="MANY"`）。若仅部分参数剔除个别时间点（IG Example 3），必须改用**记录级 `RELREC`**（Method A/B/C/D）。
+
+> [!question]- 7. `PP` 26 个标准变量表中没有 `VISITNUM`，为什么实际建模中强烈建议追加？PP 的 Primary Keys 第 6 个变量是 `PPTPTREF` 还是 `PPRFTDTC`？
+> **答案**：因为 IG 3.4 Section 3.2.1.1（`ALL_Datasets`）定义的 `PP` Primary Keys 明确包含 `VISITNUM`，且 IG 官方案例 Ex1/Ex3 均使用了 `VISITNUM`/`VISIT`。另外，第 6 个 Primary Key 是 **`PPRFTDTC`**（不是 `PPTPTREF`）。
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
 - [[PC_药代动力学浓度]]
 - [[EX_暴露]]
 - [[DM_人口学]]
 - [[LB_实验室检查]]
 - [[IS_免疫原性样本评估]]
-- [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
+- [[SUPP_补充限定]]
+- [[06_日期时间与ISO8601]]
+- [[07_受控术语与编码]]
 - [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]

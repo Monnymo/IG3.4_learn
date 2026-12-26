@@ -1,0 +1,54 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,OE,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库所有域取值必须完全一致。
+2,OE,DOMAIN,Domain Abbreviation,Char,2,OE,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""OE""。"
+3,OE,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 DM。
+4,OE,FOCID,Focus of Study-Specific Interest,Char,8,(OEFOCUS),Identifier,Perm,CRF / Assigned,Standard,"Identification of a focus of study-specific interest (e.g., OD, OS, OU). 不可扩展 codelist (OEFOCUS)；已纳入 OE 官方 Keys（p.19）。眼科研究及关联 AE/PR 均推荐使用。"
+5,OE,OESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number given to ensure uniqueness of subject records within a domain. May be any valid number.
+6,OE,OEGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,"Optional group identifier, used to link together a block of related records within a subject in a domain."
+7,OE,OELNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (one-to-one or one-to-many). 例：IG Ex3 通过 OELNKID 与 PR.PRLNKID 及 RELREC（ONE-to-MANY）关联 OCT 操作与结果。
+8,OE,OELNKGRP,Link Group,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (usually many-to-one). 注意 Label 为 Link Group（无 ID 后缀）。
+9,OE,OETESTCD,Short Name of Ophthalmic Test or Exam,Char,8,(OETESTCD),Topic,Req,Assigned / Vendor,Standard,"Short character value for OETEST (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: NUMLCOR, INTP, OEEXAM, COLOR, LENSSTAT, HYPERMIA, CUPDISC, EDEMA, THICK, EYDCOMGR."
+10,OE,OETEST,Name of Ophthalmic Test or Exam,Char,40,(OETEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,Long name for OETESTCD (<=40 chars). Example: Number of Letters Correct for OETESTCD = NUMLCOR.
+11,OE,OETSTDTL,Ophthalmic Test or Exam Detail,Char,40,*,Variable Qualifier,Perm,CRF / Vendor,Standard,Further description of OETESTCD and OETEST. 已纳入 OE 官方 Keys（p.19）。
+12,OE,OECAT,Category for Ophthalmic Test or Exam,Char,40,*,Grouping Qualifier,Perm,Assigned / Vendor,Standard,"Category of topic-variable values. Examples: VISUAL ACUITY, CONTRAST SENSITIVITY, OCULAR COMFORT."
+13,OE,OESCAT,Subcategory for Ophthalmic Test or Exam,Char,40,*,Grouping Qualifier,Perm,Assigned / Vendor,Standard,Further categorization of OECAT values. Example: HIGH CONTRAST or LOW CONTRAST when OECAT is VISUAL ACUITY.
+14,OE,OEORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / Vendor,Standard,"Result of the measurement or finding as originally received or collected. Examples: 120, NORMAL, RED SPOT VISIBLE."
+15,OE,OEORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Exp,CRF / Vendor,Standard,"Original unit for OEORRES. Examples: mm, um, mmHg, RATIO. ★ Core 为 Exp（CV/MK/NV/RE/RP 均为 Perm）。定性结果留空。"
+16,OE,OEORNRLO,Normal Range Lower Limit-Original Units,Char,40,,Variable Qualifier,Perm,Vendor / CRF,Standard,Lower end of normal range or reference range for results stored in OEORRES.
+17,OE,OEORNRHI,Normal Range Upper Limit-Original Units,Char,40,,Variable Qualifier,Perm,Vendor / CRF,Standard,Upper end of normal range or reference range for results stored in OEORRES.
+18,OE,OESTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,Contains the result value for all findings copied or derived from OEORRES in standard format/units. 数值结果同时存入 OESTRESN。
+19,OE,OESTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived,Standard,Continuous or numeric results in standard format; copied from OESTRESC. ★ Core 为 Exp（定性结果留空但列须存在）。
+20,OE,OESTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Exp,Derived,Standard,"Standardized units used for OESTRESC and OESTRESN. Examples: mm, um, mmHg, RATIO. ★ Core 为 Exp。"
+21,OE,OESTNRLO,Normal Range Lower Limit-Standard Units,Num,8,,Variable Qualifier,Perm,Derived / Vendor,Standard,Lower end of normal range or reference range for standardized results represented in OESTRESU.
+22,OE,OESTNRHI,Normal Range Upper Limit-Standard Units,Num,8,,Variable Qualifier,Perm,Derived / Vendor,Standard,Upper end of normal range or reference range for standardized results represented in OESTRESU.
+23,OE,OESTNRC,Normal Range for Character Results,Char,100,,Variable Qualifier,Perm,Vendor / CRF,Standard,Normal range or reference range for character ordinal/categorical results. Example: Negative to Trace.
+24,OE,OENRIND,Normal/Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Derived / Vendor,Standard,"Indicates value is outside normal/reference range (e.g., Y, N, HIGH, LOW, NORMAL, ABNORMAL)."
+25,OE,OERESCAT,Result Category,Char,40,,Variable Qualifier,Perm,CRF / Vendor,Standard,"Categorizes result per interpretation (e.g., POSITIVE, NEGATIVE). Not meant to replace OENRIND when normal ranges exist."
+26,OE,OESTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,"Indicates question not asked, test not done, or attempted without result. Null or ""NOT DONE""."
+27,OE,OEREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,"Reason not done. Used in conjunction with OESTAT = ""NOT DONE""."
+28,OE,OEXFN,External File Path,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,"Filename/path for an external file, such as a retinal OCT image."
+29,OE,OELOC,Location Used for the Measurement,Char,40,(LOC),Record Qualifier,Exp,CRF / Vendor,Standard,"Anatomical location relevant to the measurement (e.g., EYE, RETINA, CORNEA, LENS, CONJUNCTIVA, IRIS, MACULA, OPTIC DISC). ★ Core 为 Exp，已纳入 OE 官方 Keys。"
+30,OE,OELAT,Laterality,Char,20,(LAT),Variable Qualifier,Exp,CRF / Vendor,Standard,"Qualifier for anatomical location detailing laterality (RIGHT, LEFT, BILATERAL). ★ Core 为 Exp，已纳入 OE 官方 Keys。即使填了 FOCID 也须填 OELAT。"
+31,OE,OEDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Standard,"Qualifier for anatomical location detailing directionality (ANTERIOR, LOWER, PROXIMAL, MULTIPLE). 若 MULTIPLE 则在 SUPPOE 用 OEDIR1/OEDIR2 展开（Ex1）。已纳入 OE 官方 Keys。"
+32,OE,OEPORTOT,Portion or Totality,Char,20,(PORTOT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Qualifier detailing distribution (ENTIRE, SINGLE, SEGMENT, MANY)."
+33,OE,OEMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Exp,CRF / Vendor,Standard,"Method of test/examination (e.g., ETDRS EYE CHART, SLIT LAMP, SLIT LAMP BIOMICROSCOPY, OPHTHALMOSCOPY, OPTICAL COHERENCE TOMOGRAPHY, VISUAL ANALOG SCALE). ★ Core 为 Exp，已纳入 OE 官方 Keys。"
+34,OE,OELOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"Operationally derived indicator for last non-missing value prior to DM.RFXSTDTC. ""Y"" or null."
+35,OE,OEBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Retained for backward compatibility; authoritative baseline is in ADaM. ""Y"" or null."
+36,OE,OEDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicates a derived record (e.g., average of other records). ""Y"" or null."
+37,OE,OEEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of evaluator (subjective results only; e.g., INDEPENDENT ASSESSOR, INVESTIGATOR, STUDY SUBJECT)."
+38,OE,OEEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,Vendor / Assigned,Standard,"Distinguishes multiple evaluators with the same role in OEEVAL (e.g., RADIOLOGIST1, RADIOLOGIST2)."
+39,OE,OEACPTFL,Accepted Record Flag,Char,1,(NY),Record Qualifier,Perm,Vendor / Assigned,Standard,"Identifies the accepted evaluation record by an independent assessor when >1 assessor evaluates. ""Y"" or null."
+40,OE,OEREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,CRF / Vendor,Standard,Incidence number of a test repeated within a given timeframe for the same test. 已纳入 OE 官方 Keys（p.19）。
+41,OE,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting."
+42,OE,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of a clinical encounter.
+43,OE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of visit based upon DM.RFSTDTC.
+44,OE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
+45,OE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
+46,OE,OEDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date/time of the observation (ISO 8601). 已纳入 OE 官方 Keys（p.19）。
+47,OE,OEDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Exp,Derived,Standard,Actual study day in integer days relative to DM.RFSTDTC (无第 0 天). ★ Core 为 Exp（CV/MK/NV/RE/RP 均为 Perm）。
+48,OE,OETPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of time when measurement should be taken (e.g., UPON INSTILLATION, 1 MINUTE POST-INSTILLATION)."
+49,OE,OETPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numeric version of planned time point used in sorting. 已纳入 OE 官方 Keys（p.19）。
+50,OE,OEELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to OETPTREF (ISO 8601 duration, not clock time)."
+51,OE,OETPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point referred to by OETPT, OETPTNUM, and OEELTM. 已纳入 OE 官方 Keys（p.19）。"
+52,OE,OERFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time of the reference time point OETPTREF.
+39.1,OE,OECLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF / Investigator,Additional (Sec 4.5.5 / Ex1-3),SDTMIG v3.4 已将 --CLSIG 晋升为 Findings 通用标准变量（Appendix E p.454/456）；OE Ex1–Ex3（p.302–303）均直接放在 oe.xpt 主表中（勿再误放 SUPPOE）。

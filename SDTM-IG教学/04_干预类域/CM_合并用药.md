@@ -31,7 +31,7 @@ updated: 2026-12-20
 > - CM 记录受试者在**入组前（既往）或研究期间（合并）使用的所有非方案试验治疗药物与疗法**——无论是为治疗伴随疾病、处理 AE，还是按需（PRN）服用。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.2（PDF 第 98–103 页）** 及关联章节（4.2.8.3 / 4.4.7 / 4.5.3.2 / 4.5.6 / 4.5.7 / Appendix E 6.1）的全部元数据、**41 个标准变量逐字规范**、**WHO Drug 编码细则（含 >200 字符按分号拆分）**、**5 条官方 Assumptions**、**5 个官方 Examples（含 v3.4 新增 Example 5 类风湿关节炎层级预指定）**、**Spec/SAS 实战与 P21/cSDRG 对照**。
 > - **v3.4 核心变更**：① **`CMDOSFRQ` 与 `CMDOSRGM` 的 Role 由 `Variable Qualifier` 正式变更为 `Record Qualifier`**；② **新增 Example 5**（类别/亚类别层级预指定 + `CMDTC`/`CMDY`/`CMENRTPT`/`CMENTPT`）；③ 通用变量 **`--REASOC`**（`CMREASOC`）晋升标准变量。
-> - 大体积给药途径/频次/剂型码表见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+> - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[CM_Variables_IG34.csv](../11_Spec模板库/CM_Variables_IG34.csv)（UTF-8 with BOM，41 标准变量 + 6 常用/官方案例追加变量）。
 
 分类：干预类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[EX_暴露]]、[[EC_按收集方式记录的暴露]]、[[PR_操作与程序]]、[[AG_操作剂]]、[[AE_不良事件]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -161,7 +161,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 
 ## 4. 受控术语（CT）与 WHO Drug 编码规范
 
-大体积给药途径 `(ROUTE)`、频次 `(FREQ)`、剂型 `(FRM)` 与单位 `(UNIT)` 完整码表见后续配套 `CT_干预类_给药途径频次剂型`。
+大体积给药途径 `(ROUTE)`、频次 `(FREQ)`、剂型 `(FRM)` 与单位 `(UNIT)` 完整码表见配套 [[CT_干预类_给药途径频次剂型]]。
 
 ### 4.1 关键内置代码表约束
 
@@ -318,7 +318,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 ```sas
 /* 1. 准备 CM 主体变量与安全互斥校验 */
 data cm_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 CMTRT CMMODIFY CMDECOD $200
+    length STUDYID $20 DOMAIN $2 USUBJID $40 CMTRT CMMODIFY $200 CMDECOD $1000 /* 暂存宽长度供下游按分号拆分 */
            CMCAT CMSCAT $60 CMPRESP CMOCCUR $1 CMSTAT $8 CMREASND CMINDC $200
            CMCLAS $200 CMCLASCD $40 CMDOSTXT $40 CMDOSU $40 CMDOSFRM $60
            CMDOSFRQ $40 CMDOSRGM $200 CMROUTE $60 CMADJ CMRSDISC $200
@@ -373,9 +373,8 @@ run;
 /* 3. Assumption 2d：WHODrug CMDECOD 超过 200 字符按分号拆分到 SUPPCM */
 data cm(drop=_raw_decod _p1 _p2)
      supp_decod(keep=STUDYID RDOMAIN USUBJID IDVAR IDVARVAL QNAM QLABEL QVAL QORIG QEVAL);
-    length RDOMAIN $2 IDVAR QNAM $8 IDVARVAL $40 QLABEL $40 QVAL $200 QORIG $40 QEVAL $40;
+    length RDOMAIN $2 IDVAR QNAM $8 IDVARVAL $40 QLABEL $40 QVAL $200 QORIG $40 QEVAL $40 CMDECOD $200;
     set cm_base(rename=(CMDECOD=_raw_decod));
-    length CMDECOD $200;
 
     if lengthn(_raw_decod) <= 200 then do;
         CMDECOD = _raw_decod;
@@ -464,7 +463,7 @@ run;
 | **Official Examples** | Example 1–4 | **新增 Example 5**（类风湿关节炎层级预指定 + `CMDTC`/`CMDY`/`CMENRTPT`/`CMENTPT`） | 涉及疾病大类/亚类既往治疗询问时参照 Example 5 建模 |
 | **通用变量 `--REASOC`** | 补充限定词 | 晋升为 SDTM v2.0 标准变量（可按需借用 `CMREASOC`） | 解释预指定 `CMOCCUR="Y"/"N"` 原因时用 `CMREASOC` |
 | **ISO 8601 格式描述** | 笼统写 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Variables Spec Format 列 |
-| **结构 / Key** | 相同 | 不变 | `TS` 声明 `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| **结构 / Key** | 相同 | 不变 | `TS` 声明 `SDTIGVER=3.4`、`SDTMVER=2.0` |
 
 ---
 

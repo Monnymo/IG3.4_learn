@@ -186,6 +186,7 @@ updated: 2026-12-20
 > 1. **总表 Natural Key 笔误**：将 SV 主键误印为 `SVTERM`，正确为 **`STUDYID, USUBJID, VISITNUM`**。
 > 2. **Assumption 7 正文（p.88）**：将 `SVCNTMOD` 示例略写为 `"TELEPHONE"`；而 **Specification（p.87）**、**Example 1 Row 15（p.91）** 与 **`CNTMODE`（`C171445`）** 的准确 Submission Value 是 **`"TELEPHONE CALL"`**！
 > 3. **Example 1 Row 1 说明（p.90）**：正文称受试者 37 的筛选数据跨 *"4 days"*，但 `sv.xpt` 表格日期为 `2019-09-10` 至 `2019-09-16`（实际跨 7 个自然日）。
+> 4. **Example 1 `SVSTDY`/`SVENDY` 与 `DSSTDY` 存在 1 天算术误差**：Subject 85 Day 1 为 `2019-12-19`，故 `2020-01-16`（Row 6）应为 Day `29`（原文印 `30`）、`2020-02-27`（Row 9 及 `ds.xpt` Row 4）应为 Day `71`（原文印 `72`）；Subject 101 Day 1 为 `2020-02-19`（2020 闰年 2 月 29 天），故 `2020-03-16`（Row 15 及 `ds.xpt` Row 6）应为 Day `27`（原文印 `26`）。
 
 ---
 
@@ -307,7 +308,7 @@ quit;
 
 /* 2. 合并计划访视（TV）、未发生原因与接触方式，严格控制退出后不建行 */
 data sv_final;
-    merge sv_base(in=a) dm(keep=usubjid rfstdtc rfp_cutoff);
+    merge sv_base(in=a) dm(keep=usubjid rfstdtc rfpendtc);
     by usubjid;
     if a;
 
@@ -325,7 +326,10 @@ data sv_final;
             svoccur = 'N';
             call missing(svstdtc, svendtc, svstdy, svendy, svupdes);
             /* 退出/筛败/死亡之后的未来计划访视删除（Assumption 3 & 16） */
-            if not missing(visit_target_dt) and not missing(rfp_cutoff) and visit_target_dt > rfp_cutoff then delete;
+            if not missing(visit_target_dt) and lengthn(strip(rfpendtc)) >= 10 then do;
+                _rfp_dt = input(substr(strip(rfpendtc), 1, 10), ?? yymmdd10.);
+                if not missing(_rfp_dt) and visit_target_dt > _rfp_dt then delete;
+            end;
         end;
     end;
 
@@ -343,7 +347,7 @@ data sv_final;
                 svendy = _endt - _rfdt + (_endt >= _rfdt);
         end;
     end;
-    drop _is_unplanned rfp_cutoff visit_target_dt _rfdt _stdt _endt;
+    drop _is_unplanned _rfp_dt visit_target_dt _rfdt _stdt _endt;
 run;
 ```
 

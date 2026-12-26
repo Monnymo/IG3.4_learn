@@ -30,7 +30,7 @@ updated: 2026-12-20
 > - SU 记录受试者对**烟草、酒精、咖啡因**等非治疗目的物质的日常/慢性使用情况（种类、量、单位、频次、起止或相对时间），既可以是常规基线生活习惯信息，也可以是戒烟/戒酒等研究的核心疗效/安全性终点。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.6（PDF 第 129–133 页）** 及联动章节（Section 4.2.8.3 / 4.4.7 / 4.5.6 / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要**、**5 条官方 Assumptions**、**官方完整 Example 1（PDF p.133 原表）**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
 > - **关键避坑**：① **`SUDOSFRQ` Role 核对**：IG v3.4 Final PDF（p.130）规范表仍印 `Variable Qualifier`，但 **Appendix E 6.1** 声明所有 Interventions 的 `--DOSFRQ` 已改为 **`Record Qualifier`**！② **吸烟史 vs [[SC_受试者特征]]** 边界清晰划分；③ **包年数（Pack-Years）派生归 ADaM（如 `ADSL` / `ADSU`）**，一般不塞进 `SU` 标准列。
-> - 大体积给药途径/频次/剂型码表见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+> - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[SU_Variables_IG34.csv](../11_Spec模板库/SU_Variables_IG34.csv)（UTF-8 with BOM，37 标准变量 + 5 常用可借用变量）。
 
 分类：干预类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[CM_合并用药]]、[[ML_餐食]]、[[SC_受试者特征]]、[[EX_暴露]]、[[QS_问卷]]
@@ -156,14 +156,14 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 
 ## 4. 固定受控术语（CT）摘要
 
-通用 `(NY)`/`(ND)`/`(EPOCH)`/`(STENRF)` 详见 [[CT_通用_基础受控术语]]；大体积 `(UNIT)`/`(FRM)`/`(FREQ)`/`(ROUTE)` 见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+通用 `(NY)`/`(ND)`/`(EPOCH)`/`(STENRF)` 详见 [[CT_通用_基础受控术语]]；大体积 `(UNIT)`/`(FRM)`/`(FREQ)`/`(ROUTE)` 见配套 [[CT_干预类_给药途径频次剂型]]。
 
 | 代码表 | 对应变量 | 常用 Submission Value 示例 | 避坑提示 |
 |---|---|---|---|
 | `UNIT` (`C71620`) | `SUDOSU` | `PACK`、`CUP`、`CIGARETTE`、`oz`、`g` | 严格核对 CT Excel 是否含 `PACK`/`CUP`（若为可扩展码表且缺失，Define 中标 `Extended`） |
-| `FREQ` (`C71113`) | `SUDOSFRQ` | **`QD`**（官方 Example 1 使用！）、`QW`、`BID` | 勿自造 `"PER DAY"` 替代 CT 词 **`QD`**（若项目锁定 CT 无对应值再核实扩展） |
+| `FREQ` (`C71113`) | `SUDOSFRQ` | **`QD`**（官方 Example 1 使用！）、`EVERY WEEK`、`BID` | 勿自造 `"PER DAY"` 替代 CT 词 **`QD`**，也勿误填非官方 Submission Value `QW`（若项目锁定 CT 无对应值再核实扩展） |
 | `FRM` (`C66726`) | `SUDOSFRM` | `LIQUID`、`POWDER`、`INJECTABLE` | PDF p.130 绑定 **`(FRM)`**，非自由文本 `*` |
-| `ROUTE` (`C66892`) | `SUROUTE` | `ORAL`、`INTRAVENOUS`、`RESPIRATORY (INHALATION)` | 吸烟途径勿简写 `INHALATION` |
+| `ROUTE` (`C66729`) | `SUROUTE` | `ORAL`、`INTRAVENOUS`、`RESPIRATORY (INHALATION)` | 吸烟途径勿简写 `INHALATION` |
 | `STENRF` (`C66728`) | `SUSTRF`/`SUENRF`/`SUSTRTPT`/`SUENRTPT` | `BEFORE`、`ONGOING`、`PRIOR`、`AFTER` | 并非全部值均可用于每个变量，见 IG §4.4.7 |
 
 ---
@@ -357,7 +357,7 @@ run;
 | **`SUROUTE` Role** | `Variable Qualifier` | **v3.4 Final PDF（p.130）仍为 `Variable Qualifier`** | 按锁定 P21 规则库核实 |
 | **ISO 8601 格式描述** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Spec Format 列 |
 | **通用变量 `--REASOC`** | 仅作补充限定词 | 晋升为 SDTM v2.0 标准变量（可按需借用 `SUREASOC`） | 预指定未用有原因时优先用 `SUREASOC` |
-| **结构 / Key / 示例** | 相同 | 不变（Example 1 延续，注意 PDF p.132 `SUENTTP` 为原文笔误） | `TS` 升级 `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| **结构 / Key / 示例** | 相同 | 不变（Example 1 延续，注意 PDF p.132 `SUENTTP` 为原文笔误） | `TS` 升级 `SDTIGVER=3.4`、`SDTMVER=2.0` |
 
 ---
 

@@ -27,7 +27,7 @@ updated: 2026-12-20
 # CT_LB 实验室检项与单位受控术语库
 
 > [!summary] 使用说明：写 LB Spec 的权威受控术语速查字典
-> - 本文档是 [[LB_实验室检查]] 的配套受控术语库，收录临床试验最常用的 **131 项实验室检验项目**（`LBTESTCD` `C65047` / `LBTEST` `C67154`）、常用 SI 与传统单位换算系数（`UNIT` `C71620`）、`LBCAT`/`LBSCAT` 常用分类、`LBSPEC`（`C78734`）24 种样本类型、`LBSPCCND`（`C78733`）、`LBNRIND`（`C78736`）、`LBSTRESC` 常见定性结果（`C102580`）、`LBMETHOD`（`C85492`），以及 **SDTMIG v3.4 新增变量的全部配套 CT 代码表**（`RSLSCLRS`/`RESTYPRS`/`COLSTYP`/`TESTCOND`/`TSTOPOBJ`/`TSTMTHSN`/`LBANMET`）。
+> - 本文档是 [[LB_实验室检查]] 的配套受控术语库，收录临床试验最常用的 **115 项唯一 `LB` 实验室检验项目**（`LBTESTCD` `C65047` / `LBTEST` `C67154`；另在下方表格中列出 1 项建议归入 `IS` 的 `RHFAC` 与 9 项建议归入 `MB` 的病毒学/血清学参考，及 6 项血/尿双样本重列展示，合计 131 行）、常用 SI 与传统单位换算系数（`UNIT` `C71620`）、`LBCAT`/`LBSCAT` 常用分类、`LBSPEC`（`C78734`）24 种样本类型、`LBSPCCND`（`C78733`）、`LBNRIND`（`C78736`）、`LBSTRESC` 常见定性结果（无单一独立强制 CT）、`LBMETHOD`（`C85492`），以及 **SDTMIG v3.4 新增变量的全部配套 CT 代码表**（`RSLSCLRS`/`RESTYPRS`/`COLSTYP`/`TESTCOND`/`TSTOPOBJ`/`TSTMTHSN`/`LBANMET`）。
 > - Excel 可直接复制粘贴的配套码表：[LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 > - **权威版本提醒**：CDISC 受控术语每季度由 NCI EVS 更新（`https://www.cancer.gov/research/resources/terminology/cdisc`）。具体申报项目**必须**以项目锁定的 **SDTM CT Excel** 以及 **LOINC to LB Mapping Codetable** 为最终准绳，本文标 `⚠️` 的条目尤其需要对照当期 CT 确认精确拼写与域归属（`LB` vs `MB`/`IS`）。
 
@@ -43,7 +43,7 @@ updated: 2026-12-20
 | `LBTESTCD` | `LBTESTCD` | `C65047` | Yes | 检验项目短名，≤8 字符，全大写 |
 | `LBTEST` | `LBTEST` | `C67154` | Yes | 检验项目长名，≤40 字符，与 `LBTESTCD` 一一对应 |
 | `LBORRESU` / `LBSTRESU` | `UNIT` | `C71620` | Yes | 区分大小写；等价单位须用官方 Submission Value（如 `g/L` 而非 `mg/mL`） |
-| `LBSTRESC` | `LBSTRESC` | `C102580` | Yes | 定性/分类标准结果（如 `NEGATIVE`、`MODERATE`） |
+| `LBSTRESC` | *(无单一独立强制 CT)* | N/A | — | 定性/分类标准结果常见值（如 `NEGATIVE`、`MODERATE`；注：`C102580` 非现行独立官方 Codelist） |
 | `LBNRIND` | `NRIND` | `C78736` | Yes | 参考范围指示（`NORMAL`/`HIGH`/`LOW`/`ABNORMAL`），**非临床意义** |
 | `LBSPEC` | `SPECTYPE` | `C78734` | Yes | 样本类型（`SERUM`/`PLASMA`/`BLOOD`/`URINE` 等） |
 | `LBSPCCND` | `SPECCOND` | `C78733` | Yes | 样本状态（`HEMOLYZED`/`ICTERIC`/`LIPEMIC` 等） |
@@ -53,7 +53,7 @@ updated: 2026-12-20
 | `EPOCH` | `EPOCH` | `C99079` | Yes | 研究时期（`SCREENING`/`TREATMENT`/`FOLLOW-UP` 等） |
 | `LBLOINC` | `LOINC`（外部词典） | — | 外部 | 在 Define-XML 声明外部词典名与版本 |
 | **`LBTSTCND`** *(v3.4)* | `TESTCOND` | `C181175` | Yes | 检测计划条件（如 `1D COLD INCUBATION`、`COLLAGEN INDUCED`） |
-| **`LBTSTOPO`** *(v3.4)* | `TSTOPOBJ` | `C181170` | Yes | 操作目的（`SCREEN`/`CONFIRM`/`QUANTIFY`） |
+| **`LBTSTOPO`** *(v3.4)* | `TSTOPOBJ` | `C181170` | **No** | 操作目的（`SCREEN`/`CONFIRM`/`QUANTIFY`） |
 | **`LBRESSCL`** *(v3.4)* | `RSLSCLRS` | `C177910` | Yes | 结果量表（`QUANTITATIVE`/`ORDINAL`/`NOMINAL`/`NARRATIVE`） |
 | **`LBRESTYP`** *(v3.4)* | `RESTYPRS` | `C179588` | Yes | 结果属性类型（`MASS CONCENTRATION` 等） |
 | **`LBCOLSRT`** *(v3.4)* | `COLSTYP` | `C177908` | Yes | 收集汇总结果类型（`MEAN, ARITHMETIC` 等） |
@@ -77,15 +77,15 @@ updated: 2026-12-20
 | `WBC` | `Leukocytes` | `HEMATOLOGY` | `BLOOD` | `10^9/L` | `10^3/uL` | ×1（数值相等） | 白细胞计数；勿写 `10*9/L` |
 | `RBC` | `Erythrocytes` | `HEMATOLOGY` | `BLOOD` | `10^12/L` | `10^6/uL` | ×1（数值相等） | 红细胞计数 |
 | `HGB` | `Hemoglobin` | `HEMATOLOGY` | `BLOOD` | `g/L` | `g/dL` | ×10 | 血红蛋白 |
-| `HCT` | `Hematocrit` | `HEMATOLOGY` | `BLOOD` | `%` | `L/L` 或 `%` | `L/L → %` ×100 | 红细胞压积 |
+| `HCT` | `Hematocrit` | `HEMATOLOGY` | `BLOOD` | `L/L` | `%` | ×0.01（反向 `% → L/L` ×0.01，`L/L → %` ×100） | 红细胞压积（临床亦常用 `%` 作目标单位） |
 | `MCV` | `Ery. Mean Corpuscular Volume` | `HEMATOLOGY` | `BLOOD` | `fL` | `um^3` | ×1（数值相等） | 平均红细胞体积 ⚠️ |
-| `MCH` | `Ery. Mean Corpuscular Hemoglobin` | `HEMATOLOGY` | `BLOOD` | `pg` | `fmol` | `fmol → pg` ×16.11 | 平均红细胞血红蛋白量 ⚠️ |
+| `MCH` | `Ery. Mean Corpuscular Hemoglobin` | `HEMATOLOGY` | `BLOOD` | `fmol` | `pg` | ×0.06206（临床反向 `fmol → pg` ×16.11） | 平均红细胞血红蛋白量 ⚠️ |
 | `MCHC` | `Ery. Mean Corpuscular HGB Concentration` | `HEMATOLOGY` | `BLOOD` | `g/L` | `g/dL` | ×10 | 平均红细胞血红蛋白浓度 ⚠️ |
-| `RDW` | `Red Cell Distribution Width` | `HEMATOLOGY` | `BLOOD` | `%` | `%` | ×1 | 红细胞分布宽度（常指 RDW-CV） |
+| `RDW` | `Erythrocytes Distribution Width` | `HEMATOLOGY` | `BLOOD` | `%` | `%` | ×1 | 红细胞分布宽度（常指 RDW-CV） |
 | `PLAT` | `Platelets` | `HEMATOLOGY` | `BLOOD` | `10^9/L` | `10^3/uL` | ×1（数值相等） | 血小板计数；勿自造 `PLT` |
 | `MPV` | `Mean Platelet Volume` | `HEMATOLOGY` | `BLOOD` | `fL` | `fL` | ×1 | 平均血小板体积 |
 | `PDW` | `Platelet Distribution Width` | `HEMATOLOGY` | `BLOOD` | `%` | `%` 或 `fL` | 按仪器原单位统一 | 血小板分布宽度 |
-| `PCT` | `Plateletcrit` | `HEMATOLOGY` | `BLOOD` | `%` | `%` | ×1 | 血小板压积（⚠️ 勿与降钙素原混淆） |
+| `PLATHCT` | `Platelet Hematocrit` | `HEMATOLOGY` | `BLOOD` | `%` | `%` | ×1 | 血小板压积（同义词 `Plateletcrit`；勿与降钙素原混淆） |
 | `NEUT` | `Neutrophils` | `HEMATOLOGY` / `DIFFERENTIAL` | `BLOOD` | `10^9/L` | `10^3/uL` | ×1 | 中性粒细胞**绝对值** |
 | `NEUTLE` | `Neutrophils/Leukocytes` | `HEMATOLOGY` / `DIFFERENTIAL` | `BLOOD` | `%` | `%` | ×1 | 中性粒细胞**百分比** |
 | `LYM` | `Lymphocytes` | `HEMATOLOGY` / `DIFFERENTIAL` | `BLOOD` | `10^9/L` | `10^3/uL` | ×1 | 淋巴细胞**绝对值** |
@@ -96,12 +96,12 @@ updated: 2026-12-20
 | `EOSLE` | `Eosinophils/Leukocytes` | `HEMATOLOGY` / `DIFFERENTIAL` | `BLOOD` | `%` | `%` | ×1 | 嗜酸性粒细胞**百分比** |
 | `BASO` | `Basophils` | `HEMATOLOGY` / `DIFFERENTIAL` | `BLOOD` | `10^9/L` | `10^3/uL` | ×1 | 嗜碱性粒细胞**绝对值** |
 | `BASOLE` | `Basophils/Leukocytes` | `HEMATOLOGY` / `DIFFERENTIAL` | `BLOOD` | `%` | `%` | ×1 | 嗜碱性粒细胞**百分比** |
-| `RETIC` | `Reticulocytes` | `HEMATOLOGY` | `BLOOD` | `10^9/L` | `10^3/uL` | ×1 | 网织红细胞**绝对值** |
-| `RETICER` | `Reticulocytes/Erythrocytes` | `HEMATOLOGY` | `BLOOD` | `%` | `%` | ×1 | 网织红细胞**百分比** |
+| `RETI` | `Reticulocytes` | `HEMATOLOGY` | `BLOOD` | `10^9/L` | `10^3/uL` | ×1 | 网织红细胞**绝对值** |
+| `RETIRBC` | `Reticulocytes/Erythrocytes` | `HEMATOLOGY` | `BLOOD` | `%` | `%` | ×1 | 网织红细胞**百分比** |
 | `ESR` | `Erythrocyte Sedimentation Rate` | `HEMATOLOGY` | `BLOOD` | `mm/h` | `mm/h` | ×1 | 红细胞沉降率（血沉） |
 
 > [!note] 绝对值 vs 百分比区分速记
-> 白细胞五分类**绝对值**直接用细胞名缩写（`NEUT`/`LYM`/`MONO`/`EOS`/`BASO`，单位 `10^9/L`），**占白细胞百分比**一律加 **`LE`** 后缀（`NEUTLE`/`LYMLE`/`MONOLE`/`EOSLE`/`BASOLE`，单位 `%`）；同理网织红细胞占红细胞百分比为 `RETICER`。严禁把两者混进同一个 `LBTESTCD`！
+> 白细胞五分类**绝对值**直接用细胞名缩写（`NEUT`/`LYM`/`MONO`/`EOS`/`BASO`，单位 `10^9/L`），**占白细胞百分比**一律加 **`LE`** 后缀（`NEUTLE`/`LYMLE`/`MONOLE`/`EOSLE`/`BASOLE`，单位 `%`）；同理网织红细胞占红细胞百分比为 `RETIRBC`。严禁把两者混进同一个 `LBTESTCD`！
 
 ### 2.2 血生化（Clinical Chemistry，46 项）
 
@@ -115,25 +115,25 @@ updated: 2026-12-20
 | `GGT` | `Gamma Glutamyl Transferase` | `LIVER FUNCTION` | `SERUM` | `U/L` | `IU/L` | ×1 | γ-谷氨酰转移酶 |
 | `BILI` | `Bilirubin` | `LIVER FUNCTION` | `SERUM` | `umol/L` | `mg/dL` | ×17.104 | 总胆红素（勿自造 `TBIL`） |
 | `BILDIR` | `Direct Bilirubin` | `LIVER FUNCTION` | `SERUM` | `umol/L` | `mg/dL` | ×17.104 | 直接/结合胆红素 |
-| `BILIIND` | `Indirect Bilirubin` | `LIVER FUNCTION` | `SERUM` | `umol/L` | `mg/dL` | ×17.104 | 间接/非结合胆红素 |
+| `BILIND` | `Indirect Bilirubin` | `LIVER FUNCTION` | `SERUM` | `umol/L` | `mg/dL` | ×17.104 | 间接/非结合胆红素 |
 | `PROT` | `Protein` | `LIVER FUNCTION` | `SERUM` | `g/L` | `g/dL` | ×10 | 总蛋白 |
 | `ALB` | `Albumin` | `LIVER FUNCTION` | `SERUM` | `g/L` | `g/dL` | ×10 | 白蛋白（IG Ex1 为 `g/L → g/dL` ÷10） |
-| `GLOB` | `Globulin` | `LIVER FUNCTION` | `SERUM` | `g/L` | `g/dL` | ×10 | 球蛋白 |
-| `ALBGLOB` | `Albumin/Globulin` | `LIVER FUNCTION` | `SERUM` | `ratio` | 无单位 | ×1 | 白球比（A/G）⚠️ 核对 CT 版本 |
+| `GLOBUL` | `Globulin` | `LIVER FUNCTION` | `SERUM` | `g/L` | `g/dL` | ×10 | 球蛋白 |
+| `ALBGLOB` | `Albumin/Globulin` | `LIVER FUNCTION` | `SERUM` | `RATIO` | 无单位 | ×1 | 白球比（A/G）⚠️ 核对 CT 版本 |
 | `PREALB` | `Prealbumin` | `LIVER FUNCTION` | `SERUM` | `mg/L` | `mg/dL` | ×10 | 前白蛋白 |
-| `BILEAC` | `Bile Acids` | `LIVER FUNCTION` | `SERUM` | `umol/L` | `ug/mL` | 按分子类型 | 总胆汁酸 ⚠️ 核对 CT 版本 |
+| `BILEAC` | `Bile Acid` | `LIVER FUNCTION` | `SERUM` | `umol/L` | `ug/mL` | 按分子类型 | 总胆汁酸 ⚠️ 核对 CT 版本 |
 
 #### (b) 肾功能 Renal Function（7 项）
 
 | `LBTESTCD` | `LBTEST` | `LBSCAT` | 常用 `LBSPEC` | SI 标准单位 | 传统单位 | 换算系数（传统 → SI） | 中文名 / 避坑 |
 |---|---|---|---|---|---|---|---|
 | `CREAT` | `Creatinine` | `RENAL FUNCTION` | `SERUM` | `umol/L` | `mg/dL` | ×88.4 | 血肌酐 |
-| `UREA` | `Urea` | `RENAL FUNCTION` | `SERUM` | `mmol/L` | `mg/dL` | `Urea mg/dL → mmol/L`: ×0.1665 | 尿素（⚠️ 与 `BUN` 分子不同） |
-| `BUN` | `Blood Urea Nitrogen` | `RENAL FUNCTION` | `SERUM` | `mmol/L` | `mg/dL` | `BUN mg/dL → mmol/L`: ×0.357 | 血尿素氮 |
+| `UREA` | `Urea` | `RENAL FUNCTION` | `SERUM` | `mmol/L` | `mg/dL` | `Urea mg/dL → mmol/L`: ×0.1665 | 尿素（⚠️ 与 `UREAN`/`BUN` 分子不同） |
+| `UREAN` | `Urea Nitrogen` | `RENAL FUNCTION` | `SERUM` | `mmol/L` | `mg/dL` | `BUN mg/dL → mmol/L`: ×0.357 | 血尿素氮（勿写 `BUN`） |
 | `URATE` | `Urate` | `RENAL FUNCTION` | `SERUM` | `umol/L` | `mg/dL` | ×59.48 | 尿酸（勿自造 `UA`） |
-| `EGFR` | `Glomerular Filtration Rate, Estimated` | `RENAL FUNCTION` | `SERUM` | `mL/min/1.73m2` | `mL/min/1.73m2` | ×1 | 估算肾小球滤过率；公式写 `LBANMETH` |
+| `GFRE` | `Glomerular Filtration Rate, Estimated` | `RENAL FUNCTION` | `SERUM` | `mL/min/1.73 m2` | `mL/min/1.73 m2` | ×1 | 估算肾小球滤过率（勿误写为肿瘤靶标 `EGFR`；按 BSA 校正见 `GFRBSA`）；公式写 `LBANMETH` |
 | `CREATCLR` | `Creatinine Clearance` | `RENAL FUNCTION` | `SERUM` / `URINE` | `mL/min` | `mL/min` | ×1 | 肌酐清除率；公式写 `LBANMETH` |
-| `CYSTANC` | `Cystatin C` | `RENAL FUNCTION` | `SERUM` | `mg/L` | `mg/L` | ×1 | 胱抑素 C |
+| `CYSTATC` | `Cystatin C` | `RENAL FUNCTION` | `SERUM` | `mg/L` | `mg/L` | ×1 | 胱抑素 C |
 
 #### (c) 电解质 Electrolytes（8 项）
 
@@ -153,23 +153,23 @@ updated: 2026-12-20
 | `LBTESTCD` | `LBTEST` | `LBSCAT` | 常用 `LBSPEC` | SI 标准单位 | 传统单位 | 换算系数（传统 → SI） | 中文名 / 避坑 |
 |---|---|---|---|---|---|---|---|
 | `GLUC` | `Glucose` | `METABOLIC` | `SERUM` / `PLASMA` | `mmol/L` | `mg/dL` | ×0.0555 | 血糖（常配 `LBFAST`） |
-| `HBA1C` | `Hemoglobin A1C` | `METABOLIC` | `WHOLE BLOOD` | `%` | `mmol/mol` | `(x×0.09148)+2.152` | 糖化血红蛋白 |
+| `HBA1C` | `Hemoglobin A1C` | `METABOLIC` | `WHOLE BLOOD` | `mmol/mol` | `%` | `(x-2.152)×10.93`（反向 `mmol/mol → %`: `(x×0.09148)+2.152`） | 糖化血红蛋白（IFCC SI 为 `mmol/mol`，NGSP 常用 `%`） |
 | `INSULIN` | `Insulin` | `METABOLIC` | `SERUM` | `pmol/L` | `uIU/mL` | ×6.945 | 胰岛素 |
-| `FRUCTOS` | `Fructosamine` | `METABOLIC` | `SERUM` | `umol/L` | `umol/L` | ×1 | 果糖胺 |
+| `FRUCT` | `Fructosamine` | `METABOLIC` | `SERUM` | `umol/L` | `umol/L` | ×1 | 果糖胺 |
 | `LDH` | `Lactate Dehydrogenase` | `ENZYMES` | `SERUM` | `U/L` | `IU/L` | ×1 | 乳酸脱氢酶 |
 | `CK` | `Creatine Kinase` | `ENZYMES` | `SERUM` | `U/L` | `IU/L` | ×1 | 肌酸激酶（勿写 `CPK`） |
 | `CKMB` | `Creatine Kinase MB` | `CARDIAC` | `SERUM` | `ug/L`（质量） / `U/L`（活性） | `ng/mL` | `ng/mL → ug/L` ×1 | 肌酸激酶同工酶 MB |
 | `AMYLASE` | `Amylase` | `PANCREATIC` | `SERUM` | `U/L` | `IU/L` | ×1 | 淀粉酶 |
-| `LIPASE` | `Triacylglycerol Lipase` | `PANCREATIC` | `SERUM` | `U/L` | `IU/L` | ×1 | 脂肪酶（注意官方全称） |
+| `LIPASET` | `Lipase` | `PANCREATIC` | `SERUM` | `U/L` | `IU/L` | ×1 | 脂肪酶（注意官方全称） |
 | `TROPONI` | `Troponin I` | `CARDIAC` | `SERUM` / `PLASMA` | `ng/L` | `ng/mL` | ×1000（或保持 `ug/L`） | 肌钙蛋白 I |
 | `TROPONT` | `Troponin T` | `CARDIAC` | `SERUM` / `PLASMA` | `ng/L` | `ng/mL` | ×1000 | 高敏法配 `LBTMTHSN` |
-| `MYOGLOB` | `Myoglobin` | `CARDIAC` | `SERUM` / `PLASMA` | `ug/L` | `ng/mL` | ×1 | 肌红蛋白 |
+| `MGB` | `Myoglobin` | `CARDIAC` | `SERUM` / `PLASMA` | `ug/L` | `ng/mL` | ×1 | 肌红蛋白 |
 | `BNP` | `Brain Natriuretic Peptide` | `CARDIAC` | `PLASMA` | `ng/L` | `pg/mL` | ×1 | 脑钠肽 |
-| `NTPROBNP` | `Pro-B-Type Natriuretic Peptide N-Term` | `CARDIAC` | `SERUM` / `PLASMA` | `ng/L` | `pg/mL` | ×1 | N 端脑钠肽前体 ⚠️ 核对 CT |
+| `BNPPRONT` | `N-Terminal ProB-type Natriuretic Peptide` | `CARDIAC` | `SERUM` / `PLASMA` | `ng/L` | `pg/mL` | ×1 | N 端脑钠肽前体 ⚠️ 核对 CT |
 | `CRP` | `C Reactive Protein` | `INFLAMMATION` | `SERUM` | `mg/L` | `mg/dL` | ×10 | C 反应蛋白（高敏法见 Ex1） |
 | `FERRITIN` | `Ferritin` | `IRON` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 铁蛋白 |
 | `IRON` | `Iron` | `IRON` | `SERUM` | `umol/L` | `ug/dL` | ×0.1791 | 血清铁 |
-| `TIBC` | `Total Iron Binding Capacity` | `IRON` | `SERUM` | `umol/L` | `ug/dL` | ×0.1791 | 总铁结合力 |
+| `IBCT` | `Total Iron Binding Capacity` | `IRON` | `SERUM` | `umol/L` | `ug/dL` | ×0.1791 | 总铁结合力 |
 
 ### 2.3 凝血（Coagulation，8 项）
 
@@ -177,13 +177,13 @@ updated: 2026-12-20
 
 | `LBTESTCD` | `LBTEST` | `LBCAT` | 常用 `LBSPEC` | SI 标准单位 | 传统单位 | 换算系数（传统 → SI） | 中文名 / 避坑 |
 |---|---|---|---|---|---|---|---|
-| `PT` | `Prothrombin Time` | `COAGULATION` | `PLASMA` | `s`（或 `sec`） | `sec` | ×1 | 凝血酶原时间（全库统一 `s`/`sec`） |
-| `INR` | `Prothrombin Intl. Normalized Ratio` | `COAGULATION` | `PLASMA` | `ratio`（或空） | 无单位 | ×1 | 国际标准化比值 |
-| `APTT` | `Activated Partial Thromboplastin Time` | `COAGULATION` | `PLASMA` | `s`（或 `sec`） | `sec` | ×1 | 活化部分凝血活酶时间 |
-| `TT` | `Thrombin Time` | `COAGULATION` | `PLASMA` | `s`（或 `sec`） | `sec` | ×1 | 凝血酶时间 |
+| `PT` | `Prothrombin Time` | `COAGULATION` | `PLASMA` | `s` | `s`（同义词 `sec`） | ×1 | 凝血酶原时间（CT 标准值为 `s`） |
+| `INR` | `Prothrombin Intl. Normalized Ratio` | `COAGULATION` | `PLASMA` | `RATIO`（或空） | 无单位 | ×1 | 国际标准化比值 |
+| `APTT` | `Activated Partial Thromboplastin Time` | `COAGULATION` | `PLASMA` | `s` | `s`（同义词 `sec`） | ×1 | 活化部分凝血活酶时间 |
+| `TT` | `Thrombin Time` | `COAGULATION` | `PLASMA` | `s` | `s`（同义词 `sec`） | ×1 | 凝血酶时间 |
 | `FIBRINO` | `Fibrinogen` | `COAGULATION` | `PLASMA` | `g/L` | `mg/dL` | ×0.01 | 纤维蛋白原 |
 | `DDIMER` | `D-Dimer` | `COAGULATION` | `PLASMA` | `mg/L` | `ug/mL` / `ng/mL` | `ug/mL → mg/L` ×1 | D-二聚体（⚠️ 区分 FEU 与 DDU） |
-| `ATIII` | `Antithrombin III` | `COAGULATION` | `PLASMA` | `%` | `%` | ×1 | 抗凝血酶 III ⚠️ 核对 CT |
+| `ANTHRMA` | `Antithrombin Activity` | `COAGULATION` | `PLASMA` | `%` | `%` | ×1 | 抗凝血酶 III 活性（抗原测定见 `ANTHRMAG`） |
 | `FDP` | `Fibrin Degradation Products` | `COAGULATION` | `PLASMA` | `mg/L` | `ug/mL` | ×1 | 纤维蛋白降解产物 |
 
 ### 2.4 尿常规与尿检（Urinalysis，20 项）
@@ -201,13 +201,13 @@ updated: 2026-12-20
 | `BILI` | `Bilirubin` | `URINALYSIS` | `URINE` | 定性 | 定性 | — | 尿胆红素 |
 | `UROBIL` | `Urobilinogen` | `URINALYSIS` | `URINE` | `umol/L` 或定性 | `mg/dL` | `mg/dL → umol/L` ×16.9 | 尿胆原 |
 | `NITRITE` | `Nitrite` | `URINALYSIS` | `URINE` | `NEGATIVE`/`POSITIVE` | 定性 | — | 尿亚硝酸盐 |
-| `LEUKEST` | `Leukocyte Esterase` | `URINALYSIS` | `URINE` | 定性 | 定性 | — | 尿白细胞酯酶 |
+| `LEUKASE` | `Leukocyte Esterase` | `URINALYSIS` | `URINE` | 定性 | 定性 | — | 尿白细胞酯酶 |
 | `RBC` | `Erythrocytes` | `URINALYSIS` / `MICROSCOPY` | `URINE` | `/HPF` 或 `10^6/L` | `/HPF` | — | 尿镜检红细胞 |
 | `WBC` | `Leukocytes` | `URINALYSIS` / `MICROSCOPY` | `URINE` | `/HPF` 或 `10^6/L` | `/HPF` | — | 尿镜检白细胞 |
-| `EPICELL` | `Epithelial Cells` | `URINALYSIS` / `MICROSCOPY` | `URINE` | `/HPF` | `/HPF` | — | 尿上皮细胞 |
+| `EPIC` | `Epithelial Cells` | `URINALYSIS` / `MICROSCOPY` | `URINE` | `/HPF` | `/HPF` | — | 尿上皮细胞 |
 | `CASTS` | `Casts` | `URINALYSIS` / `MICROSCOPY` | `URINE` | `/LPF` | `/LPF` | — | 尿管型 |
 | `BACT` | `Bacteria` | `URINALYSIS` / `MICROSCOPY` | `URINE` | 定性 / `/HPF` | 定性 | — | 尿镜检细菌（培养放 [[MB_微生物学样本]]） |
-| `CRYSTAL` | `Crystals` | `URINALYSIS` / `MICROSCOPY` | `URINE` | 定性 / `/HPF` | 定性 | — | 尿结晶 |
+| `CRYSTALS` | `Crystals` | `URINALYSIS` / `MICROSCOPY` | `URINE` | 定性 / `/HPF` | 定性 | — | 尿结晶 |
 | `CREAT` | `Creatinine` | `URINALYSIS` | `URINE` | `mmol/L` | `mg/dL` | ×0.0884 | 尿肌酐 |
 | `ALBCREAT` | `Albumin/Creatinine` | `URINALYSIS` | `URINE` | `mg/mmol` | `mg/g` | ×0.113 | 尿白蛋白/肌酐比 ⚠️ 核对 CT |
 
@@ -221,14 +221,14 @@ updated: 2026-12-20
 | **血脂** | `TRIG` | `Triglycerides` | `SERUM` | `mmol/L` | `mg/dL` | ×0.01129 | 甘油三酯（空腹采血） |
 | **甲状腺** | `TSH` | `Thyrotropin` | `SERUM` | `mIU/L` | `uIU/mL` | ×1 | 促甲状腺激素 |
 | **甲状腺** | `T3` | `Triiodothyronine` | `SERUM` | `nmol/L` | `ng/dL` | ×0.01536 | 总 T3 |
-| **甲状腺** | `T3FR` | `Free Triiodothyronine` | `SERUM` | `pmol/L` | `pg/mL` | ×1.536 | 游离 T3 |
-| **甲状腺** | `T4` | `Total Thyroxine` | `SERUM` | `nmol/L` | `ug/dL` | ×12.871 | 总 T4 |
-| **甲状腺** | `T4FR` | `Free Thyroxine` | `SERUM` | `pmol/L` | `ng/dL` | ×12.871 | 游离 T4 |
+| **甲状腺** | `T3FR` | `Triiodothyronine, Free` | `SERUM` | `pmol/L` | `pg/mL` | ×1.536 | 游离 T3 |
+| **甲状腺** | `T4` | `Thyroxine` | `SERUM` | `nmol/L` | `ug/dL` | ×12.871 | 总 T4 |
+| **甲状腺** | `T4FR` | `Thyroxine, Free` | `SERUM` | `pmol/L` | `ng/dL` | ×12.871 | 游离 T4 |
 | **免疫** | `IGG` | `Immunoglobulin G` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 免疫球蛋白 G |
 | **免疫** | `IGA` | `Immunoglobulin A` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 免疫球蛋白 A |
 | **免疫** | `IGM` | `Immunoglobulin M` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 免疫球蛋白 M |
 | **免疫** | `IGE` | `Immunoglobulin E` | `SERUM` | `IU/mL` | `IU/mL` | ×1 | 总 IgE（过敏原特异性 IgE 放 [[IS_免疫原性样本评估]]） |
-| **免疫** | `RHFAC` | `Rheumatoid Factor` | `SERUM` | `IU/mL` | `IU/mL` | ×1 | 类风湿因子 |
+| **免疫** | `RHFAC` | `Rheumatoid Factor` | `SERUM` | `IU/mL` | `IU/mL` | ×1 | 类风湿因子（⚠️ 参考 `IS` `C120525 / C120526`） |
 | **免疫** | `C3` | `Complement C3` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 补体 C3 |
 | **免疫** | `C4` | `Complement C4` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 补体 C4 |
 | **血清学** | `HBSAG` | `Hepatitis B Virus Surface Antigen` | `SERUM` | 定性 / `IU/mL` | 定性 | — | 乙肝表面抗原 ⚠️ `LB` vs `MB` |
@@ -241,11 +241,11 @@ updated: 2026-12-20
 | **病毒学** | `HBVDNA` | `Hepatitis B Virus DNA` | `PLASMA` / `SERUM` | `IU/mL` | `copies/mL` | 依试剂盒 | 乙肝 DNA ⚠️ 优先评估放 [[MB_微生物学样本]] |
 | **病毒学** | `HCVRNA` | `Hepatitis C Virus RNA` | `PLASMA` / `SERUM` | `IU/mL` | `IU/mL` | ×1 | 丙肝 RNA ⚠️ 优先评估放 [[MB_微生物学样本]] |
 | **妊娠** | `HCG` | `Choriogonadotropin Beta` | `URINE` / `SERUM` | 定性 / `IU/L` | `mIU/mL` | ×1 | 妊娠试验（IG Ex3） |
-| **肿瘤标志物** | `AFP` | `Alpha-Fetoprotein` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 甲胎蛋白 |
+| **肿瘤标志物** | `AFP` | `Alpha Fetoprotein` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 甲胎蛋白 |
 | **肿瘤标志物** | `CEA` | `Carcinoembryonic Antigen` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 癌胚抗原 |
-| **肿瘤标志物** | `CA125` | `Cancer Antigen 125` | `SERUM` | `U/mL` | `U/mL` | ×1 | 糖类抗原 125 |
-| **肿瘤标志物** | `CA199` | `Cancer Antigen 19-9` | `SERUM` | `U/mL` | `U/mL` | ×1 | 糖类抗原 19-9 |
-| **肿瘤标志物** | `CA153` | `Cancer Antigen 15-3` | `SERUM` | `U/mL` | `U/mL` | ×1 | 糖类抗原 15-3 |
+| **肿瘤标志物** | `CA125AG` | `Cancer Antigen 125` | `SERUM` | `U/mL` | `U/mL` | ×1 | 糖类抗原 125 |
+| **肿瘤标志物** | `CA19_9AG` | `Cancer Antigen 19-9` | `SERUM` | `U/mL` | `U/mL` | ×1 | 糖类抗原 19-9 |
+| **肿瘤标志物** | `CA15_3AG` | `Cancer Antigen 15-3` | `SERUM` | `U/mL` | `U/mL` | ×1 | 糖类抗原 15-3 |
 | **肿瘤标志物** | `PSA` | `Prostate Specific Antigen` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 前列腺特异性抗原（IG Ex1） |
 
 > [!warning] 感染学与病毒学域边界提醒
@@ -330,7 +330,10 @@ Extensible = **Yes**。注意 `LBSPEC` 是 LB 域 **Primary Key** 之一！
 
 ---
 
-## 6. `LBSTRESC` 常见定性 / 半定量标准结果（`C102580`）
+## 6. `LBSTRESC` 常见定性 / 半定量标准结果（无单一独立强制 CT）
+
+> [!note] 说明
+> `C102580` 并非现行 CDISC CT 独立官方 Codelist；下表归纳临床常用定性/半定量标准化结果值供参考，实际提交以项目锁定 CT 与 Define-XML 声明为准。
 
 | 类别 | 原始常见写法 (`LBORRES`) | 推荐标准值 (`LBSTRESC`) | 中文含义 | `LBSTRESN` |
 |---|---|---|---|---|
@@ -376,7 +379,7 @@ Extensible = **Yes**。注意 `LBSPEC` 是 LB 域 **Primary Key** 之一！
 | `IU/l`、`iu/L` | `IU/L` | `IU` 与 `L` 必须大写 |
 | `u/L`、`U/l` | `U/L` | `U` 与 `L` 必须大写 |
 | `mm/hr`、`mm/H` | `mm/h` | 核对当期 CT（主流为 `mm/h`） |
-| `SEC`、`seconds` | `sec` 或 `s` | 项目内全库统一选其一 |
+| `SEC`、`seconds`、`sec` | `s` | `UNIT (C71620)` 标准提交值为 `s`（`sec` 仅同义词） |
 
 ---
 

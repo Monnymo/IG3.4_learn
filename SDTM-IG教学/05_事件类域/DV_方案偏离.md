@@ -85,7 +85,7 @@ DV（Protocol Deviations，方案偏离）对应 ICH E3 Section 10.2 对临床�
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | 同一受试者可有多条 |
 | IsReferenceData | `No` | 受试者级数据 |
-| Primary Keys | `STUDYID`, `USUBJID`, `DVTERM`, `DVSTDTC` | 取自 IG 3.4 `ALL_Datasets` 结构 Key（PDF p.19/结构表）；行唯一性另由 `DVSEQ` 保证 |
+| Primary Keys | `STUDYID`, `USUBJID`, `DVTERM`, `DVSTDTC` | 取自 IG 3.4 `ALL_Datasets` 结构 Key（PDF p.18/结构表）；行唯一性另由 `DVSEQ` 保证 |
 | 排序建议 | `USUBJID`, `DVSEQ`（或 `USUBJID`, `DVSTDTC`, `DVSEQ`） | |
 | 配套数据集 | `SUPPDV`（`suppdv.xpt`） | 存放重大/轻微标志、纠正措施、发现日期等补充信息；有则交、无则不交 |
 | 标准变量总数 | **16 个** | **Req 5 / Exp 0 / Perm 11**；**Char 12 / Num 4**（`DVSEQ`/`TAETORD`/`DVSTDY`/`DVENDY` 为 Num） |
@@ -102,7 +102,7 @@ DV 规范表不含收集/发现日期，但 Assumption 3 允许按需添加任�
 | `DVDTC` | `Date/Time of Collection` | Char | Timing | 方案偏离信息的收集/发现日期时间（ISO 8601），**不可替代 `DVSTDTC`** |
 | `DVDY` | `Study Day of Collection` | Num | Timing | 收集/发现日相对 `DM.RFSTDTC` 的研究日（无第 0 天） |
 
-> [!danger] DV 通常**不使用**的 25 个 Events 类限定词（Assumption 3，v3.4 勘误）
+> [!danger] DV 通常**不使用**的 24 个 Events 类限定词（Assumption 3，v3.4 勘误）
 > `--PRESP`, `--OCCUR`, `--STAT`, `--REASND`, `--BODSYS`, `--LOC`, `--SEV`, `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--PATT`, `--OUT`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--CONTRT`, `--TOXGR`。（注：原文 `p.179` 列出以上 24 个词干，严禁给 DV 自造 `DVSEV`、`DVSER`、`DVACN`、`DVREL`、`DVOCCUR`。）
 
 ---
@@ -353,7 +353,7 @@ run;
 | **`DVENDY` Variable Label** | `Study Day of End of Observation` | **`Study Day of End of Deviation Event`**（与 `DVSTDY` 保持一致） | **必改**：同步更新 `Variables` Spec、Define-XML 与 `dv.xpt` 标签。 |
 | **Assumption 3 措辞勘误** | 误写引用 Findings qualifiers | **修正为引用 Events general observation-class qualifiers** | 更新 Spec/文档参考依据。 |
 | **ISO 8601 格式说明** | 笼统写 `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** | 同步更新 Variables Spec 格式列与 Define-XML。 |
-| **数据集结构 / 变量数量 / Key** | 16 变量、Req 5 / Perm 11、`STUDYID, USUBJID, DVTERM, DVSTDTC` | 不变 | 无需改动结构；TS 中更新 `SDTMIGVER=3.4`、`SDTMVER=2.0`。 |
+| **数据集结构 / 变量数量 / Key** | 16 变量、Req 5 / Perm 11、`STUDYID, USUBJID, DVTERM, DVSTDTC` | 不变 | 无需改动结构；TS 中更新 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 

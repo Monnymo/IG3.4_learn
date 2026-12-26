@@ -1,0 +1,64 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,MS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库一致。
+2,MS,DOMAIN,Domain Abbreviation,Char,2,MS,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""MS""。"
+3,MS,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Globally unique subject identifier. 必须存在于 DM。
+4,MS,NHOID,Non-host Organism ID,Char,60,,Identifier,Perm,Assigned / Vendor,Standard,Sponsor-defined identifier for a non-host organism; only used when organism is the subject of the TEST（如 ENTEROCOCCUS FAECALIS、A/California/7/2009 (H1N1)）. 仅填试验前已知身份，不可作结果限定词；可与 OI.NHOID 关联。
+5,MS,MSSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number to ensure uniqueness of records within a dataset for a subject. May be any valid number (including decimals).
+6,MS,MSGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Vendor,Standard,"Optional group identifier within a domain (e.g., 将同一菌同一药的 MIC/DIAZOINH 与定性 MICROSUS 解释编组，见 Ex1/Ex2)。v3.2 为 Exp，v3.3 起降为 Perm，不用于跨域连接。"
+7,MS,MSREFID,Reference ID,Char,40,,Identifier,Perm,Vendor / CRF,Standard,"Optional internal or external identifier (e.g., culture/isolate ID). 关联 MB.MBREFID / BE.BEREFID / RELSPEC.REFID。"
+8,MS,MSSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Sponsor-defined reference number (CRF line identifier or operational database ID).
+9,MS,MSLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (1:1 or 1:many). 如 Ex3 RELREC 连接 BE.BELNKID；或连接 GF 耐药突变记录。
+10,MS,MSTESTCD,Short Name of Assessment,Char,8,(MSTESTCD),Topic,Req,Assigned / Vendor,Standard,"Short character value (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: MIC, MICROSUS, DIAZOINH."
+11,MS,MSTEST,Name of Assessment,Char,40,(MSTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Verbatim name of the test or examination (<=40 chars). Examples: Minimum Inhibitory Concentration, Microbial Susceptibility, Diameter of the Zone of Inhibition."
+12,MS,MSAGENT,Agent Name,Char,60,,Variable Qualifier,Exp,Vendor / Protocol,Standard,"Name of the agent for which resistance is tested (phenotypic or genotypic). Examples: Penicillin, Amoxicillin, Rifampicin, Sponsor Drug."
+13,MS,MSCONC,Agent Concentration,Num,8,,Variable Qualifier,Perm,Vendor / Protocol,Standard,Numeric concentration of agent listed in MSAGENT. 仅定性表型药敏使用；定量药敏（MIC/DIAZOINH）及基因型 NAAT 药敏留空。
+14,MS,MSCONCU,Agent Concentration Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / Protocol,Standard,"Units for value of agent concentration listed in MSCONC (e.g., mg/L, ug/mL, ug/dL)."
+15,MS,MSTSTDTL,"Measurement, Test or Examination Detail",Char,40,,Variable Qualifier,Perm,Assigned / Vendor,Standard,Further description of MSTESTCD and MSTEST.
+16,MS,MSCAT,Category,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a category of MSTEST values.
+17,MS,MSSCAT,Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a further categorization of MSCAT values.
+18,MS,MSORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / CRF,Standard,Result of the measurement or finding as originally received or collected (S/I/R 或 MIC/抑菌圈直径原值).
+19,MS,MSORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,"Unit for MSORRES (e.g., ug/mL, mg/L, mm)."
+20,MS,MSSTRESC,Result or Finding in Standard Format,Char,200,,Result Qualifier,Exp,Derived,Standard,"All findings copied or derived from MSORRES in standard format/units (e.g., NONE/NEG/NEGATIVE -> NEGATIVE). Numeric results also stored in MSSTRESN."
+21,MS,MSSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Used for continuous or numeric results in standard format; copied from MSSTRESC. 定性 S/I/R 或含 </>/<= 字符结果留空。
+22,MS,MSSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,"Standardized units used for MSSTRESC and MSSTRESN (e.g., mol/L, mg/L)."
+23,MS,MSNRIND,Normal/Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Derived / Vendor,Standard,"Indicates value outside normal/reference range (e.g., Y, N, HIGH, LOW, NORMAL, ABNORMAL)."
+24,MS,MSRESCAT,Result Category,Char,40,(MSRESCAT),Variable Qualifier,Perm,Assigned / Vendor,Standard,v3.2 曾用于将数值 MIC 分类为 S/I/R；v3.3 起明确不再用于此目的（S/I/R 直接放 MSORRES/MSSTRESC 的 MICROSUS 行），Core 由 Exp 改为 Perm。
+25,MS,MSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,Vendor / CRF,Standard,"Null or ""NOT DONE"". Indicates test not done or attempted without generating a result."
+26,MS,MSREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,Vendor / CRF,Standard,"Reason not done. Used in conjunction with MSSTAT=""NOT DONE""."
+27,MS,MSXFN,External File Path,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,Filename for an external file.
+28,MS,MSNAM,Laboratory/Vendor Name,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,"Name or identifier of the vendor (e.g., laboratory) that provided the test results."
+29,MS,MSLOINC,LOINC Code,Char,20,,Synonym Qualifier,Perm,Assigned / Vendor,Standard,LOINC code for the topic variable.
+30,MS,MSSPEC,Specimen Material Type,Char,40,(SPECTYPE),Record Qualifier,Perm,CRF / Vendor,Standard,"Defines the type of specimen used for a measurement (e.g., SPUTUM, LAVAGE FLUID)."
+31,MS,MSSPCCND,Specimen Condition,Char,40,(SPECCOND),Record Qualifier,Perm,Vendor / CRF,Standard,"Defines the condition of the specimen (e.g., CLOUDY)."
+32,MS,MSLOC,Location Used for the Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF / Vendor,Standard,"Anatomical location of the subject relevant to the collection of the measurement (e.g., STOMACH)."
+33,MS,MSLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Laterality qualifier (RIGHT, LEFT, BILATERAL)."
+34,MS,MSDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Standard,"Directionality qualifier (ANTERIOR, LOWER, PROXIMAL)."
+35,MS,MSMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Perm,Vendor / CRF,Standard,"Method of the test or examination (e.g., EPSILOMETER, MACRO BROTH DILUTION, DISK DIFFUSION, ANTIBIOTIC AGAR SCREEN, NUCLEIC ACID AMPLIFICATION TEST)."
+36,MS,MSANMETH,Analysis Method,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,Analysis method applied to obtain a summarized/secondary-processed result (不同于 MSMETHOD).
+37,MS,MSLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Operationally derived indicator for last non-missing value prior to DM.RFXSTDTC. ""Y"" or null."
+38,MS,MSBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicator used to identify a baseline value (""Y"" or null). Retained for backward compatibility; authoritative baseline is in ADaM."
+39,MS,MSFAST,Fasting Status,Char,1,(NY),Record Qualifier,Perm,CRF / Vendor,Standard,"Valid values: Y, N, U, or null if not relevant."
+40,MS,MSDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Used to indicate a derived record (""Y"" or null)."
+41,MS,MSEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of the person who provided a subjective evaluation (e.g., ADJUDICATION COMMITTEE, INDEPENDENT ASSESSOR, MICROSCOPIST)."
+42,MS,MSEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,CRF / Vendor,Standard,"Distinguishes multiple evaluators with the same role in MSEVAL (e.g., RADIOLOGIST1, RADIOLOGIST2)."
+43,MS,MSACPTFL,Accepted Record Flag,Char,1,(NY),Record Qualifier,Perm,Derived / Assigned,Standard,"When >1 assessor evaluates a result, flags the accepted record (""Y"" or null)."
+44,MS,MSLLOQ,Lower Limit of Quantitation,Num,8,,Variable Qualifier,Perm,Vendor,Standard,Lower limit of quantitation for an assay. Units will be those used for MSSTRESU.
+45,MS,MSULOQ,Upper Limit of Quantitation,Num,8,,Variable Qualifier,Perm,Vendor,Standard,Upper limit of quantitation for an assay. Units will be those used for MSSTRESU.
+46,MS,MSREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,Vendor / Derived,Standard,Incidence number of a test repeated within a given timeframe for the same test.
+47,MS,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting."
+48,MS,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of a clinical encounter.
+49,MS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,TV / Derived,Standard,Planned study day of VISIT (integer).
+50,MS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Planned order of the element within the arm in which the specimen was collected.
+51,MS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,Epoch associated with the date/time at which the specimen was collected.
+52,MS,MSDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Standard,Collection date and time of specimen（注意 MS 规范表中 Core 为 Perm，不同于 MB.MBDTC 的 Exp！）。
+53,MS,MSDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day of visit/collection/exam relative to DM.RFSTDTC（无第 0 天）。
+54,MS,MSDUR,Duration,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,"Collected duration of an event, intervention, or finding. Used only if collected on the CRF and not derived."
+55,MS,MSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,Text description of time when a measurement or observation should be taken.
+56,MS,MSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,Numeric version of planned time point used in sorting.
+57,MS,MSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,Planned elapsed time relative to MSTPTREF as ISO 8601 duration.
+58,MS,MSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of the fixed reference point referred to by MSELTM, MSTPTNUM, and MSTPT (e.g., PREVIOUS DOSE)."
+59,MS,MSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by MSTPTREF.
+60,MS,MSEVLINT,Evaluation Interval,Char,20,ISO 8601 duration or interval,Timing,Perm,CRF / Protocol,Standard,"Duration of interval associated with an observation (e.g., -P2M for past 2 months before assessment). SDTM v2.0 规范变量，v3.4 保留在表中。"
+61,MS,MSEVINTX,Evaluation Interval Text,Char,60,,Timing,Perm,CRF,Standard,"Evaluation interval text when not representable in ISO 8601 (e.g., LIFETIME, LAST NIGHT, RECENTLY, OVER THE LAST FEW WEEKS)."
+3.1,MS,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / CRF,Additional (Ex3),未列入 61 变量规范表，但在 Ex3 Rows 3-4 示范表中使用：指向 DI 域的 NAAT 检测设备/试剂盒标识（如 ABC765）。
+9.1,MS,MSLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned,Additional (Ex1),未列入 61 变量规范表，但在 Ex1 示范表及 RELREC 中使用：将多条 MS 记录（MANY）连回 MB.MBLNKID（ONE）。

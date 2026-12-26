@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 研究参考
   - OI
+  - Spec参考
 category: 研究参考
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -12,201 +13,145 @@ related:
   - "[[00_SDTM教程总索引]]"
   - "[[MB_微生物学样本]]"
   - "[[MS_微生物药敏]]"
-  - "[[MI_显微镜发现]]"
+  - "[[GF_基因组学发现]]"
   - "[[IS_免疫原性样本评估]]"
+  - "[[MI_显微镜发现]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
+  - "[[DI_器械标识]]"
+  - "[[PB_药物基因组生物标志物标识]]"
   - "[[10_版本差异_v3.3与v3.4]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # OI 非宿主生物标识（Non-host Organism Identifiers）
 
-> 一句话：OI 是“微生物/寄生虫的分类学名册”——给研究里出现的每个非宿主生物（细菌、病毒、真菌、寄生虫等）一个稳定的 `NHOID`，再逐行登记它被鉴定到了哪几个分类层级；受试者样本里“查到了什么”不写在 OI，而写在 MB/MS 等发现类域，用 `NHOID` 指回来。
->
-> 读者定位：零基础。读完能看懂 OI 的 7 个变量、能判断一个生物该不该建 `NHOID`、能理解“为什么分类只到种、种以下怎么办”、能避免把 OI 写成受试者级数据集。
->
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）。OI 在 v3.4 为 7 个变量的研究参考结构，v3.3 仅作对照，见第 8 节。
+> [!summary] 定位：写 OI Spec 的单点参考手册（无需再翻 IG 3.4）
+> - **`OI` 是 SDTMIG v3.4 主 IG 第 9 章唯一收录规范表的 Study Reference（研究参考）域**（Section 9.2，PDF pp. 441–443；`DI` 为外部引用 `SDTMIG-MD`，`PB` 已随 `SDTMIG-PGx` 移除）。
+> - 本质是**非宿主生物（病毒、细菌、真菌、寄生虫及正常菌群等）的分类学名册**：无 `USUBJID`，**IG §3.2.1 官方示例主键列为 `NHOID, OISEQ`**（PDF p. 20，未写出 `STUDYID`；但 `OI` 第 1 列仍包含 **`STUDYID`=`Req`**，真正不含的是 **`USUBJID`**）。
+> - **全部 7 个标准变量均为 `Req`**（Char 6 / Num 1，仅 `OISEQ` 为 Num），采用 **`OIPARMCD` / `OIPARM` / `OIVAL` 纵表结构**按分类层级由粗到细逐行展开；**严禁添加规范表之外的变量**（Assumption 5）。
+> - **高频坑位**：SDTMIG v3.4 **`MB` Assumption 4 明确禁止在 `MB` 使用 `NHOID`**；真正通过 `NHOID` 关联 `OI` 的发现类域是 **`MS`、`GF`、`IS`**。
+> - Excel 可直接复制粘贴的 Spec 模板：[OI_Variables_IG34.csv](../11_Spec模板库/OI_Variables_IG34.csv)（UTF-8 with BOM，7 个标准变量全量元数据）。
 
-分类：研究参考 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[MB_微生物学样本]]、[[MS_微生物药敏]]、[[MI_显微镜发现]]、[[IS_免疫原性样本评估]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-OI（Non-host Organism Identifiers）属于 **Study Reference（研究参考）** 数据集。它只做一件事：**登记非宿主生物的分类学身份**。
-
-v3.4 原文对它的定义是：OI 用于存储微生物或寄生虫的分类学命名层级，这些生物要么是在研究过程中实验确定的，要么是研究前已知的（例如作为参考株使用的实验室菌株）。
-
-### 1.1 为什么需要单独的 OI
-
-生物的生物学分类通常只稳定到 **species（种）** 这个层级。种以下的命名（亚型、株、群、基因型等）没有全球统一的标准，而且高度依赖具体生物。比如：
-
-- HIV 可以分到 group（M/N/O）、subtype（A/B/C…）；
-- HCV 可以分到 genotype（1/2/3…）和 subtype（a/b/c…）；
-- 结核分枝杆菌有 spoligotype 这类在特定领域常用的分型术语；
-- 细菌有时只鉴定到属（genus），有时到种（species），有时还带 strain。
-
-如果强行用一个固定字段装“种、亚型、株”，不同研究、不同生物根本装不下。所以 OI 的设计是：**用一组参数（parameter）来描述分类层级，每个层级一行，层级由粗到细排列**。这样既能表达“只鉴定到种”，也能表达“种 + 群 + 亚型”。
-
-### 1.2 什么算 non-host organism
-
-OI 的“非宿主生物”范围比“病原体”宽：
-
-- 病毒（如 HIV、HCV、流感病毒）；
-- 细菌（如 *Klebsiella pneumoniae*、*Mycobacterium tuberculosis*）；
-- 真菌；
-- 寄生虫/原虫；
-- 非致病的正常菌群（如肠道正常菌群）也可以，只要研究需要登记它的分类身份。
-
-**不属于 OI 的内容**：
-
-- **宿主物种**：临床前研究里的小鼠、大鼠、猴子等动物物种，不是 OI 的对象。OI 明确说不能用于 host species identification。
-- **非分类学特征**：药敏（S/I/R、MIC）、生长速度、菌落形态、毒力等，不是“分类学身份”，不能放 OI。药敏进 [[MS_微生物药敏]]，培养/鉴定结果进 [[MB_微生物学样本]]。
-- **受试者的检测结果**：某受试者样本里检出 HIV-1 M 群 C 亚型，这个“检出事实”属于 MB/MS 等发现类域；OI 只登记“HIV-1 M 群 C 亚型”这个生物身份本身。
-
-### 1.3 什么时候需要 OI
-
-- 研究涉及感染性疾病、疫苗、抗微生物药物，需要系统地登记病原体/参考株的分类；
-- 同一生物的分类信息会在多个数据集里被引用（如 MB 的鉴定、MS 的药敏、PF/GF 的基因组发现）；
-- 研究使用了参考株/实验室菌株（如 HCV 参考株 H77），需要把“参考株身份”与“临床分离株身份”区分开；
-- 项目需要让审阅者能通过一个稳定标识（`NHOID`）把“这个菌是什么”与“这个菌发生了什么”关联起来。
-
-### 1.4 什么时候不需要 OI
-
-- 研究里没有非宿主生物数据；
-- 只是做常规临床化验，不涉及微生物分类学；
-- 只关心“阳性/阴性”，不需要登记生物的分类身份；
-- 把 OI 当成“微生物结果表”来用——那是 MB/MS 的职责。
-
-> **零基础提示：OI 和 MB/MS 的分工，像“户口本”和“就诊记录”。**
-> OI 是户口本：登记“HIV-1 / M 群 / C 亚型”这个身份，以及它的 `NHOID`。MB/MS 是就诊记录：写“受试者 ABC-001-001 的样本里查到了这个身份，药敏如何”。就诊记录只写 `NHOID` 指回户口本，不重复抄一整页分类信息。这样同一株菌在多个样本、多个受试者中出现时，分类信息只登记一次。
-
-### 1.5 这类研究参考数据集不是每个项目都需要
-
-OI 是**按需提交**的。没有非宿主生物分类数据，就明确不提交 OI，不要造一个空的 `oi.xpt`。判断标准不是“研究是不是感染科”，而是“项目是否需要登记非宿主生物的分类学身份，并让其他数据集引用它”。
+分类：研究参考 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[MS_微生物药敏]]、[[GF_基因组学发现]]、[[IS_免疫原性样本评估]]、[[MB_微生物学样本]]、[[DI_器械标识]]、[[PB_药物基因组生物标志物标识]]
 
 ---
 
-## 2. 数据集结构
+## 1. OI 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+生物分类通常只稳定到 **species（种）** 层级；种以下的命名（type、group、genotype、subtype、strain、spoligotype 等）缺乏全球统一标准且高度依赖具体生物。因此 `OI` 不设固定列，而是用一组 **`OIPARMCD` / `OIPARM` / `OIVAL` 参数行**灵活表达任意深度、由粗到细的分类学层级。
+
+| ✅ 放 `OI` | ❌ 不放 `OI`（应放哪里） |
 |---|---|
-| 所属类别 | Study Reference（研究参考） |
-| SDTMIG 版本 | v3.4（对应 SDTM v2.0），数据集版本 3.4 |
-| 数据集文件 | `oi.xpt` |
-| 数据集 Label | Non-host Organism Identifiers — Study Reference, Version 1.0 |
-| 结构（one record per …） | **One record per taxon per non-host organism**（每个非宿主生物的每个分类层级一行） |
-| Key | `STUDYID + NHOID + OIPARMCD`（v3.4 结构表）；同一 `NHOID` 下 `OIPARMCD` 唯一，`OISEQ` 只作层级序号/排序，不进入 Key |
-| 是否有 `USUBJID` | **没有**。OI 是研究级数据，不是受试者级数据 |
-| 是否有 `--SEQ` | 没有通用的 `--SEQ`；OI 用 `OISEQ` 表达同一 `NHOID` 内的层级顺序 |
-| 典型记录量级 | 等于“不同生物数 × 每个生物实际鉴定到的层级数”；常见几十条以内 |
-| 排序 | 通常按 `NHOID, OISEQ` 排序 |
-| 变量前缀 | `OI` |
+| 实验中鉴定出的病原体分类层级（HIV、HCV、流感病毒、细菌、真菌、寄生虫） | 宿主物种（小鼠、大鼠、猴等临床前动物物种）→ **明确禁用 `OI`** |
+| 研究前已知的参考株/实验室菌株（如 HCV 参考株 `H77`） | 药敏结果（S/I/R、MIC、抑菌圈）→ [[MS_微生物药敏]] |
+| 非致病的正常菌群（如肠道正常菌群）分类身份 | 培养检测、菌落计数、生长速率、形态特征 → [[MB_微生物学样本]] |
+| 研究跨多域引用同一非宿主生物时，集中登记 `NHOID` | 受试者样本“检出了什么”的观测结果 → `MB`/`MS`/`GF`/`IS` |
+| 需要区分鉴定精细度不同的同属/同型生物（各自独立 `NHOID`） | 非宿主生物的基因突变/测序发现 → [[GF_基因组学发现]] |
 
-**一句话判断“什么进、什么不进”**：这条记录的主题如果是“某个非宿主生物的一个分类层级叫什么”，就进 OI；如果主题是“某个受试者样本里查到了什么、对什么药敏感”，就不进 OI。
-
-**结构上最关键的三点**：
-
-1. **OI 没有 `USUBJID`**。它不是“每个受试者每个菌一行”，而是“每个生物身份每个分类层级一行”。受试者与生物的关联，在 MB/MS 等发现类域里通过 `NHOID` 完成。
-2. **一个 `NHOID` 对应多条 OI 记录**。例如 HIV1MC 有 4 条：Species、Type、Group、Subtype。`NHOID` 是“生物身份”的组标识，`OISEQ` 是组内的层级序号。
-3. **`OISEQ` 按从粗到细递增**。原文要求按 least to most specific 的层级顺序排列，`OISEQ` 递增。不要把最细的亚型放在第 1 行、种放在最后一行。
+> [!note] 零基础类比：`OI` 是“户口本”，`MS` / `GF` / `IS` 是“就诊记录”
+> 户口本登记“HIV-1 / M 群 / C 亚型”这个身份并赋予稳定编号 `HIV1MC`；受试者的检测记录只写 `NHOID = "HIV1MC"` 指回户口本，不重复抄写 4 行分类层级。**没有非宿主生物分类需求时，按需不提交 `oi.xpt`，切勿造空表。**
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-OI 的变量表很短，只有 7 个，而且**全部是 `Req`**。这是 OI 的一个特点：没有 `Exp`、没有 `Perm`，每一列都必须有值。按原文规范表顺序列出如下。
+按 **SDTMIG v3.4 Section 3.2.1（PDF p. 20）与 Section 9.2（PDF p. 441）** 官方定义：
 
-### 3.1 标识类（Identifier）
+| 元数据属性 | 标准取值 | 依据与说明 |
+|---|---|---|
+| Dataset Name | `OI` | 域缩写大写 |
+| Filename | `oi.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Non-host Organism Identifiers` | IG 3.4 Section 3.2.1；Spec 标题为 `Non-host Organism Identifiers — Study Reference` |
+| Class | `Study Reference` | 研究参考（注：Spec 首段文字沿用历史称谓 *special-purpose domain*，但 3.2.1 与标题均归类 `Study Reference`） |
+| Structure | `One record per taxon per non-host organism` | 每个非宿主生物的每个分类层级一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一 `NHOID` 按分类层级多行 |
+| IsReferenceData | `Yes` | 研究级参考数据，**无 `USUBJID`** |
+| **Primary Keys** | **`NHOID, OISEQ`** | **IG 3.4 Section 3.2.1 官方示例主键列（未列出 `STUDYID`；但规范表第 1 列含 `STUDYID=Req`，真正不含的是 `USUBJID`）** |
+| 是否有 `USUBJID` | **没有** | 研究级名册，不绑定单个受试者 |
+| 是否有 `--SEQ` | **有 `OISEQ`（`Req`，`Num`）** | 标识同一 `NHOID` 内层级顺序（由粗到细递增） |
+| 排序要求 | 按 `NHOID`、`OISEQ` 递增 | Assumption 4c：由 least specific 到 most specific |
+| 标准变量总数 | **7 个** | **Req 7 / Exp 0 / Perm 0**；**Char 6 / Num 1**（仅 `OISEQ` 为 Num） |
+| 域级版本号 | **已移除** | IG 3.4 Appendix E (§2.5) 移除 v3.3 的域级版本号 |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识，所有域必须一致 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `OI` | 本域缩写；OI 不写受试者，只写生物分类 |
-| NHOID | Non-host Organism Identifier | Char | Identifier | Req | 申办方定义的直观名称 | **非宿主生物的身份标识**。同一个 `NHOID` 代表同一个生物身份；其身份由该生物“全部已知分类层级”的 `OIPARMCD`/`OIVAL` 组合定义 |
-| OISEQ | Sequence Number | Num | Identifier | Req | 正整数 | 同一 `NHOID` 内的记录序号，按分类层级从粗到细递增；唯一性由 `NHOID + OIPARMCD` 保证 |
-
-### 3.2 主题与限定类（Topic / Synonym / Result）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| OIPARMCD | Non-host Organism ID Element Short Name | Char | Topic | Req | C179591（Non-host Organism ID Element Short Name） | 被描述的分类层级的**短名**。原文示例：`GROUP`、`GENTYP`、`SUBTYP`；示例数据中还有 `SPCIES`、`TYPE` |
-| OIPARM | Non-host Organism ID Element Name | Char | Synonym Qualifier | Req | C179590（Non-host Organism ID Element Name） | 对应层级的**全名**。原文示例：`Group`、`Genotype`、`Subtype`；示例数据中还有 `Species`、`Type` |
-| OIVAL | Non-host Organism ID Element Value | Char | Result Qualifier | Req | `*`（无固定 codelist） | 该层级在这一个生物上的**取值**。例如 Species=`HIV`、Type=`1`、Group=`M`、Subtype=`C` |
-
-> 说明：v3.4 给 `OIPARMCD`、`OIPARM` 分别指定了 codelist（C179591、C179590），`OIVAL` 没有固定 codelist。具体 Submission Value 以项目所用 CT 包为准；不要把示例里的 `SPCIES`、`GENTYP` 当成唯一合法值。
-
-> **常见混淆：OI 不是 Findings 结构。**
-> 有些资料或旧模板会把 OI 写成 `OITESTCD`、`OITEST`、`OIORRES`、`OISTRESC`、`OIDTC`、`OIMETHOD` 这类 findings 风格变量；这些**不在 v3.4 的 OI 规范表**中。v3.4 的 OI 是 7 个变量的研究参考结构，用 `OIPARMCD`/`OIPARM`/`OIVAL` 描述分类层级，而不是 `--TESTCD`/`--ORRES` 那套结果变量。写 spec 时不要混用两套结构；若项目确有 findings 风格的 OI，必须说明依据的指南版本，并以该版本原文为准。
-
-> **关于“与 MB/MS 用 USUBJID + 样本/时间关联”：**
-> OI 本身没有 `USUBJID`，也没有样本/时间变量。`USUBJID`、样本 ID、采集时间都在 MB/MS 侧；OI 只提供 `NHOID`。所以准确的表述是：MB/MS 用 `USUBJID + 样本/时间 + NHOID` 定位到某次检测，再用 `NHOID` 回到 OI 查分类身份。不要把 `USUBJID` 加进 OI 来“建立关联”。
-
-### 3.3 易混变量补充
-
-- **`NHOID` vs `OIPARMCD`/`OIVAL`**：`NHOID` 是“这一个生物”的组标识；`OIPARMCD`/`OIVAL` 是“这个生物在某一层级上叫什么”。一个 `NHOID` 下有多组 `OIPARMCD`/`OIVAL`，合起来才定义它的完整分类身份。
-- **`OIPARMCD` vs `OIPARM`**：前者是短名（给程序/排序/CT 用），后者是全名（给人看）。两者必须成对且语义一致，不能一个写 `SUBTYP`、另一个写 `Group`。
-- **`OISEQ` vs 通用的 `--SEQ`**：`OISEQ` 虽然中文也叫“序号”，但它是 OI 的标识变量，用于表达同一 `NHOID` 内分类层级从粗到细的顺序；v3.4 结构表的 Key 是 `STUDYID + NHOID + OIPARMCD`，同一 `NHOID` 下 `OIPARMCD` 唯一，`OISEQ` 不单独承担唯一性。
-- **`OIVAL` vs MB 的 `MBORRES`**：`OIVAL` 是分类学层级的值（`HIV`、`1`、`M`、`C`），不是实验室检测的原始结果。某受试者样本“检出 HIV-1 M 群 C 亚型”这件事，结果在 MB/MS 里，不在 OI 的 `OIVAL` 里。
-- **`SPCIES` 的写法**：SDTMIG 示例（v3.3 沿用至 v3.4）使用的是 `SPCIES`（不是 `SPECIES`）。这是原文的短名写法；项目中应原样使用或按项目 CT 执行，不要凭“拼写更正”自行改成 `SPECIES`，否则会与 CT/其他数据集不一致。
-
-> **零基础提示：`NHOID` 是“物种身份证”，`OISEQ` 是“第几行”。**
-> 你可以把 OI 想成一张表：第一列写“身份证号”（`NHOID`），第二列写“这是第几层”（`OISEQ`），第三列写“这一层叫什么”（`OIPARMCD/OIPARM`），第四列写“这一层的值”（`OIVAL`）。同一个身份证号会出现多行，因为一个生物有多个分类层级。不要指望一行就把“HIV-1 M 群 C 亚型”全写完。
+> [!important] 主键核对提醒：`NHOID, OISEQ`（注意第 1 列含 `STUDYID`，真正不含的是 `USUBJID`）
+> 部分旧资料误把 `OI` 主键写成 `STUDYID + NHOID + OIPARMCD` 或误加 `USUBJID`。核对 **SDTMIG v3.4 Section 3.2.1（PDF p. 20）** 原表，`OI` 的官方 `Keys` 列逐字为 **`NHOID, OISEQ`**（未列出 `STUDYID`），而 **Section 9.2（p. 441）规范表第 1 列仍包含 `STUDYID`（`Req`）**，真正不含的是 `USUBJID`。在 `Define-XML` 中填写 `KeySequence` 时，建议对齐 `NHOID`（1）、`OISEQ`（2），并确保同一 `NHOID` 下 `OIPARMCD` 也不重复。
 
 ---
 
-## 4. 关键规则/派生
+## 3. 7 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：研究中出现一个需要登记分类身份的非宿主生物，就为它分配一个 `NHOID`；该生物实际被鉴定到的每一个分类层级，建一条 OI 记录。只登记“实际知道/实际鉴定到”的层级，不要为了凑满层级而编造。
-2. **`NHOID` 的命名**：由申办方定义，要求直观、稳定、可读。原文建议基于以下来源之一：
-   - 实验室报告或研究者指定的生物名称；
-   - 已发表的参考文献/数据库；
-   - 参考株的通用名称（例如 HCV 参考株 H77，`NHOID` 可以填 `H77` 或 `HCV1a-H77`）。
-   同一生物在研究内必须始终使用同一个 `NHOID`；不要一会儿用实验室拼写、一会儿用缩写。
-3. **`NHOID` 的唯一性由“全部已知分类层级”决定**：原文的硬规则是——一个唯一的 `NHOID` 必须代表一个唯一的身份，而这个身份由该生物全部已知的 `OIPARMCD`/`OIVAL` 组合定义。
-4. **“前两层相同、第三层有无不同”要拆成两个 `NHOID`**：如果两个生物在前两个分类层级上完全相同，但其中一个被鉴定到了第三层、另一个没有，它们必须分配两个不同的 `NHOID`。不能因为它们“看起来像同一个菌”就共用一个 `NHOID`，否则无法表达“一个鉴定得更细、一个更粗”。
-5. **层级顺序**：`OIPARMCD`/`OIPARM` 必须按分类层级从 **least specific 到 most specific** 排列，`OISEQ` 随之递增。例如：
-   - `OISEQ=1`：Species / 种；
-   - `OISEQ=2`：Type / 型；
-   - `OISEQ=3`：Group / 群；
-   - `OISEQ=4`：Subtype / 亚型。
-   不要把 Subtype 放在 Species 前面，也不要让 `OISEQ` 出现 0、负数、跳号或重复。
-6. **只写分类学命名，不写非分类学特征**：药敏、生长速度、菌落形态、毒力、耐药表型等，都不是 taxonomy nomenclature，不能放 OI。药敏进 [[MS_微生物药敏]]，培养特征进 [[MB_微生物学样本]]。
-7. **不用于宿主物种**：临床前研究里的动物物种（mouse、rat、monkey 等）不能用 OI 表示。OI 的 “non-host” 是相对于“宿主”而言的，宿主本身的物种鉴定不在这个域。
-8. **OI 不写受试者、不写日期**：OI 是研究参考数据，不是一次采样/一次检测。它没有 `USUBJID`，也没有 `--DTC`。不要因为“想知道什么时候鉴定的”就给 OI 加日期列；鉴定发生的时间属于 MB/MS 等发现类域。
-9. **其他域如何引用 OI**：凡是描述这些非宿主生物观测的数据集，都可以使用 `NHOID` 指向 OI。使用者通过 `NHOID` 合并，就能知道这个生物“完整已知分类是什么”。这正是 OI 存在的价值：分类信息登记一次，多处引用。
-10. **OI 不允许加规范表之外的变量**：原文 Assumptions 明确说，OI 域表中未列出的变量不应在 OI 数据集中使用。想表达更多分类层级，正确做法是**增加 `OIPARMCD`/`OIVAL` 行**，而不是加列。想表达非分类学信息，去别的域，不要塞进 OI。
-11. **同一 `NHOID` 下 `OIPARMCD` 不应重复**：一个生物在一个层级上只有一个值。若同一 `NHOID` 出现两条 `OIPARMCD=SUBTYP`，要么是重复记录，要么是错误地合并了两个生物。
-12. **大小写与拼写**：分类学名称和 `OIPARMCD` 在同一研究内要统一。原文示例用的是 `HIV`、`HCV`、`M`、`C` 这类大写/首字母大写形式；项目应制定统一规则，不要 `hiv`、`Hiv`、`HIV` 混用。
-13. **CT 的处理**：`OIPARMCD`、`OIPARM`、`OIVAL` 都可能受 CT 约束。若项目 CT 给出了 Submission Value，应使用 Submission Value；若没有，按原文示例和项目约定执行，并在 define 中说明。
-14. **参考株 vs 临床分离株**：参考株（如 H77）和临床分离株即使分类相同，也应按研究需要决定是否使用不同 `NHOID`。原文的示例就把参考株 H77 单独作为一个 `NHOID`，与临床 HCV2C 分开登记。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[OI_Variables_IG34.csv](../11_Spec模板库/OI_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
+
+按 **SDTMIG v3.4 Section 9.2（PDF p. 441）** 官方物理顺序列出全部 7 个变量：
+
+| # | Variable Name | 官方 Variable Label | Type | 建议长度 | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 原文细则 |
+|---:|---|---|---|---:|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | 20 | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | 2 | `OI` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"OI"`。 |
+| 3 | `NHOID` | Non-host Organism Identifier | Char | 40 | — | Identifier | **Req** | Assigned | 申办方定义的非宿主生物直观名称（如实验室报告名）。必须对**该生物全部已知 `OIPARMCD`/`OIVAL` 组合**保持唯一。 |
+| 4 | `OISEQ` | Sequence Number | **Num** | 8 | — | Identifier | **Req** | Derived / Assigned | 原文：*Sequence number to given to ensure uniqueness within a parameter within an organism (NHOID) within dataset.*（按分类层级由粗到细递增）。 |
+| 5 | `OIPARMCD` | Non-host Organism ID Element Short Name | Char | 8 | `(OIPRMCD)` | **Topic** | **Req** | Assigned | 被描述分类层级的短名。官方示例：`"GROUP"`、`"GENTYP"`、`"SUBTYP"`（示例表另见 `"SPCIES"`、`"TYPE"`）。 |
+| 6 | `OIPARM` | Non-host Organism ID Element Name | Char | 40 | `(OIPRM)` | **Synonym Qualifier** | **Req** | Assigned | 被描述分类层级的全名。官方示例：`"Group"`、`"Genotype"`、`"Subtype"`（示例表另见 `"Species"`、`"Type"`）。 |
+| 7 | `OIVAL` | Non-host Organism ID Element Value | Char | 200 | `*` | **Result Qualifier** | **Req** | CRF / Assigned | `NHOID` 对应生物在 `OIPARMCD`/`OIPARM` 该分类层级上的取值（如 `"HIV"`、`"1"`、`"M"`、`"C"`）。 |
+
+¹ `*` 表示可能受受控术语约束；括号内为 CDISC codelist 名称。**核对提示**：SDTMIG v3.4 PDF（p. 441）规范表直接印出 `(OIPRMCD)` 与 `(OIPRM)`（PDF 正文未列 NCI C-code；外部 CT 发布中常以 NCI C-code 维护——例如旧笔记曾提及 `C179591`/`C179590`，提交 Define-XML 前请务必以项目锁定版本的 NCI EVS CDISC CT 文件逐字核对）。
+
+> [!warning] 常见混淆：OI 不是 Findings 域，也不允许加自定义列！
+> - **没有** `OITESTCD`、`OITEST`、`OIORRES`、`OISTRESC`、`OIDTC`、`OIMETHOD`、`OISPEC`、`USUBJID` 等变量。
+> - **Assumption 5** 明确要求：*Variables not listed in the OI domain specification table should not be used in OI data sets.* 需要更细的分类层级时，**纵向增加 `OIPARMCD`/`OIPARM`/`OIVAL` 行**，绝不横向加列。
 
 ---
 
-## 5. 与其他域的关系
+## 4. 关键假设与建模规则（Assumptions 1–5 精要）
 
-- **与 [[MB_微生物学样本]]**：MB 记录“某受试者样本里培养/鉴定出了什么微生物”，是受试者级发现；OI 记录“这个微生物的分类身份是什么”，是研究级参考。两者通过生物身份关联：MB 的鉴定结果应与 OI 的 `OIVAL` 语义一致；如果项目在 MB 中使用了 `NHOID`（按项目/版本约定），则直接以 `NHOID` 关联。
-- **与 [[MS_微生物药敏]]**：MS 记录“某个菌对某个药的药敏”，其中 `NHOID` 是菌的身份标识，指向 OI。v3.4 的 MS 明确使用 `NHOID`；OI 提供这个 `NHOID` 对应的分类详情。两者是“身份—药敏结果”的关系。
-- **与 [[MI_显微镜发现]]**：MI 是组织切片的显微镜/病理发现，可能提到微生物；OI 不记录显微镜所见，只登记分类身份。若 MI 中需要引用某个生物，按项目约定的 `NHOID` 或结果编码关联。
-- **与 [[IS_免疫原性样本评估]]**：IS 记录宿主对生物的免疫反应（抗体、中和抗体等），OI 记录生物本身的身份。两者回答不同问题，不要混用。
-- **与 [[GF_基因组学发现]]**：如果研究对非宿主生物做基因组分析，基因组结构、功能、变异、编辑等发现进 GF；OI 仍然只提供分类身份。两者按 `NHOID`（必要时配合 `GFSPEC`/RELSPEC）关联。
-- **与 [[BS_生物样本发现]] / [[BE_生物样本事件]]**：BS 记录样本本身的检测/表征结果，BE 记录样本采集、处理、储存、运输等生命周期事件；OI 不涉及样本生命周期，只登记生物身份。样本中发现某生物时，用 `NHOID` 指回 OI。
-- **与 [[RELSPEC_相关样本_v3.4]]**：RELSPEC 表达样本之间的等分/衍生/混合关系，OI 表达生物的分类身份，两者不重叠；只有当需要把“某生物身份”与“样本关系”一起追溯时，才通过 BS/BE 中的 `NHOID` 与 RELSPEC 的 `REFID` 协同使用。
-- **与 [[LB_实验室检查]]**：血常规、生化等常规化验不属于 OI；微生物培养/鉴定属于 MB，药敏属于 MS。OI 不承载任何受试者检验结果。
-- **与 [[DM_人口学]]**：OI 没有 `USUBJID`，所以不与 DM 直接相连。只有当 OI 的 `NHOID` 被 MB/MS 等受试者级域引用时，才通过那些域的 `USUBJID` 间接与 DM 建立联系。
-- **与 [[SUPP_补充限定]]**：OI 原文明确不允许使用规范表之外的变量。因此，额外的分类层级应该用更多的 `OIPARMCD`/`OIVAL` 行表达，而不是放 SUPP；SUPP 不是 OI 的“扩展列”捷径。只有在项目有非常特殊的非标准信息、且确实无法用 OI 结构表达时，才按项目约定考虑 SUPP，并在 define 中说明。
-- **与 [[RELREC_记录关系]]**：OI 与 MB/MS 的关联通常靠 `NHOID` 就够了，不需要 RELREC。只有当需要表达“某条 OI 记录与某条发现记录”的非标准、多对多关系，且 `NHOID` 不足以表达时，才使用 RELREC。
-- **与 [[10_版本差异_v3.3与v3.4]]**：v3.4 新增 GF，可承载非宿主生物的基因组发现；OI 仍然是分类学身份登记，不会被 GF 取代。
+1. **适用对象边界（Assumption 1）**：涵盖病毒、病原体、寄生虫以及**非致病正常菌群**（如肠道正常菌群）。**严禁**用于宿主物种（如临床前实验动物），**严禁**存储非分类学特征（如药敏、生长速率）。
+2. **`NHOID` 唯一性与粒度拆分（Assumption 2a）**：
+   - 一个 `NHOID` 必须唯一代表一套完整的 `OIPARMCD`/`OIVAL` 组合。
+   - **硬规则**：若两个生物前两层完全相同，但其中一个鉴定到了第 3 层、另一个未鉴定到第 3 层，**必须分配两个不同的 `NHOID`**！
+3. **`NHOID` 命名来源（Assumption 2b）**：由申办方定义且直观可读，优先源于：① 实验室报告或研究者指定的名称；② 已发表文献或数据库中的参考株通用名（例如 HCV 参考株 H77 可填 `"H77"` 或 `"HCV1a-H77"`）。
+4. **跨域引用原则（Assumption 3）**：在允许使用 `NHOID` 且以该非宿主生物为观测对象的域中，通过 `NHOID` 关联/合并回 `OI` 获取完整分类身份。
+5. **分类层级纵表规则（Assumption 4）**：
+   - 仅限分类学命名术语（官方分类阶元如 species，及常用分组词如 subtype、group、strain，或特定领域常用术语如结核的 spoligotype）。
+   - **按 least specific → most specific 顺序排列，且 `OISEQ` 递增**。
+6. **禁止扩展变量（Assumption 5）**：规范表未列出的 7 个变量以外的字段，不应出现在 `oi.xpt` 中。
+7. **全 `Req` 无空值**：只为“实际已知/实际鉴定到”的层级建行；未鉴定到的层级直接不建行，禁止造 `OIVAL = ""` 或 `"UNKNOWN"` 凑行数。
+8. **官方短名 `SPCIES` 勿擅改**：IG 3.4 官方 Example 1 中 Species 的短名为 **`SPCIES`**（7 字符，非 `SPECIES`）。请严格按项目所用 `(OIPRMCD)` CT 执行，勿凭拼写习惯私自改动。
 
 ---
 
-## 6. 完整示例记录
+## 5. 与其他域的关联与跨表架构
 
-下面是 SDTMIG 原文 OI 示例（v3.3 沿用至 v3.4，真实记录，14 行）。它展示了两株 HIV、两株 HCV 的分类登记：`NHOID` 是生物身份，`OIPARM` 是层级名称，`OIVAL` 是该层级的取值。
+```mermaid
+flowchart LR
+    OI["OI (Study Reference)<br/>主键: NHOID, OISEQ<br/>分类学身份名册"]
+    MS["MS (Findings)<br/>NHOID (Perm)<br/>药物敏感性/耐药"]
+    GF["GF (Findings)<br/>NHOID (Perm)<br/>非宿主基因组/变异"]
+    IS["IS (Findings)<br/>NHOID (v3.4 新增)<br/>抗微生物免疫学评估"]
+    MB["MB (Findings)<br/>⚠ 禁止使用 NHOID<br/>(MB Assumption 4)"]
+    OI -- "NHOID" --> MS
+    OI -- "NHOID" --> GF
+    OI -- "NHOID" --> IS
+    MB -. "通过 --REFID / --LNKID / RELREC<br/>或生物名语义与 MS/GF 联动" .-> MS
+```
+
+- **与 [[MS_微生物药敏]]（使用 `NHOID`，`Perm`）**：当非宿主生物是 `MSTEST` 的检测对象时，填入与 `OI` 完全一致的 `NHOID`；药敏结果留在 `MS`，分类详情查 `OI`。
+- **与 [[GF_基因组学发现]]（使用 `NHOID`，`Perm`）**：`GF` Assumption 2a 明确规定——对受试者样本中非宿主生物进行基因检测/测序时，**必须填充 `NHOID`** 以区分于宿主自身基因数据（并配合 `GFSYM`/`GFSEQID` 等）。
+- **与 [[IS_免疫原性样本评估]]（v3.4 新增 `NHOID`）**：Appendix E（PDF p. 456）确认 `IS` 新增 6 个变量包含 `NHOID`——当免疫学检测直接评估宿主抗体对某微生物/毒株的效应（该微生物即检测主体）时，用 `NHOID` 指向 `OI`。
+- **与 [[MB_微生物学样本]]（⚠ 重大禁令！）**：**SDTMIG v3.4 `MB` Assumption 4（PDF p. 252）白纸黑字写明：*"The variable NHOID is not allowed for use in the MB domain."*（`MB` 域不允许使用 `NHOID` 变量！）** 原因是 `MB` 的目的是从样本中“检测/鉴定”存在哪种生物（结果写在 `MBORRES`/`MBSTRESC`），而非以已知 `NHOID` 作为主体。旧版文档误写“项目可在 MB 使用 NHOID”已在此更正。
+- **与 [[MI_显微镜发现]] / [[BS_生物样本发现]] / [[BE_生物样本事件]]**：样本培养起止与采集等事件进 `BE`（用 `BEREFID`/`BELNKID` 关联 `MB`/`MS`），样本属性进 `BS`，组织切片显微镜所见进 `MI`；均不与 `OI` 重复存储分类阶元。
+- **与 [[DM_人口学]] / [[SUPP_补充限定]] / [[RELREC_记录关系]]**：`OI` 无 `USUBJID`，不与 `DM` 直接相连；Assumption 5 禁用未列变量，更多层级通过加行而非 `SUPPOI` 表达；正常引用仅靠 `NHOID` 键，无需强建 `RELREC`。
+
+---
+
+## 6. 官方完整示例（SDTMIG v3.4 Example 1，PDF pp. 442–443）
+
+以下 **14 行**完整摘自 **SDTMIG v3.4 Section 9.2 Example 1**，演示两株 HIV、一株临床 HCV 及一株参考株 HCV（`H77`）的纵表分类登记：
 
 | Row | STUDYID | DOMAIN | NHOID | OISEQ | OIPARMCD | OIPARM | OIVAL |
-|---|---|---|---|---|---|---|---|
+|---:|---|---|---|---:|---|---|---|
 | 1 | STUDY123 | OI | HIV1MC | 1 | SPCIES | Species | HIV |
 | 2 | STUDY123 | OI | HIV1MC | 2 | TYPE | Type | 1 |
 | 3 | STUDY123 | OI | HIV1MC | 3 | GROUP | Group | M |
@@ -222,56 +167,158 @@ OI 的变量表很短，只有 7 个，而且**全部是 `Req`**。这是 OI 的
 | 13 | STUDY123 | OI | H77 | 2 | GENTYP | Genotype | 1 |
 | 14 | STUDY123 | OI | H77 | 3 | SUBTYP | Subtype | A |
 
-**这个例子在演示什么**：
-
-- **行 1–4**：`NHOID=HIV1MC`，表示 HIV-1、M 群、C 亚型。四个层级从 Species 到 Subtype，`OISEQ` 递增。
-- **行 5–8**：`NHOID=HIV1MB`，表示 HIV-1、M 群、B 亚型。它与 HIV1MC 在前三层相同，只有 Subtype 不同，因此是两个不同的 `NHOID`。
-- **行 9–11**：`NHOID=HCV2C`，表示 HCV 基因型 2、亚型 C。注意这里只有 3 层：Species、Genotype、Subtype，没有 Type/Group；OI 只登记实际鉴定到的层级。
-- **行 12–14**：`NHOID=H77`，是 HCV 1a 的参考株。参考株单独使用一个 `NHOID`，与临床分离株区分开。
-- **所有行都没有 `USUBJID`**：这是研究参考数据集，不是某个受试者的检测结果。
-- **`SPCIES` 是原文的短名**：不要因为看起来像拼写错误就改成 `SPECIES`；按原文/项目 CT 使用。
-
-**如何与 MB/MS 配合**：如果受试者 `ABC-001-001` 的样本中检出了 HIV-1 M 群 C 亚型，MB/MS 的记录会写 `NHOID=HIV1MC`（在有 `NHOID` 的域中），审阅者再到 OI 中查 `HIV1MC`，就能看到完整的分类层级。MB/MS 不需要重复写 Species/Type/Group/Subtype 四行。
+**要点解读**：
+- **行 1–4 vs 行 5–8**：`HIV1MC`（C 亚型）与 `HIV1MB`（B 亚型，用作参考）前三层完全相同，仅 Subtype 不同 → 各自独立 `NHOID`。
+- **行 9–11**：`HCV2C` 仅鉴定到 3 层（Species → Genotype → Subtype），无需强凑 Type/Group 行。
+- **行 12–14**：`H77` 是已知 HCV 1a 参考株，单独建 `NHOID = "H77"` 与临床分离株区分。
+- **全局无 `USUBJID`、`--DTC`**：若受试者在 `MS`/`GF`/`IS` 测到 HIV-1 M 群 C 亚型，只需写 `NHOID = "HIV1MC"` 即可回溯。
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 7. SAS / SQL 参考派生骨架
 
-1. **把 OI 做成受试者级数据集**：在 OI 里加 `USUBJID`、`VISIT`、`--DTC`，或者按“每个受试者每个菌一行”组织。OI 没有 `USUBJID`，它是研究级参考数据。P21 常见提示大意是“变量不属于该数据集”。
-2. **`NHOID` 不唯一/一菌多号**：同一个生物在不同记录里用了不同的 `NHOID`，导致 MB/MS 无法归组。P21 常见提示大意是“同一实体标识不一致”。
-3. **一个 `NHOID` 对应两套分类**：同一个 `NHOID` 下出现两组互相矛盾的 `OIPARMCD`/`OIVAL`（例如同时有 Subtype C 和 Subtype B）。`NHOID` 必须唯一代表一个身份。
-4. **前两层相同、第三层有无不同却共用一个 `NHOID`**：违反了原文的硬规则。一个鉴定到 Subtype、另一个只到 Group，必须拆成两个 `NHOID`。
-5. **`OISEQ` 不从 1 开始、跳号或重复**：同一 `NHOID` 内 `OISEQ` 应连续递增、唯一；`OISEQ=0` 或重复都是结构问题。
-6. **层级顺序反了**：把 Subtype 放在 `OISEQ=1`、Species 放在最后，违反“least to most specific”的要求。审阅者会无法理解层级关系。
-7. **`OIPARMCD` 与 `OIPARM` 不成对**：`SUBTYP` 配了 `Group`，或同一短名在不同记录里对应不同全名。两者必须语义一致。
-8. **把药敏/生长速度写进 OI**：`OIVAL` 填了 `SUSCEPTIBLE`、`RESISTANT`、`MIC=2`、`slow growth` 等非分类学信息。药敏进 MS，培养特征进 MB。
-9. **用 OI 表示宿主物种**：把小鼠、大鼠、猴等实验动物物种登记进 OI。OI 只用于 non-host organism，不用于 host species。
-10. **为没鉴定到的层级编造记录**：只鉴定到 Species，却硬加一条 `Subtype=UNKNOWN` 或空值来“凑层级”。OI 只登记实际知道的层级；没鉴定到就不建那一行。
-11. **在 OI 里加规范表之外的变量**：例如加 `OIDTC`、`OISPEC`、`OISTRAIN`。原文明确说未列出的变量不应使用；更多分类层级应通过增加 `OIPARMCD`/`OIVAL` 行表达。
-12. **`OIVAL` 为空**：OI 的 7 个变量全部是 `Req`，`OIVAL` 不能空；如果某个层级不知道值，就不应该建这一行。
-13. **`NHOID` 使用不稳定/不可读的实验室原始字符串**：例如带日期、带样本号、带空格的超长名称，导致同一生物在不同时间无法匹配。`NHOID` 应是稳定的身份标识，不是一次性样本号。
-14. **把参考株和临床株混为一谈**：参考株 H77 与临床 HCV 1a 分离株用了同一个 `NHOID`，或反过来同一参考株在不同记录里用了不同 `NHOID`。
-15. **`DOMAIN` 填错**：OI 数据集的 `DOMAIN` 必须是 `OI`；填成 `MB`、`MS` 或其他缩写会导致数据集识别错误。
-16. **大小写/拼写不一致**：`HIV`/`hiv`、`Subtype`/`subtype`、`SPCIES`/`SPECIES` 混用，导致同一分类在不同记录里看起来不同。
-17. **用 v3.3 的旧 CT 包校验 `OIPARMCD`/`OIPARM`**：v3.4 已为这两个变量指定 C179591、C179590；升级时必须换用与 v3.4 对应的 CT 版本，否则会出现“合法值被判错、非法值被放过”。
-18. **把 v3.4 新增域的内容塞进 OI**：非宿主生物的基因组发现应进 [[GF_基因组学发现]]，样本生命周期与样本表征应进 [[BE_生物样本事件]] / [[BS_生物样本发现]]；OI 只保留分类身份，不能当成“微生物总表”。
+```sas
+/* 构建 OI 研究参考数据集示例（7 个 Req 变量，按 NHOID + 层级顺序生成 OISEQ） */
+data work.oi_raw;
+    length STUDYID $20 DOMAIN $2 NHOID $40 OIPARMCD $8 OIPARM $40 OIVAL $200 _lvl 8;
+    infile datalines dlm='|' truncover;
+    input NHOID $ _lvl OIPARMCD $ OIPARM $ OIVAL $;
+    STUDYID = "STUDY123";
+    DOMAIN  = "OI";
+datalines;
+HIV1MC|1|SPCIES|Species|HIV
+HIV1MC|2|TYPE|Type|1
+HIV1MC|3|GROUP|Group|M
+HIV1MC|4|SUBTYP|Subtype|C
+HCV2C|1|SPCIES|Species|HCV
+HCV2C|2|GENTYP|Genotype|2
+HCV2C|3|SUBTYP|Subtype|C
+;
+run;
+
+/* 按 NHOID 与层级由粗到细排序并派生连续 OISEQ，严格检查重复层级 */
+proc sort data=work.oi_raw nodupkey dupout=work.oi_dup;
+    by NHOID OIPARMCD;
+run;
+
+proc sort data=work.oi_raw;
+    by NHOID _lvl;
+run;
+
+data sdtm.oi(label="Non-host Organism Identifiers" keep=STUDYID DOMAIN NHOID OISEQ OIPARMCD OIPARM OIVAL);
+    set work.oi_raw;
+    by NHOID;
+    if first.NHOID then OISEQ = 1;
+    else OISEQ + 1;
+    label
+        STUDYID  = "Study Identifier"
+        DOMAIN   = "Domain Abbreviation"
+        NHOID    = "Non-host Organism Identifier"
+        OISEQ    = "Sequence Number"
+        OIPARMCD = "Non-host Organism ID Element Short Name"
+        OIPARM   = "Non-host Organism ID Element Name"
+        OIVAL    = "Non-host Organism ID Element Value"
+    ;
+run;
+```
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 8. 常见错误与 Pinnacle 21 核查清单
 
-**v3.4 基线**：本域在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 Study Reference 结构，结构为 “One record per taxon per non-host organism”，Key 为 `STUDYID + NHOID + OIPARMCD`，共 7 个变量，全部为 `Req`（`OISEQ` 为 Num，其余为 Char）。
+| # | 常见错误 | 典型 P21 / 审阅问题 | 正确处理 |
+|---:|---|---|---|
+| 1 | 在 `OI` 里添加 `USUBJID`、`VISIT`、`OIDTC`、`OISPEC` 等列 | 违反 Assumption 5 / 非法变量 | 仅保留官方 7 个变量；新增分类层级改用加行 |
+| 2 | 在 **`MB` 域** 里加 `NHOID` 关联 `OI` | 违反 `MB` Assumption 4 | `MB` 严禁 `NHOID`；仅在 `MS`/`GF`/`IS` 按规则使用 |
+| 3 | 前两层相同、第三层有无不同却共用一个 `NHOID` | 违反 Assumption 2a | 拆分为两个不同的 `NHOID` |
+| 4 | 层级顺序颠倒（Subtype 在前、Species 在后） | 违反 Assumption 4c | 由粗到细（least to most specific）排布，`OISEQ` 递增 |
+| 5 | 把药敏（S/I/R、MIC）或宿主动物（Mouse/Monkey）放进 `OI` | 违反 Assumption 1 | 药敏进 `MS`；`OI` 严禁宿主物种 |
+| 6 | 主键写成 `USUBJID` 或误把 `OISEQ` 留空/重复 | 违反 Section 3.2.1 主键 `NHOID, OISEQ` | 确认 `NHOID, OISEQ` 唯一且非空 |
+| 7 | `OIVAL` 留空或填 `UNKNOWN` 凑满层级 | 7 变量全 `Req`，不得空值 | 未鉴定层级直接不建记录 |
+| 8 | 将 `SPCIES` 擅自拼成 `SPECIES` 或 `OIPARMCD`/`OIPARM` 错配 | CT 不一致 / 语义矛盾 | 严格对照 `(OIPRMCD)` / `(OIPRM)` CT 并保持成对 |
+| 9 | 项目无非宿主生物分类需求却提交空 `oi.xpt` | 不必要的空数据集 | 按需提交，无数据则不提交 |
+| 10 | 跨表 `NHOID` 大小写或空格不一致 | `MS`/`GF`/`IS` 关联孤儿值 | 统一构造规则并在 `Define-XML` 注明 |
 
-| 变化 | v3.3 | v3.4 | 影响 |
+---
+
+## 9. Define-XML 与 cSDRG 声明要点
+
+- **Define-XML**：Dataset Class 设为 `Study Reference`，`IsReferenceData="Yes"`，`Repeating="Yes"`，主键顺序（`KeySequence`）标注为 **`NHOID` (1), `OISEQ` (2)**；`OIPARMCD`/`OIPARM` 绑定项目锁定版本的 CT codelist `(OIPRMCD)` / `(OIPRM)`；不要声明域级版本号。
+- **cSDRG**：简述 `NHOID` 的命名规则（实验室报告名 vs 数据库参考株名）、参考株与临床分离株区分策略、以及哪些下游域（如 `MS`/`GF`/`IS`）通过 `NHOID` 引用 `OI`。
+
+---
+
+## 10. v3.4 与 v3.3 差异（对照）
+
+| 维度 | SDTMIG v3.3 | SDTMIG v3.4 | 升级影响与动作 |
 |---|---|---|---|
-| 新增变量 | — | — | 无 |
-| 删除变量 | — | — | 无 |
-| 角色/Core | Identifier 4 + Topic 1 + Synonym Qualifier 1 + Result Qualifier 1，全 Req | 同左 | 无变化 |
-| 结构/Key | 7 变量，一生物一分类层级一行 | 同左；Key 明确为 `STUDYID, NHOID, OIPARMCD` | 无结构变化 |
-| CT/版本声明 | `OIPARMCD`/`OIPARM` 无固定 codelist，示例短名（`SPCIES`、`GENTYP` 等） | `OIPARMCD`=C179591、`OIPARM`=C179590，随 CT 版本更新 | 升级时换用 v3.4 对应 CT 版本核对 Submission Value |
-| 相关域 | 无 GF/BS/BE/RELSPEC | 新增 GF、BS、BE、RELSPEC | OI 定位不变，仍只做分类身份，发现/样本信息分流到新域 |
+| 变量与结构 | 7 个变量（全 `Req`），一生物一分类层级一行 | **无增删变量**，结构与官方 Example 1 完全一致 | 物理结构兼容 |
+| 主键与域版本 | Section 3.2.1 为 `NHOID, OISEQ`；标注域级版本号 | Section 3.2.1 仍为 **`NHOID, OISEQ`**；**移除域级版本号**（Appendix E §2.5） | Define-XML 删除域级版本声明 |
+| CT 标注 | `(OIPRMCD)` / `(OIPRM)` 随 CT 更新 | 规范表为 `(OIPRMCD)` / `(OIPRM)`、`OIVAL` 为 `*` | 升级至与 v3.4 匹配的 NCI EVS CT 版本 |
+| 关联域扩张 | 主要配合 `MS` | **新增 `GF`（含 Assumption 2a 强制 `NHOID`）与 `IS` 新增 `NHOID`**；重申 **`MB` 禁用 `NHOID`** | 审视 `GF`/`IS`/`MS` 的 `NHOID` 覆盖与 `MB` 合规 |
 
-**从 3.3 升级到 3.4 的动作**：OI 变量集与结构不变；重点是换用 v3.4 的 `OIPARMCD`/`OIPARM` codelist，复核 `NHOID` 命名规则，并把非宿主生物的基因组发现、样本事件/样本发现分别迁到 [[GF_基因组学发现]]、[[BE_生物样本事件]]、[[BS_生物样本发现]]，define 中的 SDTMIG 版本声明改为 3.4。
+---
+
+## 11. 常见 FAQ
+
+- **Q1：`OIPARMCD` 和 `OIPARM` 一定要照抄 `SPCIES`/`GROUP`/`GENTYP`/`SUBTYP` 吗？**
+  不一定只限于这几个，但必须属于 `(OIPRMCD)`/`(OIPRM)` 受控术语或符合 CT 扩展规则，并仅限分类学命名（如结核研究里的 spoligotype）。
+- **Q2：两个受试者都检出了 HIV-1 M 群 C 亚型，且一个用参考株、一个来自临床分离，要建两个 `NHOID` 吗？**
+  若分类完全相同且研究不需区分株来源，可共用；若如官方示例 `H77` 一样需要区分“参考株”与“临床分离株”，应分别赋予独立 `NHOID` 并在 cSDRG 说明。
+- **Q3：为什么官方 `OI` 的 `Keys` 没写 `STUDYID`？**
+  Section 3.2.1 表中多数单研究参考数据集（如 `OI`）将自然主键精简列为 `NHOID, OISEQ`（以协助审阅者定位唯一记录）。在跨研究池化场景下通常仍会与 `STUDYID` 联合识别，但单研究 `Define-XML` 应以 `NHOID, OISEQ` 为核心。
+
+---
+
+## 12. 折叠自测题（8 题，点击展开核对答案）
+
+<details>
+<summary>1. SDTMIG v3.4 主 IG 第 9 章中，哪几个研究参考域提供了完整变量规范表？</summary>
+
+仅 **`OI`（Section 9.2）**。`DI`（Section 9.1）仅给出外部 `SDTMIG-MD` 引用；原 `PB`（Section 9.3）已随 `SDTMIG-PGx` 退场从 v3.4 主 IG 中删除。
+</details>
+
+<details>
+<summary>2. `OI` 在 SDTMIG v3.4 Section 3.2.1 中的官方主键是什么？是否含 `STUDYID` 或 `USUBJID`？</summary>
+
+官方主键为 **`NHOID, OISEQ`**，**既不含 `STUDYID`，也不含 `USUBJID`**。
+</details>
+
+<details>
+<summary>3. `OI` 共有几个标准变量？其中哪个是数值型？Core 分布如何？</summary>
+
+共 **7 个标准变量**（`STUDYID`, `DOMAIN`, `NHOID`, `OISEQ`, `OIPARMCD`, `OIPARM`, `OIVAL`），**全部为 `Req`**；仅 **`OISEQ`** 为 `Num`，其余 6 个均为 `Char`。
+</details>
+
+<details>
+<summary>4. 能否在 `MB` 域中添加 `NHOID` 来关联 `OI`？为什么？</summary>
+
+**绝对不行！** SDTMIG v3.4 **`MB` Assumption 4（PDF p. 252）明确规定 `NHOID` 不允许在 `MB` 域中使用**。通过 `NHOID` 关联 `OI` 的域是 **`MS`、`GF`、`IS`**。
+</details>
+
+<details>
+<summary>5. 两株病毒的前两层分类（Species/Type）完全相同，但 A 株鉴定到 Subtype，B 株未鉴定到，应如何分配 `NHOID`？</summary>
+
+根据 **Assumption 2a**，必须分配**两个不同的 `NHOID`**，因为 `NHOID` 唯一代表其“全部已知 `OIPARMCD`/`OIVAL` 组合”。
+</details>
+
+<details>
+<summary>6. 对受试者样本中的流感病毒做耐药基因位点测序，应该放在哪个域？`NHOID` 是否必填？</summary>
+
+基因位点/序列变异结果放 **`GF` 域**（`GF` Assumption 2a 要求**必须填充 `NHOID`** 以区分于人类宿主基因）；若同时给出“敏感/耐药”药敏结论，药敏部分放 **`MS` 域**。
+</details>
+
+<details>
+<summary>7. 项目想记录某个细菌的“菌落生长速率”和“最细一级的血清型”，应该放哪里？</summary>
+
+“血清型”（分类学命名）可作为 **`OI`** 中新的一行（如 `OISEQ` 递增的 `OIPARMCD`/`OIPARM`/`OIVAL`）；“生长速率”属于非分类学特征，**严禁放入 `OI`**（Assumption 1），应按观测性质放入 `MB` 等相关域。
+</details>
+
+<details>
+<summary>8. 官方 `OI` Example 1 中 Species 的 `OIPARMCD` 是 `SPECIES` 还是 `SPCIES`？`OISEQ` 排列顺序有什么硬要求？</summary>
+
+官方 Example 1 写的是 **`SPCIES`**（注意少一个 E，须以项目 `(OIPRMCD)` CT 为准）；`OISEQ` 必须按分类层级 **least specific → most specific（由粗到细）**递增排列。
+</details>
 
 ---
 
@@ -282,17 +329,16 @@ OI 的变量表很短，只有 7 个，而且**全部是 `Req`**。这是 OI 的
 - [[04_变量角色与Core属性]]
 - [[05_变量命名与派生规则]]
 - [[07_受控术语与编码]]
-- [[MB_微生物学样本]]
-- [[MS_微生物药敏]]
-- [[MI_显微镜发现]]
-- [[IS_免疫原性样本评估]]
-- [[LB_实验室检查]]
-- [[DM_人口学]]
-- [[SUPP_补充限定]]
-- [[RELREC_记录关系]]
-- [[GF_基因组学发现]]
-- [[BS_生物样本发现]]
-- [[BE_生物样本事件]]
-- [[RELSPEC_相关样本_v3.4]]
 - [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]
+- [[MB_微生物学样本]]
+- [[MS_微生物药敏]]
+- [[GF_基因组学发现]]
+- [[IS_免疫原性样本评估]]
+- [[MI_显微镜发现]]
+- [[BS_生物样本发现]]
+- [[BE_生物样本事件]]
+- [[SUPP_补充限定]]
+- [[RELREC_记录关系]]
+- [[DI_器械标识]]
+- [[PB_药物基因组生物标志物标识]]

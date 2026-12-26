@@ -5,329 +5,348 @@ tags:
   - SDTMIG34
   - 发现类
   - VS
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[CT_VS_EG_PE_体征心电体格]]"
   - "[[DM_人口学]]"
+  - "[[EG_心电图检查]]"
   - "[[PE_体格检查]]"
   - "[[LB_实验室检查]]"
-  - "[[EG_心电图检查]]"
+  - "[[SV_受试者访视]]"
+  - "[[EX_暴露]]"
   - "[[SUPP_补充限定]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # VS 生命体征（Vital Signs）
 
-> 一句话：VS 装的是“**每次访视量出来的那些基本生理数字**”——血压、脉搏、体温、呼吸、身高、体重、BMI、体表面积；一行一个测量项、一个时点。它最典型的特征是**收缩压和舒张压是两行**，绝不能写成“120/80”一行。
->
-> 读者定位：零基础。读完能看懂 VS 的 spec、能正确拆血压、能区分 `VSORRES`/`VSSTRESC`/`VSSTRESN` 三个结果变量、知道单位怎么换算、知道体位和左右臂写在哪，并会用 v3.4 新增的 `VSTOX`/`VSTOXGR`/`VSCLSIG`。
-> 版本：SDTMIG v3.4；v3.3 对照见第 8 节。
+> [!summary] 定位：写 VS Spec 的单点参考手册（无需再翻 IG 3.4）
+> - VS 装的是**每次访视床旁量出的基本生理数字**（血压、脉搏、心率、体温、呼吸、血氧、身高、体重、BMI、BSA 等）：**纵向竖表，收缩压与舒张压必须拆成两行**，绝不能写成 `120/80`。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.13（PDF 第 358–361 页）** 全部元数据、**38 个标准变量逐字规范**（含 `VSTOX`/`VSTOXGR`/`VSCLSIG` 与 4 个允许追加变量）、**4 条 Assumptions**、**官方案例 Example 1（全 13 行）**、**Spec/SAS 派生实战与 P21/cSDRG 核查对照**。
+> - 配套受控术语库：[[CT_VS_EG_PE_体征心电体格]]（`VSTESTCD`/`VSTEST`/`VSRESU`/`POSITION`/`LOC`/`LAT`）。
+> - Excel 可直接导入的 Spec 模板：[VS_Variables_IG34.csv](../11_Spec模板库/VS_Variables_IG34.csv)（38 标准变量 + 4 允许追加）｜ [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[PE_体格检查]]、[[LB_实验室检查]]、[[EG_心电图检查]]、[[SUPP_补充限定]]
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套码表：[[CT_VS_EG_PE_体征心电体格]] ｜ 相关：[[DM_人口学]]、[[EG_心电图检查]]、[[PE_体格检查]]、[[LB_实验室检查]]、[[SUPP_补充限定]]
 
 ---
 
-## 1. 用途与适用场景
+## 1. 用途与域边界（放什么 / 不放什么）
 
-VS 是 **Findings（发现类）** 域。IG 的定义是：包含血压、体温、呼吸、体表面积、体质指数、身高、体重等测量在内的发现类数据。原文的“one record per”写得很清楚：**每个受试者、每次访视、每个时点、每个生命体征测量项一行**。
+VS 属于 **Findings（发现类）** 域，定义：*包含血压、体温、呼吸、体表面积、体质指数、身高、体重等测量在内的发现类数据*。
 
-一条 VS 记录要回答五件事：
+| ✅ 放 VS | ❌ 不放 VS（应放哪里） |
+|---|---|
+| 收缩压（`SYSBP`）、舒张压（`DIABP`）、平均动脉压（`MAP`）、脉压差（`PULSEPR`） | 年龄、性别、种族、族裔 → [[DM_人口学]]（DM 无身高/体重列） |
+| 脉搏（`PULSE`）、床旁心率（`HR`）、呼吸频率（`RESP`）、体温（`TEMP`） | 12 导联心电图自动测得的心率（`EGHRMN`）与间期 → [[EG_心电图检查]] |
+| 血氧饱和度（`OXYSAT`）、氧流量（`O2FLOW`） | 血常规、生化、血糖、心肌标志物等样本化验 → [[LB_实验室检查]] |
+| 身高（`HEIGHT`）、身长（`BODLNGTH`）、体重（`WEIGHT`）、BMI（`BMI`）、BSA（`BSA`）、腰/臀/头围 | 医生查体的系统性宏观正常/异常发现 → [[PE_体格检查]] |
+| 卧/坐/立位体位性血压（用 `VSPOS` 区分） | 吸烟史、饮酒史等物质使用记录 → [[SU_物质使用]]（婚姻状况、教育程度等特征 → [[SC_受试者特征]]） |
+| 生命体征毒性与分级（`VSTOX`/`VSTOXGR`）、临床意义（`VSCLSIG`） | 基线变化值、均值汇总等分析派生量 → ADaM `ADVS` |
 
-1. **量了什么**：`VSTESTCD`/`VSTEST`（如 `SYSBP` / `Systolic Blood Pressure`）；
-2. **量出来多少**：`VSORRES`（原始值）+ `VSORRESU`（原始单位），再标准化到 `VSSTRESC`/`VSSTRESN`/`VSSTRESU`；
-3. **什么状态下量的**：`VSPOS`（卧位/坐位/立位）、`VSLOC`（手臂）、`VSLAT`（左/右）；
-4. **什么时候量的**：`VSDTC`/`VSDY`，多次测量还要 `VSTPT`/`VSTPTNUM`；
-5. **有没有做、有没有异常**：`VSSTAT`/`VSREASND`；v3.4 还可用 `VSTOX`/`VSTOXGR` 记录毒性及分级、用 `VSCLSIG` 记录临床意义。
+> [!tip] 为什么绝不能把 `120/80` 写进一行？
+> SDTM 是**竖表**：`VSTESTCD` 每行只能放一个测试项。收缩压（`SYSBP`）和舒张压（`DIABP`）是两项独立测量，必须拆为两条记录，靠相同的 `USUBJID + VSDTC + VSTPT/VSTPTNUM + VSPOS + VSLOC + VSLAT`（可选加 `VSGRPID`）配成一对。
 
-**什么时候用 VS**：
+---
 
-- 方案规定在每个访视测量的血压、脉搏、体温、呼吸频率。
-- 身高、体重（包括筛选期和每次随访），以及据此计算的 BMI、BSA。
-- 体位性血压（卧立位血压）：同一时点分别记录 `SUPINE` 与 `STANDING` 两套收缩压/舒张压。
-- 多次重复测量（如连续测三次取均值）：用 `VSTPT`/`VSTPTNUM` 区分第 1/2/3 次，或用 `--REPNUM`（按 Findings 通用变量扩展）区分重复。
-- 生命体征异常且研究者判断有临床意义：v3.4 直接用 `VSCLSIG` 记录；若按 CTCAE 分级，用 `VSTOX` + `VSTOXGR`。
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-**什么时候不用 VS**：
-
-| 数据 | 应该去 | 原因 |
+| 元数据属性 | 标准取值 | 备注 |
 |---|---|---|
-| 年龄、性别、种族、身高体重的“受试者属性”式记录 | [[DM_人口学]] | DM 只有 `AGE`/`AGEU`/`SEX`/`RACE` 等，**没有** `WEIGHT`/`HEIGHT`；体重身高按访视变化，天然属于 VS |
-| 血常规、生化、心肌酶、血糖 | [[LB_实验室检查]] | 来自样本分析，不是床旁测量 |
-| 12 导联心电图的波形、PR/QRS/QTc 间期 | [[EG_心电图检查]] | 电生理检查有专用域 |
-| 医生体检发现的杂音、水肿、肝脾肿大 | [[PE_体格检查]] | 系统性体格检查描述 |
-| 吸烟史、饮酒史、生育史 | [[SC_受试者特征]] | 受试者特征，不是每次测量 |
-| 生命体征的“临床意义”评价 | VS 的 `VSCLSIG` | v3.4 起是 VS 标准变量，不再放 SUPPVS |
-| 血压均值、BMI 变化率、较基线的差值 | ADaM（ADVS） | 派生分析量 |
+| Dataset Name | `VS` | 域缩写大写 |
+| Filename | `vs.xpt` | SAS Transport V5 小写 |
+| Dataset Label | `Vital Signs` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类 |
+| Structure | `One record per vital sign measurement per time point per visit per subject` | 每受试者 × 每访视 × 每时点 × 每测量项一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID, USUBJID, VSTESTCD, VISITNUM, VSTPTREF, VSTPTNUM` | 如有不同体位/部位/重复，实践排序须再加 `VSPOS`/`VSLOC`/`VSLAT`/`VSDTC`/`VSSEQ` |
+| 配套数据集 | `SUPPVS`（`suppvs.xpt`） | 有非标补充字段时生成 |
+| 标准变量总数 | **38 个** | **Req 6 / Exp 8 / Perm 24**；**Char 31 / Num 7**（`VSSEQ, VSSTRESN, VISITNUM, VISITDY, TAETORD, VSDY, VSTPTNUM`） |
 
-> **零基础提示：为什么血压要拆成两行？**
-> 因为 SDTM 是“**竖表**”：一行只能装一个测试项、一个结果。`VSTESTCD` 是“测试名”列，一行只能填一个名字。收缩压（`SYSBP`）和舒张压（`DIABP`）是两个不同的测试，因此必须是两条记录。
-> 把 `120/80` 写进 `VSORRES`、或者把收缩压放 `VSORRES`、舒张压放 `VSORRESU`，都是结构性错误——CT 校验会直接失败，ADaM 也无法按测试项取值。正确做法是：两条记录，除 `VSTESTCD`/`VSTEST`/结果不同外，`USUBJID`、`VSDTC`、`VSPOS`、`VSLOC`、`VSLAT`、`VSTPT` 完全一致，用这些列把一对血压“配对”。
+> [!warning] VS 没有标准 `VSALL` 变量
+> 部分旧版 EDC/CDASH 表单设计了“是否测量了生命体征（`VSALL`）”总开关，但 **SDTMIG v3.4 规范表中不存在 `VSALL`**。若整个访视生命体征均未测量，应按各指标建 `VSSTAT = NOT DONE`（配 `VSREASND`），或按项目 SOP 处理；**严禁在 `vs.xpt` 中私自增加 `VSALL` 列**。
 
 ---
 
-## 2. 数据集结构
+## 3. 38 个标准变量全量规范表（Variables Spec 直接抄）
 
-| 项目 | 内容 |
+> Excel 直接复制粘贴：[VS_Variables_IG34.csv](../11_Spec模板库/VS_Variables_IG34.csv)（UTF-8 with BOM，含 38 标准变量 + 4 允许追加变量）。
+
+### 3.1 官方物理顺序 38 标准变量逐字规范表
+
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 核实细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `VS` | Identifier | **Req** | Assigned | 固定填 `"VS"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 |
+| 4 | `VSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，任意有效数字。 |
+| 5 | `VSGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将同一受试者内相关记录串成一组（如同时点血压+脉搏）。 |
+| 6 | `VSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 行号。 |
+| 7 | `VSTESTCD` | Vital Signs Test Short Name | Char | `(VSTESTCD)` | **Topic** | **Req** | Assigned / CRF | 短名（≤8 字符，不可数字开头，仅字母/数字/下划线）；`C66741`。 |
+| 8 | `VSTEST` | Vital Signs Test Name | Char | `(VSTEST)` | Synonym Qualifier | **Req** | Assigned / CRF | 全名（≤40 字符），与 `VSTESTCD` 一一对应；`C67153`。 |
+| 9 | `VSCAT` | Category for Vital Signs | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 生命体征记录大类。 |
+| 10 | `VSSCAT` | Subcategory for Vital Signs | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 对 `VSCAT` 的进一步细分。 |
+| 11 | `VSPOS` | Vital Signs Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | CRF | 体位（`C71148`）：`SUPINE`/`STANDING`/`SITTING` 等。 |
+| 12 | `VSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | CRF | 原始采集结果（字符型），保留原始精度与单位。 |
+| 13 | `VSORRESU` | Original Units | Char | `(VSRESU)` | Variable Qualifier | Exp | CRF | 原始单位（`C66770`）；如 `in`、`LB`、`beats/min`、`F`。 |
+| 14 | `VSSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / CRF | 标准格式/单位的字符结果（所有发现均存此列；定性词统一如 `NEGATIVE`）。 |
+| 15 | `VSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Exp | Derived | 数值型结果的标准单位数值版（从 `VSSTRESC` 转换）。 |
+| 16 | `VSSTRESU` | Standard Units | Char | `(VSRESU)` | Variable Qualifier | Exp | Derived / Assigned | 标准单位（`C66770`）；供 `VSSTRESC`/`VSSTRESN` 共用。 |
+| 17 | `VSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 仅填 `NOT DONE` 或空。`VSORRES` 非空时必空。 |
+| 18 | `VSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF | 未测量原因，与 `VSSTAT = NOT DONE` 配套。 |
+| 19 | `VSLOC` | Location of Vital Signs Measurement | Char | `(LOC)` | Record Qualifier | Perm | CRF | 测量部位（`C74456`）；如血压填 `ARM`、舌下体温 `SUBLINGUAL REGION`。 |
+| 20 | `VSLAT` | Laterality | Char | `(LAT)` | **Result Qualifier** | Perm | CRF | 偏侧性（`C99073`）：`RIGHT`/`LEFT`/`BILATERAL`。⚠️ **VS 中 Role 为 `Result Qualifier`（与 PE 不同）**。 |
+| 21 | `VSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`，其余空。 |
+| 22 | `VSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；权威分析基线在 ADaM。 |
+| 23 | `VSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标 `Y`（均值、BMI/BSA 等）；此时 `VSORRES` 可空，派生值放 `VSSTRESC`/`VSSTRESN`。 |
+| 24 | `VSTOX` | Toxicity | Char | `*` | **Variable Qualifier** | Perm | CRF / Assigned | 由 `VSTOXGR` 量化的毒性描述。须在 Define-XML 用 external codelist 声明量表名称与版本。 |
+| 25 | `VSTOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CRF / Derived | 标准毒性分级（如 NCI CTCAE）。**数值量表只填数字（如 `"2"`，勿填 `"Grade 2"`）**；须在 Define-XML 声明量表与版本。 |
+| 26 | `VSCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF | 采集到的临床意义判断（`Y`/`N`/空），详见 **Section 4.5.5**；区分于正常范围异常与毒性分级。 |
+| 27 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，用于排序，须与 [[SV_受试者访视]]/[[TV_试验访视]] 对齐。 |
+| 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的访视名称。 |
+| 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 基于 `DM.RFSTDTC` 的计划访视日（整数）。 |
+| 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 测量所属元素在臂内的计划顺序。 |
+| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）：`SCREENING`/`TREATMENT`/`FOLLOW-UP` 等。 |
+| 32 | `VSDTC` | Date/Time of Measurements | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF | 实际测量日期时间（ISO 8601）；仅有日期时不补 `T00:00`。 |
+| 33 | `VSDY` | Study Day of Vital Signs | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 |
+| 34 | `VSTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时点名，如 `START`、`5 MIN POST`。 |
+| 35 | `VSTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned | `VSTPT` 的数值排序版。 |
+| 36 | `VSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned | 相对 `VSTPTREF` 的计划经过**时长**（如 `-PT15M`、`PT8H`），不是钟表时刻。 |
+| 37 | `VSTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned | 参考点名称，如 `PREVIOUS DOSE`、`PREVIOUS MEAL`。 |
+| 38 | `VSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `VSTPTREF` 的实际日期时间（ISO 8601）。 |
+
+> ¹ 表注：`*` 表示可能受控术语约束；括号 `(CODELIST)` 表示直接绑定 CDISC/NCI 代码表。注意：**VS 结果五件套 `VSORRES`/`VSORRESU`/`VSSTRESC`/`VSSTRESN`/`VSSTRESU` 全都是 `Exp`**（不像 EG 只有 `EGORRES`/`EGSTRESC` 是 `Exp`）。
+
+### 3.2 允许追加的 4 个非核心变量（Assumptions 1–2）
+
+| 允许追加变量 | Label | Type | Role | 插入位置与说明 |
+|---|---|---|---|---|
+| `VSLOINC` | LOINC Code | Char | Synonym Qualifier | `VSTEST` 之后；使用 LOINC 映射时添加，Define-XML 须声明词典名与版本 |
+| `VSORNRLO` | Reference Range Lower Limit in Orig Unit | Char | Variable Qualifier | `VSSTRESU` 之后、`VSSTAT` 之前；原始单位正常下限 |
+| `VSORNRHI` | Reference Range Upper Limit in Orig Unit | Char | Variable Qualifier | `VSORNRLO` 之后；原始单位正常上限 |
+| `VSNRIND` | Reference Range Indicator | Char | Variable Qualifier | `VSORNRHI` 之后；`(NRIND)` 如 `HIGH`/`LOW`/`NORMAL` |
+
+---
+
+## 4. 受控术语（CT）要点与速查链接
+
+VS 涉及的核心代码表已汇总至 [[CT_VS_EG_PE_体征心电体格]] 及 [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)：
+
+- **`(VSTESTCD)` `C66741` / `(VSTEST)` `C67153`**（Extensible = Yes）：`SYSBP`、`DIABP`、`MAP`、`PULSEPR`、`PULSE`、`HR`、`RESP`、`TEMP`、`OXYSAT`、`O2FLOW`、`HEIGHT`、`BODLNGTH`、`WEIGHT`、`BMI`、`BSA`、`HDCIRC`、`WSTCIR`、`HIPCIR`、`WAISTHIP`、`CHESTCIR`、`MUARMCIR`、`FRMSIZE`。
+- **`(VSRESU)` `C66770`**（Extensible = Yes）：`mmHg`、`beats/min`、`breaths/min`、`C`、`F`、`kg`、`g`、`LB`（⚠️ 大写）、`cm`、`m`、`mm`、`in`、`kg/m2`、`m2`、`%`、`L/min`。
+- **`(POSITION)` `C71148`**（Extensible = Yes）：`SUPINE`、`SITTING`、`STANDING`、`PRONE`、`SEMI-RECUMBENT`、`LEFT LATERAL DECUBITUS`。
+- **`(LOC)` `C74456` / `(LAT)` `C99073` / `(ND)` `C66789` / `(NY)` `C66742` / `(EPOCH)` `C99079`**。
+
+---
+
+## 5. IG 3.4 官方 4 条 Assumptions 精讲（PDF p.360）
+
+| 编号 | 核心规则与 Spec 落地要求 |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `vs.xpt` |
-| 数据集 Label | Vital Signs（Version 3.4） |
-| 结构（one record per …） | **One record per vital sign measurement per time point per visit per subject**（每个受试者、每次访视、每个时点、每个测量项一行） |
-| Key 变量 | `STUDYID, USUBJID, VSTESTCD, VISITNUM, VSTPTREF, VSTPTNUM` |
-| 是否有 `--SEQ` | **有**，`VSSEQ` 为 Req，受试者内唯一 |
-| 典型记录量级 | 受试者数 × 访视数（约 8～15 次）× 每次 7～12 项（血压 2 + 脉搏 + 体温 + 呼吸 + 身高 + 体重 ± BMI/BSA）；一项 500 人的 II 期研究通常几万行 |
-| 排序 | 通常按 `USUBJID`、`VISITNUM`、`VSTPTNUM`、`VSSEQ` 排序 |
-| 变量前缀 | `VS` |
+| **1** | **`VSLOINC`**：若使用 LOINC 字典映射生命体征检查项，可添加 Perm 变量 `VSLOINC`，并在 Define-XML 的 `ExternalCodeList` 中声明词典名称与版本。 |
+| **2** | **参考范围、毒性与临床意义**：若有参考范围，可添加 `VSORNRLO`、`VSORNRHI`、`VSNRIND`；若有毒性分级，填 `VSTOX` 与 `VSTOXGR`；临床意义填 `VSCLSIG`（遵循 **Section 4.5.5**，强调记录的是**采集到的**临床意义判断，与正常范围异常指示 `VSNRIND` 独立）。 |
+| **3** | **VS Codetable**：部分生命体征测试项与限定词代码表（体位、部位、单位）的推荐关联见 CDISC 官方 **VS codetable**（`https://www.cdisc.org/standards/terminology/controlled-terminology`）。 |
+| **4** | **通用扩展与禁用建议**：可按需添加其他 Identifiers、Timing 或 Findings 通用限定词，但**一般不使用**：`--BODSYS`、`--XFN`、`--SPEC`、`--SPCCND`、`--FAST`。 |
 
-**关于“per time point”**：一次访视里如果只量一次血压，`VSTPT` 可以空；如果先坐 5 分钟量一次、再站起量一次，或者连续量三次，就必须用 `VSTPT`/`VSTPTNUM`（必要时加 `VSELTM`/`VSTPTREF`/`VSRFTDTC`）把时点说清楚，否则同一个 `VSTESTCD` 在同一访视出现多行却无法区分先后。
-
-**一句话判断**：这条数据是“**床旁量出来的一个生理数字**”，进 VS；来自化验样本进 LB；来自心电图机进 EG；来自医生查体描述进 PE。
+> [!note] Section 4.5.5 关键提醒（`VSCLSIG` vs `VSNRIND`）
+> **正常/异常（或超出参考范围 `HIGH`/`LOW`）** 与 **是否有临床意义（`VSCLSIG = Y/N`）** 是两个独立维度。例如收缩压 142 mmHg 可能 `VSNRIND = HIGH`，但研究者判断 `VSCLSIG = N`。
 
 ---
 
-## 3. 变量逐个说明
+## 6. IG 3.4 官方案例 Example 1 全 13 行（PDF p.360–361）
 
-按 v3.4 规范表顺序，共 **38 个变量**：标识 6 个、主题/分组 4 个、结果与体位 6 个、未做与部位 4 个、标志与毒性 6 个、时间 12 个。**全部列出，`Perm` 变量一个不省。**
+演示 1 名受试者（`ABC-001-001`）在 `Baseline`（重复 2 次测量）和 `Visit 2`（含华氏→摄氏换算与未测记录）的完整数据。
 
-### 3.1 标识类（Identifier）
+| Row | VSSEQ | VSTESTCD | VSTEST | VSPOS | VSORRES | VSORRESU | VSSTRESC | VSSTRESN | VSSTRESU | VSSTAT | VSREASND | VSLOC | VSLAT | VSLOBXFL | VISITNUM | VISIT | VISITDY | VSDTC | VSDY | VSTPT | VSTPTNUM |
+|---:|---:|---|---|---|---|---|---|---:|---|---|---|---|---|---|---:|---|---:|---|---:|---|---:|
+| 1 | 1 | SYSBP | Systolic Blood Pressure | SITTING | 154 | mmHg | 154 | 154 | mmHg | | | ARM | LEFT | | 1 | Baseline | 1 | 1999-06-19T08:45 | 1 | BASELINE 1 | 1 |
+| 2 | 2 | SYSBP | Systolic Blood Pressure | SITTING | 152 | mmHg | 152 | 152 | mmHg | | | ARM | LEFT | **Y** | 1 | Baseline | 1 | 1999-06-19T09:00 | 1 | BASELINE 2 | 2 |
+| 3 | 3 | DIABP | Diastolic Blood Pressure | SITTING | 44 | mmHg | 44 | 44 | mmHg | | | ARM | LEFT | | 1 | Baseline | 1 | 1999-06-19T08:45 | 1 | BASELINE 1 | 1 |
+| 4 | 4 | DIABP | Diastolic Blood Pressure | SITTING | 48 | mmHg | 48 | 48 | mmHg | | | ARM | LEFT | **Y** | 1 | Baseline | 1 | 1999-06-19T09:00 | 1 | BASELINE 2 | 2 |
+| 5 | 5 | PULSE | Pulse Rate | SITTING | 72 | beats/min | 72 | 72 | beats/min | | | ARM | LEFT | **Y** | 1 | Baseline | 1 | 1999-06-19 | 1 | | |
+| 6 | 6 | TEMP | Temperature | | 34.7 | C | 34.7 | 34.7 | C | | | SUBLINGUAL REGION | | | 1 | Baseline | 1 | 1999-06-19T08:45 | 1 | BASELINE 1 | 1 |
+| 7 | 7 | TEMP | Temperature | | 36.2 | C | 36.2 | 36.2 | C | | | SUBLINGUAL REGION | | **Y** | 1 | Baseline | 1 | 1999-06-19T09:00 | 1 | BASELINE 2 | 2 |
+| 8 | 8 | WEIGHT | Weight | STANDING | 90.5 | kg | 90.5 | 90.5 | kg | | | | | **Y** | 1 | Baseline | 1 | 1999-06-19 | 1 | | |
+| 9 | 9 | HEIGHT | Height | STANDING | 157 | cm | 157 | 157 | cm | | | | | **Y** | 1 | Baseline | 1 | 1999-06-19 | 1 | | |
+| 10 | 10 | SYSBP | Systolic Blood Pressure | SITTING | 95 | mmHg | 95 | 95 | mmHg | | | ARM | LEFT | | 2 | Visit 2 | 35 | 1999-07-21 | 33 | | |
+| 11 | 11 | DIABP | Diastolic Blood Pressure | SITTING | 44 | mmHg | 44 | 44 | mmHg | | | ARM | LEFT | | 2 | Visit 2 | 35 | 1999-07-21 | 33 | | |
+| 12 | 12 | TEMP | Temperature | | **97.16** | **F** | **36.2** | **36.2** | **C** | | | SUBLINGUAL REGION | | | 2 | Visit 2 | 35 | 1999-07-21 | 33 | | |
+| 13 | 13 | WEIGHT | Weight | | | | | | | **NOT DONE** | **SUBJECT REFUSED** | | | | 2 | Visit 2 | 35 | 1999-07-21 | 33 | | |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号，如 `ABC-001` | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `VS` | 每行都填 `VS` |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须与 [[DM_人口学]] 一致 |
-| VSSEQ | Sequence Number | Num | Identifier | Req | 任意有效数字 | 受试者内唯一，保证唯一性与排序 |
-| VSGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把一个受试者内一组相关记录串起来，例如“同一时点的收缩压+舒张压+脉搏”一组 |
-| VSSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义编号，常放 CRF 预印行号 |
+**官方案例核心要点**：
+- 行 1–4、6–7：同一访视测量 2 次时，用 `VSTPT`/`VSTPTNUM` 区分，**仅最后一条非缺失（行 2、4、7）标 `VSLOBXFL = Y`**。
+- 行 12：体温原始采集 `97.16 F`，标准化为 `36.2 C`（`VSORRESU = F`、`VSSTRESU = C`）。
+- 行 13：`WEIGHT` 未做，`VSSTAT = NOT DONE`、`VSREASND = SUBJECT REFUSED`，结果五件套全空且保留该行。
 
-> `VSGRPID` 不是配对血压的**必需**手段。血压配对首先靠“同一 `VSDTC` + 同一 `VSTPT` + 同一 `VSPOS` + 同一 `VSLOC`/`VSLAT`”这组自然键；`VSGRPID` 只是额外的显式分组。
+---
 
-### 3.2 主题与分组（Topic / Synonym / Grouping Qualifier）
+## 7. Spec 撰写与 SAS 编程派生实战
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VSTESTCD | Vital Signs Test Short Name | Char | Topic | Req | C66741（VSTESTCD）：`SYSBP`、`DIABP`、`PULSE`、`TEMP`、`WEIGHT`、`HEIGHT`、`BMI` 等 | 测量项短名；≤8 字符，只能字母/数字/下划线，不能以数字开头 |
-| VSTEST | Vital Signs Test Name | Char | Synonym Qualifier | Req | C67153（VSTEST）：`Systolic Blood Pressure`、`Diastolic Blood Pressure`、`Body Mass Index` 等 | `VSTESTCD` 的全名，≤40 字符，必须成对匹配 |
-| VSCAT | Category for Vital Signs | Char | Grouping Qualifier | Perm | 受 CT 约束（`*`） | 类别。多数项目留空；若要把“血压”类项目归在一起，可填统一类别 |
-| VSSCAT | Subcategory for Vital Signs | Char | Grouping Qualifier | Perm | 受 CT 约束（`*`） | 类别的进一步细分，比 `VSCAT` 更少用 |
+### 7.1 `VSLOBXFL` vs `VSBLFL` 对比
 
-> `VSTESTCD` 是 VS 的 **Topic**——它决定“这一行是什么”。同一受试者同一访视出现多个 `VSTESTCD`，是完全正常的；真正不允许的是同一“测试 + 时点 + 体位 + 部位”重复出现而无任何区分变量。
+| 维度 | `VSLOBXFL` | `VSBLFL` |
+|---|---|---|
+| Core 属性 | **Exp**（VS 中必须存在列） | **Perm**（向后兼容保留） |
+| 判定规则 | 严格机械规则：`VSDTC < RFXSTDTC`（或按项目时间比较至分钟）的**最后一条非缺失**记录标 `Y` | 申办方按方案自定义（可与 `VSLOBXFL` 不同） |
+| 权威分析基线？ | 否（仅作操作性暴露前定位） | **否**（权威统计基线在 **ADaM `ADVS.ABLFL`**） |
+| 分组粒度 | 至少按 `USUBJID + VSTESTCD`（卧立位血压须明确是否再按 `VSPOS` 区分并写入 Methods） | 必须与方案/SAP 保持一致 |
 
-### 3.3 结果与体位（Result / Variable Qualifier）
+### 7.2 SAS 单位换算、`VSLOBXFL` 与 `VSDY` 模板
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VSPOS | Vital Signs Position of Subject | Char | Record Qualifier | Perm | C71148（POSITION）：`SUPINE`、`SITTING`、`STANDING` | 测量时受试者的体位。体位性血压必须靠它区分 |
-| VSORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始数值字符，如 `154`、`98.2` | 按 CRF/原始数据原样记录的结果，**保留原始精度和原始单位体系** |
-| VSORRESU | Original Units | Char | Variable Qualifier | Exp | C66770（VSRESU）：`mmHg`、`beats/min`、`C`、`F`、`kg`、`cm`、`in`、`LB` | `VSORRES` 的单位。**是 Exp**：只要结果有单位语义，这一列就必须存在 |
-| VSSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准化后的字符结果，如 `36.8`、`NEGATIVE` | 把 `VSORRES` 转成标准单位/标准写法后的字符版；定性结果也放这里 |
-| VSSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Exp | 数值 | `VSSTRESC` 的数值版，供统计分析；只有数值型结果才填 |
-| VSSTRESU | Standard Units | Char | Variable Qualifier | Exp | C66770（VSRESU）：`mmHg`、`beats/min`、`C`、`kg`、`cm` | `VSSTRESC`/`VSSTRESN` 对应的标准单位 |
+```sas
+/* 1. 常用单位标准化换算（注意先清洗字符数字再转数值） */
+_val = input(strip(vsorres), ?? best.);
+if not missing(_val) then do;
+    select (strip(vsorresu));
+        when ('F') do;
+            vsstresn = round((_val - 32) * 5 / 9, 0.1);
+            vsstresu = 'C';
+        end;
+        when ('LB') do;
+            vsstresn = round(_val * 0.453592, 0.1);
+            vsstresu = 'kg';
+        end;
+        when ('in') do;
+            vsstresn = round(_val * 2.54, 0.1);
+            vsstresu = 'cm';
+        end;
+        otherwise do;
+            vsstresn = _val;
+            vsstresu = vsorresu;
+        end;
+    end;
+    vsstresc = strip(put(vsstresn, best.));
+end;
+else if not missing(vsorres) then vsstresc = upcase(strip(vsorres)); /* 定性结果 */
 
-> **结果“四件套”全是 Exp**：`VSORRES`、`VSORRESU`、`VSSTRESC`、`VSSTRESN`、`VSSTRESU` 这五个里，除 `VSORRES` 外的四个都是 Exp。这意味着：**不能只填原始值**。原始单位、标准结果、标准数值、标准单位必须齐全（定性结果可不填 `VSSTRESN`，但列必须存在）。这是 VS 与某些“只有 `--ORRES` 必填”的域最大的不同。
+/* 2. 研究日 VSDY（无第 0 天） */
+if lengthn(strip(vsdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+    _vsdt = input(substr(vsdtc, 1, 10), yymmdd10.);
+    _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if not missing(_vsdt) and not missing(_rfdt) then
+        vsdy = _vsdt - _rfdt + (_vsdt >= _rfdt);
+end;
 
-**单位换算的典型例子**（同一行内完成）：
+/* 3. VSLOBXFL：按 USUBJID + VSTESTCD (+ VSPOS) 取暴露前最后一条非缺失 */
+proc sort data=vs_pre;
+    by usubjid vstestcd vspos _pre_exp vsdtc vstptnum vsseq;
+run;
 
-| 项目 | `VSORRES` | `VSORRESU` | `VSSTRESC` | `VSSTRESN` | `VSSTRESU` |
-|---|---|---|---|---|---|
-| 体温 | `98.2` | `F` | `36.8` | `36.8` | `C` |
-| 体重 | `199` | `LB` | `90.3` | `90.3` | `kg` |
-| 身高 | `62` | `in` | `157.5` | `157.5` | `cm` |
-| 收缩压 | `154` | `mmHg` | `154` | `154` | `mmHg` |
+data vs_final;
+    set vs_pre;
+    by usubjid vstestcd vspos _pre_exp;
+    /* 排序前已派生 _pre_exp = (not missing(vsstresc) and not missing(vsdtc) and not missing(rfxstdtc) and vsdtc < rfxstdtc) */
+    if _pre_exp = 1 and last._pre_exp then vslobxfl = 'Y';
+run;
+```
 
-### 3.4 未做与部位（Record Qualifier）
+> [!tip] 毒性分级与临床意义填写规范
+> - **`VSTOXGR`**：按 NCI CTCAE 等标准只填纯数字字符（如 `"1"`、`"2"`、`"3"`），**勿填 `"Grade 2"`**；并在 Define-XML 的 `ValueLevel` / `ExternalCodeList` 声明 CTCAE 版本。
+> - **`VSCLSIG`**：仅取 `Y`、`N` 或空；仅表示采集到的临床意义判断，不代替 `VSNRIND`。
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VSSTAT | Completion Status | Char | Record Qualifier | Perm | C66789（ND）：`NOT DONE` | 表示“这次没量”。**有结果时必须为空**；填了 `NOT DONE` 就不能有 `VSORRES` |
-| VSREASND | Reason Not Performed | Char | Record Qualifier | Perm | 自由文本，如 `SUBJECT REFUSED`、`BROKEN EQUIPMENT` | 未做的原因，与 `VSSTAT = NOT DONE` 配套 |
-| VSLOC | Location of Vital Signs Measurement | Char | Record Qualifier | Perm | C74456（LOC）：`ARM`、`FINGER` 等 | 测量部位。血压必须写清是哪只手臂（配合 `VSLAT`） |
-| VSLAT | Laterality | Char | Result Qualifier | Perm | C99073（LAT）：`LEFT`、`RIGHT`、`BILATERAL` | 偏侧性。注意：VS 里 `VSLAT` 的角色是 **Result Qualifier**（不是 Variable Qualifier），照源表写即可 |
+---
 
-> `VSSTAT` 与“结果为 0”完全是两回事：体温 0 ℃ 是结果，`VSSTAT = NOT DONE` 是“没测”。P21 常报的一类问题是“`VSORRES` 有值却同时 `VSSTAT = NOT DONE`”，或反过来“`NOT DONE` 但 `VSREASND` 空且没有说明”。
+## 8. 跨表一致性勾稽矩阵
 
-### 3.5 标志与毒性（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VSLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Exp | C66742（NY）：`Y` 或空 | 首次暴露（`RFXSTDTC`）之前**最后一条非缺失**记录标 `Y`；由程序派生。**是 Exp**，列必须有 |
-| VSBLFL | Baseline Flag | Char | Record Qualifier | Perm | C66742（NY）：`Y` 或空 | 申办方定义的基线标志；仅为向后兼容保留，**权威基线在 ADaM** |
-| VSDRVFL | Derived Flag | Char | Record Qualifier | Perm | C66742（NY）：`Y` 或空 | 标记“派生记录”，如三次测量的均值、由身高体重算出的 BMI/BSA。派生记录的 `VSORRES` 可以为空，值放在 `VSSTRESC`/`VSSTRESN` |
-| VSTOX | Toxicity | Char | Variable Qualifier | Perm | 自由文本，如 `HYPERTENSION`、`HYPOTENSION` | **毒性**：与该次生命体征测量相关的毒性/不良反应名称或类别，通常与 `VSTOXGR` 配套；无毒性时留空 |
-| VSTOXGR | Standard Toxicity Grade | Char | Record Qualifier | Perm | 按 CTCAE 等标准的等级，如 `1`、`2`、`3`、`4` | **标准毒性分级**：对 `VSTOX` 所述毒性按方案采用的标准（如 CTCAE）分级；字符型，与 `VSTOX` 成对使用 |
-| VSCLSIG | Clinically Significant, Collected | Char | Record Qualifier | Perm | C66742（NY） | **临床意义**：标识该测量结果是否被研究者判定为有临床意义（`Y`/`N`）。v3.4 起为 VS 标准变量，不再放 SUPPVS |
-
-> `VSLOBXFL` 是 **Exp**，说明“给药前最后一次”在 VS 里被当作必须能回答的问题——它是计算基线变化、判断给药前异常的基础。`VSBLFL` 只是历史兼容，真正的基线选择在 ADaM 的 `ABLFL`。
->
-> `VSTOX`/`VSTOXGR`/`VSCLSIG` 是 v3.4 新增的“异常评价”三件套：`VSCLSIG` 回答“有没有临床意义”，`VSTOX`/`VSTOXGR` 回答“是什么毒性、几级”。如果项目只做临床意义判断，用 `VSCLSIG` 即可；如果方案要求按 CTCAE 记录毒性等级，则 `VSTOX` 与 `VSTOXGR` 一起用。
-
-### 3.6 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号，用于排序 |
-| VISIT | Visit Name | Char | Timing | Perm | 方案定义，如 `SCREEN`、`BASELINE`、`WEEK 2` | 访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日，以 `RFSTDTC` 为基准 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该测量所属元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | C99079（EPOCH）：`SCREENING`、`TREATMENT`、`FOLLOW-UP` | 测量所属试验阶段 |
-| VSDTC | Date/Time of Measurements | Char | Timing | Exp | ISO 8601 datetime or interval | 生命体征测量的实际日期时间。有具体时刻就写 `2024-02-28T08:45` |
-| VSDY | Study Day of Vital Signs | Num | Timing | Perm | 整数，无 0 | 以 `RFSTDTC` 为基准的研究日 |
-| VSTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本，如 `START`、`5 MIN POST` | 计划时点名称；多次测量时用来区分“第几次/给药后多久” |
-| VSTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | `VSTPT` 的数值版，用于排序 |
-| VSELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration，如 `-PT15M`、`PT8H` | 相对参考时点的**计划经过时间**，是“时长”不是“时刻” |
-| VSTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本，如 `PREVIOUS DOSE`、`PREVIOUS MEAL` | `VSELTM`/`VSTPTNUM`/`VSTPT` 所指的固定参考点 |
-| VSRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 datetime or interval | 上述参考点的实际日期时间 |
-
-> **本域 v3.4 新增变量**：`VSTOX`、`VSTOXGR`、`VSCLSIG`。前两个用于记录生命体征相关毒性及其标准分级（如 CTCAE 1～4 级），第三个用标准的 Y/N 标志记录“研究者是否判定有临床意义”。它们使 VS 不再需要借 SUPPVS 表达临床意义。
-
-### 3.7 易混变量对照
-
-| 容易混的一对 | 区别 |
+| 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
-| `VSORRES` vs `VSSTRESC` vs `VSSTRESN` | 原始字符值 → 标准化字符值 → 标准化数值。三者可以数值相同（如 154 mmHg），但体温 `98.2 F` → `36.8` 时必须不同 |
-| `VSORRESU` vs `VSSTRESU` | 前者是采集单位（`F`、`LB`、`in`），后者是标准单位（`C`、`kg`、`cm`）；不能因为“已经换算过”就把两列填成一样 |
-| `VSPOS` vs `VSLOC` | 前者是身体姿势（卧位/坐位/立位），后者是测量部位（手臂） |
-| `VSSTAT` vs `VSREASND` | 前者只能 `NOT DONE`，后者是原因；只有 `NOT DONE` 时才写原因 |
-| `VSLOBXFL` vs `VSBLFL` vs `VSDRVFL` | “暴露前最后一次” / “申办方基线” / “派生记录”，三个标志含义完全不同，不能互相替代 |
-| `VSTOX` vs `VSTOXGR` | 前者是“什么毒性”，后者是“几级”；两者应成对出现，但 `VSTOXGR` 不能脱离 `VSTOX` 单独解释 |
-| `VSCLSIG` vs `VSTOXGR` | 前者是“有没有临床意义”的 Y/N，后者是“毒性分级”；临床意义不等于毒性分级，不能互填 |
-| `VSTPT` vs `VSELTM` vs `VSRFTDTC` | 时点名称 / 相对参考点的计划时长 / 参考点的实际时刻 |
-| `VSCAT`/`VSSCAT` vs `VSTESTCD` | 前两个是“分组”，后一个是“测试项”；分组不能替代测试项 |
-
-**关于血压配对的三种写法**：第一种是“自然键配对”，即不填 `VSGRPID`，仅靠 `USUBJID + VSDTC + VSTPT/VSTPTNUM + VSPOS + VSLOC + VSLAT` 这组列把收缩压和舒张压认成一对——最常见、最省事。第二种是“显式分组”，额外把这一对（连同脉搏）的 `VSGRPID` 填成同一个值，审阅者一眼可见，但要注意同组内不能混入不同时点的记录。第三种是“派生汇总”，即用 `VSDRVFL = Y` 另建一条“平均动脉压/脉压差”记录，这只适合方案明确要求提交派生指标的情形。三种写法可以共存，但同一项目内必须统一。
+| [[DM_人口学]] | `VS.USUBJID ⊆ DM.USUBJID`；`VSDY` 依赖 `DM.RFSTDTC`；`VSLOBXFL` 依赖 `DM.RFXSTDTC`。 |
+| [[SV_受试者访视]] / [[TV_试验访视]] | `VISITNUM`/`VISIT` 与访视体系一致；非计划访视按项目规则编码。 |
+| [[EX_暴露]] | `VSLOBXFL = Y` 的测量时间须严格早于最早 `EXSTDTC`（同日有时间时比较到分钟）。 |
+| [[EG_心电图检查]] | `VS.PULSE`/`HR` 来自床旁生命体征，`EG.EGHRMN` 来自心电图设备，两者来源不同，**严禁互相复制填充**。 |
+| [[PE_体格检查]] | 身高/体重/血压/体温/脉搏均在 VS，不应出现在 PE 的 `PETESTCD`。 |
+| [[SUPP_补充限定]]（`SUPPVS`） | 临床意义 `VSCLSIG` 与毒性 `VSTOX`/`VSTOXGR` 已是 VS 标准变量，**不再放 `SUPPVS`**；其他非标备注（如测量设备型号）放 `SUPPVS`（`IDVAR = VSSEQ`）。 |
+| ADaM `ADVS` | 统计用基线 `ABLFL`、较基线变化 `CHG`/`PCHG`、均值分析行均在 `ADVS` 派生。 |
 
 ---
 
-## 4. 关键派生规则
+## 9. 常见错误、Pinnacle 21 核查对照与 cSDRG 模板
 
-1. **什么时候建记录**：每完成一次测量就建一条。一次访视量了血压（收缩+舒张）、脉搏、体温、体重，就是 5 条记录。**不能把一次访视合并成一条宽表行**。
-2. **`VSTESTCD`/`VSTEST` 必须成对且来自 CT**：常规项包括 `SYSBP`/`Systolic Blood Pressure`、`DIABP`/`Diastolic Blood Pressure`、`PULSE`/`Pulse Rate`、`TEMP`/`Temperature`、`WEIGHT`/`Weight`、`HEIGHT`/`Height`、`BMI`/`Body Mass Index`、`BSA`/`Body Surface Area`（具体以 `(VSTESTCD)`/`(VSTEST)` 为准）。不得自造 `BP`、`T`、`WT` 这类缩写。
-3. **血压成对记录**：收缩压、舒张压各一行，`VSDTC`、`VSPOS`、`VSLOC`、`VSLAT`、`VSTPT`/`VSTPTNUM` 必须完全一致；建议 `VSGRPID` 相同。**平均动脉压（MAP）不在 VS 原始记录里现算**；若要提交，按派生记录处理（`VSDRVFL = Y`），并在 define 里说明公式。
-4. **原始/标准单位双轨**：`VSORRES` 保留采集单位下的原始值，`VSSTRESC`/`VSSTRESN` 转到标准单位，`VSSTRESU` 写标准单位。常见标准：血压 `mmHg`、脉搏 `beats/min`、体温 `C`、体重 `kg`、身高 `cm`。转换要写进 define 的 Value-Level Metadata，保留换算精度规则。
-5. **`VSSTRESC` 与 `VSSTRESN` 的分工**：`VSSTRESC` 永远填（字符），`VSSTRESN` 只在结果是数值时填。定性结果只进 `VSSTRESC`，`VSSTRESN` 留空。
-6. **`VSSTAT = NOT DONE` 的写法**：结果三件套全部留空，`VSSTAT` 填 `NOT DONE`，`VSREASND` 填原因。**有结果就不能有 `NOT DONE`**；没有原因时至少保留 `VSSTAT`，不要整行删掉。
-7. **体位与部位**：`VSPOS` 记录测量时的姿势；卧立位血压要分别建 `SUPINE` 和 `STANDING` 两套记录。血压的 `VSLOC = ARM` 且 `VSLAT` 写 `LEFT`/`RIGHT`。
-8. **`VSDTC` 与 `VSDY`**：`VSDTC` 用 ISO 8601，有具体时刻就写到分钟；只有日期就写 `2024-02-28`，**不要补 `T00:00`**。`VSDY = VSDTC - RFSTDTC`，当天及之后 `+1`，之前不加，**无第 0 天**。
-9. **多次测量的时点**：同一访视内重复测量，用 `VSTPT` + `VSTPTNUM` 排序；相对给药/进餐的时点用 `VSELTM` + `VSTPTREF` + `VSRFTDTC`。
-10. **`VSLOBXFL` 的派生**：按 `USUBJID + VSTESTCD`（必要时加 `VSPOS`/`VSLOC`）分组，取 `VSDTC < RFXSTDTC` 且结果非缺失的最后一条标 `Y`，其余为空。**每个测试项最多一个 `Y`**。
-11. **`VSBLFL` 的派生**：按方案定义的基线时点标 `Y`；它不要求与 `VSLOBXFL` 一致，权威基线在 ADaM。
-12. **`VSDRVFL = Y` 的派生记录**：BMI、BSA、多次测量均值、较基线的变化值等由程序算出的记录。派生记录允许 `VSORRES` 为空，值放 `VSSTRESC`/`VSSTRESN`；BMI 公式为体重(kg)/身高(m)²，BSA 常用 Du Bois 或 Mosteller 公式，**必须在 define 中注明所用公式**。
-13. **`VSCLSIG` 的填写（v3.4）**：由研究者/CRF 的“临床意义”判断直接采集，取值 `Y`/`N`（C66742）；它表示“这条结果有没有临床意义”，不是“是否异常”的程序判断。未收集时留空。
-14. **`VSTOX`/`VSTOXGR` 的填写（v3.4）**：当方案要求记录生命体征相关毒性时，`VSTOX` 写毒性名称/类别，`VSTOXGR` 按项目采用的标准（如 CTCAE）填等级；两者应成对。没有毒性评价时留空。**不要在 `VSTOXGR` 里填自由文本或非标准等级**。
-15. **与 DM 不重复**：`AGE`/`SEX`/`RACE` 只在 DM；`WEIGHT`/`HEIGHT` 只在 VS。DM 没有体重身高变量，不要为了“方便”在 DM 里加 `WEIGHT`。
-16. **缺失与部分日期**：`VSDTC` 只有年月（`2024-02`）时照实写，`VSDY` 留空；不要用月初/月末补全。
+| P21 方向 / 常见错误 | 触发原因 | 修复方式 / cSDRG 话术 |
+|---|---|---|
+| 血压写成 `154/84` 一行 | 违背竖表结构 | 必须拆为 `SYSBP` 与 `DIABP` 两行 |
+| `SD0002`/`SD0003`（Exp 变量缺失/空） | 漏掉 `VSORRESU`/`VSSTRESC`/`VSSTRESN`/`VSSTRESU`/`VSLOBXFL` | VS 结果五件套与 `VSLOBXFL` 全为 `Exp`，列须存在且按规填值 |
+| `CT2001`/`CT2002`（单位大小写错误） | 体重磅写成 `lb`、脉率写 `bpm`、温度写 `°C` | 严格用 `C66770`：`LB`、`beats/min`、`C`、`F` |
+| `SD0067`（`VSSTAT = NOT DONE` 仍有结果） | 未做与结果互斥 | `NOT DONE` 时结果五件套必须全空，且配 `VSREASND` |
+| `VSTOXGR` 填 `"Grade 2"` | 不符合 IG Notes | 数值分级仅填 `"2"`，Define-XML 声明外部量表及版本 |
+| `VSLOBXFL` 出现多条 `Y` | 卧立位血压未按 `VSPOS` 明确分组 | 核对 Methods 分组键；每组暴露前仅最后一条标 `Y` |
+| `VSDY` 出现 `0` 或部分日期强算 | 日期公式错 | 补 `(dt >= rfdt)`；部分日期留空 |
+| `VSCLSIG` 仍放 `SUPPVS` | 沿用旧版做法 | 迁移至标准列 `VS.VSCLSIG`（仅允许 `Y`/`N`/空） |
 
-> 计算示例：`RFSTDTC = 2024-03-01`，基线访视 `VSDTC = 2024-02-28` → `VSDY = -1`；第 2 周 `VSDTC = 2024-03-13` → `VSDY = 13`。计算方式见 [[06_日期时间与ISO8601]]。
+**cSDRG 常见说明模板（多体位 `VSLOBXFL`）**：
+> *"In VS, VSLOBXFL was derived as the last non-missing observation prior to DM.RFXSTDTC within each USUBJID, VSTESTCD, and VSPOS (for blood pressure and pulse measurements where multiple positions were collected)."*
 
 ---
 
-## 5. 与其他域的关系
+## 10. SDTMIG v3.4 vs v3.3 差异清单
 
-- **与 [[DM_人口学]]**：`USUBJID` 必须一致；`VSDY` 依赖 DM 的 `RFSTDTC`，`VSLOBXFL` 依赖 `RFXSTDTC`。DM 的 `AGE`/`SEX`/`RACE` 与 VS 的体重/身高互不重复。
-- **与 [[PE_体格检查]]**：PE 记录医生查体的系统性发现，VS 记录可量化的生理数字。血压、脉搏、体温、身高、体重放 VS，不要放 PE。
-- **与 [[LB_实验室检查]]**：血常规、生化、凝血、心肌标志物都在 LB；VS 不含任何来自血液/尿液样本的结果。
-- **与 [[EG_心电图检查]]**：12 导联心电图的整体判读、心率（由 ECG 机报告）、PR/QRS/QT/QTc 间期在 EG。VS 的 `PULSE` 是床旁触诊/监护仪测得的脉搏，两者来源不同，不要互相复制。
-- **与 [[SV_受试者访视]]**：`VISITNUM`/`VISIT` 应能在 SV 找到；`VSDTC` 与 `SVSTDTC` 可以不同（如访视日与测量时刻）。
-- **与 [[EX_暴露]]**：`VSLOBXFL` 以 `RFXSTDTC`（最早暴露）为界；给药前后血压对比分析在 ADaM 完成。
-- **与 [[SUPP_补充限定]]（SUPPVS）**：v3.4 起临床意义用标准变量 `VSCLSIG`，**不再放 SUPPVS**；其他非标信息（如设备型号、测量者、异常描述）仍放 SUPPVS，`RDOMAIN = VS`、`IDVAR = VSSEQ`。
-- **与 [[SC_受试者特征]]**：吸烟、饮酒、咖啡因摄入等可能影响生命体征的特征放 SC，不放 VS。
-- **与 [[FA_发现类About总论]]**：若要把“血压”作为一个整体做发现类 About（如血压是否达标），用 FA 挂到 VS 记录上，而不是在 VS 里加一列结论。
-- **与 [[RELREC_记录关系]]**：VS 一般不需要 RELREC；只有当同一次测量的多个结果被拆到不同域、需要声明“它们来自同一次操作”时，才用 RELREC 做记录级关联。
-- **与 ADaM（ADVS）**：SDTM 的 VS 是“原始测量层”，基线标志、变化值、异常判断、均值都在 ADVS 里派生。VS 中的 `VSBLFL` 只作兼容保留，真正用于统计的基线是 ADVS 的 `ABLFL`。
-
----
-
-## 6. 完整示例记录
-
-下面演示一名受试者在基线访视（`VISITNUM = 1`）的一次生命体征测量，以及第 2 周体重未测的情况。设 `RFSTDTC = 2024-03-01`，基线 `VSDTC = 2024-02-28`（`VSDY = -1`），第 2 周 `VSDTC = 2024-03-13`（`VSDY = 13`）。体温用华氏采集、摄氏标准化，演示单位换算；收缩压偏高，演示 `VSCLSIG`/`VSTOX`/`VSTOXGR`。
-
-| USUBJID | VSSEQ | VSTESTCD | VSTEST | VSPOS | VSORRES | VSORRESU | VSSTRESC | VSSTRESN | VSSTRESU | VSSTAT | VSREASND | VSLOC | VSLAT | VSLOBXFL | VSTOX | VSTOXGR | VSCLSIG | VISITNUM | VISIT | VSDTC | VSDY | VSTPT | VSTPTNUM |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001-001 | 1 | SYSBP | Systolic Blood Pressure | SITTING | 154 | mmHg | 154 | 154 | mmHg | | | ARM | LEFT | Y | HYPERTENSION | 2 | Y | 1 | BASELINE | 2024-02-28T08:45 | -1 | BASELINE 1 | 1 |
-| ABC-001-001 | 2 | DIABP | Diastolic Blood Pressure | SITTING | 84 | mmHg | 84 | 84 | mmHg | | | ARM | LEFT | Y | | | N | 1 | BASELINE | 2024-02-28T08:45 | -1 | BASELINE 1 | 1 |
-| ABC-001-001 | 3 | PULSE | Pulse Rate | SITTING | 72 | beats/min | 72 | 72 | beats/min | | | ARM | LEFT | Y | | | N | 1 | BASELINE | 2024-02-28T08:45 | -1 | BASELINE 1 | 1 |
-| ABC-001-001 | 4 | TEMP | Temperature | | 98.2 | F | 36.8 | 36.8 | C | | | MOUTH | | Y | | | N | 1 | BASELINE | 2024-02-28T08:45 | -1 | BASELINE 1 | 1 |
-| ABC-001-001 | 5 | WEIGHT | Weight | STANDING | 90.5 | kg | 90.5 | 90.5 | kg | | | | | Y | | | | 1 | BASELINE | 2024-02-28 | -1 | | |
-| ABC-001-001 | 6 | WEIGHT | Weight | STANDING | | | | | | NOT DONE | SUBJECT REFUSED | | | | | | | 2 | WEEK 2 | 2024-03-13 | 13 | | |
-
-**这个例子在演示什么**：
-
-- 行 1–2：收缩压/舒张压成对记录。除 `VSTESTCD`/`VSTEST`/结果外，`VSDTC`、`VSPOS`、`VSLOC`、`VSLAT`、`VSTPT`/`VSTPTNUM` 完全一致，靠这组自然键配对；`VSORRES` 绝不能写 `154/84`。
-- 行 1：基线收缩压 154 mmHg 偏高，研究者判定有临床意义，`VSCLSIG = Y`，并按 CTCAE 记录 `VSTOX = HYPERTENSION`、`VSTOXGR = 2`。
-- 行 2–4：舒张压、脉搏、体温 `VSCLSIG = N`，无毒性评价，`VSTOX`/`VSTOXGR` 留空——体现“临床意义”与“毒性分级”是两个维度。
-- 行 4：体温以华氏采集（`98.2 F`），标准结果转成摄氏（`36.8 C`）。`VSORRESU = F`、`VSSTRESU = C` 两者不同，才是正确的“双轨”写法。
-- 行 5：体重只有日期没有时刻，`VSDTC` 写 `2024-02-28`，不补 `T00:00`；`VSPOS = STANDING`。
-- 行 6：第 2 周体重未测——结果全部留空，`VSSTAT = NOT DONE`、`VSREASND = SUBJECT REFUSED`。这一行必须存在，否则审阅者无法区分“没安排”与“安排了但拒绝”。
-- 行 1–5 的 `VSLOBXFL = Y`：因为基线在 `RFXSTDTC = 2024-03-01` 之前，且是该测试项暴露前最后的非缺失值。行 6 在暴露后，不标。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **血压写成一行 `154/84`**：违反“一行一个测试项”的竖表结构，`VSTESTCD` 只能填 `SYSBP` 或 `DIABP`。
-2. **收缩压/舒张压用了同一个 `VSTESTCD`**：两条记录都写 `SYSBP`，导致 ADaM 取不到舒张压。必须一个 `SYSBP`、一个 `DIABP`。
-3. **`VSORRESU` 为空**：Exp 变量整列缺失。血压没有 `mmHg`、体温没有 `C/F`，审阅者无法判断 98.2 是华氏还是摄氏。
-4. **只填原始值，不填标准值**：`VSSTRESC`/`VSSTRESN`/`VSSTRESU` 空，或 `VSSTRESU` 与 `VSORRESU` 混用。四件套都是 Exp，必须齐全。
-5. **单位换算错误**：`98.2 F` 换成 `37.9 C`（公式用错），或 `199 LB` 换成 `90.3 kg` 时精度处理不一致。
-6. **`VSSTAT = NOT DONE` 却仍有结果**：`VSORRES` 有值同时 `VSSTAT = NOT DONE`；或 `NOT DONE` 但 `VSREASND` 为空。
-7. **未测的记录被整行删除**：受试者拒绝测体重，就不建记录。这样“没做”和“没安排”无法区分。
-8. **`VSLOBXFL` 标了多个 `Y`**：同一 `USUBJID + VSTESTCD` 出现两个 `Y`（常见于多体位血压未按 `VSPOS` 分组）。
-9. **`VSDY` 出现 0 或正负号错**：`VSDTC = RFSTDTC` 时应为 1；基线在给药前应为负值且不加 1。
-10. **日期非 ISO 8601**：`2024/02/28`、`28-FEB-2024`；或把只有日期的记录补成 `T00:00`。
-11. **把 DM 的 `AGE`/`SEX` 复制进 VS**：VS 规范表没有这两个变量；同理 DM 也不放 `WEIGHT`/`HEIGHT`。
-12. **体位/部位丢失**：同一访视有卧、立两套血压，却没有 `VSPOS` 区分；血压也没写 `VSLOC = ARM` 和 `VSLAT`。
-13. **派生记录没标 `VSDRVFL`**：BMI、BSA、均值直接写进 `VSORRES` 且 `VSDRVFL` 空，审阅者会误认为是原始测量。
-14. **`VSTPT` 用了非计划值**：把实际测量时刻（`08:45`）写进 `VSTPT`。`VSTPT` 是**计划**时点名，实际时刻在 `VSDTC`。
-15. **（v3.4）`VSCLSIG` 仍放 SUPPVS**：v3.4 起 `VSCLSIG` 是 VS 标准变量，放在 SUPPVS 会造成重复且 define 不标准。
-16. **（v3.4）`VSTOXGR` 脱离 `VSTOX` 单独填**：只写等级不写毒性，或只写毒性不分级；两者应成对。
-17. **（v3.4）`VSTOXGR` 用非标准等级**：写成 `MILD`、`SEVERE`、`GRADE 2` 等自由文本，而不是项目采用标准（如 CTCAE）的数字等级。
-18. **（v3.4）`VSCLSIG` 与 `VSTOXGR` 互填**：把“有临床意义”当成“毒性 2 级”，或反过来。二者语义不同。
-19. **（v3.4）`VSCLSIG` 填了非 `Y`/`N`**：如 `YES`、`TRUE`、`1`；应使用 C66742 的 Submission Value。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：VS 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是“一个测量项、一个时点一行”，结构为 one record per vital sign measurement per time point per visit per subject，Key 为 `STUDYID, USUBJID, VSTESTCD, VISITNUM, VSTPTREF, VSTPTNUM`，共 **38 个变量**。新增 `VSTOX`、`VSTOXGR`、`VSCLSIG`，把毒性及临床意义评价纳入标准变量。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
 |---|---|---|---|
-| 新增变量 | — | `VSTOX`、`VSTOXGR`、`VSCLSIG` | 毒性/分级/临床意义用标准变量表达 |
-| 变量数 | 35 | 38 | spec 需补三列 |
-| 结构 | one record per vital sign measurement per time point per visit per subject | 同左 | 无变化 |
-| 角色/Core | — | `VSTOX` Variable Qualifier / Perm；`VSTOXGR`、`VSCLSIG` Record Qualifier / Perm | 均可空 |
-| CT | — | `VSCLSIG` 用 C66742（NY）；`VSTOX`/`VSTOXGR` 无固定 codelist | 需更新 CT 声明 |
-| 数据集版本 | — | Version 3.4 | define 中版本声明改为 3.4 |
+| `VSTOX` / `VSTOXGR` / `VSCLSIG` | 原先本笔记旧版提示视为 v3.4 新增；实际上 v3.4 强调 **`--CLSIG` 为采集到的临床意义**（Appendix E Section 6.3 通用说明） | **38 个标准变量**含 `VSTOX`（Variable Qualifier）、`VSTOXGR`（Record Qualifier）、`VSCLSIG`（Record Qualifier，`(NY)`） | 确认 Spec 含此 3 列；`VSCLSIG` 从 `SUPPVS` 迁回标准列 |
+| `VSLAT` Role | — | **`Result Qualifier`**（注意与 PE 的 `Variable Qualifier` 区分） | 按 IG 3.4 逐字核对 `Variables` 表 Role 列 |
+| `VS Codetable` | — | Assumption 3 明确引用官方 **VS codetable** | 核对项目 CT 版本与 VS codetable |
+| `ISO 8601` 描述 | `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** | 同步更新 Spec 格式列与 Define-XML |
 
-**从 3.3 升级到 3.4 的动作**：
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 
-1. 变量表补 `VSTOX`、`VSTOXGR`、`VSCLSIG`，放在 `VSDRVFL` 之后、`VISITNUM` 之前；
-2. 把原先放在 SUPPVS 的 `VSCLSIG` 迁到标准变量，避免重复；
-3. 若项目按 CTCAE 记录毒性，补 `VSTOX`/`VSTOXGR` 并明确所用标准与版本；
-4. 复核 `(VSTESTCD)`/`(VSTEST)`、`(VSRESU)`、`(POSITION)`、`(ND)` 等 CT 版本，重新跑 CT 校验。
+---
 
-若项目使用 LOINC 映射生命体征测试项，v3.4 亦保留添加 `VSLOINC` 的做法；define 中要声明外部词典名称与版本。全项目级差异（SV 扩展、GF/CP/BE/BS/RELSPEC 新增、MO 退役、IS 调整）见 [[10_版本差异_v3.3与v3.4]]。
+## 11. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| `6.3.13 Vital Signs (VS)` 变量规范表（38 变量） | 358–360 |
+| VS Assumptions 1–4（`VSLOINC`、参考范围/毒性/临床意义、VS codetable、禁用限定词） | 360 |
+| VS Example 1（全 13 行：重复基线、`F→C` 换算、`NOT DONE`） | 360–361 |
+| Section 4.5.5（Findings 临床意义 `--CLSIG` 通用规范） | 57 |
+| Appendix E（Section 6.3 `--CLSIG` 升级说明） | 456 |
+
+---
+
+## 12. 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：在 VS 中，`VSORRES`、`VSORRESU`、`VSSTRESC`、`VSSTRESN`、`VSSTRESU` 的 Core 属性分别是什么？
+> **全部是 `Exp`！** 这与 EG（只有 `EGORRES`、`EGSTRESC` 为 `Exp`，其余 3 个为 `Perm`）不同。
+
+> [!question]- 题 2：在 IG 3.4 的 VS 中，`VSLAT` 的 Role 是什么？它和 PE 中的 `PELAT` 一样吗？
+> **不一样。** VS 的 `VSLAT` 在 IG 3.4 规范表中是 **`Result Qualifier`**，而 PE 的 `PELAT` 是 **`Variable Qualifier`**。写 Spec/Define-XML 时必须按域逐字核对。
+
+> [!question]- 题 3：某受试者收缩压按 NCI CTCAE v5.0 评定为 2 级高血压，`VSTOX` 和 `VSTOXGR` 怎么填？
+> `VSTOX = "HYPERTENSION"`（按外部量表术语），`VSTOXGR = "2"`（**只填纯数字字符，严禁写 `"Grade 2"`**），同时在 Define-XML 中声明所用外部量表名称与版本。
+
+> [!question]- 题 4：`VSCLSIG` 与 `VSNRIND` 有什么区别？可以互相推导吗？
+> **不可以。** `VSNRIND` 表示数值相对参考范围的高低（如 `HIGH`/`LOW`），`VSCLSIG` 表示研究者**采集到的**临床意义判断（`Y`/`N`/空），二者语义完全独立。
+
+> [!question]- 题 5：体重原始单位为磅（199 磅），`VSORRESU` 应填 `lb` 还是 `LB`？标准结果怎么填？
+> 必须填**大写 `LB`**（`C66770` 官方提交值）。标准化为 `VSSTRESN = 90.3`、`VSSTRESC = "90.3"`、`VSSTRESU = "kg"`。
+
+> [!question]- 题 6：为什么不能把收缩压 154、舒张压 84 合并写成 `VSORRES = "154/84"`？
+> 因为 SDTM 是竖表，`VSTESTCD` 一行只能装一个测量项。必须拆成 `SYSBP` 与 `DIABP` 两行，靠相同的 `USUBJID`、`VSDTC`、`VSPOS`、`VSLOC`、`VSLAT`、`VSTPT`/`VSTPTNUM` 配对。
+
+> [!question]- 题 7：由身高和体重公式计算得到的 `BMI` 写入 VS 时，`VSDRVFL` 和 `VSORRES` 怎么处理？
+> `VSDRVFL = "Y"`；`VSORRES` **可以为空**，计算值写入 `VSSTRESC` 与 `VSSTRESN`，单位 `kg/m2`，并在 Define-XML 中注明计算公式。
+
+> [!question]- 题 8：某访视受试者拒绝测量体重，应该直接删除这行，还是保留？
+> **必须保留该行**：结果五件套全部留空，`VSSTAT = "NOT DONE"`，`VSREASND = "SUBJECT REFUSED"`，以便审阅者区分“未安排”和“安排了但未测”。
 
 ---
 
 ## 相关笔记
 
+- [[CT_VS_EG_PE_体征心电体格]]（配套码表）
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
 - [[DM_人口学]]
+- [[EG_心电图检查]]
 - [[PE_体格检查]]
 - [[LB_实验室检查]]
-- [[EG_心电图检查]]
-- [[SC_受试者特征]]
 - [[SV_受试者访视]]
 - [[EX_暴露]]
-- [[FA_发现类About总论]]
 - [[SUPP_补充限定]]
 - [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]

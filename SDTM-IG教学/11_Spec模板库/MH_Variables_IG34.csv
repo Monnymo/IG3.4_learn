@@ -33,7 +33,7 @@
 10.3,MH,MHHLTCD,High Level Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级术语代码（数值型）。
 10.4,MH,MHHLGT,High Level Group Term,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级组术语文本。
 10.5,MH,MHHLGTCD,High Level Group Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级组术语代码（数值型）。
-17.1,MH,MHREASOC,Reason Event Did Not Occur,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG v3.4),v3.4 晋升标准概念（--REASOC）：记录预指定病史未发生（MHOCCUR=N）的原因。不在 MH 27 标准表内，按需追加并在 Define 声明。
+17.1,MH,MHREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG v3.4),v3.4 晋升标准概念（--REASOC）：记录预指定病史 MHOCCUR（Y 或 N，常见为未发生 N）的原因。不在 MH 27 标准表内，按需追加并在 Define 声明。
 18.1,MH,MHBDSYCD,Body System or Organ Class Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：分析用 SOC 代码（与 MHBODSYS 成对）。
 18.2,MH,MHSOC,Primary System Organ Class,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 文本（采用主 SOC 分析时与 MHBODSYS 相同）。
 18.3,MH,MHSOCCD,Primary System Organ Class Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 代码（数值型，与 MHSOC 成对）。

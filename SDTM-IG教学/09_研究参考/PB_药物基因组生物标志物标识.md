@@ -5,304 +5,187 @@ tags:
   - SDTMIG-PGx
   - 研究参考
   - PB
+  - 历史退役
 category: 研究参考
-ig_version: SDTMIG-PGx（历史/外部标准）
+ig_version: SDTMIG-PGx（历史/已弃用）
 compare_version: SDTMIG v3.4
 related:
   - "[[00_SDTM教程总索引]]"
-  - "[[10_版本差异_v3.3与v3.4]]"
-  - "[[DM_人口学]]"
-  - "[[LB_实验室检查]]"
-  - "[[OI_非宿主生物标识]]"
   - "[[GF_基因组学发现]]"
   - "[[CP_细胞表型发现]]"
   - "[[BE_生物样本事件]]"
   - "[[BS_生物样本发现]]"
   - "[[RELSPEC_相关样本_v3.4]]"
-  - "[[SUPP_补充限定]]"
-  - "[[RELREC_记录关系]]"
+  - "[[OI_非宿主生物标识]]"
+  - "[[DI_器械标识]]"
+  - "[[10_版本差异_v3.3与v3.4]]"
+  - "[[09_DefineXML与Pinnacle21]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # PB 药物基因组/遗传生物标志物标识（Pharmacogenomic/Genetic Biomarker Identifiers）
 
-> 一句话：PB 是旧版 PGx 体系里的“药物基因组/遗传生物标志物字典”——把研究中反复引用的基因、变异、等位基因或变异组合登记成标识，供发现类数据集引用；它登记的是“标志物是谁”，不是“某个受试者测出来什么”。
->
-> 读者定位：零基础。读完能读懂历史 PGx 项目中的 PB、理解它为什么没有 `USUBJID`，并知道 v3.4 新项目为什么不再提交 PB、应改用哪些域。
->
-> 版本定位：**SDTMIG v3.4 主 IG 不含 PB**。PB 属 **SDTMIG-PGx（药物基因组学）**；PGx v1.0 在 v3.4 发布后已弃用，其可用内容并入 GF/CP/BE/BS/RELSPEC。本笔记是“历史/外部标准参考”，新项目请直接用 GF/CP/BS 等域。
+> [!summary] 定位：历史退役标准与向 v3.4 `GF` 迁移手册（已从 v3.4 主 IG 移除）
+> - **核心结论**：**`PB` 已随 `SDTMIG-PGx v1.0`（2015-05-26 发布）的退役路线，从 SDTMIG v3.4 主 IG 的 Section 9.3 中正式删除**（Appendix E，PDF p. 459）。**本知识库不虚构 v3.4 主 IG 的 `PB_Variables_IG34.csv`。**
+> - **新项目绝对不要再新建 `PB` 或 `PF`**！原 `SDTMIG-PGx` 中关于药物基因组、遗传变异与生物样本的内容已并入/升级为 v3.4 的 **5 个全新正式域**：**[[GF_基因组学发现]]**（替代 `PF` 与原 `PB` 的基因/位点/参考信息）、**[[CP_细胞表型发现]]**、**[[BE_生物样本事件]]**、**[[BS_生物样本发现]]**、**[[RELSPEC_相关样本_v3.4]]**。
+> - 本文档专供：① 读懂历史 `PGx` 提交包；② 将旧 `PB`/`PF` 项目平稳迁移至 **v3.4 `GF`**；③ 撰写规范的 `cSDRG` 声明说明为何无 `PB`。
 
-分类：研究参考（历史/外部标准） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[GF_基因组学发现]]、[[CP_细胞表型发现]]、[[BE_生物样本事件]]、[[BS_生物样本发现]]、[[RELSPEC_相关样本_v3.4]]、[[DM_人口学]]、[[LB_实验室检查]]、[[OI_非宿主生物标识]]
-
----
-
-## 1. 用途与适用场景
-
-PB（Pharmacogenomic/Genetic Biomarker Identifiers）是 **SDTMIG-PGx（药物基因组学实施指南）** 中的研究参考数据集。**SDTMIG v3.4 主 IG 不含 PB**：PGx v1.0 在 v3.4 发布后已弃用，其中可继续使用的部分并入 GF、CP、BE、BS、RELSPEC 等 v3.4 域。因此本笔记只作历史/外部标准参考，不作为新项目的首选方案。
-
-SDTMIG-PGx 原文对它的描述大意是：
-
-> PB 数据集为药物基因组/遗传生物标志物建立标识；这些生物标志物由**一组遗传变异（groups of genetic variations）**组成。该数据集随 **SDTMIG-PGx** 引入，最初被归为 special purpose domain，但将被重新归类为 study reference dataset。完整的数据集规范、假设和示例在 SDTMIG-PGx 中。
-
-这句话里有三个关键信息，零基础读者要逐句拆开：
-
-1. **PB 是“标识”数据集**：它不存检测结果，只存“这个生物标志物叫什么、由什么组成、用什么编号引用”。
-2. **生物标志物可以是一组变异**：不一定是单个 SNP；也可能是一个单倍型（haplotype）、一个基因型组合、一个表达特征，或一个药物基因组表型（如“慢代谢者”）。
-3. **完整规范在 SDTMIG-PGx**：v3.4 主 IG 不含 PB；旧版主 IG（如 v3.3）也只给引用性说明，不提供 PB 的变量表、Core、Role、CT。
-
-### 1.1 什么是“药物基因组/遗传生物标志物”
-
-在药物基因组学（pharmacogenomics, PGx）和遗传学研究中，经常需要把“某个基因/变异/变异组合”作为一个可引用的对象。例如：
-
-- **HLA-B\*57:01**：与阿巴卡韦（abacavir）超敏反应风险相关的等位基因；
-- **CYP2D6 慢代谢型**：由多个变异组合形成的药物代谢表型，影响可待因、他莫昔芬等药物的处置；
-- **EGFR T790M**：与非小细胞肺癌靶向治疗耐药相关的体细胞变异；
-- **BRCA1 致病变异**：与 PARP 抑制剂、铂类治疗相关的胚系变异；
-- **TPMT/NUDT15 缺陷型**：与硫嘌呤类药物骨髓抑制风险相关。
-
-这些对象的共同点是：研究需要反复引用它们，而且“一个标志物”往往不是“一个碱基变化”那么简单，可能是一组变异的组合。PB 就是为这种“可引用的标志物身份”准备的。
-
-### 1.2 PB 在数据流中的位置
-
-可以把 PB 想成一个“字典”或“术语表”：
-
-- **PB（历史）**：登记“HLA-B\*57:01 是什么、由哪个基因/等位基因组成、用什么标识引用”；
-- **GF/CP（v3.4）**：登记“受试者 ABC-001-001 的样本测到了 HLA-B\*57:01，结果为阳性/阴性”；历史 PGx 项目对应 PF；
-- **BE/BS/RELSPEC（v3.4）**：登记样本的采集、处理、衍生关系；
-- **ADaM**：在分析层面把标志物结果与暴露、疗效、安全性关联。
-
-PB 只负责第一层。它不记录任何受试者的检测值，也不记录临床解释或用药建议。新项目不再以 PB 为入口，而应把相应内容拆到 GF/CP/BS/BE/RELSPEC。
-
-### 1.3 什么时候还需要看 PB
-
-- 研究包含药物基因组/遗传生物标志物检测，且检测结果需要在 GF/PF 等数据集中引用标志物身份；
-- 研究按基因/变异/表型定义亚组（如“HLA-B\*57:01 阳性人群”“CYP2D6 慢代谢者”）；
-- 研究使用伴随诊断或药物基因组检测，需要把“检测的是哪个标志物”标准化；
-- 同一标志物会在多个受试者、多个样本、多个时间点被反复检测，需要避免在每个结果记录里重复写一套基因/变异描述。
-- 以上场景仅适用于维护历史 PGx 项目或解读已提交数据。v3.4 新项目不再提交 PB，改用 GF/CP/BS 等域表达标志物与检测结果。
-
-### 1.4 什么时候不需要 PB
-
-- 研究根本没有药物基因组/遗传生物标志物数据；
-- 只做普通的临床化验（血常规、生化），不涉及基因/变异标识；
-- 只想记录“某受试者基因检测结果”，而不需要登记标志物身份——结果应进 GF/PF 等发现类域；
-- 把 PB 当成“基因检测结果表”来用——那是发现类域的职责。
-
-> **零基础提示：PB 是“字典条目”，GF/PF 是“检测报告”。**
-> 字典里写“HLA-B\*57:01 是一个 HLA-B 等位基因，编号 PGX-HLA-B57:01”；检测报告里写“受试者 001 的样本，用某方法检测 PGX-HLA-B57:01，结果为阳性”。字典只有一条，检测报告可以有很多条。把检测结果塞进字典，就像把每个病人的化验单都贴进医学词典，结构必然乱。
-
-### 1.5 这类研究参考数据集不是每个项目都需要
-
-PB 只在历史 PGx 项目中按需提交。**v3.4 新项目不提交 PB**：没有对应内容就不要造空 `pb.xpt`，相关数据按 GF/CP/BE/BS/RELSPEC 组织。判断标准不是“研究是不是肿瘤/遗传研究”，而是“项目是否按已弃用的 SDTMIG-PGx 提交”。
+分类：研究参考（历史退役） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[GF_基因组学发现]]、[[CP_细胞表型发现]]、[[BE_生物样本事件]]、[[BS_生物样本发现]]、[[RELSPEC_相关样本_v3.4]]、[[OI_非宿主生物标识]]、[[DI_器械标识]]
 
 ---
 
-## 2. 数据集结构
+## 1. 权威退役依据（SDTMIG v3.4 原文逐字核对）
 
-| 项目 | 内容 |
-|---|---|
-| 所属类别 | SDTMIG-PGx 的研究参考数据集；**不在 SDTMIG v3.4 主 IG 的域清单内** |
-| 数据集文件 | `pb.xpt`（按 SDTMIG-PGx 的命名惯例；以该指南原文为准） |
-| 数据集 Label | Pharmacogenomic/Genetic Biomarker Identifiers（以 SDTMIG-PGx 原文为准） |
-| 结构（one record per …） | **One record per biomarker**（每个生物标志物一条记录；以 SDTMIG-PGx 的定义为准） |
-| Key | 概念上是 `STUDYID + 生物标志物标识`；具体 Key 变量与写法以 SDTMIG-PGx 规范表为准 |
-| 是否有 `USUBJID` | **没有**。PB 是研究级/标志物级数据，不是受试者级数据 |
-| 是否有 `--SEQ` | v3.4 主 IG 不提供 PB 变量表；是否使用域内序号以 SDTMIG-PGx 为准，不要凭记忆补列 |
-| 典型记录量级 | 等于研究中需要登记的生物标志物数量，通常几条到几十条，远小于受试者数 |
-| 排序 | 通常按生物标志物标识排序 |
-| 变量前缀 | `PB`（但变量集以 SDTMIG-PGx 为准） |
+**① Section 1.4（PDF p. 9）**：
+> *"Historically, the SDTM Implementation Guide for Pharmacogenomics/Genetics (SDTMIG-PGx) has provided structures for pharmacogenetic/genomic data and for data about biospecimens. Much of the content of the SDTMIG-PGx has been incorporated into and/or superseded by the SDTMIG v3.4."*
 
-**一句话判断“什么进、什么不进”**：这条记录的主题如果是“一个生物标志物的身份/组成”，就进 PB；如果主题是“某个受试者/样本测到了这个标志物的什么结果”，就不进 PB，进 GF/PF 等发现类域。
+**② Appendix E: Revision History — Section 9 Study References（PDF p. 459）**：
+> *"Removed 'Identifiers for pharmacogenomic/genetic biomarkers' from the list, and deleted Section 9.3. PB was part of SDTMIG-PGx. SDTMIG-PGx, originally published 2015-05-26, is to be deprecated with the publication of SDTMIG v3.4."*
 
-**结构上最关键的一点**：PB 里没有 `USUBJID`，也没有 `--DTC`、`--DY`、`VISIT` 这类受试者时间变量。它不是“每个受试者每个标志物一行”，而是“每个标志物一行”。受试者与标志物的对应关系，在发现类域中通过 `USUBJID + 标志物标识`（以及样本/时间信息）表达。
+**③ Appendix E — Section 6.3.5.4 Genomics Findings (GF)（PDF p. 456）**：
+> *"This is a new domain and replaces the PF domain from the provisional SDTMIG-PGx, originally published 2015-05-26, to be deprecated with the publication of SDTMIG v3.4."*
 
----
-
-## 3. 变量逐个说明
-
-### 3.1 先看清 v3.4 主 IG 到底给了什么
-
-**SDTMIG v3.4 主 IG 不含 PB**，也没有 PB 的变量规范表。这一点必须牢记：
-
-- v3.4 的域清单里没有 PB；PGx v1.0 在 v3.4 发布后已弃用；
-- PGx v1.0 的内容并入 GF/CP/BE/BS/RELSPEC，但 PB 本身没有作为 v3.4 域保留；
-- PB 的变量名、Core、Role、CT 只在项目所用的 **SDTMIG-PGx** 原文中；
-- 因此，写历史 PB 的 spec 必须查 **SDTMIG-PGx**，任何“凭记忆写出的 PB 变量表”都不可靠。
-
-新项目不要再用 PB 的变量表；按 GF/CP/BS 等 v3.4 域写。
-
-### 3.2 概念层面的信息结构
-
-虽然不能编造变量表，但理解 PB 时至少要抓住下面几层信息。它们的**确切变量名、类型、Role、Core、CT 一律以 SDTMIG-PGx 为准**：
-
-| 概念层 | 作用 | 变量/写法 |
+| 维度 | 历史 `SDTMIG-PGx v1.0`（2015） | 现行 `SDTMIG v3.4`（2021） |
 |---|---|---|
-| 研究标识 | 标明属于哪项研究 | `STUDYID`（所有 SDTM 数据集通用） |
-| 域缩写 | 标明这是 PB 数据集 | `DOMAIN` 填 `PB`（所有域通用） |
-| 生物标志物标识 | 给这个标志物一个稳定、可引用的编号/名称 | 具体变量名与写法以 SDTMIG-PGx 规范表为准 |
-| 基因/变异组成 | 说明标志物由哪些基因、变异、等位基因组成 | 以 SDTMIG-PGx 为准；可能拆成多个变量或结构化字段 |
-| 标志物类型/描述 | 说明这是胚系变异、体细胞变异、等位基因、单倍型、表型等 | 以 SDTMIG-PGx 为准 |
-| 来源/参考信息 | 说明命名依据、参考序列/数据库版本 | 以 SDTMIG-PGx 为准；没有标准变量时按该指南处理 |
-
-> **重要提醒：不要凭记忆补 PB 变量表。**
-> PB 的变量名不像 DM 的 `SEX`、`AGE` 那样广为人知，而且 SDTMIG-PGx 有多个版本，变量集可能不同。正确做法是：只对历史 PGx 项目打开其 SDTMIG-PGx 版本，逐行核对 domain specification，再写 define。v3.4 主 IG 不含 PB；这份笔记只负责解释历史定位，不提供变量表。
-
-### 3.3 PB 的“标识”到底标识什么
-
-这是 PB 最容易懵的地方。PB 的标识不是“受试者 ID”，也不是“样本 ID”，而是**生物标志物本身的身份**。一个 PB 标识可以对应：
-
-- 一个基因（如 `CYP2D6`）；
-- 一个特定变异（如 `EGFR T790M`）；
-- 一个等位基因（如 `HLA-B*57:01`）；
-- 一组变异的组合（如 `CYP2D6*4/*4` 慢代谢型）；
-- 一个由多个变异定义的表型/签名。
-
-因此，PB 记录的设计要先回答：“在这个研究里，我们要引用的最小标志物单位是什么？”这个单位决定了 PB 的粒度。粒度定错，后面 GF/PF 的引用就会混乱：太粗，无法区分不同变异；太细，每个 SNP 一条，失去“组合标志物”的意义。
-
-> **零基础提示：`PB` 的标识是“标志物身份证”，不是“受试者身份证”。**
-> 受试者的身份证是 `USUBJID`，样本的身份证是样本 ID，标志物的身份证是 PB 里的标志物标识。三者不能混。PB 记录里出现 `USUBJID`，就像字典条目里出现“借阅人姓名”一样，说明结构用错了。
-
-### 3.4 关于 Core/Role/CT 的处理
-
-- **Core**：PB 的变量哪些是 `Req`、`Exp`、`Perm`，以 SDTMIG-PGx 规范表为准。不要因为“看起来重要”就自行标 `Req`，也不要因为“项目没收集”就删掉 `Exp` 变量。
-- **Role**：PB 的标识、主题、限定、时间角色同样以 SDTMIG-PGx 为准。PB 是研究参考数据集，通常没有受试者时间变量，但仍可能有描述性限定变量。
-- **CT**：基因符号、变异命名、等位基因命名可能引用外部标准（如 HGNC、HGVS、HLA 命名），也可能使用项目自定义 CT。具体哪些变量受 CT 约束、用哪个 codelist，以 SDTMIG-PGx 和项目 CT 为准。
+| **主 IG Section 9 收录** | 曾列为 Section 9.3 外部引用 | **已彻底删除 Section 9.3** |
+| **指南状态** | Provisional（临时） | **随 v3.4 发布进入弃用/退役（deprecated）** |
+| **基因组学发现域** | `PB`（标识）+ `PF`（发现） | **`GF`（单一自洽的基因组学发现域）** |
+| **细胞表型/免疫分型** | 无独立域 | **`CP`（新域）** |
+| **样本生命周期/关系** | `SDTMIG-PGx` 内附 `BE`/`BS`/`RELSPEC` | **正式纳入主 IG：`BE`、`BS`、`RELSPEC`** |
+| **新项目是否提交 `pb.xpt`** | 按需 | **不提交！禁止新建空或自定义 `pb.xpt`** |
 
 ---
 
-## 4. 关键规则/派生
+## 2. 历史 `PB` 的原初概念（供读懂旧提交包）
 
-以下是概念层面的规则；凡是涉及具体变量和 Core 的地方，仍以 SDTMIG-PGx 为准。
+在历史 `SDTMIG-PGx` 项目中，`PB` 属于 Study Reference（不含 `USUBJID`），用来登记“一组遗传变异组成的药物基因组/遗传生物标志物”身份（如 `HLA-B*57:01`、`CYP2D6` 慢代谢表型、`EGFR T790M`、`BRCA1` 致病变异），再由历史 `PF` 数据集引用。
 
-1. **记录何时创建**：研究中出现一个需要被 GF/PF 等数据集引用的生物标志物，就在 PB 中建一条记录。判断标准不是“有没有受试者测过”，而是“这个标志物是否作为研究中的一个可引用身份存在”。
-2. **先定义粒度**：在写 PB 之前，项目要明确“一个 PB 记录代表什么”。是单个变异、单个等位基因、一个基因、一个单倍型，还是一个表型组合？粒度一旦确定，所有 GF/PF 记录都按这个粒度引用，不能有的按 SNP、有的按基因。
-3. **标识必须稳定且唯一**：同一个生物标志物在研究内只能有一个 PB 标识；同一个标识不能对应两个不同标志物。标识应写进项目的数据管理计划/define，供所有数据集共用。
-4. **一条记录一个标志物**：不要把一个标志物的多个变异拆成多条“看起来像不同标志物”的记录，也不要把多个标志物合并成一条。组合标志物（如单倍型、表型）应作为“一个标志物”登记，其组成在记录内部表达。
-5. **命名要标准化**：基因符号优先使用 HGNC 标准符号；变异优先使用 HGVS 命名；HLA 等位基因使用 HLA 命名法。若项目使用自定义命名，必须在 define/cSDRG 中说明依据和版本。
-6. **PB 不存检测结果**：某受试者/样本检测出什么型、阳性/阴性、表达量多少，属于 GF/PF 等发现类域，不是 PB。PB 只回答“这个标志物是什么”。
-7. **PB 不存临床解释/用药建议**：例如“携带者应避免使用阿巴卡韦”“慢代谢者需减量”，这些不是标识信息，不应写进 PB。临床解释属于方案、CSR、ADaM 或评论，不属于 PB 的身份登记。
-8. **PB 不存样本信息**：样本类型、采集时间、处理过程属于 BE/BS（v3.4）或相应的样本数据集，不是 PB。
-9. **引用关系**：GF/PF 等发现类域在记录“检测了哪个标志物”时，引用 PB 的标识。引用键必须与 PB 中的值完全一致（大小写、空格、连字符都不能差）。
-10. **不要造空数据集**：没有药物基因组/遗传生物标志物数据，就不提交 PB。
-11. **不要自创变量**：PB 规范表之外的变量，按 SDTMIG-PGx 的扩展规则处理；不要直接加列。额外的描述信息如果该指南允许，按其规则放；不允许则考虑 SUPP 或项目注释。
-12. **版本与命名更新**：基因符号/变异命名会随数据库版本更新。项目应锁定命名版本；如果研究中途更新，要评估是否影响已有 PB 标识的稳定性，并在 define 中记录。
-13. **参考株/参考序列**：如果标志物的定义依赖参考序列（如某转录本版本），应在 PB 相关描述或项目文档中说明；不要假设审阅者知道用的是哪个版本。
-14. **与受试者级数据的连接**：PB 本身没有 `USUBJID`；受试者级连接发生在 GF/PF 等域，通过 `USUBJID` + PB 标识（+ 样本/时间）完成。不要把 `USUBJID` 加进 PB 来“方便连接”。
+> [!warning] 切勿凭记忆编造旧 `PB` 变量规范表
+> SDTMIG v3.4 主 IG 不含 `PB` 的任何变量名、Role、Core 或 CT。若确需维护历史 `PGx v1.0` 申报包，**必须调取该项目锁定的 `SDTMIG-PGx v1.0`（2015-05-26）原文逐项核对**；若项目升级或新建，直接跳过 `PB` 按第 3 节使用 **`GF`**。
 
 ---
 
-## 5. 与其他域的关系
+## 3. 核心迁移对照：旧 `PB`（参考信息）→ v3.4 `GF`（基因组学发现）
 
-- **与 [[GF_基因组学发现]]（v3.4 主 IG）**：GF 记录“某个受试者/样本检测到了哪个基因组学标志物、结果是什么”，是 v3.4 承载基因组学发现的主域。历史项目中 PB 提供标志物身份，由 GF（或旧 PF）引用；v3.4 新项目直接用 GF 表达，不再新建 PB。
-- **与 [[CP_细胞表型发现]]（v3.4 主 IG）**：CP 承载单细胞/颗粒悬液按标志物表达表征细胞表型、谱系、功能的发现。PB 中的表型类标志物在 v3.4 由 CP 结果变量与 CT 表达，不进入新 PB。
-- **与 [[BE_生物样本事件]] / [[BS_生物样本发现]] / [[RELSPEC_相关样本_v3.4]]**：BE 记录样本采集/处理/储存/运输等事件，BS 记录样本属性/质量，RELSPEC 记录样本衍生/混合关系。PB 属于历史标志物身份结构，不承担样本生命周期；新项目把样本与标志物结果分别在 BE/BS 与 GF/CP 中表达。
-- **与 [[LB_实验室检查]]**：有些生物标志物检测可能在实验室系统中以化验形式出现，但 PB 不是化验结果域。常规化验进 LB；药物基因组/遗传标志物的身份登记进 PB，检测结果进 GF/PF。
-- **与 [[DM_人口学]]**：DM 提供 `USUBJID` 这个受试者锚点。PB 本身不含 `USUBJID`；只有当标志物结果与某个受试者相关时，才在 GF/PF 等受试者级数据集中同时出现 `USUBJID` 和 PB 标识。DM 与 PB 是“人”和“标志物”两套独立的标识体系。
-- **与 [[OI_非宿主生物标识]]**：两者都是研究参考的“身份登记”数据集，但对象不同。OI 登记非宿主生物（微生物/寄生虫）的分类学身份；PB 登记宿主（或研究相关）的药物基因组/遗传生物标志物身份。不要把一个域的身份标识塞进另一个域。
-- **与 [[SUPP_补充限定]]**：PB 标准变量装不下的标志物描述信息，按 SDTMIG-PGx 的扩展规则优先处理；仍不够时再用 SUPP。SUPP 的 `RDOMAIN` 填 `PB`，关联键要能回到 PB 记录。
-- **与 [[RELREC_记录关系]]**：当 PB 标识与某条发现记录需要明确的多对多/非标准关系，且标志物标识不足以表达时，用 RELREC 描述。能靠标志物标识唯一对应时，不必建 RELREC。
-- **与 [[10_版本差异_v3.3与v3.4]]**：v3.4 新增 GF、CP、BE、BS、RELSPEC；PGx v1.0 在 v3.4 发布后已弃用，其内容并入这些域。PB 不再作为新项目的域使用，历史项目升级时要评估迁移到 GF/CP/BS。
+**SDTMIG v3.4 的核心架构革新**是把原本分散在 `PB` 中的**基因符号、染色体、外显子/亚区、参考序列、基因组参考版本、公开变异编号、遗传性**直接内建为 **`GF` 域的标准 `Perm` 变量**（PDF pp. 221–222），彻底消除维护两张表（`PB` + `PF`）的冗余与断链风险！
 
----
-
-## 6. 完整示例（概念示例）
-
-下面是一个**历史项目的概念示例**，只演示“PB 登记标志物身份、GF/PF 引用它”这件事。表中列名（如“生物标志物标识”“基因”“变异/等位基因”）**不是 SDTMIG-PGx 的变量名**；真正写历史 spec 时，字段名、Core、Role、CT 必须查 SDTMIG-PGx。v3.4 新项目不再照此建 PB，而用 GF/CP/BS。
-
-### 6.1 PB 字典（每个标志物一行）
-
-| STUDYID | DOMAIN | 生物标志物标识（示意） | 基因（示意） | 变异/等位基因（示意） | 标志物类型（示意） | 说明（示意） |
-|---|---|---|---|---|---|---|
-| ABC-001 | PB | PGX-HLA-B57:01 | HLA-B | B*57:01 | Allele | 阿巴卡韦超敏反应相关等位基因 |
-| ABC-001 | PB | PGX-CYP2D6-PM | CYP2D6 | *4/*4（慢代谢型） | Phenotype | 由多个变异组合定义的代谢表型 |
-| ABC-001 | PB | PGX-EGFR-T790M | EGFR | T790M | Somatic variant | 靶向治疗耐药相关体细胞变异 |
-| ABC-001 | PB | PGX-BRCA1-PATH | BRCA1 | 致病变异（如 c.5266dupC） | Germline variant | 同源重组修复缺陷相关胚系变异 |
-
-**这个例子在演示什么**：
-
-- 4 条记录对应 4 个标志物身份，而不是 4 个受试者；
-- 标志物可以是一个等位基因（HLA-B\*57:01）、一个表型组合（CYP2D6 慢代谢型）、一个体细胞变异（EGFR T790M）或一个胚系变异（BRCA1）；
-- 表中没有 `USUBJID`，因为 PB 不是受试者级数据；
-- “标志物类型”和“说明”只是概念示意，实际提交时是否有对应标准变量、变量名是什么，以 SDTMIG-PGx 为准。
-
-### 6.2 GF/PF 如何引用 PB（历史项目概念示意）
-
-| USUBJID | 样本/时间（示意） | 生物标志物标识（示意） | 检测结果（示意） | 说明（示意） |
+| 原 `PB` / `PF` 承载的概念 | v3.4 目标域 | **v3.4 官方标准变量名** | 官方 Label & 格式/示例（核自 `GF.txt`） | Core |
 |---|---|---|---|---|
-| ABC-001-001 |  Screening 血样 / 2024-02-20 | PGX-HLA-B57:01 | POSITIVE | 携带 HLA-B\*57:01 |
-| ABC-001-001 |  Screening 血样 / 2024-02-20 | PGX-CYP2D6-PM | POOR METABOLIZER | CYP2D6 慢代谢型 |
-| ABC-001-002 |  基线肿瘤组织 / 2024-03-05 | PGX-EGFR-T790M | DETECTED | 检出 T790M |
-| ABC-001-003 |  基线血样 / 2024-03-06 | PGX-BRCA1-PATH | PATHOGENIC | 检出 BRCA1 致病变异 |
+| **基因/基因组符号** | [[GF_基因组学发现]] | **`GFSYM`** | `Genomic Symbol`（人类基因须取自 HGNC `www.genenames.org`；`GFTESTCD`/`GFTEST` **禁止**包含基因名！） | Perm |
+| **符号实体类型** | [[GF_基因组学发现]] | **`GFSYMTYP`** | `Genomic Symbol Type`；CT `(SYMTYPGF)` | Perm |
+| **染色体 / contig** | [[GF_基因组学发现]] | **`GFCHROM`** | `Chromosome Identifier`（如 `"17"`, `"X"`） | Perm |
+| **外显子 / 功能亚区** | [[GF_基因组学发现]] | **`GFGENSR`** | `Genetic Sub-Region`（如 `"Exon 15"`, `"Kinase domain"`） | Perm |
+| **序列内具体位置** | [[GF_基因组学发现]] | **`GFGENLOC`** | `Genetic Location`（如坐标或氨基酸位点） | Perm |
+| **参考序列/转录本 ID** | [[GF_基因组学发现]] | **`GFSEQID`** | `Sequence Identifier`（如 `"NM_001234"`, `"ENSG00000182533"`, `"ENST00000343849.2"`） | Perm |
+| **基因组参考构建版本** | [[GF_基因组学发现]] | **`GFGENREF`** | `Genome Reference`（如 `"GRCh38.p13"`） | Perm |
+| **公开变异数据库编号** | [[GF_基因组学发现]] | **`GFPVRID`** | `Published Variant Identifier`（如 `"rs2231142"`, `"COSM41596"`） | Perm |
+| **同源染色体拷贝区分** | [[GF_基因组学发现]] | **`GFCOPYID`** | `Copy Identifier`（区分同源染色体上的不同拷贝） | Perm |
+| **胚系 vs 体细胞遗传性** | [[GF_基因组学发现]] | **`GFINHERT`** | `Inheritability`；CT `(INHERTGF)` | Perm |
+| **检测项目与细分描述** | [[GF_基因组学发现]] | **`GFTESTCD` / `GFTEST` / `GFTSTDTL`** | 检测类型（如变异、微卫星不稳定性），不含基因符号 | Req / Req / Perm |
+| **检测/变异原始与标准结果** | [[GF_基因组学发现]] | **`GFORRES` / `GFSTRESC`** | 原始/标准化结果（HGVS 表达、阳性/阴性、等位基因型等） | Exp / Exp |
+| **非宿主生物基因（病毒/细菌）** | [[GF_基因组学发现]] + [[OI_非宿主生物标识]] | **`NHOID`** | `GF` Assumption 2a：非宿主基因组检测必填 `NHOID` 关联 `OI` | Perm |
+| **检测平台 / 试剂盒** | [[GF_基因组学发现]] + [[DI_器械标识]] | **`SPDEVID`** | `GF` Assumption 3：检测平台/panel 关联 `DI`（`SDTMIG-MD`） | Perm |
+| **多变异组合 / 单倍型分组** | [[GF_基因组学发现]] | **`GFGRPID`** / **`GFLNKID`** | 同受试者内将组成同一复合标志物的多条记录成组或跨表联动 | Perm |
+| **细胞表型 / 表面标志物表达** | [[CP_细胞表型发现]] | **`CPTESTCD` / `CPTEST` / `CPORRES`** | 独立新域，不再混入 `PB`/`PF` | — |
+| **样本采集、处理、衍生关系** | [[BE_生物样本事件]] / [[BS_生物样本发现]] / [[RELSPEC_相关样本_v3.4]] | `--REFID` / `RELSPEC` | 样本生命周期正式纳入主 IG | — |
 
-**这个例子在演示什么**：
-
-- 受试者级记录同时有 `USUBJID`（谁）和标志物标识（哪个标志物）；
-- 同一个受试者可以检测多个标志物，因此可以有多条记录；
-- 这些记录属于 GF/PF 等发现类域，不属于 PB；PB 只提供标志物身份；
-- 结果值（`POSITIVE`、`POOR METABOLIZER`、`DETECTED`、`PATHOGENIC`）是发现类域的内容，不是 PB 的内容。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **没有标志物却提交空 PB**：`pb.xpt` 只有表头、没有记录。研究参考数据集按需提交；没有药物基因组/遗传生物标志物数据就明确不交，不要造空数据集。
-2. **把 PB 做成受试者级数据集**：在 PB 里加 `USUBJID`、`VISIT`、`--DTC`、`--DY`，或者按“每个受试者每个标志物一行”组织。PB 是标志物级/研究级数据，不是受试者级数据。P21 常见提示大意是“变量不属于该数据集”。
-3. **凭记忆编造 PB 变量表**：把网上某个版本的 SDTMIG-PGx 变量表当成 SDTMIG v3.4 主 IG 的规定。v3.4 主 IG 不含 PB，历史项目的变量必须查 SDTMIG-PGx。
-4. **PB 标识与 GF/PF 引用不一致**：PB 里是 `PGX-HLA-B57:01`，GF/PF 里写成 `HLA-B*57:01`、`HLA-B57:01` 或另一个编号。大小写、冒号、星号、连字符都会导致关联失败。
-5. **把受试者的检测结果放进 PB**：PB 里出现“阳性/阴性”“表达量”“测序深度”“突变频率”等结果值。结果应进 GF/PF，PB 只登记身份。
-6. **同一个标志物多套写法**：同一个 HLA 等位基因在不同记录里用了不同命名，或同一变异用了不同转录本坐标，导致无法归组。
-7. **基因/变异命名不规范**：使用非 HGNC 的旧基因名、非 HGVS 的变异写法、非标准 HLA 命名，且没有在 define 中说明。
-8. **粒度过粗或过细**：把整个基因当一个标志物，导致无法区分不同变异；或者把每个 SNP 单独建一条，导致“单倍型/表型组合”无法表达。
-9. **把临床解释写进 PB**：例如“避免使用某药”“需减量”“预后不良”。这些不是标志物身份信息，不应放 PB。
-10. **把多个标志物合并成一条**：为了省记录，把 HLA-B\*57:01 和 CYP2D6 慢代谢型写进同一条 PB 记录，导致 GF/PF 无法单独引用。
-11. **PB 里加 `--SEQ` 或自创变量**：v3.4 主 IG 不提供 PB 变量表，历史项目是否有序号以 SDTMIG-PGx 为准；不要凭“其他域都有”就加列。
-12. **没有声明 SDTMIG-PGx 版本**：define 或 cSDRG 只写“SDTMIG v3.4”，没有说明历史 PB 的完整规范来自哪个版本的 SDTMIG-PGx。审阅者无法判断变量表依据。
-13. **把非遗传生物标志物塞进 PB**：PB 的对象是药物基因组/遗传生物标志物；普通的蛋白标志物、生化指标不应因为“也是 biomarker”就放进 PB，应按相应发现类域处理。
-14. **命名版本未锁定**：基因符号/转录本/参考序列版本更新后，PB 标识的含义发生变化，但项目没有记录版本，导致审阅者无法复现。
-15. **`DOMAIN` 填错**：PB 数据集的 `DOMAIN` 应填 `PB`；填成 `PF`、`GF` 或其他缩写会导致数据集识别错误。
-16. **v3.4 新项目仍提交 PB**：PGx v1.0 已随 v3.4 弃用，PB 不再属于主 IG 域清单；新项目应使用 GF/CP/BS/BE/RELSPEC，提交 PB 会让审阅者无法确认依据版本。
+> [!tip] 迁移黄金检查点：`GFSYM` 与 `GFTESTCD`/`GFTEST` 必须解耦！
+> `GF` Assumption 5a（PDF p. 224）明确规定：**`GFTESTCD` 和 `GFTEST` 不得包含基因名称或基因符号**（如不要建 `EGFRVAR`、`BRCA1`）；正确做法是把基因符号统一放到 **`GFSYM`**（如 `"EGFR"`, `"BRCA1"`），把外显子放到 **`GFGENSR`**，把转录本放到 **`GFSEQID`**！
 
 ---
 
-## 8. 版本定位：v3.4 主 IG 与 SDTMIG-PGx（历史/外部标准对照）
+## 4. 迁移动作清单（从旧 `PB`+`PF` 升级到 v3.4 `GF`）
 
-**v3.4 基线**：SDTMIG v3.4 主 IG **不含 PB**；PGx v1.0 在 v3.4 发布后已弃用，其可用内容并入 GF/CP/BE/BS/RELSPEC。本笔记仅用于解读历史 PGx 提交。
+1. **停用 `PB` 与 `PF`**：新提交确认不再生成 `pb.xpt` 与 `pf.xpt`。
+2. **展开内嵌信息**：将原 `PB` 中登记的基因符号、染色体、外显子、转录本参考 ID、基因组构建版本、dbSNP/COSMIC 编号逐一映射到每条受试者级 `GF` 记录的 `GFSYM`、`GFCHROM`、`GFGENSR`、`GFSEQID`、`GFGENREF`、`GFPVRID` 等变量。
+3. **复合标志物/单倍型处理**：用 `GFGRPID` 将同一受试者下构成某个表型（如 `CYP2D6` 慢代谢者）的多条变异记录成组，或按 `GFTESTCD` 单独记录汇总判定结果（参考 `GF` Example 4 总体状态 + 子区域行模式）。
+4. **样本与非宿主/器械分流**：
+   - 样本采集/提取事件 → `BE`；样本质量/浓度/纯度 → `BS`；样本衍生/分装关系 → `RELSPEC`；
+   - 病毒/细菌耐药基因 → `GF`（填 **`NHOID`** 关联 `OI`）+ 药敏结论 → `MS`；
+   - 测序平台/检测试剂盒 → **`SPDEVID`** 关联 `DI`。
+5. **版本与数据库锁定**：在 `Define-XML` / `cSDRG` 中锁定 HGNC、HGVS、基因组构建（如 `GRCh38.p13`）及转录本版本号。
 
-| 事项 | SDTMIG-PGx（历史） | v3.4 主 IG | 影响 |
-|---|---|---|---|
-| PB 是否在主 IG 域清单 | 是（PGx 指南内） | 否 | 新项目不提交 PB |
-| 指南状态 | PGx v1.0 | 在 v3.4 发布后弃用 | 内容并入 v3.4 各域 |
-| 基因组学发现 | PB + PF（provisional） | GF | 新项目用 GF |
-| 细胞表型发现 | 无独立域 | CP | 新项目用 CP |
-| 样本事件/发现/关系 | PGx 内附带 | BE / BS / RELSPEC | 样本生命周期成为正式域 |
-| 标志物身份 | PB | 无同名替代域，按 GF/CP 结果与 CT 表达 | 历史 PB 只读 |
+---
 
-**升级/迁移动作**：
+## 5. `cSDRG` 声明模板（可直接改写复用）
 
-1. 历史 PGx 项目若要升级到 v3.4，先确认是否仍按 PGx v1.0 提交；如按 v3.4 提交，把 PB/PF 内容迁移到 GF/CP，样本内容迁移到 BE/BS/RELSPEC。
-2. 复核基因/变异命名版本（HGNC/HGVS/HLA）和 CT 版本。
-3. define 中不再声明 PB 为 v3.4 域；若保留历史数据集，需注明其依据为 SDTMIG-PGx 及版本。
+### 场景 A：新项目按 SDTMIG v3.4 申报（无 `PB`、`PF`）
 
-全项目级差异见 [[10_版本差异_v3.3与v3.4]]。
+```text
+3.X Pharmacogenomic / Genomic Findings (No PB or PF Datasets Submitted)
+In SDTMIG v3.4 (Appendix E, Section 9), the provisional SDTMIG-PGx (2015-05-26)
+has been deprecated and Section 9.3 (PB - Pharmacogenomic/Genetic Biomarker
+Identifiers) has been removed. Accordingly, neither PB (pb.xpt) nor PF (pf.xpt)
+is submitted for this study. All pharmacogenomic and genetic biomarker findings
+are represented in the Genomics Findings (GF) domain, using standard embedded
+variables (e.g., GFSYM, GFSYMTYP, GFCHROM, GFGENSR, GFGENLOC, GFSEQID,
+GFGENREF, GFPVRID, GFINHERT). Biospecimen events, findings, and relationships
+are modeled in BE, BS, and RELSPEC, respectively.
+```
+
+### 场景 B：历史跨版本项目说明（含旧 `PGx` 遗留数据）
+
+```text
+3.X Historical PGx Datasets (SDTMIG-PGx v1.0)
+Note that the legacy PB/PF datasets included for Study [STUDYID] were originally
+created under provisional SDTMIG-PGx v1.0 (2015-05-26) prior to the publication
+of SDTMIG v3.4. For new studies conducted under SDTMIG v3.4, PB and PF are no
+longer applicable and have been superseded by GF (and CP/BE/BS/RELSPEC as needed).
+```
+
+---
+
+## 6. 折叠自测题（6 题，点击展开核对答案）
+
+<details>
+<summary>1. `PB` 在 SDTMIG v3.4 中处于什么状态？Appendix E 是如何记录的？</summary>
+
+**已正式删除/退役**。Appendix E（PDF p. 459）明确记录删除了 Section 9.3（`PB`），并说明 `SDTMIG-PGx`（2015-05-26）随 SDTMIG v3.4 的发布进入弃用状态（deprecated）。
+</details>
+
+<details>
+<summary>2. 新项目使用 SDTMIG v3.4 进行药物基因组/遗传学申报时，还应该提交 `pb.xpt` 和 `pf.xpt` 吗？</summary>
+
+**不应该**。两者均已被 **`GF`（Genomics Findings）** 取代；同时细胞表型进入 **`CP`**，样本事件/发现/关系进入 **`BE` / `BS` / `RELSPEC`**。
+</details>
+
+<details>
+<summary>3. 原本放在 `PB` 里的“基因符号、染色体、外显子、参考转录本、基因组版本、rs 编号”，在 v3.4 `GF` 中分别对应哪些变量？</summary>
+
+依次对应：**`GFSYM`**（基因符号）、**`GFCHROM`**（染色体）、**`GFGENSR`**（外显子/亚区）、**`GFSEQID`**（参考序列/转录本）、**`GFGENREF`**（基因组参考构建如 `GRCh38.p13`）、**`GFPVRID`**（公开变异 ID 如 `rs2231142`、`COSM41596`）。
+</details>
+
+<details>
+<summary>4. 在 v3.4 `GF` 域中，能不能把基因名 `EGFR` 写进 `GFTESTCD` 或 `GFTEST`？</summary>
+
+**不能！** `GF` Assumption 5a 明确规定 `GFTESTCD` 和 `GFTEST` **不应包含基因名称或符号**；人类基因符号必须取自 HGNC 并放入 **`GFSYM`**。
+</details>
+
+<details>
+<summary>5. 如果在 v3.4 `GF` 中测的是非宿主微生物（如 HCV/流感病毒）的基因变异，如何区分于人类受试者自身基因数据？</summary>
+
+根据 `GF` Assumption 2a，**必须填充 `NHOID`** 指向 **`OI`** 域中的非宿主生物身份记录。
+</details>
+
+<details>
+<summary>6. 为什么本知识库不为 `PB` 创建 `PB_Variables_IG34.csv`？</summary>
+
+因为 `PB` **已从 SDTMIG v3.4 主 IG 移除**，不存在 v3.4 版本的 `PB` 标准变量表。维护历史提交包时须查阅项目实际锁定的 `SDTMIG-PGx v1.0` 原文。
+</details>
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[07_受控术语与编码]]
-- [[10_版本差异_v3.3与v3.4]]
-- [[DM_人口学]]
-- [[LB_实验室检查]]
-- [[OI_非宿主生物标识]]
 - [[GF_基因组学发现]]
 - [[CP_细胞表型发现]]
 - [[BE_生物样本事件]]
 - [[BS_生物样本发现]]
 - [[RELSPEC_相关样本_v3.4]]
-- [[SUPP_补充限定]]
-- [[RELREC_记录关系]]
+- [[OI_非宿主生物标识]]
+- [[DI_器械标识]]
+- [[07_受控术语与编码]]
 - [[09_DefineXML与Pinnacle21]]
+- [[10_版本差异_v3.3与v3.4]]

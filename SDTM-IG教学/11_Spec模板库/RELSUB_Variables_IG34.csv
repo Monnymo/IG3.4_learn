@@ -1,0 +1,6 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,RELSUB,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；与 DM 及全库所有域取值必须完全一致。
+2,RELSUB,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Exp,Derived,Standard,跨产品所有研究及申报的全局唯一受试者编号。每行记录中 USUBJID 与 POOLID 必须有且仅有一个有值；若研究不使用 POOLID，则每行必填（Section 8.7 Assumptions 3–4）。
+3,RELSUB,POOLID,Pool Identifier,Char,20,,Identifier,Perm,Assigned,Standard,受试者池标识（源于非临床 SEND，人用试验确有需要时可用）。若填值，则 USUBJID 必须为空，且必须提交 POOLDEF 为池内每个受试者保留成员记录（Section 2.7 p.16 & Section 8.7 Assumptions 2–3）。
+4,RELSUB,RSUBJID,Related Subject or Pool Identifier,Char,40,,Identifier,Req,CRF / Derived,Standard,相关受试者或相关池的标识；每行必填。规范表说明可填 DM 中的 USUBJID 或已定义的 POOLID；Assumption 5 强调须为 DM 中存在的 USUBJID（仅限双方均为受试者，非受试者亲属须走 APRELSUB）。
+5,RELSUB,SREL,Subject Relationship,Char,40,(RELSUB),Record Qualifier,Req,CRF,Standard,"描述主体（USUBJID 或 POOLID）相对于相关对象（RSUBJID）的亲属/社会关系。优先使用 CDISC CT codelist RELSUB（C100130）；若无合适词条可用其他词，但不得比原始收集 verbatim 更笼统（如 brother 不得降级为 RELATIVE, FIRST DEGREE）。"

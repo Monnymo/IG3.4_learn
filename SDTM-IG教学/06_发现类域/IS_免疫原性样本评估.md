@@ -1,336 +1,484 @@
 ---
 title: IS 免疫原性样本评估（Immunogenicity Specimen Assessments）
+updated: 2026-12-20
+created: 2026-12-06
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
   - IS
+  - 免疫原性
+  - ADA
+  - 疫苗
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[DM_人口学]]"
   - "[[LB_实验室检查]]"
   - "[[EX_暴露]]"
   - "[[PC_药代动力学浓度]]"
-  - "[[SUPP_补充限定]]"
+  - "[[PP_药代动力学参数]]"
+  - "[[CP_细胞表型发现]]"
   - "[[GF_基因组学发现]]"
-  - "[[BS_生物样本发现]]"
+  - "[[MB_微生物学样本]]"
+  - "[[MS_微生物药敏]]"
+  - "[[AE_不良事件]]"
   - "[[BE_生物样本事件]]"
-created: 2026-12-06
+  - "[[BS_生物样本发现]]"
+  - "[[RELSPEC_相关样本_v3.4]]"
+  - "[[OI_非宿主生物标识]]"
+  - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
+  - "[[09_DefineXML与Pinnacle21]]"
+  - "[[10_版本差异_v3.3与v3.4]]"
 ---
 
 # IS 免疫原性样本评估（Immunogenicity Specimen Assessments）
 
-> 一句话：IS 专门装“治疗有没有激起免疫反应”的检测结果——疫苗的抗体滴度、生物药的抗药抗体（ADA）、中和抗体等；它不装给药事实，也不装普通临床化验。
->
-> 读者定位：零基础。读完能看懂 IS 的 spec，理解 `ISTESTCD` 与 `ISCAT`/`ISSPEC`/`ISMETHOD` 的分工，能区分 IS 与 LB、EX、PC 的边界，并掌握 v3.4 把 IS 扩展成“接近实验室检查的完整结构”后的新变量。
->
-> 版本：SDTMIG v3.4（对应 SDTM v2.0，共 54 个变量）；v3.3 差异见第 8 节。
+> [!summary] 定位：写 IS Spec 的单点参考手册（无需再翻 IG 3.4）
+> - **IS（Immunogenicity Specimen Assessments）** 是 **SDTMIG v3.4 大幅修订扩展** 的 Findings 域：从“仅评估治疗诱导免疫反应”扩展到“**任何抗原（药物、疫苗、病原体、过敏原、自身抗原）诱导的体液或细胞免疫反应**”；**Appendix E（p.456）** 明确列出 **v3.4 新增 6 个核心变量：`NHOID`、`ISTSTCND`、`ISCNDAGT`、`ISBDAGNT`、`ISTSTOPO`、`ISMSCBCE`**，并补入一批原未列出的 Permissible 变量（全集达 **54 个变量**），重写全部 Assumptions 1–10，**重写 Examples 1–2 并新增 Examples 3–11**！
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.5（PDF 第 228–241 页）** 全部元数据、**54 个标准变量逐字规范**、**CT 代码表摘要**、**ADA 三层检测模型（`SCREEN`→`CONFIRM`→`QUANTIFY`）与疫苗/ELISpot/OPK 专题**、**11 个官方 Examples 全导览与核心实录**、**Spec/SAS 实战**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
+> - Excel 可直接复制粘贴的 Spec 模板：[IS_Variables_IG34.csv](../11_Spec模板库/IS_Variables_IG34.csv)（54 标准变量）｜ [IS_CodeLists_IG34.csv](../11_Spec模板库/IS_CodeLists_IG34.csv)（76 行常用官方 CT 与规范值，UTF-8 with BOM）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[LB_实验室检查]]、[[EX_暴露]]、[[PC_药代动力学浓度]]、[[SUPP_补充限定]]、[[DM_人口学]]、[[GF_基因组学发现]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]
-
----
-
-## 1. 用途与适用场景
-
-IS（Immunogenicity Specimen Assessments）属于 **Findings（发现类）** 域，原文定义是：用于评估“治疗是否诱导了免疫反应（whether a therapy induced an immune response）”的检测。这个反应可以是**阳性**（positive）也可以是**阴性**（negative）。
-
-原文 Assumption 给了一个很重要的视角：
-
-- 疫苗的免疫反应通常是**期望的、有益的**（beneficial immune response）；
-- 细胞治疗（如促红细胞生成素类）的免疫反应可能是**不良的**（adverse immune response）。
-
-也就是说，IS 不是“不良事件域”，也不是“疗效域”，它只客观记录“免疫反应有没有、有多强”。
-
-IS 常见回答的问题：
-
-1. **疫苗有没有产生抗体**：如乙肝疫苗、水痘疫苗、肺炎球菌疫苗的抗体滴度。
-2. **生物药有没有产生抗药抗体（ADA）**：如抗药抗体阳性/阴性、滴度。
-3. **有没有中和抗体**：如中和抗体检测。
-4. **免疫反应在不同访视如何变化**：基线、给药后第 4 周、第 12 周等。
-5. **用什么样本、什么方法测的**：`ISSPEC`（如 `SERUM`）、`ISMETHOD`（如 `ELISA`、`ELISPOT`）。
-6. **检测的参考范围和时间点**：v3.4 起还可以记录参考范围（`ISORNRLO`/`ISSTNRHI` 等）、计划时间点（`ISTPT`/`ISTPTNUM`/`ISTPTREF`）和采集结束时间（`ISENDTC`）。
-
-**什么时候用 IS：**
-
-- 疫苗研究、生物制品研究、细胞治疗研究中，方案要求做免疫原性检测；
-- 需要提交抗体滴度、阳性/阴性判定、抗药抗体结果；
-- 中心实验室返回的免疫原性检测结果需要结构化提交。
-
-**什么时候不用 IS：**
-
-- **疫苗/研究药物的给药事实** → 进 [[EX_暴露]]。原文示例特意说明：疫苗的给药信息在 Exposure 域，不在 IS 域。
-- **普通临床化验**（血常规、肝肾功能、电解质） → 进 [[LB_实验室检查]]。
-- **药代动力学浓度** → 进 [[PC_药代动力学浓度]]；药代参数 → [[PP_药代动力学参数]]。
-- **微生物培养/药敏** → 进 [[MB_微生物学样本]] / [[MS_微生物药敏]]。
-- **样本的采集、处理、储存、运输等生命周期事件** → 进 v3.4 的 [[BE_生物样本事件]]；样本本身的检查/表征结果 → [[BS_生物样本发现]]。不要把样本管理信息塞进 IS。
-- **细胞表型/单细胞表征** → v3.4 的 CP 域；IS 只装“免疫反应”的检测结果。
-- **基因组层面的发现** → v3.4 的 [[GF_基因组学发现]]；IS 只装免疫原性检测结果。
-
-> **零基础提示：IS 和 LB 看起来都是“样本检测”，为什么要分开？**
-> 因为它们的“主题”不同。LB 记录的是**临床实验室常规指标**（ALT、肌酐、白细胞……），用于安全性/有效性评估；IS 记录的是**治疗是否诱导免疫反应**（抗体、ADA、中和抗体），是免疫原性评价。v3.4 把 IS 的变量结构补齐到与 LB 非常接近（都有 `--TESTCD`、`--ORRES`、`--STRESC`、`--SPEC`、`--METHOD`，也都补上了参考范围、样本状态、时间点变量），但主题和受控术语仍然完全不同。判断方法很简单：**这个检测是不是在回答“有没有免疫反应”**？是，就进 IS；只是常规化验，就进 LB。
-
-> **零基础提示：为什么 IS 的很多结果变量都是 Exp，而不是 Perm？**
-> 因为免疫原性检测通常有明确的结果需要提交：原值、原单位、标准值、标准单位、数值结果。IS 的 `ISORRES`、`ISORRESU`、`ISSTRESC`、`ISSTRESN`、`ISSTRESU`、`ISLLOQ` 都是 Exp；这在发现类域里算比较“硬”的要求。项目不能因为“有些样本没测”就把这些列全删掉——没测的样本用 `ISSTAT = NOT DONE` 表达。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[EX_暴露]]、[[PC_药代动力学浓度]]、[[CP_细胞表型发现]]、[[GF_基因组学发现]]、[[MB_微生物学样本]]、[[BE_生物样本事件]]、[[BS_生物样本发现]]、[[RELSPEC_相关样本_v3.4]]、[[OI_非宿主生物标识]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 2. 数据集结构
+## 1. IS 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心定义（Section 6.3.5.5 & Assumptions 1–6，PDF p.228, 231–232）**：IS 用于记录受试者体内**由抗原诱导的体液免疫（抗体）或细胞免疫反应**。抗原不仅限于治疗药物或疫苗（既有期望的保护性反应，也有不良的抗药抗体），还涵盖**过敏原、微生物感染、自身抗原（autoantibodies）及 HLA 抗体**等。
+
+| ✅ 放 IS | ❌ 不放 IS（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `is.xpt` |
-| 数据集 Label | Immunogenicity Specimen Assessments |
-| 结构（one record per …） | One record per test per visit per subject（每个受试者每个访视每个检测项目一行） |
-| Key | `STUDYID, USUBJID, ISTESTCD, VISITNUM, ISDTC, ISTPTNUM`（v3.4 结构文件给出的标准 Key）；业务上常按 `USUBJID + ISTESTCD + VISITNUM + ISDTC (+ ISTPTNUM)` 理解唯一性 |
-| 是否有 `--SEQ` | **有**，即 `ISSEQ`，Req |
-| 典型记录量级 | 每个受试者、每个访视、每个抗体项目 1 行；一个疫苗研究常见每人 10–50 行 |
-| 排序 | 常按 `USUBJID, ISDTC, ISTPTNUM, ISSEQ`，同一访视内按 `ISTESTCD` 排序 |
-| 变量前缀 | `IS` |
-| 数据集版本声明 | SDTMIG v3.4 / SDTM v2.0 |
+| 生物药的抗药抗体（ADA）：结合型（`ADA_BAB`）、中和型（`ADA_NAB`）、交叉反应型（`ADA_X`/`ADA_NX`）、抗前药/代谢物/多表位抗体 | **疫苗或研究药物的给药事实** → [[EX_暴露]] |
+| 疫苗诱导的体液免疫抗体滴度（`MBIGGAB`）、微量中和（`MBNAB`）、调理吞噬杀菌（`MBFAB`/OPK） | **常规临床化验**以及**细胞因子、趋化因子、补体蛋白的浓度测定**（Assumption 6 明确规定！）→ [[LB_实验室检查]] |
+| **非流式细胞术**测得的细胞免疫反应：如 B 细胞 ELISpot（`ABSCCL` 抗体分泌细胞）、T 细胞 ELISpot（`CYKSCCL` 细胞因子分泌细胞） | **流式细胞术**免疫表型/细胞内因子/受体占用（Assumption 4 明确规定！）→ [[CP_细胞表型发现]] |
+| 自身免疫病自身抗体（`ATAB`：ANA 滴度与荧光核型、`SS-A60`/`SS-A52`/`SS-B`） | **微生物抗原/抗体（Ag/Ab）联合检测**（如第四代 HIV Ag/Ab 联合筛选，Assumption 5 明确例外！）→ [[MB_微生物学样本]] |
+| 过敏原特异性 IgE 抗体与 RAST 分级（`ARIGEAB`，含混合过敏原 `ANIMAL MIX ANTIGENS, MULTIPLE`） | 药代动力学药物浓度 → [[PC_药代动力学浓度]]；PK 参数 → [[PP_药代动力学参数]] |
+| 针对病原体感染产生的抗体（Assumption 2）及其他诱导性体液免疫（如抗 HLA 抗体，Assumption 3） | 样本生命周期事件 → [[BE_生物样本事件]]；样本质量表征 → [[BS_生物样本发现]]；衍生家谱 → [[RELSPEC_相关样本_v3.4]] |
+| | 核酸序列与基因变异 → [[GF_基因组学发现]] |
 
-**一句话判断“什么进 IS、什么不进”**：检测的主题是“**治疗诱导的免疫反应**”，就进 IS；给药事实进 EX，常规化验进 LB，药代浓度进 PC。
-
-IS 的结构是标准的“纵向发现”结构：一个检测项目一行。一个受试者在同一访视测了 3 种抗体，就是 3 行；在 3 个访视各测一次，就是 9 行。v3.4 的 Key 里有 `ISTPTNUM`，说明**同一访视内多个计划时间点**的同一检测各占一行，用 `ISTPT`/`ISTPTNUM` 区分，而不是靠重复访视；`ISSEQ` 仍保证同一受试者内记录唯一，`ISDTC`/`ISENDTC`/`VISITNUM` 负责时间定位。
+> [!important] v3.4 最容易踩坑的两个 Assumption 5–6 边界！
+> 1. **细胞因子蛋白 vs 分泌细胞因子的免疫细胞**：直接测血清/上清里 **IFN-γ 浓度**（pg/mL）→ 放 **[[LB_实验室检查]]**（Assumption 6）；用 **ELISpot** 数“分泌 IFN-γ 的细胞个数”（`SFC/10^6 PBMC`）→ 放 **IS**（`ISTESTCD=CYKSCCL` + `ISMSCBCE="INTERFERON GAMMA"`，Example 7）！
+> 2. **Ag/Ab 联合筛查**：第四代 HIV **Ag/Ab 联合检测**常作为病原体识别/诊断而非免疫反应评估，Assumption 5 明确规定放 **[[MB_微生物学样本]]**！
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-下面按 v3.4 规范表顺序列出 **全部 54 个变量**，`Perm` 变量一个不省。v3.4 相对 v3.3 由 31 个扩展到 54 个，新增的 23 个变量集中补在对应分组中，并在本章末尾做小结。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `IS` | 域缩写大写 |
+| Filename | `is.xpt` | 数据量大时可按 `ISCAT` 拆分（`DOMAIN` 仍为 `IS`） |
+| Dataset Label | `Immunogenicity Specimen Assessments` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类（Section 6.3.5 样本类发现域） |
+| Structure | `One record per test per visit per subject` | 每个受试者、每个访视、每项检测一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | ADA 分层测试与疫苗多抗原常为同访视多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `ISTESTCD`, `ISBDAGNT`, **`ISMSCBCE`**（原文 Section 3.2.1 笔误写作 `ISSCMBCL`）, `ISTSTOPO`, `VISITNUM` | 对齐 IG 3.4 Section 3.2.1；**务必勘误 `ISSCMBCL` → `ISMSCBCE`** |
+| 是否有 `--SEQ` | **有**，`ISSEQ`（Req） | 同一 `USUBJID` 内唯一，可为任意有效数值 |
+| 配套数据集 | `SUPPIS`（`suppis.xpt`）、`OI`（非宿主生物）、`RELREC` | 如混合过敏原组分 `ISMIXCOP` 存 `SUPPIS`（Ex 11） |
+| 标准变量总数 | **54 个** | **Req 6 / Exp 13 / Perm 35**；**Char 43 / Num 11**（`ISSEQ`、`ISSTRESN`、`ISSTNRLO`、`ISSTNRHI`、`ISLLOQ`、`VISITNUM`、`VISITDY`、`TAETORD`、`ISDY`、`ISENDY`、`ISTPTNUM` 为 Num） |
 
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `IS` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须是 DM 中存在的受试者 |
-| NHOID | Non-host Organism ID | Char | Identifier | Perm | 与 OI 的 `NHOID` 一致 | 当检测针对**非宿主生物**（如疫苗中的减毒病原、微生物载体）时，用它与 [[OI_非宿主生物标识]] 的记录关联；普通抗体检测留空 |
-| ISSEQ | Sequence Number | Num | Identifier | Req | 任意有效整数 | 域内序号，保证同一受试者记录唯一 |
-| ISGRPID | Group ID | Char | Identifier | Perm | 自由文本/编号 | 把同一受试者的一组相关记录（如同一份样本的多个检测）串起来 |
-| ISREFID | Reference ID | Char | Identifier | Perm | 内部/外部样本标识 | 样本标识，如 `458975-01`；用于回溯中心实验室样本，可与 RELSPEC 的 `REFID` 对接 |
-| ISSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方自定义 | CRF 行号或实验室内部编号 |
-
-### 3.2 主题与检测限定（Topic / Condition / Test Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| ISTESTCD | Immunogenicity Test/Exam Short Name | Char | Topic | Req | `(ISTESTCD)` | 免疫原性检测项目短名，≤8 字符；如 `VZVAB`、`PNPSAB14` |
-| ISTEST | Immunogenicity Test or Examination Name | Char | Synonym Qualifier | Req | `(ISTEST)` | 项目可读名称，≤40 字符；如 `Varicella-Zoster Virus Antibody` |
-| ISTSTCND | Test Condition | Char | Variable Qualifier | Perm | C181175（TESTCOND） | 检测条件（如样本稀释、基质、刺激条件），说明这一行结果是在什么条件下得到的；同一检测项目有多个条件结果时用它区分 |
-| ISCNDAGT | Test Condition Agent | Char | Record Qualifier | Perm | 项目/CT 中的试剂名 | 形成检测条件所用的试剂/条件物（如刺激用抗原、细胞因子、对照抗体），与 `ISTSTCND` 配套；不表示被检测的结合抗原 |
-| ISBDAGNT | Binding Agent | Char | Variable Qualifier | Perm | C85491（MICROORG）、C181169 | **结合试剂/检测抗原**：assay 用来捕获或检测目标抗体的抗原或结合蛋白（如疫苗抗原、靶蛋白）。v3.4 起 IS 要求能说明“用什么抗原测的”，该变量即此用途 |
-| ISTSTOPO | Test Operational Objective | Char | Variable Qualifier | Perm | C181170（TSTOPOBJ） | 检测的**操作目标**（如筛选、确认、定量、中和等，见 codelist C181170）；同一 `ISTESTCD` 下用途不同时用它区分（如 ADA 的 screening 与 confirmatory） |
-| ISMSCBCE | Molecule Secreted by Cells | Char | Variable Qualifier | Perm | 项目定义分子名 | 当检测对象是**细胞分泌的分子**（如细胞因子、ELISPOT 的抗体分泌细胞产物）时记录该分子；普通血清抗体检测留空 |
-| ISTSTDTL | Test Detail | Char | Variable Qualifier | Perm | 项目定义 | 检测细节，在同一 `ISTESTCD` 下进一步说明具体测定对象或细节（如亚型、片段、表位），比 `ISTEST` 更细；不要用它替代 `ISTESTCD` |
-
-### 3.3 分组类（Grouping）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| ISCAT | Category for Immunogenicity Test | Char | Grouping Qualifier | Perm | `*`，如 `SEROLOGY`、`NEUTRALIZING ANTIBODY` | 检测大类；v3.4 起角色为 **Grouping Qualifier**，用于把同类检测归组分析 |
-| ISSCAT | Subcategory for Immunogenicity Test | Char | Grouping Qualifier | Perm | `*` | `ISCAT` 的进一步细分（如按抗体类型、检测平台） |
-
-### 3.4 结果与参考范围（Result / Reference Range）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| ISORRES | Results or Findings in Original Units | Char | Result Qualifier | Exp | 原始结果，字符型 | 原样收集的结果，如 `141.616`、`POSITIVE` |
-| ISORRESU | Original Units | Char | Variable Qualifier | Exp | `(UNIT)` | `ISORRES` 的单位，如 `Index Value`、`gpELISA unit/mL`、`ug/mL` |
-| ISORNRLO | Reference Range Lower Limit in Orig Unit | Char | Variable Qualifier | Exp | 原单位数值/字符 | 以**原单位**表示的参考范围下限，与 `ISORRES`/`ISORRESU` 配套；定性检测可留空 |
-| ISORNRHI | Reference Range Upper Limit in Orig Unit | Char | Variable Qualifier | Exp | 原单位数值/字符 | 以**原单位**表示的参考范围上限，与 `ISORNRLO` 成对 |
-| ISSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准格式字符结果 | 由 `ISORRES` 复制或标准化 |
-| ISSTRESN | Numeric Results/Findings in Std. Units | Num | Result Qualifier | Exp | 数值 | 标准结果是数值时，从 `ISSTRESC` 转成数值（源表为 Exp） |
-| ISSTRESU | Standard Units | Char | Variable Qualifier | Exp | `(UNIT)` | `ISSTRESC`/`ISSTRESN` 的标准单位 |
-| ISSTNRLO | Reference Range Lower Limit-Std Units | Num | Variable Qualifier | Exp | 数值 | 以**标准单位**表示的参考范围下限（数值型），与 `ISSTRESU` 一致 |
-| ISSTNRHI | Reference Range Upper Limit-Std Units | Num | Variable Qualifier | Exp | 数值 | 以**标准单位**表示的参考范围上限（数值型） |
-| ISSTNRC | Reference Range for Char Rslt-Std Units | Char | Variable Qualifier | Perm | 结构化描述 | 字符型标准结果对应的参考范围描述（如 `POSITIVE`/`<2.5` 的判定区间）；结果只能字符表达、不能用数值上下限时使用 |
-| ISNRIND | Reference Range Indicator | Char | Variable Qualifier | Exp | C78736（NRIND） | 相对参考范围的位置指示，如 `NORMAL`、`LOW`、`HIGH`、`ABNORMAL`；由结果与参考范围比较得出 |
-
-### 3.5 记录限定与检测属性（Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| ISSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 表示检测没做；有结果时必须为空 |
-| ISREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本 | 与 `ISSTAT = NOT DONE` 配套，说明原因 |
-| ISNAM | Vendor Name | Char | Record Qualifier | Perm | 实验室/供应商名称 | 执行检测的实验室或厂商 |
-| ISSPEC | Specimen Type | Char | Record Qualifier | Perm | `(SPECTYPE)` | 样本类型，如 `SERUM`、`PLASMA`；回答“用什么样本测的”，不是样本编号 |
-| ISSPCCND | Specimen Condition | Char | Record Qualifier | Perm | C78733（SPECCOND） | 样本**状态/质量**（如溶血、脂血、凝块），说明样本是否符合检测要求；与 `ISSPEC`（样本类型）不同 |
-| ISSPCUFL | Specimen Usability for the Test | Char | Record Qualifier | Perm | C66742（NY） | 样本是否可用于该检测的标志（`Y`/`N`）；不可用时结合 `ISSTAT = NOT DONE`/`ISREASND` 说明 |
-| ISMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | `(METHOD)` | 检测方法，如 `ELISA`、`ELISPOT`、`ENZYME IMMUNOASSAY` |
-| ISLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 标识 `RFXSTDTC` 之前同一检测的最后一条非缺失观测；源表为 Perm |
-| ISBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 标识基线值；保留是为向后兼容，正式基线在 ADaM |
-| ISDRVFL | Derived Flag | Char | Record Qualifier | Perm | C66742（NY） | 标识该记录是**派生**（`Y`）而非直接采集；用于区分原始观测与计算/推导记录 |
-| ISLLOQ | Lower Limit of Quantitation | Num | Variable Qualifier | Exp | 数值 | 检测的定量下限；单位与 `ISSTRESU` 一致 |
-
-### 3.6 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 访视编号 | 临床访视数值编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 访视名称 | 方案定义的访视名，如 `VISIT 1` |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 计划研究日 | 以 `RFSTDTC` 为基准的计划访视日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所在元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 评估所属研究阶段 |
-| ISDTC | Date/Time of Collection | Char | Timing | Exp | ISO 8601 datetime or interval | 样本采集/检测的日期时间 |
-| ISENDTC | End Date/Time of Specimen Collection | Char | Timing | Perm | ISO 8601 datetime or interval | 样本采集的**结束**日期时间；采集跨越时间段（如多时点、24 小时采集）时与 `ISDTC`（开始）配对，单时点采集可留空 |
-| ISDY | Study Day of Visit/Collection/Exam | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` 的研究日 |
-| ISENDY | Study Day of End of Specimen Collection | Num | Timing | Perm | 整数，无 0 | 采集结束日相对 `RFSTDTC` 的研究日，与 `ISENDTC` 配套 |
-| ISTPT | Planned Time Point Name | Char | Timing | Perm | 如 `DAY 1 PRE-DOSE`、`30 MIN POST DOSE` | 计划时间点名称，描述采样/检测的计划时点；与 `VISIT`（访视）不同，一个访视内可有多个时间点 |
-| ISTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值编号 | 计划时间点数值编号，用于排序；与 `ISTPT` 成对，并参与本域 Key |
-| ISELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 从参照时间点 `ISTPTREF` 到计划时间点的计划经过时间，如 `PT30M`、`P28D` |
-| ISTPTREF | Time Point Reference | Char | Timing | Perm | 如 `PRE-DOSE`、`DOSE 1` | 计划时间点的参照点，说明 `ISTPT`/`ISELTM` 相对于什么 |
-| ISRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 datetime or interval | 参照时间点的实际日期时间，使 `ISTPTREF`/`ISELTM` 能落到具体日期（如首次给药的实际时间） |
-
-### 3.7 v3.4 新增变量小结
-
-v3.4 相对 v3.3 新增 23 个变量（无删除），可归为四类：
-
-- **检测条件与抗原**：`ISTSTCND`、`ISCNDAGT`、`ISBDAGNT`、`ISTSTOPO`、`ISMSCBCE`、`ISTSTDTL` —— 说明“用什么抗原/试剂、在什么条件、以什么操作目的”测的。
-- **参考范围**：`ISORNRLO`、`ISORNRHI`、`ISSTNRLO`、`ISSTNRHI`、`ISSTNRC`、`ISNRIND` —— 让免疫原性结果像 LB 一样带参考范围与范围指示。
-- **样本与记录属性**：`NHOID`、`ISSPCCND`、`ISSPCUFL`、`ISDRVFL` —— 非宿主生物关联、样本状态、样本可用性、派生标志。
-- **时间点与采集区间**：`ISENDTC`、`ISENDY`、`ISTPT`、`ISTPTNUM`、`ISELTM`、`ISTPTREF`、`ISRFTDTC` —— 精确表达计划时间点、参照点和采集结束时间。
-
-> 一句话概括：v3.4 的 IS 已从“简单免疫原性结果表”扩展为**接近 LB 的完整实验室结构**（主题/条件/抗原、结果、参考范围、样本、时间点、结束日期齐备）。
-
-### 3.8 易混变量补充说明
-
-- **`ISTESTCD` vs `ISTEST`**：短名/长名一对，必须来自 `(ISTESTCD)`/`(ISTEST)` 且一一对应。`ISTESTCD` ≤8 字符；像“Pneumococcal Polysacch AB Serotype 14”这种长名放在 `ISTEST`，短名用 `PNPSAB14`。
-- **`ISCAT` 的角色**：v3.4 源表把 `ISCAT` 标为 **Grouping Qualifier**（v3.3 为 Synonym Qualifier），与 `ISSCAT` 一致，用于分组分析；不要再按 3.3 的旧角色写。`ISCAT = SEROLOGY` 表示血清学检测类别。
-- **`ISORRES` vs `ISSTRESC` vs `ISSTRESN`**：原值/标准字符/标准数值三件套，且三者都是 Exp。若结果是数值，三者通常同值；若是文字（如 `POSITIVE`/`NEGATIVE`），只填 `ISORRES`/`ISSTRESC`，`ISSTRESN` 留空。
-- **`ISORRESU` vs `ISSTRESU`**：原单位 vs 标准单位。免疫原性单位常很特殊（`gpELISA unit/mL`、`Index Value`、`ug/mL`），必须来自 `(UNIT)` 或项目定义的扩展单位，不能随意写中文。
-- **`ISORNRLO`/`ISORNRHI` vs `ISSTNRLO`/`ISSTNRHI` vs `ISSTNRC`**：前两对分别是原单位、标准单位的数值参考范围；`ISSTNRC` 用于字符型标准结果的参考范围描述。三者按结果类型选用，不要混填。
-- **`ISBDAGNT` vs `ISTSTCND`/`ISCNDAGT`**：`ISBDAGNT` 是“检测用的结合抗原/试剂”，`ISTSTCND` 是“检测条件”，`ISCNDAGT` 是“形成条件的试剂”；三者都可描述抗原/试剂，但语义层级不同。
-- **`ISSPEC` vs `ISSPCCND`**：`ISSPEC` 是样本类型（`SERUM`），`ISSPCCND` 是样本状态（溶血/脂血等）。
-- **`ISTPT` vs `VISIT`**：`VISIT` 是访视，`ISTPT` 是访视内的计划时间点；同一访视多次采样时靠 `ISTPT`/`ISTPTNUM` 区分。
-- **`ISLLOQ` vs `ISORRES`**：`ISLLOQ` 是“定量下限”，是一个阈值（如 2.5），不是样本结果；结果低于下限时应按项目规则处理（如 `<2.5` 或按 LLOQ 赋值），并在 define 中说明。
-- **`ISSTAT` vs `ISREASND`**：`ISSTAT` 只能 `NOT DONE` 或空；`ISREASND` 只在 `NOT DONE` 时填。
-
-> **零基础提示：`ISCAT` 和 `ISSCAT` 到底装什么？**
-> 可以把 `ISCAT` 想成“检测大类”，比如 `SEROLOGY`（血清学）；`ISSCAT` 想成“大类下的小类”，比如按抗体类型、按检测平台细分。v3.4 中两者的角色都是 Grouping Qualifier，都用于分组分析。没有细分需求时 `ISSCAT` 留空，不要硬造层级。
+> [!warning] 官方 Key 笔误与实际唯一键提醒
+> 1. `SDTMIG_v3.4.pdf` Section 3.2.1（及 `ALL_Datasets_IG34.csv`）的 IS Primary Keys 印作 `ISSCMBCL`，但 IS 规范表里的真实变量名是 **`ISMSCBCE`**（Molecule Secreted by Cells）。写 Define-XML 时必须填 `ISMSCBCE`！
+> 2. 同一访视内若出现不同刺激条件（`ISTSTCND`/`ISCNDAGT`）、不同细节（`ISTSTDTL`，如 Ex 10 `STAINING PATTERN` / Ex 11 `RAST SCORE`）、不同时间点（`ISTPTNUM`）或不同组（`ISGRPID`，如 Ex 10 的 `1a`/`1b`），需在 Define-XML / cSDRG 说明扩展业务唯一键。
 
 ---
 
-## 4. 关键派生规则
+## 3. 54 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：每完成一个免疫原性检测项目（每个受试者、每个访视/时间点、每种抗体/检测），就建一条记录。同一份血清测了 3 种抗体，就是 3 条记录；不同访视或不同时间点再各建一组。
-2. **`ISTESTCD`/`ISTEST` 的确定**：必须来自 `(ISTESTCD)`/`(ISTEST)`，短名/长名一一对应。项目若使用自定义检测（如新的 ADA assay），应按 CDISC 流程申请或使用项目扩展 codelist，并在 define 中说明，不能随手造一个 `ADA1` 就完事。
-3. **`ISCAT`/`ISSCAT` 的分层**：用 `ISCAT` 标检测大类（如 `SEROLOGY`），用 `ISSCAT` 做进一步细分；两者均为 Grouping Qualifier、均为 Perm，一旦使用全研究口径要统一。
-4. **`ISBDAGNT`/`ISTSTCND`/`ISCNDAGT`/`ISTSTOPO` 的补充**（v3.4 新增）：当检测依赖特定抗原或条件（如 ADA 的捕获抗原、中和试验的病毒株、ELISPOT 的刺激抗原），分别填结合抗原、检测条件、条件试剂与操作目标；同一 `ISTESTCD` 下多抗原/多目标时靠这些变量区分。
-5. **`ISMSCBCE`/`ISTSTDTL` 的补充**（v3.4 新增）：检测对象是细胞分泌分子时填 `ISMSCBCE`；需要在同一项目下再细分子型/片段/表位时填 `ISTSTDTL`。
-6. **`ISORRES` 的填写**：按实验室返回原样填写，字符型。数值结果保留原始精度（如 `3115.016`）；定性结果保留原文（如 `POSITIVE`、`NEGATIVE`、`REACTIVE`）。
-7. **`ISSTRESC`/`ISSTRESN` 的标准化**：把 `ISORRES` 转成标准格式。数值结果通常直接复制；定性结果把同义词统一（如 `POS`/`POSITIVE` → `POSITIVE`）。若标准结果是数值，写入 `ISSTRESN`；文字结果不写 `ISSTRESN`。
-8. **`ISORRESU`/`ISSTRESU` 的统一**：单位必须来自 `(UNIT)`。像 `gpELISA unit/mL`、`Index Value`、`ug/mL` 这类免疫学单位，要确认在 CT 中的写法；没有现成单位时按 CDISC 新术语申请流程处理，不要自造缩写。
-9. **参考范围的派生**（v3.4 新增）：有参考范围时，原单位写 `ISORNRLO`/`ISORNRHI`，标准单位写 `ISSTNRLO`/`ISSTNRHI`（数值型）；字符型结果无法用数值上下限时用 `ISSTNRC`；再按结果与范围比较派生 `ISNRIND`（`NORMAL`/`LOW`/`HIGH` 等）。无参考范围的定性检测可整体留空。
-10. **`ISLLOQ` 与 `<LLOQ` 表达**：把检测的定量下限填入 `ISLLOQ`，单位与 `ISSTRESU` 一致；低于下限的结果如何表达（如 `<2.5`）应在 define/cSDRG 中说明，同一研究只能一种写法。
-11. **`ISSPEC`/`ISSPCCND`/`ISSPCUFL` 的记录**：`ISSPEC` 写样本类型（`SERUM` 最常见），`ISSPCCND` 写样本状态，`ISSPCUFL` 写样本是否可用；同一检测在不同样本类型/状态下结果不可直接比较。
-12. **`ISMETHOD`/`ISNAM` 的记录**：`ISMETHOD` 写检测方法（`ELISA`、`ELISPOT`、`ENZYME IMMUNOASSAY`），`ISNAM` 写执行检测的实验室/厂商，不要混用。
-13. **`ISSTAT = NOT DONE` 的处理**：样本不足、样本丢失、受试者未采血等原因导致没做时，建一条 `ISSTAT = NOT DONE` 的记录，`ISREASND` 写原因，结果类变量留空；有结果时 `ISSTAT` 必须为空。
-14. **`ISDRVFL` 的派生**（v3.4 新增）：若某条 IS 记录不是直接采集而是计算/推导（如由原始滴度换算出的标准值记录），标 `Y`，否则留空。
-15. **`ISLOBXFL` 的派生**：在 `RFXSTDTC` 之前、同一 `ISTESTCD` 的最后一条非缺失记录标 `Y`。它是操作性指标，与 `ISBLFL`（基线标志）不是一回事。
-16. **时间点与采集区间**（v3.4 新增）：方案有明确计划时间点时填 `ISTPT`/`ISTPTNUM`，并可用 `ISTPTREF`/`ISELTM`/`ISRFTDTC` 表达相对参照点；采集跨越时间段时用 `ISENDTC`/`ISENDY` 记录结束。`ISDTC`/`ISDY` 仍负责开始时间与研究日。
-17. **与 EX 的勾稽**：IS 不记录疫苗/研究药物的给药；给药在 EX。做免疫原性分析时，用 `USUBJID` + `ISDTC`（或 `ISRFTDTC`）与 EX 的给药日期对齐，判断“基线/给药后”。
-18. **基线与给药后的判定**：`ISLOBXFL` 标记给药前最后一次观测；`ISBLFL` 标记基线。不要用“第一行”当基线。
-19. **阳性/阴性的判断**：若实验室给出 cutoff（如抗体滴度 ≥ 某值判阳性），阳性/阴性结果应作为 `ISORRES`/`ISSTRESC` 的值，cutoff 本身可放 `ISLLOQ` 或 SUPPIS，按项目约定并写进 define。
-20. **非宿主生物关联**（v3.4 新增）：检测针对疫苗载体/病原等非宿主生物时，用 `NHOID` 与 [[OI_非宿主生物标识]] 关联；否则留空。
+### 3.1 功能分组速记导航（6 组共 54 个，★ = v3.4 Appendix E 明确新增 6 变量）
 
----
-
-## 5. 与其他域的关系
-
-- **与 [[DM_人口学]]**：`USUBJID` 必须存在于 DM；`ISDY`/`ISENDY` 依赖 `RFSTDTC`；`ISLOBXFL` 依赖 `RFXSTDTC`。DM 的 `ARMCD`/`ACTARMCD` 可用于按治疗组分析免疫反应。
-- **与 [[EX_暴露]]**：疫苗/研究药物的给药事实在 EX，IS 只装免疫反应检测。原文示例明确：“information about administration of the vaccine is found in the Exposure domain, not the Immunogenicity domain”。两者用 `USUBJID` + 日期对齐。
-- **与 [[LB_实验室检查]]**：LB 是常规临床化验，IS 是免疫原性检测。v3.4 中 IS 的结构已与 LB 高度相似（结果、参考范围、样本、时间点变量齐备），但主题、CT、用途不同。不要把抗体滴度放进 LB，也不要把血常规放进 IS。
-- **与 [[PC_药代动力学浓度]] / [[PP_药代动力学参数]]**：PC/PP 回答“药在体内的浓度/参数”，IS 回答“有没有免疫反应”。生物药研究常同时有 PK 和 ADA 数据，但域边界要清楚。
-- **与 [[MB_微生物学样本]] / [[MS_微生物药敏]]**：如果检测的是“感染病原体”的抗体（如乙肝表面抗体），要区分“诊断性血清学”和“疫苗免疫原性”。前者通常按诊断性实验室检查处理，后者才是 IS；按研究目的和方案定义判断。
-- **与 [[AE_不良事件]]**：免疫原性反应若构成不良事件（如过敏反应、免疫复合物病），AE 记录事件；IS 记录抗体检测结果。两者可用 RELREC 关联。
-- **与 [[SUPP_补充限定]]（SUPPIS）**：cutoff 定义、检测批次、稀释倍数、判定规则等非标信息仍放 SUPPIS。注意 v3.4 已把参考范围、样本状态、样本可用性、检测条件/抗原等大量原“非标信息”升级为标准变量（`ISORNRLO`/`ISORNRHI`/`ISSTNRLO`/`ISSTNRHI`/`ISSTNRC`/`ISNRIND`/`ISSPCCND`/`ISSPCUFL`/`ISTSTCND`/`ISBDAGNT` 等），这些**不要再塞 SUPPIS**。
-- **与 [[RELREC_记录关系]]**：当需要把某条 IS 记录与某条 AE、某条 EX 记录显式关联时，用 RELREC。
-- **与 [[BE_生物样本事件]] / [[BS_生物样本发现]] / [[RELSPEC_相关样本_v3.4]]**：v3.4 中样本生命周期（采集、处理、储存、运输、销毁）归 BE，样本自身的检查/表征归 BS，样本标识关系归 RELSPEC。IS 的 `ISREFID` 可与 RELSPEC 的 `REFID` 对接，但不要把样本管理信息塞进 IS。
-- **与 [[GF_基因组学发现]]**：GF 装基因组结构/功能/变异等发现；IS 只装免疫原性检测结果。两者可在同一受试者/样本上并行分析，但域边界不要混。
-- **与 [[OI_非宿主生物标识]]**：检测针对非宿主生物时，用 `NHOID` 关联；OI 记录的是分类学信息，不是检测结果。
-
----
-
-## 6. 完整示例记录
-
-下面演示受试者 `ABC-001-001` 在疫苗研究中，基线（第 1 天给药前）和给药后第 28 天（第 29 天）各测两种抗体：水痘-带状疱疹病毒抗体（`VZVAB`）和肺炎球菌多糖抗体血清型 14（`PNPSAB14`）。假设 `RFSTDTC = 2024-03-01`；参考范围与 `ISNRIND` 为项目设定示例，实际以方案/lab 为准。
-
-| STUDYID | DOMAIN | USUBJID | ISSEQ | ISTESTCD | ISTEST | ISCAT | ISORRES | ISORRESU | ISSTRESC | ISSTRESN | ISSTRESU | ISORNRLO | ISORNRHI | ISSTNRLO | ISSTNRHI | ISNRIND | ISSPEC | ISMETHOD | ISLOBXFL | ISLLOQ | VISITNUM | VISIT | ISTPT | ISTPTNUM | ISDTC | ISENDTC | ISDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | IS | ABC-001-001 | 1 | VZVAB | Varicella-Zoster Virus Antibody | SEROLOGY | 141.616 | gpELISA unit/mL | 141.616 | 141.616 | gpELISA unit/mL | 2.5 | | 2.5 | | NORMAL | SERUM | ENZYME IMMUNOASSAY | Y | 2.5 | 1 | VISIT 1 | DAY 1 PRE-DOSE | 1 | 2024-03-01 | 2024-03-01T10:15 | 1 |
-| ABC-001 | IS | ABC-001-001 | 2 | PNPSAB14 | Pneumococcal Polysacch AB Serotype 14 | SEROLOGY | 9.715 | ug/mL | 9.715 | 9.715 | ug/mL | 2.5 | | 2.5 | | NORMAL | SERUM | ENZYME IMMUNOASSAY | Y | 2.5 | 1 | VISIT 1 | DAY 1 PRE-DOSE | 1 | 2024-03-01 | 2024-03-01T10:15 | 1 |
-| ABC-001 | IS | ABC-001-001 | 3 | VZVAB | Varicella-Zoster Virus Antibody | SEROLOGY | 870.871 | gpELISA unit/mL | 870.871 | 870.871 | gpELISA unit/mL | 2.5 | | 2.5 | | HIGH | SERUM | ENZYME IMMUNOASSAY | | 2.5 | 2 | VISIT 2 | DAY 29 | 96 | 2024-03-29 | 2024-03-29T09:40 | 29 |
-| ABC-001 | IS | ABC-001-001 | 4 | PNPSAB14 | Pneumococcal Polysacch AB Serotype 14 | SEROLOGY | 13.244 | ug/mL | 13.244 | 13.244 | ug/mL | 2.5 | | 2.5 | | HIGH | SERUM | ENZYME IMMUNOASSAY | | 2.5 | 2 | VISIT 2 | DAY 29 | 96 | 2024-03-29 | 2024-03-29T09:40 | 29 |
-
-**这个例子在演示什么**：
-
-- 行 1–2：基线（给药前）检测两种抗体，`ISLOBXFL = Y` 表示这是给药前最后一次观测；`ISTPT = DAY 1 PRE-DOSE`、`ISTPTNUM = 1` 是 v3.4 新增的计划时间点表达。
-- 行 3–4：给药后第 28 天（研究第 29 天）复测，`ISLOBXFL` 为空；抗体水平上升，`ISNRIND = HIGH` 体现免疫反应。
-- `ISORNRLO`/`ISSTNRLO = 2.5` 与 `ISLLOQ` 一致（示例），`ISORNRHI`/`ISSTNRHI` 留空表示只有下限；字符型结果场景可改用 `ISSTNRC`。
-- `ISTPT`/`ISTPTNUM` 与 `VISITNUM`/`VISIT` 配合定位访视内时间点；`ISDTC` 是采集开始时间，`ISENDTC` 是结束时间（单时点采集时与开始相同）。
-- `ISCAT = SEROLOGY` 是 Grouping Qualifier；`ISSPEC = SERUM`、`ISMETHOD = ENZYME IMMUNOASSAY` 分别说明样本类型和方法。
-- `ISORRES`、`ISSTRESC`、`ISSTRESN` 三者同值，单位一致；这是数值型免疫原性结果的标准写法。
-- `ISDY` 相对 `RFSTDTC = 2024-03-01` 计算，第 1 天为 1、第 29 天为 29。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`ISTESTCD` 不在 `(ISTESTCD)`**：自造 `ADA1`、`AB1` 等。P21 常见提示大意是“值不在 codelist ISTESTCD 中”。应使用标准值或按流程扩展。
-2. **`ISTESTCD` 与 `ISTEST` 不匹配**：如 `VZVAB` 配 `Pneumococcal Polysacch AB Serotype 14`。两者必须一一对应。
-3. **把给药信息写进 IS**：在 IS 里记录“第 1 天接种疫苗 0.5 mL”。给药事实应进 EX。
-4. **把常规化验放进 IS**：把血常规、肝肾功能放进 IS。应进 LB。
-5. **`ISORRES` 存成数值型**：`ISORRES` 是 Char，即使内容是数字也要按字符提交；数值副本放 `ISSTRESN`。
-6. **`ISSTRESC` 为空但 `ISORRES` 有值**：`ISSTRESC` 是 Exp，必须填。
-7. **`ISSTRESN` 填了文字结果**：如把 `POSITIVE` 塞进数值变量。文字结果只放 `ISSTRESC`。
-8. **单位不在 `(UNIT)` 或自造缩写**：`gpELISA`、`index`、`titer` 混用。应按 CT 的 Submission Value 或申请新术语。
-9. **`ISSTAT = NOT DONE` 却有结果**：两者互斥；有结果时 `ISSTAT` 必须为空。
-10. **`ISREASND` 单独出现**：没有 `NOT DONE` 却填原因。
-11. **`ISLLOQ` 与结果单位不一致**：`ISLLOQ` 的单位应与 `ISSTRESU` 一致；不要把 mg/dL 的下限配到 ug/mL 的结果上。
-12. **`ISLOBXFL` 标错**：把给药后的记录标成 `Y`，或同一检测项目标了多条 `Y`。P21 常见提示大意是“--LOBXFL 在一个受试者/检测内应唯一”。
-13. **`ISDTC` 非 ISO 8601**：写成 `2024/03/01`、`01-MAR-2024`。
-14. **`ISDY` 算成 0 或差一天**：`ISDTC = RFSTDTC` 时应为 1。
-15. **`ISSEQ` 重复**：同一 `USUBJID` 内两条记录 `ISSEQ` 相同。
-16. **`USUBJID` 不在 DM 中**：P21 常见提示大意是“USUBJID 不在 DM 中”。
-17. **`ISCAT` 取值与 `ISSPEC` 混淆**：把 `ISCAT` 写成 `SERUM`（应为 `SEROLOGY`）；`SERUM` 是 `ISSPEC` 的值。另注意 `ISCAT` 在 v3.4 是 Grouping Qualifier，不要再按 3.3 的 Synonym Qualifier 去理解。
-18. **给 IS 擅自加列**：如 `ISCUTOFF`、`ISPOS`。v3.4 已把参考范围、样本状态、检测条件等标准变量补齐，仍属非标的信息才进 SUPPIS。
-19. **v3.4 项目仍用 3.3 的 31 变量旧表**：只提交 31 列，漏掉 `NHOID`、参考范围、样本状态、时间点、采集结束日期等 23 个 v3.4 变量。必须按 v3.4 的 54 变量表建库，不能直接复制 3.3 变量集。
-20. **漏 `ISTPT`/`ISTPTNUM`/`ISTPTREF`/`ISELTM`**：同一访视内多个计划时间点的检测只靠 `VISIT` 定位，导致时间点无法区分、Key 不唯一。v3.4 应按 `ISTPT`/`ISTPTNUM` 展开。
-21. **有采集区间却不填 `ISENDTC`/`ISENDY`**：多时点或跨时段采集只写 `ISDTC`，无法表达采集结束时间。
-22. **漏检测条件/抗原**：ADA、中和试验、ELISPOT 等不填 `ISBDAGNT`/`ISTSTCND`/`ISCNDAGT`/`ISTSTOPO`，无法说明“用什么抗原、什么条件、什么目的测的”。
-23. **把 v3.4 标准变量塞进 SUPPIS**：把参考范围（`ISORNRLO` 等）、样本状态（`ISSPCCND`）、检测条件（`ISTSTCND`）等已标准化的信息仍放 SUPPIS，造成重复且不合规。
-24. **`ISNRIND` 与参考范围不一致**：`ISNRIND` 应与 `ISORRES`/`ISSTRESN` 和参考范围的实际比较结果一致，不能随手写。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：IS（Immunogenicity Specimen Assessments）在 SDTMIG v3.4（对应 SDTM v2.0）中的结构是 **One record per test per visit per subject**，Key 为 `STUDYID, USUBJID, ISTESTCD, VISITNUM, ISDTC, ISTPTNUM`，共 **54 个变量**。v3.4 把 IS 从 3.3 的“简单免疫原性结果表”扩展为接近 LB 的完整实验室检查结构：补齐检测条件/结合抗原、参考范围、样本状态、计划时间点、采集结束日期等，结果为 **3.3 的 31 个变量 + 新增 23 个变量**（无删除）。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 分组 | 回答的问题 | 包含变量 | 数量 |
 |---|---|---|---|
-| 变量总数 | 31 | 54 | 数据集列数增加，必须按 54 变量建库 |
-| 新增：检测条件/抗原 | — | `ISTSTCND`、`ISCNDAGT`、`ISBDAGNT`、`ISTSTOPO`、`ISMSCBCE`、`ISTSTDTL` | 能说明“用什么抗原/试剂、什么条件、什么操作目的测的” |
-| 新增：参考范围 | — | `ISORNRLO`、`ISORNRHI`、`ISSTNRLO`、`ISSTNRHI`、`ISSTNRC`、`ISNRIND` | 结果可带参考范围与范围指示，语义贴近 LB |
-| 新增：样本/记录属性 | — | `NHOID`、`ISSPCCND`、`ISSPCUFL`、`ISDRVFL` | 支持非宿主生物关联、样本状态/可用性、派生标志 |
-| 新增：时间点/采集区间 | — | `ISENDTC`、`ISENDY`、`ISTPT`、`ISTPTNUM`、`ISELTM`、`ISTPTREF`、`ISRFTDTC` | 计划时间点与采集结束时间可精确表达 |
-| 角色变化 | `ISCAT` = Synonym Qualifier | `ISCAT` = **Grouping Qualifier** | `ISCAT` 与 `ISSCAT` 一致，均用于分组分析 |
-| 结构/Key | 结构同、Key 按 `STUDYID, USUBJID, ISSEQ` 理解 | Key = `STUDYID, USUBJID, ISTESTCD, VISITNUM, ISDTC, ISTPTNUM` | `ISTPTNUM` 进入 Key，同一访视多时间点各占一行 |
-| 删除变量 | — | 无 | 无变量被移除 |
-| CT 版本 | 3.3 时期 CT | 3.4 时期 CT（含 C181175、C181170、C181169、C78733、C78736 等） | 需按 v3.4 CT 版本校验 |
+| ① 标识类 | 哪个研究、受试者、非宿主生物、组号、样本 ID？ | `STUDYID`、`DOMAIN`、`USUBJID`、★`NHOID`、`ISSEQ`、`ISGRPID`、`ISREFID`、`ISSPID` | 8 |
+| ② 主题、条件、抗原、目标与分泌分子 | 测什么、什么条件/刺激剂、结合什么靶分子、哪一层目标、分泌什么分子？ | `ISTESTCD`、`ISTEST`、★`ISTSTCND`、★`ISCNDAGT`、★`ISBDAGNT`、★`ISTSTOPO`、★`ISMSCBCE`、`ISTSTDTL` | 8 |
+| ③ 分组类 | 疫苗相关还是非相关？体液还是细胞免疫？ | `ISCAT`、`ISSCAT` | 2 |
+| ④ 结果与参考范围 | 原值/单位/范围、标准值/单位/范围、范围指示？ | `ISORRES`、`ISORRESU`、`ISORNRLO`、`ISORNRHI`、`ISSTRESC`、`ISSTRESN`、`ISSTRESU`、`ISSTNRLO`、`ISSTNRHI`、`ISSTNRC`、`ISNRIND` | 11 |
+| ⑤ 状态、样本、方法、标志与定量下限 | 未做原因、实验室、样本类型/状态/可用性、方法、标志位、LLOQ？ | `ISSTAT`、`ISREASND`、`ISNAM`、`ISSPEC`、`ISSPCCND`、`ISSPCUFL`、`ISMETHOD`、`ISLOBXFL`、`ISBLFL`、`ISDRVFL`、`ISLLOQ` | 11 |
+| ⑥ 时间类 | 访视、顺序、阶段、采集起止时间、研究日、计划时间点？ | `VISITNUM`、`VISIT`、`VISITDY`、`TAETORD`、`EPOCH`、`ISDTC`、`ISENDTC`、`ISDY`、`ISENDY`、`ISTPT`、`ISTPTNUM`、`ISELTM`、`ISTPTREF`、`ISRFTDTC` | 14 |
 
-**从 3.3 升级到 3.4 的动作**：
+### 3.2 官方物理顺序 54 变量逐字规范表
 
-1. 变量表按 v3.4 的 54 行重建，补齐新增的 23 个变量，逐行核对 Type/Role/Core 与 v3.4 源表一致。
-2. 把 `ISCAT` 的角色改为 Grouping Qualifier，并同步正文与 define。
-3. 按新 Key 检查唯一性：同一 `USUBJID + ISTESTCD + VISITNUM + ISDTC + ISTPTNUM` 不应重复；有访视内多时间点的数据要拆行。
-4. 把原先放在 SUPPIS 的参考范围、样本状态、检测条件/抗原、时间点等信息迁到对应标准变量；仅真正非标的信息留在 SUPPIS。
-5. 更新 define 的标准版本声明（SDTMIG v3.4 / SDTM v2.0）与 CT 版本，并复核 `ISTESTCD`/`ISTEST` 术语。
-6. 评估与 BE/BS/RELSPEC/GF 的边界：样本生命周期进 BE，样本表征进 BS，样本标识关系进 RELSPEC，基因组发现进 GF，IS 只保留免疫原性检测结果。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[IS_Variables_IG34.csv](../11_Spec模板库/IS_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
+
+| 序号 | 变量名 | Variable Label（官方逐字） | Type | CT / Codelist / Format | Role | Core | 关键规则与说明 |
+|---:|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识，全库一致 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `IS` | Identifier | Req | 固定填 `IS` |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者标识，须存在于 `DM` |
+| 4 | ★`NHOID` | Non-host Organism ID | Char | | Identifier | Perm | **v3.4 新增**。仅非宿主生物为检测对象时填（Ex 8–9 微量中和/OPK），填直观菌/毒株名，配合 `OI` |
+| 5 | `ISSEQ` | Sequence Number | Num | | Identifier | Req | `USUBJID` 内唯一序号，可为任意有效数值（含小数） |
+| 6 | `ISGRPID` | Group ID | Char | | Identifier | Perm | 串联相关记录（如 Ex 1 三层 ADA、Ex 10 的 `1a`/`1b` 核型关联） |
+| 7 | `ISREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部样本标识（如 `"458975-01"`） |
+| 8 | `ISSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义标识 |
+| 9 | `ISTESTCD` | Immunogenicity Test/Exam Short Name | Char | `(ISTESTCD)` | Topic | Req | ≤8 字符，受 **C120525** 控制 |
+| 10 | `ISTEST` | Immunogenicity Test or Examination Name | Char | `(ISTEST)` | Synonym Qualifier | Req | ≤40 字符，受 **C120526** 控制 |
+| 11 | ★`ISTSTCND` | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | **v3.4 新增**。计划检测条件（**C181175**），如 `WITH STIMULATING AGENT` |
+| 12 | ★`ISCNDAGT` | Test Condition Agent | Char | | Record Qualifier | Perm | **v3.4 新增**。施加条件的试剂描述（如 `RSV-EPITOPE B`、`ESAT-6`） |
+| 13 | ★`ISBDAGNT` | Binding Agent | Char | `(MICROORG)(ISBDAGT)` | Variable Qualifier | Perm | **v3.4 新增**。与 `ISTEST` 实体结合的靶分子/抗原（Assumption 7，**C85491 / C181169**） |
+| 14 | ★`ISTSTOPO` | Test Operational Objective | Char | `(TSTOPOBJ)` | Variable Qualifier | Perm | **v3.4 新增**。非可扩展 **C181170**：仅 `SCREEN`、`CONFIRM`、`QUANTIFY` |
+| 15 | ★`ISMSCBCE` | Molecule Secreted by Cells | Char | | Variable Qualifier | Perm | **v3.4 新增**。`ISTEST` 为分泌细胞时填被分泌分子（Ex 6–7） |
+| 16 | `ISTSTDTL` | Test Detail | Char | | Variable Qualifier | Perm | 进一步说明检测细节（如 `NEUTRALIZING TITER 50%`、`OPSONIZATION INDEX`、`STAINING PATTERN`、`RAST SCORE`） |
+| 17 | `ISCAT` | Category for Immunogenicity Test | Char | `*` | Grouping Qualifier | Perm | 疫苗推荐：`STUDY VACCINE-RELATED IMMUNOGENICITY` vs `NON-STUDY-RELATED IMMUNOGENICITY`（Assumption 9） |
+| 18 | `ISSCAT` | Subcategory for Immunogenicity Test | Char | `*` | Grouping Qualifier | Perm | 推荐：`HUMORAL IMMUNITY` vs `CELLULAR IMMUNITY`（Assumption 9） |
+| 19 | `ISORRES` | Results or Findings in Original Units | Char | | Result Qualifier | **Exp** | 原始检测结果（字符型） |
+| 20 | `ISORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 原单位（C71620），如 `titer`、`U/mL`、`SFC/10^6 PBMC` |
+| 21 | `ISORNRLO` | Reference Range Lower Limit in Orig Unit | Char | | Variable Qualifier | **Exp** | 连续结果原单位参考范围下限 |
+| 22 | `ISORNRHI` | Reference Range Upper Limit in Orig Unit | Char | | Variable Qualifier | **Exp** | 连续结果原单位参考范围上限 |
+| 23 | `ISSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果（如 `"1:25"` → `"25"`） |
+| 24 | `ISSTRESN` | Numeric Results/Findings in Std. Units | Num | | Result Qualifier | **Exp** | 标准数值结果（定性结果留空） |
+| 25 | `ISSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 标准单位（C71620） |
+| 26 | `ISSTNRLO` | Reference Range Lower Limit-Std Units | Num | | Variable Qualifier | **Exp** | 连续结果标准单位参考范围下限 |
+| 27 | `ISSTNRHI` | Reference Range Upper Limit-Std Units | Num | | Variable Qualifier | **Exp** | 连续结果标准单位参考范围上限 |
+| 28 | `ISSTNRC` | Reference Range for Char Rslt-Std Units | Char | | Variable Qualifier | Perm | 字符/等级参考范围（如 `"-1 to +1"`、`"NEGATIVE TO TRACE"`） |
+| 29 | `ISNRIND` | Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | **Exp** | C78736；Define-XML 须声明参照原值还是标准范围，**不表临床意义** |
+| 30 | `ISSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；`ISORRES` 有值时必须为空 |
+| 31 | `ISREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 与 `ISSTAT="NOT DONE"` 配对 |
+| 32 | `ISNAM` | Vendor Name | Char | | Record Qualifier | Perm | 实验室/供应商名称 |
+| 33 | `ISSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | C78734，如 `SERUM`、`PERIPHERAL BLOOD MONONUCLEAR CELL` |
+| 34 | `ISSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | C78733，如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC` |
+| 35 | `ISSPCUFL` | Specimen Usability for the Test | Char | `(NY)` | Record Qualifier | Perm | **不可用填 `"N"`，可用留空（严禁填 `"Y"`！）** |
+| 36 | `ISMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | C85492，如 `ELECTROCHEMILUMINESCENCE IMMUNOASSAY`、`ELISPOT`、`ELISA` |
+| 37 | `ISLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 前最后非缺失观测标 `Y`，其余空 |
+| 38 | `ISBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空（向后兼容；正式基线在 ADaM） |
+| 39 | `ISDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空；若为 `Y`，`ISORRES` 可空，值存 `ISSTRESC`/`ISSTRESN` |
+| 40 | `ISLLOQ` | Lower Limit of Quantitation | Num | | Variable Qualifier | **Exp** | 定量下限，单位同 `ISSTRESU` |
+| 41 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 |
+| 42 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 |
+| 43 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划研究日 |
+| 44 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 臂内元素计划顺序（对齐 `TA`） |
+| 45 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 研究阶段（对齐 `SE`） |
+| 46 | `ISDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 样本采集日期时间 |
+| 47 | `ISENDTC` | End Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | 采集/观测结束日期时间 |
+| 48 | `ISDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 研究日（无第 0 天） |
+| 49 | `ISENDY` | Study Day of End of Specimen Collection | Num | | Timing | Perm | 结束研究日（无第 0 天） |
+| 50 | `ISTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点名称 |
+| 51 | `ISTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值（用于排序） |
+| 52 | `ISELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `ISTPTREF` 的计划经过时间（如 `-PT15M`、`PT8H`） |
+| 53 | `ISTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点名称 |
+| 54 | `ISRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 |
+
+### 3.3 易混变量剖析（尤其注意 v3.4 新增 6 变量！）
+
+- **`ISBDAGNT` vs `ISCNDAGT` vs `ISTSTCND`**：
+  - `ISBDAGNT` = **结合靶分子/抗原**（组合 `ISTEST` + `ISBDAGNT` 直接构成被测分析物，如“针对**药物 AZ-007** 的结合型抗药抗体”）；**不是**方法限定符！
+  - `ISTSTCND` = **检测系统施加的计划条件**（如 `WITH STIMULATING AGENT` / `WITHOUT STIMULATING AGENT`）；
+  - `ISCNDAGT` = **用来施加该条件的刺激试剂**（如 `RSV-EPITOPE B`、`ESAT-6`、`CFP-10`、`Mitogen`）。
+- **`ISMSCBCE`（后协调神器）**：ELISpot 检测细胞数量时，`ISTEST` 写泛化细胞类别（如 `Antibody-secreting Cells`、`Cytokine-secreting Cells`），具体分泌的分子（如 `IGG ANTIBODY`、`INFLUENZA H1-SPECIFIC IGG ANTIBODY`、`INTERFERON GAMMA`）放 `ISMSCBCE`，彻底告别为每种分泌物预协调冗长的 `ISTEST`。
+- **`ISSPCUFL` 与 `*FL` 截然相反！**：`ISLOBXFL`/`ISBLFL`/`ISDRVFL` 是 `Y`/空；而 **`ISSPCUFL` 是 `N`/空**（不可用填 `"N"`，可用必须留空，**严禁填 `"Y"`**！）。
+- **`ISBDAGNT` 填 ADA 药物名与混合过敏原规则（Assumption 7a–b）**：
+  - ADA 检测：CDISC 不控制药物商品名/代码，直接填入药物自由文本名称，并在 **Define-XML** 中作为 `ISBDAGT (C181169)` 的**扩展值**声明；
+  - 混合过敏原：必须采用 **`"XXX, Multiple"`** 格式（如 `"ANIMAL MIX ANTIGENS, MULTIPLE"`、`"Dairy Mix Antigens, Multiple"`），需要细分具体成分时放入 **`SUPPIS`**（见 Example 11）。
+
+---
+
+## 4. 受控术语（CT）与代码表摘要
+
+> 完整 76 行可直接复制进 Define-XML / Excel Spec 的代码表：[IS_CodeLists_IG34.csv](../11_Spec模板库/IS_CodeLists_IG34.csv)（UTF-8 with BOM）。
+
+| 变量 | Codelist 简称 | NCI C-Code | 可扩性 | 典型提交值 / IG 3.4 示例 |
+|---|---|---|---|---|
+| `ISTESTCD` | `ISTESTCD` | `C120525` | Yes | `ADA_BAB`、`ADA_NAB`、`ADA_X`、`ADA_NX`、`MBIGGAB`、`ABSCCL`、`CYKSCCL`、`MBNAB`、`MBFAB`、`ATAB`、`ARIGEAB` |
+| `ISTEST` | `ISTEST` | `C120526` | Yes | `Binding Antidrug Antibody`、`Neutralizing Binding Antidrug Antibody`、`Cross-Reactive Binding Antidrug Antibody`、`Neutraliz Cross-React Bind Antidrug AB`、`Microbial-induced IgG Antibody`、`Antibody-secreting Cells`、`Cytokine-secreting Cells`、`Neutralizing Microbial-induced Antibody`、`Functional Microbial-induced Antibody`、`Autoantibody`、`Allergen-induced IgE Antibody` |
+| `ISTSTOPO` | `TSTOPOBJ` | `C181170` | **No（封闭）** | 仅 3 值：**`SCREEN`、`CONFIRM`、`QUANTIFY`**（Assumption 8） |
+| `ISTSTCND` | `TESTCOND` | `C181175` | Yes | `WITH STIMULATING AGENT`、`WITHOUT STIMULATING AGENT` |
+| `ISBDAGNT` | `ISBDAGT` / `MICROORG` | `C181169` / `C85491` | Yes | 自身抗原（`NUCLEAR AUTOANTIGENS`、`SJOGRENS SS-A60 ANTIGEN` 等）、过敏原（`DOG DANDER ANTIGEN`、`ANIMAL MIX ANTIGENS, MULTIPLE`）、微生物（`RESPIRATORY SYNCYTIAL VIRUS`）、ADA 药物名（扩展值） |
+| `ISSPEC` | `SPECTYPE` | `C78734` | Yes | `SERUM`、`PLASMA`、`WHOLE BLOOD`、`PERIPHERAL BLOOD MONONUCLEAR CELL`、`CSF` |
+| `ISSPCCND` | `SPECCOND` | `C78733` | Yes | `HEMOLYZED`、`ICTERIC`、`LIPEMIC`、`CLOTTED`、`INSUFFICIENT` |
+| `ISMETHOD` | `METHOD` | `C85492` | Yes | `ELECTROCHEMILUMINESCENCE IMMUNOASSAY`、`ELISA`、`ELISPOT`、`HEMAGGLUTINATION INHIBITION ASSAY`、`REPORTER GENE IMMUNOASSAY`、`MICRONEUTRALIZATION ASSAY`、`OPSONOPHAGOCYTIC KILLING ASSAY`、`FLUORESCENT IMMUNOASSAY`、`MULTIPLEXED BEAD BASED IMMUNOASSAY`、`RIA` |
+| `ISORRESU` / `ISSTRESU` | `UNIT` | `C71620` | Yes | `titer`（注意小写）、`U/mL`、`ug/mL`、`ng/mL`、`SFC/10^6 PBMC`、`unit/mL`、`Index Value`、`gpELISA` |
+| `ISNRIND` | `NRIND` | `C78736` | Yes | `NORMAL`、`HIGH`、`LOW`、`ABNORMAL` |
+| `ISSTAT` | `ND` | `C66789` | **No** | `NOT DONE`（或空） |
+| `ISSPCUFL` / `*FL` | `NY` | `C66742` | **No** | `ISSPCUFL` 仅 **`N`/空**；`*FL` 仅 **`Y`/空** |
+| `ISSTRESC` | （无独立 CT） | N/A | — | IG 示例常用：`POSITIVE`、`NEGATIVE`、`EQUIVOCAL`、`INDETERMINATE`、`SPECKLED PATTERN`、`NUCLEOLAR PATTERN` |
+
+---
+
+## 5. 核心建模专题与官方 Assumptions 精讲
+
+### 5.1 ADA 分层检测三层模型（Tiered ADA Testing，Example 1）
+
+```
+样本入组检测（同一 ISREFID + 同一 ISGRPID）
+   │
+   ├─► Tier 1 筛查（ISTSTOPO = "SCREEN"）  → POSITIVE / NEGATIVE
+   │         └─ 若阳性 ─┐
+   ├─► Tier 2 确认（ISTSTOPO = "CONFIRM"） → POSITIVE / NEGATIVE
+   │         └─ 若阳性 ─┐
+   └─► Tier 3 定量/表征（ISTSTOPO = "QUANTIFY"） → 滴度 titer（如 50）；及/或 NAb 中和抗体检测
+```
+
+- **三个核心键协同**：**`ISTEST`**（抗体类型，如 `ADA_BAB`/`ADA_NAB`）+ **`ISBDAGNT`**（结合靶药名/内源蛋白/表位）+ **`ISTSTOPO`**（封闭三值 `SCREEN`/`CONFIRM`/`QUANTIFY`）不仅表达检测流程层级，还是区分同一份血清多行记录的官方 Key！
+- **滴度标准化写法**：原值写 `"1:25"`、`"1:340"` 或 `"50"`（带单位 `titer`），标准化 **`ISSTRESC`/`ISSTRESN` 统一取稀释倒数数值**（如 `"25"`/`25`、`"340"`/`340`，见 Examples 5、8、10）。
+
+### 5.2 疫苗免疫原性 `ISCAT` / `ISSCAT` 黄金准则（Assumption 9 & Example 5）
+
+| 维度 | 官方推荐取值 | 使用规则 |
+|---|---|---|
+| **研究疫苗相关** | `ISCAT = "STUDY VACCINE-RELATED IMMUNOGENICITY"` | 针对研究疫苗靶抗原的检测——**基线（接种前）也必须填这个值！** 便于纵向分组对比 |
+| **非研究相关** | `ISCAT = "NON-STUDY-RELATED IMMUNOGENICITY"` | 试验期间采集、但并非研究疫苗靶抗原（如自然感染或既往接种所致）的抗体检测 |
+| **体液免疫** | `ISSCAT = "HUMORAL IMMUNITY"` | 抗体滴度、中和抗体、OPK、B 细胞 ELISpot 抗体分泌细胞 |
+| **细胞免疫** | `ISSCAT = "CELLULAR IMMUNITY"` | T 细胞 ELISpot 细胞因子分泌细胞（非流式技术） |
+
+### 5.3 IG 3.4 原文勘误提醒（照抄示例会触发 P21 报错！）
+
+| 原文位置 | 原文笔误 | 实际提交修正 |
+|---|---|---|
+| Section 3.2.1 Primary Keys (`ALL_Datasets_IG34.csv`) | `ISSCMBCL` | 规范表正确变量名为 **`ISMSCBCE`** |
+| Example 5 Row 6–7 (p.236) | `STUDYID` 误印为 `RSC1230` | 应为 **`RSV1230`** |
+| Example 5 Row 3–7 (p.236) & Example 10 Row 6–11 (p.240) | `ISSEQ` 在同一 `USUBJID` 内重置回 `1` | 实际提交 `ISSEQ` 必须在同一受试者内全局唯一递增 |
+| Example 11 Row 2–9 (p.241) | 成对行的 `ISSEQ` 重复（`2,2,3,3,4,4,5,5`） | 实际提交必须每行唯一编号（`1..9`） |
+| Example 11 `suppis.xpt` (p.241) | `IDVAR="ISBDAGNT"`, `IDVARVAL="1"` | 实际跨表规范应填 **`IDVAR="ISSEQ"`, `IDVARVAL="1"`** 精确定位父记录 |
+| Example 5 正文 (p.236) | 多处文字误将 protein Z 写成 protein B | 正确含义是基线检出非疫苗组分蛋白 Z 抗体（故填 `NON-STUDY-RELATED IMMUNOGENICITY`） |
+
+---
+
+## 6. 官方 Examples 1–11 全导览与核心实录（PDF p.233–241）
+
+| 案例 | PDF 页码 | 场景 | 关键变量示范 |
+|---|---|---|---|
+| **Ex 1** | 233 | ADA 三层分层检测（`DRUG AZ-007`） | `ADA_BAB` + `ISBDAGNT` + `ISTSTOPO`（`SCREEN`/`CONFIRM`/`QUANTIFY`）+ `ISGRPID=1` |
+| **Ex 2** | 233–234 | 4 类 ADA 亚型（凝血因子 VIII 类似物 vs 内源因子 VIII） | `ADA_BAB`/`ADA_NAB`/`ADA_X`/`ADA_NX` + `ISBDAGNT` + `ISGRPID=1..4` |
+| **Ex 3** | 234–235 | 前药与活性代谢物 ADA（`PRODRUG A` vs 代谢物） | `ISBDAGNT` 区分组分 + `ISGRPID=1..2` |
+| **Ex 4** | 235 | 多表位 ADA（聚乙二醇干扰素 β-1a 全分子/活性部分/PEG 表位） | `ISBDAGNT` 区分表位；示范跳过 `CONFIRM` 直接 `QUANTIFY` |
+| **Ex 5** | 235–236 | 疫苗研究：研究相关 vs 非研究相关抗体（RSV 蛋白 B vs 蛋白 Z） | `ISCAT` 黄金规则 + `"1:25"`→`25` 滴度标准化 |
+| **Ex 6** | 237 | B 细胞 ELISpot 抗体分泌细胞（ASC） | `ABSCCL` + **`ISMSCBCE`** + `SFC/10^6 PBMC` + `PBMC` |
+| **Ex 7** | 237–238 | T 细胞 ELISpot IFN-γ 分泌细胞（体外抗原刺激 vs 空白） | `CYKSCCL` + **`ISMSCBCE`** + **`ISTSTCND`** + **`ISCNDAGT`** |
+| **Ex 8** | 238–239 | 微量中和试验（RSV NT50） | `MBNAB` + **`NHOID`** + `ISBDAGNT` + `ISTSTDTL="NEUTRALIZING TITER 50%"` |
+| **Ex 9** | 239 | 调理吞噬杀菌试验 OPK（金黄色葡萄球菌，无量纲指数） | `MBFAB` + **`NHOID`** + `ISBDAGNT` + `ISTSTDTL="OPSONIZATION INDEX"` |
+| **Ex 10** | 240 | 自身免疫病干燥综合征（ANA 核型与 SS-A60/SS-A52/SS-B） | `ATAB` + `ISGRPID="1a"/"1b"` 绑定滴度与核型 |
+| **Ex 11** | 240–241 | 混合动物过敏原与单过敏原 IgE + RAST 分级 | `ARIGEAB` + `"ANIMAL MIX ANTIGENS, MULTIPLE"` + `SUPPIS` (`ISMIXCOP`/`ISALGREG`) |
+
+### 6.1 精选实录 A：Ex 1 — ADA 三层检测（`STUDYID=ABC`、`USUBJID=ABC-002`）
+
+| ISSEQ | ISREFID | ISGRPID | ISTESTCD | ISTEST | ISBDAGNT | ISTSTOPO | ISCAT | ISORRES | ISORRESU | ISSTRESC | ISSTRESN | ISSTRESU | ISSPEC | ISMETHOD | ISDTC |
+|---:|---|---|---|---|---|---|---|---|---|---|---:|---|---|---|---|
+| 1 | V555 | 1 | ADA_BAB | Binding Antidrug Antibody | DRUG AZ-007 | SCREEN | ANTIDRUG ANTIBODIES | POSITIVE | | POSITIVE | | | SERUM | ELECTROCHEMILUMINESCENCE IMMUNOASSAY | 2017-07-27 |
+| 2 | V555 | 1 | ADA_BAB | Binding Antidrug Antibody | DRUG AZ-007 | CONFIRM | ANTIDRUG ANTIBODIES | POSITIVE | | POSITIVE | | | SERUM | ELECTROCHEMILUMINESCENCE IMMUNOASSAY | 2017-07-27 |
+| 3 | V555 | 1 | ADA_BAB | Binding Antidrug Antibody | DRUG AZ-007 | QUANTIFY | ANTIDRUG ANTIBODIES | 50 | titer | 50 | 50 | titer | SERUM | ELECTROCHEMILUMINESCENCE IMMUNOASSAY | 2017-07-27 |
+
+### 6.2 精选实录 B：Ex 2 — 4 类 ADA 亚型（`USUBJID=ABC-001`、`ISREFID=A42839`）
+
+| ISSEQ | ISGRPID | ISTESTCD | ISBDAGNT | ISTSTOPO | ISORRES | ISSTRESN | ISSTRESU | ISMETHOD |
+|---:|---|---|---|---|---|---:|---|---|
+| 1 | 1 | ADA_BAB | COAGULATION FACTOR VIII ANALOGUE DRUG | CONFIRM | POSITIVE | | | ELECTROCHEMILUMINESCENCE IMMUNOASSAY |
+| 2 | 1 | ADA_BAB | COAGULATION FACTOR VIII ANALOGUE DRUG | QUANTIFY | 30 | 30 | titer | ELECTROCHEMILUMINESCENCE IMMUNOASSAY |
+| 3 | 2 | ADA_NAB | COAGULATION FACTOR VIII ANALOGUE DRUG | CONFIRM | POSITIVE | | | HEMAGGLUTINATION INHIBITION ASSAY |
+| 4 | 2 | ADA_NAB | COAGULATION FACTOR VIII ANALOGUE DRUG | QUANTIFY | 60 | 60 | titer | HEMAGGLUTINATION INHIBITION ASSAY |
+| 5 | 3 | ADA_X | ENDOGENOUS COAGULATION FACTOR VIII | CONFIRM | POSITIVE | | | ELECTROCHEMILUMINESCENCE IMMUNOASSAY |
+| 6 | 3 | ADA_X | ENDOGENOUS COAGULATION FACTOR VIII | QUANTIFY | 90 | 90 | titer | ELECTROCHEMILUMINESCENCE IMMUNOASSAY |
+| 7 | 4 | ADA_NX | ENDOGENOUS COAGULATION FACTOR VIII | CONFIRM | POSITIVE | | | HEMAGGLUTINATION INHIBITION ASSAY |
+| 8 | 4 | ADA_NX | ENDOGENOUS COAGULATION FACTOR VIII | QUANTIFY | 150 | 150 | titer | HEMAGGLUTINATION INHIBITION ASSAY |
+
+### 6.3 精选实录 C：Ex 7 — T 细胞 ELISpot（`ISMSCBCE` + `ISTSTCND` + `ISCNDAGT`）
+
+| ISSEQ | ISTESTCD | ISMSCBCE | ISTSTCND | ISCNDAGT | ISSCAT | ISORRES | ISORRESU | ISSTRESN | VISIT | ISDTC |
+|---:|---|---|---|---|---|---|---|---:|---|---|
+| 1 | CYKSCCL | INTERFERON GAMMA | WITHOUT STIMULATING AGENT | | CELLULAR IMMUNITY | 5.1 | SFC/10^6 PBMC | 5.1 | BASELINE | 2017-05-27 |
+| 2 | CYKSCCL | INTERFERON GAMMA | WITH STIMULATING AGENT | RSV-EPITOPE B | CELLULAR IMMUNITY | 10.5 | SFC/10^6 PBMC | 10.5 | BASELINE | 2017-05-27 |
+| 3 | CYKSCCL | INTERFERON GAMMA | WITHOUT STIMULATING AGENT | | CELLULAR IMMUNITY | 60.8 | SFC/10^6 PBMC | 60.8 | VISIT 1 | 2017-08-27 |
+| 4 | CYKSCCL | INTERFERON GAMMA | WITH STIMULATING AGENT | RSV-EPITOPE B | CELLULAR IMMUNITY | 260.5 | SFC/10^6 PBMC | 260.5 | VISIT 1 | 2017-08-27 |
+
+### 6.4 精选实录 D：Ex 8–9 — 微量中和与 OPK（`NHOID` + `ISBDAGNT` + `ISTSTDTL`）
+
+| 示例 | NHOID | ISTESTCD | ISBDAGNT | ISTSTDTL | ISORRES | ISSTRESC | ISSTRESN | ISSTRESU | ISMETHOD |
+|---|---|---|---|---|---|---|---:|---|---|
+| Ex 8 (Baseline) | RESPIRATORY SYNCYTIAL VIRUS | MBNAB | RESPIRATORY SYNCYTIAL VIRUS | NEUTRALIZING TITER 50% | 1:40 | 40 | 40 | titer | MICRONEUTRALIZATION ASSAY |
+| Ex 8 (Visit 2) | RESPIRATORY SYNCYTIAL VIRUS | MBNAB | RESPIRATORY SYNCYTIAL VIRUS | NEUTRALIZING TITER 50% | 1:200 | 200 | 200 | titer | MICRONEUTRALIZATION ASSAY |
+| Ex 9 (Baseline) | STAPHYLOCOCCUS AUREUS 04-02981 | MBFAB | STAPHYLOCOCCUS AUREUS–EPITOPE X | OPSONIZATION INDEX | 100 | 100 | 100 | | OPSONOPHAGOCYTIC KILLING ASSAY |
+| Ex 9 (Visit 2) | STAPHYLOCOCCUS AUREUS 04-02981 | MBFAB | STAPHYLOCOCCUS AUREUS–EPITOPE X | OPSONIZATION INDEX | 5000 | 5000 | 5000 | | OPSONOPHAGOCYTIC KILLING ASSAY |
+
+### 6.5 精选实录 E：Ex 11 — 混合过敏原与 `SUPPIS`（修正 `IDVAR="ISSEQ"`）
+
+- `is.xpt` Row 1：`ISTESTCD=ARIGEAB`、`ISBDAGNT="ANIMAL MIX ANTIGENS, MULTIPLE"`、`ISORRES="POSITIVE"`、`ISSPEC=SERUM`、`ISMETHOD=RIA`。
+- 后续 Row 2–9 分别列出 `DOG`/`CAT`/`HORSE`/`COW DANDER ANTIGEN` 的 IgE 浓度（`U/mL`）及对应 `ISTSTDTL="RAST SCORE"`。
+- `suppis.xpt` 拆解混合组分（`IDVAR="ISSEQ"`、`IDVARVAL="1"`、`QNAM="ISMIXCOP"`、`QLABEL="Mixture Component"`、`QVAL="DOG"/"CAT"/"HORSE"/"COW"`）；或按区域报告（`QNAM="ISALGREG"`、`QLABEL="Allergen Mixture Region"`、`QVAL="CENTRAL CA, AREA 14"`）。
+
+---
+
+## 7. Spec 撰写与 SAS 实现实战要点
+
+```sas
+/*====================================================================
+ * IS 免疫原性样本评估核心派生模板（SDTMIG v3.4）
+ * 重点：1) 滴度 "1:25" -> 数值 25（保留原值在 ISORRES）
+ *       2) ISSPCUFL 不可用填 "N"，可用留空（严禁填 "Y"！）
+ *       3) ISTSTOPO 封闭取值仅 SCREEN / CONFIRM / QUANTIFY
+ *       4) ISSTAT="NOT DONE" 与结果互斥
+ *===================================================================*/
+data is_prep;
+    length STUDYID $20 DOMAIN $2 USUBJID $40 NHOID $40
+           ISGRPID $20 ISREFID $40 ISTESTCD $8 ISTEST $40
+           ISTSTCND $60 ISCNDAGT $60 ISBDAGNT $80 ISTSTOPO $20
+           ISMSCBCE $60 ISTSTDTL $60 ISCAT $60 ISSCAT $40
+           ISORRES $200 ISORRESU $20 ISORNRLO $40 ISORNRHI $40
+           ISSTRESC $200 ISSTRESU $20 ISSTNRC $60 ISNRIND $20
+           ISSTAT $8 ISREASND $200 ISNAM $100
+           ISSPEC $40 ISSPCCND $40 ISSPCUFL $1 ISMETHOD $60
+           ISLOBXFL $1 ISBLFL $1 ISDRVFL $1
+           ISDTC $20 ISENDTC $20 VISIT $40;
+    set raw_is_mapped;
+
+    STUDYID = "ABC";
+    DOMAIN  = "IS";
+
+    /* 样本可用性标志防护：仅允许 "N" 或空 */
+    if upcase(strip(ISSPCUFL)) = "Y" then ISSPCUFL = "";
+
+    /* 滴度及纯数值标准化 */
+    if not missing(ISORRES) then do;
+        ISSTAT   = "";
+        ISREASND = "";
+        /* 如 "1:25" / "1:340" 提取稀释倒数 */
+        if prxmatch('/^1:\d+(\.\d+)?$/', strip(ISORRES)) then do;
+            ISSTRESC = strip(scan(ISORRES, 2, ':'));
+            ISSTRESN = input(ISSTRESC, best.);
+            if missing(ISSTRESU) then ISSTRESU = "titer";
+        end;
+        else do;
+            ISSTRESC = upcase(strip(ISORRES));
+            if prxmatch('/^[+-]?\d+(\.\d+)?$/', strip(ISSTRESC)) then do;
+                ISSTRESN = input(ISSTRESC, best.);
+                ISSTRESU = ISORRESU;
+            end;
+            else do;
+                ISSTRESN = .;
+                ISSTRESU = ISORRESU; /* 带 </> 等符号的定量结果保留单位 */
+            end;
+        end;
+    end;
+    else if ISSTAT = "NOT DONE" then do;
+        call missing(ISORRES, ISORRESU, ISSTRESC, ISSTRESN, ISSTRESU);
+    end;
+
+    /* 研究日计算（无第 0 天；防护部分/无效日期） */
+    if lengthn(strip(ISDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
+        _dt   = input(substr(ISDTC, 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+        if not missing(_dt) and not missing(_rfdt) then
+            ISDY = ifn(_dt >= _rfdt, _dt - _rfdt + 1, _dt - _rfdt);
+    end;
+    drop _dt _rfdt;
+run;
+
+proc sort data=is_prep;
+    by USUBJID VISITNUM ISDTC ISTPTNUM ISTESTCD ISBDAGNT ISMSCBCE ISTSTOPO ISGRPID ISTSTDTL;
+run;
+
+data is_final;
+    set is_prep;
+    by USUBJID;
+    if first.USUBJID then ISSEQ = 0;
+    ISSEQ + 1;
+run;
+```
+
+---
+
+## 8. 跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `IS.USUBJID ∈ DM.USUBJID`；`ISDY`/`ISENDY` 基于 `DM.RFSTDTC`（无 0）；`ISLOBXFL` 基于 `DM.RFXSTDTC`。 |
+| [[EX_暴露]] | 疫苗/生物药给药记录只在 `EX`；免疫反应评估只在 `IS`，用 `USUBJID` + 日期判断给药前/给药后。 |
+| [[LB_实验室检查]] | 细胞因子/趋化因子/补体蛋白浓度在 `LB`（Assumption 6）；ELISpot 分泌细胞计数在 `IS`。 |
+| [[CP_细胞表型发现]] | 流式细胞术免疫表型/胞内因子/RO 在 `CP`（Assumption 4）；非流式细胞免疫在 `IS`。 |
+| [[MB_微生物学样本]] | 第四代 HIV Ag/Ab 联合筛选在 `MB`（Assumption 5）；病原体诱导抗体滴度评估在 `IS`。 |
+| [[PC_药代动力学浓度]] / [[PP_药代动力学参数]] | 药物暴露浓度/参数在 `PC`/`PP`，ADA 滴度在 `IS`，常需在同一时间点联查 ADA 对 PK 的影响。 |
+| [[BE_生物样本事件]] / [[BS_生物样本发现]] / [[RELSPEC_相关样本_v3.4]] | `IS.ISREFID` 对接样本编号；采集/冻存事件放 `BE`，溶血质控放 `BS`，血清分装家谱放 `RELSPEC`。 |
+| [[OI_非宿主生物标识]] | 非空 `IS.NHOID`（Ex 8–9 微量中和/OPK 靶菌毒株）应在 `OI` 中有对应记录。 |
+| [[AE_不良事件]] / [[RELREC_记录关系]] | 严重免疫反应/过敏事件记在 `AE`，需要记录级关联时用 `RELREC`。 |
+| [[SUPP_补充限定]] | `SUPPIS` 固定 `RDOMAIN='IS'`、`IDVAR='ISSEQ'`；放混合过敏原成分（`ISMIXCOP`）、区域（`ISALGREG`）、cut-point 备注等。 |
+
+---
+
+## 9. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
+
+### 9.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **样本可用性** | `ISSPCUFL` 填 `"Y"` | CDISC Notes 明确：**不可用填 `"N"`，可用留空**（严禁 `"Y"`） |
+| **操作目标** | `ISTSTOPO` 自造 `"TITRATION"`/`"TIER 3"`/`"NAB"` | 封闭代码表 `TSTOPOBJ (C181170)` 仅允许 **`SCREEN`、`CONFIRM`、`QUANTIFY`** |
+| **Key 拼写** | Define-XML 的 Key 照抄原文笔误 `ISSCMBCL` | 正确变量名为 **`ISMSCBCE`** |
+| **边界错误** | 把 IFN-γ 血清浓度或 HIV 第四代 Ag/Ab 联检放进 IS | 分别归入 **`LB`**（Assumption 6）与 **`MB`**（Assumption 5） |
+| **混合过敏原** | 把多个动物过敏原用逗号堆在 `ISBDAGNT` 里 | 写 `"ANIMAL MIX ANTIGENS, MULTIPLE"`，单组分拆分进 **`SUPPIS`** |
+| **结果转换** | 把 `"1:25"` 或 `"POSITIVE"` 直接塞进数值型 `ISSTRESN` | `"1:25"` 提取 `25` 进 `ISSTRESN`（单位 `titer`）；定性结果 `ISSTRESN` 留空 |
+| **序号唯一** | 照搬 IG 3.4 Example 5/10/11 重置或重复 `ISSEQ` | 同一 `USUBJID` 内 **`ISSEQ` 必须严格唯一** |
+| **抗原/刺激** | 把 `RSV-EPITOPE B` 填进 `ISBDAGNT`（ELISpot 刺激剂） | 刺激条件放 `ISTSTCND` + `ISCNDAGT`；结合靶分子才放 `ISBDAGNT` |
+
+### 9.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
+
+| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+|---|---|---|
+| `CT2001` / `CT2002`（`ISTSTOPO` 非 `SCREEN`/`CONFIRM`/`QUANTIFY`） | `TSTOPOBJ` 是**非可扩展**封闭表 | **真错，必改**。 |
+| `CT2001`（`ISBDAGNT` 含自定义药物名） | ADA 药物名不在 `ISBDAGT (C181169)` 预置词中 | **合法扩展（Assumption 7a）**：在 Define-XML 作为 `ISBDAGT` 扩展值登记并在 cSDRG 声明。 |
+| `SD0003` / `SD0004`（参考范围/结果 `Exp` 列缺失） | 定性检测（无连续参考范围）留空了 `ISORNRLO`/`ISORNRHI`/`ISSTNRLO`/`ISSTNRHI`/`ISSTRESN` | **合理空值**（CDISC Notes 规定连续型才填范围）。在 cSDRG 注明：*"Reference range limits and ISSTRESN are null for qualitative immunogenicity records (e.g., SCREEN/CONFIRM)."* |
+| `SD0011` / `SD0012`（默认 Key 重复） | 同访视有多个刺激条件、`ISTSTDTL`、时间点或组号 | 核查业务键；若合理共存，cSDRG 解释：*"IS records sharing default keys are uniquely distinguished by ISTSTCND, ISCNDAGT, ISTSTDTL, ISGRPID, and ISTPTNUM."* |
+| `SD0063` / `ISSCMBCL` 不存在 | 误用 Section 3.2.1 原文笔误 | **真错，改为 `ISMSCBCE`**。 |
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E p.456）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
+|---|---|---|---|
+| **域定义与范围** | 聚焦“治疗是否诱导免疫反应” | 扩展为“**抗原诱导的体液或细胞免疫反应**”（含过敏原、自身抗原、病原体、HLA 等） | 复核自身抗体、过敏原 IgE、疫苗非研究相关抗体归域 |
+| **变量总数** | 精简子集 | **54 个标准变量**（`Exp` 扩至 13 个） | 按 54 列规范表重构 Spec |
+| **Appendix E 明确新增 6 变量** | — | **`NHOID`、`ISTSTCND`、`ISCNDAGT`、`ISBDAGNT`、`ISTSTOPO`、`ISMSCBCE`** | 必须纳入 Spec，落实 ADA/ELISpot/OPK 新模型 |
+| **补录的 Permissible 变量** | 部分未列入 IS 规范表 | 补入参考范围、样本状态/可用性、派生标志、采集结束日期及计划时间点等通用 Findings/Timing 变量 | 清理 `SUPPIS` 中原本暂存的标准变量，迁回主表 |
+| **Assumptions 与 Examples** | 旧版假设与少量示例 | **全部替换 Assumptions**（1–10）；**重写 Examples 1–2，新增 Examples 3–11** | 按三层 ADA、`ISCAT`/`ISSCAT` 黄金规则与 `SUPPIS` 拆分重构 |
+| **CT 代码表** | 3.3 时期 CT | 引入 **`C181169` (`ISBDAGT`)、`C181170` (`TSTOPOBJ`)、`C181175` (`TESTCOND`)** 等 | 更新 Define-XML 与 CT 版本 |
+
+---
+
+## 11. 原文页码速查与进阶自测题
+
+### 11.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| IS Description/Overview | 228 |
+| IS Specification（54 个标准变量逐字规范表） | 229–231 |
+| IS Assumptions 1–10 | 231–232 |
+| Examples 1–4（ADA 三层/亚型/前药代谢物/多表位） | 233–235 |
+| Example 5（疫苗研究相关 vs 非研究相关 `ISCAT`/`ISSCAT`） | 235–236 |
+| Examples 6–7（B/T 细胞 ELISpot、`ISMSCBCE`/`ISTSTCND`/`ISCNDAGT`） | 237–238 |
+| Examples 8–9（微量中和 NT50 与 OPK 试验、`NHOID`） | 238–239 |
+| Examples 10–11（干燥综合征自身抗体、混合动物过敏原 + `SUPPIS`） | 240–241 |
+| Appendix E（6.3.5.5 修订摘要） | 456 |
+
+### 11.2 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：SDTMIG v3.4 Appendix E 明确指出 IS 域**新增了哪 6 个核心变量**？
+> **`ISBDAGNT`、`ISMSCBCE`、`ISTSTOPO`、`ISTSTCND`、`ISCNDAGT`、`NHOID`**。
+
+> [!question]- 题 2：`ISTSTOPO` 对应的代码表叫什么、是否可扩展？合法取值有哪几个？
+> 对应 **`TSTOPOBJ`（C181170）**，是**非可扩展封闭代码表（Non-extensible）**，仅允许 3 个值：**`SCREEN`、`CONFIRM`、`QUANTIFY`**（Assumption 8）。
+
+> [!question]- 题 3：判断以下 4 项检测各自归属哪个域：① 血清 IFN-γ 蛋白浓度（pg/mL）；② T 细胞 ELISpot 的 IFN-γ 分泌细胞数（`SFC/10^6 PBMC`）；③ 第四代 HIV Ag/Ab 联合检测；④ 流式细胞术测的辅助 T 细胞内 IFN-γ。
+> ① → **`LB`**（Assumption 6）；② → **`IS`**（`CYKSCCL` + `ISMSCBCE`，Example 7）；③ → **`MB`**（Assumption 5 例外）；④ → **`CP`**（Assumption 4）。
+
+> [!question]- 题 4：`ISSPCUFL` 如果样本**可用**，应该填 `"Y"` 还是留空？如果**不可用**呢？
+> **可用留空，不可用填 `"N"`**（严禁填 `"Y"`！这是 `ISSPCUFL` 与 `ISBLFL`/`ISLOBXFL`/`ISDRVFL` 的重大区别）。
+
+> [!question]- 题 5：在疫苗研究中，接种前（Baseline）测得的针对**研究疫苗靶抗原**的抗体记录，`ISCAT` 应填 `"STUDY VACCINE-RELATED IMMUNOGENICITY"` 还是 `"NON-STUDY-RELATED IMMUNOGENICITY"`？
+> 填 **`"STUDY VACCINE-RELATED IMMUNOGENICITY"`**（Example 5 明确解释：即使接种前尚未给药，也应如此分类以支持基线与接种后的分组对比）。
+
+> [!question]- 题 6：混合动物过敏原检测（包含狗、猫、马、牛皮屑），`ISBDAGNT` 应按什么格式填写？单个成分放在哪里？
+> `ISBDAGNT` 填 **`"ANIMAL MIX ANTIGENS, MULTIPLE"`**（格式 `"XXX, Multiple"`，Assumption 7b）；单个成分放入 **`SUPPIS`**（如 `QNAM="ISMIXCOP"`，Example 11，注意实操 `IDVAR` 用 `"ISSEQ"`）。
+
+> [!question]- 题 7：IS 域在 IG 3.4 Section 3.2.1（及 `ALL_Datasets_IG34.csv`）的 Primary Keys 里印了一个拼错的变量名，是哪一个？正确名是什么？
+> 印错为 **`ISSCMBCL`**，IS 规范表里的正确变量名是 **`ISMSCBCE`**（Molecule Secreted by Cells）。
+
+> [!question]- 题 8：在 T 细胞 ELISpot（Example 7）中，“用 `RSV-EPITOPE B` 刺激 PBMC 后分泌 `INTERFERON GAMMA` 的细胞数”，`RSV-EPITOPE B` 应填 `ISBDAGNT` 还是 `ISCNDAGT`？
+> 填 **`ISCNDAGT`**（并配套 `ISTSTCND = "WITH STIMULATING AGENT"`），而 `INTERFERON GAMMA` 填 **`ISMSCBCE`**。`ISBDAGNT` 仅用于与 `ISTEST` 实体形成结合关系的靶抗原/分子。
 
 ---
 
@@ -342,18 +490,21 @@ v3.4 相对 v3.3 新增 23 个变量（无删除），可归为四类：
 - [[05_变量命名与派生规则]]
 - [[06_日期时间与ISO8601]]
 - [[07_受控术语与编码]]
+- [[DM_人口学]]
 - [[LB_实验室检查]]
 - [[EX_暴露]]
 - [[PC_药代动力学浓度]]
 - [[PP_药代动力学参数]]
+- [[CP_细胞表型发现]]
+- [[GF_基因组学发现]]
 - [[MB_微生物学样本]]
+- [[MS_微生物药敏]]
 - [[AE_不良事件]]
-- [[DM_人口学]]
+- [[BE_生物样本事件]]
+- [[BS_生物样本发现]]
+- [[RELSPEC_相关样本_v3.4]]
+- [[OI_非宿主生物标识]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
-- [[GF_基因组学发现]]
-- [[BS_生物样本发现]]
-- [[BE_生物样本事件]]
-- [[OI_非宿主生物标识]]
 - [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]

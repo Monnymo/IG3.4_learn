@@ -1,0 +1,58 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,GF,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一标识；全库所有域取值必须一致。
+2,GF,DOMAIN,Domain Abbreviation,Char,2,GF,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""GF""。"
+3,GF,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,全局唯一受试者标识，必须存在于 DM。
+4,GF,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Standard,申办方器械/检测平台标识（如基因测序 panel），应与 DI 域的 SPDEVID 一致（见 Example 1/3）。
+5,GF,NHOID,Non-Host Organism Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Standard,"仅当非宿主生物是检测对象时填写；应使用基于实验室报告身份的直观名称（如 ""A/California/7/2009 (H1N1)""、""INFLUENZA A H3N2""），不可用作结果限定符，并与 OI 域配合。"
+6,GF,GFSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内序号，确保同一 USUBJID 下记录唯一；可为任意有效数值（含小数），不必从 1 开始。
+7,GF,GFGRPID,Group ID,Char,20,,Identifier,Perm,Derived / Assigned,Standard,组标识，串联同一受试者内一组相关发现（如同一变异的氨基酸变化/编码变化/深度/VAF，或同一基因的多个转录组指标）。
+8,GF,GFREFID,Reference ID,Char,40,,Identifier,Exp,Vendor / eDT,Standard,被测核酸/遗传样本的唯一标识；用于对接 BS.BSREFID、BE.BEREFID、RELSPEC.REFID。
+9,GF,GFSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Standard,申办方自定义标识（如实验室报告编号、assay run/sample 内部编号）。
+10,GF,GFLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨数据集记录级链接 ID（一对一或一对多），例如与 MS.MSLNKID 配合 RELREC 连接基因耐药变异与表型药敏（Example 5）。
+11,GF,GFLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨数据集组级链接 ID（多对一关系），配合 RELREC 使用。
+12,GF,GFTESTCD,Short Name of Genomic Measurement,Char,8,(GFTESTCD),Topic,Req,Assigned / Vendor,Standard,基因组检测短名（≤8 字符，不得以数字开头，仅字母/数字/下划线）；受 C181178 控制。严禁填入基因名或基因符号（放 GFSYM）。
+13,GF,GFTEST,Name of Genomic Measurement,Char,40,(GFTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,GFTESTCD 对应的完整名称（≤40 字符）；受 C181179 控制。严禁包含基因名或基因符号。
+14,GF,GFTSTDTL,"Measurement, Test, or Examination Detail",Char,60,(GFTSDTL),Variable Qualifier,Perm,Assigned / Vendor,Standard,限定 GFTESTCD/GFTEST 的可报告细节（注意官方 CT 简称为 GFTSDTL，C181180），如 PREDICTED AMINO ACID CHANGE、READ DEPTH、COPY NUMBER RATIO、GENOTYPE、FRAGMENT COUNT、NORMALIZED LEVEL、SCORE。
+15,GF,GFCAT,Category for Genomic Finding,Char,40,,Grouping Qualifier,Perm,Assigned,Standard,申办方自定义主题大类（Assumption 4：无 CDISC CT）。
+16,GF,GFSCAT,Subcategory for Genomic Finding,Char,40,,Grouping Qualifier,Perm,Assigned,Standard,申办方自定义子类（Assumption 4：无 CDISC CT）。
+17,GF,GFORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / eDT,Standard,原始接收/采集的检测结果（字符型），如 D1853N、5557G>A、T/T、501、51、MSI-Stable、R292K。
+18,GF,GFORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,Vendor / eDT,Standard,GFORRES 的原始单位（C71620），如 %、/MBP、/10^6。
+19,GF,GFORREF,Reference Result in Original Units,Char,200,,Variable Qualifier,Perm,Vendor / eDT,Standard,"原始单位下的参考结果（如参考基因型 ""G/G""，见 Example 2）；注意不是参考范围下限/上限。"
+20,GF,GFSTRESC,Result or Finding in Standard Format,Char,200,,Result Qualifier,Exp,Derived / Vendor,Standard,标准化字符格式结果；所有有结果的记录都应填充。若为纯数值结果，需同步写入 GFSTRESN。
+21,GF,GFSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,标准单位下的纯数值结果；GF 中为 Perm（不同于 LB/IS 的 Exp），因大量基因组结果为字符型。
+22,GF,GFSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,GFSTRESC/GFSTRESN/GFSTREFC/GFSTREFN 的标准单位（C71620）。
+23,GF,GFSTREFC,Reference Result in Standard Format,Char,200,,Variable Qualifier,Perm,Derived / Vendor,Standard,从 GFORREF 复制或标准化后的参考结果（字符型）。
+24,GF,GFSTREFN,Numeric Reference Result in Std Units,Num,8,,Variable Qualifier,Perm,Derived,Standard,标准格式/单位下的连续数值型参考结果。
+25,GF,GFRESCAT,Result Category,Char,40,,Variable Qualifier,Perm,Assigned / Vendor,Standard,用于对发现结果进行分类（申办方或检测报告定义）。
+26,GF,GFINHERT,Inheritability,Char,40,(INHERTGF),Variable Qualifier,Perm,Assigned / Vendor,Standard,遗传属性：变异能否遗传至下一代（C181177），如 SOMATIC VARIATION、GERMLINE VARIATION。
+27,GF,GFGENREF,Genome Reference,Char,40,,Variable Qualifier,Perm,Vendor / eDT,Standard,"生成报告所用的参考基因组版本（须精确到 build/patch/release，Assumption 7），如 ""GRCh38.p13""、""GRCh37.75""、""hs37d5""。"
+28,GF,GFCHROM,Chromosome Identifier,Char,20,,Variable Qualifier,Perm,Vendor / eDT,Standard,"变异/特征所在染色体或 contig 编号，如 ""11""、""9""、""4""、""17""、""X""。"
+29,GF,GFSYM,Genomic Symbol,Char,40,*,Variable Qualifier,Perm,Vendor / eDT,Standard,实验/检测位点的已发表基因组符号（Assumption 5b：人类数据必须采用 HGNC 官方符号，www.genenames.org），如 ATM、CDKN2A、ABCG2、ACTB、GAPDH、NA。
+30,GF,GFSYMTYP,Genomic Symbol Type,Char,40,(SYMTYPGF),Variable Qualifier,Perm,Vendor / Assigned,Standard,GFSYM 所代表的基因组实体类型（C181176），如 GENE WITH PROTEIN PRODUCT。
+31,GF,GFGENLOC,Genetic Location,Char,40,,Variable Qualifier,Perm,Vendor / eDT,Standard,"GFORRES 观测值在序列内的位置，如 ""108175462""、""4:88131171""、""292""。"
+32,GF,GFGENSR,Genetic Sub-Region,Char,40,,Variable Qualifier,Perm,Vendor / eDT,Standard,"变异所在亚区，如 ""Exon 15""、""Kinase domain"" 或 MSI 位点 ""BAT-25""、""MONO-27""（见 Assumption 6 & Example 4）。"
+33,GF,GFSEQID,Sequence Identifier,Char,40,,Variable Qualifier,Perm,Vendor / eDT,Standard,"用作变异定位参考的具体序列编号（需带版本号，Assumption 7），如 ""ENST00000278616.4""、""ENSG00000118777""、""NM_001101.5""、""U43427""。"
+34,GF,GFPVRID,Published Variant Identifier,Char,40,,Variable Qualifier,Perm,Vendor / eDT,Standard,"外部公共数据库的已发表变异编号（Assumption 7），如 ""rs2231142""、""COSM41596""、""COSM12473""。"
+35,GF,GFCOPYID,Copy Identifier,Char,20,,Variable Qualifier,Perm,Vendor / Assigned,Standard,同源染色体上多拷贝靶基因/位点的自定义区分标识。
+36,GF,GFSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,Vendor / CRF,Standard,"仅允许 ""NOT DONE"" 或空；有结果时必须为空。"
+37,GF,GFREASND,Reason Test Not Done,Char,200,,Record Qualifier,Perm,Vendor / CRF,Standard,"与 GFSTAT=""NOT DONE"" 配对填写未做原因。"
+38,GF,GFXFN,External File Path,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,无法直接放入 XPT 的外部数据文件名/路径（如 XML/FASTQ/CSV/VCF），须在 Define-XML 中说明。
+39,GF,GFNAM,Laboratory/Vendor Name,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,提供检测结果的实验室或供应商名称；涉及多个供应商时其余放入 SUPPGF。
+40,GF,GFSPEC,Specimen Material Type,Char,20,(GENSMP),Record Qualifier,Perm,Vendor / eDT,Standard,实际用于检测的核酸/遗传材料类型（C111114），如 DNA、RNA（而非组织来源部位）。
+41,GF,GFMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Exp,Vendor / eDT,Standard,湿实验检测技术（C85492，Assumption 8：不含样本前处理方法或试剂），如 TARGETED GENOME SEQUENCING、REAL_TIME POLYMERASE CHAIN REACTION、TARGETED TRANSCRIPTOME SEQUENCING、CAPILLARY ELECTROPHORESIS。
+42,GF,GFRUNID,Run ID,Char,40,,Record Qualifier,Perm,Vendor / eDT,Standard,湿实验特定检测批次/run 的唯一标识（见 Example 4）。
+43,GF,GFANMETH,Analysis Method,Char,60,(GFANMET),Record Qualifier,Perm,Vendor / eDT,Standard,干实验二次处理/生物信息计算方法（C181181），如 FRAGMENTS PER KILOBASE MILLION FORMULA、COUNTS PER MILLION FORMULA、TRANSCRIPTS PER MILLION FORMULA、DIFFERENCES OF LOG2 INTENSITIES FORMULA、IFN-1 GENE SIGNATURE。
+44,GF,GFBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"基线标志，仅允许 ""Y"" 或空（正式基线以 ADaM 为准）。"
+45,GF,GFDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标志，仅允许 ""Y"" 或空；申办方为提交而派生的记录标 Y。"
+46,GF,GFLLOQ,Lower Limit of Quantitation,Num,8,,Variable Qualifier,Perm,Vendor / eDT,Standard,定量下限，单位与 GFSTRESU 一致。
+47,GF,GFREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,Vendor / eDT,Standard,同一时间范围内湿实验重复检测的实例序号。
+48,GF,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,访视数值编号，用于排序。
+49,GF,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的访视名称。
+50,GF,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Protocol,Standard,计划访视研究日（整数）。
+51,GF,GFDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（ISO 8601）；非测序/分析/报告日期。
+52,GF,GFDY,Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,采集日相对 DM.RFSTDTC 的实际研究日（整数，无第 0 天）。
+53,GF,GFTPT,Planned Time Point Name,Char,40,,Timing,Perm,CRF / Protocol,Standard,方案定义的计划时间点名称。
+54,GF,GFTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,GFTPT 的数值版本，用于排序。
+55,GF,GFELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol / Derived,Standard,相对 GFTPTREF 的计划经过时间（ISO 8601 duration，如 -PT15M、PT8H）。
+56,GF,GFTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol / Assigned,Standard,"固定参考点名称，如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""。"
+57,GF,GFRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,GFTPTREF 所指参考点的实际日期时间。

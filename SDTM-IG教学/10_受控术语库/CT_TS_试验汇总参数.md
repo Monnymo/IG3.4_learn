@@ -51,9 +51,9 @@ updated: 2026-12-20
 | **`INTMODEL`** | **`C99076`** | **Yes** | `TSVAL` (`INTMODEL`) | Intervention Model Response（干预模型代码表） |
 | **`TINDTP`** | **`C66736`** | **Yes** | `TSVAL` (`TINDTP`) | Trial Indication Type Response（试验意图类型） |
 | **`TTYPE`** | **`C66739`** | **Yes** | `TSVAL` (`TTYPE`) | Trial Type Response（试验类型） |
-| **`STYPE`** | **`C99077`** | **Yes** | `TSVAL` (`STYPE`) | Study Type Response（研究类型） |
-| **`INTTYPE`** | **`C99078`** | **Yes** | `TSVAL` (`INTTYPE`) | Intervention Type Response（干预类型） |
-| **`SEXPOP`** | **`C66732`** | **Yes** | `TSVAL` (`SEXPOP`) | Sex of Participants Response（受试者性别范围：`BOTH`/`M`/`F`） |
+| **`STYPE`** | **`C99077`** | **No** | `TSVAL` (`STYPE`) | Study Type Response（研究类型） |
+| **`INTTYPE`** | **`C99078`** | **No** | `TSVAL` (`INTTYPE`) | Intervention Type Response（干预类型） |
+| **`SEXPOP`** | **`C66732`** | **No** | `TSVAL` (`SEXPOP`) | Sex of Participants Response（受试者性别范围：`BOTH`/`M`/`F`） |
 | **`NY`** | **`C66742`** | **No** | `TSVAL`（布尔参数） | No Yes Response（`Y`/`N`/`U`/`NA`）⚠️ **不是 NullFlavor！** |
 | **`ISO 21090 NullFlavor`** | `OID: 2.16.840.1.113883.5.1008` | **No** | `TS.TSVALNF` | HL7/ISO 外部标准空值原因枚举（详见第 4 节） |
 
@@ -131,12 +131,12 @@ updated: 2026-12-20
 | **`TRT`** | Investigational Therapy or Treatment | `Gabapentin` / 试验药名 | 10 位 UNII / `UNII` | **FDA Required** | 尽量提供 FDA **UNII**（无正式 UNII 时留空 `TSVALCD` 并在 cSDRG 说明） |
 | **`CURTRT`** | Current Therapy or Treatment | `Phenytoin` | UNII / `UNII` | **Cond** | 叠加治疗研究常用 |
 | **`INTTYPE`** | Intervention Type | `DRUG` | `C1909` / `CDISC CT` | **推荐/常用** | 绑定 `(INTTYPE)` (`C99078`) |
-| **`PCLAS`** | Pharmacological Class | `Anti-epileptic Agent` | NUI / `MED-RT` | **FDA Required** | 注意 FDA 已从旧 NDF-RT 迁移至 **`MED-RT`** |
+| **`PCLAS`** | Pharmacologic Class | `Anti-epileptic Agent` | NUI / `MED-RT` | **FDA Required** | 注意 FDA 已从旧 NDF-RT 迁移至 **`MED-RT`** |
 | **`INDIC`** | Trial Disease/Condition Indication | 疾病标准名 | SNOMED 码 / `SNOMED` | **FDA Required** | 健康受试者纯 PK 研究填 `TSVAL` 空 + `TSVALNF = "NA"` |
 | **`TDIGRP`** | Diagnosis Group | 入组患者基础疾病 | SNOMED 码 / `SNOMED` | **Cond** | 区分“受试者基础病”与“试验意图适应证”（见 IG Ex2） |
 | **`DOSE`** | Dose per Administration | `50` | 空 / 空 | **Cond** | 多剂量用 `TSGRPID` 与 `DOSFRQ`/`DOSU`/`ROUTE` 配对 |
 | **`DOSU`** | Dose Units | `mg` | `C28253` / `CDISC CT` | **Cond** | 绑定 `(UNIT)` (`C71620`)，严格区分大小写 |
-| **`DOSFRQ`** | Dosing Frequency | `BID` / `EVERY WEEK` | `C67069` / `CDISC CT` | **Cond** | 勿写成 `DOSFREQ` |
+| **`DOSFRQ`** | Dosing Frequency | `BID` / `EVERY WEEK` | `C64496` / `C67069` / `CDISC CT` | **Cond** | 勿写成 `DOSFREQ` |
 | **`ROUTE`** | Route of Administration | `ORAL` | `C38288` / `CDISC CT` | **Cond** | 绑定 `(ROUTE)` (`C66729`) |
 
 ### 3.4 人群特征、样本量与目的/终点
@@ -145,7 +145,7 @@ updated: 2026-12-20
 |---|---|---|---|---|---|
 | **`AGEMIN`** | Planned Minimum Age of Subjects | `P18Y` | 空 / `ISO 8601` | **FDA Required** | 必须为 ISO 8601 时长，与 `TI` 一致；无下限 `TSVALNF = "NINF"` |
 | **`AGEMAX`** | Planned Maximum Age of Subjects | `P70Y` 或空 | 空 / `ISO 8601` | **FDA Required** | **无上限必须留空 `TSVAL` 并填 `TSVALNF = "PINF"`**（勿填 `NONE`） |
-| **`SEXPOP`** | Sex of Participants | `BOTH` / `M` / `F` | `C49636` / `CDISC CT` | **FDA Required** | 绑定 **`(SEXPOP)` (`C66732`)**，勿误混 `DM.SEX` (`C66731`) |
+| **`SEXPOP`** | Sex of Participants | `BOTH` / `M` / `F` | `C49636`（`BOTH`） / `CDISC CT` | **FDA Required** | 绑定 **`(SEXPOP)` (`C66732`)**，勿误混 `DM.SEX` (`C66731`) |
 | **`HLTSUBJI`** | Healthy Subject Indicator | `Y` / `N` | `C49488` / `C49487` / `CDISC CT` | **推荐/常用** | 绑定 `(NY)` (`C66742`) |
 | **`PLANSUB`** | Planned Number of Subjects | `300` | 空 / 空 | **推荐/常用** | 纯数字字符串，勿填 `TSVALCD` |
 | **`ACTSUB`** | Actual Number of Subjects | `304` | 空 / 空 | **推荐/常用** | 与 `DM` 实际受试者数口径对齐（cSDRG 说明） |

@@ -1,0 +1,47 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,NV,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库所有域取值必须完全一致。
+2,NV,DOMAIN,Domain Abbreviation,Char,2,NV,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""NV""。"
+3,NV,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 DM。
+4,NV,FOCID,Focus of Study-Specific Interest,Char,40,,Identifier,Perm,CRF / Assigned,Standard,"★ NV 专有（CV/MK 规范表无此列）。Identification of a focus of study-specific interest (e.g., OD, OS, Injection site 1). 须具固有语义，勿填 1/2。"
+5,NV,NVSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number given to ensure uniqueness of subject records within a domain. May be any valid number.
+6,NV,NVGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,Used to tie together a block of related records in a single domain for a subject. 例：IG Ex2 将同侧眼 VEP 各成分与 INTP 总体判读编为一组。
+7,NV,NVREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Internal or external procedure identifier. 例：IG Ex1 PET 检查号 1236/1237/1238。
+8,NV,NVSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,"Sponsor-defined reference number (e.g., line number from the Procedure or Test page)."
+9,NV,NVLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link a procedure to the assessment results over the course of the study. 例：IG Ex1 关联 PR.PRLNKID、AG.AGLNKID 及 DU.DULNKID。
+10,NV,NVLNKGRP,Link Group,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (usually many-to-one). 注意 Label 为 Link Group。
+11,NV,NVTESTCD,Short Name of Nervous System Test,Char,8,(NVTESTCD),Topic,Req,Assigned / Vendor,Standard,"Short name of the test (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: SUVR, N75LAT, P100LAT, N145LAT, P100AMP, INTP。"
+12,NV,NVTEST,Name of Nervous System Test,Char,40,(NVTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Verbatim name of the test or examination (<=40 chars). Examples: Standard Uptake Value Ratio, N75 Latency, P100 Latency, N145 Latency."
+13,NV,NVCAT,Category for Nervous System Test,Char,40,,Grouping Qualifier,Perm,Assigned / Vendor,Standard,Category of topic-variable values. Example: VISUAL EVOKED POTENTIAL. 注意 NV 规范表 CT 列为空（非 *）。
+14,NV,NVSCAT,Subcategory for Nervous System Test,Char,40,,Grouping Qualifier,Perm,Assigned / Vendor,Standard,Further categorization of NVCAT values. 注意 NV 规范表 CT 列为空。
+15,NV,NVORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / Vendor,Standard,Result of the procedure measurement or finding as originally received or collected.
+16,NV,NVORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Original units in which the data were collected (e.g., msec, uV, RATIO)."
+17,NV,NVSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,Result value for all findings in standard format or standard units. 数值结果同时存入 NVSTRESN。注意 NV 规范表 CT 列为空。
+18,NV,NVSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Continuous or numeric results in standard format; copied from NVSTRESC. 定性结果（如 INTP=ABNORMAL）留空。
+19,NV,NVSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,Standardized unit used for NVSTRESC or NVSTRESN.
+20,NV,NVSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,"Indicates a test was not done, or a measurement was not taken. Should be null if a result exists in NVORRES."
+21,NV,NVREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,"Describes why a measurement or test was not performed (e.g., BROKEN EQUIPMENT, SUBJECT REFUSED). Used with NVSTAT = ""NOT DONE""."
+22,NV,NVLOC,Location Used for the Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF / Vendor,Standard,"Anatomical location relevant to the collection (e.g., BRAIN, EYE, PRECUNEUS, CINGULATE CORTEX). ★ 纳入 NV 官方 Keys（Section 3.2.1 p.19）。"
+23,NV,NVLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Laterality qualifier for anatomical location (RIGHT, LEFT, BILATERAL)."
+24,NV,NVDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Standard,"Directionality qualifier for anatomical location (ANTERIOR, LOWER, PROXIMAL, POSTERIOR)."
+25,NV,NVMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,CRF / Vendor,Standard,"Method of the test or examination (e.g., EEG, PET/CT SCAN, FDGPET). IG Ex2 明确要求 VEP 的 NVMETHOD 填 EEG。"
+26,NV,NVLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Operationally derived indicator for last non-missing value prior to DM.RFXSTDTC. ""Y"" or null. ★ 注意：NV 中为 Perm（CV/MK 与 Generic 表均为 Exp）！"
+27,NV,NVBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Retained for backward compatibility; authoritative baseline is in ADaM. ""Y"" or null."
+28,NV,NVDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicates a derived record (e.g., average of other records). ""Y"" or null."
+29,NV,NVEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of evaluator (subjective results only; e.g., ADJUDICATION COMMITTEE, INDEPENDENT ASSESSOR, RADIOLOGIST)."
+30,NV,NVEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,Vendor / Assigned,Standard,"Distinguishes multiple evaluators with the same role in NVEVAL (e.g., RADIOLOGIST 1, RADIOLOGIST 2)."
+31,NV,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting."
+32,NV,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of clinical encounter.
+33,NV,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of the visit based upon DM.RFSTDTC.
+34,NV,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
+35,NV,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
+36,NV,NVDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Date of procedure or test (ISO 8601). 例：IG Ex1 为 PET/CT 扫描日期。
+37,NV,NVDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Study day of the procedure or test in integer days relative to DM.RFSTDTC (无第 0 天). 注意：Generic 表标注 --DY 为 Exp，但 NV 专表为 Perm。
+38,NV,NVTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of time when measurement should be taken (e.g., START, 5 MIN POST)."
+39,NV,NVTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numerical version of NVTPT to aid in sorting. ★ 纳入 NV 官方 Keys（Section 3.2.1 p.19）。
+40,NV,NVELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time (ISO 8601 duration, not clock time) relative to NVTPTREF (e.g., -PT15M, PT8H)."
+41,NV,NVTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Name of fixed reference point referred to by NVELTM, NVTPTNUM, and NVTPT (e.g., PREVIOUS DOSE, PREVIOUS MEAL)."
+42,NV,NVRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by NVTPTREF.
+3.1,NV,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Additional (Ex1/Ex2),IG 3.4 NV Ex1/Ex2 使用：标识 PET/CT 扫描仪或 VEP 检查设备（关联 SDTMIG-MD 的 DI/DO/DU 域）。
+19.1,NV,NVORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Additional (Ex2),IG 3.4 NV Ex2 (p.298) VEP 案例使用：健康对照正常范围下限（如 N75LAT=54.68）。
+19.2,NV,NVORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Additional (Ex2),IG 3.4 NV Ex2 (p.298) VEP 案例使用：健康对照正常范围上限（如 N75LAT=94）。
+19.3,NV,NVNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Vendor / Derived,Additional (Ex2),"IG 3.4 NV Ex2 (p.298) VEP 案例使用：相对正常范围的判读（如 NORMAL, ABNORMAL）。"

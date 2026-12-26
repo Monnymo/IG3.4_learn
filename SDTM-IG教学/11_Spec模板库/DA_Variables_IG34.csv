@@ -1,0 +1,28 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,DA,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,DA,DOMAIN,Domain Abbreviation,Char,2,DA,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""DA""。"
+3,DA,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须与 DM.USUBJID 完全一致。
+4,DA,DASEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字；建议按时间/访视/DAGRPID 排序。
+5,DA,DAGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,域内分组标识，绑定同一受试者的相关 DA 记录（如同一瓶药的发放与回收，或同一餐的配制与剩余）。仅本域内有效，不可用于跨域链接。
+6,DA,DAREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Assigned,Standard,可选内部或外部参考标识，如产品包装码（药瓶标签号、包装标签号、药盒号 kit label）。与 DASPID 均可用于承载标签信息（Assumption 3）。
+7,DA,DASPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义标识，如 CRF 页面预印行号、药房/操作数据库编号、包装标签号或容器编号。
+8,DA,DALNKID,Link ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,v3.4 新增。跨域记录级链接 ID（一对一或一对多），用于将 DA 记录与 EX/EC 等域的对应记录关联；配合 RELREC 使用时取值须保持一致。
+9,DA,DALNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,v3.4 新增。跨域分组链接 ID（通常为多对一），用于将一组 DA 记录与另一域（如 EX/EC）的对应记录或给药周期关联。
+10,DA,DATESTCD,Short Name of Accountability Assessment,Char,8,(DATESTCD),Topic,Req,Assigned / CRF,Standard,计数项目短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。绑定 C78732（Extensible=Yes）；示例：DISPAMT、RETAMT、PREPAMT、REMAMT。
+11,DA,DATEST,Name of Accountability Assessment,Char,40,(DATEST),Synonym Qualifier,Req,Assigned / CRF,Standard,计数项目完整名称，≤40 字符，与 DATESTCD 严格一一对应。绑定 C78731（Extensible=Yes）；示例：Dispensed Amount、Returned Amount、Prepared Amount、Remaining Amount。
+12,DA,DACAT,Category,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,"区分不同研究产品组（Assumption 2）；示例：""STUDY MEDICATION""、""RESCUE MEDICATION""、""Study Product""。"
+13,DA,DASCAT,Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,"DACAT 下的进一步细分（如 ""Bottle A""、""Bottle B""、""Drug A""、""Drug B""）。"
+14,DA,DAORRES,Result or Finding in Original Units,Char,40,,Result Qualifier,Exp,CRF,Standard,"原始收集的产品计数结果（字符型）。计数值为 0 时也必须填 ""0""，切勿留空。"
+15,DA,DAORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,CRF,Standard,"DAORRES 对应的原始单位，绑定 C71620（大小写敏感！如 ""TABLET""、""CONTAINER""、""mL""）。"
+16,DA,DASTRESC,Result or Finding in Standard Format,Char,40,,Result Qualifier,Exp,Derived,Standard,标准格式或标准单位下的字符结果（由 DAORRES 复制或换算）。即使结果为数字也须存入 DASTRESC。
+17,DA,DASTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,标准格式数值型结果，由 DASTRESC 转换而来。非数值结果（如文本说明）留空。
+18,DA,DASTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,DASTRESC/DASTRESN 的标准单位，绑定 C71620（大小写敏感）。
+19,DA,DASTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Derived,Standard,"指示计数评估未完成。仅允许 ""NOT DONE"" 或空值（C66789，Extensible=No）。有结果时必须为空。"
+20,DA,DAREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF,Standard,"未完成原因，仅与 DASTAT=""NOT DONE"" 配套填写。"
+21,DA,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床访视数值编号，用于排序；须与 SV/TV 一致。
+22,DA,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的临床访视名称，可与 VISITNUM 和/或 VISITDY 并用。
+23,DA,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+24,DA,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所在 Element 在试验臂内的计划顺序（整数，见 IG §7.2.1 TA）。
+25,DA,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,与采集日期时间对应的研究阶段（C99079，Extensible=Yes）；须与 TA/SE 一致。
+26,DA,DADTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,产品计数评估日期时间（ISO 8601 字符格式）。部分日期保持原样，不得补全。
+27,DA,DADY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的评估研究日（整数，无第 0 天；部分日期不计算）。

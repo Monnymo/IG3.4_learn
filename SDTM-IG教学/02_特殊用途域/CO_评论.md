@@ -388,7 +388,7 @@ run;
 | **Assumption 6（访视变量）** | 将 `VISIT`、`VISITNUM`、`VISITDY` 列入“通常不用于 CO” | **已将 `VISIT`、`VISITNUM`、`VISITDY` 从排除清单中移除**（Appendix E 误写为 `#5`） | 访视评论可合规使用 Row 8 方案（追加 `VISITNUM` 等） |
 | **Assumption 1（澄清）** | 通用描述 | 增加对 AE 与 CE 相关的澄清说明（详见 Appendix E p.454 提示） | 复核 AE/CE 评论均按自由文本原则处理 |
 | **`CODTC` 格式列** | `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** | 更新 Variables Spec 格式列与 Define-XML |
-| **域级版本号** | Domain Version 3.3 | **取消**域级版本号（统一随 SDTMIG v3.4） | 更新 TS `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| **域级版本号** | Domain Version 3.3 | **取消**域级版本号（统一随 SDTMIG v3.4） | 更新 TS `SDTIGVER=3.4`、`SDTMVER=2.0` |
 | **变量清单 / 数量** | 13 个标准变量 | 不变（13 个标准变量） | 无需增删标准列；核对 `(DOMAIN)`/`(EVAL)`/`(MEDEVAL)` CT 版本 |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。

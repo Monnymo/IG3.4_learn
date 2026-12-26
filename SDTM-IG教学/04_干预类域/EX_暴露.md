@@ -223,7 +223,7 @@ CRF 直接按方案单位 `mg` 收集，若建 EC 则完全重复，故**只交 
 | **`Datasets`** | `EX` / `Exposure` / `INTERVENTIONS` / `One record per protocol-specified study treatment, constant-dosing interval, per subject` / Keys: `STUDYID, USUBJID, EXTRT, EXSTDTC`。 |
 | **`Variables`** | 37 列物理顺序对齐 PDF p.104–105；`EXDOSFRQ`/`EXDOSRGM` Role=`Record Qualifier`，**`EXROUTE` Role=`Variable Qualifier`**；Core = Req 5 / Exp 5 / Perm 27；在家用药删 `VISIT*`。 |
 | **`Methods`** | 详细写明 **EC→EX 换算公式**（规格、浓度、体重/BSA 来源与取数窗口）、**漏服过滤规则**、**区间合并/切分键**、**盲态揭盲合并逻辑**、`EXENDTC` 复制规则、`EXSTDY`/`EXENDY` 算法。 |
-| **`CodeLists`** | 绑定 `(UNIT)`、` (FRM)`、`(FREQ)`（⚠️ 注意 `QS`、`EVERY 2/3/4 WEEKS`！）、`(ROUTE)`、`(EPOCH)`、`(LOC)`/`(LAT)`/`(DIR)`/`(NY)`；声明 `EXADJ` 词表（如项目受控）。 |
+| **`CodeLists`** | 绑定 `(UNIT)`、` (FRM)`、`(FREQ)`（⚠️ 注意 `EVERY WEEK`、`EVERY 2/3/4 WEEKS`！`QW`/`QS` 非官方 Submission Value）、`(ROUTE)`、`(EPOCH)`、`(LOC)`/`(LAT)`/`(DIR)`/`(NY)`；声明 `EXADJ` 词表（如项目受控）。 |
 | **`RELREC` / `SUPPEX`** | 如 EC→EX 可追溯，在 `RELREC` 写明 `ONE-ONE` 或 `MANY-ONE` 关系（如 Ex1/Ex2/Ex7）。 |
 
 ### 6.2 EC → EX 聚合与区间切分标准 SAS 模板
@@ -255,10 +255,13 @@ data work.ex_merged;
     set work.ec_perf;
     by usubjid extrt exdose exdosu exdosfrm exdosfrq exroute epoch;
     retain _grp _prev_end;
-    _sdt = input(substr(exstdtc, 1, 10), yymmdd10.);
-    _edt = input(substr(exendtc, 1, 10), yymmdd10.);
+    if lengthn(strip(exstdtc)) >= 10 then _sdt = input(substr(exstdtc, 1, 10), ?? yymmdd10.);
+    else _sdt = .;
+    if lengthn(strip(exendtc)) >= 10 then _edt = input(substr(exendtc, 1, 10), ?? yymmdd10.);
+    else _edt = .;
     if first.epoch or missing(_sdt) or missing(_prev_end) or (_sdt - _prev_end > 1) then _grp + 1;
-    _prev_end = max(_prev_end * (not first.epoch), _edt);
+    if first.epoch then _prev_end = _edt;
+    else _prev_end = max(_prev_end, _edt);
 run;
 
 /* 3. 衍生 EXSTDY / EXENDY（无第 0 天）与 EXSEQ */
@@ -288,7 +291,7 @@ run;
 |---|---|---|
 | `SD1113`（`DM.RFXSTDTC`/`RFXENDTC` 与 EX 不一致） | EX 漏过滤未给药记录、`EXENDTC` 空未回退 `EXSTDTC`、或部分日期比较出错 | **真错，必改**。按 `DM` 与 `EX` 统一口径重算。 |
 | `SD0085` / `SD0086`（`EXDOSE` 与 `EXDOSTXT` 同时有值 / 无单位） | 数值与文本剂量互斥违背；`EXDOSE` 有值但 `EXDOSU` 为空 | **真错，必改**。互斥填写，`EXDOSE`/`EXDOSTXT` 有值则 `EXDOSU` 必填。 |
-| `CT2001` / `CT2002`（`EXDOSFRQ`/`EXROUTE`/`EXDOSFRM`/`EXDOSU` 不在 CT） | **高频踩雷**：`EXDOSFRQ` 填了 `QW`/`Q2W`/`Q3W`/`Q4W`（应为 `QS`/`EVERY 2/3/4 WEEKS`）；`EXROUTE` 填了 `IV`/`INHALATION`；`EXDOSU` 写了 `MG`/`ml`/`mcg` | **真错，必改**。对照 [[CT_干预类_给药途径频次剂型]] 与锁定 CT 包修正。 |
+| `CT2001` / `CT2002`（`EXDOSFRQ`/`EXROUTE`/`EXDOSFRM`/`EXDOSU` 不在 CT） | **高频踩雷**：`EXDOSFRQ` 填了 `QW`/`Q2W`/`Q3W`/`Q4W` 或同义词 `QS`（应为 `EVERY WEEK`/`EVERY 2/3/4 WEEKS`）；`EXROUTE` 填了 `IV`/`INHALATION`；`EXDOSU` 写了 `MG`/`ml`/`mcg` | **真错，必改**。对照 [[CT_干预类_给药途径频次剂型]] 与锁定 CT 包修正。 |
 | `SD0090` / `SD0006`（`EXENDTC < EXSTDTC` 或时点 `EXENDTC` 为空） | 录入错误；口服/单次注射未复制 `EXSTDTC` 至 `EXENDTC` | **真错，必改**。核实源数据并严格执行 Assumption 4b。 |
 | 语义错误：`EXDOSE = 0` 表示漏服 | 把 `EC` 的 0 片漏服直接搬进 `EX` | **真错，必改**。漏服不生成 EX 行；`EXDOSE = 0` 专留安慰剂。 |
 | 语义错误：在家用药加了 `VISITNUM` | 把发药访视当成暴露访视 | **真错，必改**。删除 `VISITNUM`/`VISIT`/`VISITDY`。 |

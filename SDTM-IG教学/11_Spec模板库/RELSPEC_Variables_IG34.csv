@@ -1,0 +1,7 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,RELSPEC,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；与 DM 及其他域完全一致。
+2,RELSPEC,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,全局唯一受试者编号（须在 DM 中存在）。
+3,RELSPEC,REFID,Specimen ID,Char,40,,Identifier,Req,CRF / eDT / Assigned,Standard,样本唯一标识，同一 USUBJID 内唯一；与 BE/BS/GF/CP/LB/MB 等域的 --REFID 同源一致。
+4,RELSPEC,SPEC,Specimen Type,Char,40,(SPECTYPE)(GENSMP),Variable Qualifier,Perm,CRF / eDT,Standard,样本类型（如 SERUM、PLASMA、URINE、SOFT TISSUE、TISSUE、DNA、RNA）。Assumption 3 列出三套适用 CT：SPEC (C77529)、SPECTYPE (C78734)、GENSMP (C111114)。
+5,RELSPEC,PARENT,Specimen Parent,Char,40,,Identifier,Exp,CRF / eDT / Derived,Standard,父样本的 REFID，用于追溯样本谱系。原始采集样本（LEVEL=1）PARENT 留空；衍生/等分样本必填且须指向同一 USUBJID 内真实存在的 REFID。
+6,RELSPEC,LEVEL,Specimen Level,Num,8,,Variable Qualifier,Req,Derived / eDT,Standard,样本代数/层级（数值型整数）。原始采集样本为 1，子样本为 2，孙样本为 3，依此类推（子样本 LEVEL = 父样本 LEVEL + 1）。

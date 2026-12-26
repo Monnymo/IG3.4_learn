@@ -1,5 +1,7 @@
 ---
 title: BS 生物样本发现（Biospecimen Findings）
+updated: 2026-12-20
+created: 2026-12-06
 tags:
   - SDTM
   - SDTMIG34
@@ -24,8 +26,6 @@ related:
   - "[[RELREC_记录关系]]"
   - "[[09_DefineXML与Pinnacle21]]"
   - "[[10_版本差异_v3.3与v3.4]]"
-created: 2026-12-06
-updated: 2026-12-20
 ---
 
 # BS 生物样本发现（Biospecimen Findings）
@@ -84,8 +84,8 @@ updated: 2026-12-20
 | 配套数据集 | `SUPPBS`（`suppbs.xpt`） | 有非标补充信息时生成 |
 | 标准变量总数 | **35 个** | **Req 6 / Exp 9 / Perm 20**；**Char 29 / Num 6**（`BSSEQ`、`BSSTRESN`、`VISITNUM`、`VISITDY`、`BSDY`、`BSTPTNUM` 为 Num） |
 
-> [!important] 写 Spec 时容易看错的 4 个 Core 属性（务必核对原文！）
-> 与通用的 `Generic Specimen-based Lab Findings`（6.3.5.1）和 `CP`/`LB` 不同，**BS 官方规范表（p.196–198）将以下 5 个常被误以为是 `Perm` 的变量标为了 `Exp`**：
+> [!important] 写 Spec 时容易看错的 6 个 Core 属性（务必核对原文！）
+> 与通用的 `Generic Specimen-based Lab Findings`（6.3.5.1）和 `CP`/`LB` 不同，**BS 官方规范表（p.196–198）将以下 6 个常被误以为是 `Perm` 的变量标为了 `Exp`**：
 > - **`BSREFID`** = **Exp**（CP/LB 中是 Perm）
 > - **`BSCAT`** = **Exp**（CP/LB 中是 Perm）
 > - **`BSORRESU`** = **Exp**（CP/LB 中是 Perm）
@@ -252,11 +252,25 @@ end;
 else do;
     /* 示例：统一 DNA 浓度标准单位为 ng/mL */
     if bstestcd = 'CONC' and upcase(bsorresu) = 'NG/UL' then do;
-        _num = input(bsorres, ?? best.);
+        _num = input(bsorres, ?? best32.);
         if not missing(_num) then do;
             bsstresn = _num * 1000;
-            bsstresc = strip(put(bsstresn, best.));
+            bsstresc = strip(put(bsstresn, best32.));
             bsstresu = 'ng/mL';
+        end;
+        else do;
+            /* 处理带 </> 等比较符的结果：拆分符号并同步换算至 BSSTRESC，BSSTRESN 留空 */
+            call missing(bsstresn);
+            if prxmatch('/^(<=|>=|<|>)\s*[+-]?(\d+\.?\d*|\.\d+)$/', strip(bsorres)) then do;
+                _op = prxchange('s/^(<=|>=|<|>)\s*.*$/$1/', 1, strip(bsorres));
+                _nv = input(prxchange('s/^(<=|>=|<|>)\s*//', 1, strip(bsorres)), ?? best32.);
+                bsstresc = cats(_op, strip(put(_nv * 1000, best32.)));
+                bsstresu = 'ng/mL';
+            end;
+            else do;
+                bsstresc = strip(bsorres);
+                bsstresu = strip(bsorresu);
+            end;
         end;
     end;
     else do;
@@ -272,8 +286,8 @@ end;
 
 /* 2. 研究日 BSDY 计算（无第 0 天；仅完整 YYYY-MM-DD 计算） */
 if lengthn(strip(bsdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _bsdt = input(substr(bsdtc, 1, 10), yymmdd10.);
-    _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    _bsdt = input(substr(bsdtc, 1, 10), ?? yymmdd10.);
+    _rfdt = input(substr(rfstdtc, 1, 10), ?? yymmdd10.);
     if not missing(_bsdt) and not missing(_rfdt) then
         bsdy = _bsdt - _rfdt + (_bsdt >= _rfdt);
 end;
@@ -341,7 +355,7 @@ run;
 
 | 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
 |---|---|---|---|
-| **域可用性** | **不在主 IG 正式域清单中**（仅存在于 2015-05-26 发布的临时规范 `SDTMIG-PGx v1.0`） | **正式并入主 IG（Section 6.3.5.2）**，`SDTMIG-PGx` 即将退役 | v3.4 项目可直接提交 `bs.xpt` 并更新 `TS` 中 `SDTMIGVER=3.4`、`SDTMVER=2.0`。 |
+| **域可用性** | **不在主 IG 正式域清单中**（仅存在于 2015-05-26 发布的临时规范 `SDTMIG-PGx v1.0`） | **正式并入主 IG（Section 6.3.5.2）**，`SDTMIG-PGx` 即将退役 | v3.4 项目可直接提交 `bs.xpt` 并更新 `TS` 中 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
 | **修订说明与勘误** | SDTMIG-PGx 含旧版 **Row 5** 及 **Maycox 文献引用** | Appendix E（p.456）明确注明：**已移除 Row 5 及过时且可能错误的 Maycox 论文引用**，以免造成混淆 | 升级旧 PGx Spec 时删除对 Maycox 文献及旧 Row 5 的引用。 |
 | **配套样本域** | 主 IG 无 `BE`、`RELSPEC`、`GF`、`CP` | 同步纳入 `BE`、`RELSPEC`、`GF`、`CP` | 使用 `BSREFID` = `BEREFID` = `RELSPEC.REFID` = `GFREFID`/`CPREFID` 打通全链路。 |
 | **ISO 8601 格式粒度** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` 与 `ISO 8601 duration` | 同步更新 Variables Spec 与 Define-XML 格式列。 |

@@ -5,302 +5,368 @@ tags:
   - SDTMIG34
   - 发现类
   - EG
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[CT_VS_EG_PE_体征心电体格]]"
   - "[[VS_生命体征]]"
   - "[[LB_实验室检查]]"
+  - "[[AE_不良事件]]"
+  - "[[CE_临床事件]]"
   - "[[DM_人口学]]"
   - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # EG 心电图检查（ECG Test Results）
 
-> 一句话：EG 装的是心电图的“测量值 + 解释结论”——心率、PR/QRS/QT/QTc 间期、各种心电图异常发现、以及整份心电图是正常还是异常；一条记录是“某次心电图上的某一个项目”。
->
-> 读者定位：零基础。读完能看懂 EG 的 spec，理解 12 导联、QTc、心电图解释各自怎么落变量，能处理“同一份心电图多个项目”“同一项目多次重复”“逐搏记录”这些结构问题。
->
-> 版本：SDTMIG v3.4；与 v3.3 的差异见第 8 节。
+> [!summary] 定位：写 EG Spec 的单点参考手册（无需再翻 IG 3.4）
+> - EG 装的是心电图的**“测量值 + 异常发现 + 整体解释”**，覆盖常规 10 秒 12 导联、连续记录重复提取片段（`EGREPNUM`）及 Holter 逐搏（`EGBEATNO`）三种粒度。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.3（PDF 第 185–192 页）** 全部元数据、**44 个标准变量逐字规范**（含 v3.4 新增 `EGCLSIG`、`EGBEATNO` Role 升级为 `Identifier`、`EGSTRESC` 三套代码表与 3 个允许追加变量）、**11 条 Assumptions**、**官方案例 Examples 1–4**、**Spec/SAS 派生实战与 P21/cSDRG 核查对照**。
+> - 配套受控术语库：[[CT_VS_EG_PE_体征心电体格]]（`EGTESTCD`/`EGTEST`/`EGMETHOD`/`EGLEAD`/`EGSTRESC`/`NORMABNM`/Holter 套表）。
+> - Excel 可直接导入的 Spec 模板：[EG_Variables_IG34.csv](../11_Spec模板库/EG_Variables_IG34.csv)（44 标准变量 + 3 允许追加）｜ [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[VS_生命体征]]、[[LB_实验室检查]]、[[DM_人口学]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-EG（ECG Test Results）属于 **Findings（发现类）** 域，原文定义是：包含心电图数据，包括受试者的**体位（position）**、**评估方法（method）**、**所有周期测量（all cycle measurements）** 以及**心电图的所有发现（all findings）**，其中也包括收集或派生得到的**整体解释（overall interpretation）**。
-
-EG 要回答的问题可以分成三层：
-
-1. **测量层（MEASUREMENT/INTERVAL）**：心率多少、PR 间期多长、QRS 多宽、QT 多长、RR 多长、QTcB/QTcF 是多少。
-2. **发现层（FINDING）**：有没有房颤、房扑、室性早搏、ST-T 改变、左室肥厚、传导阻滞等异常。
-3. **结论层（Interpretation）**：整份心电图是 `NORMAL` 还是 `ABNORMAL`，是研究者还是心脏病学家判读的。
-
-**什么时候用 EG：**
-
-- 方案要求做 12 导联心电图（常规 10 秒心电图）；
-- 需要提交中心实验室/心电图核心实验室（central ECG lab）的结构化结果；
-- 需要提交 Holter（动态心电图）的逐搏或聚合结果；
-- 需要把“心电图异常”作为安全性终点或不良事件的支持证据；
-- 需要记录 QTc 间期（尤其是 QTcF、QTcB）用于心脏安全性分析。
-
-**什么时候不用 EG：**
-
-- **生命体征里的心率、血压、呼吸、体温** → 进 [[VS_生命体征]]。注意：常规访视用听诊/监护仪测的“心率”属于 VS；心电图机器自动测的“ECG Mean Heart Rate”属于 EG。两者可能数值接近，但来源和用途不同。
-- **心肌酶、肌钙蛋白等实验室指标** → 进 [[LB_实验室检查]]。
-- **与心脏相关的临床事件/不良事件**（如心肌梗死、晕厥） → 进 [[AE_不良事件]] / [[CE_临床事件]]，EG 只提供检查结果。
-- **心脏影像（超声心动图、MRI）** → 不是 EG；按相应发现类域或 [[PR_操作与程序]] 处理。
-- **QT 校正模型数据**：如果研究使用了专门的“ECG QT Correction Model Data（QT）域”，模型参数放 QT；EG 仍放每个校正方法对应的 QTc 结果。两者通过研究层面的 `EGTESTCD`/`EGTEST` 约定对应。
-
-> **零基础提示：什么叫“12 导联”？它在 EG 里怎么体现？**
-> 12 导联就是同时记录 12 个不同角度的心电信号（I、II、III、aVR、aVL、aVF、V1–V6）。在 EG 里，**“用了什么方法”**放 `EGMETHOD`（如 `12 LEAD STANDARD`），**“这个测量取自哪个导联”**放 `EGLEAD`（如 `LEAD II`、`LEAD V1`）。一份 12 导联心电图会拆成很多条 EG 记录：心率一条、PR 一条、QRS 一条、QT 一条、每个异常发现各一条、整体解释一条。**不是“一份心电图一行”**，而是“一个项目一行”。
-
-> **零基础提示：为什么同一份心电图会有很多行？**
-> 因为 EG 是 Findings 域，遵循“一个检验项目一行”的纵向结构。假设一份心电图测了心率、PR、QRS、QT、QTcF，又判读为“房颤 + 左室肥厚 + 异常”，那么这一份心电图至少会产生 8 条记录。每条记录用相同的 `EGREFID`（心电图追踪号）和 `EGDTC`（检查时间）关联起来，`EGSEQ` 保证唯一。审阅者靠 `EGREFID` + `EGDTC` + `VISITNUM` 就能把同一份心电图的记录“拼”回去。
-
-EG 的数据形式比“常规 12 导联”更丰富。原文把结构描述为“per replicate per time point”或“per beat per visit”，对应三种常见场景：
-
-1. **常规 10 秒 12 导联**：一份心电图产生心率、PR、QRS、QT、QTc、若干异常发现、整体解释等多条记录，用 `(EGTESTCD)`/`(EGTEST)` 的常规 codelist。
-2. **从连续记录中提取多个 10 秒片段（replicate）**：同一时间点可能提取 3 个片段，每个片段都测 PR/RR/QRS/QT，用 `EGREPNUM` 区分片段；原文第三个 Example 就是这种场景，`EGDTC` 是每个片段第一个心搏的时间。
-3. **Holter 逐搏（beat-to-beat）**：24 小时动态心电图可能产生数万到十几万个心搏的测量，用 `EGBEATNO` 标识第几个心搏，用 `(HETESTCD)`/`(HETEST)` 的 Holter codelist；原文提到 24 小时可能有 101,000 个复合波。
-
-因此，读 EG 的 spec 时不要以为“一份心电图只有一行”。先判断研究收集的是“常规 12 导联”“重复片段”还是“逐搏”，再决定用哪套 codelist、是否需要 `EGREPNUM`/`EGBEATNO`，这是 EG 设计的第一步。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套码表：[[CT_VS_EG_PE_体征心电体格]] ｜ 相关：[[VS_生命体征]]、[[LB_实验室检查]]、[[AE_不良事件]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 2. 数据集结构
+## 1. 用途与域边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，包括受试者体位、评估方法、所有周期测量、所有异常发现以及收集或派生的整体解释*。
+
+| ✅ 放 EG | ❌ 不放 EG（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `eg.xpt` |
-| 数据集 Label | ECG Test Results |
-| 结构（one record per …） | One record per ECG observation per replicate per time point，或 one record per ECG observation per beat per visit per subject（每个心电图观察 × 每个重复 × 每个时间点一行；逐搏数据则是每个心搏 × 每个观察一行） |
-| Key | `STUDYID, USUBJID, EGTESTCD, VISITNUM, EGTPTREF, EGTPTNUM`（v3.4 结构定义）；业务唯一性还需 `EGREFID + EGDTC + EGREPNUM/EGBEATNO` |
-| 是否有 `--SEQ` | **有**，即 `EGSEQ`，Req |
-| 典型记录量级 | 常规 12 导联：每人每访视约 10–30 行；Holter 逐搏：可达数万行/人（原文提到 24 小时可能有 101,000 个复合波） |
-| 排序 | 常按 `USUBJID, EGDTC, EGSEQ`，同一份心电图内按 `EGCAT`/`EGTESTCD` 排序 |
-| 变量前缀 | `EG` |
+| 心电图心率（`EGHRMN`、`EGVRMN`、`EGARMN`） | 床旁触诊/监护脉率与心率（`PULSE`/`HR`） → [[VS_生命体征]] |
+| 综合测量间期（`PRAG`、`QRSAG`、`QTAG`、`RRAG`、`QTCBAG`、`QTCFAG`） | 心肌酶、肌钙蛋白、BNP 等血液化验 → [[LB_实验室检查]] |
+| 单一心搏逐搏测量（`PRSB`、`QRSSB`、`QTSB`、`RRSM`） | 达到 AE 标准的临床事件（如急性心梗、房颤事件） → [[AE_不良事件]] / [[CE_临床事件]] |
+| 电轴（`P_AXIS`/`QRS_AXIS`/`T_AXIS`）、异常发现、技术质量（`TECHQUAL`） | 心脏超声、射血分数、影像学检查 → [[CV_心血管系统发现]] / [[PR_操作与程序]] |
+| 整体解释（`INTP`：`NORMAL`/`ABNORMAL`）与采集临床意义（`EGCLSIG`） | QT 校正模型本身的参数表 → 专用 `QT` 域（与 EG 按 `EGTESTCD` 对应） |
 
-**一句话判断“什么进 EG、什么不进”**：只要是“心电图设备/判读产生的一个测量、一个异常发现、或一个整体解释”，就进 EG；生命体征、实验室、临床事件都不要塞进 EG。
-
-EG 的结构比 DA、DD 复杂得多，原因有三个：
-
-1. **一份心电图有多个项目** → 纵向拆行（`EGTESTCD` 区分）。
-2. **同一项目可能重复多次**（同一时间点做多次、同一份记录提取多个 10 秒片段） → 用 `EGREPNUM` 区分重复。
-3. **Holter 可能逐搏** → 用 `EGBEATNO` 区分心搏，一条记录是“某个心搏的某个测量”。
-
-原文对结构的描述用了“per replicate per time point”和“per beat per visit per subject”两种说法，正是为了覆盖上述三种粒度。
+**三种常见数据粒度**：
+1. **常规 10 秒 12 导联**：一份心电图拆成多行（心率 + 间期 + 异常 + `INTP`），共用 `EGREFID`、`EGDTC`，用 `(EGTESTCD)`/`(EGTEST)`。
+2. **三次重复/多片段提取（replicate）**：同一时点提取 3 个 10 秒片段（常见于心脏安全性研究），用 **`EGREPNUM` = 1, 2, 3** 区分（IG Example 3）。
+3. **Holter 逐搏（beat-to-beat）**：24 小时连续心电图可达数万～十万心搏，用 **`EGBEATNO`** 区分心搏（v3.4 Role 升级为 `Identifier`），测试项与异常改用 **`(HETESTCD)`/`(HETEST)`/`(HESTRESC)`**。
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-下面按 v3.4 规范表顺序列出 **全部 44 个变量**，`Perm` 变量一个不省；v3.4 相比 v3.3 新增 `EGCLSIG`，并把 `EGBEATNO` 的角色改为 Identifier。为便于阅读分成四组，但组内顺序与源表一致。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `EG` | 域缩写大写 |
+| Filename | `eg.xpt` | SAS Transport V5 小写 |
+| Dataset Label | `ECG Test Results` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类 |
+| Structure | `One record per ECG observation per replicate per time point or one record per ECG observation per beat per visit per subject` | 覆盖重复片段与逐搏两种粒度 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID, USUBJID, EGTESTCD, VISITNUM, EGTPTREF, EGTPTNUM` | 实际唯一键通常还须 `EGREFID` + `EGREPNUM` / `EGBEATNO` + `EGEVAL` |
+| 配套数据集 | `SUPPEG`（`suppeg.xpt`） | 仅放标准变量装不下的非标备注 |
+| 标准变量总数 | **44 个** | **Req 6 / Exp 5 / Perm 33**；**Char 35 / Num 9**（`EGSEQ, EGBEATNO, EGSTRESN, EGREPNUM, VISITNUM, VISITDY, TAETORD, EGDY, EGTPTNUM`） |
 
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `EG` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须是 DM 中存在的受试者 |
-| SPDEVID | Sponsor Device Identifier | Char | Identifier | Perm | 申办方设备标识 | 如果心电图由特定设备采集，可记录设备标识；一般心电图项目可不填 |
-| EGSEQ | Sequence Number | Num | Identifier | Req | 任意有效整数 | 域内序号，保证同一受试者记录唯一 |
-| EGGRPID | Group ID | Char | Identifier | Perm | 自由文本/编号 | 把同一份心电图/同一组相关记录串起来；原文 Example 2 用它把研究者与心脏病学家对同一份心电图的判读分组 |
-| EGREFID | ECG Reference ID | Char | Identifier | Perm | 内部/外部心电标识，如 `UUID` | 心电图追踪号；用于把提交数据与心电图仓库中的实际波形对应起来 |
-| EGSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方自定义 | CRF 行号、心电图页面行标识等 |
-| EGBEATNO | ECG Beat Number | Num | Identifier | Perm | 整数 | 逐搏记录时标识第几个心搏；v3.4 角色为 **Identifier**（记录定位键），单条/聚合记录不用 |
-
-### 3.2 主题与分组（Topic / Synonym / Grouping）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| EGTESTCD | ECG Test or Examination Short Name | Char | Topic | Req | `(EGTESTCD)`（常规 10 秒）或 `(HETESTCD)`（Holter） | 心电图项目短名，≤8 字符；如 `EGHRMN`、`PRAG`、`QRSAG`、`QTAG`、`QTCFAG`、`INTP` |
-| EGTEST | ECG Test or Examination Name | Char | Synonym Qualifier | Req | `(EGTEST)` 或 `(HETEST)` | 项目可读名称，≤40 字符；如 `PR Interval, Aggregate`、`QTcF Interval, Aggregate` |
-| EGCAT | Category for ECG | Char | Grouping Qualifier | Perm | `*`，常用 `MEASUREMENT`、`FINDING`、`INTERVAL` | 把心电图项目分组：测量、发现、间期 |
-| EGSCAT | Subcategory for ECG | Char | Grouping Qualifier | Perm | `*` | 在 `EGCAT` 下进一步细分，如按异常类型分组 |
-
-### 3.3 结果与记录限定（Result / Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| EGPOS | ECG Position of Subject | Char | Record Qualifier | Perm | `(POSITION)` | 检查时受试者体位，如 `SUPINE`、`SITTING`、`STANDING` |
-| EGORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始结果，字符型 | 原样收集的结果；数值如 `62`、`0.151`，文字如 `ATRIAL FIBRILLATION` |
-| EGORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)` | `EGORRES` 的单位，如 `sec`、`msec`、`beats/min` |
-| EGSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | `(EGSTRESC)` 或 `(HESTRESC)` | 标准化后的字符结果；如 `NONE`/`NEG`/`NEGATIVE` 统一为 `NEGATIVE`，秒换算为毫秒 |
-| EGSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | 当标准结果是数值时，从 `EGSTRESC` 转成数值 |
-| EGSTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)` | `EGSTRESC`/`EGSTRESN` 的标准单位，常为 `msec`、`beats/min` |
-| EGSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 表示心电图没做/某项测量没取到；有结果时必须为空 |
-| EGREASND | Reason ECG Not Done | Char | Record Qualifier | Perm | 自由文本 | 与 `EGSTAT = NOT DONE` 配套，如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED` |
-| EGXFN | ECG External File Path | Char | Record Qualifier | Perm | 文件路径 | 心电波形外部文件的文件名与路径；与 `EGREFID` 配合使用 |
-| EGNAM | Vendor Name | Char | Record Qualifier | Perm | 实验室/供应商名称 | 提供心电图结果的中心实验室或厂商 |
-| EGMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | `(EGMETHOD)` | 检查方法，如 `12 LEAD STANDARD` |
-| EGLEAD | Lead Location Used for Measurement | Char | Record Qualifier | Perm | `(EGLEAD)` | 测量所用导联，如 `LEAD II`、`LEAD V1` |
-| EGLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Exp | `(NY)`：`Y` 或空 | 标识 `RFXSTDTC` 之前最后一个非缺失值 |
-| EGBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 标识基线值；原文说明它保留是为向后兼容，正式基线分析在 ADaM |
-| EGDRVFL | Derived Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 标识派生记录；`Y` 时 `EGORRES` 可为空，派生值在 `EGSTRESC`/`EGSTRESN` |
-| EGEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)` | 评估者角色，如 `INVESTIGATOR`、`ADJUDICATION COMMITTEE`、`VENDOR`；仅用于主观结果 |
-| EGEVALID | Evaluator Identifier | Char | Variable Qualifier | Perm | `(MEDEVAL)` | 区分同一角色下的多个评估者，如 `RADIOLOGIST 1`、`RADIOLOGIST 2`；心电场景可用于区分不同判读医生 |
-| EGCLSIG | Clinically Significant, Collected | Char | Record Qualifier | Perm | C66742（NY）：`Y` / `N` / 空 | **v3.4 新增**。该心电图发现/解释**采集到的**临床意义判断：`Y` 表示判读者认为有临床意义，`N` 表示无，未采集则空。它是采集值，不是申办方派生；与 `EGEVAL`/`EGEVALID` 配套说明“谁判的” |
-| EGREPNUM | Repetition Number | Num | Record Qualifier | Perm | 整数 | 同一时间窗内同一项目重复测量的次数编号；原文示例用它区分同一时间点提取的多个 10 秒片段 |
-
-### 3.4 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 访视编号 | 临床访视数值编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 访视名称 | 方案定义的访视名，如 `SCREEN I`、`DAY 10` |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 计划研究日 | 以 `RFSTDTC` 为基准的计划访视日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所在元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 评估所属研究阶段 |
-| EGDTC | Date/Time of ECG | Char | Timing | Exp | ISO 8601 | 心电图检查的日期/时间 |
-| EGDY | Study Day of ECG | Num | Timing | Perm | 整数，无 0 | 心电图检查的研究日 |
-| EGTPT | Planned Time Point Name | Char | Timing | Perm | 文本 | 计划时间点名称，如 `Start`、`5 min post` |
-| EGTPTNUM | Planned Time Point Number | Num | Timing | Perm | 整数 | `EGTPT` 的数值版本，用于排序 |
-| EGELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 相对固定参考点的计划经过时间，如 `-PT15M`、`PT8H` |
-| EGTPTREF | Time Point Reference | Char | Timing | Perm | 文本 | 固定参考点名称，如 `PREVIOUS DOSE`、`PREVIOUS MEAL` |
-| EGRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | `EGTPTREF` 所指定参考点的日期/时间 |
-
-### 3.5 易混变量补充说明
-
-- **`EGTESTCD` vs `EGTEST`**：短名/长名一对。注意心电图有**两套 CT**：常规 10 秒心电图用 `(EGTESTCD)`/`(EGTEST)`，Holter 用 `(HETESTCD)`/`(HETEST)`。不能把 Holter 的代码塞进常规心电图的 codelist，反之亦然。
-- **`EGORRES` vs `EGSTRESC` vs `EGSTRESN`**：原值/标准字符/标准数值三件套。原文示例中 PR 间期收集为 `0.15 sec`，标准化为 `150 msec`：`EGORRES = 0.15`、`EGORRESU = sec`、`EGSTRESC = 150`、`EGSTRESN = 150`、`EGSTRESU = msec`。**单位换算必须在这三件套里体现**，不能只改 `EGORRESU` 不改值。
-- **`EGORRESU` vs `EGSTRESU`**：原单位 vs 标准单位。心电图间期常见原单位是 `sec`，标准单位是 `msec`；心率常用 `beats/min`，两边通常一致。
-- **`EGCAT` 的取值**：原文示例用 `MEASUREMENT`（如心率）、`INTERVAL`（如 PR/QRS/QT/QTc）、`FINDING`（如房颤、左室肥厚）。它不是必填，但强烈建议填，便于按层分析。
-- **`EGPOS`**：体位是 Record Qualifier，不是 Timing；`SUPINE`（仰卧）最常见。体位变化会影响心率/间期，必须记录。
-- **`EGBEATNO` vs `EGREPNUM`**：`EGBEATNO` 是“第几个心搏”，用于逐搏数据；`EGREPNUM` 是“同一项目的第几次重复”，用于同一时间窗内的重复测量/多个 10 秒片段。两者用途不同，不要混用。v3.4 把 `EGBEATNO` 的角色由 Variable Qualifier 调整为 **Identifier**（它是逐搏记录的身份/定位键），define 里要按新角色写。
-- **`EGCLSIG` vs SUPPEG**：v3.4 新增标准变量 `EGCLSIG`（Clinically Significant, Collected），用来承载判读者**采集到的**“是否有临床意义”判断（`Y`/`N`/空），与 `EGEVAL` 配套。它回答“这份心电图/这个发现临床上重不重要”，不是派生字段；申办方自行推导的显著性仍应放 ADaM 或 SUPPEG 并说明来源。不要再用“临床意义只能进 SUPPEG”的 3.3 旧做法。
-- **`EGREFID` vs `EGXFN`**：原文明确：`EGREFID` 存心电图的标识（如 UUID），`EGXFN` 存心电波形文件的文件名与路径。前者是“身份证号”，后者是“文件在哪”。
-- **`EGMETHOD` vs `EGLEAD`**：`EGMETHOD` 是“用什么方法”（如 `12 LEAD STANDARD`），`EGLEAD` 是“这个测量取自哪个导联”（如 `LEAD II`）。一份 12 导联心电图可以所有记录共用同一个 `EGMETHOD`，但不同测量的 `EGLEAD` 可能不同。
-- **`EGEVAL` vs `EGEVALID`**：`EGEVAL` 是角色（研究者/委员会/厂商），`EGEVALID` 是在同一角色下区分具体评估者（如判读医生 1、判读医生 2）。
-- **`EGLOBXFL` vs `EGBLFL`**：`EGLOBXFL` 是“给药前最后一次观测”，是 Exp；`EGBLFL` 是“基线标志”，是 Perm，且原文说明它保留是为向后兼容，正式基线在 ADaM。
-- **`EGDRVFL`**：派生记录标 `Y`。原文特别说明：如果 QTcF/QTcB 是申办方自己算的，`EGDRVFL = Y` 且 `EGORRES` 为空；如果是从中心实验室/厂商直接收到的，值放 `EGORRES`，`EGDRVFL` 为空。
-
-> **零基础提示：QTc 是什么？为什么有 QTcB 和 QTcF 两个？**
-> QT 间期是心室“放电到复极完成”的时间，会随心率的快慢而变化。为了让不同心率下的 QT 可比，需要按心率做校正，得到 **QTc（corrected QT）**。常见两种校正公式：
-> - **Bazett 公式（QTcB）**：`QTcB = QT / √RR`，对应 `EGTESTCD = QTCBAG`、`EGTEST = QTcB Interval, Aggregate`；
-> - **Fridericia 公式（QTcF）**：`QTcF = QT / ∛RR`，对应 `EGTESTCD = QTCFAG`、`EGTEST = QTcF Interval, Aggregate`。
-> 原文明确：QT 校正方法通过检验名称的受控术语表达，不能只写一个 `QTC` 了事。不同公式结果不同，必须用不同的 `EGTESTCD` 区分。
+> [!important] EG 与 VS 的一个关键 Core 差异
+> 在 VS 中，结果五件套全都是 `Exp`；而在 EG 中，**只有 `EGORRES` 和 `EGSTRESC` 是 `Exp`**，**`EGORRESU`、`EGSTRESN`、`EGSTRESU` 都是 `Perm`**（因 EG 包含大量定性异常与整体解释记录）。
 
 ---
 
-## 4. 关键派生规则
+## 3. 44 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：每做一次心电图、每产生一个可报告的项目，就建一条记录。没有结果的项目不要建“空行”，除非是要表达“没做”（`EGSTAT = NOT DONE`）。原文逐搏示例明确说：“If there is no result to be reported, then the row would not be included.”
-2. **`EGTESTCD`/`EGTEST` 的选择**：常规 10 秒心电图用 `(EGTESTCD)`/`(EGTEST)`，Holter 用 `(HETESTCD)`/`(HETEST)`。聚合结果用 `...AG`（如 `PRAG`、`QRSAG`、`QTAG`、`QTCFAG`），逐搏结果用 `...SB`/`...SM`（如 `PRSB`、`QRSSB`、`RRSM`）。代码必须来自对应 codelist，且短名/长名一一对应。
-3. **`EGORRES` 的填写**：按设备/中心实验室返回的原样填写。数值结果保留原始精度与单位（如 `0.151` sec）；文字结果保留原始表述（如 `ATRIAL FIBRILLATION`）。不要在这里做单位换算。
-4. **`EGSTRESC`/`EGSTRESN` 的标准化**：把 `EGORRES` 转成标准单位/标准表述。间期通常统一到 `msec`：`0.15 sec → 150 msec`；文字同义词统一（`NONE`/`NEG`/`NEGATIVE` → `NEGATIVE`）。若标准结果是数值，写入 `EGSTRESN`；文字结果只写 `EGSTRESC`。
-5. **`EGORRESU`/`EGSTRESU` 的统一**：单位必须来自 `(UNIT)`。同一项目在全库内应使用一致的标准单位（如所有间期用 `msec`），否则跨受试者汇总会出错。
-6. **`EGCAT` 的分层**：测量类用 `MEASUREMENT`，间期类用 `INTERVAL`，异常发现类用 `FINDING`。整体解释 `INTP` 可放 `FINDING` 或不填 `EGCAT`，按项目约定统一即可，但不要一份研究里两种做法混用。
-7. **`EGPOS` 的记录**：体位必须记录（常见 `SUPINE`）。如果同一访视先仰卧后站立做了两次心电图，要分别记录，并用 `EGTPT`/`EGREPNUM` 或时间区分。
-8. **`EGMETHOD`/`EGLEAD` 的记录**：`EGMETHOD` 写方法（如 `12 LEAD STANDARD`），`EGLEAD` 写测量导联（如 `LEAD II`）。不要把所有导联信息都塞进 `EGMETHOD`，也不要把方法写进 `EGLEAD`。
-9. **`EGREFID` 的使用**：对于非逐搏的聚合结果，原文要求为每一份唯一心电图填 `EGREFID`，以便把 SDTM 数据与心电图仓库中的实际波形匹配。逐搏结果通常没有仓库标识，可不填。
-10. **`EGXFN` 的使用**：当提交心电波形文件时，`EGXFN` 填文件名与路径；不提交波形文件时留空。它和 `EGREFID` 是“标识 + 文件位置”的搭配。
-11. **QTc 的派生**：`QTCBAG`/`QTCFAG` 若由申办方根据 `QTAG` 和 `RRAG` 计算，则 `EGDRVFL = Y`、`EGORRES` 留空，派生值写 `EGSTRESC`/`EGSTRESN`；若由中心实验室直接返回，则值写 `EGORRES`，`EGDRVFL` 留空。原文对此有明确说明，不能两种做法混着来。
-12. **`EGREPNUM` 的使用**：同一时间点/同一访视内，同一项目重复测量多次（如从连续记录中提取多个 10 秒片段）时，用 `EGREPNUM` 编号。它只解决“重复”的唯一性，不表示时间顺序。
-13. **`EGBEATNO` 的使用**：逐搏数据用 `EGBEATNO` 标识心搏序号。原文示例中第一个心搏没有 RR 测量，因为前面没有可用于计算 RR 的 R 波；这种情况就不建 RR 行，而不是建空行。
-14. **`EGSTAT = NOT DONE` 的处理**：计划做但没做（设备故障、受试者拒绝）时，建一条 `EGSTAT = NOT DONE` 的记录，`EGREASND` 写原因，结果类变量留空。有结果时 `EGSTAT` 必须为空。
-15. **`EGDTC`/`EGDY`**：`EGDTC` 是检查时间，ISO 8601；`EGDY` 是相对 `RFSTDTC` 的研究日，规则同其他域（无 0）。逐搏数据的 `EGDTC` 可以是该心搏的时间（原文示例精确到 0.1 秒）。
-16. **时间点变量**：`EGTPT`/`EGTPTNUM`/`EGELTM`/`EGTPTREF`/`EGRFTDTC` 用于描述“相对某个参考点的计划时间”。例如“末次给药后 1 小时”：`EGTPT = 1 HR`、`EGTPTNUM = 1`、`EGELTM = PT1H`、`EGTPTREF = PREVIOUS DOSE`、`EGRFTDTC` = 给药时间。
-17. **`EGEVAL`/`EGEVALID` 的使用**：研究者判读填 `EGEVAL = INVESTIGATOR`；心脏病学家复核填 `EGEVAL = CARDIOLOGIST` 或使用 `EGEVALID` 区分具体医生；中心实验室自动判读可填 `VENDOR`。只有主观判读才需要，机器测量值不需要。
-18. **`EGLOBXFL` 的派生**：在 `RFXSTDTC` 之前、同一 `EGTESTCD` 的最后一条非缺失记录标 `Y`。它是操作性派生指标，不是“基线”本身；基线用 `EGBLFL` 或 ADaM。
-19. **整体解释的处理**：`EGTESTCD = INTP`/`EGTEST = Interpretation` 记录“整份心电图是正常还是异常”的结论，`EGORRES`/`EGSTRESC` 用 `NORMAL`/`ABNORMAL` 等文字。解释通常由研究者或心脏病学家做出，用 `EGEVAL` 说明角色；同一份心电图有两位判读者时，用 `EGGRPID` 分组、用 `EGEVAL`/`EGEVALID` 区分，不要合并成一条。
-20. **临床意义的处理（v3.4）**：v3.4 起 `EGCLSIG` 是 EG 的标准 Record Qualifier，用于记录**采集到的**临床意义（`Y`/`N`/空），通常与 `EGEVAL`/`EGEVALID` 配套。若显著性不是采集值而是申办方按规则推导的，应放 ADaM 或 SUPPEG 并在 define 说明；不要把两种来源混在 `EGCLSIG` 里。`EGCLSIG` 也不应替代 `EGORRES`/`EGSTRESC`——它只回答“是否有临床意义”，不回答“结果是什么”。
-21. **`EGCLSIG` 的取值**：用 `(NY)` 的 `Y`/`N`，未采集留空；不要写 `YES`/`NO`/`CLINICALLY SIGNIFICANT`。同一发现若有两位判读者各自判断临床意义，应按评价者分记录（`EGEVAL`/`EGEVALID` 区分），而不是把两个结论塞进一行。
+> Excel 直接复制粘贴：[EG_Variables_IG34.csv](../11_Spec模板库/EG_Variables_IG34.csv)（UTF-8 with BOM，含 44 标准变量 + 3 允许追加变量）。
 
----
+### 3.1 官方物理顺序 44 标准变量逐字规范表
 
-## 5. 与其他域的关系
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 核实细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `EG` | Identifier | **Req** | Assigned | 固定填 `"EG"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 |
+| 4 | `SPDEVID` | Sponsor Device Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方定义的设备标识。 |
+| 5 | `EGSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号。 |
+| 6 | `EGGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将相关记录分组（如 Ex2 双评阅者对比）。 |
+| 7 | `EGREFID` | ECG Reference ID | Char | — | Identifier | Perm | Vendor / Assigned | 唯一心电图追踪号（如 UUID、`334PT89`）；**聚合结果预期必填**以关联仓库波形。 |
+| 8 | `EGSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 行号。 |
+| 9 | `EGBEATNO` | ECG Beat Number | **Num** | — | **Identifier** | Perm | Vendor / Assigned | **v3.4 Role 升级**：由 Variable Qualifier 改为 **`Identifier`**（对齐 SDTM v2.0）；逐搏数据标识第几个心搏。 |
+| 10 | `EGTESTCD` | ECG Test or Examination Short Name | Char | `(EGTESTCD)(HETESTCD)` | **Topic** | **Req** | Vendor / CRF | ≤8 字符；两套表：常规 `C71153`、Holter `C120523`。 |
+| 11 | `EGTEST` | ECG Test or Examination Name | Char | `(EGTEST)(HETEST)` | Synonym Qualifier | **Req** | Vendor / CRF | ≤40 字符；两套表：常规 `C71152`、Holter `C120524`。 |
+| 12 | `EGCAT` | Category for ECG | Char | `*` | Grouping Qualifier | Perm | Assigned / Vendor | 常用：`MEASUREMENT`、`INTERVAL`、`FINDING`。 |
+| 13 | `EGSCAT` | Subcategory for ECG | Char | `*` | Grouping Qualifier | Perm | Assigned / Vendor | 对 `EGCAT` 的进一步细分。 |
+| 14 | `EGPOS` | ECG Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | CRF / Vendor | 体位（`C71148`）：`SUPINE`/`STANDING`/`SITTING`。 |
+| 15 | `EGORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | Vendor / CRF | 原始结果（如 `62`、`0.151`、`ATRIAL FIBRILLATION`）。申办方派生记录可空。 |
+| 16 | `EGORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（`C71620`），如 `sec`、`msec`、`beats/min`。 |
+| 17 | `EGSTRESC` | Character Result/Finding in Std Format | Char | `(EGSTRESC)(HESTRESC)(NORMABNM)` | Result Qualifier | Exp | Derived / Vendor | 标准化字符结果。**三套表**：常规异常 `C71150`、Holter 异常 `C120522`、整体解释/通用 `C101834`。 |
+| 18 | `EGSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准单位数值结果（仅数值型填写）。 |
+| 19 | `EGSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived / Assigned | 标准单位（`C71620`），间期常用 `msec`。 |
+| 20 | `EGSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 仅填 `NOT DONE` 或空。`EGORRES` 有值时必空。 |
+| 21 | `EGREASND` | Reason ECG Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未做原因，与 `EGSTAT = NOT DONE` 配套。 |
+| 22 | `EGXFN` | ECG External File Path | Char | — | Record Qualifier | Perm | Vendor / Assigned | 外部心电波形文件的文件名与路径（如 XML 波形）。 |
+| 23 | `EGNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 中心实验室/供应商名称。 |
+| 24 | `EGMETHOD` | Method of Test or Examination | Char | `(EGMETHOD)` | Record Qualifier | Perm | Vendor / CRF | 检查方法（`C71151`）。官方提交值 **`12 LEAD STANDARD`**（空格无连字符）。 |
+| 25 | `EGLEAD` | Lead Location Used for Measurement | Char | `(EGLEAD)` | Record Qualifier | Perm | Vendor / CRF | 测量导联（`C90013`）。⚠️ 官方提交值为**罗马数字**（`LEAD I`、`LEAD II`、`LEAD aVR`、`LEAD V1`）。 |
+| 26 | `EGLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`，其余空。 |
+| 27 | `EGBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；统计权威基线在 ADaM。 |
+| 28 | `EGDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标 `Y`（如申办方计算的 QTcB/QTcF，此时 `EGORRES` 可空）；**厂商直接返回的值留空**。 |
+| 29 | `EGEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 主观判读角色（`C78735`）：`INVESTIGATOR`/`CARDIOLOGIST`/`VENDOR`；机器采集或派生数据留空。 |
+| 30 | `EGEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | CRF / Vendor | 区分同角色多位评估者（**`C96777`**），如 `RADIOLOGIST 1`/`2`。 |
+| 31 | `EGCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF / Vendor | **v3.4 新增标准变量**。采集到的临床意义判断（`Y`/`N`/空），详见 **Section 4.5.5** 与 Ex1。 |
+| 32 | `EGREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | Vendor / Assigned | 同一时间窗/时点内同一项目的重复序号（如三次重复 1/2/3）。 |
+| 33 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，用于排序。 |
+| 34 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的访视名称。 |
+| 35 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 计划访视研究日（整数）。 |
+| 36 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 评估所属元素在臂内的计划顺序。 |
+| 37 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）。 |
+| 38 | `EGDTC` | Date/Time of ECG | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF / Vendor | 检查日期时间（ISO 8601）；逐搏可精确至小数秒（如 `2014-02-11T14:32:12.3`）。 |
+| 39 | `EGDY` | Study Day of ECG | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 |
+| 40 | `EGTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时点名称，如 `Start`、`5 min post`、`1 HR`。 |
+| 41 | `EGTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned | `EGTPT` 数值排序版。 |
+| 42 | `EGELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned | 相对 `EGTPTREF` 的计划经过时长（如 `-PT15M`、`PT8H`）。 |
+| 43 | `EGTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned | 固定参考点名称，如 `PREVIOUS DOSE`。 |
+| 44 | `EGRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | 参考点实际日期时间（ISO 8601）。 |
 
-- **与 [[DM_人口学]]**：`USUBJID` 必须存在于 DM；`EGDY` 依赖 `RFSTDTC`；`EGLOBXFL` 依赖 `RFXSTDTC`。DM 的 `ARMCD`/`ACTARMCD` 可用于分层分析。
-- **与 [[VS_生命体征]]**：这是最容易混的邻居。VS 的 `VSHR`（心率）来自生命体征测量；EG 的 `EGHRMN`（ECG Mean Heart Rate）来自心电图设备。两者可以在同一访视都有值，但来源不同、用途不同。**不要因为数值接近就把二者合并**，也不要只交一个。
-- **与 [[LB_实验室检查]]**：心肌损伤标志物（肌钙蛋白、CK-MB）在 LB；心电图改变在 EG。两者常一起支持心脏安全性分析，但域边界清晰。
-- **与 [[AE_不良事件]]**：心电图异常若被判定为不良事件（如“房颤”“QT 间期延长”），AE 记录事件本身（`AETERM`、`AESTDTC`、`AESEV`、`AESER`），EG 记录检查结果（`EGTESTCD`、`EGORRES`）。两者可以用 [[RELREC_记录关系]] 关联，但不要互相复制。
-- **与 [[CE_临床事件]]**：心血管临床事件（心肌梗死、卒中）进 CE；EG 只提供心电图证据。
-- **与 [[SUPP_补充限定]]（SUPPEG）**：v3.4 起“临床意义”由标准变量 `EGCLSIG` 承载，不再默认放 SUPPEG。只有 `EGCLSIG` 装不下的判读备注、设备型号等非标信息才进 SUPPEG；若某项目仍沿用 3.3 的 SUPPEG（`QNAM = EGCLSIG`），升级时应迁回标准变量并清理重复。
-- **与 [[RELREC_记录关系]]**：当需要把某条 EG 异常记录与某条 AE、某条临床事件关联时，用 RELREC。原文示例用 `EGGRPID` 做组内关联，但跨域关联仍应使用 RELREC。
-- **与 QT 域**：若研究使用 ECG QT Correction Model Data（QT）域，EG 的 `QTCIAG1`/`QTCIAG2` 等自定义校正代码要与 QT 域的模型参数对应，且在研究层面统一约定含义。原文要求申办方清楚记录每个 `EGTESTCD` 代表什么。
-- **与参考范围/额外变量**：EG 变量表没有 `EGORNRLO`/`EGORNRHI`/`EGNRIND`；若项目收集了心电图的参考范围，可按原文 Assumption 增加这些变量，并用 `EGNRIND` 表示 `HIGH`/`LOW`。原文同时说明，EG 一般不用 `--MODIFY`、`--BODSYS`、`--SPEC`、`--SPCCND`、`--FAST`、`--SEV`，且**不建议使用 `--LOINC`**。
-- **与 [[CO_评论]]**：对心电图的自由文本评论放 CO，不要塞进 `EGORRES`。
+### 3.2 允许追加的 3 个参考范围变量（Assumption 8）
 
----
-
-## 6. 完整示例记录
-
-下面演示受试者 `ABC-001-001` 在访视 1（基线）做的一份 12 导联心电图：心率、PR、QRS、QT、派生的 QTcF，以及整体解释。假设 `RFSTDTC = 2024-03-01`，心电图时间为 2024-03-01 09:00，因此 `EGDY = 1`。
-
-| STUDYID | DOMAIN | USUBJID | EGSEQ | EGREFID | EGTESTCD | EGTEST | EGCAT | EGPOS | EGORRES | EGORRESU | EGSTRESC | EGSTRESN | EGSTRESU | EGMETHOD | EGLEAD | EGDRVFL | EGEVAL | EGCLSIG | VISITNUM | VISIT | EGDTC | EGDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | EG | ABC-001-001 | 1 | ECG-0001 | EGHRMN | ECG Mean Heart Rate | MEASUREMENT | SUPINE | 62 | beats/min | 62 | 62 | beats/min | 12 LEAD STANDARD | LEAD II | | | | 1 | BASELINE | 2024-03-01T09:00 | 1 |
-| ABC-001 | EG | ABC-001-001 | 2 | ECG-0001 | PRAG | PR Interval, Aggregate | INTERVAL | SUPINE | 0.16 | sec | 160 | 160 | msec | 12 LEAD STANDARD | LEAD II | | | | 1 | BASELINE | 2024-03-01T09:00 | 1 |
-| ABC-001 | EG | ABC-001-001 | 3 | ECG-0001 | QRSAG | QRS Duration, Aggregate | INTERVAL | SUPINE | 0.10 | sec | 100 | 100 | msec | 12 LEAD STANDARD | LEAD II | | | | 1 | BASELINE | 2024-03-01T09:00 | 1 |
-| ABC-001 | EG | ABC-001-001 | 4 | ECG-0001 | QTAG | QT Interval, Aggregate | INTERVAL | SUPINE | 0.40 | sec | 400 | 400 | msec | 12 LEAD STANDARD | LEAD II | | | | 1 | BASELINE | 2024-03-01T09:00 | 1 |
-| ABC-001 | EG | ABC-001-001 | 5 | ECG-0001 | QTCFAG | QTcF Interval, Aggregate | INTERVAL | SUPINE | | | 430 | 430 | msec | 12 LEAD STANDARD | LEAD II | Y | | | 1 | BASELINE | 2024-03-01T09:00 | 1 |
-| ABC-001 | EG | ABC-001-001 | 6 | ECG-0001 | INTP | Interpretation | FINDING | SUPINE | NORMAL | | NORMAL | | | 12 LEAD STANDARD | | | PRINCIPAL INVESTIGATOR | N | 1 | BASELINE | 2024-03-01T09:00 | 1 |
-
-**这个例子在演示什么**：
-
-- 行 1：心率是测量值，`EGCAT = MEASUREMENT`，单位 `beats/min`，原值与标准值一致。
-- 行 2–4：PR、QRS、QT 三个间期原始收集单位是 `sec`，标准单位统一为 `msec`，所以 `EGSTRESC`/`EGSTRESN` 分别是 160、100、400，体现“原值→标准值”的单位换算。
-- 行 5：QTcF 是申办方根据 QT 和 RR 派生出来的，因此 `EGORRES` 为空、`EGDRVFL = Y`，派生值 430 写在 `EGSTRESC`/`EGSTRESN`。这正是原文强调的处理方式。
-- 行 6：整体解释 `INTP`，结果是 `NORMAL`，`EGEVAL = PRINCIPAL INVESTIGATOR` 表示由主要研究者判读；`EGCLSIG = N` 表示该判读被采集为“无临床意义”（v3.4 标准变量）。若本行是“房颤”等异常发现且判读者认为有临床意义，则应填 `EGCLSIG = Y`，并在该发现行上同样标 `EGEVAL`。
-- 六条记录共用 `EGREFID = ECG-0001` 和 `EGDTC`，审阅者可以据此判断它们来自同一份心电图；`EGSEQ` 保证唯一。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`EGTESTCD` 不在对应 codelist**：把 Holter 代码写进常规心电图，或自造 `QT`、`HR` 之类。P21 常见提示大意是“值不在 codelist EGTESTCD/HETESTCD 中”。必须按数据类型选对 codelist。
-2. **`EGTESTCD` 与 `EGTEST` 不匹配**：如 `QTCFAG` 配 `QTcB Interval, Aggregate`。短名/长名必须一一对应，QTcB 与 QTcF 不能混。
-3. **单位换算只改单位不改数值**：`EGORRES = 0.16 sec`，却把 `EGSTRESC` 也写成 `0.16`、`EGSTRESU = msec`。标准值应换算为 160。
-4. **`EGSTRESC` 为空但 `EGORRES` 有值**：`EGSTRESC` 是 Exp，必须填；常见于只映射原值。
-5. **`EGSTRESN` 填了文字结果**：如把 `ATRIAL FIBRILLATION` 塞进数值变量。文字结果只放 `EGSTRESC`。
-6. **`EGSTAT = NOT DONE` 却有结果**：两者互斥；有结果时 `EGSTAT` 必须为空。
-7. **`EGREASND` 单独出现**：没有 `NOT DONE` 却填原因。
-8. **派生 QTc 的处理不一致**：申办方自己算的 QTcF 却填了 `EGORRES` 且 `EGDRVFL` 为空；或中心实验室返回的值却标 `EGDRVFL = Y`。原文对两种来源有明确区分。
-9. **`EGDRVFL = Y` 但 `EGORRES` 有值**：原文说派生记录的 `EGORRES` 可以为空；若同时有原值和派生值，需确认是否应拆成两条记录，不能含混。
-10. **`EGDTC` 非 ISO 8601**：写成 `2024/03/01 09:00`、`01-MAR-2024`。逐搏时间也要符合 ISO 8601（可带小数秒）。
-11. **`EGDY` 算成 0 或差一天**：`EGDTC = RFSTDTC` 时应为 1。
-12. **`EGSEQ` 重复**：同一 `USUBJID` 内两条记录 `EGSEQ` 相同。P21 常见提示大意是“--SEQ 在受试者内不唯一”。
-13. **`USUBJID` 不在 DM 中**：P21 常见提示大意是“USUBJID 不在 DM 中”。
-14. **（v3.4）临床意义仍写进 SUPPEG**：`EGCLSIG` 在 v3.4 已是 EG 标准变量，直接放 EG 行（`Y`/`N`/空）即可；把采集到的临床意义继续塞 SUPPEG，会造成同一信息两处表达、分析困难。
-15. **`EGLEAD`/`EGMETHOD` 混用**：把 `12 LEAD STANDARD` 写进 `EGLEAD`，或把 `LEAD II` 写进 `EGMETHOD`。
-16. **`EGEVAL` 填了姓名/日期**：它是 `(EVAL)` 角色代码，不是人名也不是日期。
-17. **逐搏数据缺 `EGBEATNO`**：同一份记录里多个心搏无法区分，导致 `EGSEQ` 之外没有业务唯一性。
-18. **重复测量缺 `EGREPNUM`**：同一时间点多个 10 秒片段无法区分，审阅者会误以为是重复录入。
-19. **（v3.4）仍按 3.3 的 43 变量表建 spec**：漏掉 `EGCLSIG`，临床意义没有标准落点；define 与数据集都要补这一列。
-20. **（v3.4）`EGCLSIG` 取值不规范**：写成 `YES`/`NO`、`CLINICALLY SIGNIFICANT` 或把文字结论塞进去；应为 `(NY)` 的 `Y`/`N` 或空。
-21. **（v3.4）`EGBEATNO` 的角色仍写成 Variable Qualifier**：v3.4 已改为 Identifier，define 的 Role 属性必须同步；否则元数据与 IG 不一致。
+| 允许追加变量 | Label | Type | Role | 插入位置与说明 |
+|---|---|---|---|---|
+| `EGORNRLO` | Reference Range Lower Limit in Orig Unit | Char | Variable Qualifier | `EGSTRESU` 之后、`EGSTAT` 之前；原始单位正常下限 |
+| `EGORNRHI` | Reference Range Upper Limit in Orig Unit | Char | Variable Qualifier | `EGORNRLO` 之后；原始单位正常上限 |
+| `EGNRIND` | Reference Range Indicator | Char | Variable Qualifier | `EGORNRHI` 之后；`(NRIND)` 如 `HIGH`/`LOW` |
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 4. 受控术语（CT）要点与速查链接
 
-**v3.4 基线**：EG 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 Findings 域，`eg.xpt`，结构为“每心电图观察 × 每重复 × 每时间点一行，或每观察 × 每心搏 × 每访视一行”，Key 为 `STUDYID, USUBJID, EGTESTCD, VISITNUM, EGTPTREF, EGTPTNUM`，共 **44 个变量**（v3.3 为 43 个）。
+详见 [[CT_VS_EG_PE_体征心电体格]] 及 [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)：
 
-| 变化 | v3.3 | v3.4 | 影响 |
+- **常规测试项**：`(EGTESTCD)` `C71153` / `(EGTEST)` `C71152` — 注意心电平均心率官方短名是 **`EGHRMN`**（勿写 `EGHRMEAN`）。
+- **Holter 独立套表**：`(HETESTCD)` `C120523` / `(HETEST)` `C120524` / `(HESTRESC)` `C120522`。
+- **结果三套表**：`(EGSTRESC)` `C71150`（异常/节律）、`(HESTRESC)` `C120522`（Holter 异常）、`(NORMABNM)` `C101834`（封闭表：`NORMAL`/`ABNORMAL`/`INDETERMINATE`，用于 `INTP`）。
+- **方法与导联**：`(EGMETHOD)` `C71151`（`12 LEAD STANDARD` 空格无连字符）；`(EGLEAD)` **`C90013`**（罗马数字 `LEAD I`、`LEAD II`、`LEAD aVR`、`LEAD V1`–`V6`）。
+- **评估者**：`(EVAL)` `C78735`；`(MEDEVAL)` **`C96777`**。
+
+---
+
+## 5. IG 3.4 官方 11 条 Assumptions 精讲（PDF p.188–189）
+
+| 编号 | 主题 | 核心规则与 Spec 落地要求 |
+|---|---|---|
+| **1** | `EGREFID` vs `EGXFN` | `EGREFID` 存心电图唯一追踪号（如 UUID）；`EGXFN` 存外部心电波形文件的文件名与路径。 |
+| **2 / 2.a** | 两套 CT 与 **ECG Codetable** | 常规 10 秒与 Holter 使用各自独立的测试和结果代码表；**2.a（v3.4 新增）**：部分异常测试项与响应代码表的绑定见官方 **ECG codetable**。 |
+| **3** | 聚合结果必填 `EGREFID` | 对非逐搏的聚合参数记录（如 `QTAG`/`RRAG`/`PRAG`/`QRSAG`），每份唯一心电图**预期填 `EGREFID`** 以匹配仓库波形。 |
+| **4** | 逐搏记录无 `EGREFID` | 逐搏测量不单独存波形于仓库，因此通常无 `EGREFID`。 |
+| **5** | QT 校正公式区分 | 用受控术语区分：`QTCFAG`（Fridericia：`QT / ∛RR`）、`QTCBAG`（Bazett：`QT / √RR`）。 |
+| **6** | `EGBEATNO` | 逐搏记录中用于区分第几个心搏（v3.4 Role 为 **`Identifier`**）。 |
+| **7** | `EGREPNUM` | 同一时间窗/时点内多次重复测量/多个片段时用于区分重复编号。 |
+| **8** | 参考范围与 `EGCLSIG` | 可加 `EGORNRLO`/`EGORNRHI`/`EGNRIND`；采集到的临床意义放 **`EGCLSIG`**（引用 **Section 4.5.5** 及 Ex1）。 |
+| **9** | **派生 vs 厂商返回 QTc** | **申办方自行计算**的 `QTCFAG`/`QTCBAG` → **`EGDRVFL = "Y"`、`EGORRES` 留空**；**中心实验室/厂商直接返回**的 → 值放 **`EGORRES`、`EGDRVFL` 留空**。 |
+| **10** | 与 `QT` 域联用 | 自定义个体校正模型代码（如 `QTCIAG1`、`QTCIAG2`）须在研究层面统一定义并在 Define-XML 文档中写清含义。 |
+| **11** | 不常用限定词与 **`--LOINC`** | 一般不用 `--MODIFY`、`--BODSYS`、`--SPEC`、`--SPCCND`、`--FAST`、`--SEV`；且**不建议使用 `--LOINC`**。 |
+
+> [!warning] IG 3.4 原文 2 处容易踩坑的举例笔误
+> 1. **EG Notes p.187**：`EGMETHOD` 举例 `"12-LEAD STANDARD"`（带连字符），而 CT `C71151` 与 Example 3/4 实际提交值为 **`"12 LEAD STANDARD"`**（空格无连字符）。
+> 2. **EG Notes p.187**：`EGLEAD` 举例 `"LEAD 1", "LEAD 2"`（阿拉伯数字），而 CT `C90013` 与 Example 3/4 实际提交值为罗马数字 **`"LEAD I"`, `"LEAD II"`**。
+
+---
+
+## 6. IG 3.4 官方 4 个 Examples 精编（PDF p.189–192）
+
+### Example 1：综合 12 导联（含 `EGCLSIG`、`EGDRVFL`、`TECHQUAL`、`INTP`）
+
+受试者 `XYZ-US-701-002`，`Screening 1`（`2003-04-15T11:58`，`EGDY = -36`），`EGREFID = 334PT89`，`EGXFN = PQW436789-07.xml`。
+
+| Row | EGSEQ | EGTESTCD | EGTEST | EGCAT | EGORRES | EGORRESU | EGSTRESC | EGSTRESN | EGSTRESU | EGDRVFL | EGCLSIG |
+|---:|---:|---|---|---|---|---|---|---:|---|---|---|
+| 1 | 1 | `EGHRMN` | ECG Mean Heart Rate | MEASUREMENT | 62 | beats/min | 62 | 62 | beats/min | | **N** |
+| 2 | 2 | `PRAG` | PR Interval, Aggregate | INTERVAL | **0.15** | **sec** | **150** | **150** | **msec** | | **Y** |
+| 3 | 3 | `QRSAG` | QRS Duration, Aggregate | INTERVAL | 0.103 | sec | 103 | 103 | msec | | |
+| 4 | 4 | `QTAG` | QT Interval, Aggregate | INTERVAL | 0.406 | sec | 406 | 406 | msec | | |
+| 5 | 5 | `QTCBAG` | QTcB Interval, Aggregate | INTERVAL | *(空)* | | 469 | 469 | msec | **Y** | |
+| 6 | 6 | `QTCFAG` | QTcF Interval, Aggregate | INTERVAL | *(空)* | | 446 | 446 | msec | **Y** | |
+| 7 | 7 | `SPRTARRY` | Supraventricular Tachyarrhythmias | FINDING | ATRIAL FIBRILLATION | | ATRIAL FIBRILLATION | | | | |
+| 8 | 8 | `SPRTARRY` | Supraventricular Tachyarrhythmias | FINDING | ATRIAL FLUTTER | | ATRIAL FLUTTER | | | | |
+| 9 | 9 | `STSTWUW` | ST Segment, T wave, and U wave | FINDING | PROLONGED QT | | PROLONGED QT | | | | |
+| 10 | 10 | `CHYPTENL` | Chamber Hypertrophy or Enlargement | FINDING | LEFT VENTRICULAR HYPERTROPHY | | LEFT VENTRICULAR HYPERTROPHY | | | | |
+| 11 | 11 | `TECHQUAL` | Technical Quality | *(空)* | OTHER INCORRECT ELECTRODE PLACEMENT | | OTHER INCORRECT ELECTRODE PLACEMENT | | | | |
+| 12 | 12 | `INTP` | Interpretation | *(空)* | ABNORMAL | | ABNORMAL | | | | |
+
+### Example 2：同一份心电图双评阅者（`EGGRPID` + `EGEVAL`）
+
+| Row | EGSEQ | EGGRPID | EGTESTCD | EGORRES | EGSTRESC | EGLOBXFL | EGEVAL | VISIT | EGDTC |
+|---:|---:|---|---|---|---|---|---|---|---|
+| 1 | 1 | | INTP | NORMAL | NORMAL | | PRINCIPAL INVESTIGATOR | SCREEN I | 2003-11-26 |
+| 2 | 2 | | INTP | ABNORMAL | ABNORMAL | **Y** | PRINCIPAL INVESTIGATOR | SCREEN II | 2003-11-27 |
+| 4 | 4 | **Comp 1** | INTP | ABNORMAL | ABNORMAL | | PRINCIPAL INVESTIGATOR | DAY 15 | 2003-12-12 |
+| 5 | 5 | **Comp 1** | INTP | ABNORMAL | ABNORMAL | | CARDIOLOGIST | DAY 15 | 2003-12-12 |
+
+### Example 3：三次重复 10 秒心电图片段（`EGREPNUM` = 1, 2, 3）
+
+从连续记录中为 `1 HR` 与 `2 HR` 两个计划时点各提取 3 个 10 秒片段（`EGMETHOD = 12 LEAD STANDARD`、`EGLEAD = LEAD II`）：
+
+| Row | EGTESTCD | EGORRES | EGSTRESN | EGSTRESU | EGDTC（首搏时间） | EGTPT | EGREPNUM |
+|---:|---|---:|---:|---|---|---|---:|
+| 1 | `PRAG` | 176 | 176 | msec | `2014-03-22T10:00:21` | `1 HR` | **1** |
+| 5 | `PRAG` | 176 | 176 | msec | `2014-03-22T10:01:35` | `1 HR` | **2** |
+| 9 | `PRAG` | 169 | 169 | msec | `2014-03-22T10:02:14` | `1 HR` | **3** |
+| 13 | `PRAG` | 176 | 176 | msec | `2014-03-22T11:00:21` | `2 HR` | **1** |
+
+*(每片段实际含 `PRAG`、`RRAG`、`QRSAG`、`QTAG` 4 项，共 24 行。)*
+
+### Example 4：Holter 逐搏记录（`EGBEATNO` + 单一心搏 `*SB`/`*SM`）
+
+| Row | EGBEATNO | EGTESTCD | EGTEST | EGORRES | EGSTRESU | EGDTC（精确到 0.1 秒） | 说明 |
+|---:|---:|---|---|---:|---|---|---|
+| 1–2 | **1** | `PRSB` / `QRSSB` | Single Beat | 176 / 97 | msec | `2014-02-11T14:32:12.3` | 第 1 搏无前导 R 波，**不建 `RRSM` 空行** |
+| 3–5 | **2** | `PRSB` / `RRSM` / `QRSSB` | Single Beat / Meas | 176 / 679 / 95 | msec | `2014-02-11T14:32:13.3` | 有前导 R 波，含 `RRSM` |
+| 6–8 | **3** | `PRSB` / `RRSM` / `QRSSB` | Single Beat / Meas | 169 / 661 / 90 | msec | `2014-02-11T15:32:14.2` | 中间干扰间隔 1 小时，因前有不完整搏 R 波故含 `RRSM` |
+
+---
+
+## 7. Spec 撰写与 SAS 编程派生实战
+
+### 7.1 单一心搏 vs 综合测量 & QTc 公式
+
+| 类型 | 常见后缀 | 代表代码 | 用途 |
 |---|---|---|---|
-| 新增变量 | — | `EGCLSIG`（Clinically Significant, Collected，Record Qualifier，Perm，C66742/NY） | 采集到的临床意义成为标准字段，替代“临床意义只能进 SUPPEG”的旧做法 |
-| 删除变量 | — | 无 | — |
-| 角色 | `EGBEATNO` 为 Variable Qualifier | `EGBEATNO` 改为 Identifier | 它是逐搏记录的定位键；define 的 Role 需同步 |
-| 结构/CT | 43 变量；结构同左 | 44 变量；结构不变；`(EGTESTCD)`/`(EGTEST)`、`(HETESTCD)`/`(HETEST)`、`(EGSTRESC)` 随 CT 版本更新 | 按 v3.4 CT 复核常规与 Holter 两套代码、QTc 相关代码 |
+| **综合测量（Aggregate）** | `...AG` | `PRAG`、`QRSAG`、`QTAG`、`RRAG`、`QTCBAG`、`QTCFAG` | 常规 12 导联或 10 秒片段均值 |
+| **单一心搏（Single Beat）** | `...SB` / `...SM` | `PRSB`、`QRSSB`、`QTSB`、`RRSM` | 逐搏记录，须配 `EGBEATNO` |
 
-**从 3.3 升级到 3.4 的动作**：①新增 `EGCLSIG`，把采集到的临床意义从 SUPPEG 迁回标准变量，并保留 `EGEVAL`/`EGEVALID` 说明判读者；②把 `EGBEATNO` 的 Role 改为 Identifier；③按 v3.4 CT 复核 `EGTESTCD`/`EGTEST`、`HETESTCD`/`HETEST` 与 QTc 代码；④更新 define 的 `SDTMIGVER = 3.4`、`SDTMVER = 2.0`，并确认 `EGXFN`/`EGREFID` 与波形文件的对应关系不变。
+- **QTcB（Bazett）**：`QTcB = QT / sqrt(RR / 1000)`（假设 QT、RR 单位均为 `msec`）；
+- **QTcF（Fridericia）**：`QTcF = QT / ((RR / 1000) ** (1/3))`（单位均为 `msec`）。
+
+```sas
+/* 1. 间期单位换算：sec -> msec */
+_val = input(strip(egorres), ?? best.);
+if not missing(_val) then do;
+    if upcase(strip(egorresu)) = 'SEC' then do;
+        egstresn = round(_val * 1000, 1);
+        egstresu = 'msec';
+    end;
+    else do;
+        egstresn = _val;
+        egstresu = egorresu;
+    end;
+    egstresc = strip(put(egstresn, best.));
+end;
+else if not missing(egorres) then do;
+    /* 定性异常或整体解释（如 ATRIAL FIBRILLATION / NORMAL / ABNORMAL）保留于 EGSTRESC */
+    egstresc = upcase(strip(egorres));
+    call missing(egstresn, egstresu);
+end;
+
+/* 2. 申办方自行派生 QTcF 示例（仅当厂商未提供时） */
+if not missing(qt_msec) and not missing(rr_msec) and rr_msec > 0 then do;
+    egtestcd = 'QTCFAG';
+    egtest   = 'QTcF Interval, Aggregate';
+    egorres  = '';    /* 派生记录 EGORRES 留空 */
+    egorresu = '';
+    egdrvfl  = 'Y';   /* 明确标记派生 */
+    egstresn = round(qt_msec / ((rr_msec / 1000) ** (1/3)), 1);
+    egstresc = strip(put(egstresn, best.));
+    egstresu = 'msec';
+end;
+```
+
+> [!tip] 三次重复心电图（Triplicate ECG）与均值
+> 在临床安全性研究中，常在每个计划时点连续测 3 次心电图：`EGREPNUM = 1, 2, 3` 记录三次原始值；若需在 ADaM 统计均值，建议在 **ADaM `ADEG`** 中派生均值分析行（避免在 SDTM 混入过多衍生行）。如方案要求在 SDTM 提交均值，须标 **`EGDRVFL = "Y"`** 且 `EGORRES` 留空。
+
+---
+
+## 8. 跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `EG.USUBJID ⊆ DM.USUBJID`；`EGDY` 依赖 `DM.RFSTDTC`；`EGLOBXFL` 依赖 `DM.RFXSTDTC`。 |
+| [[VS_生命体征]] | `EG.EGHRMN`（ECG 平均心率）≠ `VS.PULSE`/`HR`（床旁生命体征），来源不同，严禁互拷。 |
+| [[AE_不良事件]] / [[CE_临床事件]] | 有临床意义的心电图异常（`EGCLSIG = Y`）若达 AE 标准，应核查 [[AE_不良事件]] 中是否同步上报（可用 [[RELREC_记录关系]] 关联）。 |
+| [[SUPP_补充限定]]（`SUPPEG`） | v3.4 起采集临床意义放标准列 **`EG.EGCLSIG`**，不再放 `SUPPEG`；`SUPPEG` 仅放非标字段。 |
+| [[LB_实验室检查]] | 肌钙蛋白、CK-MB 等心脏标志物与 EG 共同支持心脏安全性评估。 |
+| ADaM `ADEG` | 三次重复均值、基线 `ABLFL`、较基线变化 `CHG`（如 ΔQTcF）、分类阈值（>450/480/500 msec）在 `ADEG` 完成。 |
+
+---
+
+## 9. 常见错误、Pinnacle 21 核查对照与 cSDRG 模板
+
+| P21 方向 / 常见错误 | 触发原因 | 修复方式 / cSDRG 话术 |
+|---|---|---|
+| `CT2001`/`CT2002`（`EGHRMEAN` 不在 CT） | 误写 `EGHRMEAN` | 改用官方 **`EGHRMN`**（`C71153`） |
+| `CT2001`（`LEAD 1`/`LEAD 2` 不在 `C90013`） | 照抄 IG Notes 举例用阿拉伯数字 | 改用罗马数字 **`LEAD I`、`LEAD II`** |
+| `CT2001`（`12-LEAD STANDARD` 不在 `C71151`） | 多写了连字符 | 改为 **`12 LEAD STANDARD`** |
+| `DD0001`（`EGBEATNO` Role 错） | 沿用 v3.3 写成 Variable Qualifier | v3.4 须改为 **`Identifier`** |
+| `EGCLSIG` 放 `SUPPEG` 或填 `YES`/`NO` | 沿用 v3.3 旧做法或未控 CT | 迁入标准列 `EG.EGCLSIG`，仅取 `Y`/`N`/空 |
+| 派生 QTc 未标 `EGDRVFL = Y` 或误填 `EGORRES` | 混淆厂商返回与申办方派生 | 申办方算：`EGDRVFL=Y`、`EGORRES` 空；厂商给：`EGORRES` 填、`EGDRVFL` 空 |
+| 只改 `EGSTRESU = msec` 没把 `0.15` 乘 1000 | 单位换算漏乘系数 | 同步更新 `EGSTRESC`/`EGSTRESN` 为 `150` |
+| 混淆 `EGTESTCD` 与 `HETESTCD` | Holter 测项填进常规码表 | 按数据类型严格分套表 |
+| `EGSTRESC` 遗漏 `(NORMABNM)` 绑定 | Define-XML 未挂 `C101834` | VLM 中将 `INTP` 的 `EGSTRESC` 挂 `NORMABNM`（`C101834`） |
+
+**cSDRG 常见说明模板（QTcF 来源）**：
+> *"Aggregate QTcF values (EGTESTCD='QTCFAG') provided directly by the central ECG vendor are stored in EGORRES with EGDRVFL left blank. Where QTcF was not supplied by the vendor and was calculated by the sponsor from QTAG and RRAG, EGORRES is left blank, EGDRVFL is set to 'Y', and the derived value is stored in EGSTRESC/EGSTRESN."*
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 完整差异清单（Appendix E p.456）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **新增标准变量** | 43 个变量 | 新增 **`EGCLSIG`**（Perm，Record Qualifier，`(NY)`），共 **44 个** | 在 `EGEVALID` 后、`EGREPNUM` 前加入，并将采集临床意义从 `SUPPEG` 迁回 |
+| **`EGBEATNO` Role** | `Variable Qualifier` | **`Identifier`**（对齐 SDTM v2.0） | 同步更新 Variables Spec 与 Define-XML 中 Role 属性 |
+| **Assumption 2.a** | 无 | 新增引用 **ECG codetable** | 核对官方 ECG codetable 中异常测项与响应代码表关联 |
+| **`EGSTRESC` 绑定表** | `(EGSTRESC)`/`(HESTRESC)` | 明确列示三套：**`(EGSTRESC)(HESTRESC)(NORMABNM)`** | Define-XML VLM 区分 `INTP` 与异常项 |
+| **数据结构 / Key** | 不变 | 不变 | TS 更新 `SDTIGVER=3.4`、`SDTMVER=2.0` |
+
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 11. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| `6.3.3 ECG Test Results (EG)` 变量规范表（44 变量） | 185–188 |
+| EG Assumptions 1–11（`EGREFID`/`EGXFN`、ECG codetable、QTc、派生标志、`--LOINC`） | 188–189 |
+| Example 1（综合 12 导联，含 `EGCLSIG`、`EGDRVFL`、`TECHQUAL`、`INTP`） | 189–190 |
+| Example 2（双评阅者 `EGGRPID` + `EGEVAL`） | 190 |
+| Example 3（`EGREPNUM` 3 次 10 秒重复片段） | 190–191 |
+| Example 4（`EGBEATNO` Holter 逐搏记录） | 191–192 |
+| Appendix E（6.3.3 v3.4 变更摘要） | 456 |
+
+---
+
+## 12. 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：SDTMIG v3.4 对 EG 做了哪三项官方修订（Appendix E p.456）？
+> ① 新增 **`EGCLSIG`**（Perm，Record Qualifier，`(NY)`）；② 将 **`EGBEATNO`** 的 Role 从 `Variable Qualifier` 升级为 **`Identifier`**（对齐 SDTM v2.0）；③ 新增 **Assumption 2.a** 引用官方 **ECG codetable**。
+
+> [!question]- 题 2：`EGLEAD` 的 NCI EVS C-Code 是什么？“II 导联”提交值怎么写？
+> C-Code 是 **`C90013`**（注意：**不是 `C71150`**，`C71150` 是 `EGSTRESC`）。正确提交值是罗马数字 **`LEAD II`**（勿写 `LEAD 2`）。
+
+> [!question]- 题 3：中心实验室直接返回的 `QTcF` 与申办方用公式自己算的 `QTcF`，在 `EGORRES` 和 `EGDRVFL` 上有什么区别？
+> 厂商直接返回：**`EGORRES` 填值、`EGDRVFL` 留空**；申办方自行派生：**`EGORRES` 留空、`EGDRVFL = "Y"`**，结果写入 `EGSTRESC`/`EGSTRESN`（Assumption 9）。
+
+> [!question]- 题 4：`EGMETHOD` 官方 CT (`C71151`) 中“标准 12 导联”的正确提交值有没有连字符？
+> **没有连字符**，正确值为 **`12 LEAD STANDARD`**（空格分隔）。
+
+> [!question]- 题 5：EG 中 `EGORRESU`、`EGSTRESN`、`EGSTRESU` 的 Core 属性是什么？与 VS 一样吗？
+> **不一样。** EG 中这三个变量都是 **`Perm`**（只有 `EGORRES`、`EGSTRESC` 是 `Exp`）；而 VS 中结果五件套全都是 `Exp`。
+
+> [!question]- 题 6：“心电图平均心率”的官方 `EGTESTCD` 提交值是什么？为什么不要写 `EGHRMEAN`？
+> 官方提交值是 **`EGHRMN`**（≤6 字符，`C71153`），`EGHRMEAN` 是常见口语/历史别名，不在标准 CT 中。
+
+> [!question]- 题 7：在 Holter 逐搏数据（Example 4）中，为什么第 1 个心搏（`EGBEATNO = 1`）没有 `RRSM` 记录？
+> 因为 RR 间期是当前心搏 R 波与**前一搏** R 波的间隔，第 1 搏前面没有完整 R 波，所以**不建 `RRSM` 空行**。
+
+> [!question]- 题 8：`EGTESTCD = INTP` 时，`EGSTRESC` 绑定哪个代码表？它是不是封闭代码表？
+> 绑定 **`(NORMABNM)`**（**`C101834`**），是**封闭代码表（Extensible = No）**，常用值 `NORMAL` / `ABNORMAL` / `INDETERMINATE`。
 
 ---
 
 ## 相关笔记
 
+- [[CT_VS_EG_PE_体征心电体格]]（配套码表）
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
 - [[VS_生命体征]]
 - [[LB_实验室检查]]
 - [[AE_不良事件]]

@@ -12,7 +12,7 @@ C66781,AGEU,No,DM.AGEU,HOURS,Hours,小时,极早期新生儿。
 C66731,SEX,No,DM.SEX,F,Female,女性,勿写成 Female 或 女。
 C66731,SEX,No,DM.SEX,M,Male,男性,勿写成 Male 或 男。
 C66731,SEX,No,DM.SEX,U,Unknown,未知,仅在确实不知性别时使用。
-C66731,SEX,No,DM.SEX,UNDIFFERENTIATED,Undifferentiated,未分化/双性,罕见，注意全大写完整拼写。
+C66731,SEX,No,DM.SEX,UNDIFFERENTIATED,Undifferentiated,未分化/双性,IG 3.4 出版期 CT 为 UNDIFFERENTIATED；新版 NCI EVS CT 已将 C45908 更新为 INTERSEX，建库按项目锁定 CT 版本为准。
 C74457,RACE,No,DM.RACE,AMERICAN INDIAN OR ALASKA NATIVE,American Indian or Alaska Native,美洲印第安人或阿拉斯加原住民,FDA 五大标准类别之一。
 C74457,RACE,No,DM.RACE,ASIAN,Asian,亚洲人,中国受试者通常归此类。
 C74457,RACE,No,DM.RACE,BLACK OR AFRICAN AMERICAN,Black or African American,黑人或非裔美国人,FDA 五大标准类别之一。
@@ -20,8 +20,8 @@ C74457,RACE,No,DM.RACE,NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER,Native Hawaiian
 C74457,RACE,No,DM.RACE,WHITE,White,白人,勿填 CAUCASIAN。
 C74457,RACE,No,DM.RACE,NOT REPORTED,Not Reported,未报告/拒答,受试者拒答或未报告。
 C74457,RACE,No,DM.RACE,UNKNOWN,Unknown,未知,如难民、收养、无从得知（IG 3.4 新增说明）；原因可存 SUPPDM.RACEREAS。
-C74457,RACE,No,DM.RACE,MULTIPLE,,多种族（IG 占位词）,不在部分版本 C74457 中，触发 P21 CT2002（IG 与 CT 已知冲突，cSDRG 说明）；分项存 SUPPDM.RACE1..n。
-C74457,RACE,No,DM.RACE,OTHER,,其他种族（IG 占位词）,不在部分版本 C74457 中，触发 P21 CT2002（IG 与 CT 已知冲突，cSDRG 说明）；原文存 SUPPDM.RACEOTH。
+C74457 (IG Special),RACE,No,DM.RACE,MULTIPLE,Multiple,多种族（IG 占位词）,IG 3.4 DM 特殊取值（非封闭表 C74457 官方成员），触发 P21 CT2002（cSDRG 说明）；分项存 SUPPDM.RACE1..n。
+C74457 (IG Special),RACE,No,DM.RACE,OTHER,Other,其他种族（IG 占位词）,IG 3.4 DM 特殊取值（非封闭表 C74457 官方成员），触发 P21 CT2002（cSDRG 说明）；原文存 SUPPDM.RACEOTH。
 C66790,ETHNIC,No,DM.ETHNIC,HISPANIC OR LATINO,Hispanic or Latino,西班牙裔或拉丁裔,与 RACE 独立，勿混填。
 C66790,ETHNIC,No,DM.ETHNIC,NOT HISPANIC OR LATINO,Not Hispanic or Latino,非西班牙裔或拉丁裔,与 RACE 独立，勿混填。
 C66790,ETHNIC,No,DM.ETHNIC,NOT REPORTED,Not Reported,未报告/拒答,受试者拒答或未报告。

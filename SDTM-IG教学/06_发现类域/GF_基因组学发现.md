@@ -1,10 +1,15 @@
 ---
 title: GF 基因组学发现（Genomics Findings）
+updated: 2026-12-20
+created: 2026-12-06
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
   - GF
+  - 基因组学
+  - PGx
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -15,349 +20,470 @@ related:
   - "[[BS_生物样本发现]]"
   - "[[BE_生物样本事件]]"
   - "[[RELSPEC_相关样本_v3.4]]"
-  - "[[SUPP_补充限定]]"
-  - "[[RELREC_记录关系]]"
+  - "[[CP_细胞表型发现]]"
+  - "[[IS_免疫原性样本评估]]"
+  - "[[MB_微生物学样本]]"
+  - "[[MS_微生物药敏]]"
+  - "[[MI_显微镜发现]]"
+  - "[[DI_器械标识]]"
   - "[[OI_非宿主生物标识]]"
   - "[[PB_药物基因组生物标志物标识]]"
+  - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
+  - "[[09_DefineXML与Pinnacle21]]"
   - "[[10_版本差异_v3.3与v3.4]]"
-created: 2026-12-06
 ---
 
 # GF 基因组学发现（Genomics Findings）
 
-> 一句话：GF 是基因组学的“化验单”——把受试者（或非宿主生物）的基因型、变异、拷贝数、表达、甲基化、基因编辑等发现，按“一个样本、一个观测、一个发现一行”记下来；它管的是**结果**，不管样本怎么来、怎么处理、怎么衍生。
->
-> 读者定位：零基础。读完能看懂 `gf.xpt` 的 spec，彻底搞清楚 `GFTESTCD`/`GFTEST`/`GFTSTDTL` 的分工，`GFORRES`/`GFSTRESC`/`GFSTRESN` 三件套在基因组数据里为什么和 LB 不一样，`GFSYM`/`GFCHROM`/`GFGENLOC`/`GFPVRID`/`GFGENREF` 这一串“变异身份证”怎么填，以及 `GFSPEC`、`GFMETHOD`、`GFANMETH` 与 BS/BE/RELSPEC 的边界。
->
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）；GF 是 v3.4 新增域，v3.3 没有，差异见第 8 节。
+> [!summary] 定位：写 GF Spec 的单点参考手册（无需再翻 IG 3.4）
+> - **GF（Genomics Findings）** 是 **SDTMIG v3.4（SDTM v2.0）全新引入** 的 Findings 域，**正式替代** 已废弃的 provisional `SDTMIG-PGx` 中的 **`PF`（Pharmacogenomics Findings）** 域。它用于存放宿主（受试者）与非宿主生物（病原体、病毒、寄生虫等）**核酸层面**的结构、功能、进化、定位与编辑相关发现，以及基于核酸推断或预测的蛋白/氨基酸变化。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.4（PDF 第 220–228 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**57 个标准变量逐字规范**、**7 组核心 CT 代码表摘要**、**9 条 Assumptions 精讲与原文勘误**、**5 个官方 Examples 全收录（含肿瘤 SNV+CNV、`DI` 测序面板、ABCG2 胚系基因型、转录组与 `GENESIG`、MSI、以及 `MB+GF+MS+RELREC` 四表联动流感耐药示例）**、**Spec/SAS 实战**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
+> - Excel 可直接复制粘贴的 Spec 模板：[GF_Variables_IG34.csv](../11_Spec模板库/GF_Variables_IG34.csv)（UTF-8 with BOM，57 个官方标准变量）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]、[[RELSPEC_相关样本_v3.4]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-GF（Genomics Findings，基因组学发现）属于 **Findings（发现类）** 域。它记录的是**基因组材料的结构、功能、进化、定位、编辑等方面的发现**，这里的“基因组材料”既可以是**受试者本人**的基因组，也可以是**非宿主生物**（病原体、共生菌、微生物组等，用 `NHOID` 指向 OI）的基因组。
-
-GF 回答的问题包括：
-
-1. **这个受试者/这个样本的基因型是什么**：`*1/*2`、野生型、突变型。
-2. **检出了什么变异**：单核苷酸变异、插入缺失、拷贝数变化、基因融合、结构变异。
-3. **变异落在哪个基因、哪条染色体、哪个位置**：`GFSYM`、`GFCHROM`、`GFGENLOC`、`GFGENSR`。
-4. **这个变异有没有公开编号**：dbSNP 的 rs 号、ClinVar 的 VCV 号、COSMIC 的 COSM 号，填在 `GFPVRID`。
-5. **变异是胚系还是体细胞**：`GFINHERT = GERMLINE`/`SOMATIC`。
-6. **用的是什么参考基因组**：`GFGENREF = GRCh38`，还是某个菌株的参考基因组。
-7. **怎么测的、怎么算的**：`GFMETHOD`（湿实验方法）与 `GFANMETH`（生物信息学分析方法）。
-8. **结果来自哪个样本**：`GFREFID` 指向样本标识，`GFSPEC` 说明材料类型。
-9. **做没做、为什么没做**：`GFSTAT`、`GFREASND`。
-
-**什么时候用 GF：**
-
-- 药物基因组学（PGx）检测：CYP2D6、DPYD、HLA-B 等基因型与代谢表型；
-- 肿瘤体细胞突变检测：EGFR、KRAS、BRCA1/2、MSI、TMB；
-- 胚系遗传病/易感基因检测；
-- 拷贝数变异（CNV）、基因扩增/缺失；
-- 基因表达、DNA 甲基化等表观遗传学发现；
-- 基因编辑（如 CRISPR）后的编辑结果与脱靶分析；
-- 微生物组/病原体全基因组分析（配合 `NHOID` 与 OI）；
-- 需要把 VCF/BAM/FASTQ 等原始文件与可报告发现关联的场景（用 `GFXFN`）。
-
-**什么时候不用 GF（边界）：**
-
-- **样本的采集、处理、储存、运输、销毁等生命周期事件** → v3.4 用 [[BE_生物样本事件]]。
-- **生物样本本身的检查/表征结果**（样本量、浓度、纯度、完整性、细胞活力等） → v3.4 用 [[BS_生物样本发现]]。
-- **样本与样本之间的衍生/等分/混合关系** → v3.4 用 [[RELSPEC_相关样本_v3.4]]。
-- **常规实验室化验**（血常规、生化、尿常规） → [[LB_实验室检查]]；即使样本是 DNA，只要测的是常规生化指标，也不进 GF。
-- **微生物培养、鉴定、药敏** → [[MB_微生物学样本]]、[[MS_微生物药敏]]；GF 只放“基因组层面的发现”。
-- **非宿主生物的分类学身份** → [[OI_非宿主生物标识]]；GF 通过 `NHOID` 引用它，不重复登记分类。
-- **药物基因组生物标志物的“标识/定义”** → [[PB_药物基因组生物标志物标识]]；GF 放检测结果，不放标志物字典。
-- **免疫原性检测**（抗体、ADA、中和抗体） → [[IS_免疫原性样本评估]]。
-- **病理/显微镜形态学** → [[MI_显微镜发现]] 等。
-- **原始测序 reads、比对文件、完整 VCF** → 不作为成千上万行写进 `gf.xpt`，而应放外部文件并用 `GFXFN` 指向；`gf.xpt` 只放**可报告/预设过滤后的发现**。
-
-> **零基础提示：GF 和“基因检测报告”是什么关系？**
-> 可以把 GF 想成把一份基因检测报告“拆成结构化行”：报告上每一条可报告的发现（一个基因型、一个变异、一个拷贝数结论、一个甲基化结论）就是一行；报告上不会逐条列出的几百万条原始变异，留在 VCF/BAM 里，用 `GFXFN` 指过去。**GF 是结论层，不是原始数据层**——这一点决定了它的记录量级、变量设计和审阅方式。
-
-> **零基础提示：GF、BS、BE、RELSPEC 四个域怎么分工？**
-> 用一条样本的“一生”来记：
-> 1. 样本被采集、处理、储存、运输 → **BE**（事件）；
-> 2. 样本本身被检查（浓度、纯度、RIN 值、细胞活力） → **BS**（样本发现）；
-> 3. 样本被等分、衍生、混合（全血→DNA） → **RELSPEC**（样本关系）；
-> 4. 在 DNA 上测出的基因型/变异 → **GF**（基因组发现）。
-> 四者用样本标识（`REFID`）串起来；不要把“DNA 浓度”写进 GF，也不要把“EGFR 突变”写进 BS。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]、[[RELSPEC_相关样本_v3.4]]、[[CP_细胞表型发现]]、[[MB_微生物学样本]]、[[MS_微生物药敏]]、[[DI_器械标识]]、[[OI_非宿主生物标识]]、[[PB_药物基因组生物标志物标识]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 2. 数据结构
+## 1. GF 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准（Assumption 1，PDF p.223）**：GF 记录的是**从核酸（DNA/RNA）直接评估**所得的结构、功能、进化、定位、编辑发现（含由此**推断/预测**的相关蛋白或氨基酸变化，如 `p.D1853N`、`R292K`）以及由此派生的汇总指标（如 Gene Signature、MSI Overall Status）。**直接测定蛋白/氨基酸本身不属于 GF 范围。**
+
+| ✅ 放 GF | ❌ 不放 GF（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `gf.xpt` |
-| 数据集 Label | Genomics Findings（基因组学发现；v3.4 源表标题作 “GF - Findings”，正式 Label 用 Genomics Findings） |
-| 结构（one record per …） | One record per finding per observation per biospecimen per subject（每个受试者的每个生物样本、每个观测、每个发现一行） |
-| Key | `STUDYID, USUBJID, GFTESTCD, GFSPEC, VISITNUM, GFTPTREF, GFTPTNUM` |
-| 是否有 `--SEQ` | **有**，即 `GFSEQ`，Num，Req |
-| 典型记录量级 | 中等偏大：一个样本的可报告发现通常几十到几百行；全研究可达数千到数万行。原始测序数据不进 XPT |
-| 排序 | 建议按 `USUBJID, GFDTC, GFSPEC, GFTESTCD, GFSEQ` |
-| 变量前缀 | `GF` |
-| 变量数 | **57 个**（v3.4 IG 变量表，全部为 v3.4 新增） |
-| 版本声明 | `SDTMIGVER = 3.4`、`SDTMVER = 2.0`（TS 与 define 必须一致） |
+| 单核苷酸变异（`SNV`）、插入缺失（InDel）、拷贝数变异（`CPNUMVAR`）、基因融合、结构变异 | **直接测定的蛋白/氨基酸**指标（如蛋白免疫定量、常规生化）→ [[LB_实验室检查]] 或免疫组化 → [[MI_显微镜发现]] |
+| 药物基因组学（PGx）胚系基因型（如 `ABCG2` `rs2231142`、`CYP2D6`）、体细胞突变 | 样本采集、离心、提取、冻存、运输、销毁等**生命周期事件** → [[BE_生物样本事件]] |
+| RNA 转录组表达水平（fragment count、FPKM/CPM/TPM、log2 差值）与基因特征评分（`GENESIG`） | 样本自身质量与载体属性（DNA 浓度、A260/280、RIN/DIN、体积、活率）→ [[BS_生物样本发现]] |
+| 微卫星不稳定性（`MICRISTB`：整体状态与各不稳定亚区）、肿瘤突变负荷（TMB）、DNA 甲基化、基因编辑 | 样本之间的父子/分装/提取衍生家谱（全血 → DNA）→ [[RELSPEC_相关样本_v3.4]] |
+| 非宿主生物（病原体/病毒）的**基因序列或耐药突变**（必须填 `NHOID`！） | **检出或鉴定活体非宿主生物/病原体**（不论是否用 PCR/NAAT）→ [[MB_微生物学样本]] |
+| 原始测序/变异大文件的外部路径引用（通过 `GFXFN` 指向 `.xml`/`.fastq.gz`/`.csv`/`.vcf`） | 基于基因型推断的**药物敏感性/耐药性表型结论**（SUSCEPTIBLE/RESISTANT）→ [[MS_微生物药敏]] |
+| | 抗体、ADA、中和抗体滴度及细胞因子分泌细胞 → [[IS_免疫原性样本评估]] |
+| | 流式细胞术免疫表型/标志物表达/受体占用 → [[CP_细胞表型发现]] |
 
-**关于 Key 的两点说明（零基础最容易忽略）：**
+### 1.1 非宿主生物检测的三域分工黄金法则（Assumption 2 & Example 5）
 
-1. 官方 Key 用的是 `GFSPEC`（样本材料类型），**不是** `GFREFID`（样本标识）。这意味着“结构定义”只要求到“材料类型 + 测试 + 访视 + 时间点”这一层；但在真实数据里，同一受试者同一时间点可能有两个 DNA 样本、同一测试下有多个变异，所以**实际唯一性要靠 `GFSEQ` 保证**，并建议把 `GFREFID`、`GFSEQID`、`GFPVRID`、`GFCOPYID` 一起纳入业务唯一性核对。
-2. `GFTPTREF` 与 `GFTPTNUM` 是 Key 的一部分，说明 GF 的结构把“相对参考点的计划时间”看作定位记录的重要维度；但基因组检测经常不按访视/时间点采样，这时这几个变量可以为空，**Key 的空值不改变“一行一个发现”的结构**。
-
-**什么进 `gf.xpt`、什么不进：**
-
-- **进**：可报告的基因型、变异、拷贝数、表达、甲基化、编辑结果、微生物组基因组结论；每条记录带样本标识、参考基因组、方法、遗传属性。
-- **不进**：原始 reads/比对/VCF 全量（用 `GFXFN` 指向外部文件）；样本处理事件（BE）；样本浓度/纯度（BS）；样本衍生关系（RELSPEC）；微生物分类身份（OI）；常规化验（LB）；药敏（MS）。
-- **不要为了“齐全”把检测 panel 里没有检出的所有位点都建成 `NOT DETECTED` 行**：只提交方案/报告定义的可报告发现；确需表达“阴性结论”时，按项目约定提交少量汇总行（见第 4 节第 8 条）。
-
----
-
-## 3. 变量逐个说明
-
-下面按 v3.4 源表顺序列出 **全部 57 个变量**，`Perm` 变量一个不省。为便于阅读分成六组，**组内顺序与 `v34_GF.txt` 完全一致**。
-
-> **关于“新增变量”的小结**：GF 是 v3.4 全新引入的域，v3.3 没有 GF，因此这 57 个变量**整体都是 v3.4 新增**，不再单独标“新增变量”；与旧 PGx 指南 provisional PF 域的对应关系见第 8 节。
-
-### 3.1 标识类（Identifier，11 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识，必须与 DM 及其他所有域一致；define 中的 Study OID 以它为依据 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `GF` | 本域缩写；即使按项目拆成多个物理文件，也仍填 `GF` |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须是 DM 中存在的受试者；即使检测对象是非宿主生物，只要样本来自受试者，仍以受试者为记录主体 |
-| SPDEVID | Sponsor Device Identifier | Char | Identifier | Perm | 申办方设备标识 | 当基因组发现由某个器械产生或与器械相关时填（如测序仪、芯片扫描仪）；必须与 DI 域的设备标识口径一致，无关联时留空 |
-| NHOID | Non-Host Organism Identifier | Char | Identifier | Perm | 指向 OI 的标识 | **非宿主生物标识**：当基因组分析对象是病原体/共生菌/微生物组时填，值必须在 OI 中登记过；分析人类受试者自身基因组时留空 |
-| GFSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 域内序号；同一 `USUBJID` 内唯一，是记录唯一性的最后保障；建议按 `GFDTC → GFSPEC → GFTESTCD` 排序后连续编号 |
-| GFGRPID | Group ID | Char | Identifier | Perm | 自由文本/编号 | 把同一组相关记录串起来，例如一次 NGS panel 检出的全部变异、一次全基因组测序的全部发现 |
-| GFREFID | Reference ID | Char | Identifier | Exp | 样本标识 | **本域最重要的关联键**：装的是“这个结果来自哪个样本”，应与 BS 的 `BSREFID`、BE 的 `REFID`、RELSPEC 的 `REFID` 使用同一套编号；Exp 表示基因组结果必须可追溯到样本 |
-| GFSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方自定义 | 实验室 accession 号、报告行号、panel 内探针/位点编号等；用于回溯实验室原始报告 |
-| GFLNKID | Link ID | Char | Identifier | Perm | 自由文本 | 链接 ID：把本条记录与另一个域中的某条记录配对（如某条变异结果对应某条 BS 样本表征记录）；与 RELREC 配合使用 |
-| GFLNKGRP | Link Group ID | Char | Identifier | Perm | 自由文本 | 链接组 ID：一对多或多对多时，把一组记录编到同一个组号，表达“这一组记录互相关联” |
-
-### 3.2 主题、同义与分组（Topic / Synonym / Grouping，5 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| GFTESTCD | Short Name of Genomic Measurement | Char | Topic | Req | C181178 | 基因组检测的**短名**（≤8 字符），如基因型、变异、拷贝数、甲基化等“测的是什么类型”；**不是基因名**，基因名放 `GFSYM`。必须取自 CT codelist C181178 |
-| GFTEST | Name of Genomic Measurement | Char | Synonym Qualifier | Req | C181179 | `GFTESTCD` 对应的可读名称，二者必须一一对应；同样取自 CT，不要自造长名 |
-| GFTSTDTL | Measurement, Test, or Examination Detail | Char | Variable Qualifier | Perm | C181180 | 检测**细节**：当同一个 `GFTESTCD` 需要再区分“测的是哪个层面/哪种细节”时使用；不要把基因名、变异名、染色体位置塞进来（它们各有专属变量） |
-| GFCAT | Category for Genomic Finding | Char | Grouping Qualifier | Perm | 申办方定义 | 基因组发现的**大类**，如 `PHARMACOGENOMICS`、`SOMATIC MUTATION`、`GERMLINE MUTATION`、`EPIGENETICS`、`MICROBIOME`；用于分组、拆文件和统计汇总，建议与 TS 中声明的类别一致 |
-| GFSCAT | Subcategory for Genomic Finding | Char | Grouping Qualifier | Perm | 申办方定义 | 大类下的**子类**，如 `SNV`、`INDEL`、`CNV`、`FUSION`、`GERMLINE`、`SOMATIC`；注意不要与 `GFINHERT` 表达同一信息，`GFINHERT` 是 CT 控制的遗传属性，`GFSCAT` 是项目分组 |
-
-### 3.3 结果类（Result，9 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| GFORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始结果（字符） | 按检测报告**原样**填写，如 `*1/*2`、`c.2573T>G (p.L858R)`、`8`、`NOT DETECTED`；不做单位换算、不做命名统一 |
-| GFORRESU | Original Units | Char | Variable Qualifier | Perm | C71620（UNIT） | `GFORRES` 的原单位，如 `copies`、`%`、`log2 ratio`；基因型/定性结果没有单位，留空 |
-| GFORREF | Reference Result in Original Units | Char | Variable Qualifier | Perm | 字符 | 原单位下的**参考结果**：检测报告给出对照/参考样本结果时填（如参考等位基因、野生型对照值、参考样本的定量值）；与 `GFSTREFC`/`GFSTREFN` 配套 |
-| GFSTRESC | Result or Finding in Standard Format | Char | Result Qualifier | Exp | 标准化字符结果 | **必须有值**：把 `GFORRES` 统一写法后的字符结果（大小写、命名、换算后的数值形式）。基因组结果即使不能转成数值，也必须在这里给出标准化字符值 |
-| GFSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | 仅当 `GFSTRESC` 是**纯数值**时填（拷贝数、表达量、甲基化百分比、载量）；`A/G`、`NOT DETECTED` 这类字符结果不填。**GF 里它是 Perm 而不是 Exp**，因为大量基因组结果天然是字符型 |
-| GFSTRESU | Standard Units | Char | Variable Qualifier | Perm | C71620（UNIT） | `GFSTRESC`/`GFSTRESN` 的标准单位；与标准值匹配，无单位时留空 |
-| GFSTREFC | Reference Result in Standard Format | Char | Variable Qualifier | Perm | 字符 | 标准格式下的参考结果：由 `GFORREF` 标准化而来，或来自参考基因组/对照样本的结论；用于“结果 vs 参考”的对照展示 |
-| GFSTREFN | Numeric Reference Result in Std Units | Num | Variable Qualifier | Perm | 数值 | 标准单位下的**数值**参考结果；只有参考结果本身是数值时才填（如参考样本拷贝数 = 2） |
-| GFRESCAT | Result Category | Char | Variable Qualifier | Perm | 项目定义 | 给结果再归一个类，如 `WILD TYPE`/`MUTANT`、`POSITIVE`/`NEGATIVE`、`PATHOGENIC`/`BENIGN`/`VUS`（若项目采用）；取值由项目定义并在 define 说明，**不要与 `GFINHERT` 混用** |
-
-### 3.4 基因组学变异注释（Genomic Annotation，10 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| GFINHERT | Inheritability | Char | Variable Qualifier | Perm | C181177 | **遗传属性**：区分 `GERMLINE`（胚系，来自生殖细胞、可遗传）与 `SOMATIC`（体细胞，肿瘤/组织获得性）等；直接决定结果怎么解释、怎么分层统计。具体允许值以 C181177 为准 |
-| GFGENREF | Genome Reference | Char | Variable Qualifier | Perm | 自由文本 | **参考基因组/参考序列版本**：人类常用 `GRCh38`、`GRCh37/hg19`；微生物用参考株/参考基因组名（如 `E. coli K-12 MG1655`）。全研究同一物种必须统一，否则坐标不可解释；版本名要在 define 中声明 |
-| GFCHROM | Chromosome Identifier | Char | Variable Qualifier | Perm | 自由文本 | 染色体标识，如 `1`、`7`、`X`、`Y`、`MT`；微生物无染色体概念时可留空或用项目约定的 contig 名 |
-| GFSYM | Genomic Symbol | Char | Variable Qualifier | Perm | 自由文本 | **基因/转录本/区域的符号**：人类建议使用 HGNC 批准符号（`EGFR`、`BRCA1`、`CYP2D6`），不要写蛋白名、俗称或大小写混用 |
-| GFSYMTYP | Genomic Symbol Type | Char | Variable Qualifier | Perm | C181176 | 说明 `GFSYM` 是哪一类符号（基因、蛋白、区域、转录本等）；取值见 C181176，不要自造类型 |
-| GFGENLOC | Genetic Location | Char | Variable Qualifier | Perm | 自由文本 | **遗传位置**：如细胞遗传带 `7p11.2`、基因组坐标 `17:41197777`、`chr7:55191822`；写法全研究统一（带 vs 坐标），坐标系在 define 说明 |
-| GFGENSR | Genetic Sub-Region | Char | Variable Qualifier | Perm | 自由文本 | **遗传亚区**：比 `GFGENLOC` 更细的结构位置，如 `exon 21`、`promoter`、`5' UTR`、`intron 3`；常用于说明变异落在哪个功能区 |
-| GFSEQID | Sequence Identifier | Char | Variable Qualifier | Perm | 自由文本 | **序列标识**：变异描述所依据的那条参考序列的 ID，如转录本 `NM_005228.5`、参考 contig 名、测序序列编号；它回答“你说的是哪条序列上的位置” |
-| GFPVRID | Published Variant Identifier | Char | Variable Qualifier | Perm | 自由文本 | **已发表变异标识**：公共数据库编号，如 dbSNP 的 `rs1234567`、ClinVar 的 `VCV000012345`、COSMIC 的 `COSM6223`；数据库名称/版本必须在 define 的外部 codelist 中声明 |
-| GFCOPYID | Copy Identifier | Char | Variable Qualifier | Perm | 自由文本 | **拷贝标识**：当同一基因/区域存在多个拷贝时区分是哪一份（等位基因 1/2、基因重复、多拷贝质粒）；单拷贝场景留空 |
-
-### 3.5 记录限定与检测信息（Record Qualifier，12 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| GFSTAT | Completion Status | Char | Record Qualifier | Perm | C66789（ND）：`NOT DONE` 或空 | 表示这次基因组检测**没做**。注意：`NOT DETECTED`（未检出）是**结果**，不是 `NOT DONE`；有结果时 `GFSTAT` 必须为空 |
-| GFREASND | Reason Test Not Done | Char | Record Qualifier | Perm | 自由文本 | 与 `GFSTAT = NOT DONE` 配套，如 `SPECIMEN QNS`、`DNA QUALITY INSUFFICIENT`、`SUBJECT WITHDREW`；没有 NOT DONE 时不要单独填 |
-| GFXFN | External File Path | Char | Record Qualifier | Perm | 文件路径 | 指向无法放进 XPT 的外部文件（VCF/BAM/FASTQ/报告 PDF）；define 要说明路径规则、文件清单与命名约定 |
-| GFNAM | Laboratory/Vendor Name | Char | Record Qualifier | Perm | 实验室/供应商名 | 执行检测的实验室或测序服务商；跨实验室汇总时用于识别批次差异 |
-| GFSPEC | Specimen Material Type | Char | Record Qualifier | Perm | C111114 | **实际用于基因组检测的材料类型**，如 `DNA`、`RNA`、`PLASMA`、`TISSUE`、`STOOL`、`SALIVA`、`FFPE`；它不是采集部位（那是 BS 的 `BSANTREG`），也不是样本关系 |
-| GFMETHOD | Method of Test or Examination | Char | Record Qualifier | Exp | C85492（METHOD） | **湿实验/平台层面**的方法，如 `PCR`、`NGS`、`WGS`、`WES`、`SANGER SEQUENCING`、`FISH`、`MICROARRAY`、`PYROSEQUENCING`；建议每个有结果的记录都填 |
-| GFRUNID | Run ID | Char | Record Qualifier | Perm | 自由文本 | 测序 run/芯片批次标识；用于追溯批次效应、重跑与质控，同一批样本共用一个 `GFRUNID` |
-| GFANMETH | Analysis Method | Char | Record Qualifier | Perm | C181181 | **生物信息学/统计分析层面**的方法，如 `GATK`、`MUTECT2`、`BWA-MEM`、`STAR`、`MLST`、`ALLELE CALLING`；与 `GFMETHOD` 分工：一个偏“怎么测”，一个偏“怎么算” |
-| GFBLFL | Baseline Flag | Char | Record Qualifier | Perm | C66742（NY）：`Y` 或空 | 同一受试者同一测试在基线时点标 `Y`；保留是为辅助，正式基线以 ADaM 为准 |
-| GFDRVFL | Derived Flag | Char | Record Qualifier | Perm | C66742（NY）：`Y` 或空 | `Y` 表示该结果是申办方**派生/计算**出来的（如重复均值、重新注释的致病性判定）；实验室自己报告的衍生结果不算 derived |
-| GFLLOQ | Lower Limit of Quantitation | Num | Variable Qualifier | Perm | 数值 | **定量下限**：定量型基因组检测（拷贝数、表达量、甲基化比例、病原载量）能可靠定量的最低值；低于此值按项目规则报告为 `<LLOQ` 或等价表达 |
-| GFREPNUM | Repetition Number | Num | Record Qualifier | Perm | 正整数 | **重复序号**：同一测试在同一时间点做了多次重复/复孔时用 1、2、3… 区分；不同样本、不同时间点不要用重复号来区分 |
-
-### 3.6 时间类（Timing，10 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 访视编号 | 与 SV/TA 中的访视定义一致；基因组检测常不按访视采样，此时可不填或填计划访视 |
-| VISIT | Visit Name | Char | Timing | Perm | 访视名称 | 方案定义的访视名，与 `VISITNUM` 配对 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 计划研究日 | 以 `RFSTDTC` 为基准的计划访视日；与实际采集日 `GFDY` 不是一回事 |
-| GFDTC | Date/Time of Specimen Collection | Char | Timing | Exp | ISO 8601 datetime or interval | **样本采集**日期/时间；注意不是测序日期、不是分析日期、不是报告日期；允许部分日期（如 `2024-03`），但精度要全研究一致 |
-| GFDY | Study Day of Specimen Collection | Num | Timing | Perm | 整数，无 0 | 采集日相对 `DM.RFSTDTC` 的研究日；采集日 = `RFSTDTC` 时为 1，之前为负；`RFSTDTC` 缺失时留空 |
-| GFTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本 | 计划时间点名称，如 `PRE-DOSE`、`CYCLE 2 DAY 1`、`DAY 29`；用于计划采样的确切时点 |
-| GFTPTNUM | Planned Time Point Number | Num | Timing | Perm | 整数 | `GFTPT` 的数值版本，用于排序；二者一一对应 |
-| GFELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 相对固定参考点的计划经过时间，如 `-PT15M`、`P28D`、`PT8H` |
-| GFTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本 | 固定参考点名称，如 `DOSING`、`CYCLE START`、`SURGERY`；当参考点是具体事件时，配合 `GFRFTDTC` |
-| GFRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 datetime or interval | `GFTPTREF` 所指参考点的日期/时间，如给药时间、手术时间、周期开始时间 |
-
-### 3.7 易混变量补充说明
-
-- **`GFTESTCD` vs `GFSYM`**：前者是“测的是什么类型”（基因型/变异/拷贝数），后者是“测的是哪个基因”。把 `EGFR` 填进 `GFTESTCD`、把 `VARIANT` 填进 `GFSYM` 是最常见的对调错误。
-- **`GFTESTCD` vs `GFTSTDTL`**：`GFTESTCD` 决定“测试类别”，`GFTSTDTL` 只做同类测试内部的细节细分；能用 `GFSYM`/`GFPVRID`/`GFGENSR` 表达的，不要塞进 `GFTSTDTL`。
-- **`GFORRES` vs `GFSTRESC` vs `GFSTRESN`**：原值 / 标准字符 / 标准数值。基因组结果大多是字符（`A/G`、`*1/*2`、`NOT DETECTED`），所以 `GFSTRESN` 经常为空，这与 LB 的“数值型为主”不同；但 `GFSTRESC` 是 Exp，**不能不填**。
-- **`GFORRESU` vs `GFSTRESU`**：原单位 vs 标准单位，都是 Perm。基因组数据很多没有单位，空值是正常的；一旦有单位（`copies`、`%`），两边都要自洽。
-- **`GFORREF`/`GFSTREFC`/`GFSTREFN`**：三者是“参考结果”的原值、标准字符、标准数值。它们描述的是**参考样本/参考等位基因/参考基因组给出的结果**，不是“参考范围”，也不是“临床意义”。
-- **`GFGENREF` vs `GFSEQID`**：前者是“参考基因组版本/参考序列集合”（GRCh38），后者是“具体那条序列的编号”（NM_005228.5）。先有版本，再谈序列，再谈坐标。
-- **`GFSPEC` vs `BS` 的 `BSSPEC`**：含义相近（都是材料/样本类型），但 GF 的 `GFSPEC` 描述“用于基因组检测的材料”，BS 的 `BSSPEC` 描述“被表征的样本类型”；两者可以相同，也可以用 `GFREFID` 关联到更细的样本记录。
-- **`GFMETHOD` vs `GFANMETH`**：`GFMETHOD` 是湿实验/平台方法（NGS、FISH），`GFANMETH` 是数据分析方法（MUTECT2、GATK）。把 `GATK` 填进 `GFMETHOD` 是典型错误。
-- **`GFSTAT` vs `GFRESCAT`**：`GFSTAT = NOT DONE` 表示“没做”；`GFRESCAT = NEGATIVE` 或 `GFORRES = NOT DETECTED` 表示“做了但没检出”。二者语义完全相反。
-- **`GFINHERT` vs `GFSCAT`**：`GFINHERT` 是 CT 控制的遗传属性（GERMLINE/SOMATIC），`GFSCAT` 是项目自定义子类。不要用 `GFSCAT` 替代 `GFINHERT`，否则跨研究无法比较。
-
-> **零基础提示：为什么 GF 的结果大多是字符，却还要求 `GFSTRESC` 必须有值？**
-> 因为 SDTM 的 Findings 域都遵循“原值 → 标准字符 → 标准数值”的通用模式，审阅者需要一个**统一写法**的结果层来跨实验室比较。例如两个实验室分别报告 `c.2573T>G` 和 `p.L858R`，`GFORRES` 保留各自原文，但 `GFSTRESC` 要统一成项目约定的写法（如都写成 `c.2573T>G (p.L858R)`）。所以 `GFSTRESC` 是 Exp，`GFSTRESN` 只在结果是纯数值时才填。
-
----
-
-## 4. 关键派生规则
-
-1. **建行粒度**：一个受试者（或非宿主生物）× 一个生物样本（`GFREFID`）× 一个采集时点（`GFDTC`）× 一个可报告发现（`GFTESTCD` + 具体变异/基因型/位点）= 一行。一次 panel 检出 5 个变异就是 5 行；同一变异在两个样本各检出一次就是 2 行。**原始 reads/完整 VCF 不建行**。
-2. **先定“测什么类型”，再定“测的是哪个对象”**：先用 CT 确定 `GFTESTCD`/`GFTEST`（基因型、变异、拷贝数、甲基化……），再用 `GFSYM`/`GFCHROM`/`GFGENLOC`/`GFGENSR`/`GFPVRID` 定位对象；`GFTSTDTL` 只放同类测试的细节细分，不承担基因名/变异名。
-3. **结果三件套**：`GFORRES` 原样录入；`GFSTRESC` 做写法统一（必须非空）；`GFSTRESN` 仅在标准结果是纯数值时填。例：拷贝数原值 `8`、单位 `copies` → `GFORRES = 8`、`GFORRESU = copies`、`GFSTRESC = 8`、`GFSTRESN = 8`、`GFSTRESU = copies`；基因型 `*1/*2` → `GFORRES`/`GFSTRESC` 都是 `*1/*2`，`GFSTRESN` 留空。
-4. **基因/变异标识链**：`GFSYM`（HGNC 符号）→ `GFSYMTYP`（符号类型）→ `GFCHROM`（染色体）→ `GFGENLOC`（位置）→ `GFGENSR`（亚区）→ `GFSEQID`（参考序列）→ `GFPVRID`（公开变异号）→ `GFCOPYID`（拷贝）。变异描述建议用 HGVS 命名法（`c.2573T>G`、`p.L858R`），并保证“参考序列 + 坐标 + 等位基因”三者自洽。
-5. **参考基因组必须统一**：`GFGENREF` 在同一物种内只能有一个主版本（如人类全部 `GRCh38`）；不同版本混用会让 `GFGENLOC` 的坐标无法解释。若研究中途换版本，必须在 define/cSDRG 中说明，并考虑同时给出新旧坐标。
-6. **参考结果与参考范围要分清**：`GFORREF`/`GFSTREFC`/`GFSTREFN` 装的是**参考样本/参考等位基因的结果**；基因组学通常没有 LB 那种“正常参考范围”，不要硬造 `GFORNRLO/HI`（v3.4 IG 的 57 个变量里也没有它们）。
-7. **检测方法链**：`GFMETHOD`（湿实验，Exp）→ `GFNAM`（哪家实验室）→ `GFRUNID`（哪个 run/批次）→ `GFANMETH`（哪套分析流程）。四个变量一起回答“结果可不可信、可不可复现”。
-8. **缺失与“未做”**：样本不足、DNA 质量不合格、受试者退出导致没做 → 建一条 `GFSTAT = NOT DONE` 的记录，`GFREASND` 写原因，结果类变量全空；**做了但没检出** → 正常建记录，`GFORRES = NOT DETECTED`（或项目约定的阴性表达），`GFSTAT` 为空。两者绝不能混。
-9. **`GFSTAT` 与结果互斥**：有 `GFORRES`/`GFSTRESC` 时，`GFSTAT` 必须为空；`GFSTAT = NOT DONE` 时不得有结果。`GFREASND` 只能与 `NOT DONE` 同时出现。
-10. **样本关联键**：`GFREFID` 必须能在样本体系里找到对应记录——与 BS 的 `BSREFID`、BE 的 `REFID`、RELSPEC 的 `REFID` 使用同一套编号规则；`GFSPEC` 说明材料类型；若分析对象是非宿主生物，还要填 `NHOID` 且该值在 OI 中存在。缺少这些键，基因组结果就是“孤儿数据”。
-11. **遗传属性判定**：`GFINHERT` 应根据样本来源与实验设计判定——外周血/唾液等生殖系来源、且未见肿瘤特异性证据 → `GERMLINE`；肿瘤组织、且与配对正常样本比较后确认 → `SOMATIC`；没有配对样本时不要武断推断，可按项目规则留空或使用 CT 中的未知类值。判定依据建议写入 define 或 SUPPGF。
-12. **`GFRESCAT` 的归类**：可按项目需要把结果分为 `WILD TYPE`/`MUTANT`、`POSITIVE`/`NEGATIVE` 或致病性等级（`PATHOGENIC`/`BENIGN`/`VUS`）。一旦采用，全研究必须用同一套词表，并在 define 的 codelist 中声明；**不要**用它表达“临床意义是/否”，那是另一个概念。
-13. **`GFBLFL`/`GFDRVFL`**：`GFBLFL = Y` 用于同一受试者同一测试的基线记录，每个测试宜只有一条；`GFDRVFL = Y` 仅用于申办方额外派生的记录（如重复均值、重新注释），实验室自己报告的衍生结果不算 derived。正式基线以 ADaM 为准。
-14. **时间变量**：`GFDTC` 是**样本采集**时间，不是测序/分析/报告时间；`GFDY` 相对 `RFSTDTC` 计算、无 0。测序日期、分析日期、报告日期在 57 个 IG 变量里没有位置，需要时放 SUPPGF（`QNAM` 自定义）并在 define 说明，**不要**挪用 `GFDTC`。
-15. **重复与多值**：同一测试在同一时间点做了技术重复 → 用 `GFREPNUM` 区分；同一测试下多个不同变异 → 建多行（不同 `GFSYM`/`GFPVRID`/`GFGENLOC`），不要用多列或一格里塞多个值。`GFGRPID` 可把同一次检测的多行串起来。
-16. **外部文件**：原始测序数据、比对文件、完整变异列表放外部文件，用 `GFXFN` 指向；`gf.xpt` 中只保留可报告发现。define 要列出文件清单、路径规则、生成工具与版本。
-17. **不要与 LB/BS 重复提交**：同一个结果只在一个域出现。基因检测的“DNA 浓度/纯度”进 BS；基因检测的“突变结论”进 GF；不要把 GF 的变异结论再复制一份到 LB，也不要把 BS 的样本质量指标放进 GF。
-
----
-
-## 5. 与其他域的关系
-
-- **与 [[DM_人口学]]**：`USUBJID` 必须在 DM 中存在；`GFDY` 依赖 `DM.RFSTDTC`；DM 的 `SEX`、`AGE`、`RACE`、`ARMCD` 常用于基因组结果的亚组分析（如按性别分析 X 染色体变异）。DM 中也可有基因组相关的人口学/种族信息，但**变异结果只在 GF**。
-- **与 [[LB_实验室检查]]**：LB 是常规实验室化验，GF 是基因组学发现；两者结构相似（都有“原值/标准值/数值”三件套、都有 `--SPEC`/`--METHOD`），但**变量体系与用途不同**：GF 多了基因/变异/参考基因组/遗传属性等注释变量，也没有参考范围类变量。不要把基因检测结果写进 LB，也不要把血常规写进 GF。两者可以通过 `USUBJID` + `GFDTC`/`LBDTC` 在同一时间轴上对齐。
-- **与 [[BS_生物样本发现]]**：BS 记录样本本身的表征（浓度、纯度、RIN、细胞活力、体积等），GF 记录在样本上测出的基因组结果。典型链路：BS 记录“DNA 浓度 50 ng/µL、A260/280 = 1.8”，GF 记录“该 DNA 检出 EGFR L858R”。用 `GFREFID` ↔ `BSREFID` 关联。**BS 笔记可能尚未创建，链接先保留，后续会补。**
-- **与 [[BE_生物样本事件]]**：BE 记录样本的采集、处理、储存、运输、销毁等**事件**；GF 不记录这些事件。样本“什么时候采、怎么处理”在 BE，“测出什么”在 GF；用样本标识（BE 的 `REFID`）与 `GFREFID` 对齐。**BE 笔记可能尚未创建，链接先保留，后续会补。**
-- **与 [[RELSPEC_相关样本_v3.4]]**：RELSPEC 记录样本与样本的衍生/等分/混合关系（全血 → DNA、parent → aliquots）；GF 记录 DNA 上的基因组发现。两者通过 `REFID` 串联：先用 RELSPEC 找到“这个 DNA 来自哪个全血”，再用 `GFREFID` 找到“这个 DNA 上测出了什么”。GF 本身**不表达**样本家谱。
-- **与 [[SUPP_补充限定]]（SUPPGF）**：GF 的 57 个变量装不下的非标信息放 SUPPGF，例如测序日期、分析日期、报告日期、临床意义判断、变异等位基因频率（VAF）、测序深度、质控备注、致病性证据等级。`QNAM` 用项目约定并在 define 声明；**不要**擅自给 `gf.xpt` 加列。
-- **与 [[RELREC_记录关系]]**：当需要表达“某条 GF 记录与某条 AE/CM/LB/BS 记录相关”，而 `GFLNKID`/`GFLNKGRP` 或 `GFREFID` 不足以表达时，用 RELREC 建立记录级关系；样本级关系优先用 RELSPEC。
-- **与 [[OI_非宿主生物标识]]**：分析病原体/微生物组基因组时，`NHOID` 指向 OI 中登记的分类学身份；OI 回答“这是什么生物”，GF 回答“它的基因组有什么发现”。OI 没有 `USUBJID`，两者通过 GF 的 `USUBJID` + `NHOID` 建立联系。
-- **与 [[PB_药物基因组生物标志物标识]]**：PB 是药物基因组生物标志物的“标识/字典”（标志物是什么、对应哪个基因/变异），GF 是“检测结果”。PB 来自 SDTMIG-PGx 体系；GF 引用其概念但不复制其标识记录。
-- **与 [[IS_免疫原性样本评估]]**：IS 记录宿主对生物/药物的免疫反应，GF 记录基因组层面的发现；两者都可能与生物样本相关，但回答的问题不同，不要混用。
-- **与 [[MB_微生物学样本]] / [[MS_微生物药敏]]**：MB/MS 记录培养、鉴定、药敏；GF 可记录对同一病原体的基因组分析（如耐药基因、序列分型），用 `NHOID` 关联，但**不重复**培养/药敏结论。
-- **与 [[MI_显微镜发现]]**：MI 是形态学/病理学发现，GF 是分子层面发现；同一肿瘤样本可能同时有 MI 和 GF 记录，用样本标识关联即可。
-
----
-
-## 6. 完整示例记录
-
-下面演示受试者 `ABC-001-001`（`RFSTDTC = 2024-03-01`）的 6 条基因组学发现。`STUDYID = ABC-001`、`DOMAIN = GF`、`USUBJID = ABC-001-001` 在两张表中相同，不再重复。示例中的 `GFTESTCD`/`GFTEST` 仅为教学演示，实际项目必须使用 CDISC CT codelist C181178/C181179 的 Submission Value。
-
-**表 A：测试、结果与样本**
-
-| 行 | GFSEQ | GFTESTCD | GFTEST | GFCAT | GFORRES | GFORRESU | GFSTRESC | GFSTRESN | GFSTRESU | GFINHERT | GFREFID | GFSPEC | GFDTC | GFDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | GENOTYPE | Genotype | PHARMACOGENOMICS | *1/*2 | | *1/*2 | | | GERMLINE | BS-001-001-B01 | DNA | 2024-03-01 | 1 |
-| 2 | 2 | VARIANT | Variant | SOMATIC MUTATION | c.2573T>G (p.L858R) | | c.2573T>G (p.L858R) | | | SOMATIC | BS-001-001-T01 | TISSUE | 2024-04-05 | 36 |
-| 3 | 3 | COPYNUM | Copy Number | GENOMIC ABERRATION | 8 | copies | 8 | 8 | copies | SOMATIC | BS-001-001-T01 | TISSUE | 2024-04-05 | 36 |
-| 4 | 4 | METHYL | Methylation | EPIGENETICS | 12.5 | % | 12.5 | 12.5 | % | SOMATIC | BS-001-001-T01 | TISSUE | 2024-04-05 | 36 |
-| 5 | 5 | GENOTYPE | Genotype | MICROBIOME | ST131 | | ST131 | | | | BS-001-001-S01 | STOOL | 2024-03-01 | 1 |
-| 6 | 6 | VARIANT | Variant | GERMLINE MUTATION | NOT DETECTED | | NOT DETECTED | | | GERMLINE | BS-001-001-B01 | DNA | 2024-03-01 | 1 |
-
-**表 B：基因组注释、方法与运行信息**
-
-| 行 | GFGENREF | GFCHROM | GFSYM | GFSYMTYP | GFGENLOC | GFGENSR | GFSEQID | GFPVRID | GFCOPYID | NHOID | GFMETHOD | GFANMETH | GFRUNID | GFSTAT |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | GRCh38 | 22 | CYP2D6 | GENE | 22q13.2 | | NM_000106.6 | | | | PCR | ALLELE CALLING | RUN-2024-03-01 | |
-| 2 | GRCh38 | 7 | EGFR | GENE | 7p11.2 | exon 21 | NM_005228.5 | COSM6223 | | | NGS | MUTECT2 | RUN-2024-04-05 | |
-| 3 | GRCh38 | 17 | ERBB2 | GENE | 17q12 | | | | | | FISH | SIGNAL COUNTING | RUN-2024-04-05 | |
-| 4 | GRCh38 | 10 | MGMT | GENE | 10q26.3 | promoter | NM_002412.5 | | | | PYROSEQUENCING | METHYLATION CALLING | RUN-2024-04-05 | |
-| 5 | E. coli K-12 MG1655 | | | | | | | | | NHO-001 | WGS | MLST | RUN-2024-03-01 | |
-| 6 | GRCh38 | 17 | BRCA1 | GENE | 17q21.31 | | NM_007294.4 | | | | NGS | MUTECT2 | RUN-2024-03-01 | |
-
-**这个例子在演示什么：**
-
-- 行 1：药物基因组学基因型，`GFTESTCD = GENOTYPE` 表示“测的是基因型”这一类型，`GFSYM = CYP2D6` 才是基因；`GFINHERT = GERMLINE`；结果 `*1/*2` 是字符，所以 `GFSTRESN` 为空，但 `GFSTRESC` 必须有值。
-- 行 2：肿瘤组织体细胞变异，用 HGVS 命名；`GFINHERT = SOMATIC`；`GFPVRID = COSM6223` 指向 COSMIC 编号；`GFGENSR = exon 21` 说明落在哪个功能区；`GFANMETH = MUTECT2` 与 `GFMETHOD = NGS` 分工明确。
-- 行 3：拷贝数，是真正的数值结果，所以 `GFSTRESN = 8` 且 `GFSTRESU = copies`；同时给出 `GFORRESU = copies`，原值与标准值一致。
-- 行 4：甲基化百分比，同样是数值型，`GFSTRESN = 12.5`；`GFGENSR = promoter` 说明测的是启动子区。
-- 行 5：微生物组/非宿主生物，`NHOID = NHO-001` 指向 OI；`GFGENREF` 不是人类版本而是参考菌株 `E. coli K-12 MG1655`，说明 `GFGENREF` 必须与分析对象匹配；`GFINHERT` 留空（对细菌无意义）。
-- 行 6：**做了但未检出**，`GFORRES = GFSTRESC = NOT DETECTED`，`GFSTAT` 为空。这与 `GFSTAT = NOT DONE` 完全不同——后者表示“根本没做”。
-- 六行都没有填 `GFSTREFC`/`GFSTREFN`，因为本例没有参考样本结果；若检测报告给出对照样本的定量值，应补在参考结果变量中。
-
-**“没做”的记录怎么写：**
-
-如果该受试者第 3 周期肿瘤组织 DNA 质量不合格、无法做 NGS，可建一条：`GFTESTCD = VARIANT`、`GFTEST = Variant`、`GFSPEC = TISSUE`、`GFSTAT = NOT DONE`、`GFREASND = DNA QUALITY INSUFFICIENT`，`GFORRES`/`GFSTRESC`/`GFSTRESN`/`GFINHERT`/`GFGENREF` 等全部留空，`GFDTC = 2024-05-10`、`GFDY = 71`（以 `RFSTDTC = 2024-03-01` 计）。这样审阅者能区分“样本没测”和“测了没有变异”。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`GFTESTCD` 不在 C181178 / `GFTEST` 不在 C181179**：自造短名（如 `EGFRMUT`、`GENE1`），或把基因名当测试代码。P21 常见提示大意是“值不在 codelist GFTESTCD 中”。应改为标准测试类型（基因型/变异/拷贝数等），基因信息放 `GFSYM`。
-2. **`GFTESTCD` 与 `GFTEST` 不匹配**：如 `VARIANT` 配 `Copy Number`。二者必须一一对应，且都取自 CT。
-3. **把原始测序数据展开成行**：把 VCF 里几百万人变异逐条写进 `gf.xpt`，导致数据集爆炸。应按方案/报告只提交可报告发现，原始文件用 `GFXFN` 指向。
-4. **`GFREFID` 为空或与样本体系对不上**：结果无法追溯到样本，也无法与 BS/BE/RELSPEC 关联。`GFREFID` 是 Exp，必须填，且编号规则要与样本域一致。
-5. **`GFSPEC` 填错层级**：把采集部位（`LEFT LUNG`）或样本状态（`HEMOLYZED`）填进 `GFSPEC`。它只装**材料类型**（`DNA`/`RNA`/`TISSUE`/`STOOL` 等，C111114）。
-6. **`GFGENREF` 缺失或全研究混用版本**：一半 `GRCh37`、一半 `GRCh38`，导致坐标无法比对。同一物种必须统一主版本，并在 define 声明。
-7. **把 `GFMETHOD` 和 `GFANMETH` 混用**：把 `GATK`/`MUTECT2` 填进 `GFMETHOD`，或把 `NGS` 填进 `GFANMETH`。前者是湿实验方法（C85492），后者是分析方法（C181181）。
-8. **把 `NOT DETECTED` 当成 `GFSTAT = NOT DONE`**：把阴性结果写成“未做”，或反之。`NOT DETECTED` 是结果，`NOT DONE` 是没做；二者互斥。
-9. **`GFORRES` 有值但 `GFSTRESC` 为空**：`GFSTRESC` 是 Exp，必须有值；常见于“只做了原样搬运”。
-10. **`GFSTRESN` 填了字符结果**：把 `A/G`、`*1/*2`、`NOT DETECTED` 塞进 Num 变量。只有纯数值标准结果才填 `GFSTRESN`。
-11. **`GFINHERT` 判错**：没有配对正常样本就把肿瘤变异标成 `GERMLINE`，或把胚系变异标成 `SOMATIC`。应基于样本来源和实验设计判定，判定依据写清楚。
-12. **`GFDTC` 填成测序/分析/报告日期**：该变量是“样本采集日期”。测序日期、分析日期应放 SUPPGF 或 define 说明，不能挪用 `GFDTC`。
-13. **`GFDY` 算成 0 或与 `GFDTC` 不一致**：`GFDTC = RFSTDTC` 时应为 1；P21 常见提示大意是“--DY 不应为 0”或“--DY 计算不一致”。
-14. **`GFSEQ` 在受试者内重复**：P21 常见提示大意是“--SEQ 在受试者内不唯一”。`GFSEQ` 是记录唯一性的最后保障。
-15. **`USUBJID` 不在 DM 中**：P21 常见提示大意是“USUBJID 不在 DM 中”。所有受试者级域都必须与 DM 对齐。
-16. **`NHOID` 用了 OI 中不存在的值**：非宿主生物发现必须能回溯到 OI 的分类学记录，否则审阅者无法判断“这是什么生物”。
-17. **把样本质量/处理信息塞进 GF**：DNA 浓度、A260/280、RIN、采集/处理事件应分别进 BS/BE，不要占用 GF 的变量或自造列。
-18. **擅自给 `gf.xpt` 加列**：如 `GFCLSIG`、`GFSEV`、`GFVAF`、`GFDEPTH`。v3.4 IG 的 GF 只有 57 个变量，非标信息进 SUPPGF，并在 define 声明。
-19. **同一结果在 LB 与 GF 重复提交**：如把“EGFR 突变”同时写进 LB 和 GF。一个结果只应出现在一个域。
-20. **`GFBLFL` 在同一测试标了多条 `Y`**：每个受试者每个测试的基线记录宜只有一条；多标会让基线分析歧义。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：GF（Genomics Findings）是 SDTMIG v3.4（对应 SDTM v2.0）**新增的 Findings 域**，数据集为 `gf.xpt`，结构为 “One record per finding per observation per biospecimen per subject”，Key 为 `STUDYID, USUBJID, GFTESTCD, GFSPEC, VISITNUM, GFTPTREF, GFTPTNUM`，共 **57 个变量**（STUDYID 到 GFRFTDTC），覆盖标识、测试、结果、基因组注释、记录限定与时间六类信息。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 域 | 关注问题 | 典型检测 | 关联键 |
 |---|---|---|---|
-| 域是否存在 | **没有 GF** | **新增 GF**，57 个变量 | 基因组学结果有了正式的 SDTM 落点 |
-| 前身/替代 | SDTMIG-PGx 中的 **provisional PF 域** | 由 GF 取代 PF 的定位 | 新项目不再使用 PF；旧 PF 数据需按 GF 变量表重新映射 |
-| 数据集与结构 | — | `gf.xpt`；one record per finding per observation per biospecimen per subject | 结构定义首次出现 |
-| 关键变量 | — | `GFTESTCD`/`GFTEST`/`GFTSTDTL`、`GFSPEC`、`GFINHERT`、`GFGENREF`、`GFCHROM`、`GFSYM`、`GFGENLOC`、`GFGENSR`、`GFSEQID`、`GFPVRID`、`GFCOPYID`、`GFANMETH`、`GFRUNID`、`GFLLOQ`、`GFXFN` | 基因组学注释能力显著强于 PF |
-| 结果模型 | PF 的 provisional 变量 | `GFORRES`/`GFSTRESC`/`GFSTRESN` 三件套；`GFSTRESN` 为 Perm | 承认基因组结果大量为字符型 |
-| 与样本域的关系 | 与 BE/BS/RELSPEC 不存在（这些域也新增） | `GFREFID` 与 BS/BE/RELSPEC 的 `REFID` 对接；`NHOID` 对接 OI | 形成“样本事件 → 样本发现 → 样本关系 → 基因组发现”的链路 |
-| CT | — | `GFTESTCD` C181178、`GFTEST` C181179、`GFTSTDTL` C181180、`GFINHERT` C181177、`GFSYMTYP` C181176、`GFANMETH` C181181 | 必须使用 v3.4 的 CT 版本，不能沿用 PF 的旧值 |
-| 3.3 项目能否使用 | **不能** | 可用 | v3.3 没有 `gf.xpt` 的合法位置；3.3 项目只能沿用当时的 PGx/PF 变通方案并在 define 说明，或整体升级到 v3.4 |
+| **[[MB_微生物学样本]]** | 样本里**有没有 / 是什么**病原体？（无论用培养还是 NAAT/PCR！） | 甲型流感 H3N2 核酸鉴定（`MCORGIDN`） | `MBREFID` |
+| **GF** | 该病原体的**基因组/核酸本身**发生了什么变化？（必须填 `NHOID`！） | 流感 NA 基因 292 位点 `R292K` 突变（`SNV`） | `GFREFID`、`NHOID`、`GFLNKID` |
+| **[[MS_微生物药敏]]** | 该病原体对某药物**敏感还是耐药**？（包括由基因型推断的耐药表型！） | 对奥司他韦 `RESISTANT`（`MICROSUS`） | `MSREFID`、`NHOID`、`MSLNKID` |
 
-**从 3.3 升级到 3.4 的动作：**
+> [!important] 为什么不能把原始测序 reads 或全量 VCF 塞进 `gf.xpt`？
+> `gf.xpt` 存放的是**可报告/经预设分析过滤后的发现与汇总指标**（结论层）。原始 FASTQ、BAM、全量 VCF/XML 文件应放在外部随附文件中，并用 **`GFXFN`** 指向文件名或相对路径（如 Example 1 的 `.vars.final.xml`、Example 3 的 `.fastq.gz`、Example 4 的 `.csv`），同时在 Define-XML 中说明文件清单。
 
-1. **确认版本可用性**：项目是否允许升级到 SDTMIG v3.4（`SDTMIGVER = 3.4`、`SDTMVER = 2.0`）；3.3 锁定项目不能提交 GF，需先完成版本升级评估。
-2. **PF → GF 映射**：把旧 PF 数据集按“测试类型 → `GFTESTCD`/`GFTEST`、基因 → `GFSYM`、变异 → `GFPVRID`、结果 → `GFORRES`/`GFSTRESC`/`GFSTRESN`”逐列映射；PF 中有而 GF 没有的变量（以及 GF 没有而项目需要的信息）改放 SUPPGF。
-3. **补齐样本键**：为每条 GF 记录补 `GFREFID`，并确保与 BS/BE/RELSPEC 的 `REFID` 一致；非宿主生物补 `NHOID` 并与 OI 对齐。
-4. **重做 CT**：`GFTESTCD`/`GFTEST`/`GFTSTDTL`/`GFINHERT`/`GFSYMTYP`/`GFANMETH` 全部改用 v3.4 CT 的 Submission Value；旧 PF 的本地词表不能直接沿用。
-5. **补基因组注释**：补 `GFGENREF`（统一参考基因组版本）、`GFCHROM`、`GFGENLOC`、`GFGENSR`、`GFSEQID`、`GFCOPYID`、`GFINHERT`、`GFANMETH`、`GFRUNID`，让结果可复现。
-6. **重跑校验**：用支持 v3.4 的 P21 规则集与 define 校验，重点检查 57 个变量是否齐全、CT 是否合法、`GFREFID` 是否可回溯、`GFSTAT` 与结果是否互斥。
-7. **同步文档**：更新 define 的 codelist、外部文件清单（`GFXFN`）、参考基因组版本声明，以及 TS 中的版本与类别声明。
+---
+
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
+
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `GF` | 域缩写大写 |
+| Filename | `gf.xpt` | 数据量大时可按 `GFCAT` 或检测类型拆分 |
+| Dataset Label | `Genomics Findings` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类（Section 6.3.5 样本类发现域） |
+| Structure | `One record per finding per observation per biospecimen per subject` | 每个受试者、每份生物样本、每次观测、每个发现一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 单份肿瘤 NGS 样本常产出数十至数百行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `GFTESTCD`, `GFSPEC`, `VISITNUM`, `GFTPTREF`, `GFTPTNUM` | 对齐 IG 3.4 Section 3.2.1 与 `ALL_Datasets_IG34.csv` |
+| 是否有 `--SEQ` | **有**，`GFSEQ`（Req） | 同一 `USUBJID` 内唯一，可为任意有效数值（含小数） |
+| 配套数据集 | `SUPPGF`（`suppgf.xpt`）、`DI`（测序 panel 器械）、`OI`（非宿主生物）、`RELREC` | 基因 panel 属性建议放 `DI`，通过 `SPDEVID` 关联 |
+| 标准变量总数 | **57 个** | **Req 6 / Exp 6 / Perm 45**；**Char 48 / Num 9**（`GFSEQ`、`GFSTRESN`、`GFSTREFN`、`GFLLOQ`、`GFREPNUM`、`VISITNUM`、`VISITDY`、`GFDY`、`GFTPTNUM` 为 Num） |
+
+> [!tip] 写 Spec 时最容易忽略的 Core 属性对比
+> - **GF 的 6 个 `Exp` 变量**：`GFREFID`、`GFORRES`、`GFSTRESC`、`GFMETHOD`、`VISITNUM`、`GFDTC`。注意 **`GFREFID` 和 `GFMETHOD` 在 GF 是 `Exp`**（比 `LB`/`IS` 更严格！因为基因组结果必须可追溯到核酸样本和湿实验技术）。
+> - **`GFSTRESN` 是 `Perm`**（与 `CP` 相同，不同于 `LB`/`IS` 的 `Exp`）：因为大量基因组发现（基因型、氨基酸变化、核苷酸变化、MSI 状态）天然是字符型。
+> - **实际唯一键提醒**：官方默认 7 列 Key 未包含 `GFREFID`、`GFTSTDTL`、`GFSYM`、`GFGENLOC`、`GFGENSR`、`GFANMETH`、`GFGRPID`、`GFPVRID`。真实提交中同一份 DNA 的多个变异（多行 `SNV`）必然共享同一 `GFTESTCD` 与 `GFSPEC`，因此须靠 `GFSEQ` 保障记录级唯一，并在 Define-XML / cSDRG 中声明业务扩展 Key。
+
+---
+
+## 3. 57 个标准变量全量规范表（Variables Spec 直接抄）
+
+### 3.1 功能分组速记导航（6 组共 57 个）
+
+| 分组 | 回答的问题 | 包含变量 | 数量 |
+|---|---|---|---|
+| ① 标识类 | 哪个研究、受试者、设备、非宿主生物、样本与链接？ | `STUDYID`、`DOMAIN`、`USUBJID`、`SPDEVID`、`NHOID`、`GFSEQ`、`GFGRPID`、`GFREFID`、`GFSPID`、`GFLNKID`、`GFLNKGRP` | 11 |
+| ② 主题与分组 | 测什么基因组指标、具体细节、自定分类？ | `GFTESTCD`、`GFTEST`、`GFTSTDTL`、`GFCAT`、`GFSCAT` | 5 |
+| ③ 结果与参考结果 | 原值/单位、参考结果、标准值/单位、结果分类？ | `GFORRES`、`GFORRESU`、`GFORREF`、`GFSTRESC`、`GFSTRESN`、`GFSTRESU`、`GFSTREFC`、`GFSTREFN`、`GFRESCAT` | 9 |
+| ④ 基因组变异注释 | 胚系/体细胞、参考版本、染色体、基因、坐标、序列/变异库 ID、拷贝？ | `GFINHERT`、`GFGENREF`、`GFCHROM`、`GFSYM`、`GFSYMTYP`、`GFGENLOC`、`GFGENSR`、`GFSEQID`、`GFPVRID`、`GFCOPYID` | 10 |
+| ⑤ 状态、文件、样本、方法与标志 | 未做原因、外部文件、实验室、核酸类型、湿/干实验方法、标志位？ | `GFSTAT`、`GFREASND`、`GFXFN`、`GFNAM`、`GFSPEC`、`GFMETHOD`、`GFRUNID`、`GFANMETH`、`GFBLFL`、`GFDRVFL`、`GFLLOQ`、`GFREPNUM` | 12 |
+| ⑥ 时间类 | 访视、采集日期、研究日、计划时间点？ | `VISITNUM`、`VISIT`、`VISITDY`、`GFDTC`、`GFDY`、`GFTPT`、`GFTPTNUM`、`GFELTM`、`GFTPTREF`、`GFRFTDTC` | 10 |
+
+### 3.2 官方物理顺序 57 变量逐字规范表
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[GF_Variables_IG34.csv](../11_Spec模板库/GF_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
+
+| 序号 | 变量名 | Variable Label（官方逐字） | Type | CT / Codelist / Format | Role | Core | 关键规则与说明 |
+|---:|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识，全库一致 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `GF` | Identifier | Req | 固定填 `GF` |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者标识，须存在于 `DM` |
+| 4 | `SPDEVID` | Sponsor Device Identifier | Char | | Identifier | Perm | 测序 panel/检测平台标识，对接 `DI.SPDEVID` |
+| 5 | `NHOID` | Non-Host Organism Identifier | Char | | Identifier | Perm | 仅非宿主生物为检测对象时填；填实验室报告直观名称（如 `INFLUENZA A H3N2`、`A/California/7/2009 (H1N1)`），不可用作结果限定符 |
+| 6 | `GFSEQ` | Sequence Number | Num | | Identifier | Req | `USUBJID` 内唯一序号，可为任意有效数值（含小数） |
+| 7 | `GFGRPID` | Group ID | Char | | Identifier | Perm | 串联同一变异的多行指标（Ex 1）或同一基因的多个转录组指标（Ex 3） |
+| 8 | `GFREFID` | Reference ID | Char | | Identifier | **Exp** | **被测核酸样本唯一标识**，对接 `BS`/`BE`/`RELSPEC` |
+| 9 | `GFSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义标识（如报告行号/内部编号） |
+| 10 | `GFLNKID` | Link ID | Char | | Identifier | Perm | 跨数据集一对一/一对多链接键（Ex 5 连 `MS.MSLNKID`） |
+| 11 | `GFLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨数据集多对一链接组键，配合 `RELREC` |
+| 12 | `GFTESTCD` | Short Name of Genomic Measurement | Char | `(GFTESTCD)` | Topic | Req | ≤8 字符，受 **C181178** 控制；**禁填基因名/符号** |
+| 13 | `GFTEST` | Name of Genomic Measurement | Char | `(GFTEST)` | Synonym Qualifier | Req | ≤40 字符，受 **C181179** 控制；**禁含基因名/符号** |
+| 14 | `GFTSTDTL` | Measurement, Test, or Examination Detail | Char | `(GFTSDTL)` | Variable Qualifier | Perm | 官方简称 **`GFTSDTL`**（**C181180**），限定可报告细节（如 `GENOTYPE`、`READ DEPTH`） |
+| 15 | `GFCAT` | Category for Genomic Finding | Char | | Grouping Qualifier | Perm | 申办方自定义，无 CDISC CT（Assumption 4） |
+| 16 | `GFSCAT` | Subcategory for Genomic Finding | Char | | Grouping Qualifier | Perm | 申办方自定义，无 CDISC CT（Assumption 4） |
+| 17 | `GFORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始接收结果（字符型） |
+| 18 | `GFORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `GFORRES` 原单位（C71620） |
+| 19 | `GFORREF` | Reference Result in Original Units | Char | | Variable Qualifier | Perm | 原单位下的**参考结果**（如 Ex 2 参考基因型 `G/G`），**不是参考范围** |
+| 20 | `GFSTRESC` | Result or Finding in Standard Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；数值结果须同步写入 `GFSTRESN` |
+| 21 | `GFSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 仅纯数值结果填写；在 GF 中为 **Perm** |
+| 22 | `GFSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 用于 `GFSTRESC`/`GFSTRESN`/`GFSTREFC`/`GFSTREFN`（C71620） |
+| 23 | `GFSTREFC` | Reference Result in Standard Format | Char | | Variable Qualifier | Perm | 由 `GFORREF` 复制或标准化的字符参考结果 |
+| 24 | `GFSTREFN` | Numeric Reference Result in Std Units | Num | | Variable Qualifier | Perm | 数值型标准参考结果 |
+| 25 | `GFRESCAT` | Result Category | Char | | Variable Qualifier | Perm | 结果分类 |
+| 26 | `GFINHERT` | Inheritability | Char | `(INHERTGF)` | Variable Qualifier | Perm | **C181177**：`SOMATIC VARIATION` / `GERMLINE VARIATION` 等 |
+| 27 | `GFGENREF` | Genome Reference | Char | | Variable Qualifier | Perm | 参考基因组版本，须含 build/patch/release（如 `GRCh38.p13`、`GRCh37.75`、`hs37d5`） |
+| 28 | `GFCHROM` | Chromosome Identifier | Char | | Variable Qualifier | Perm | 染色体或 contig 名称/编号（如 `11`、`9`、`4`、`X`） |
+| 29 | `GFSYM` | Genomic Symbol | Char | `*` | Variable Qualifier | Perm | 人类基因**必须用 HGNC 官方符号**（Assumption 5b） |
+| 30 | `GFSYMTYP` | Genomic Symbol Type | Char | `(SYMTYPGF)` | Variable Qualifier | Perm | **C181176**：如 `GENE WITH PROTEIN PRODUCT` |
+| 31 | `GFGENLOC` | Genetic Location | Char | | Variable Qualifier | Perm | 序列内位置（如 `108175462`、`4:88131171`、`292`） |
+| 32 | `GFGENSR` | Genetic Sub-Region | Char | | Variable Qualifier | Perm | 基因亚区（如 `Exon 15`、`Kinase domain`、MSI 位点 `BAT-25`） |
+| 33 | `GFSEQID` | Sequence Identifier | Char | | Variable Qualifier | Perm | 参考序列 ID（建议带版本，如 `ENST00000278616.4`、`NM_001101.5`、`U43427`） |
+| 34 | `GFPVRID` | Published Variant Identifier | Char | | Variable Qualifier | Perm | 公共数据库变异编号（如 `rs2231142`、`COSM41596`） |
+| 35 | `GFCOPYID` | Copy Identifier | Char | | Variable Qualifier | Perm | 区分同源染色体多拷贝靶标的自定义标识 |
+| 36 | `GFSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
+| 37 | `GFREASND` | Reason Test Not Done | Char | | Record Qualifier | Perm | 与 `GFSTAT="NOT DONE"` 配对 |
+| 38 | `GFXFN` | External File Path | Char | | Record Qualifier | Perm | 外部原始/辅助文件路径（如 `.xml`/`.fastq.gz`/`.csv`） |
+| 39 | `GFNAM` | Laboratory/Vendor Name | Char | | Record Qualifier | Perm | 主供应商名；多供应商时其余放 `SUPPGF` |
+| 40 | `GFSPEC` | Specimen Material Type | Char | `(GENSMP)` | Record Qualifier | Perm | 核酸材料类型（**C111114**：`DNA`、`RNA` 等），**非组织来源** |
+| 41 | `GFMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | **Exp** | **湿实验技术**（C85492，不含前处理/试剂，Assumption 8） |
+| 42 | `GFRUNID` | Run ID | Char | | Record Qualifier | Perm | 湿实验检测批次/run 唯一标识（Ex 4） |
+| 43 | `GFANMETH` | Analysis Method | Char | `(GFANMET)` | Record Qualifier | Perm | **干实验二次处理/计算公式**（**C181181**） |
+| 44 | `GFBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空 |
+| 45 | `GFDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空 |
+| 46 | `GFLLOQ` | Lower Limit of Quantitation | Num | | Variable Qualifier | Perm | 定量下限，单位同 `GFSTRESU` |
+| 47 | `GFREPNUM` | Repetition Number | Num | | Record Qualifier | Perm | 同一时间段湿实验重复检测实例号 |
+| 48 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 |
+| 49 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 |
+| 50 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划研究日（整数） |
+| 51 | `GFDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | **样本采集**时间（非测序/分析/报告日期） |
+| 52 | `GFDY` | Study Day of Specimen Collection | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 实际研究日（无第 0 天） |
+| 53 | `GFTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点名称 |
+| 54 | `GFTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值（用于排序） |
+| 55 | `GFELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时间（如 `-PT15M`、`PT8H`） |
+| 56 | `GFTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点名称 |
+| 57 | `GFRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 |
+
+### 3.3 易混变量辨析
+
+- **`GFTESTCD`/`GFTEST` vs `GFSYM`**：`GFTESTCD`/`GFTEST` 只装**测什么基因组现象/类型**（如 `SNV`、`CPNUMVAR`、`TRNSCPTN`、`GENESIG`、`MICRISTB`），**严禁把 `ATM`/`EGFR`/`ABCG2` 等基因名塞进去**；基因名统一放 **`GFSYM`**（Assumption 5a）。
+- **`GFMETHOD` vs `GFANMETH`**：前者是**湿实验（wet lab）检测技术**（如 `TARGETED GENOME SEQUENCING`、`CAPILLARY ELECTROPHORESIS`），**不含前处理方法或试剂**（Assumption 8）；后者是**干实验（dry lab）二次分析/标准化算法或特征评分公式**（如 `FRAGMENTS PER KILOBASE MILLION FORMULA`、`IFN-1 GENE SIGNATURE`）。
+- **`GFORREF`/`GFSTREFC`/`GFSTREFN` vs `LB` 的 `--NRLO`/`--NRHI`**：GF **没有**常规实验室正常参考范围上下限，只有参考基因组/对照序列的**参考结果**（如 Ex 2 中 `GFORRES = "T/T"` 对应的参考等位基因型 `GFORREF = "G/G"`）。
+- **`GFSPEC`（`GENSMP` C111114）vs `BS`/`BE` 的 `SPECTYPE`（C78734）**：`GFSPEC` 填**实际用于测序/扩增的核酸类型**（`DNA`、`RNA`）；抽的血、切下来的肿瘤组织 FFPE 等原始生物样本类型记录在 `BE`/`BS`/`RELSPEC` 中，通过 `GFREFID` 关联。
+- **`GFGENREF` vs `GFSEQID` vs `GFPVRID`**：`GFGENREF` = 整套参考基因组组装版本（如 `GRCh38.p13`）；`GFSEQID` = 具体某条参考转录本/基因/序列 ID（如 `ENST00000278616.4`、`NM_001101.5`、`U43427`）；`GFPVRID` = 外部数据库公开的变异 ID（如 `rs2231142`、`COSM41596`）。三者粒度逐级聚焦且**均应保留版本号**（Assumption 7）。
+- **`NHOID` 填写铁律**：不是内部流水号 `NHO-001`！IG 3.4 CDISC Notes 明确要求填**基于实验室报告身份的直观名称**（如 `"A/California/7/2009 (H1N1)"`、`INFLUENZA A H3N2`），且**仅在非宿主生物是检测对象时填写**（绝不能拿来修饰宿主结果）。
+
+---
+
+## 4. 受控术语（CT）与代码表摘要
+
+| 变量 | Codelist 简称 | NCI C-Code | 可扩性 | IG 3.4 官方常见提交值 / 示例 |
+|---|---|---|---|---|
+| `GFTESTCD` | `GFTESTCD` | `C181178` | Yes | `SNV`、`CPNUMVAR`、`TRNSCPTN`、`GENESIG`、`MICRISTB`（其余如融合/编辑/TMB 以锁定 CT 为准） |
+| `GFTEST` | `GFTEST` | `C181179` | Yes | `Single Nucleotide Variation`、`Copy Number Variation`、`Transcription`、`Gene Signature`、`Microsatellite Instability` |
+| `GFTSTDTL` | **`GFTSDTL`**（注意拼写） | `C181180` | Yes | `PREDICTED AMINO ACID CHANGE`、`PREDICTED CODING SEQUENCE CHANGE`、`VARIANT IMPACT CLASSIFICATION`、`READ DEPTH`、`VARIANT READ DEPTH/READ DEPTH`、`NUMBER OF GENE COPIES`、`NUMBER OF ALTERED EXONS`、`COPY NUMBER RATIO`、`COPY NUMBER ALTERATION INTERPRETATION`、`GENOTYPE`、`FRAGMENT COUNT`、`NORMALIZED LEVEL`、`PERCENTILE RANK`、`GENETIC TRANSCRIPTION INDICATOR`、`GENETIC TRANSCRIPTION INTERPRETATION`、`SCORE`、`MICROSATELLITE INSTABILITY OVERALL STATUS`、`DETECTION` |
+| `GFINHERT` | `INHERTGF` | `C181177` | Yes | `SOMATIC VARIATION`、`GERMLINE VARIATION` |
+| `GFSYMTYP` | `SYMTYPGF` | `C181176` | Yes | `GENE WITH PROTEIN PRODUCT`（其他如长链非编码 RNA、miRNA、假基因等见 NCI EVS） |
+| `GFSPEC` | `GENSMP` | `C111114` | Yes | `DNA`、`RNA`（完整表还含 `cpDNA`、`ssDNA`、`pre-mRNA`、`snoRNA` 等核酸亚型） |
+| `GFANMETH` | `GFANMET` | `C181181` | Yes | `FRAGMENTS PER KILOBASE MILLION FORMULA`、`COUNTS PER MILLION FORMULA`、`TRANSCRIPTS PER MILLION FORMULA`、`DIFFERENCES OF LOG2 INTENSITIES FORMULA`、`IFN-1 GENE SIGNATURE` |
+| `GFMETHOD` | `METHOD` | `C85492` | Yes | `TARGETED GENOME SEQUENCING`、`REAL_TIME POLYMERASE CHAIN REACTION`、`TARGETED TRANSCRIPTOME SEQUENCING`、`CAPILLARY ELECTROPHORESIS` |
+| `GFORRESU` / `GFSTRESU` | `UNIT` | `C71620` | Yes | `%`、`/MBP`、`/10^6` |
+| `GFSTAT` | `ND` | `C66789` | No | `NOT DONE`（或空） |
+| `GFBLFL` / `GFDRVFL` | `NY` | `C66742` | No | `Y`（或空） |
+
+> [!note] 关于 `GFTSTDTL` 代码表简称与 `GFGENREF` / `GFSYM`
+> 1. `GFTSTDTL` 对应的官方 CDISC 代码表简称是 **`GFTSDTL`**（比变量后缀少一个 `T`），在 Define-XML 中引用 `C181180` 时切勿写错。
+> 2. `GFCAT` 与 `GFSCAT` **没有** CDISC CT（Assumption 4，完全申办方定义）。
+> 3. `GFSYM` 在人类数据中引用外部标准 **HGNC**（`www.genenames.org`），需在 Define-XML 的外部字典中声明。
+
+---
+
+## 5. 官方 Assumptions 精讲与原文勘误（PDF p.223–224）
+
+### 5.1 9 条核心 Assumptions 要点
+
+1. **核酸作用域（Assumption 1）**：GF 涵盖宿主与非宿主生物核酸的结构、功能、进化、定位、编辑发现及汇总指标，以及从核酸推断/预测的蛋白或氨基酸变化；**直接测定蛋白/氨基酸本身不在 GF 范围内**。
+2. **非宿主生物四分法（Assumption 2a–d）**：
+   - `2a` 非宿主生物的遗传变异/序列结果放 GF，且**必须填 `NHOID`** 区分于宿主数据（配合 Section 9.2）；
+   - `2b` 检测或鉴定活体非宿主生物/病原体（存在与否）→ 放 **[[MB_微生物学样本]]**；
+   - `2c` 基因水平判断耐药/药敏结论 → 放 **[[MS_微生物药敏]]**；
+   - `2d` 同一检测同时产出基因数据与耐药结论 → **拆分**：基因放 **GF**，耐药放 **MS**（通过 `GFLNKID`↔`MSLNKID` + `RELREC` 连接，见 Example 5）。
+3. **测序平台与 Panel 关联（Assumption 3）**：检测平台/panel 标识填入 `SPDEVID`，并在 **`DI`**（Device Identifiers）域描述设备类型与厂商（如 `DEVTYPE = "Gene Panel"`、`MANUF = "ACME"`，见 Example 1、3）。
+4. **分类变量无 CT（Assumption 4）**：`GFCAT`、`GFSCAT` 为申办方自定义，无 CDISC CT。
+5. **基因符号与命名规范（Assumption 5a–b）**：`GFTESTCD`/`GFTEST` **绝不含基因名/基因符号**；人类数据的 `GFSYM` **必须取自 HGNC 官方符号表**。
+6. **多注释警示（Assumption 6）**：若同一位点对应多种亚区注释，填 `GFGENSR` 时须在 **Define-XML** 说明注释来源，且注意 `GFGENSR` 依赖 `GFSEQID` 的精度。
+7. **参考库版本粒度（Assumption 7）**：`GFGENREF`、`GFSEQID`、`GFPVRID` 的取值应保留采集到的完整粒度（version、build、patch、release），例如 `GRCh38.p13`、`ENST00000278616.4`、`COSM41596`。
+8. **湿实验边界（Assumption 8）**：`GFMETHOD` 只列湿实验检测技术，**不含样本前处理方法或试剂**。
+9. **一般不使用变量清单（Assumption 9）**：`--POS`、`--BODSYS`、`--ORNRLO`、`--ORNRHI`、`--STNRLO`、`--STNRHI`、`--STNRC`、`--NRIND`、`--CHRON`、`--DISTR`、`--ANTREG`、`--LOC`、`--LAT`、`--DIR`、`--PORTOT`、`--LEAD`、`--CSTATE`、`--SPCCND`、`--FAST`、`--TOX`、`--TOXGR`、`--SEV`。
+
+### 5.2 IG 3.4 原文排版勘误提醒（写 Spec 勿照抄笔误！）
+
+| 原文位置 | 原文笔误 | 正确写法 |
+|---|---|---|
+| GF Assumption 9 (p.224) | 列出 `ORNRHI`（漏 `--`）与 `--CHRON` | 意指 `--ORNRHI`；`GF` 规范表无这些变量 |
+| GF Example 2 (p.225) | `GFMETHOD` 写作 `REAL_TIME POLYMERASE CHAIN REACTION`（带下划线） | 核对实际锁定版 `METHOD (C85492)` 提交值（空格 vs 下划线） |
+| GF Example 5 正文 (p.228) | 写作 `GFLINKID` | 规范表与表头拼写为 **`GFLNKID`**（无 I） |
+| GF Example 5 `relrec.xpt` (p.228) | `STUDYID` 写作 `PS001` | 实际项目应与 `gf.xpt`/`ms.xpt` 一致（示例为 `INFLU122`） |
+| GF Example 5 `mb.xpt` (p.227) | `MBTEST` 拼作 `Idenitifcation` | 正确为 `Identification` |
+| GF Example 3 Row 1–6 vs 7–12 (p.226) | `ACTB` 与 `GAPDH` 同属样本 `ABU3908A52` 但 `GFDTC` 不同（`09-04` vs `09-18`），且 `GENESIG` 行沿用 `GFSYM=ACTB` | 实操中需复核样本采集日及汇总评分是否应留空 `GFSYM`/`GFSEQID`（并在 Define-XML 说明） |
+
+---
+
+## 6. 官方 Examples 导览与精选实录（5 个案例全收录）
+
+| 案例 | PDF 页码 | 核心场景 | 演示关键变量 / 结构 |
+|---|---|---|---|
+| **Example 1** | 224–225 | 肿瘤靶向测序（`ATM` 体细胞 SNV + `CDKN2A` CNV） | `SPDEVID`→`DI`、`GFGRPID`、`GFINHERT="SOMATIC VARIATION"`、`GFPVRID`、`GFXFN`、`GFTSTDTL` 多指标展开 |
+| **Example 2** | 225 | 正常血液 `ABCG2` 胚系基因型（3 例纯合/杂合/野生） | `GFINHERT="GERMLINE VARIATION"`、**`GFORREF`/`GFSTREFC="G/G"`**、`GFSEQID=ENSG...`、`GFPVRID=rs2231142` |
+| **Example 3** | 225–226 | 靶向转录组（`ACTB`/`GAPDH` 计数与归一化 + `IFN-1` 评分） | `GFTESTCD=TRNSCPTN` & `GENESIG`、`GFANMETH` 区分 FPKM/CPM/TPM/log2 差值、`SPDEVID`→`DI` |
+| **Example 4** | 227 | 微卫星不稳定性（`MSI-Stable` 总结 + 5 个单碱基重复位点） | `GFTESTCD=MICRISTB`、**`GFGENSR`**（`BAT-25`/`BAT-26`/`MONO-27`/`NR-21`/`NR-24`）、`GFRUNID`、`GFXFN` |
+| **Example 5** | 227–228 | 流感 H3N2 奥司他韦耐药（**MB + GF + MS + RELREC 四表联动**） | **`NHOID="INFLUENZA A H3N2"`**、`GFLNKID`↔`MSLNKID` + `RELREC (RELTYPE=ONE)` |
+
+### 6.1 精选实录 A：Example 1 — 肿瘤 SNV + CNV 与 `DI` 面板（摘录关键列）
+
+| GFSEQ | GFGRPID | GFTESTCD | GFTSTDTL | GFORRES | GFORRESU | GFSTRESN | GFINHERT | GFGENREF | GFCHROM | GFSYM | GFGENLOC | GFSEQID | GFPVRID |
+|---:|---|---|---|---|---|---:|---|---|---|---|---|---|---|
+| 1 | 1 | SNV | PREDICTED AMINO ACID CHANGE | D1853N | | | SOMATIC VARIATION | GRCh37.75 | 11 | ATM | 108175462 | ENST00000278616.4 | COSM41596 |
+| 2 | 1 | SNV | PREDICTED CODING SEQUENCE CHANGE | 5557G>A | | | SOMATIC VARIATION | GRCh37.75 | 11 | ATM | 108175462 | ENST00000278616.4 | COSM41596 |
+| 3 | 1 | SNV | VARIANT IMPACT CLASSIFICATION | ambiguous | | | SOMATIC VARIATION | GRCh37.75 | 11 | ATM | 108175462 | ENST00000278616.4 | COSM41596 |
+| 4 | 1 | SNV | READ DEPTH | 501 | | 501 | SOMATIC VARIATION | GRCh37.75 | 11 | ATM | 108175462 | ENST00000278616.4 | COSM41596 |
+| 5 | 1 | SNV | VARIANT READ DEPTH/READ DEPTH | 51 | % | 51 | SOMATIC VARIATION | GRCh37.75 | 11 | ATM | 108175462 | ENST00000278616.4 | COSM41596 |
+| 6 | 2 | CPNUMVAR | NUMBER OF GENE COPIES | 0 | | 0 | SOMATIC VARIATION | GRCh37.75 | 9 | CDKN2A | 21967751 | ENST00000579755.1 | COSM12473 |
+| 7 | 2 | CPNUMVAR | NUMBER OF ALTERED EXONS | 6 of 6 | | | SOMATIC VARIATION | GRCh37.75 | 9 | CDKN2A | 21967751 | ENST00000579755.1 | COSM12473 |
+| 8 | 2 | CPNUMVAR | COPY NUMBER RATIO | 0.63 | | 0.63 | SOMATIC VARIATION | GRCh37.75 | 9 | CDKN2A | 21967751 | ENST00000579755.1 | COSM12473 |
+| 9 | 2 | CPNUMVAR | COPY NUMBER ALTERATION INTERPRETATION | loss | | | SOMATIC VARIATION | GRCh37.75 | 9 | CDKN2A | 21967751 | ENST00000579755.1 | COSM12473 |
+
+> 公共列：`STUDYID=ABC-123`、`DOMAIN=GF`、`USUBJID=123101`、`SPDEVID=ACME GenePanel 500`、`GFREFID=TRF001338`、`GFSYMTYP=GENE WITH PROTEIN PRODUCT`、`GFSPEC=DNA`、`GFMETHOD=TARGETED GENOME SEQUENCING`、`GFNAM=ACME SEQUENCING LLC`、`GFXFN=/compbio/analysis/.../TRF001338.01.vars.final.xml`。配套 `di.xpt` 记录 `ACME GenePanel 500` 的 `DEVTYPE=Gene Panel`、`MANUF=ACME`。
+
+### 6.2 精选实录 B：Example 2 — 胚系基因型与参考结果 `GFORREF`/`GFSTREFC`
+
+| USUBJID | GFREFID | GFTESTCD | GFTSTDTL | GFORRES | GFORREF | GFSTRESC | GFSTREFC | GFINHERT | GFGENREF | GFCHROM | GFSYM | GFGENLOC | GFPVRID |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C12345-001 | NA18537 | SNV | GENOTYPE | T/T | G/G | T/T | G/G | GERMLINE VARIATION | GRCh38.p13 | 4 | ABCG2 | 4:88131171 | rs2231142 |
+| C12345-002 | NA07000 | SNV | GENOTYPE | G/T | G/G | G/T | G/G | GERMLINE VARIATION | GRCh38.p13 | 4 | ABCG2 | 4:88131171 | rs2231142 |
+| C12345-003 | NA00131 | SNV | GENOTYPE | G/G | G/G | G/G | G/G | GERMLINE VARIATION | GRCh38.p13 | 4 | ABCG2 | 4:88131171 | rs2231142 |
+
+### 6.3 精选实录 C：Example 4 — MSI 微卫星不稳定性（`GFGENSR` + `GFRUNID`）
+
+| GFSEQ | GFTESTCD | GFTSTDTL | GFORRES | GFSTRESC | GFGENSR | GFRUNID | GFXFN | GFSPEC | GFMETHOD |
+|---:|---|---|---|---|---|---|---|---|---|
+| 1 | MICRISTB | MICROSATELLITE INSTABILITY OVERALL STATUS | MSI-Stable | MSI-Stable | | MSI-010418 | msi_abc_gf.csv | DNA | CAPILLARY ELECTROPHORESIS |
+| 2 | MICRISTB | DETECTION | Not Detected | Not Detected | BAT-25 | MSI-010418 | msi_abc_gf.csv | DNA | CAPILLARY ELECTROPHORESIS |
+| 3 | MICRISTB | DETECTION | Not Detected | Not Detected | BAT-26 | MSI-010418 | msi_abc_gf.csv | DNA | CAPILLARY ELECTROPHORESIS |
+| 4 | MICRISTB | DETECTION | Not Detected | Not Detected | MONO-27 | MSI-010418 | msi_abc_gf.csv | DNA | CAPILLARY ELECTROPHORESIS |
+| 5 | MICRISTB | DETECTION | Not Detected | Not Detected | NR-21 | MSI-010418 | msi_abc_gf.csv | DNA | CAPILLARY ELECTROPHORESIS |
+| 6 | MICRISTB | DETECTION | Not Detected | Not Detected | NR-24 | MSI-010418 | msi_abc_gf.csv | DNA | CAPILLARY ELECTROPHORESIS |
+
+### 6.4 精选实录 D：Example 5 — 流感 H3N2 四表联动（`MB` + `GF` + `MS` + `RELREC`）
+
+**`gf.xpt`（NA 基因 292 位点耐药变异）**：
+
+| GFSEQ | GFREFID | NHOID | GFLNKID | GFTESTCD | GFTSTDTL | GFORRES | GFSYM | GFGENLOC | GFSEQID | GFSPEC | VISIT | GFDTC |
+|---:|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | INFLU0101.1 | INFLUENZA A H3N2 | GF-MS-01 | SNV | PREDICTED AMINO ACID CHANGE | R292R | NA | 292 | U43427 | RNA | BASELINE | 2020-06-11 |
+| 2 | INFLU0102 | INFLUENZA A H3N2 | GF-MS-02 | SNV | PREDICTED AMINO ACID CHANGE | R292K | NA | 292 | U43427 | RNA | DAY 2 | 2020-06-12 |
+| 3 | INFLU0103 | INFLUENZA A H3N2 | GF-MS-03 | SNV | PREDICTED AMINO ACID CHANGE | R292K | NA | 292 | U43427 | RNA | DAY 5 | 2020-06-15 |
+
+**`ms.xpt`（奥司他韦敏感/耐药表型）** 与 **`relrec.xpt`（纠正 `STUDYID` 为 `INFLU122`）**：
+- `MS`：`MSLNKID = GF-MS-01` → `SUSCEPTIBLE`；`GF-MS-02`/`GF-MS-03` → `RESISTANT`（`MSAGENT=OSELTAMIVIR`，`NHOID=INFLUENZA A H3N2`）。
+- `RELREC`：两行 `RDOMAIN=GF, IDVAR=GFLNKID, RELTYPE=ONE, RELID=1` 与 `RDOMAIN=MS, IDVAR=MSLNKID, RELTYPE=ONE, RELID=1`。
+
+> [!tip] 常见场景速映射：基因融合、基因编辑、TMB
+> - **基因融合（Fusion）**：用融合相关 `GFTESTCD`（以项目锁定版 C181178 为准），`GFGRPID` 将两个伴侣基因记录绑成一组，各自填写 `GFSYM`、`GFCHROM`、`GFGENLOC`、`GFSEQID`；
+> - **肿瘤突变负荷（TMB）**：可作为汇总级 `GFTESTCD`（如 Mutations/Mb 单位），`GFANMETH` 与 `SPDEVID` 标明算法与 panel；
+> - **基因编辑**：记录目标编辑位点核苷酸/氨基酸变化、`GFGENREF`、`GFSEQID` 及外部比对文件 `GFXFN`。
+
+---
+
+## 7. Spec 撰写与 SAS 实现实战要点
+
+```sas
+/*====================================================================
+ * GF 基因组学发现核心派生模板（SDTMIG v3.4）
+ * 重点：1) 严格区分湿实验 GFMETHOD 与干实验 GFANMETH
+ *       2) GFSTRESN 仅对纯数值结果赋值，防止 NOTE: Invalid numeric data
+ *       3) GFSTAT="NOT DONE" 与结果互斥
+ *       4) 使用 GFREFID 对接 BE/BS/RELSPEC，NHOID 对接 OI
+ *===================================================================*/
+data gf_prep;
+    length STUDYID $20 DOMAIN $2 USUBJID $40 SPDEVID $40 NHOID $40
+           GFGRPID $20 GFREFID $40 GFLNKID $40
+           GFTESTCD $8 GFTEST $40 GFTSTDTL $60 GFCAT $40 GFSCAT $40
+           GFORRES $200 GFORRESU $20 GFORREF $200
+           GFSTRESC $200 GFSTRESU $20 GFSTREFC $200
+           GFINHERT $40 GFGENREF $40 GFCHROM $20 GFSYM $40 GFSYMTYP $40
+           GFGENLOC $40 GFGENSR $40 GFSEQID $40 GFPVRID $40
+           GFSTAT $8 GFREASND $200 GFXFN $200 GFNAM $100
+           GFSPEC $20 GFMETHOD $60 GFRUNID $40 GFANMETH $60
+           GFBLFL $1 GFDRVFL $1 GFDTC $20 VISIT $40;
+    set raw_gf_mapped;
+
+    STUDYID = "ABC-123";
+    DOMAIN  = "GF";
+
+    /* 未做与结果互斥检查 */
+    if not missing(GFORRES) then do;
+        GFSTAT   = "";
+        GFREASND = "";
+        GFSTRESC = strip(GFORRES);
+        /* 仅纯数值字符串才转入 GFSTRESN（避免产生无效数值 NOTE） */
+        if prxmatch('/^[+-]?\d+(\.\d+)?$/', strip(GFSTRESC)) then do;
+            GFSTRESN = input(GFSTRESC, best.);
+            GFSTRESU = GFORRESU;
+        end;
+        else do;
+            GFSTRESN = .;
+            GFSTRESU = GFORRESU; /* 带 </> 等符号的定量结果保留单位 */
+        end;
+    end;
+    else if GFSTAT = "NOT DONE" then do;
+        call missing(GFORRES, GFORRESU, GFSTRESC, GFSTRESN, GFSTRESU);
+    end;
+
+    /* 标准化参考结果（如 Example 2 的 G/G） */
+    if not missing(GFORREF) then do;
+        GFSTREFC = strip(GFORREF);
+        if prxmatch('/^[+-]?\d+(\.\d+)?$/', strip(GFSTREFC)) then
+            GFSTREFN = input(GFSTREFC, best.);
+    end;
+
+    /* 研究日派生（无第 0 天；防护部分/无效日期） */
+    if lengthn(strip(GFDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
+        _dt   = input(substr(GFDTC, 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+        if not missing(_dt) and not missing(_rfdt) then do;
+            if _dt >= _rfdt then GFDY = _dt - _rfdt + 1;
+            else GFDY = _dt - _rfdt;
+        end;
+    end;
+    drop _dt _rfdt;
+run;
+
+proc sort data=gf_prep;
+    by USUBJID GFDTC GFSPEC GFTESTCD GFGRPID GFSYM GFGENLOC GFTSTDTL;
+run;
+
+data gf_final;
+    set gf_prep;
+    by USUBJID;
+    if first.USUBJID then GFSEQ = 0;
+    GFSEQ + 1;
+run;
+```
+
+---
+
+## 8. 跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `GF.USUBJID ∈ DM.USUBJID`；`GF.GFDY` 基于 `DM.RFSTDTC`（无 0）。 |
+| [[BE_生物样本事件]] | **`GF.GFREFID = BE.BEREFID`**（或经 `RELSPEC` 追溯至原始样本）；`GF.GFDTC` 与采集事件日期一致。 |
+| [[BS_生物样本发现]] | **`GF.GFREFID = BS.BSREFID`**；DNA 浓度/纯度/RIN 存 BS，突变/表达结论存 GF，严禁重复。 |
+| [[RELSPEC_相关样本_v3.4]] | `全血 → 肿瘤 FFPE → 提取 DNA` 的衍生家谱在 `RELSPEC` 中记录，`GF.GFREFID` 指向实际测序的核酸 ID。 |
+| [[DI_器械标识]] | 非空 `GF.SPDEVID` 必须在 `DI.SPDEVID` 中存在（描述 Gene Panel / 测序器械属性）。 |
+| [[OI_非宿主生物标识]] | 非空 `GF.NHOID` 应在 `OI` 中登记分类学身份（注意直观名称对齐）。 |
+| [[MB_微生物学样本]] | 病原体物种鉴定在 `MB`，该病原体的基因组变异在 `GF`（Ex 5）。 |
+| [[MS_微生物药敏]] | 由基因变异推断的耐药表型在 `MS`，通过 `GFLNKID`↔`MSLNKID` 与 `RELREC` 关联（Ex 5）。 |
+| [[PB_药物基因组生物标志物标识]] | PGx 标志物字典/标识体系与 `GF` 检测结果边界分明（注意 `SDTMIG-PGx` 已随 v3.4 退役）。 |
+| [[LB_实验室检查]] / [[CP_细胞表型发现]] / [[MI_显微镜发现]] | 直接蛋白测定、流式细胞术、IHC 形态学各自归位，不写入 GF。 |
+| [[SUPP_补充限定]] | `SUPPGF` 固定 `RDOMAIN='GF'`、`IDVAR='GFSEQ'`（测序日期、分析日期、多供应商等非标信息）。 |
+| [[RELREC_记录关系]] | 与 `MS`/`BS`/`AE` 等需要记录级显式链接时使用（如 Ex 5 `RELTYPE='ONE'`）。 |
+
+---
+
+## 9. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
+
+### 9.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **主题/基因** | 把 `EGFR`/`BRCA1` 填进 `GFTESTCD` | `GFTESTCD` 填 `SNV`/`CPNUMVAR` 等（C181178），基因填 `GFSYM`（HGNC） |
+| **名称/代码** | `GFTSTDTL` 在 Define 引用代码表写成 `GFTSTDTL` | 官方代码表简称是 **`GFTSDTL`**（C181180） |
+| **样本材料** | `GFSPEC` 填 `TISSUE`、`STOOL`、`WHOLE BLOOD` | `GFSPEC` 用 **`GENSMP`（C111114）** 填核酸类型（`DNA`/`RNA`） |
+| **非宿主生物** | `NHOID` 填流水号 `NHO-001` 或用于宿主结果 | 填实验室报告直观名称（如 `INFLUENZA A H3N2`），仅非宿主为检测对象时填 |
+| **湿/干方法** | 把 `MUTECT2`/`GATK`/FPKM 填进 `GFMETHOD` | 湿实验放 `GFMETHOD`（Exp）；干实验算法/公式放 `GFANMETH`（C181181） |
+| **参考结果** | 在 GF 中硬造 `GFORNRLO`/`GFSTNRHI` | GF 无正常范围；参考等位基因型放 `GFORREF`/`GFSTREFC` |
+| **版本粒度** | `GFGENREF` 仅写 `GRCh38` 或全研究混用 `GRCh37`/`38` | 统一主版本并尽量保留 patch/release（如 `GRCh38.p13`） |
+| **域边界** | 把耐药结论 `RESISTANT` 直接填在 GF；或把原始 VCF 展开成百万行 | 耐药表型拆分至 `MS`；原始文件用 `GFXFN` 外链 |
+| **时间** | 把测序/分析/报告日期填进 `GFDTC` | `GFDTC` 仅为**样本采集时间**，分析日期放 `SUPPGF` |
+| **数值** | 把 `D1853N`/`6 of 6`/`T/T` 塞进 `GFSTRESN` | 仅纯数值填 `GFSTRESN`（GF 中为 Perm） |
+
+### 9.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
+
+| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+|---|---|---|
+| `SD0003` / `SD0004`（`GFREFID` / `GFMETHOD` / `GFSTRESC` 缺失） | 沿用旧模板忽略 GF 的 6 个 `Exp` 列 | **真错，必改**（`GFSTAT='NOT DONE'` 时结果列可空）。 |
+| `CT2001` / `CT2002`（`GFTESTCD`/`GFTSDTL`/`INHERTGF`/`SYMTYPGF`/`GENSMP`/`GFANMET`） | 自造短名、填错 `GFSPEC` 或 `GFINHERT` 少写 `VARIATION` | 核对 C181176–C181181 与 C111114；自定义扩充须在 Define-XML 与 cSDRG 登记。 |
+| `SD0011` / `SD0012`（默认 7 列 Key 重复） | 同一 DNA 样本检出多个变异/指标 | 业务上必然存在。cSDRG 解释：*"Multiple reportable findings from the same nucleic acid specimen share the default 7-column key and are uniquely identified by GFGRPID, GFSYM, GFGENLOC, GFTSTDTL, and GFSEQ."* |
+| `SD1014`（`GFXFN` 外部文件不存在或路径不合规） | 绝对路径或漏打包外部文件 | 改为相对路径并随提交包交付，在 cSDRG 列出外部文件清单。 |
+| `SD0083` / `SD0070`（`USUBJID` 不在 DM / `GFDY=0`） | 关联失配或研究日公式错误 | **真错，必改**。 |
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E p.453, 456）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
+|---|---|---|---|
+| **域可用性** | **不存在 GF 域**（此前仅见于已宣布废弃的 provisional `SDTMIG-PGx` 中的 `PF` 域） | **全新引入正式域（Section 6.3.5.4）**，共 **57 个变量**，正式替代 `PF` | v3.4 新项目禁用 `PF`，全部迁至 `gf.xpt`；声明 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
+| **注释与方法变量** | 仅 `PF` 临时变量 | 新增 `GFINHERT`、`GFGENREF`、`GFCHROM`、`GFSYM`、`GFSYMTYP`、`GFGENLOC`、`GFGENSR`、`GFSEQID`、`GFPVRID`、`GFCOPYID`、`GFANMETH`、`GFRUNID`、`GFORREF`/`GFSTREFC`/`GFSTREFN`、`GFXFN` 等 | 全面升级至 57 列规范表，落实 `GFREFID`/`GFMETHOD` 为 `Exp`。 |
+| **新增 CT 代码表** | — | `C181176`（`SYMTYPGF`）、`C181177`（`INHERTGF`）、`C181178`（`GFTESTCD`）、`C181179`（`GFTEST`）、`C181180`（`GFTSDTL`）、`C181181`（`GFANMET`） | 在 Define-XML 声明新 codelist 与外部 `HGNC`。 |
+| **配套域生态** | 无 `BE`/`BS`/`RELSPEC`/`CP` | 与 `BE`/`BS`/`RELSPEC`/`DI`/`OI`/`MB`/`MS` 无缝配合 | 用 `GFREFID` 连样本、`SPDEVID` 连 `DI`、`NHOID` 连 `OI`、`GFLNKID` 连 `MS`。 |
+| **ISO 8601 粒度** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` 与 `ISO 8601 duration` | 同步更新 Variables Spec 与 Define-XML。 |
+
+---
+
+## 11. 原文页码速查与进阶自测题
+
+### 11.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| GF Description/Overview | 220 |
+| GF Specification（57 个标准变量逐字规范表） | 221–223 |
+| GF Assumptions 1–9 | 223–224 |
+| Example 1（肿瘤 `ATM` SNV + `CDKN2A` CNV + `DI` 面板） | 224–225 |
+| Example 2（`ABCG2` 胚系基因型 + `GFORREF`/`GFSTREFC`） | 225 |
+| Example 3（`ACTB`/`GAPDH` 转录组 + `GENESIG` + `DI` 面板） | 225–226 |
+| Example 4（`MICRISTB` 微卫星不稳定性 + `GFGENSR` + `GFRUNID`） | 227 |
+| Example 5（流感 H3N2：`MB` + `GF` + `MS` + `RELREC` 四表联动） | 227–228 |
+| Appendix E（v3.4 新增域清单与 6.3.5.4 替代 `PF` 说明） | 453, 456 |
+
+### 11.2 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：GF 正式替代了哪个旧标准中的临时域？旧域的缩写是什么？
+> 替代了 **provisional `SDTMIG-PGx`**（2015-05-26 发布，随 SDTMIG v3.4 发布而废弃）中的 **`PF`（Pharmacogenomics Findings）** 域。
+
+> [!question]- 题 2：在 GF 57 个标准变量中，有哪 **6 个 `Exp`** 变量？为什么 `GFSTRESN` 不是 `Exp`？
+> 6 个 `Exp` 变量为：**`GFREFID`、`GFORRES`、`GFSTRESC`、`GFMETHOD`、`VISITNUM`、`GFDTC`**。`GFSTRESN` 在 GF 中为 **`Perm`**，因为基因型（`T/T`）、核苷酸/氨基酸变化（`5557G>A`、`D1853N`）、MSI 状态等大量基因组发现天然是字符型。
+
+> [!question]- 题 3：以下信息各自应该放哪个域？① 用 NAAT 检出甲型流感病毒 H3N2；② 检出 NA 基因 292 位点 `R292K` 突变；③ 据此推断对奥司他韦耐药；④ 测得该样本 DNA 浓度 50 ng/µL。
+> ① → **`MB`**；② → **`GF`**（填 `NHOID="INFLUENZA A H3N2"`）；③ → **`MS`**（通过 `GFLNKID`↔`MSLNKID` + `RELREC` 与 GF 连接）；④ → **`BS`**。
+
+> [!question]- 题 4：能不能把 `EGFR`、`BRCA1` 填进 `GFTESTCD`？`GFTSTDTL` 引用的官方 CT 代码表简称是什么？
+> **严禁！** Assumption 5a 明确规定 `GFTESTCD`/`GFTEST` 不得包含基因名或基因符号；基因名必须填 **`GFSYM`**（人类采用 HGNC 官方符号）。`GFTSTDTL` 对应的官方 CT 代码表简称是 **`GFTSDTL`**（C181180，少一个 `T`）。
+
+> [!question]- 题 5：`GFSPEC` 在 GF 里应该填 `TISSUE` 还是 `DNA`？它引用哪张代码表？
+> 应填 **`DNA`**（或 `RNA` 等核酸材料类型），引用 **`GENSMP`（C111114）**；组织、全血等采集样本类型属于 `BE`/`BS`/`RELSPEC`（`SPECTYPE` C78734）。
+
+> [!question]- 题 6：在测序数据分析中，`TARGETED GENOME SEQUENCING`、`MUTECT2`/FPKM 公式、`样本裂解/磁珠纯化` 各自是否应填在 `GFMETHOD`？
+> 只有 **`TARGETED GENOME SEQUENCING`** 填 **`GFMETHOD`**（湿实验检测技术）；FPKM/`MUTECT2` 等二次计算分析放 **`GFANMETH`**（C181181）；样本前处理/试剂**不进 `GFMETHOD`**（Assumption 8）。
+
+> [!question]- 题 7：在 GF 中如何填写参考等位基因型（如 `ABCG2` `rs2231142` 的参考 `G/G`）？为什么不用 `GFORNRLO`/`GFORNRHI`？
+> 填在 **`GFORREF`**（原始参考结果）与 **`GFSTREFC`**（标准参考结果）。GF Assumption 9 明确一般不使用参考范围变量（`--ORNRLO`/`--ORNRHI`/`--STNRLO`/`--STNRHI`），且 GF 规范表本身不包含这些列。
+
+> [!question]- 题 8：在 Example 5 流感病毒耐药中，GF 的 `NHOID` 应该填 `"NHO-001"` 还是 `"INFLUENZA A H3N2"`？直接测血液中的某个蛋白浓度能放 GF 吗？
+> 应填 **`"INFLUENZA A H3N2"`**（CDISC Notes 规定填基于实验室报告身份的直观名称）。**不能**将直接测蛋白/氨基酸本身放入 GF（Assumption 1 明确排除，GF 仅含从核酸评估及其推断/预测的蛋白/氨基酸变化）。
 
 ---
 
@@ -374,12 +500,14 @@ GF 回答的问题包括：
 - [[BS_生物样本发现]]
 - [[BE_生物样本事件]]
 - [[RELSPEC_相关样本_v3.4]]
-- [[OI_非宿主生物标识]]
-- [[PB_药物基因组生物标志物标识]]
+- [[CP_细胞表型发现]]
 - [[IS_免疫原性样本评估]]
 - [[MB_微生物学样本]]
 - [[MS_微生物药敏]]
 - [[MI_显微镜发现]]
+- [[DI_器械标识]]
+- [[OI_非宿主生物标识]]
+- [[PB_药物基因组生物标志物标识]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
 - [[09_DefineXML与Pinnacle21]]

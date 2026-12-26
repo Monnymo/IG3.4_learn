@@ -323,8 +323,8 @@ run;
 data se_linked;
     set se_rev;
     by usubjid;
+    length _next_sestdtc seendtc_chk $20;
     retain _next_sestdtc;
-    length seendtc_chk $20;
     if first.usubjid then do;
         _next_sestdtc = '';
         seendtc_chk = seendtc; /* 最后一行保留完成/退出/失访等结束时间 */

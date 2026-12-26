@@ -209,7 +209,7 @@ updated: 2026-12-20
 ```sas
 /* 示例：按方案文本构建双版本 TI 数据集（严禁在 TI 中加入 USUBJID/IEORRES） */
 data work.ti_raw;
-    length STUDYID $20 DOMAIN $2 IETESTCD $8 IETEST $200
+    length STUDYID $20 DOMAIN $2 IETESTCD $8 _ietest_raw $1000 IETEST $200
            IECAT $9 IESCAT $40 TIVERS $20;
     STUDYID = "ABC-001";
     DOMAIN  = "TI";
@@ -227,19 +227,22 @@ data work.ti_raw;
     IETESTCD = "EXCL01";  IECAT = "EXCLUSION"; IETEST = "Pregnant or lactating";   output;
 run;
 
-/* 排序并赋予正式变量标签（与 Define-XML 严格一致） */
-proc sort data=work.ti_raw out=sdtm.ti;
+/* 排序、判重并赋予正式变量标签（与 Define-XML 严格一致） */
+proc sort data=work.ti_raw out=sdtm.ti nodupkey dupout=dup_ti;
     by STUDYID TIVERS descending IECAT IETESTCD; /* INCLUSION 在 EXCLUSION 之前 */
 run;
 
-/* 校验：确保同一 STUDYID+IETESTCD+TIVERS 唯一，且 IETESTCD 符合命名正则 */
+/* 校验：确保同一 STUDYID+TIVERS+IETESTCD 唯一，且 IETESTCD 符合命名正则 */
+proc sort data=sdtm.ti nodupkey dupout=dup_ti_key;
+    by STUDYID TIVERS IETESTCD;
+run;
+
 data _null_;
-    set sdtm.ti;
-    by STUDYID TIVERS descending IECAT IETESTCD;
+    set work.ti_raw;
     if not prxmatch('/^[A-Za-z_][A-Za-z0-9_]{0,7}$/', strip(IETESTCD)) then
         put "ERR" "OR: IETESTCD 命名违规 -> " IETESTCD=;
-    if length(strip(IETEST)) > 200 then
-        put "WARN" "ING: IETEST 超 200 字符 -> " IETESTCD=;
+    if lengthn(strip(_ietest_raw)) > 200 then
+        put "WARN" "ING: 原始 IETEST 超 200 字符 -> " IETESTCD=;
 run;
 ```
 

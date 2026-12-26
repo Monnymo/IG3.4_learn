@@ -1,0 +1,44 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,SR,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库所有域取值必须完全一致。
+2,SR,DOMAIN,Domain Abbreviation,Char,2,SR,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""SR""（勿填 ""FA""）。"
+3,SR,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 DM。
+4,SR,SRSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number given to ensure uniqueness of subject records within a domain. May be any valid number.
+5,SR,SRGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,Used to tie together a block of related records in a single domain for a subject. 如 IG Ex3 将 PPD 的 IDRLDIAM/BLISTIND/INTP 三行绑成同一组并关联 AGSEQ。
+6,SR,SRREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Vendor,Standard,"Internal or external specimen identifier. Example: ""Specimen ID""."
+7,SR,SRSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,Sponsor-defined identifier. 如 IG Ex2 通过 SRSPID 与 EXSPID 做记录级 RELREC 关联。
+8,SR,SRTESTCD,Skin Response Test or Exam Short Name,Char,8,(SRTESTCD),Topic,Req,Assigned / CRF,Standard,"Short name of the measurement, test, or examination described in SRTEST (<=8 chars, letters/numbers/underscores, cannot start with a number). IG v3.4 示例：FLRMDIAM, REACTGR, IDRLDIAM, BLISTIND, INTP。"
+9,SR,SRTEST,Skin Response Test or Examination Name,Char,40,(SRTEST),Synonym Qualifier,Req,Assigned / CRF,Standard,"Verbatim name of the test or examination used to obtain the measurement or finding (<=40 chars). Example: ""Wheal Diameter"", ""Flare Mean Diameter"", ""Reaction Grade"", ""Induration Longest Diameter"", ""Blistering Indicator"", ""Interpretation""."
+10,SR,SROBJ,Object of the Observation,Char,200,,Record Qualifier,Req,CRF / Derived,Standard,"Used to describe the object or focal point of the findings observation that is represented by --TEST. Examples: the dose of the immunogenic material or the allergen associated with the response (e.g., ""Johnson Grass IgE 0.15 BAU mL""). Findings About 标志变量，每条必填。"
+11,SR,SRCAT,Category for Test,Char,40,,Grouping Qualifier,Perm,Assigned / CRF,Standard,Used to define a category of topic-variable values across subjects.
+12,SR,SRSCAT,Subcategory for Test,Char,40,,Grouping Qualifier,Perm,Assigned / CRF,Standard,A further categorization of SRCAT values.
+13,SR,SRORRES,Results or Findings in Original Units,Char,200,,Result Qualifier,Exp,CRF / Vendor,Standard,Results of measurement or finding as originally received or collected.
+14,SR,SRORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Exp,CRF / Vendor,Standard,"Original units in which the data were collected. The unit for SRORRES. Example: ""mm"". ★ SR 中为 Exp（FA 中为 Perm）。"
+15,SR,SRSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,"Contains the result value for all findings copied or derived from SRORRES, in a standard format or in standard units. If numeric, also store in SRSTRESN."
+16,SR,SRSTRESN,Numeric Results/Findings in Std. Units,Num,8,,Result Qualifier,Exp,Derived,Standard,Used for continuous or numeric results or findings in standard format; copied in numeric format from SRSTRESC. ★ SR 中为 Exp（FA 中为 Perm）。
+17,SR,SRSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Exp,Derived,Standard,"Standardized units used for SRSTRESC and SRSTRESN. Example: ""mm"". ★ SR 中为 Exp（FA 中为 Perm）。"
+18,SR,SRSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,Used to indicate exam not done. Should be null if a result exists in SRORRES.
+19,SR,SRREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,"Describes why a measurement or test was not performed. Used in conjunction with SRSTAT when value is ""NOT DONE""."
+20,SR,SRNAM,Vendor Name,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,Name or identifier of the laboratory or vendor who provided the test results.
+21,SR,SRSPEC,Specimen Type,Char,40,(SPECTYPE),Record Qualifier,Perm,CRF / Vendor,Standard,"Defines the types of specimen used for a measurement. Example: ""SKIN""."
+22,SR,SRLOC,Location Used for Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF / Vendor,Standard,Location relevant to the collection of the measurement.
+23,SR,SRLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Qualifier for anatomical location further detailing laterality of intervention administration. Examples: ""RIGHT"", ""LEFT"", ""BILATERAL""."
+24,SR,SRMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,CRF / Vendor,Standard,"Method of test or examination. Examples: ""RULER""（Ex3）、""ELISA"", ""EIA"", ""MICRONEUTRALIZATION ASSAY"", ""PLAQUE REDUCTION NEUTRALIZATION ASSAY""."
+25,SR,SRLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Operationally derived indicator used to identify the last non-missing value prior to RFXSTDTC. The value should be ""Y"" or null."
+26,SR,SRBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicator used to identify a baseline value. The value should be ""Y"" or null. Retained for backward compatibility; authoritative baseline flag for statistical analysis is in ADaM."
+27,SR,SREVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Assigned,Standard,"Role of person who provided evaluation. Used only for results that are subjective. Should be null for collected or derived data. Examples: ""INVESTIGATOR"", ""ADJUDICATION COMMITTEE"", ""VENDOR""."
+28,SR,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting. 已纳入 SR 官方 Keys（p.19）。"
+29,SR,VISIT,Visit Name,Char,40,*,Timing,Perm,Assigned / CRF,Standard,Protocol-defined description of clinical encounter. May be used in addition to VISITNUM and/or VISITDY.
+30,SR,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,Planned study day of the visit based upon RFSTDTC in Demographics.
+31,SR,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Number that gives the planned order of the element within the arm.
+32,SR,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"Epoch associated with the date/time of the observation. Examples: ""SCREENING"", ""TREATMENT"", and ""FOLLOW-UP""."
+33,SR,SRDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date and time of an observation represented in ISO 8601.
+34,SR,SRDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day of visit/collection/exam expressed in integer days relative to sponsor-defined RFSTDTC in Demographics（无第 0 天）。
+35,SR,SRTPT,Planned Time Point Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,"Text description of time when measurement should be taken. Examples: ""START"", ""5 MIN POST"", ""48 H""."
+36,SR,SRTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned,Standard,Numerical version of SRTPT to aid in sorting. 已纳入 SR 官方 Keys（p.19）。
+37,SR,SRELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned,Standard,"Planned elapsed time (in ISO 8601 duration) relative to SRTPTREF. Examples: ""-PT15M"", ""PT8H"", ""PT48H"". 注：IG v3.4 PDF p.377 原文笔误将 SRTPTREF 误写为 EGTPTREF。"
+38,SR,SRTPTREF,Time Point Reference,Char,40,,Timing,Perm,Assigned,Standard,"Name of the fixed reference point referred to by SRELTM, SRTPTNUM, and SRTPT. Examples: ""INTRADERMAL INJECTION"", ""MANTOUX ADMINISTRATION"". 已纳入 SR 官方 Keys（p.19）。"
+39,SR,SRRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,"Date/time of the reference time point, SRTPTREF."
+3.1,SR,FOCID,Focus of Study-Specific Interest,Char,20,,Identifier,Perm,CRF / Assigned,Additional (Assumption 4 / Ex1),★ v3.4 Example 1 重要变更（p.378 & App E p.458）：背部多点测试位置不再放 SUPPSR（QUADRANT1-4），改为标准 Identifier FOCID（SITE1-SITE8）。
+7.1,SR,SRLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Additional (Assumption 4 / SDTM v2.0),SR 规范表（39 列）未内置此变量，但按 Assumption 4 允许追加 SDTM 通用 Identifier 变量以配合 RELREC 跨域关联。
+7.2,SR,SRLNKGRP,Link Group,Char,40,,Identifier,Perm,Assigned,Additional (Assumption 4 / SDTM v2.0),SR 规范表（39 列）未内置此变量，但按 Assumption 4 允许追加 SDTM 通用 Identifier 变量以配合 RELREC 跨域分组关联。
+27.1,SR,SRCLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF / Investigator,Additional (Assumption 4 / SDTM v2.0),SR 规范表（39 列）未内置此变量；因 SDTMIG v3.4 已将 --CLSIG 晋升为 Findings 通用标准变量（Appendix E p.454/456），若项目收集了临床意义判断可按 Assumption 4 直接追加至 sr.xpt。

@@ -108,7 +108,7 @@ MH 27 个标准变量表只包含 **`MHDECOD`**（PT 文本）和 **`MHBODSYS`**
 
 | 变量名 | 官方 Variable Label | Type | Role | 来源依据 | 用途与摆放位置 |
 |---|---|---|---|---|---|
-| **`MHREASOC`** | `Reason Event Did Not Occur` | Char | Record Qualifier | SDTM v2.0 / IG v3.4 Appendix E（`--REASOC` 晋升为标准概念） | 记录预指定病史未发生（`MHOCCUR = "N"`）的原因；置于 `MHREASND` 之后 |
+| **`MHREASOC`** | `Reason for Occur Value` | Char | Record Qualifier | SDTM v2.0 / IG v3.4 Appendix E（`--REASOC` 晋升为标准概念） | 记录预指定病史 `--OCCUR`（`"Y"` 或 `"N"`，常见为未发生 `"N"`）的原因；置于 `MHREASND` 之后 |
 | **`MHEVLINT`** | `Evaluation Interval` | Char | Timing | IG 3.4 **Example 5**（p.178）借用 | 病史回溯评估区间（ISO 8601 Duration，如 **`-P6M`** 表示过去 6 个月） |
 | `MHSTRF` | `Start Relative to Reference Period` | Char | Timing | Assumption 5b 明确允许 | 如确需表达病史开始相对 `RFSTDTC`~`RFENDTC` 的位置时追加 |
 
@@ -415,10 +415,10 @@ run;
 | 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
 |---|---|---|---|
 | **新增 Example 5** | 仅 Example 1–4 | **新增 Example 5**（PDF p.177–178）：演示预指定病史分组（`MHTERM = MHCAT = "RESPIRATORY INFECTIONS"`、`MHPRESP`/`MHOCCUR`）+ **`MHEVLINT = "-P6M"`** + `MHENRTPT`/`MHENTPT` | 若存在“过去 N 个月是否发生过某类疾病”清单式收集，直接照搬 Example 5 模式建模。 |
-| **`--REASOC` 晋升标准概念** | 仅作补充限定词 | SDTM v2.0 / IG v3.4 Appendix E（p.454, p.459）明确 `--REASOC` 晋升为**预指定 Events/Interventions 未发生原因标准变量** | 如 CRF 收集了 `MHOCCUR = "N"` 的原因，可按需在 MH 追加 `MHREASOC` 并在 Define 声明（不在 27 标准表内）。 |
+| **`--REASOC` 晋升标准概念** | 仅作补充限定词 | SDTM v2.0 / IG v3.4 Appendix E（p.454–455）明确 `--REASOC` 晋升为**预指定 Events/Interventions 的 `--OCCUR` 原因标准变量** | 如 CRF 收集了 `MHOCCUR = "N"`（或 `"Y"`）的原因，可按需在 MH 追加 `MHREASOC` 并在 Define 声明（不在 27 标准表内）。 |
 | **FA Example 3 迁移至 MH** | 症状发生与严重度放 `FA` | Appendix E p.457 说明：RA 症状发生与严重度改放 **`MH`**，晨僵平均时长改放 **`SUPPMH`** | 设计类风湿/慢性症状基线采集时参考新口径。 |
 | **ISO 8601 格式说明** | 笼统写 `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** | 同步更新 Variables Spec 格式列与 Define-XML。 |
-| **数据集结构 / 27 标准变量 / Key** | 27 变量、Req 5 / Perm 22、`STUDYID, USUBJID, MHDECOD` | 不变 | TS 中更新 `SDTMIGVER=3.4`、`SDTMVER=2.0`。 |
+| **数据集结构 / 27 标准变量 / Key** | 27 变量、Req 5 / Perm 22、`STUDYID, USUBJID, MHDECOD` | 不变 | TS 中更新 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 

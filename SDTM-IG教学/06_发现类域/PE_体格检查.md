@@ -1,270 +1,290 @@
-﻿---
+---
 title: PE 体格检查（Physical Examination）
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
   - PE
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
-  - "[[LB_实验室检查]]"
+  - "[[CT_VS_EG_PE_体征心电体格]]"
   - "[[VS_生命体征]]"
+  - "[[LB_实验室检查]]"
   - "[[MH_病史]]"
   - "[[AE_不良事件]]"
+  - "[[PR_操作与程序]]"
   - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # PE 体格检查（Physical Examination）
 
-> 一句话：PE 装的是“**全身体格检查**”看到的宏观结果——按**体系统**逐项记录“正常 / 异常”，异常再按条拆开、写清部位和性质。
->
-> 读者定位：零基础。读完能看懂 PE 的 spec，能判断一次体检该拆成几行、`PEORRES` 和 `PESTRESC` 各放什么、以及为什么“没查”也要占一行。
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）；与 v3.3 的差异见第 8 节。
+> [!summary] 定位：写 PE Spec 的单点参考手册（无需再翻 IG 3.4）
+> - PE 装的是**全身体格检查（general physical examination）**通过视、触、叩、听得到的宏观结论（按体系统逐项记录 `NORMAL` / 异常描述 / `NOT DONE`）。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.8（PDF 第 315–318 页）** 全部元数据、**30 个标准变量逐字规范**、**顶部两大官方声明（`--MODIFY`/`--BODSYS` 趋势 & CDASH Best Practice）**、**3 条 Assumptions**、**官方案例 Example 1**、**Spec/SAS 实战与 P21/cSDRG 核查对照**。
+> - 配套受控术语库：[[CT_VS_EG_PE_体征心电体格]]（常用体系统 `PETESTCD`/`PETEST`、`METHOD`/`LOC`/`LAT`）。
+> - Excel 可直接导入的 Spec 模板：[PE_Variables_IG34.csv](../11_Spec模板库/PE_Variables_IG34.csv)（30 标准变量）｜ [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[LB_实验室检查]]、[[VS_生命体征]]、[[MH_病史]]、[[AE_不良事件]]、[[SUPP_补充限定]]
-
----
-
-## 1. 用途与适用场景
-
-PE 是 **Findings（发现类）** 域，描述“医生用眼睛看、用手摸、用手指叩、用耳朵听”得到的体检结论。它是**宏观筛查性质**的：从头到脚过一遍，每个体系统给一个“正常/异常”的判断；发现异常时，再记录异常的原始描述、部位、侧别、检查方法，必要时做词典编码。
-
-**什么时候用 PE**：
-
-- 方案要求“全身体格检查（general physical examination）”，CRF 按 HEAD、ENT、SKIN、HEART、LUNGS、ABDOMEN、EXTREMITIES 等体系统逐项勾选。
-- 体检发现异常，需要作为“发现（finding）”长期追踪（例如每次访视都记录同一处皮疹的变化）。
-- 体检“没做”或“某个系统没查”，也需要用 `PESTAT = NOT DONE` + `PEREASND` 明确表达，而不是留空让人猜。
-
-**什么时候不用 PE**（这是新手最容易放错的地方）：
-
-| 数据 | 应该去 | 原因 |
-|---|---|---|
-| 身高、体重、BMI、体温、血压、脉搏、呼吸 | [[VS_生命体征]] | 这些是**可测量的数值型生命体征**，有标准单位与正常范围 |
-| 血常规、生化、尿常规 | [[LB_实验室检查]] | 来自检验科的样本分析结果 |
-| 心电图参数与 ECG 判读 | [[EG_心电图检查]] | 专门的电生理检查 |
-| 眼底、视力、眼压 | [[OE_眼科检查]] | 目标器官的专项检查 |
-| 心脏超声、射血分数 | [[CV_心血管系统发现]] | 治疗相关的专项系统评估 |
-| 神经系统查体（反射、肌力、感觉） | [[NV_神经系统发现]] | 专项系统评估 |
-| 呼吸系统专项（肺功能、听诊明细） | [[RE_呼吸系统发现]] | 专项系统评估 |
-| 入组前就存在的疾病（高血压病史、手术史） | [[MH_病史]] | 是“病史事件”，不是本次体检的观察 |
-| 本次体检发现的新发异常，且按 AE 报告 | [[AE_不良事件]] | 一旦作为 AE 收集，主体进 AE；PE 只保留“检查所见”这一层，两者用 [[RELREC_记录关系]] 或 [[CO_评论]] 关联 |
-
-> **零基础提示：PE 到底一行是什么？**
-> PE 的一行 = “**某次访视、某个体系统（或某个具体异常）**的一次检查结论”。如果 SKIN 系统查出一个痤疮、一个皮炎、一处左臂皮疹，那是 **3 行**，不是 1 行；如果 HEAD、ENT、HEART 都正常，那也是 **3 行**，每行 `PEORRES = NORMAL`。所以一次“全身体检正常”通常会产出 5～15 行，而不是 1 行。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套码表：[[CT_VS_EG_PE_体征心电体格]] ｜ 相关：[[VS_生命体征]]、[[MH_病史]]、[[AE_不良事件]]、[[PR_操作与程序]]、[[SUPP_补充限定]]
 
 ---
 
-## 2. 数据集结构
+## 1. 用途、CDASH 最佳实践与域边界
 
-| 项目 | 内容 |
+> [!warning] SDTMIG v3.4 Section 6.3.8 顶部两大官方声明（PDF p.315）
+> 1. **未来版本拟弃用/限制**：`--MODIFY` 正被考虑在下一版中弃用；`--BODSYS` 正被考虑限制仅用于非临床研究（SEND）。
+> 2. **CDASH Best Practice 替代路线**：在现代临床试验中，越来越多的项目**不再用 `PE` 域存放异常发现**——基线/筛选期已存在的异常直接进 **[[MH_病史]]**，基线后新发或加重的异常直接进 **[[AE_不良事件]]**（或 [[CE_临床事件]]），而“体格检查是否执行、检查日期”记录在 **[[PR_操作与程序]]** 中！**两种路线选其一，须在方案与 cSDRG 中明确声明。**
+
+| ✅ 放 PE（传统按体系统路线） | ❌ 不放 PE（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `pe.xpt` |
-| 数据集 Label | Physical Examination |
-| 结构（one record per …） | **One record per body system or abnormality per visit per subject**（每个受试者、每次访视、每个体系统或每个异常一行） |
-| Key 变量 | `STUDYID, USUBJID, PESEQ`（部分 define 写 `STUDYID, USUBJID, PESEQ, PETESTCD`） |
-| 是否有 `--SEQ` | **有**，`PESEQ` 为 Req，受试者内唯一 |
-| 典型记录量级 | 受试者数 × 访视数 × 体系统数（约 8～15），异常多时线性增加；III 期研究常见几万到十几万行 |
-| 排序 | 通常按 `USUBJID`、`VISITNUM`、`PESEQ` 排序 |
-| 变量前缀 | `PE` |
-
-**一句话判断**：数据是“**全身体格检查**”的结论（正常/异常/未查），就进 PE；是“某个器官的专项检查”或“可测量的数值”，就去对应的系统域或 VS/LB。
+| 全身体检各体系统的正常（`NORMAL`）/异常描述/未查（`NOT DONE`） | 身高、体重、血压、脉搏、体温、呼吸 → [[VS_生命体征]] |
+| 整份体格检查合并为一条结论（`PETESTCD = PHYSEXAM`） | 血常规、生化、尿常规 → [[LB_实验室检查]] |
+| 同一体系统内多处异常（拆多行，用 `PESPID` 区分） | 心电图测量与判读 → [[EG_心电图检查]] |
+| 异常的部位（`PELOC`）、侧别（`PELAT`）、手法（`PEMETHOD`） | 治疗靶器官专项检查 → [[OE_眼科检查]] / [[CV_心血管系统发现]] / [[NV_神经系统发现]] / [[RE_呼吸系统发现]] / [[RP_生殖系统发现]] |
+| | 临床意义判断（**PE 无标准 `PECLSIG` 变量！**） → **`SUPPPE`**（`QNAM = PECLSIG`） |
+| | 入组前既往疾病/基线后达标 AE（采用 CDASH 路线时） → [[MH_病史]] / [[AE_不良事件]] |
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-按原文规范表顺序，共 **30 个变量**（含全部 `Perm` 变量）。分组只是为了阅读方便，顺序未改动。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `PE` | 域缩写大写 |
+| Filename | `pe.xpt` | SAS Transport V5 小写 |
+| Dataset Label | `Physical Examination` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类 |
+| Structure | `One record per body system or abnormality per visit per subject` | 每受试者 × 每访视 × 每体系统或每异常一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID, USUBJID, PETESTCD, VISITNUM` | IG §3.2.1（p.19）官方 Keys；同访视同体系统多条异常可用 `PESPID`/`PESEQ` 唯一区分 |
+| 配套数据集 | `SUPPPE`（`supppe.xpt`） | 存 `PECLSIG` 等非标补充字段 |
+| 标准变量总数 | **30 个** | **Req 6 / Exp 4 / Perm 20**；**Char 25 / Num 5**（`PESEQ, VISITNUM, VISITDY, TAETORD, PEDY`） |
 
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一；所有域必须一致 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `PE` | 本域缩写，每行都填 `PE` |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 [[DM_人口学]] 完全一致，跨域连接的主键 |
-| PESEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一，用来保证记录唯一性与排序；**不是**访视内的“第几个系统” |
-| PEGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把同一“检查组”的若干记录串起来（例如同一次体检的全部系统，或同一组复检）；通常不用 |
-| PESPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义编号，最常见的是 **CRF 行号**；同一体系统内有多条异常时，用它区分“第 1 条、第 2 条” |
-
-> `PESEQ` 是技术序号（保证唯一），`PESPID` 是业务编号（对应 CRF 上的行）。二者不能互相替代：一个受试者可以没有 `PESPID`，但绝不能没有 `PESEQ`。
-
-### 3.2 主题、类别与编码（Topic / Grouping / Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| PETESTCD | Body System Examined Short Name | Char | Topic | Req | `*`，如 `HEAD`、`ENT`、`SKIN`、`HEART`、`PHYSEXAM` | 被检查部位的**短名**，≤8 字符、不能以数字开头、只能字母/数字/下划线；整份体检合并成一条时用 `PHYSEXAM` |
-| PETEST | Body System Examined | Char | Synonym Qualifier | Req | `*`，如 `Head`、`Ear/Nose/Throat`、`Physical Examination` | `PETESTCD` 的**长名**，≤40 字符；整份体检合并成一条时为 `Physical Examination` |
-| PEMODIFY | Modified Reported Term | Char | Synonym Qualifier | Perm | 自由文本 | 当 `PEORRES` 为了编码目的被改写时，改写后的文本放这里；一般不填 |
-| PECAT | Category for Examination | Char | Grouping Qualifier | Perm | `*`，如 `GENERAL` | 检查的大类；常用于把“全身体检”与“针对性体检”分开 |
-| PESCAT | Subcategory for Examination | Char | Grouping Qualifier | Perm | `*` | `PECAT` 的再细分，例如 `GENERAL` 下再分 `SKIN` |
-| PEBODSYS | Body System or Organ Class | Char | Record Qualifier | Perm | 词典 SOC，如 `Skin and subcutaneous tissue disorders` | 异常经词典（MedDRA）编码后的 **System Organ Class**；只有编码过的异常才填 |
-
-> 注意 `PETESTCD` 描述的是“**查了哪个部位**”，`PEBODSYS` 描述的是“**异常属于哪个器官系统类**”。HEAD 正常时不需要 `PEBODSYS`；SKIN 查出痤疮时，`PETESTCD = SKIN`，`PEBODSYS = Skin and subcutaneous tissue disorders`。
-
-### 3.3 结果与完成状态（Result / Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| PEORRES | Verbatim Examination Finding | Char | Result Qualifier | Exp | 自由文本；正常时固定 `NORMAL` | 异常发现的**原始文字描述**；检查完成且无异常时写 `NORMAL`；未查时**必须为空**，并令 `PESTAT = NOT DONE` |
-| PEORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)` | `PEORRES` 的单位；体检结论多为文字，通常为空（若记录“肿块 2 cm”之类才用） |
-| PESTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 词典 PT 或 `PEORRES` 原值 | 标准化结果：编码过就是**词典 Preferred Term**，没编码就**等于** `PEORRES`；`PEORRES` 为空时它**必须为空** |
-| PESTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` | 表示“该体系统/该次体检没做”；只要有结果（`PEORRES`/`PESTRESC` 非空）就**必须为空** |
-| PEREASND | Reason Not Examined | Char | Record Qualifier | Perm | 自由文本，如 `SUBJECT REFUSED` | 没做的原因，与 `PESTAT = NOT DONE` 配套使用 |
-
-> `PEORRES` 与 `PESTRESC` 是“同一件事的两种写法”，**不是**“原值 vs 正常值”。正常体检：`PEORRES = NORMAL`、`PESTRESC = NORMAL`；异常且已编码：`PEORRES = ACNE`、`PESTRESC = Acne`（MedDRA PT）。
-
-### 3.4 检查限定（位置、方法、标志、评价者）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| PELOC | Location of Physical Exam Finding | Char | Record Qualifier | Perm | `(LOC)`，如 `FACE`、`HANDS`、`ARM` | 异常的**解剖部位**，用 CT 的 Submission Value，不要写 `LEFT ARM` 这种混合文本 |
-| PELAT | Laterality | Char | Variable Qualifier | Perm | `(LAT)`：`LEFT` / `RIGHT` / `BILATERAL` | 侧别；与 `PELOC` 配合表达“左臂”= `PELOC = ARM` + `PELAT = LEFT` |
-| PEMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | `(METHOD)`，如 `PALPATION`、`PERCUSSION`、`AUSCULTATION`、`INSPECTION` | 检查方法；体检方法学信息，多数项目不逐条填 |
-| PELOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 操作性派生标志：`RFXSTDTC` 之前**最后一条非缺失**记录标 `Y` |
-| PEBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 申办方定义的基线标志；按 IG 仅为向后兼容保留，**权威基线在 ADaM** |
-| PEEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)`，如 `INVESTIGATOR` | 给出该结论的人的角色；只有主观判断才需要 |
-
-> `PELOBXFL` 与 `PEBLFL` 都是“基线类”标志，但语义不同：前者是机械规则（给药前最后一条非缺失），后者是方案/统计定义的基线。两者可以指向同一条记录，也可以不同。
-
-### 3.5 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号，用于排序；必须与 [[SV_受试者访视]]/[[TV_试验访视]] 对得上 |
-| VISIT | Visit Name | Char | Timing | Perm | 自由文本，如 `BASELINE` | 方案定义的访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日（按方案），可为负数 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所属元素在臂内的计划顺序，用于区分筛选期/治疗期/随访期 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 观察日期所属的试验阶段（SCREENING/TREATMENT/FOLLOW-UP） |
-| PEDTC | Date/Time of Examination | Char | Timing | Exp | ISO 8601 | 体检日期/时间；只收集日期就写日期，**不要补 `T00:00`** |
-| PEDY | Study Day of Examination | Num | Timing | Perm | 整数，无 0 | `PEDTC` 相对 `RFSTDTC` 的研究日 |
-
-> **易混补充**：
-> - `PETESTCD` / `PETEST`：短名/长名，必须成对且语义一致；`PETESTCD` 是 Topic，不能空。
-> - `PEORRES` / `PESTRESC`：原始描述 vs 标准化结果；`PESTRESC` 是 Exp，**列必须存在**。
-> - `PESTAT` / `PEREASND`：状态 vs 原因；`PESTAT` 非空时结果必须空。
-> - `PESEQ` / `PESPID`：技术序号 vs CRF 行号。
-> - `PELOC` / `PELAT`：部位 vs 侧别，拆成两个变量，不要合并。
-> - `PEBODSYS`：**MedDRA SOC**，不是“检查的体系统”，也不是自由文本。
-> - `PEORRESU`：体检结论基本不用单位，常年为空，但列可以存在。
+> [!warning] PE 没有 `PECLSIG` 也没有 `PEALL`！
+> 逐字核对 IG 3.4 `PE` 规范表（PDF p.316–317）：
+> - **`PECLSIG` 不是 PE 标准变量**（VS 和 EG 有 `--CLSIG`，但 PE 规范表未纳入）。若 CRF 收集了体格检查临床意义，应放入 **`SUPPPE`**（`QNAM = PECLSIG`、`QLABEL = Clinically Significant`、`QVAL = Y/N`、`IDVAR = PESEQ`）。
+> - **`PEALL` 不是 PE 标准变量**。若整份体格检查合并为一条记录提交，IG 原文规定使用 **`PETESTCD = "PHYSEXAM"`**、**`PETEST = "Physical Examination"`**。
 
 ---
 
-## 4. 关键派生规则
+## 3. 30 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：只要方案规定做全身体检，每次访视就要为**每个被检查的体系统**建一条记录；某系统查出多个独立异常，则**一个异常一条**（用 `PESPID` 区分）。整个体检合并成一条时，`PETESTCD = PHYSEXAM`、`PETEST = Physical Examination`。
-2. **`PETESTCD` / `PETEST` 映射**：从 CRF 的体系统勾选项映射到短名/长名，短名统一**大写、无空格、≤8 字符**。常见映射：`HEAD`/`Head`、`ENT`/`Ear/Nose/Throat`、`SKIN`/`Skin`、`HEART`/`Heart`、`LUNGS`/`Lungs`、`ABDOMEN`/`Abdomen`、`EXTREMITIES`/`Extremities`、`RECTAL`/`Rectum`。
-3. **`PEORRES` 的三态**：
-   - 查了、正常 → `PEORRES = NORMAL`（固定大写写法，不要写 `WNL`、`NORMAL/NEGATIVE`、`未见异常`）；
-   - 查了、异常 → `PEORRES` = CRF 上的原始描述（如 `ACNE`、`SKIN RASH`）；
-   - 没查 → `PEORRES` 为空 + `PESTAT = NOT DONE` + `PEREASND`。
-4. **`PESTRESC` 派生**：先做词典编码（通常 MedDRA），编码成功则 `PESTRESC` = 词典 **Preferred Term**；未编码则 `PESTRESC` **直接复制 `PEORRES`**。`PEORRES` 为空时，`PESTRESC` 必须为空（IG 明文规定）。
-5. **`PEBODSYS` 派生**：只在编码过的异常记录上填，取 MedDRA 的 **System Organ Class**（如 `Skin and subcutaneous tissue disorders`）。正常记录和未查记录都不填。
-6. **`PELOC` / `PELAT` 派生**：把 CRF 的“左前臂”“右小腿”拆成 `PELOC`（`(LOC)` Submission Value，如 `ARM`、`LEG`）+ `PELAT`（`LEFT`/`RIGHT`/`BILATERAL`）。不要把左右写进 `PELOC`。
-7. **`PEMETHOD`**：只有方案要求区分检查手法时才填（`PALPATION`、`PERCUSSION`、`AUSCULTATION`、`INSPECTION`），否则整列为空。
-8. **`PESTAT` 与 `PEREASND` 的配对**：`PESTAT = NOT DONE` 时项目惯例必须给 `PEREASND`（如 `SUBJECT REFUSED`、`NOT APPLICABLE`）；反向，`PESTAT` 非空时 `PEORRES`、`PESTRESC` 必须都为空。
-9. **`PEDTC`**：用 ISO 8601。完整日期 `2024-02-28`；只知年月 `2024-02`；只知年 `2024`。**部分日期不补全**，不写 `2024-02-01` 冒充。日期时间用 `T` 连接，时区用 `+08:00`。
-10. **`PEDY` 计算**：`PEDY = PEDTC − RFSTDTC`（以 `DM.RFSTDTC` 为第 1 天），**没有 0**：给药前为负、给药当天为 1。任一端不完整（如只有 `2024-02`）则不计算，留空。
-11. **`VISITNUM` / `VISIT` / `VISITDY`**：从 [[SV_受试者访视]] 取值，`VISITNUM` 必须能在 [[TV_试验访视]] 找到；非计划访视（unscheduled）用项目约定的编号段，`VISITDY` 可空。
-12. **`EPOCH` 派生**：按 `PEDTC` 落在哪个元素/阶段区间判断（对照 [[SE_受试者元素]] 与 `DM.RFSTDTC`），不要凭 CRF 页面标题猜。
-13. **`PELOBXFL`**：按受试者 + `PETESTCD` 分组，取 `PEDTC < RFXSTDTC` 的最后一条非缺失记录标 `Y`，其余为空。
-14. **`PEBLFL`**：按方案定义的基线访视（通常是筛选/基线访视）标 `Y`；同一 `PETESTCD` 只能有一条 `Y`。
-15. **拆分粒度**：一个体系统 → 一条“正常”记录；多条异常 → 多条记录；不要用分号把三个异常塞进一个 `PEORRES`。
+> Excel 直接复制粘贴：[PE_Variables_IG34.csv](../11_Spec模板库/PE_Variables_IG34.csv)（UTF-8 with BOM，30 标准变量）。
 
----
-
-## 5. 与其他域的关系
-
-- **与 [[DM_人口学]]**：`USUBJID`、`STUDYID` 必须一致；`PEDY` 依赖 `DM.RFSTDTC`；`SEX`/`AGE` 可帮助判断某些体检发现的合理性（但不进 PE）。
-- **与 [[SV_受试者访视]] / [[TV_试验访视]]**：`VISITNUM`/`VISIT`/`VISITDY` 来自访视体系；PE 的每次记录都应能落到一次 SV 访视上。
-- **与 [[LB_实验室检查]]**：同为发现类，结果三件套的写法完全同构；区别是 LB 有标准的检验项目 CT、单位、正常范围，PE 是“正常/异常 + 文字描述”。
-- **与 [[VS_生命体征]]**：身高体重血压等**数值**进 VS，不进 PE；很多机构把“一般外观”放 PE、把“体格测量”放 VS，边界要写进 spec。
-- **与 [[MH_病史]]**：入组前已存在的疾病、手术史进 MH；本次体检“看到”的异常进 PE。同一件事不要两边重复；如果既作为病史又作为体检所见，用 [[RELREC_记录关系]] 明确关联。
-- **与 [[AE_不良事件]]**：体检发现的新发异常如果达到 AE 标准，**主体进 AE**（有 `AETERM`、`AESEV`、`AESTDTC` 等）；PE 只保留“检查所见”。两边都交时，用 `PESPID`/`AESPID` 或 RELREC 关联，避免审阅者认为是两条独立事件。
-- **与系统专项域（[[CV_心血管系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[NV_神经系统发现]]、[[MK_肌肉骨骼系统发现]]、[[UR_泌尿系统发现]]）**：针对治疗目标的专项检查进这些域，PE 只装“全身体检”的宏观结论。
-- **与 [[FT_功能测试]]**：步态、握力、认知等功能性测试进 FT，不是 PE。
-- **与 [[SUPP_补充限定]]（SUPPPE）**：PE 没有标准变量承载的信息（如“异常程度分级”“是否需要复查”“照片文件名”以外的非标字段）走 SUPPPE，`RDOMAIN = PE`、`IDVAR = PESEQ`。
-- **与 [[CO_评论]]**：对某条体检发现的自由文本补充说明放 CO，不新增列。
-- **与 [[RELREC_记录关系]]**：PE 与 AE/MH 的“同一条临床事实”关联、或与影像/照片文件关联时使用。
-
----
-
-## 6. 完整示例记录
-
-这个例子演示一次筛选期全身体检：HEAD、ENT、HEART 正常；SKIN 查出 3 处异常（痤疮、皮炎、左臂皮疹），用 `PESPID` 区分并做了 MedDRA 编码；RECTAL 因受试者拒绝未查。`RFSTDTC = 2024-03-01`，体检日 `2024-02-28`，故 `PEDY = -2`。
-
-| STUDYID | DOMAIN | USUBJID | PESEQ | PESPID | PETESTCD | PETEST | PECAT | PELOC | PELAT | PEBODSYS | PEORRES | PESTRESC | PESTAT | PEREASND | VISITNUM | VISIT | PEDTC | PEDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | PE | ABC-001-001 | 1 | | HEAD | Head | GENERAL | | | | NORMAL | NORMAL | | | 1 | SCREENING | 2024-02-28 | -2 |
-| ABC-001 | PE | ABC-001-001 | 2 | | ENT | Ear/Nose/Throat | GENERAL | | | | NORMAL | NORMAL | | | 1 | SCREENING | 2024-02-28 | -2 |
-| ABC-001 | PE | ABC-001-001 | 3 | 1 | SKIN | Skin | GENERAL | FACE | | Skin and subcutaneous tissue disorders | ACNE | Acne | | | 1 | SCREENING | 2024-02-28 | -2 |
-| ABC-001 | PE | ABC-001-001 | 4 | 2 | SKIN | Skin | GENERAL | ARM | LEFT | Skin and subcutaneous tissue disorders | SKIN RASH | Rash | | | 1 | SCREENING | 2024-02-28 | -2 |
-| ABC-001 | PE | ABC-001-001 | 5 | | HEART | Heart | GENERAL | | | | NORMAL | NORMAL | | | 1 | SCREENING | 2024-02-28 | -2 |
-| ABC-001 | PE | ABC-001-001 | 6 | | RECTAL | Rectum | GENERAL | | | | | | NOT DONE | SUBJECT REFUSED | 1 | SCREENING | 2024-02-28 | -2 |
-
-**这个例子在演示什么**：
-
-- 行 1、2、5：正常体系统，`PEORRES = PESTRESC = NORMAL`，`PEBODSYS`、`PELOC`、`PELAT` 全空。
-- 行 3、4：同一体系统（SKIN）两条异常，用 `PESPID = 1/2` 区分；`PESTRESC` 是 MedDRA PT，`PEBODSYS` 是 MedDRA SOC；行 4 用 `PELOC = ARM` + `PELAT = LEFT` 表达“左臂”，而不是把 `LEFT ARM` 塞进 `PELOC`。
-- 行 6：未查 → `PEORRES`/`PESTRESC` 为空、`PESTAT = NOT DONE`、`PEREASND` 给原因。**它仍然占一行**，这就是“没做也要有记录”的含义。
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 核实细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `PE` | Identifier | **Req** | Assigned | 固定填 `"PE"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 |
+| 4 | `PESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号。 |
+| 5 | `PEGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 关联同一组相关记录。 |
+| 6 | `PESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义号（如 CRF 行号，区分同体系统多条异常）。 |
+| 7 | `PETESTCD` | Body System Examined Short Name | Char | `*` | **Topic** | **Req** | CRF / Assigned | ≤8 字符（无固定官方 Codelist）；如 `HEAD`/`ENT`/`SKIN`；整份合并填 **`PHYSEXAM`**。 |
+| 8 | `PETEST` | Body System Examined | Char | `*` | Synonym Qualifier | **Req** | CRF / Assigned | ≤40 字符；如 `Head`/`Ear/Nose/Throat`；整份合并填 **`Physical Examination`**。 |
+| 9 | `PEMODIFY` | Modified Reported Term | Char | — | Synonym Qualifier | Perm | Assigned | 为编码目的改写的 `PEORRES`。⚠️ 未来拟弃用。 |
+| 10 | `PECAT` | Category for Examination | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 检查大类，如 `GENERAL`。 |
+| 11 | `PESCAT` | Subcategory for Examination | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 对 `PECAT` 的进一步细分。 |
+| 12 | `PEBODSYS` | Body System or Organ Class | Char | — | Record Qualifier | Perm | Derived / MedDRA | 编码后异常所属 **MedDRA SOC**。⚠️ 未来拟限非临床使用。 |
+| 13 | `PEORRES` | Verbatim Examination Finding | Char | — | Result Qualifier | Exp | CRF | 异常原始描述；**无异常固定填 `NORMAL`**；未查须空且 `PESTAT = NOT DONE`。 |
+| 14 | `PEORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | 原始单位（`C71620`）；定性体检多为空。 |
+| 15 | `PESTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / MedDRA | 有发现填词典 PT 或复制 `PEORRES`；正常填 `NORMAL`；**`PEORRES` 为空时 `PESTRESC` 必空**。 |
+| 16 | `PESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 未查填 `NOT DONE`；有结果时必空。 |
+| 17 | `PEREASND` | Reason Not Examined | Char | — | Record Qualifier | Perm | CRF | 未查原因，与 `PESTAT = NOT DONE` 配套。 |
+| 18 | `PELOC` | Location of Physical Exam Finding | Char | `(LOC)` | Record Qualifier | Perm | CRF | 解剖部位（`C74456`），如 `FACE`/`HANDS`/`ARM`。 |
+| 19 | `PELAT` | Laterality | Char | `(LAT)` | **Variable Qualifier** | Perm | CRF | 偏侧性（`C99073`）：`RIGHT`/`LEFT`/`BILATERAL`。⚠️ **PE 中 Role 为 `Variable Qualifier`（与 VS 不同）**。 |
+| 20 | `PEMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | CRF | 手法（`C85492`）：`PALPATION`/`PERCUSSION`/`AUSCULTATION` 等。 |
+| 21 | `PELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Perm** | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`。⚠️ **PE 中 Core 为 `Perm`（VS/EG 为 `Exp`）**。 |
+| 22 | `PEBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；权威基线在 ADaM。 |
+| 23 | `PEEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF | 主观评估者角色（`C78735`），如 `INVESTIGATOR`。 |
+| 24 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，须与 [[SV_受试者访视]]/[[TV_试验访视]] 对齐。 |
+| 25 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 访视名称。 |
+| 26 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 计划访视日（整数）。 |
+| 27 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 评估所属元素在臂内的计划顺序。 |
+| 28 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）。 |
+| 29 | `PEDTC` | Date/Time of Examination | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF | 体检日期时间（ISO 8601）；仅有日期时不补 `T00:00`。 |
+| 30 | `PEDY` | Study Day of Examination | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 |
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 4. 受控术语（CT）要点与速查链接
 
-1. **`PESTRESC` 整列为空**：`PESTRESC` 是 `Exp`，列必须存在；有异常时必须有值（编码后的 PT 或复制的 `PEORRES`）。P21 常见提示大意是“Expected variable is missing / null”。
-2. **`PEORRES` 为空但 `PESTRESC` 有值**（或反之）：IG 明确要求 `PEORRES` 为空时 `PESTRESC` 必须为空。
-3. **正常写成 `WNL`、`NEGATIVE`、`NORMAL/NEGATIVE`、`未见异常`**：正常必须统一为 `NORMAL`，否则 P21 的 CT/一致性检查会报“value not found in codelist”。
-4. **`PESTAT = NOT DONE` 却有 `PEORRES`**：状态与结果互斥，P21 常见提示大意是“Result present when --STAT = NOT DONE”。
-5. **未查却填 `NORMAL`**：这是逻辑错误，比格式错更严重；审阅者会认为该受试者被检查过。
-6. **`PETESTCD` 超过 8 字符、含空格/小写、以数字开头**：如 `PHYSICAL EXAM`、`skin`、`1HEAD`，都不合法。
-7. **`PETEST` 超过 40 字符**：如把整句 CRF 描述塞进来；应缩写为体系统名。
-8. **`PEBODSYS` 填成 `SKIN` 或自由文本**：它要的是 MedDRA SOC（`Skin and subcutaneous tissue disorders`），不是 `PETESTCD` 的复写。
-9. **`PELOC` 写 `LEFT ARM` / `左臂`**：应拆为 `PELOC = ARM` + `PELAT = LEFT`，并使用 `(LOC)`/`(LAT)` 的 Submission Value。
-10. **`PEDTC` 非 ISO 8601**：`2024/02/28`、`28-FEB-2024`、`20240228` 都会被报；部分日期被补成 `2024-02-01` 也会被数据质量规则标记。
-11. **`PEDY` 算成 0 或差一天**：`PEDTC = RFSTDTC` 时应为 **1**；`PEDY` 以 `DM.RFSTDTC` 为锚点，不是首次访视日。
-12. **`PESEQ` 重复**：同一 `USUBJID` 内 `PESEQ` 必须唯一；合并多个中心/多个 CRF 模块时最容易重复。
-13. **`VISITNUM` 不在 TV 中**：访视编号凭空造（如 `VISITNUM = 99.1` 却未在 TV/项目约定中定义）。
-14. **把测量值塞进 PE**：体重、体温、血压出现在 `PETESTCD` 里（应进 [[VS_生命体征]]），或“左心室射血分数”进 PE（应进 [[CV_心血管系统发现]]）。
-15. **同一异常在 PE 与 AE 重复且无关联**：两边都交但没有 RELREC/`--SPID` 关联，审阅者无法判断是否同一事件。
-16. **`PELOBXFL` 多条 `Y`**：同一受试者同一 `PETESTCD` 若有多条给药前记录，只能最后一条非缺失标 `Y`。
+详见 [[CT_VS_EG_PE_体征心电体格]] 及 [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)：
+
+- **`PETESTCD`/`PETEST`**：IG 标 `*`，**无单一强制 NCI Codelist**（NCIt `C83362` 为概念词）；常用 `PHYSEXAM`、`GENAPP`、`HEAD`、`EYES`、`ENT`、`HEENT`、`NECK`、`SKIN`、`LYMPHNOD`、`HEART`、`LUNGS`、`CHEST`、`ABDOMEN`、`MUSCSKEL`、`EXTREM`（⚠️ **勿写 `EXTREMITIES`，11 字符超长！**）、`NEURO`、`RECTAL`、`GENITO`。
+- **`(METHOD)` `C85492`**：`PALPATION`、`PERCUSSION`、`AUSCULTATION`、`VISUAL INSPECTION`（核对锁定 CT）。
+- **`(LOC)` `C74456` / `(LAT)` `C99073` / `(ND)` `C66789` / `(NY)` `C66742` / `(EVAL)` `C78735` / `(EPOCH)` `C99079`**。
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 5. IG 3.4 官方 3 条 Assumptions 精讲（PDF p.317）
 
-- **PE 的结构与变量集在 v3.4 中未见结构性变化**：仍是 Findings 域，仍按“体系统/异常 × 访视”建记录，`PESEQ` 仍为 Req。
-- 受影响的通常是**受控术语版本**（`(LOC)`、`(LAT)`、`(METHOD)`、`(EPOCH)` 等 codelist 随 CDISC CT 发布更新），以及 define 中的标准版本声明；变量本身不增不减。
-- 全项目级变化（新增 GF/CP/BE/BS/RELSPEC、MO 退役、SV 扩展、IS 修订）见 [[10_版本差异_v3.3与v3.4]]，与 PE 无直接关系。
-- 若从 v3.3 升 v3.4，PE 需要复核的是：CT 版本是否变化、`PETESTCD` 是否仍用项目自建 codelist（PE 的 `PETESTCD` 原文为 `*`，没有统一 CT，需在 define 中说明来源）。
+| 编号 | 主题 | 核心规则与 Spec 落地要求 |
+|---|---|---|
+| **1 / 1.a / 1.b** | 全身体检 vs 靶器官专项 | PE 记录视/触/叩/听的宏观全身体检结论。**1.a**：针对治疗领域的专项系统检查应放对应专项域（心血管→[[CV_心血管系统发现]]、眼科→[[OE_眼科检查]]、生殖→[[RP_生殖系统发现]]）。**1.b**：采集指引参考 CDASHIG Section 8.3.11。 |
+| **2** | 异常发现编码 | 作为 PE 发现收集时，原始词放 `PEORRES`、编码词（PT）放 `PESTRESC`；若作为病史或 AE 收集，分别放 `MHTERM`/`MHDECOD` 或 `AETERM`/`AEDECOD`。 |
+| **3** | 一般不用的限定词 | 可按需追加其他 Identifiers、Timing 或 Findings 通用限定词，但**一般不使用**：`--XFN`、`--NAM`、`--LOINC`、`--FAST`、`--TOX`、`--TOXGR`。 |
+
+---
+
+## 6. IG 3.4 官方案例 Example 1 全 6 行（PDF p.318）
+
+> [!note] 原文小笔误修正
+> IG 3.4 PDF p.318 Row 3–5 的 `PEBODSYS` 少印了末尾 `s`（`Skin and subcutaneous tissue disorder`），实际标准 **MedDRA SOC** 应为复数 **`Skin and subcutaneous tissue disorders`**。
+
+| Row | PESEQ | PESPID | PETESTCD | PETEST | PELOC | PELAT | PEBODSYS | PEORRES | PESTRESC | VISITNUM | VISIT | VISITDY | PEDTC | PEDY |
+|---:|---:|---:|---|---|---|---|---|---|---|---:|---|---:|---|---:|
+| 1 | 1 | | `HEAD` | Head | | | | `NORMAL` | `NORMAL` | -1 | BASELINE | -1 | 1999-06-06 | -3 |
+| 2 | 2 | | `ENT` | Ear/Nose/Throat | | | | `NORMAL` | `NORMAL` | -1 | BASELINE | -1 | 1999-06-06 | -3 |
+| 3 | 3 | 1 | `SKIN` | Skin | `FACE` | | Skin and subcutaneous tissue disorders | `ACNE` | `Acne` | -1 | BASELINE | -1 | 1999-06-06 | -3 |
+| 4 | 4 | 2 | `SKIN` | Skin | `HANDS` | | Skin and subcutaneous tissue disorders | `DERMATITIS` | `Dermatitis` | -1 | BASELINE | -1 | 1999-06-06 | -3 |
+| 5 | 5 | 3 | `SKIN` | Skin | `ARM` | `LEFT` | Skin and subcutaneous tissue disorders | `SKIN RASH` | `Rash` | -1 | BASELINE | -1 | 1999-06-06 | -3 |
+| 6 | 6 | | `HEART` | Heart | | | | `NORMAL` | `NORMAL` | -1 | BASELINE | -1 | 1999-06-06 | -3 |
+
+*(临床实践中若某系统未查，另建 1 行：`PEORRES = ""`、`PESTRESC = ""`、`PESTAT = "NOT DONE"`、`PEREASND = "SUBJECT REFUSED"`。)*
+
+---
+
+## 7. Spec 撰写与 SAS 编程派生实战
+
+```sas
+/* 1. PEORRES 三态处理与 PESTRESC 同步规则 */
+if upcase(strip(pe_status)) = 'NOT DONE' then do;
+    pestat   = 'NOT DONE';
+    pereasnd = upcase(strip(raw_reason));
+    call missing(peorres, pestresc, pebodsys);
+end;
+else if upcase(strip(pe_status)) = 'NORMAL' then do;
+    peorres  = 'NORMAL';
+    pestresc = 'NORMAL';
+    call missing(pestat, pereasnd, pebodsys);
+end;
+else do;
+    /* 异常发现：原始文本 -> peorres；MedDRA 编码 PT -> pestresc（未编码则复制 peorres） */
+    peorres  = upcase(strip(raw_abnorm));
+    pestresc = coalescec(strip(meddra_pt), peorres);
+    pebodsys = strip(meddra_soc);
+    call missing(pestat, pereasnd);
+end;
+
+/* 2. 硬性校验：PEORRES 空则 PESTRESC 必空 */
+if missing(peorres) then call missing(pestresc);
+
+/* 3. 研究日 PEDY（无第 0 天） */
+if lengthn(strip(pedtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+    _pedt = input(substr(pedtc, 1, 10), yymmdd10.);
+    _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if not missing(_pedt) and not missing(_rfdt) then
+        pedy = _pedt - _rfdt + (_pedt >= _rfdt);
+end;
+```
+
+**`SUPPPE` 临床意义映射模板（当 CRF 采集了 `PECLSIG` 时）**：
+- `STUDYID`、`RDOMAIN = "PE"`、`USUBJID`、`IDVAR = "PESEQ"`、`IDVARVAL = strip(put(peseq, best.))`
+- `QNAM = "PECLSIG"`、`QLABEL = "Clinically Significant"`、`QVAL = "Y"` 或 `"N"`、`QORIG = "CRF"`
+
+---
+
+## 8. 跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `PE.USUBJID ⊆ DM.USUBJID`；`PEDY` 依赖 `DM.RFSTDTC`。 |
+| [[VS_生命体征]] | 身高/体重/血压/体温/脉搏均在 VS，不出现在 PE。 |
+| [[MH_病史]] / [[AE_不良事件]] | 如采用 **CDASH Best Practice** 路线，确认异常在 MH/AE 中无遗漏；如双报，用 [[RELREC_记录关系]] 关联避免重复计数。 |
+| [[PR_操作与程序]] | 采用 CDASH Best Practice 时，体检是否完成与日期在 `PR`（`PRTRT = PHYSICAL EXAMINATION`）。 |
+| [[SUPP_补充限定]]（`SUPPPE`） | `PECLSIG`、`IDVAR = PESEQ`、`IDVARVAL` 须存在于 `PE.PESEQ`。 |
+| 专项系统域 | 心血管 [[CV_心血管系统发现]]、眼科 [[OE_眼科检查]]、呼吸 [[RE_呼吸系统发现]]、神经 [[NV_神经系统发现]] 等不混入 PE。 |
+
+---
+
+## 9. 常见错误、Pinnacle 21 核查对照与 cSDRG 模板
+
+| P21 方向 / 常见错误 | 触发原因 | 修复方式 / cSDRG 话术 |
+|---|---|---|
+| `SD0008` / 变量长度超限 | `PETESTCD = "EXTREMITIES"`（11 字符！） | 缩为 **`EXTREM`**（≤8 字符） |
+| `SD0002`（`PESTRESC` 缺失或空） | 未将 `PEORRES` 复制/编码至 `PESTRESC` | `PESTRESC` 是 `Exp`；未编码则复制 `PEORRES` |
+| `PEORRES` 空但 `PESTRESC` 非空 | 违背 IG 硬规则 | 两者同步置空 |
+| 正常写成 `WNL`/`NEGATIVE`/`未见异常` | 不符合 IG Notes | 固定统一填 **`NORMAL`** |
+| `PESTAT = NOT DONE` 仍有结果或填 `NORMAL` | 逻辑矛盾 | 未查时 `PEORRES`/`PESTRESC` 必空 |
+| `PE` 里强行添加 `PECLSIG` 或 `PEALL` 列 | 误以为是标准变量 | `PECLSIG` 移入 `SUPPPE`；合并一行用 `PETESTCD = PHYSEXAM` |
+| `PELOC` 写 `LEFT ARM` | 未拆侧别 | 拆为 `PELOC = ARM` + `PELAT = LEFT` |
+| `DD0001`（`PELAT` Role 写成 `Result Qualifier`） | 误照抄 VS 的 Role | PE 中 `PELAT` Role 为 **`Variable Qualifier`** |
+
+**cSDRG 说明模板（`PE` 路线声明）**：
+> *"Physical examination data were collected by body system and submitted in the PE domain per SDTMIG v3.4 Section 6.3.8. Clinical significance assessments collected on the CRF were stored in SUPPPE (QNAM='PECLSIG'). Sponsor-defined PETESTCD/PETEST terms are documented in Define-XML."*
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 差异清单
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| 变量数与结构 | 30 个变量；`STUDYID, USUBJID, PETESTCD, VISITNUM` | **无结构与变量增减（仍 30 个）** | 核对 CT 版本与 Define-XML `SDTIGVER=3.4` |
+| 顶部声明 | CDASH Best Practice 说明 | 明确保留 **Proposed Removal of `--MODIFY` and `--BODSYS`** 与 **CDASH Best Practice** 路线 | 新项目立项时优先评估是否采用 `MH`/`AE` + `PR` 路线 |
+| `ISO 8601` 描述 | `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** | 同步更新 Spec 格式列与 Define-XML |
+
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 11. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| `--MODIFY`/`--BODSYS` 趋势声明 & CDASH Best Practice 路线 | 315 |
+| `6.3.8 Physical Examination (PE)` 变量规范表（30 变量） | 316–317 |
+| PE Assumptions 1–3（全身体检 vs 专项域、编码、禁用限定词） | 317 |
+| PE Example 1（`HEAD`/`ENT`/`SKIN` 多异常/`HEART`） | 318 |
+
+---
+
+## 12. 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：`PECLSIG` 是 SDTMIG v3.4 `PE` 域的标准变量吗？临床意义放哪里？
+> **不是。** VS（`VSCLSIG`）和 EG（`EGCLSIG`）有标准变量，但 PE 规范表共 30 个变量中**不含 `PECLSIG`**。若 CRF 采集了体格检查临床意义，应放 **`SUPPPE`**（`QNAM = "PECLSIG"`、`IDVAR = "PESEQ"`）。
+
+> [!question]- 题 2：如果将整份体格检查合并为一条记录提交，`PETESTCD` 和 `PETEST` 应填什么？能不能自造 `PEALL`？
+> IG 3.4 明确规定填 **`PETESTCD = "PHYSEXAM"`**、**`PETEST = "Physical Examination"`**；PE 规范表没有 `PEALL` 列。
+
+> [!question]- 题 3：为什么 `PETESTCD = "EXTREMITIES"` 会触发 P21 Error？
+> 因为 `PETESTCD` 硬性限制 **≤ 8 个字符**，而 `EXTREMITIES` 有 11 个字符。应缩写为 `EXTREM`（`PETEST = "Extremities"`）。
+
+> [!question]- 题 4：IG 3.4 中 `PE.PELAT` 的 Role 和 `PE.PELOBXFL` 的 Core 与 `VS` 分别有何不同？
+> `PE.PELAT` Role 为 **`Variable Qualifier`**（`VS.VSLAT` 为 `Result Qualifier`）；`PE.PELOBXFL` Core 为 **`Perm`**（`VS.VSLOBXFL` 与 `EG.EGLOBXFL` 均为 `Exp`）。
+
+> [!question]- 题 5：什么是 IG 3.4 顶部推荐的 PE “CDASH Best Practice” 替代路线？
+> 基线/筛选期已存在的异常进 **`MH`**，基线后新发或加重的异常进 **`AE`/`CE`**，“体格检查是否完成、日期”进 **`PR`**，此时可不生成 `PE` 域。
+
+> [!question]- 题 6：体格检查某个体系统“查了但未见异常”，`PEORRES` 可以写 `WNL` 或 `NEGATIVE` 吗？
+> **不可以。** IG 3.4 明确规定无异常时固定填 **`"NORMAL"`**，并同步填入 `PESTRESC = "NORMAL"`。
+
+> [!question]- 题 7：IG 3.4 提示未来版本拟对 PE 中哪两个变量做弃用或限制？
+> **`--MODIFY`**（`PEMODIFY`）拟弃用；**`--BODSYS`**（`PEBODSYS`）拟限制仅用于非临床研究。
+
+> [!question]- 题 8：`PEORRES` 为空时，`PESTRESC` 可以有值吗？
+> **绝对不可以。** IG 3.4 逐字规定：*"If PEORRES is null, PESTRESC must be null."*
 
 ---
 
 ## 相关笔记
 
+- [[CT_VS_EG_PE_体征心电体格]]（配套码表）
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
-- [[DM_人口学]]
-- [[SV_受试者访视]]
-- [[TV_试验访视]]
-- [[LB_实验室检查]]
 - [[VS_生命体征]]
 - [[EG_心电图检查]]
+- [[LB_实验室检查]]
 - [[MH_病史]]
 - [[AE_不良事件]]
-- [[CV_心血管系统发现]]
-- [[OE_眼科检查]]
-- [[FT_功能测试]]
+- [[PR_操作与程序]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
-- [[CO_评论]]
 - [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]

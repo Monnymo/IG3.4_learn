@@ -33,7 +33,7 @@ updated: 2026-12-20
 > [!summary] 使用说明
 > - 本文档是 [[EX_暴露]]、[[EC_按收集方式记录的暴露]]、[[CM_合并用药]] 与 [[AG_操作剂]] 等干预类域的配套受控术语库，集中收录临床试验高频使用的 6 类术语参考表：
 >   1. **`ROUTE`**（`C66729`，给药途径，29 项高频术语）
->   2. **`FREQ`**（`C71113`，给药频次，29 项高频术语，含 `QS`/`EVERY 2 WEEKS` 等高频避坑提醒）
+>   2. **`FREQ`**（`C71113`，给药频次，29 项高频术语，含 `EVERY WEEK`/`EVERY 2 WEEKS` 等高频避坑提醒）
 >   3. **`FRM`**（`C66726`，药物剂型，30 项高频术语）
 >   4. **`UNIT`**（`C71620`，给药剂量与制剂强度单位高频子集，17 项常用条目）
 >   5. **`BRDGMOOD`**（`C125923`，记录状态 Mood，`SCHEDULED` / `PERFORMED`）
@@ -51,7 +51,7 @@ updated: 2026-12-20
 | Codelist 名称 | 中文名称 | NCI C-Code | Extensible | 典型绑定变量 | 高频避坑 |
 |---|---|---|:---:|---|---|
 | **`ROUTE`** | 给药途径 | `C66729` | **Yes** | `--ROUTE` | 吸入用 `RESPIRATORY (INHALATION)`、耳用用 `AURICULAR (OTIC)`；勿写 `IV`/`SC`/`IM` |
-| **`FREQ`** | 给药频次 | `C71113` | **Yes** | `--DOSFRQ` | **最大坑**：每周一次是 **`QS`**（不是 `QW`）！每 2/3/4 周是 **`EVERY 2/3/4 WEEKS`**（不是 `Q2W/Q3W/Q4W`）！ |
+| **`FREQ`** | 给药频次 | `C71113` | **Yes** | `--DOSFRQ` | **最大坑**：每周一次是 **`EVERY WEEK`**（`QS`/`QW` 仅作同义词/临床缩写，勿直接填入）！每 2/3/4 周是 **`EVERY 2/3/4 WEEKS`**（不是 `Q2W/Q3W/Q4W`）！ |
 | **`FRM`** | 药物剂型 | `C66726` | **Yes** | `--DOSFRM` | 缓释/包衣用逗号+空格（如 `TABLET, EXTENDED RELEASE`） |
 | **`UNIT`** | 计量单位（剂量高频子集） | `C71620` | **Yes** | `--DOSU`、`--PSTRGU` | **严格区分大小写**（`mg` ≠ `MG`、`mL` ≠ `ml`、`ug` 非 `mcg`） |
 | **`BRDGMOOD`** | 活动状态（Mood） | `C125923` | **Yes** | `ECMOOD` | 仅填 `SCHEDULED` / `PERFORMED`；启用后全表每行必填 |
@@ -105,7 +105,7 @@ updated: 2026-12-20
 
 > [!danger] 临床编程 P21 最高频踩雷点（`Q1W/Q2W/Q3W/Q4W` & `BIW/TIW`）
 > 在日常临床方案和 CRF 中习惯写 **`QW`**、**`Q2W`**、**`Q3W`**、**`Q4W`**、**`BIW`**、**`TIW`**，但这些在 CDISC `(FREQ)`（`C71113`）中**往往不是标准 Submission Value**！
-> - 每周一次：**`QS`**（NCI `C67069`），而不是 `QW`！
+> - 每周一次：**`EVERY WEEK`**（NCI `C67069`），而不是 `QW` 或同义词 `QS`！
 > - 每 2 周一次：**`EVERY 2 WEEKS`**（NCI `C71127`），而不是 `Q2W`！
 > - 每 3 周一次：**`EVERY 3 WEEKS`**（NCI `C64535`），而不是 `Q3W`！
 > - 每 4 周一次：**`EVERY 4 WEEKS`**（NCI `C64529`），而不是 `Q4W`！
@@ -124,7 +124,7 @@ updated: 2026-12-20
 | `QID` | Four Times Daily | 每日四次 | |
 | `5 TIMES PER DAY` | Five Times Daily | 每日五次 | 抗病毒/滴眼液等 |
 | `QOD` | Every Other Day | 隔日一次 | `C64525`；与 `Q2D` 同义，优先按锁定 CT 统一 |
-| `Q1H` | Every Hour | 每小时一次 | |
+| `QH` | Every Hour | 每小时一次 | `C64510`；⚠️ 勿写 `Q1H` |
 | `Q2H` | Every 2 Hours | 每 2 小时一次 | `C64516` |
 | `Q4H` | Every 4 Hours | 每 4 小时一次 | `C64518` |
 | `Q6H` | Every 6 Hours | 每 6 小时一次 | `C64520` |
@@ -133,7 +133,7 @@ updated: 2026-12-20
 | `Q24H` | Every 24 Hours | 每 24 小时一次 | 注意与 `QD` 语境区分 |
 | `Q48H` | Every 48 Hours | 每 48 小时一次 | |
 | `Q72H` | Every 72 Hours | 每 72 小时一次 | |
-| `QS` | Every Week | 每周一次 | `C67069`；⚠️ 勿直接填 `QW` |
+| `EVERY WEEK` | Every Week | 每周一次 | `C67069`；⚠️ `QS`/`QW` 仅作同义词/临床缩写，勿直接填入 |
 | `2 TIMES PER WEEK` | Twice Weekly | 每周两次 | `C64497`；⚠️ 勿填 `BIW` |
 | `3 TIMES PER WEEK` | Three Times Weekly | 每周三次 | `C64528`；⚠️ 勿填 `TIW` |
 | `EVERY 2 WEEKS` | Every 2 Weeks | 每 2 周一次 | `C71127`；⚠️ 勿填 `Q2W` |
@@ -157,14 +157,14 @@ updated: 2026-12-20
 | `TABLET` | Tablet | 片剂 | 最常用固体制剂 |
 | `TABLET, COATED` | Coated Tablet | 包衣片 | IG EX Example 6 使用 |
 | `TABLET, FILM COATED` | Film Coated Tablet | 薄膜衣片 | |
-| `TABLET, ENTERIC COATED` | Enteric Coated Tablet | 肠溶片 | |
+| `TABLET, DELAYED RELEASE` | Delayed Release Tablet | 延迟释放片/肠溶片 | `C42905`；肠溶片对应此标准项（同义词 `Tablet, Gastro-Resistant`） |
 | `TABLET, EXTENDED RELEASE` | Extended Release Tablet | 缓释片 | IG EX Example 1 使用 |
 | `TABLET, CHEWABLE` | Chewable Tablet | 咀嚼片 | |
 | `TABLET, ORALLY DISINTEGRATING` | Orally Disintegrating Tablet | 口腔崩解片 | |
 | `TABLET, EFFERVESCENT` | Effervescent Tablet | 泡腾片 | |
 | `CAPSULE` | Capsule | 胶囊剂 | IG EX Example 6 使用 |
 | `CAPSULE, EXTENDED RELEASE` | Extended Release Capsule | 缓释胶囊 | |
-| `CAPSULE, SOFT` | Soft Gelatin Capsule | 软胶囊 | |
+| `CAPSULE, SOFTGEL` | Softgel Capsule | 软胶囊 | `C184506`；勿写 `CAPSULE, SOFT` |
 | `SOLUTION` | Solution | 溶液剂 | IG EX Example 7 使用 |
 | `SUSPENSION` | Suspension | 混悬剂 | |
 | `EMULSION` | Emulsion | 乳剂 | |
@@ -210,7 +210,7 @@ updated: 2026-12-20
 | `CAPSULE` | Capsule | 粒/胶囊（计数单位） | `C48480`；**EC 常用**（IG Ex6） |
 | `DROP` | Drop | 滴 | 滴眼液/滴耳液 |
 | `PUFF` | Puff | 喷/吸 | 吸入剂 |
-| `mg/mL` | Milligram per Milliliter | 毫克/毫升（浓度单位） | **EC.ECPSTRGU** 常用（IG Ex7） |
+| `g/L` | Gram per Liter | 克/升（等价 `mg/mL` 浓度单位） | `C42576`；`C71620` 中 `mg/mL` 仅作同义词，标准提交须用 `g/L`（**EC.ECPSTRGU** 常见） |
 | `mg/TABLET` | Milligram per Tablet | 毫克/片（强度单位） | **EC.ECPSTRGU** 常用（IG Notes） |
 
 ---

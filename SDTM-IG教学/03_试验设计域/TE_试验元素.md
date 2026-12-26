@@ -242,7 +242,7 @@ run;
 data chk_te;
     set te;
     if missing(TEENRL) and missing(TEDUR) then flag_end = "ERROR: 结束规则全空";
-    if not missing(TEDUR) and not prxmatch('/^P(\d+[YMWD])+(T(\d+[HMS])+)?$/', strip(TEDUR))
+    if not missing(TEDUR) and not prxmatch('/^P((\d+[YMWD])+(T(\d+[HMS])+)?|T(\d+[HMS])+)$/', strip(TEDUR))
         then flag_dur = "ERROR: 非法 ISO 8601 duration";
     if flag_end ne "" or flag_dur ne "";
 run;

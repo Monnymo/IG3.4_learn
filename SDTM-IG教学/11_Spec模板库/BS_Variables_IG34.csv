@@ -1,0 +1,40 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,BS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,BS,DOMAIN,Domain Abbreviation,Char,2,BS,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""BS""。"
+3,BS,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,全局唯一受试者编号，必须存在于 DM.USUBJID。
+4,BS,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,申办方定义的设备编号（测量涉及设备时填；勿作样本 ID）。
+5,BS,BSSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内唯一序号；可为任意有效数字（含小数），不必从 1 开始。
+6,BS,BSGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Vendor,Standard,关联同一受试者内一组相关 BS 记录（如同一质控面板）。
+7,BS,BSREFID,Reference ID,Char,40,,Identifier,Exp,Vendor / CRF,Standard,核心样本关联键（如实验室样本 ID）；BS 中为 Exp，须与 BE/RELSPEC/GF/CP/LB 对齐。
+8,BS,BSSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,申办方自定义编号（如 CRF 行号、LIMS 流水号、条码号）。
+9,BS,BSTESTCD,Biospecimen Test Short Name,Char,8,(BSTESTCD),Topic,Req,Assigned / Vendor,Standard,短名（≤8 字符，不能以数字开头，如 VOLUME、RIN、I28S18S）。绑定 C124300。
+10,BS,BSTEST,Biospecimen Test Name,Char,40,(BSTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,长名（≤40 字符，如 Volume、RNA Integrity Number），与 BSTESTCD 一一对应。绑定 C124299。
+11,BS,BSCAT,Category for Biospecimen Test,Char,100,,Grouping Qualifier,Exp,Assigned,Standard,检测大类（BS 中为 Exp），原文示例：MEASUREMENT、QUALITY、QUALITY CONTROL。
+12,BS,BSSCAT,Subcategory for Biospecimen Test,Char,100,,Grouping Qualifier,Perm,Assigned,Standard,BSCAT 的进一步细分。
+13,BS,BSORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / CRF,Standard,原始收集/接收结果（字符型，不做单位换算）。
+14,BS,BSORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Exp,Vendor / CRF,Standard,原单位（BS 中为 Exp），如 mg、mL；无量纲比值（如 A260/A280、RIN）可留空。绑定 C71620。
+15,BS,BSSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,标准化格式/单位后的字符结果；所有结果均须存放，数值同时存 BSSTRESN。
+16,BS,BSSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived,Standard,标准单位下的数值结果（BS 中为 Exp，由 BSSTRESC 复制为数值）；纯文字结果留空。
+17,BS,BSSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Exp,Derived,Standard,BSSTRESC/BSSTRESN 的标准单位（BS 中为 Exp）；无量纲比值可留空。绑定 C71620。
+18,BS,BSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,"未完成状态：仅允许空值或 ""NOT DONE""（与结果互斥）。绑定 C66789。"
+19,BS,BSREASND,Reason Test Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,"未完成原因，仅在 BSSTAT = ""NOT DONE"" 时填写。"
+20,BS,BSNAM,Vendor Name,Char,100,,Record Qualifier,Perm,Assigned / Vendor,Standard,提供检测结果的供应商/实验室名称或标识（原文 CT 列为空）。
+21,BS,BSSPEC,Specimen Type,Char,60,(SPECTYPE)(GENSMP),Record Qualifier,Perm,CRF / Vendor,Standard,被测样本类型（如 SERUM、PLASMA、URINE、SOFT TISSUE、rRNA）。遗传样本用 GENSMP (C111114)，SDTMIG 适配推荐用 SPECTYPE (C78734)。详见 Assumptions 2–4。
+22,BS,BSANTREG,Anatomical Region of Specimen,Char,60,*,Variable Qualifier,Perm,CRF / Vendor,Standard,组织/器官样本的具体解剖或生物学区域（如 CORTEX、MEDULLA、MUCOSA）。按 Assumption 4 适配 SDTMIG 时改用 BSLOC 并移除此列。
+23,BS,BSSPCCND,Specimen Condition,Char,60,(SPECCOND),Record Qualifier,Perm,Vendor / CRF,Standard,样本物理状况（如 HEMOLYZED、ICTERIC、LIPEMIC）。绑定 C78733。
+24,BS,BSMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Perm,Vendor / CRF,Standard,检测方法（如 SPECTROPHOTOMETRY、ELECTROPHORESIS）。绑定 C85492。
+25,BS,BSBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"基线标志；仅填 ""Y"" 或空。绑定 C66742。"
+26,BS,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,临床访视数值编号，用于排序（BS 中为 Exp）。
+27,BS,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,方案定义的临床访视名称。
+28,BS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,计划访视研究日（整数）。
+29,BS,BSDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期/时间（非 QC 检测日期！），用于与 BE/GF/LB 对齐。
+30,BS,BSDY,Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,样本采集日相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
+31,BS,BSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,方案规定的计划时间点文本描述（如 PRE-FREEZE、POST-THAW）。
+32,BS,BSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,BSTPT 的数值排序版本。
+33,BS,BSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,相对 BSTPTREF 的计划经过时间（ISO 8601 duration，如 -PT15M、PT24H）。
+34,BS,BSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,BSELTM/BSTPTNUM/BSTPT 所参照的固定时间点名称（如 PREVIOUS DOSE、PREVIOUS MEAL）。
+35,BS,BSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,BSTPTREF 对应固定参考时间点的实际日期/时间。
+22.1,BS,BSLOC,Location Used for the Measurement,Char,60,(LOC),Record Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：取代 BSANTREG 的标准位置变量（同时 BSSPEC 改用 SPECTYPE C78734）。原区域细节可放 SUPPBS 修饰 BSLOC。
+22.2,BS,BSLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：侧别（修饰 BSLOC）。
+22.3,BS,BSDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：方向（修饰 BSLOC）。
+22.4,BS,BSPORTOT,Portion or Totality,Char,40,(PORTOT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：部分/整体（修饰 BSLOC）。

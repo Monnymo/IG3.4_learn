@@ -1,10 +1,15 @@
 ---
 title: CP 细胞表型发现（Cell Phenotype Findings）
+updated: 2026-12-20
+created: 2026-12-06
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
   - CP
+  - 细胞表型
+  - 流式细胞术
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -14,323 +19,516 @@ related:
   - "[[LB_实验室检查]]"
   - "[[BS_生物样本发现]]"
   - "[[BE_生物样本事件]]"
+  - "[[RELSPEC_相关样本_v3.4]]"
   - "[[GF_基因组学发现]]"
   - "[[IS_免疫原性样本评估]]"
+  - "[[MI_显微镜发现]]"
+  - "[[EX_暴露]]"
+  - "[[PR_操作与程序]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
-created: 2026-12-06
+  - "[[09_DefineXML与Pinnacle21]]"
+  - "[[10_版本差异_v3.3与v3.4]]"
 ---
 
 # CP 细胞表型发现（Cell Phenotype Findings）
 
-> 一句话：CP 是"按标志物给细胞分类并测量"的仓库——在单细胞或颗粒悬液里，用 CD3、CD4、CD19 这类标记把细胞分成不同的群，然后记录每个群的比例、计数或标志物表达强度，一个受试者、一份样本、一个时间点、一个检测项一行。
->
-> 读者定位：零基础。读完能看懂流式细胞术/单细胞表型数据的 spec，分得清 `CPMRKSTR`、`CPSBMRKS`、`CPCSMRKS` 三个"标记字符串"，会用 `CPGATE`/`CPGATDEF` 表达门控，知道百分比、计数、荧光强度分别怎么落到 `CPORRES`/`CPSTRESC`/`CPSTRESN`，并能判断一份数据到底该进 CP 还是 LB、BS、GF、IS。
->
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）。CP 是 v3.4 新增域，v3.3 没有该域；差异对照见第 8 节。
+> [!summary] 定位：写 CP Spec 的单点参考手册（无需再翻 IG 3.4）
+> - **CP（Cell Phenotype Findings）** 是 **SDTMIG v3.4 全新引入** 的 Findings 域，专门存放**游离组织样本（全血、体液、骨髓穿刺液）或单细胞/颗粒悬液**中，基于**标志物表达**对细胞表型、谱系、亚群、细胞状态与功能进行表征的检测结果（如流式细胞术免疫表型、单标志物定量表达 `MdFI`/`MESF`、细胞功能活化、靶点/受体占用率）。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.3（PDF 第 199–220 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**62 个标准变量逐字规范**（含官方 Example 4/8 追加使用的 `CPREPNUM`）、**17 组 CT 摘要**、**10 条 Assumptions（含标记字符串 8 条格式铁律与原文勘误）**、**设门/亚群/受体占用专题剖析**、**9 个官方案例导览与精选实录**、**Spec/SAS 实战**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 与 **8 道折叠自测题**。
+> - Excel 可直接复制粘贴的 Spec 模板：[CP_Variables_IG34.csv](../11_Spec模板库/CP_Variables_IG34.csv)（UTF-8 with BOM，62 标准变量 + `CPREPNUM` 扩展变量）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]、[[GF_基因组学发现]]、[[IS_免疫原性样本评估]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-CP（Cell Phenotype Findings）属于 **Findings（发现类）** 域，是 SDTMIG v3.4 新引入的域。它装的是这样一类数据：**在一份样本的单细胞悬液或颗粒悬液里，根据细胞表面或细胞内的标志物（marker）表达，判定每个细胞属于哪个谱系、哪个亚群、处于什么状态，然后给出这个群的测量结果。**
-
-换成大白话：研究者把一管血送进流式细胞仪，机器把细胞一个一个"看"过去，按有没有 CD3、有没有 CD4 把细胞分堆，最后报告"T 细胞占淋巴细胞的 45.2%""辅助 T 细胞占白细胞 26.4%""CD69 阳性活化 T 细胞占 62.1%"。**这些"按标志物定义细胞群 + 测一个数"的结果，就是 CP。**
-
-CP 回答的问题主要有六类：
-
-1. **某个细胞群占多少**：T 细胞、B 细胞、NK 细胞、单核细胞、树突状细胞在白细胞或淋巴细胞中的比例（百分比、比值、分数）。
-2. **某个细胞群的绝对数量**：如 B 淋巴细胞计数（`10^9/L`）。
-3. **某个标志物的表达强度**：平均荧光强度（MFI）、阳性细胞百分比；例如 CD69、CD25、PD-1（CD279）的表达。
-4. **这个群处于什么状态**：`CPCELSTA` 记录 `VIABLE`（活）、`APOPTOTIC`（凋亡）、`SENESCENT`（衰老）、`EXHAUSTED`（耗竭）、`ACTIVATED`（活化）、`PROLIFERATING`（增殖）等。
-5. **这个群是怎么定义出来的**：`CPMRKSTR` 记录标记组合（如 `CD45+CD3+CD4+`），`CPGATE`/`CPGATDEF` 记录门控层级与门的定义，`CPBDAGNT`/`CPABCLID` 记录用了哪个抗体、哪个克隆号。
-6. **在什么条件下测的**：`CPTSTCND`/`CPCNDAGT` 记录是否有刺激剂（如 PMA/IONOMYCIN）、是否加结合试剂等。
-
-**什么时候用 CP：**
-
-- 流式细胞术（flow cytometry）、质谱流式（mass cytometry / CyTOF）得到的免疫表型分群结果；
-- 单细胞水平的蛋白标志物表型分析（不涉及基因序列本身）；
-- 免疫组化/免疫荧光中对细胞群比例的判读（方法写在 `CPMETHOD`）；
-- 细胞功能试验中按标志物读出的活化、增殖、凋亡比例；
-- 靶点结合（target engagement）试验中，按标志物占用情况报告的结果（`CPCAT = TARGET ENGAGEMENT`）。
-
-**什么时候不用 CP：**
-
-- **常规血常规、生化、尿常规** → [[LB_实验室检查]]。检验科血细胞分析仪出的"白细胞分类（中性粒/淋巴/单核百分比）"属于常规血液学，进 LB；只有按标志物 panel 做免疫表型分群时才进 CP。
-- **样本本身的属性与质量**（体积、外观、细胞总数、活率、无菌、支原体等） → [[BS_生物样本发现]]。BS 描述"这份样本是什么样"，CP 描述"样本里的细胞按标志物怎么分群"。
-- **样本生命周期事件**（采集、处理、冻存、运输、销毁） → [[BE_生物样本事件]]。
-- **基因序列、变异、融合、基因表达** → [[GF_基因组学发现]]。单细胞 RNA 测序得到的基因表达矩阵属于 GF；只有从单细胞实验里读出"某类细胞占比/标志物阳性率"时才是 CP。
-- **免疫原性（ADA、中和抗体）** → [[IS_免疫原性样本评估]]。CP 不装抗药抗体滴度。
-- **微生物培养、鉴定、药敏** → [[MB_微生物学样本]]、[[MS_微生物药敏]]。
-- **病理形态学描述**（细胞形态、组织学分级） → [[MI_显微镜发现]] 等形态学域；CP 关注的是标志物定义的表型，不是镜下形态。
-
-> **零基础提示：什么叫"细胞表型"？**
-> 细胞表面有很多"身份牌"，学名叫标志物（marker），例如 CD3 是 T 细胞的牌子、CD19 是 B 细胞的牌子、CD4 是辅助 T 细胞的牌子。实验里给这些牌子染上不同颜色的荧光抗体，机器就能读出每个细胞举了哪些牌子。**"举了哪些牌子 + 各占多少"就是表型（phenotype）。** CP 域就是把这些观察结果按"一个细胞群 = 一条记录"存下来。
-
-> **零基础提示：`CPMRKSTR` 里的加号减号怎么读？**
-> `CD45+CD3+CD4+` 读作"表达 CD45、且表达 CD3、且表达 CD4 的细胞"；`CD45+CD3+CD4-` 读作"表达 CD45 和 CD3、但不表达 CD4 的细胞"。加号表示阳性（有表达），减号表示阴性（无表达）。**字符串里的标记组合必须与这条记录的 `CPTESTCD` 所指的细胞群一致**，否则审阅者无法判断这个百分比到底是在数哪一群细胞。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]、[[RELSPEC_相关样本_v3.4]]、[[GF_基因组学发现]]、[[IS_免疫原性样本评估]]、[[MI_显微镜发现]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 2. 数据集结构
+## 1. CP 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准（Assumption 1–2）**：CP **仅用于**包含“**基于细胞标志物识别或限定特定细胞群**”这一表型分群组件的检测，且当前仅针对**游离组织样本（blood、other body fluids、bone marrow aspirates）与单细胞/颗粒悬液**建模，**暂不适用于实体组织切片**。
+
+| ✅ 放 CP | ❌ 不放 CP（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `cp.xpt`；数据量大时可按 `CPCAT` 或 `CPTSTPNL` 拆分（如 `cpimmuno.xpt`、`cpfunc.xpt`） |
-| 数据集 Label | Cell Phenotype Findings |
-| 结构（one record per …） | One record per test per specimen per timepoint per visit per subject（每个受试者每个访视每个时间点每份样本每个检测项一行） |
-| Key | `STUDYID`、`USUBJID`、`CPTESTCD`、`CPSPEC`、`VISITNUM`、`CPTPTREF`、`CPTPTNUM` |
-| 是否有 `--SEQ` | **有**，即 `CPSEQ`，Req，同一 `USUBJID` 内唯一 |
-| 典型记录量级 | 大：一个 8–10 色流式 panel 通常产出十几个到几十个细胞群；若每份样本 20 群、每人 5 个访视、20 例受试者，就是 2000 行；多中心大研究可达数万行 |
-| 排序 | 常按 `USUBJID`、`CPDTC`、`CPSPEC`、`CPTSTPNL`、`CPGATE`、`CPSEQ` |
-| 变量前缀 | `CP` |
-| 数据集版本声明 | `SDTMIGVER = 3.4`、`SDTMVER = 2.0` |
+| 流式细胞术（Flow Cytometry）、CyTOF 免疫表型分群（计数、占淋巴/白细胞比例、比值） | 常规血常规白细胞分类（中性粒/淋巴/单核 %）、生化、尿常规 → [[LB_实验室检查]] |
+| 单标志物定量表达（如 `CD99 Expression`、`CD83 Expression` 的 `MdFI`/`MESF`） | 样本载体自身属性与质量（体积、活率放行质控、溶血、浓度、RIN/DIN）→ [[BS_生物样本发现]] |
+| 特定标志物限定细胞群上的功能/细胞状态读数（如 `CD45+CD3+CD4+CD8-` 辅助 T 细胞内 IFN-γ、凋亡/增殖/活化） | **未定义标志物表型的总 PBMC 细胞因子分泌**（Assumption 2 明确排除）→ [[LB_实验室检查]] |
+| 靶点/受体占用率（Target / Receptor Occupancy，直接法与间接法，含结合、背景、总靶点） | 实体组织切片的显微镜形态学与 **免疫组化（IHC）** → [[MI_显微镜发现]] |
+| 细胞表面/胞浆/胞核标志物的亚群与亚细胞定位表征（如 `cCD152`） | 基因序列、变异、融合、拷贝数、转录组表达（含 scRNA-seq 表达矩阵）→ [[GF_基因组学发现]] |
+| | 抗药抗体（ADA）、中和抗体滴度 → [[IS_免疫原性样本评估]] |
+| | 样本采集、离心、分装、冻存、运输、销毁事件 → [[BE_生物样本事件]] |
 
-**Key 为什么这么长？** 因为 CP 的"唯一性"维度多：同一个受试者、同一份样本（`CPSPEC`）在同一个访视（`VISITNUM`）的同一个时间点（`CPTPTREF` + `CPTPTNUM`），可能测了多个检测项（`CPTESTCD`）。少任何一个维度，都可能出现两条"看起来一样"的记录，无法判断哪条是哪个群的哪个时间点。
+### 1.1 五个样本相关域的分工（含与 LB / IS / MI 边界）
 
-**一句话判断"什么进 CP、什么不进"**：**结果是不是"按标志物表达定义出来的细胞群 + 一个测量值"？** 是，进 CP；只是样本质量/总量，进 BS；只是序列/基因表达，进 GF；只是常规化验，进 LB；只是抗体滴度，进 IS。
+| 域 | 观察类 | 核心边界 | 关键关联键 | 典型例子 |
+|---|---|---|---|---|
+| **CP** | Findings | 悬液中**按标志物定义细胞群**的表型、表达量与受体占用 | `CPREFID` | `CD45+CD3+CD4+CD8-` 占比、`CD95 MdFI`、CD99 RO% |
+| [[LB_实验室检查]] | Findings | 常规临床化验与**无标志物分群**的体液检验 | `LBREFID` | 血常规五分类（血球仪）、ALT、未分群 PBMC 分泌的 IFN-γ |
+| [[BS_生物样本发现]] | Findings | **样本载体本身**的状态、纯度与质控放行指标 | `BSREFID` | 体积 4.5 mL、质控放行细胞活率 92%、RIN 9.5 |
+| [[BE_生物样本事件]] | Events | 样本生命周期**操作事件** | `BEREFID` | 采集、离心、冻存、复苏、运输、销毁 |
+| [[RELSPEC_相关样本_v3.4]] | Relationship | 样本间的父子/分装/混合衍生家谱 | `REFID`/`PARENT` | 全血 `SP-01` → PBMC `SP-02` |
+| [[GF_基因组学发现]] | Findings | **核酸层面**序列变异与转录组发现 | `GFREFID` | EGFR L858R、RNA 表达量 |
+| [[IS_免疫原性样本评估]] | Findings | 抗药抗体（ADA）与中和抗体评估 | `ISREFID` | ADA 筛选阳性、中和抗体滴度 |
+| [[MI_显微镜发现]] | Findings | 显微镜下组织/细胞形态学（**含 IHC**） | `MIREFID` | HE 染色组织学分级、实体瘤 PD-L1 IHC |
 
-**关于拆分数据集**：CP 的记录量可能很大，常见按 `CPCAT`（免疫表型 / 细胞功能 / 靶点结合）或按 `CPTSTPNL`（panel）拆成多个物理文件。拆分时注意：
-
-- 每个文件 `DOMAIN` 仍是 `CP`，变量集完全相同；
-- 文件名可不同，但 define 中要写清拆分逻辑与每个文件的 Label；
-- `CPSEQ` 在拆分文件内仍需唯一；若重新编号，要在 define 说明；
-- 拆分不改变"一行一个检测项"的结构，`USUBJID` + `CPTESTCD` + `CPSPEC` + `CPDTC` 的跨文件一致性不能破。
-
----
-
-## 3. 变量逐个说明
-
-下面严格按 v3.4 规范表顺序列出 **全部 62 个变量**，`Perm` 变量一个不省。为便于阅读分六组，组内顺序与源表一致。**CP 是 v3.4 新增域，62 个变量全部为 v3.4 新增**，不存在"3.3 就有、3.4 保留"的旧变量。
-
-### 3.1 标识类（Identifier，9 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识，与 DM 及其他所有域一致；跨研究合并时靠它区分 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `CP` | 本域缩写；即使按 panel 拆成多个文件也仍是 `CP` |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须是 DM 中存在的受试者，格式通常是"研究号-站点-序号" |
-| CPSEQ | Sequence Number | Num | Identifier | Req | 任意有效整数 | 域内序号，同一 `USUBJID` 内唯一；建议按样本、时间、检测项排序后编号，便于审阅 |
-| CPGRPID | Group ID | Char | Identifier | Perm | 自由文本/编号 | 把同一次检测的相关记录串起来，例如同一次流式上机产出的全部细胞群共用一个组号 |
-| CPREFID | Reference ID | Char | Identifier | Perm | 样本或实验内部标识 | 样本/实验参考 ID，用于回溯原始数据；建议与 [[BS_生物样本发现]]、[[BE_生物样本事件]] 的 `--REFID` 对齐 |
-| CPSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方自定义 | CRF 行号、实验室内部编号、LIMS 编号等 |
-| CPLNKID | Link ID | Char | Identifier | Perm | 关联键 | 与 [[RELREC_记录关系]] 或其他域记录关联的键，例如同一管血在 LB 也有结果时用它对接 |
-| CPLNKGRP | Link Group ID | Char | Identifier | Perm | 关联组键 | 一组关联记录共用的组键，例如一个 panel 的多条 CP 记录与一条 BS 样本记录 |
-
-### 3.2 主题、同义与变量限定（6 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| CPTESTCD | Test or Examination Short Name | Char | Topic | Req | C181173（CPTESTCD） | 检测项短名，≤8 字符，来自"Cell Phenotyping Test Code"；一个代码代表"细胞群 + 测量类型"，如 `TLYCE`（T 淋巴细胞计数）、`TLHLE`（辅助 T 细胞/白细胞比）、`BLYCE`（B 淋巴细胞计数） |
-| CPTEST | Name of Measurement, Test or Examination | Char | Synonym Qualifier | Req | C181174（CPTEST） | `CPTESTCD` 的可读名称，与之严格一一对应，如 `T-Lymphocytes`、`TLym Help/Leuk`；不能一个代码配两个名字 |
-| CPSBMRKS | Sublineage Marker String | Char | Variable Qualifier | Perm | 标记表达式 | 定义"亚谱系"的标记组合，如 `CD45RA+CCR7+`（naive T 细胞）；只写表达模式，不写结果值 |
-| CPCELSTA | Cell State | Char | Variable Qualifier | Perm | C181172（CELSTATE） | 细胞状态，取值如 `VIABLE`、`NON-VIABLE`、`APOPTOTIC`、`SENESCENT`、`EXHAUSTED`、`ACTIVATED`、`PROLIFERATING`、`NON-PROLIFERATING`；描述这群细胞处于什么生理状态 |
-| CPCSMRKS | Cell State Marker String | Char | Variable Qualifier | Perm | 标记表达式 | 用来判定细胞状态的标记，如 `Ki-67`、`Annexin V`、`CD69`；与 `CPCELSTA` 配套，说明"凭什么说它是活化/凋亡" |
-| CPTSTCND | Test Condition | Char | Variable Qualifier | Perm | C181175（TESTCOND） | 检测条件，如 `WITH STIMULATING AGENT`、`WITHOUT STIMULATING AGENT`、`SATURATED CONDITION WITH BINDING AGENT`；同一检测项在不同条件下结果不可混在一起 |
-
-### 3.3 检测条件、门控与分组（10 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| CPCNDAGT | Test Condition Agent | Char | Record Qualifier | Perm | 试剂/刺激剂名称 | 检测条件里实际加入的试剂，如 `PMA`、`IONOMYCIN`、`LPS`；与 `CPTSTCND` 配套，说明"用什么刺激的" |
-| CPBDAGNT | Binding Agent | Char | Record Qualifier | Perm | 靶标名称 | 结合试剂（抗体/探针）识别的靶标，如 `CD3`、`CD4`、`CD19`；回答"这条结果是靠哪个标志物的抗体读出来的" |
-| CPABCLID | Antibody Clone Identifier | Char | Record Qualifier | Perm | 克隆号 | 抗体克隆标识，如 `UCHT1`（CD3）、`SK3`（CD4）、`SJ25C1`（CD19）；不同克隆的结合特性不同，结果不可直接比较，必须记录 |
-| CPMRKSTR | Marker String | Char | Record Qualifier | Exp | 标记表达式 | 本行结果对应细胞群的完整标记表达式，如 `CD45+CD3+CD4+`。**这是 CP 最关键的可追溯字段**：审阅者靠它判断你数的到底是哪一群细胞，必须与 `CPTESTCD` 的语义一致 |
-| CPGATE | Gate | Char | Record Qualifier | Perm | 门名 | 门控层级中的节点名称，如 `All Events`、`Lymphocytes`、`CD3+`；同一 panel 内命名要统一，避免一处写 `Lymphs`、一处写 `Lymphocytes` |
-| CPGATDEF | Gate Definition | Char | Record Qualifier | Perm | 门的判定规则 | 这个门是怎么画出来的，如 `FSC/SSC`、`CD45 vs SSC`、布尔组合；与 `CPGATE` 配套，让人能复现门控 |
-| CPSPTSTD | Sponsor Test Description | Char | Record Qualifier | Perm | 自由文本 | 申办方对检测的详细描述，比 `CPTEST` 更细（可含 panel 名称、抗体组合、分析软件版本说明） |
-| CPCAT | Category | Char | Grouping Qualifier | Perm | C181171（CPCAT） | 检测大类：`IMMUNOPHENOTYPING`（免疫表型）、`CELL FUNCTION`（细胞功能）、`TARGET ENGAGEMENT`（靶点结合）；是拆分数据集和汇总的主要依据 |
-| CPSCAT | Subcategory | Char | Grouping Qualifier | Perm | 自由文本 | 大类下的细分，如 `T CELL SUBSETS`、`NK PANEL`、`MONOCYTE PANEL` |
-| CPTSTPNL | Test Panel | Char | Grouping Qualifier | Perm | panel 名称 | 检测组合名，如同一管 8 色抗体 panel 的所有记录共用一个值；用于把"同一管、同一批抗体"的记录归组 |
-
-### 3.4 结果类（13 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| CPORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原样结果，字符型 | 原始结果，如 `45.2`、`<0.01`、`POSITIVE`；按报告原样填写，不做换算，也不能因为"看起来是数字"就丢精度 |
-| CPORRESU | Original Units | Char | Variable Qualifier | Perm | C71620（UNIT） | `CPORRES` 的单位，如 `%`、`10^9/L`、`MFI`、`cells/uL`；百分比结果必须写 `%` |
-| CPRESSCL | Result Scale | Char | Record Qualifier | Perm | C177910（RSLSCLRS） | 结果尺度：`QUANTITATIVE`（定量）、`SEMI-QUANTITATIVE`（半定量）、`ORDINAL`（等级）、`NOMINAL`（名义）、`NARRATIVE`（叙述）；说明这个数是连续量还是分类量 |
-| CPRESTYP | Result Type | Char | Record Qualifier | Perm | C179588（RESTYPRS） | 结果类型，如 `NUMBER FRACTION`（数量分数/比例）、`NUMBER CONCENTRATION`（数量浓度）、`RATIO`、`MEAN FLUORESCENCE INTENSITY` 类术语（以 CT 实际值为准）；回答"这个数在物理上是什么量" |
-| CPCOLSRT | Collected Summary Result Type | Char | Record Qualifier | Perm | C177908（COLSTYP） | 当提交的是"供应商已汇总过的值"时标注汇总类型：`MEAN`、`MEDIAN`、`MINIMUM`、`MAXIMUM`、`STANDARD DEVIATION` 等；单次观测结果留空 |
-| CPORNRLO | Reference Range Lower Limit in Orig Unit | Char | Variable Qualifier | Perm | 字符型 | 原单位下的参考范围下限，可带符号（如 `>5`）；细胞表型多数没有公认参考范围，没有就留空，不要编 |
-| CPORNRHI | Reference Range Upper Limit in Orig Unit | Char | Variable Qualifier | Perm | 字符型 | 原单位下的参考范围上限，可带 `<` 等符号；同样只在该检测项确有参考范围时填 |
-| CPSTRESC | Result or Finding in Standard Format | Char | Result Qualifier | Exp | 标准化字符结果 | 标准化后的字符结果：数值统一写法（百分比统一成 `45.2`，不要一半 `0.452`），定性结果统一同义词（`POS`/`POSITIVE` → `POSITIVE`）。**Exp，必须有值** |
-| CPSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | 当 `CPSTRESC` 为纯数值时填入数值，便于统计。注意本域为 **Perm**：文字结果（如 `POSITIVE`）不填，不强制每个检测项都有数值 |
-| CPSTRESU | Standard Units | Char | Variable Qualifier | Perm | C71620（UNIT） | `CPSTRESC`/`CPSTRESN` 的标准单位；全研究同类检测项应统一，如所有百分比都用 `%` |
-| CPSTNRLO | Reference Range Lower Limit-Std Units | Num | Variable Qualifier | Perm | 数值 | 标准单位下的参考范围下限，必须是纯数值；只有连续型且确有参考范围时填 |
-| CPSTNRHI | Reference Range Upper Limit-Std Units | Num | Variable Qualifier | Perm | 数值 | 标准单位下的参考范围上限，必须是纯数值；不能把 `<200` 这种带符号的字符串塞进来 |
-| CPNRIND | Reference Range Indicator | Char | Variable Qualifier | Perm | C78736（NRIND） | 结果相对参考范围的位置：`NORMAL`、`HIGH`、`LOW`、`ABNORMAL`（另有 `HIGH NORMAL`、`LOW NORMAL`）；**不是临床意义**，临床意义用 `CPCLSIG` |
-
-### 3.5 状态、来源与补充（12 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| CPSTAT | Completion Status | Char | Record Qualifier | Perm | C66789（ND） | 完成状态，只能填 `NOT DONE` 或留空；填 `NOT DONE` 表示这次检测没做成，结果类变量必须为空 |
-| CPREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本 | 未做原因，如 `SPECIMEN INSUFFICIENT`、`SPECIMEN HEMOLYZED`、`INSTRUMENT FAILURE`；必须与 `CPSTAT = NOT DONE` 配套 |
-| CPNAM | Vendor Name | Char | Record Qualifier | Perm | 仪器/实验室/供应商名 | 执行检测的平台或实验室，如 `BD FACSCanto II`、`HEALTHY VOLUNTEER LAB`；跨平台结果不宜直接合并，需记录 |
-| CPLOINC | LOINC Code | Char | Synonym Qualifier | Perm | LOINC | 检测项的 LOINC 编码；LOINC 词典名称/版本在 define 的外部 codelist 中声明 |
-| CPSPEC | Specimen Type | Char | Record Qualifier | Perm | C78734（SPECTYPE） | 样本类型，如 `BLOOD`、`BONE MARROW`、`CSF`、`TISSUE`、`CELL PELLET`；**是 Key 之一**，同一次检测不同样本必须分开 |
-| CPSPCCND | Specimen Condition | Char | Record Qualifier | Perm | C78733（SPECCOND） | 样本状况，如 `HEMOLYZED`、`CLOTTED`、`LIPEMIC`；异常样本的状况要如实记录，可能解释结果偏差 |
-| CPMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | C85492（METHOD） | 检测方法，如 `FLOW CYTOMETRY`、`MASS CYTOMETRY`、`IMMUNOHISTOCHEMISTRY`；是实验手段，不是分析算法 |
-| CPANMETH | Analysis Method | Char | Record Qualifier | Perm | 自由文本 | 数据分析/算法方法，如 `MANUAL GATING`、`AUTOMATED GATING`、`t-SNE`、`UMAP CLUSTERING`；回答"结果是怎么从原始事件里算出来的" |
-| CPLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Perm | C66742（NY） | 给药前最后一次观测标志，`Y` 或空；用于定义给药前基线，依赖 `RFXSTDTC` |
-| CPBLFL | Baseline Flag | Char | Record Qualifier | Perm | C66742（NY） | 基线记录标志，`Y` 或空；正式基线分析通常在 ADaM 完成，这里仅作标识 |
-| CPDRVFL | Derived Flag | Char | Record Qualifier | Perm | C66742（NY） | 派生记录标志；`Y` 表示该行不是直接测出来的，而是计算/汇总得到（如两个亚群比例相加、跨复孔取均值） |
-| CPCLSIG | Clinically Significant, Collected | Char | Record Qualifier | Perm | C66742（NY） | 研究者判断的"是否有临床意义"，`Y`/`N`；**与 `CPNRIND` 不是一回事**，不要用参考范围指示代替临床判断 |
-
-### 3.6 时间类（12 个）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Perm | 访视编号 | 访视数值编号，**Key 之一**；同一时间点不同访视必须能区分 |
-| VISIT | Visit Name | Char | Timing | Perm | 访视名称 | 方案定义的访视名，如 `SCREENING`、`WEEK 4` |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 计划研究日 | 以 `RFSTDTC` 为基准的计划访视日，来自试验设计 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所在元素在臂内的计划顺序，用于按元素切分时间窗 |
-| EPOCH | Epoch | Char | Timing | Perm | C99079（EPOCH） | 研究阶段，如 `SCREENING`、`TREATMENT`、`FOLLOW-UP` |
-| CPDTC | Date/Time of Collection | Char | Timing | Exp | ISO 8601 datetime or interval | 样本采集日期/时间，**Exp 必须有值**；日期时间写法必须符合 ISO 8601 |
-| CPDY | Study Day of Visit/Collection/Exam | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` 的研究日；`CPDTC = RFSTDTC` 当天为 1，之前为负，不存在 0 |
-| CPTPT | Planned Time Point Name | Char | Timing | Perm | 文本 | 计划时间点名称，如 `PRE-DOSE`、`2H POST DOSE`；与 `CPTPTNUM` 配对 |
-| CPTPTNUM | Planned Time Point Number | Num | Timing | Perm | 整数 | 时间点数值编号，**Key 之一**；用于排序和唯一性，不能只写文本 |
-| CPELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 相对参考点的计划经过时间，如 `PT2H`、`-PT15M`；`-` 表示参考点之前 |
-| CPTPTREF | Time Point Reference | Char | Timing | Perm | 文本 | 时间点的参照事件，如 `DOSE 1`、`MEAL`；**Key 之一**，同一访视里多个时间点靠它区分 |
-| CPRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 datetime or interval | `CPTPTREF` 所指参考点的实际日期/时间，如第 1 次给药时间；用于计算相对时间 |
-
-### 3.7 易混变量补充说明
-
-- **`CPTESTCD` vs `CPTEST`**：短名/长名一对，必须分别来自 C181173（CPTESTCD）和 C181174（CPTEST），且一一对应。`CPTESTCD` ≤8 字符；CP 的检测代码通常已经把"细胞群 + 测量类型"编进去了，例如 `TLYCE`（T 细胞计数）与 `TLHLE`（辅助 T 细胞/白细胞比）是不同的代码，不能混用。
-- **`CPMRKSTR` vs `CPSBMRKS` vs `CPCSMRKS`**：三个都是"标记字符串"，但解决不同问题。`CPMRKSTR`（Exp）是**主群**的完整定义，必须与 `CPTESTCD` 对应；`CPSBMRKS` 是**亚谱系**的额外标记（在主群基础上再细分，如记忆/naive）；`CPCSMRKS` 是**细胞状态**的标记（如 `Ki-67` 判增殖、`Annexin V` 判凋亡），与 `CPCELSTA` 配套。三者不能互相顶替。
-- **`CPORRES` vs `CPSTRESC` vs `CPSTRESN`**：三者仍是"原值 / 标准字符 / 标准数值"。`CPORRES` 按报告原样（`45.2`、`<0.01`、`POSITIVE`）；`CPSTRESC` 标准化后的字符；`CPSTRESN` 只在标准结果是纯数值时填。**与 LB 的差别**：LB 的 `LBSTRESN` 是 Exp，CP 的 `CPSTRESN` 是 Perm——CP 有大量定性/文本结果（如 `POSITIVE`、`NEGATIVE`），所以不强制有数值。
-- **`CPORRESU` vs `CPSTRESU`**：原单位 vs 标准单位。若原报告用 `fraction`（0–1），标准单位用 `%`，则 `CPORRES = 0.452`、`CPORRESU = 1`（或 fraction 类单位），`CPSTRESC = 45.2`、`CPSTRESN = 45.2`、`CPSTRESU = %`。**全研究统一用 `%` 最省事，也最容易审阅。**
-- **`CPRESSCL` vs `CPRESTYP` vs `CPCOLSRT`**：`CPRESSCL` 说"这个数的测量尺度"（定量/等级/名义）；`CPRESTYP` 说"这个数是什么物理量"（数量分数/数量浓度/比值/荧光强度）；`CPCOLSRT` 说"这个数是供应商汇总过的吗、怎么汇总的"（均值/中位数/…）。三者可以同时出现，也可能同时为空（项目可只填必要项）。
-- **`CPGATE` vs `CPGATDEF`**：`CPGATE` 是门名（层级节点），`CPGATDEF` 是这个门的判定规则。例如 `CPGATE = Lymphocytes`、`CPGATDEF = CD45 vs SSC`。只写门名不写定义，别人无法复现；只写定义不写门名，无法表达层级。
-- **`CPBDAGNT` vs `CPABCLID` vs `CPCNDAGT`**：`CPBDAGNT` 是抗体识别的靶标（CD4），`CPABCLID` 是抗体克隆号（SK3），`CPCNDAGT` 是检测条件中加入的刺激剂/试剂（PMA）。前两个描述"怎么识别细胞"，后一个描述"怎么处理样本"。
-- **`CPMETHOD` vs `CPANMETH`**：`CPMETHOD` 是实验方法（`FLOW CYTOMETRY`），来自 C85492（METHOD）；`CPANMETH` 是数据分析方法（`MANUAL GATING`、聚类算法），自由文本。把算法写进 `CPMETHOD` 是常见错误。
-- **`CPSTAT` vs `CPREASND`**：`CPSTAT` 只能 `NOT DONE` 或空；`CPREASND` 只在 `NOT DONE` 时填。有结果时两者都必须为空。
-- **`CPNRIND` vs `CPCLSIG`**：`CPNRIND` 是"相对参考范围高/低/正常"，`CPCLSIG` 是"研究者判断有无临床意义"。两者都可能有值，但不能互相替代。
-- **`CPSPEC` vs `CPSPCCND`**：`CPSPEC` 是样本类型（`BLOOD`），`CPSPCCND` 是样本状况（`HEMOLYZED`）。前者决定"这是什么样本"，后者描述"这份样本好不好"。
-
-> **零基础提示：为什么 CP 的 Key 里有 `CPTPTREF` 和 `CPTPTNUM`？**
-> 因为细胞表型常常"同一个访视、同一份样本、同一个检测项"要测好几次，比如给药前、给药后 2 小时、24 小时。如果只用 `USUBJID + CPTESTCD + CPSPEC + VISITNUM`，这三条记录就"撞车"了。`CPTPTREF`（参照事件，如 `DOSE 1`）加 `CPTPTNUM`（第几个时间点）把时间点维度补上，记录才能唯一。
+> [!tip] 活率（Viability）和 IHC 两大高频易混点
+> 1. **活率**：若作为**样本放行质控**（“这管 PBMC 复苏后能用吗？”）→ 放 **[[BS_生物样本发现]]**；若作为流式表型 panel 的**细胞状态读数**（对比 `VIABLE` vs `NON-VIABLE` / `APOPTOTIC`）→ 放 **CP**（`CPCELSTA` + `CPCSMRKS`）。**严禁同一数值两处重复提交**。
+> 2. **免疫组化（IHC）**：IG 3.4 Section 6.3.5.3（p.199）明确指出 **CP 不用于显微镜评估或 IHC 技术**——实体瘤/切片 IHC 应归入 **[[MI_显微镜发现]]**。
 
 ---
 
-## 4. 关键派生规则
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-1. **记录何时创建**：每份样本（`CPSPEC` + `CPREFID`）、每个时间点（`CPTPTREF`/`CPTPTNUM`）、每个可报告的检测项（`CPTESTCD`）建一条记录。一个 panel 报了 20 个细胞群就是 20 行；换一个访视再建一组。**没有结果就不要建空行**；确实做了但没出结果，用 `CPSTAT = NOT DONE` 表达。
-2. **`CPTESTCD`/`CPTEST` 的映射**：把流式报告里的细胞群名称映射到 C181173/C181174。原则是"一个细胞群 + 一种测量类型 = 一个代码"，且全研究统一。`CD3+ T cells (% of lymphocytes)` 与 `CD3+ T cells (count)` 是两个不同代码，不能都塞进 `TLYCE`。自造代码（如 `CD4PCT`）会导致 CT 校验失败。
-3. **`CPMRKSTR` 的派生**：按 `CPTESTCD` 的官方定义写出完整标记表达式。例如 `TLYCE`/`T-Lymphocytes` 对应 `CD45+CD3+`；`TLHLE`/`TLym Help/Leuk` 对应 `CD45+CD3+CD4+`；`TLCLY`/细胞毒 T 细胞比例对应 `CD45+CD3+CD8+`。标记顺序建议统一（先 CD45，再谱系标记，再亚群标记），大小写统一大写。
-4. **亚谱系标记 `CPSBMRKS`**：当一条记录描述的是主群之下的亚群时填写，如 naive T 细胞填 `CD45RA+CCR7+`、记忆 T 细胞填 `CD45RO+`。它是对 `CPMRKSTR` 的补充，不是替代；若检测项本身就是亚群（`CPTESTCD` 已指向亚群），主串写全、`CPSBMRKS` 可只写区分性标记。
-5. **细胞状态 `CPCELSTA` + `CPCSMRKS`**：按检测目的选 C181172 的值（`VIABLE`/`APOPTOTIC`/`ACTIVATED`/`EXHAUSTED`/`PROLIFERATING`/`SENESCENT`/`NON-VIABLE`/`NON-PROLIFERATING`），并把判定依据写进 `CPCSMRKS`（如 `Annexin V+PI-` 判早期凋亡、`Ki-67+` 判增殖、`CD69+` 判活化）。两者要能互相解释。
-6. **门控 `CPGATE`/`CPGATDEF`**：按 vendor 软件输出的门控树逐级记录。建议 `CPGATE` 用简短的层级名（`All Events` → `Lymphocytes` → `CD3+`），`CPGATDEF` 写判定规则（`FSC/SSC`、`CD45 vs SSC`、`CD3+CD45+`）。同一条记录只写"最终所在的门"，不要把所有祖先门串成一长串。
-7. **试剂与克隆 `CPBDAGNT`/`CPABCLID`**：`CPBDAGNT` 填抗体靶标（`CD4`），`CPABCLID` 填克隆号（`SK3`）。同一 panel 用多色抗体时，本行结果由哪个抗体读出就填哪个；多克隆混合检测则按主要判定抗体填，并在 `CPSPTSTD` 说明。
-8. **检测条件 `CPTSTCND`/`CPCNDAGT`**：同一检测项在有/无刺激剂下结果完全不同，必须用 `CPTSTCND` 区分（`WITH STIMULATING AGENT` / `WITHOUT STIMULATING AGENT`），并把具体刺激剂写进 `CPCNDAGT`（`PMA`、`IONOMYCIN`）。这两个变量也为空时，默认按"无特殊条件"理解，不要在不同条件间复用同一批记录。
-9. **`CPORRES` 的填写**：按 vendor/CRF 报告原样填字符。百分比保留原始小数位；低于检测限写 `<0.01`；定性写 `POSITIVE`/`NEGATIVE`；不要在这一步做任何换算，也不要为了"好看"四舍五入。
-10. **`CPSTRESC` 的派生**：统一格式。数值型：统一精度、统一百分比口径（0.452 → `45.2`）；定性型：统一同义词（`POS`/`POS`/`POSITIVE` → `POSITIVE`）。`CPSTRESC` 是 Exp，不能留空（`CPSTAT = NOT DONE` 的记录除外）。
-11. **`CPSTRESN` 的派生**：仅当 `CPSTRESC` 是纯数值时，把它转成 Num 填入。带符号的（`<0.01`）、文字型（`POSITIVE`）不填 `CPSTRESN`——这是 CP 与 LB 用法上最需要注意的差异。
-12. **`CPSTRESU` 的确定**：标准单位来自 C71620（UNIT）。百分比统一 `%`；细胞计数统一 `10^9/L`（或项目约定的 `cells/uL`，但全研究必须一致）；荧光强度统一 `MFI`。全研究同类结果单位不一致，跨受试者汇总一定出错。
-13. **参考范围 `CPORNRLO`/`CPORNRHI`/`CPSTNRLO`/`CPSTNRHI`/`CPNRIND`**：只有该检测项确实有参考范围时才填，且原单位/标准单位两套口径要对应；带符号的只能放字符型（`CPORNRHI = "<200"`），数值型只能是纯数字。细胞表型多数没有公认参考范围，**宁可不填，也不要编一个"正常值"**；确有实验室参考区间时，在 define 中写明来源。
-14. **`CPRESSCL`/`CPRESTYP`/`CPCOLSRT` 的填写**：定量结果填 `QUANTITATIVE`；等级判读（如 `1+`/`2+`/`3+`）填 `SEMI-QUANTITATIVE` 或 `ORDINAL`；只报告阳性/阴性填 `NOMINAL`。`CPRESTYP` 按物理量填（比例→`NUMBER FRACTION`、浓度→`NUMBER CONCENTRATION`、比值→`RATIO`）。若 vendor 只给了均值/中位数，填 `CPCOLSRT` 并把 `CPDRVFL` 按项目约定处理（供应商计算的值通常仍视为 collected，见第 7 节）。
-15. **样本标识 `CPREFID` 对齐**：`CPREFID` 应能指向 [[BS_生物样本发现]] 或 [[BE_生物样本事件]] 中的样本标识。样本在采集、处理、检测之间的链路靠 `CPREFID` + `USUBJID` + `CPDTC` 串起来；不一致时用 [[RELREC_记录关系]] 建关系。
-16. **未做与缺失**：样本不足、溶血、凝块、仪器故障、受试者未采样时，建 `CPSTAT = NOT DONE` 记录，`CPREASND` 写具体原因，`CPORRES`/`CPSTRESC`/`CPSTRESN` 全空。不要用 `0` 表示"没测到"，也不要用空行表示"没做"。
-17. **时间与时间点**：`CPDTC` ISO 8601 精确到能支撑分析的程度；`CPDY` 相对 `RFSTDTC` 计算、无 0。多时间点用 `CPTPT`/`CPTPTNUM`/`CPELTM`/`CPTPTREF`/`CPRFTDTC` 表达，例如"第 1 次给药后 2 小时"：`CPTPT = 2H POST DOSE`、`CPTPTNUM = 3`、`CPELTM = PT2H`、`CPTPTREF = DOSE 1`、`CPRFTDTC = 2024-03-01T09:00`。
-18. **`CPLOBXFL`/`CPBLFL`/`CPDRVFL`/`CPCLSIG`**：`CPLOBXFL` 在 `RFXSTDTC` 之前同一检测项最后一条非缺失记录上标 `Y`；`CPBLFL` 标基线；`CPDRVFL = Y` 标派生行；`CPCLSIG` 只填研究者收集的临床判断。四个都是 `(NY)`，未命中就留空，不要填 `N`。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `CP` | 域缩写大写 |
+| Filename | `cp.xpt` | 数据量大时可按 `CPCAT` 或 `CPTSTPNL` 拆分 |
+| Dataset Label | `Cell Phenotype Findings` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类（Section 6.3.5 样本类发现域） |
+| Structure | `One record per test per specimen per timepoint per visit per subject` | 每个受试者每个访视每个时间点每份样本每个检测项一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 单份样本一个 panel 常产出十余至数十行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `CPTESTCD`, `CPSPEC`, `VISITNUM`, `CPTPTREF`, `CPTPTNUM` | 对齐 `ALL_Datasets_IG34.csv`；实操注意下方的唯一键补充 |
+| 是否有 `--SEQ` | **有**，`CPSEQ`（Req） | 同一 `USUBJID` 内唯一，可为任意有效数值 |
+| 配套数据集 | `SUPPCP`（`suppcp.xpt`） | 非标补充信息（如荧光通道、补偿设置、软件版本） |
+| 标准变量总数 | **62 个** | **Req 6 / Exp 4 / Perm 52**；**Char 53 / Num 9**（`CPSEQ`、`CPSTRESN`、`CPSTNRLO`、`CPSTNRHI`、`VISITNUM`、`VISITDY`、`TAETORD`、`CPDY`、`CPTPTNUM` 为 Num） |
 
----
+> [!important] 写 Spec 时最容易看错的 2 个 Core 属性（对比 LB / BS！）
+> 1. **`CPMRKSTR` = `Exp`**：它是 CP 新增的 14+ 专用变量中**唯一一个 `Exp`** 变量（其余 `CPSBMRKS`、`CPCELSTA`、`CPGATE`、`CPBDAGNT` 等全是 `Perm`）。
+> 2. **`CPSTRESN` = `Perm`**（`BSSTRESN` 与 `LBSTRESN` 都是 `Exp`，但 **CP 中是 `Perm`**！）：因为流式/细胞表型包含定性或汇总情形。同时 `CPDTC` 是 `Exp`，`CPORRES`/`CPSTRESC` 是 `Exp`。
 
-## 5. 与其他域的关系
-
-- **与 [[DM_人口学]]**：`USUBJID` 必须存在于 DM；`CPDY` 依赖 DM 的 `RFSTDTC`，`CPLOBXFL` 依赖 `RFXSTDTC`；DM 的 `SEX`、`AGE`、`ARMCD`、`ACTARMCD` 是细胞表型亚组分析（如性别差异、治疗组比较）的基础。
-- **与 [[LB_实验室检查]]**：两者都是"原值/标准值/数值"三件套 + 样本 + 方法。边界是**检测性质**：常规血液学、生化、尿常规 → LB；按标志物 panel 定义的细胞群表型 → CP。血常规里的"淋巴细胞百分比"是仪器分类计数，进 LB；流式测的"CD3+ T 细胞占淋巴细胞百分比"进 CP。同一次采血两边都有结果时，用 `USUBJID` + `CPDTC`/`LBDTC` 对齐，必要时用 [[RELREC_记录关系]]。
-- **与 [[BS_生物样本发现]]**：BS 描述样本本身（体积、外观、细胞总数、活率、无菌等），CP 描述样本内细胞按标志物的分群。**活率是典型易混点**：作为样本质量放行的活率 → BS；作为表型 panel 的一个细胞状态结果（`CPCELSTA = VIABLE`）→ CP。同一个数值不要在两处重复提交。
-- **与 [[BE_生物样本事件]]**：BE 记录样本的采集、处理、冻存、运输、销毁等事件。CP 的 `CPREFID` 应能对上 BE/BS 的样本标识，形成"采集 → 处理 → 检测"的链路。用 [[RELREC_记录关系]] 或 `CPREFID` 关联。
-- **与 [[GF_基因组学发现]]**：GF 装序列层面的发现（变异、融合、拷贝数、基因表达）；CP 装蛋白标志物层面的细胞表型。单细胞研究里，若提交的是每个细胞的基因表达或聚类后的基因特征 → GF；若提交的是"某类细胞的比例/标志物阳性率" → CP。同一实验两个域都产出数据时，用样本标识和时间点对齐。
-- **与 [[IS_免疫原性样本评估]]**：IS 装抗药抗体（ADA）、中和抗体等免疫原性结果；CP 装细胞表型。细胞-based 的中和试验若报告的是"某细胞群比例变化"仍可能落 CP，但抗体滴度本身在 IS，不要混。
-- **与 [[EX_暴露]]**：`CPLOBXFL` 与给药前基线的判定依赖 EX 的最早给药时间；做"给药前后细胞群变化"分析时用 `USUBJID` + `CPDTC` 与 EX 对齐。`CPTPTREF`/`CPRFTDTC` 可直接引用给药时间。
-- **与 [[PR_操作与程序]]**：白细胞单采、骨髓穿刺等操作在 PR；采集到的样本在 [[BE_生物样本事件]]；由样本产生的细胞表型结果在 CP。
-- **与 [[SUPP_补充限定]]（SUPPCP）**：非标信息放 SUPPCP，例如额外抗体信息、补偿设置、软件版本、门控图路径、实验室备注。**不要为了装这些信息给 CP 私自加列**。标准变量装不下的内容一律走 SUPPCP，并在 define 中声明 `QNAM`。
-- **与 [[RELREC_记录关系]]**：当一条 CP 记录需要与某条 BS、BE、LB、AE 记录建立"同一份样本/同一次检测"的关系时，用 RELREC；同一 panel 内的多条记录可用 `CPGRPID`/`CPLNKGRP` 先在域内归组，再按需建 RELREC。
-- **与 [[RELSPEC_相关样本_v3.4]]**：当一份检测样本由多份 parent 样本混合/衍生而来时，用 RELSPEC 表达样本父子关系，CP 只引用最终样本标识。
+**关于唯一键与数据集拆分**：
+- **实际唯一键提醒**：当同一访视、同一时间点存在多个亚谱系（`CPSBMRKS`）、多种细胞状态（`CPCELSTA`）、不同刺激条件（`CPTSTCND`）、不同抗体克隆（`CPABCLID`）或重复孔（`CPREPNUM`）时，仅靠默认 7 列 Key 会出现“业务键重复”（如官方 Example 3 Row 2–3 的 `CPTESTCD` 都是 `MNS`、Example 4 Row 1–2 的复孔）。请在 **Define-XML** 与 **cSDRG** 中明确声明项目级扩展 Key（如加上 `CPGRPID`/`CPSBMRKS`/`CPCELSTA`/`CPTSTCND`/`CPREPNUM`）。
+- **拆分数据集**：按 `CPCAT`（如 `cpimmuno.xpt`、`cpfunc.xpt`）或 `CPTSTPNL` 拆分时，所有文件 `DOMAIN` 仍为 `CP`，变量集与 Define-XML 声明保持一致。
 
 ---
 
-## 6. 完整示例记录
+## 3. 62 个标准变量全量规范表（Variables Spec 直接抄）
 
-下面演示受试者 `ABC-001-001`（`RFSTDTC = 2024-03-01`）的两份全血样本、6 条 CP 记录：T 细胞比例、细胞毒 T 细胞比例、辅助 T 细胞比例、B 细胞计数、活细胞比例（访视 1，给药前），以及一次刺激后的 CD69 活化 T 细胞比例（访视 2，给药后 2 小时）。为便于阅读只列关键列。
+### 3.1 功能分组速记导航（6 组共 62 个）
 
-| STUDYID | DOMAIN | USUBJID | CPSEQ | CPTESTCD | CPTEST | CPMRKSTR | CPGATE | CPGATDEF | CPBDAGNT | CPABCLID | CPCAT | CPORRES | CPORRESU | CPSTRESC | CPSTRESN | CPSTRESU | CPRESSCL | CPRESTYP | CPSPEC | CPMETHOD | CPNAM | CPDTC | CPDY | VISITNUM | CPTPT | CPTPTNUM | CPTPTREF |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | CP | ABC-001-001 | 1 | TLYCE | T-Lymphocytes | CD45+CD3+ | Lymphocytes | CD45 vs SSC | CD3 | UCHT1 | IMMUNOPHENOTYPING | 45.2 | % | 45.2 | 45.2 | % | QUANTITATIVE | NUMBER FRACTION | BLOOD | FLOW CYTOMETRY | BD FACSCanto II | 2024-03-01 | 1 | 1 | PRE-DOSE | 1 | DOSE 1 |
-| ABC-001 | CP | ABC-001-001 | 2 | TLCLE | TLym Cytx/Leuk | CD45+CD3+CD8+ | T-Lymphocytes | CD45+CD3+ | CD8 | SK1 | IMMUNOPHENOTYPING | 18.6 | % | 18.6 | 18.6 | % | QUANTITATIVE | NUMBER FRACTION | BLOOD | FLOW CYTOMETRY | BD FACSCanto II | 2024-03-01 | 1 | 1 | PRE-DOSE | 1 | DOSE 1 |
-| ABC-001 | CP | ABC-001-001 | 3 | TLHLE | TLym Help/Leuk | CD45+CD3+CD4+ | T-Lymphocytes | CD45+CD3+ | CD4 | SK3 | IMMUNOPHENOTYPING | 26.4 | % | 26.4 | 26.4 | % | QUANTITATIVE | NUMBER FRACTION | BLOOD | FLOW CYTOMETRY | BD FACSCanto II | 2024-03-01 | 1 | 1 | PRE-DOSE | 1 | DOSE 1 |
-| ABC-001 | CP | ABC-001-001 | 4 | BLYCE | B-Lymphocytes | CD45+CD19+ | Lymphocytes | CD45 vs SSC | CD19 | SJ25C1 | IMMUNOPHENOTYPING | 0.21 | 10^9/L | 0.21 | 0.21 | 10^9/L | QUANTITATIVE | NUMBER CONCENTRATION | BLOOD | FLOW CYTOMETRY | BD FACSCanto II | 2024-03-01 | 1 | 1 | PRE-DOSE | 1 | DOSE 1 |
-| ABC-001 | CP | ABC-001-001 | 5 | VBCE | Viable Cells | CD45+ | All Events | FSC/SSC | CD45 | HI30 | IMMUNOPHENOTYPING | 98.2 | % | 98.2 | 98.2 | % | QUANTITATIVE | NUMBER FRACTION | BLOOD | FLOW CYTOMETRY | BD FACSCanto II | 2024-03-01 | 1 | 1 | PRE-DOSE | 1 | DOSE 1 |
-| ABC-001 | CP | ABC-001-001 | 6 | CD69X | CD69 Expression | CD3+CD69+ | CD3+ | CD45+CD3+ | CD69 | FN50 | CELL FUNCTION | 62.1 | % | 62.1 | 62.1 | % | QUANTITATIVE | NUMBER FRACTION | BLOOD | FLOW CYTOMETRY | BD FACSCanto II | 2024-03-15 | 15 | 2 | 2H POST DOSE | 2 | DOSE 1 |
-
-第 5 行还应补 `CPCELSTA = VIABLE`、`CPCSMRKS = 7-AAD-`；第 6 行还应补 `CPCELSTA = ACTIVATED`、`CPCSMRKS = CD69`、`CPTSTCND = WITH STIMULATING AGENT`、`CPCNDAGT = PMA/IONOMYCIN`（上表为宽度限制未列出）。
-
-**这个例子在演示什么**：
-
-- 行 1–3：同一个门控父节点 `Lymphocytes` 下的三个比例结果，`CPMRKSTR` 分别是 `CD45+CD3+`、`CD45+CD3+CD8+`、`CD45+CD3+CD4+`，一眼能看出谁是谁的子集；三行 `CPTPTREF`/`CPTPTNUM` 相同，保证 Key 唯一。
-- 行 4：B 细胞报告的是**绝对计数**而不是百分比，所以 `CPORRESU`/`CPSTRESU` 是 `10^9/L`，`CPRESTYP = NUMBER CONCENTRATION`；这说明同一域内不同检测项可以有不同结果形态。
-- 行 5：活细胞比例用 `VBCE` + `CPCELSTA = VIABLE` 表达"细胞状态"，而不是把 `VIABLE` 当成 `CPTESTCD`；`CPCSMRKS = 7-AAD-` 说明判定依据。
-- 行 6：细胞功能试验，`CPCAT = CELL FUNCTION`，`CPTSTCND = WITH STIMULATING AGENT` 表明有刺激剂，`CPCNDAGT = PMA/IONOMYCIN` 说明具体刺激物，`CPCELSTA = ACTIVATED` 与 `CPCSMRKS = CD69` 互相解释。时间是访视 2 的给药后 2 小时，`CPDY = 15`，`CPTPTNUM = 2`，与行 1–5 的基线时间点明确区分。
-- 六行的 `CPDTC` 都精确到日、`CPDY` 与 `RFSTDTC` 对齐；`CPNAM` 记录平台型号，提示跨平台结果不能随意合并。
-
-如果要补一条"没做成"的记录，可写成：`CPTESTCD = TLYCE`、`CPSTAT = NOT DONE`、`CPREASND = SPECIMEN INSUFFICIENT`、结果类变量全空。这样能与"结果缺失但数据丢包"区分开。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **把 CP 当"通用化验池"用**：把血常规、生化也塞进 CP，或反过来把流式表型塞进 LB。边界应按"是否按标志物定义细胞群"判断。P21 不一定报错，但审阅时会被质疑域误用。
-2. **`CPTESTCD` 不在 C181173**：自造 `CD4PCT`、`TLY%` 这类代码。P21 常见提示大意是"值不在 codelist CPTESTCD 中"。应改为标准代码（如 `TLYCE`、`TLHLE`）。
-3. **`CPTESTCD` 与 `CPTEST` 不匹配**：如 `TLYCE` 配 `TLym Help/Leuk`。两者必须一一对应，且与 `CPMRKSTR` 的标记组合一致。
-4. **`CPMRKSTR` 缺失**：它是 Exp，常见于"只从 vendor 报告抄了百分比，没抄门控信息"。缺了它，审阅者无法判断 45.2% 是占淋巴细胞还是占全部细胞。
-5. **`CPMRKSTR` 与 `CPTESTCD` 矛盾**：`CPTESTCD = TLYCE` 却写 `CD45+CD19+`（那是 B 细胞）。这类"标签和内容对不上"是最容易被人工审阅抓到的错误。
-6. **百分比口径混乱**：一半记录 `CPORRES = 0.452`、`CPORRESU` 空，另一半 `45.2`、`%`。标准单位必须统一为 `%`，换算在 `CPSTRESC`/`CPSTRESN` 完成。
-7. **`CPSTRESC` 空着**：它是 Exp，除 `CPSTAT = NOT DONE` 外必须有值。只填 `CPORRES` 不做标准化是典型问题。
-8. **`CPSTRESN` 填了文字**：把 `POSITIVE`、`<0.01` 塞进数值变量。带符号或文字的结果只能留在 `CPSTRESC`。
-9. **`CPSTRESU` 与原单位不匹配**：`CPSTRESN = 45.2` 却 `CPSTRESU` 空，或写 `fraction`。数值和单位必须自洽。
-10. **`CPSTAT = NOT DONE` 却有结果**：两者互斥。同理，`CPREASND` 单独出现（没有 `NOT DONE`）也是错的。
-11. **`CPSEQ` 重复或 `USUBJID` 不在 DM**：P21 常见提示大意是"--SEQ 在受试者内不唯一""USUBJID 不在 DM 中"。
-12. **`CPDTC` 非 ISO 8601 / `CPDY = 0`**：写成 `2024/03/01`、`01-MAR-2024`；或 `CPDTC = RFSTDTC` 时 `CPDY` 算成 0。应为 1。
-13. **门控命名前后不一致**：同一群一处写 `Lymphocytes`、一处写 `Lymphs`、一处写 `LYM`。`CPGATE` 是 Key 的辅助维度，命名不统一会造成"同一群被当成两群"。
-14. **把细胞状态当检测项**：用 `CPTESTCD = VIABLE`、`APOPTOTIC` 当检测代码。正确做法是选一个真实的检测代码（如 `VBCE`），把状态放进 `CPCELSTA`。
-15. **`CPREFID` 无法回溯**：填了 vendor 内部流水号，但对不上 BS/BE 的样本标识，导致样本链路断裂。应在 define 说明映射关系，必要时用 RELREC。
-16. **在 CP 上私自加列**：为了装补偿矩阵、门控图片、软件版本而加 `CPCOMP`、`CPGATEPIC`。这些应进 SUPPCP。
-17. **把免疫原性数据放 CP**：ADA 滴度、中和抗体结果属于 [[IS_免疫原性样本评估]]，不是细胞表型。
-18. **`CPCOLSRT` 与 `CPDRVFL` 关系说不清**：供应商汇总值（均值/中位数）通常仍算 collected，只因是汇总值而填 `CPCOLSRT`；申办方额外计算的才标 `CPDRVFL = Y`。两者概念不同，不要因为"是算出来的"就一律标派生。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：CP 是 SDTMIG v3.4（对应 SDTM v2.0）新增的 **Findings** 域，数据集为 `cp.xpt`，Label 为 Cell Phenotype Findings，结构为 one record per test per specimen per timepoint per visit per subject，Key 为 `STUDYID, USUBJID, CPTESTCD, CPSPEC, VISITNUM, CPTPTREF, CPTPTNUM`，共 **62 个变量**。配套新增了 `CPSBMRKS`、`CPCELSTA`、`CPCSMRKS`、`CPTSTCND`、`CPCNDAGT`、`CPBDAGNT`、`CPABCLID`、`CPMRKSTR`、`CPGATE`、`CPGATDEF`、`CPSPTSTD`、`CPTSTPNL`、`CPRESSCL`、`CPRESTYP`、`CPCOLSRT`、`CPANMETH` 等细胞表型专用变量，以及 C181171（CPCAT）、C181172（CELSTATE）、C181173（CPTESTCD）、C181174（CPTEST）、C181175（TESTCOND）、C177908（COLSTYP）、C177910（RSLSCLRS）、C179588（RESTYPRS）等新 codelist。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 分组 | 回答的问题 | 包含变量 | 数量 |
 |---|---|---|---|
-| 域是否存在 | **没有 CP 域** | 新增 CP，62 个变量 | 3.3 项目无法直接提交 CP；不能用 3.3 变量集伪造一个 CP |
-| 结构 | — | `cp.xpt`，one record per test per specimen per timepoint per visit per subject | 记录唯一性同时受样本、时间点、访视、检测项约束 |
-| Key | — | `STUDYID, USUBJID, CPTESTCD, CPSPEC, VISITNUM, CPTPTREF, CPTPTNUM` | 多时间点场景必须用 `CPTPTREF`/`CPTPTNUM` 区分 |
-| 新增 codelist | — | C181171、C181172、C181173、C181174、C181175、C177908、C177910、C179588 | define 必须声明这些 codelist 及版本 |
-| 细胞表型专用变量 | — | `CPMRKSTR`（Exp）、`CPSBMRKS`、`CPCSMRKS`、`CPCELSTA`、`CPGATE`、`CPGATDEF`、`CPBDAGNT`、`CPABCLID`、`CPTSTCND`、`CPCNDAGT`、`CPTSTPNL`、`CPSPTSTD`、`CPRESSCL`、`CPRESTYP`、`CPCOLSRT`、`CPANMETH` | 这是 CP 与 LB 的核心区别：LB 没有门控/标记字符串概念 |
-| `CPSTRESN` 的 Core | — | **Perm**（不是 Exp） | 定性/文本结果可以只填 `CPSTRESC`，不强制数值 |
-| 配套样本域 | v3.3 无 BS/BE/RELSPEC | v3.4 有 BS、BE、RELSPEC | `CPREFID` 可与 BS/BE 样本标识对齐，形成完整样本链路 |
-| 版本声明 | `SDTMIGVER = 3.3`、`SDTMVER = 1.7` | `SDTMIGVER = 3.4`、`SDTMVER = 2.0` | define 头必须改，且变量集要同步换成 3.4 |
+| ① 标识类 | 哪个研究、受试者、样本、组号、关联键？ | `STUDYID`、`DOMAIN`、`USUBJID`、`CPSEQ`、`CPGRPID`、`CPREFID`、`CPSPID`、`CPLNKID`、`CPLNKGRP` | 9 |
+| ② 主题、亚群、状态与条件 | 测什么细胞群、哪个亚谱系/状态、什么条件？ | `CPTESTCD`、`CPTEST`、`CPSBMRKS`、`CPCELSTA`、`CPCSMRKS`、`CPTSTCND` | 6 |
+| ③ 试剂、标志物、门控与分组 | 什么刺激剂/抗体/克隆、完整标志物串、怎么设门、哪类面板？ | `CPCNDAGT`、`CPBDAGNT`、`CPABCLID`、`CPMRKSTR`、`CPGATE`、`CPGATDEF`、`CPSPTSTD`、`CPCAT`、`CPSCAT`、`CPTSTPNL` | 10 |
+| ④ 结果与参考范围 | 原值、尺度、物理量、汇总类型、标准值与参考区间？ | `CPORRES`、`CPORRESU`、`CPRESSCL`、`CPRESTYP`、`CPCOLSRT`、`CPORNRLO`、`CPORNRHI`、`CPSTRESC`、`CPSTRESN`、`CPSTRESU`、`CPSTNRLO`、`CPSTNRHI`、`CPNRIND` | 13 |
+| ⑤ 状态、来源、样本、方法与标志 | 是否未做、哪个实验室、LOINC、什么样本/方法、标志位？ | `CPSTAT`、`CPREASND`、`CPNAM`、`CPLOINC`、`CPSPEC`、`CPSPCCND`、`CPMETHOD`、`CPANMETH`、`CPLOBXFL`、`CPBLFL`、`CPDRVFL`、`CPCLSIG` | 12 |
+| ⑥ 时间类 | 哪次访视、阶段、采集时间、研究日、计划时间点？ | `VISITNUM`、`VISIT`、`VISITDY`、`TAETORD`、`EPOCH`、`CPDTC`、`CPDY`、`CPTPT`、`CPTPTNUM`、`CPELTM`、`CPTPTREF`、`CPRFTDTC` | 12 |
 
-**从 3.3 升级到 3.4 的动作**：
+### 3.2 官方物理顺序 62 变量逐字规范表
 
-1. **确认是否需要 CP**：如果研究涉及流式免疫表型、单细胞蛋白标志物表型、细胞功能/靶点结合试验，就需要新建 `cp.xpt`；如果只有常规血常规，仍留在 LB，不要为了"用新域"而硬拆。
-2. **新建数据集与变量集**：严格按本域 62 个变量建列（含全部 Perm 列），不要沿用 3.3 里任何"看起来差不多"的发现类模板；`CPMRKSTR` 是 Exp，必须建列且有值。
-3. **建立 CT 与 define 声明**：把 C181171–C181175、C177908、C177910、C179588 以及 C71620（UNIT）、C78734（SPECTYPE）、C85492（METHOD）等写入 define，标明 CT 版本；LOINC 版本单独声明。
-4. **迁移历史数据**：3.3 项目里放在 LB 或 SUPP 的流式表型数据，需要按"细胞群 + 测量"重新拆分成 CP 记录，补齐 `CPMRKSTR`、`CPGATE`、`CPBDAGNT`、`CPABCLID`；迁移后与 BS/BE 的样本标识对齐。
-5. **更新版本声明**：`SDTMIGVER = 3.4`、`SDTMVER = 2.0`，并同步更新 [[10_版本差异_v3.3与v3.4]] 相关的项目说明；不要只改版本号而保留 3.3 的变量集。
-6. **回归校验**：用 P21 跑一遍结构和 CT 检查，重点看 `CPTESTCD` 是否在 C181173、`CPMRKSTR` 是否缺失、`CPSEQ` 是否唯一、`CPDTC` 是否 ISO 8601。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[CP_Variables_IG34.csv](../11_Spec模板库/CP_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码，另附官方 Example 4/8 使用的 `CPREPNUM`）。
 
-> 注意：**3.3 项目不能使用 CP**。CP 在 v3.3 中不存在，变量、codelist、Key 都是 v3.4 才定义的。3.3 项目若确有细胞表型数据，只能在 LB（常规化验）或 SUPP（补充信息）里变通，且要在 define 说明；更稳妥的做法是升级到 v3.4 后正式使用 CP。
+|   # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
+| --: | --- | --- | --- | --- | --- | --- | --- | --- |
+|   1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
+|   2 | `DOMAIN` | Domain Abbreviation | Char | `CP` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"CP"`。 |
+|   3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 [[DM_人口学]]。 |
+|   4 | `CPSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号；可为任意有效数字。 |
+|   5 | `CPGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 将同一受试者在 CP 内的一组相关记录串联（如比值与其分子/分母行）。 |
+|   6 | `CPREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 内部或外部样本标识；建议与 BS/BE/RELSPEC 对齐。 |
+|   7 | `CPSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方自定义编号（如 CRF 实验室页行号、LIMS 流水号）。 |
+|   8 | `CPLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联记录标识（一对一或一对多），配合 [[RELREC_记录关系]] 使用。 |
+|   9 | `CPLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联记录组标识（通常为多对一），配合 [[RELREC_记录关系]] 使用。 |
+|  10 | `CPTESTCD` | Test or Examination Short Name | Char | `(CPTESTCD)` | **Topic** | **Req** | Assigned / Vendor | 短名（≤8 字符，**不得以数字开头**，仅限字母/数字/下划线，如 `MONO`、`MNS`）。 |
+|  11 | `CPTEST` | Name of Measurement, Test or Examination | Char | `(CPTEST)` | Synonym Qualifier | **Req** | Assigned / Vendor | 长名（≤40 字符）。填科学界公认的细胞群名称（而非 `CD4` 等通俗名）。当使用 `CPSBMRKS`/`CPCELSTA`/`CPCSMRKS` 细分时必须加 **`"Sub"`** 后缀（如 `Monocytes Sub`）。 |
+|  12 | `CPSBMRKS` | Sublineage Marker String | Char | — | Variable Qualifier | Perm | Vendor / Assigned | 定义未命名**亚谱系**的补充标记串（如 `CCR2+CD16-`），配合 `CPTEST`（带 `Sub`）使用。 |
+|  13 | `CPCELSTA` | Cell State | Char | `(CELSTATE)` | Variable Qualifier | Perm | Vendor / Assigned | 细胞功能/生物状态（如 `ACTIVATED`、`PROLIFERATING`、`APOPTOTIC`、`VIABLE`、`NON-VIABLE`）。多状态用分号分隔（如 `"VIABLE; APOPTOTIC"`）；**与 `CPCSMRKS` 严格成对出现**。 |
+|  14 | `CPCSMRKS` | Cell State Marker String | Char | — | Variable Qualifier | Perm | Vendor / Assigned | 判定 `CPCELSTA` 所用标记串（如 `Ki67+`、`7AAD-ANXV+`）；**与 `CPCELSTA` 严格成对出现**。 |
+|  15 | `CPTSTCND` | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | Vendor / CRF | 检测时施加的可变实验条件（如 `WITH STIMULATING AGENT`、`WITHOUT STIMULATING AGENT`、`SATURATED CONDITION WITH BINDING AGENT`）。 |
+|  16 | `CPCNDAGT` | Test Condition Agent | Char | — | Record Qualifier | Perm | Vendor / CRF | 施加 `CPTSTCND` 所用具体试剂（如 `PMA`、`IONOMYCIN`、`MACROPHAGE INFLAMMATORY PROTEIN 1BETA`）。 |
+|  17 | `CPBDAGNT` | Binding Agent | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `CPTEST` 实体结合的物质（治疗性抗体、探针抗体、同型对照 `IGG1 ISOTYPE`、`CDxx BINDING MOLECULE`）。*注：拼写无 `N`。* |
+|  18 | `CPABCLID` | Antibody Clone Identifier | Char | — | Record Qualifier | Perm | Vendor / CRF | 赋予 `CPBDAGNT` 特异性的抗体克隆号（如 `HA5`、`2D4`）。 |
+|  19 | `CPMRKSTR` | Marker String | Char | — | Record Qualifier | **Exp** | Vendor / Assigned | **CP 唯一新增 `Exp` 变量！** 实验室操作定义检测的完整标志物组合（含亚谱系/状态/活率标志物）。遵循 Assumption 8。 |
+|  20 | `CPGATE` | Gate | Char | — | Record Qualifier | Perm | Vendor / Assigned | 申办方/实验室定义的门名称（如 `LEUK`、`LYM`、`BLym Naive`、`MONOCYTES`）。 |
+|  21 | `CPGATDEF` | Gate Definition | Char | — | Record Qualifier | Perm | Vendor / Assigned | 按顺序排列的设门参数定义，各子门之间以竖线 **`\|`** 分隔（如 `FSC+SSC+\|CD45+\|CD19+`）。*注：拼写无中间 `E`。* |
+|  22 | `CPSPTSTD` | Sponsor Test Description | Char | — | Record Qualifier | Perm | Vendor / Assigned | 结构化的申办方/实验室字典级检测全称描述（非随意自由文本），常用于单标志物表达补足靶细胞群名。 |
+|  23 | `CPCAT` | Category | Char | `(CPCAT)` | Grouping Qualifier | Perm | Assigned | 检测大类：`IMMUNOPHENOTYPING`、`CELL FUNCTION`、`TARGET ENGAGEMENT`。 |
+|  24 | `CPSCAT` | Subcategory | Char | — | Grouping Qualifier | Perm | Assigned | `CPCAT` 进一步细分（如 `B CELL ACTIVATION`、`RECEPTOR OCCUPANCY`）。 |
+|  25 | `CPTSTPNL` | Test Panel | Char | — | Grouping Qualifier | Perm | Assigned / Vendor | 归组同一检测面板（panel）的多项检测，可与 `CPGRPID` 协同。 |
+|  26 | `CPORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始接收/收集的结果（字符型，不做单位换算）。 |
+|  27 | `CPORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（如 `10^6/L`、`%`、`MESF`、`MdFI`、`Events`）。 |
+|  28 | `CPRESSCL` | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | Assigned / Vendor | 结果测量尺度（`QUANTITATIVE`、`ORDINAL`、`NOMINAL`、`NARRATIVE` 等）。 |
+|  29 | `CPRESTYP` | Result Type | Char | `(RESTYPRS)` | Record Qualifier | Perm | Assigned / Vendor | 物理量类型（`NUMBER CONCENTRATION`、`NUMBER FRACTION`、`RATIO`、`FLUORESCENCE INTENSITY`、`NUMBER`）。 |
+|  30 | `CPCOLSRT` | Collected Summary Result Type | Char | `(COLSTYP)` | Record Qualifier | Perm | Vendor / CRF | 供应商/CRF 直接报告的汇总结果类型（如 `MEAN`、`MEDIAN`）；申办方自算汇总应放 ADaM。 |
+|  31 | `CPORNRLO` | Reference Range Lower Limit in Orig Unit | Char | — | Variable Qualifier | Perm | Vendor | 原单位参考范围下限（仅连续型结果填写）。 |
+|  32 | `CPORNRHI` | Reference Range Upper Limit in Orig Unit | Char | — | Variable Qualifier | Perm | Vendor | 原单位参考范围上限（仅连续型结果填写）。 |
+|  33 | `CPSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式/单位后的字符结果；所有结果均须存放，数值同步存 `CPSTRESN`。 |
+|  34 | `CPSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准单位数值结果（**CP 中为 Perm**）；纯文字或带符号（如 `<0.01`）留空。 |
+|  35 | `CPSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `CPSTRESC`/`CPSTRESN` 的标准单位。 |
+|  36 | `CPSTNRLO` | Reference Range Lower Limit-Std Units | **Num** | — | Variable Qualifier | Perm | Derived / Vendor | 标准单位参考范围下限（纯数值，仅连续型）。 |
+|  37 | `CPSTNRHI` | Reference Range Upper Limit-Std Units | **Num** | — | Variable Qualifier | Perm | Derived / Vendor | 标准单位参考范围上限（纯数值，仅连续型）。 |
+|  38 | `CPNRIND` | Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | Derived / Vendor | 相对参考范围位置（`NORMAL`、`ABNORMAL`、`HIGH`、`LOW`）；**勿表示临床意义**。 |
+|  39 | `CPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 未完成状态：仅允许空或 `"NOT DONE"`（与 `CPORRES` 互斥）。 |
+|  40 | `CPREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未做原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`、`SPECIMEN LOST`），仅 `CPSTAT="NOT DONE"` 时填。 |
+|  41 | `CPNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / Vendor | 执行检测的实验室名称或标识（原文 CT 列为空）。 |
+|  42 | `CPLOINC` | LOINC Code | Char | `LOINC` | Synonym Qualifier | Perm | Assigned / Vendor | LOINC 编码；须在 Define-XML 外部 codelist 声明词典名称与版本。 |
+|  43 | `CPSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型（如 `BLOOD`、`BONE MARROW`）。 |
+|  44 | `CPSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本物理状况/质量（如 `CLOTTED`、`HEMOLYZED`）。 |
+|  45 | `CPMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检测方法（如 `FLOW CYTOMETRY`、`CALCULATION`）。 |
+|  46 | `CPANMETH` | Analysis Method | Char | — | Record Qualifier | Perm | Vendor / Assigned | 二次处理或计算公式说明（如 `STIMULATED/UNSTIMULATED`）。 |
+|  47 | `CPLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | `RFXSTDTC` 之前最后一条非缺失观测标志；仅填 `"Y"` 或空。 |
+|  48 | `CPBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志；仅填 `"Y"` 或空。 |
+|  49 | `CPDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志；仅 `"Y"` 或空。**实验室按 SOP 计算报告的值视为 collected，本列留空**（Assumption 3）。 |
+|  50 | `CPCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF | 研究者收集的临床意义判断（v3.4 晋升标准 Findings 变量）。 |
+|  51 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | CRF / Derived | 临床访视数值编号，用于排序。 |
+|  52 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案定义的临床访视名称。 |
+|  53 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / TV | 基于 `DM.RFSTDTC` 的计划访视研究日（整数）。 |
+|  54 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived / TA | 该评估所在元素在臂内的计划顺序。 |
+|  55 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived / SE | 研究阶段（如 `SCREENING`、`TREATMENT`、`FOLLOW-UP`）。 |
+|  56 | `CPDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集日期/时间**（ISO 8601；CP 中为 **Exp**）。 |
+|  57 | `CPDY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 采集日相对 `DM.RFSTDTC` 的整数研究日（无第 0 天）。 |
+|  58 | `CPTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 计划时间点文本描述（如 `1 hour post`、`PREDOSE`）。 |
+|  59 | `CPTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Assigned / Protocol | `CPTPT` 数值排序版本（相对 `CPTPTREF` 升序）。 |
+|  60 | `CPELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `CPTPTREF` 的计划经过时间（如 `-PT15M`、`PT8H`）。 |
+|  61 | `CPTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | 固定参考点名称（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 |
+|  62 | `CPRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `CPTPTREF` 对应固定参考点的实际日期时间。 |
+
+> **IG 原文表注说明**：¹ 圆括号 `(CODELIST)` 表示直接绑定 CDISC/NCI 代码表；`LOINC` 为外部词典；`CP` 为固定字面量。
+
+### 3.3 官方示例额外出现的变量（不在 62 变量规范表内）
+
+| 变量名 | Label | Type | Role | Core | 出处与说明 |
+|---|---|---|---|---|---|
+| `CPREPNUM` | Repetition Number | Num | Record Qualifier | Perm | 源自 SDTM v2.0 通用 Findings 变量 `--REPNUM`，在 **Example 4（p.214）** 和 **Example 8（p.219）** 中用于区分重复孔/复测（`1`、`2`），汇总均值行置空。**写 Spec 时若含复孔，可从 SDTM v2.0 合法引入并在 Define-XML 声明。** |
+
+> [!warning] CP 官方规范表里**没有**的字段
+> 如荧光染料名/通道、补偿矩阵、分析软件版本号、FCS 文件路径、门控图附件、检测完成日期 `CPQCDTC` 等，均不在 CP 62 变量规范表内；请放入 **`SUPPCP`**（或仅借用通用 Findings 变量 `--XFN` 指向外部文件并在 Define-XML 说明）。
+
+### 3.4 易混变量速记对照
+
+| 易混组 | 核心区分 |
+|---|---|
+| `CPMRKSTR` vs `CPSBMRKS` vs `CPCSMRKS` | **`CPMRKSTR`（Exp）** 是主群+亚谱系+状态+活率的**全集**；**`CPSBMRKS`** 只放定义未命名**亚谱系**的增量标记（如 `CCR2+CD16-`）；**`CPCSMRKS`** 只放判定 **`CPCELSTA`** 的状态标记（如 `Ki67+`）。三者不可互相顶替！ |
+| `CPGATE` vs `CPGATDEF` | `CPGATE` 是门的**名称**（如 `BLym Naive`）；`CPGATDEF` 是按顺序用 `\|` 分隔的**设门参数路径**（如 `FSC+SSC+\|CD45+\|CD19+\|IgD+CD27-`）。 |
+| `CPBDAGNT` vs `CPABCLID` vs `CPCNDAGT` | `CPBDAGNT` = 结合物质/抗体靶标（`ANTI-CD99 ANTIBODY`）；`CPABCLID` = 抗体克隆号（`HA5`、`2D4`）；`CPCNDAGT` = 实验条件施加的**刺激剂**（`PMA`、`MIP-1β`）。 |
+| `CPMETHOD` vs `CPANMETH` | `CPMETHOD` = 检测技术（`FLOW CYTOMETRY` / `CALCULATION`，受控术语 `C85492`）；`CPANMETH` = 二次计算公式/分析算法（如 `STIMULATED/UNSTIMULATED`）。 |
+| `CPCOLSRT` vs `CPDRVFL` | **供应商/中心实验室报告的汇总值（均值/比值）仍视为 collected**：填 `CPCOLSRT='MEAN'`，`CPDRVFL` **留空**（Assumption 3）！只有申办方自己二次计算的记录才填 `CPDRVFL='Y'`。 |
+| `CPSTRESN`（Perm） vs `LBSTRESN`/`BSSTRESN`（Exp） | CP 规范表把 `CPSTRESN` 标为 `Perm`（不强制数值），而 LB/BS 均为 `Exp`。 |
+| `CPNRIND` vs `CPCLSIG` | `CPNRIND` 仅表示相对参考区间高/低/正常；`CPCLSIG` 表示研究者判断的临床意义。 |
+
+---
+
+## 4. 受控术语（CT）摘要速查
+
+| # | Codelist Name | NCI Code | 绑定 CP 变量 | 常用值 / 要点 |
+|---:|---|---|---|---|
+| 1 | `DOMAIN` | `C66734` | `DOMAIN` | 固定填 `CP` |
+| 2 | `CPTESTCD` / `CPTEST` | `C181173` / `C181174` | `CPTESTCD` / `CPTEST` | 细胞群+测量类型（如 `WBC`/`Leukocytes`、`TLYCE`/`T-Lymphocytes`、`CD95X`/`CD95 Expression`、`TGOCC`/`Target Occupancy`） |
+| 3 | `CELSTATE` | `C181172` | `CPCELSTA` | `VIABLE`、`NON-VIABLE`、`APOPTOTIC`、`ACTIVATED`、`PROLIFERATING`、`NON-PROLIFERATING`、`EXHAUSTED`、`SENESCENT` |
+| 4 | `TESTCOND` | `C181175` | `CPTSTCND` | `WITH STIMULATING AGENT`、`WITHOUT STIMULATING AGENT`、`SATURATED CONDITION WITH BINDING AGENT` |
+| 5 | `CPCAT` | `C181171` | `CPCAT` | `IMMUNOPHENOTYPING`、`CELL FUNCTION`、`TARGET ENGAGEMENT` |
+| 6 | `UNIT` | `C71620` | `CPORRESU`、`CPSTRESU` | `%`、`10^6/L`、`MESF`、`MdFI`、`Events`、`RATIO`（提交前须核对 NCI EVS `UNIT` Submission Value，Assumption 10） |
+| 7 | `RSLSCLRS` | `C177910` | `CPRESSCL` | `QUANTITATIVE`、`ORDINAL`、`NOMINAL`、`NARRATIVE` |
+| 8 | `RESTYPRS` | `C179588` | `CPRESTYP` | `NUMBER CONCENTRATION`、`NUMBER FRACTION`、`RATIO`、`FLUORESCENCE INTENSITY`、`NUMBER` |
+| 9 | `COLSTYP` | `C177908` | `CPCOLSRT` | `MEAN`、`MEDIAN`、`MINIMUM`、`MAXIMUM`、`STANDARD DEVIATION` |
+| 10 | `NRIND` | `C78736` | `CPNRIND` | `NORMAL`、`ABNORMAL`、`HIGH`、`LOW` |
+| 11 | `ND` | `C66789` | `CPSTAT` | `NOT DONE` 或空 |
+| 12 | `LOINC` *(外部词典)* | — | `CPLOINC` | 在 Define-XML 声明字典名与版本 |
+| 13 | `SPECTYPE` | `C78734` | `CPSPEC` | `BLOOD`、`BONE MARROW`、`CSF` 等 |
+| 14 | `SPECCOND` | `C78733` | `CPSPCCND` | `CLOTTED`、`HEMOLYZED`、`ICTERIC`、`LIPEMIC` |
+| 15 | `METHOD` | `C85492` | `CPMETHOD` | `FLOW CYTOMETRY`、`MASS CYTOMETRY`、`CALCULATION` |
+| 16 | `NY` | `C66742` | `CPLOBXFL`、`CPBLFL`、`CPDRVFL`、`CPCLSIG` | `Y` 或空（`CPCLSIG` 可按采集含 `Y`/`N`） |
+| 17 | `EPOCH` | `C99079` | `EPOCH` | `SCREENING`、`TREATMENT`、`FOLLOW-UP` |
+
+> [!tip] 3 个关键 CT 提醒
+> `CPMRKSTR`、`CPSBMRKS`、`CPCSMRKS` 目前**无正式 CDISC CT 代码表**，但必须严格遵循 Assumption 8 的格式规范！`CPORRESU` 若遇新单位且无法等值换算到 `UNIT (C71620)`，须按 Assumption 10 向 NCI Term Request（`https://ncitermform.nci.nih.gov/`）申请。
+
+---
+
+## 5. IG 3.4 官方 10 条 Assumptions 全量精讲（PDF p.205–208）
+
+### 5.1 Assumptions 1–10 规则速览
+
+| 编号 | 规则核心内容与 Spec 落地要求 |
+|---|---|
+| **1** | 适用于游离组织样本与细胞悬液中基于标志物/染料的细胞表型及相关数据。 |
+| **2** | **必须有表型分群组件**：如在 `CD45+CD3+CD4+CD8-` 辅助 T 细胞上测 IFN-γ 放 CP；在未定义表型的总 `"PBMC"` 上测 IFN-γ 分泌**不放 CP**。 |
+| **3** | 实验室按自身 SOP 计算并报告的值（含均值、比值、刺激指数、RO%）均视为 **collected**，**`CPDRVFL` 留空**！ |
+| **4** | **`CPCELSTA` 与 `CPCSMRKS` 严格成对**：填了 `CPCELSTA` 必填 `CPCSMRKS`；反之亦然。 |
+| **5** | `CPTEST` + `CPSBMRKS` + `CPCELSTA` + `CPCSMRKS` 共同唯一定义检测。**只要后三者任意一个非空，`CPTEST` 必须加 `"Sub"` 后缀**（如 `Monocytes Sub`、`TLym Help Cen Mem Sub`）；*但若某比值把状态预协调进了 `CPTEST`（如 Ex2 `Lym Viable/Lym NonViable`），则不用 `CPCELSTA`/`CPCSMRKS`，也不加 `Sub`。* |
+| **6a** | **免疫表型用例**：`CPTEST` 写细胞群名（非 `CD4`）；`CPMRKSTR` 填完整标志物串（**包含** `CPSBMRKS` 与 `CPCSMRKS` 中的所有标记）。 |
+| **6b** | **单标志物定量表达用例**：① `CPTEST` = `<Marker> Expression`（如 `CD99 Expression`）；② `CPMRKSTR` = `<Marker> <Unit> <Full Population String>`（如 **`CD99 MESF CD45+CD3-CD19+CD99+`**，注意靶标志物在前后各出现一次！分隔符推荐用单位缩写如 `MESF`、`MdFI`）。 |
+| **6c** | **其他用例（如受体占用）**：`CPTEST` 用通用名（如 `Total Bound`、`Target Occupancy`），靶点/抗体信息放到 `CPBDAGNT` 和/或 `CPTSTPNL`。 |
+| **7** | **活率（Viability）标注**：① 默认测的都是活细胞，除非专门引入活率染料以**对比活细胞 vs 死/凋亡细胞**，否则通常不填 `CPCELSTA`/`CPCSMRKS`（避免给 `CPTEST` 加 `Sub`）；② 无论 `CPCELSTA` 是否填，`CPMRKSTR` 必须包含活率标志物（如 `7AAD-`）；③ 若 `CPGATE` 写了 `Viable`，`CPGATDEF` 也必含 `7AAD-`。 |
+| **8** | **标记字符串 8 条格式铁律**（见下方 5.2 节）。 |
+| **9** | 可加 `CPNRIND` 标识相对参考范围（`CPORNRLO`/`CPORNRHI`）的位置（`HIGH`/`LOW` 等）。 |
+| **10** | `CPORRESU` 必须使用 NCI EVS `UNIT (C71620)` 中的 CDISC Submission Value。 |
+
+### 5.2 Assumption 8：标记字符串（`CPMRKSTR`/`CPSBMRKS`/`CPCSMRKS`）8 条格式铁律
+
+| 条款 | 规范要求 | ✅ 正确示例 | ❌ 错误示例 |
+|---|---|---|---|
+| **8a** | **禁用分隔符与标点**（无 `,`、空格、`/`、`\|`、`-`）；连字符易与阴性 `-` 混淆 | `HLADR+`、`Ki67+` | `HLA-DR+`、`CD45+, CD3+` |
+| **8b** | 正斜杠 **`/` 仅用于**分隔比例/比值中的**分子串**与**分母串** | `CD45+CD3+CD4+/CD45+CD3+` | `CD45+/CD3+/CD4+` |
+| **8c** | CD 分子**必须保留 `"CD"` 前缀** | `CD45+CD3+CD4+CD8-` | `45+3+4+8-` |
+| **8d** | **按层级从高到低排序**：谱系层级 → 非谱系标志物 → 细胞状态/活率标记 | `CD45+CD3+CD19-CD4+CD8-CD197+CD45RA-CD278+Ki67+7AAD-` | 随意打乱顺序 |
+| **8e** | **FSC / SSC**：常省略，但当无专属谱系标志物必须靠散射区分时（如淋巴细胞 vs 总白细胞）**应写入 `CPMRKSTR`** | `CD45+SSClo/CD45+`、`CD45+FSC SSC` | `CD45+/CD45+` |
+| **8f–g** | **推荐统一五档表达等级**：`-`（无/阴性，或 `-lo`）、`lo`（低）、`mid`（中）、`+`（正常阳性）、`hi`（高表达） | `CD16+HLADRhi`、`SSCmid` | 混用 `neg`/`min`/`pos`/`++`/`bright` |
+| **8h** | **亚细胞定位前缀**（需要区分膜/胞浆/胞核时加小写前缀）：**`m`**（membrane）、**`c`**（cytoplasm）、**`n`**（nucleus） | `cCD152+`（胞浆 CTLA4） | 未区分定位引发歧义 |
+
+> [!warning] IG 3.4 Section 6.3.5.3 原文多处笔误勘误（写 Spec 务必以规范表为准！）
+> 1. **变量名笔误**：正文 p.199 写 `--BNDAGT` / `--GATEDEF`，Assumptions 4/8d/Ex2 写 `CPSCMRKS` / `CPSMRKS` / `CPCSMRKR` / `CPGATEDEF`，正文 Ex4/Ex8 写 `REPNUM`——**正确规范表变量名**分别是：**`CPBDAGNT`**、**`CPGATDEF`**、**`CPCSMRKS`**（及扩展变量 **`CPREPNUM`**）。
+> 2. **Example 1b Row 4（p.211）**：`CPSEQ` 误印为 `3`（与 Row 3 重复，实应为 `4`）。
+> 3. **Example 2 Row 6（p.212）**：`CPDTC` 误印为 `2020-08-16T04:20`（其余行均为 `T12:20`）。
+> 4. **Example 6（p.216–217）**：Rows 7–32 `CPGATDEF` 漏印 `+`（`CD45LIN-` vs `CD45+LIN-`）；Row 7 `CPMRKSTR` 分母末尾漏 `-`（`CD1c` vs `CD1c-`）；Row 29 `CPTESTCD` 漏 `P`（`DCPSDC` vs `DCPSDCP`）。
+> 5. **Example 8 Row 11（p.219）**：`CPSTRESU` 误印为 `MdFI`（而 `CPORRESU = %`，应为 `%`）。
+> 6. **Example 9 Row 1（p.220）**：`CPORRES = 85`，但 `CPSTRESC`/`CPSTRESN` 误印为 `83`。
+> 7. **`CPELTM` Notes（p.204）**：示例 `"T8H"` 漏写了 ISO 8601 前缀 `P`，正确写法为 **`PT8H`**。
+
+---
+
+## 6. 核心专题深度剖析
+
+### 6.1 设门树（Gating）与 `CPGATE` / `CPGATDEF`
+
+```text
+原始采集事件 (All Events)
+ └─ FSC+SSC+ （排除碎片与粘连体）
+     └─ CD45+ （LEUK 白细胞）
+         └─ CD45+CD19+ （BLym B淋巴细胞）
+             └─ CD45+CD19+IgD+CD27- （BLym Naive 初始B细胞）
+                 └─ CD45+CD19+IgD+CD27-CD95+ （CD95+ BLym Naive 最终门）
+```
+
+- **全路径写法**（推荐用于复杂面板，如 Ex5 Row 6）：`CPGATE = "CD95+ BLym Naive"`，`CPGATDEF = "FSC+SSC+|CD45+|CD19+|IgD+CD27-|CD95+"`（用 `|` 严格按设门顺序连接）。
+- **倒数第二门（penultimate gate）写法**（Ex7 Row 1）：当靶点标志物（如 `CDxx`）不属于母群命名定义时，可只报 `CPGATE = "MONOCYTES"`、`CPGATDEF = "FSC SSC|CD45+CD14+"`，而在 `CPMRKSTR` 写全 `CD45+CD14+CDxx+`。
+- **简化分母写法**（Ex1b Row 4）：当分子分母共有大量重复标记时，IG 演示了用 `CPGATE` 门名替代分母串（如 `CD45+FSC SSC/LEUK`），但**优先推荐两端均写完整标志物**。
+
+### 6.2 母细胞群 → 亚谱系 → 细胞状态 → 比值的协同拆分
+
+| 场景 | `CPTEST` | `CPSBMRKS` | `CPCELSTA` | `CPCSMRKS` | `CPMRKSTR` |
+|---|---|---|---|---|---|
+| 母细胞群（总单核） | `Monocytes` | *(空)* | *(空)* | *(空)* | `CD14+` |
+| 亚谱系（未命名） | `Mono Sub` | `CDxx+CDyy-` | *(空)* | *(空)* | `CD14+CDxx+CDyy-` |
+| 细胞状态（增殖） | `Mono Sub` | *(空)* | `PROLIFERATING` | `Ki67+` | `CD14+Ki67+` |
+| 亚谱系 + 细胞状态 | `Mono Sub` | `CDxx+CDyy-` | `APOPTOTIC` | `ANXV+` | `CD14+CDxx+CDyy-ANXV+` |
+| 两者比值（预协调） | `Mono Prolif/Mono NonProlif` | *(空)* | *(空)* | *(空)* | `CD14+Ki67+/CD14+Ki67-` |
+
+> **一句话口诀**：**有额外增量拆分就写 `Sub`；把状态写进 `CPTEST` 做跨状态比值时，去掉 `Sub` 且清空 `CPCELSTA`/`CPCSMRKS`！**
+
+### 6.3 受体占用率（Receptor Occupancy）：直接法 vs 间接法
+
+| 对比维度 | 直接法（Example 8, p.218–219） | 间接法（Example 9, p.219–220） |
+|---|---|---|
+| 原理 | 直接用荧光二抗检测**已结合药物**的受体 vs **过量药物饱和**后的总受体，并减同型对照背景 | 用竞争性探针（`HA5`）测**剩余游离位点** vs 非竞争探针（`2D4`）测**总受体表达量**（监控表达波动），并用未标记过量探针测背景 |
+| 关键区分变量 | `CPBDAGNT`（`ANTI-CDxx ANTIBODY` vs `IGG1 ISOTYPE`）、`CPTSTCND`（空 vs `SATURATED CONDITION WITH BINDING AGENT`）、`CPREPNUM`、`CPCOLSRT` | `CPBDAGNT` + `CPABCLID`（`HA5` vs `2D4`）、`CPTSTCND`（未标记饱和测背景）、`CPBLFL='Y'`（Pre-dose 基线）、`CPTPT`/`CPTPTNUM` |
+| 核心计算公式 | `RO% = (Delta Bound Mean) * 100 / (Delta Total Mean)` | `RO% = (Pre-dose Delta Free - Post-dose Delta Free) / Pre-dose Delta Free` |
+
+---
+
+## 7. IG 3.4 官方 9 个 Examples 导览与精选实录
+
+### 7.1 官方 Examples 覆盖矩阵（PDF p.208–220）
+
+| 案例 | 业务场景 | 核心演示变量 |
+|---|---|---|
+| **Ex1a** (p.208–210) | 常规白细胞免疫表型面板（16 行，含 T/B/NK/单核计数、百分比、CD4/CD8 比值） | `CPMRKSTR`（仅此一个新列）、`CPRESSCL`、`CPRESTYP` |
+| **Ex1b** (p.210–211) | 同上简化，演示设门与门名作分母的替代写法 | `CPGATE`、`CPGATDEF`、`CPMRKSTR` 用门名 `LEUK` 作分母 |
+| **Ex2** (p.211–212) | 淋巴细胞凋亡（11 行：活/死/凋亡/双标/活死比值） | `CPCELSTA`（多值分号）、`CPCSMRKS`、`Sub` 后缀与预协调对比 |
+| **Ex3** (p.212–213) | 单核细胞亚群（12 行：增殖/非增殖 + 未命名 `CDxx`/`CDyy` 亚谱系） | `CPSBMRKS` + `CPCELSTA` + `CPCSMRKS` 协同、`CPGRPID` |
+| **Ex4** (p.213–214) | 刺激/未刺激 CCR5 细胞功能（7 行，含复孔、均值、刺激指数） | `CPTSTCND`、`CPCNDAGT`、`CPREPNUM`、`CPCOLSRT`、`CPANMETH` |
+| **Ex5** (p.214–215) | B 细胞活化与单标志物 CD95 定量表达（8 行，含终门事件数 `Events`） | `CD95 Expression` + `CD95 MdFI CD45+CD19+CD95+`、全路径 `CPGATDEF` |
+| **Ex6** (p.215–217) | 复杂树突状细胞 pDC 面板（32 行） | `CPSPTSTD`（字典级结构化描述补足靶细胞群名） |
+| **Ex7** (p.217–218) | 仅提交最终受体占用率 RO%（3 行，3 种设门写法） | 倒数第二门 vs 终门 vs 靶标即谱系标志物 |
+| **Ex8** (p.218–219) | 受体占用**直接法**全流程（11 行） | `CPTSTCND` 饱和、`IGG1 ISOTYPE` 背景、`CPREPNUM`、`CPCOLSRT` |
+| **Ex9** (p.219–220) | 受体占用**间接法**全流程（14 行，含给药前/24h 后） | `CPABCLID`（`HA5`/`2D4`）、`CPBLFL='Y'`、`CPTPT`/`CPTPTNUM` |
+
+### 7.2 精选核心示范记录（浓缩自官方 Ex1a / Ex2 / Ex4 / Ex5）
+
+| 案例来源 | CPSEQ | CPTESTCD | CPTEST | CPSBMRKS / CPCELSTA / CPCSMRKS | CPTSTCND / CPCNDAGT | CPMRKSTR | CPGATE | CPGATDEF | CPORRES (U) | CPSTRESN (U) | CPRESTYP |
+|---|---:|---|---|---|---|---|---|---|---|---|---|
+| Ex1a-R1 | 1 | `WBC` | `Leukocytes` | — | — | `CD45+` | — | — | `6630 10^6/L` | `6630 10^6/L` | `NUMBER CONCENTRATION` |
+| Ex1a-R3 | 3 | `LYMLE` | `Lymphocytes/Leukocytes` | — | — | `CD45+FSC SSC/CD45+` | — | — | `25.8 %` | `25.8 %` | `NUMBER FRACTION` |
+| Ex1a-R16 | 16 | `TLYHTLYC` | `TLym Help/TLym Cytx` | — | — | `CD45+CD3+CD4+CD8-/CD45+CD3+CD4-CD8+` | — | — | `0.62` | `0.62` | `RATIO` |
+| Ex2-R7 | 7 | `LYS` | `Lym Sub` | `VIABLE; APOPTOTIC` / `7AAD-ANXV+` | — | `CD45+7AAD-ANXV+` | `LYM` | `FSC SSC\|CD45+` | `665 10^6/L` | `665 10^6/L` | `NUMBER CONCENTRATION` |
+| Ex2-R11 | 11 | `LYVLYNV` | `Lym Viable/Lym NonViable` | *(预协调，均空)* | — | `CD45+7AAD-/CD45+7AAD+` | `LYM` | `FSC SSC\|CD45+` | `19 RATIO` | `19 RATIO` | `RATIO` |
+| Ex4-R6 | 3 | `TLCSTLC` | `TLym Cytx Sub/TLym Cytx` | `ACTIVATED` / `pCCR5+` | `WITH STIMULATING AGENT` / `MIP-1β` | `CD3+CD8+pCCR5+/CD3+CD8+` | `TLym Cytx` | `FSC SSC\|CD3+CD8+` | `2.8 %` *(MEAN)* | `2.8 %` | `NUMBER FRACTION` |
+| Ex5-R3 | 3 | `CD95X` | `CD95 Expression` | `APOPTOTIC` / `CD95+` | — | `CD95 MdFI CD45+CD19+CD95+` | `CD95+ BLym` | `FSC+SSC+\|CD45+\|CD19+CD95+` | `100 MdFI` | `100 MdFI` | `FLUORESCENCE INTENSITY` |
+| Ex5-R6 | 3 | `BLYN` | `BLym Naive Sub` | `APOPTOTIC` / `CD95+` | — | `CD45+CD19+IgD+CD27-CD95+/CD45+CD19+IgD+CD27-` | `CD95+ BLym Naive` | `FSC+SSC+\|CD45+\|CD19+\|IgD+CD27-\|CD95+` | `2946 Events` | `2946 Events` | `NUMBER` |
+
+*注：上表 Ex4-R6 中 `CPCNDAGT` 官方全称为 `MACROPHAGE INFLAMMATORY PROTEIN 1BETA`；Ex4-R6 另有 `CPCOLSRT = MEAN`、`CPMETHOD = CALCULATION`；`CPSEQ` 示各自案例行内原编号。*
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 CP Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Dataset=`CP`、Label=`Cell Phenotype Findings`、Class=`FINDINGS`、Structure=`One record per test per specimen per timepoint per visit per subject`、默认 7 列 Keys（如含复孔/状态/刺激条件，须在 Define 明确扩展 Key）。 |
+| **`Variables`** | 按本文 3.2 节逐列对齐 62 列物理顺序与 Label；核对 `CPMRKSTR`/`CPORRES`/`CPSTRESC`/`CPDTC` 为 **`Exp`**、`CPSTRESN` 为 **`Perm`**；若含复孔，说明引入 `CPREPNUM`（`Additional`）。 |
+| **`Methods`** | 写明 `CPMRKSTR` 拼接标准（Assumption 8）、`CPGATE`/`CPGATDEF` 命名与 `\|` 分隔规则、`Sub` 后缀逻辑、`CPCELSTA`/`CPCSMRKS` 成对规则、供应商汇总值不标 `CPDRVFL`（Assumption 3）、`CPDY` 与 `CPBLFL` 定义。 |
+| **`CodeLists`** | 绑定 `C181171`–`C181175`、`C177908`、`C177910`、`C179588`、`UNIT (C71620)`、`SPECTYPE (C78734)`、`SPECCOND (C78733)`、`METHOD (C85492)`、`NRIND (C78736)`、`ND (C66789)`、`NY (C66742)`、`EPOCH (C99079)` 及外部 `LOINC`。 |
+| **`ValueLevel`（`SUPPCP`）** | 荧光通道/染料、补偿矩阵、门控软件/版本、FCS 文件索引、检测日期 `CPQCDTC` 等放入 `SUPPCP`，逐一定义 `QNAM`、`QLABEL`、`IDVAR='CPSEQ'`。 |
+
+### 8.2 核心派生逻辑与 SAS 收尾模板
+
+```sas
+/* 1. CP 结果三件套标准化（CPSTRESN 为 Perm：纯数值才转数值） */
+if cpstat = 'NOT DONE' then do;
+    call missing(cporres, cporresu, cpstresc, cpstresn, cpstresu);
+end;
+else do;
+    cpstresc = strip(cporres);
+    cpstresu = strip(cporresu);
+    /* 示例：统一比例小数到百分比 */
+    if cprestyp = 'NUMBER FRACTION' and upcase(cporresu) in ('1', 'FRACTION') then do;
+        _num = input(cporres, ?? best.);
+        if not missing(_num) then do;
+            cpstresn = _num * 100;
+            cpstresc = strip(put(cpstresn, best.));
+            cpstresu = '%';
+        end;
+    end;
+    else if not missing(cpstresc) and prxmatch('/^[+-]?(\d+\.?\d*|\.\d+)$/', cpstresc) then
+        cpstresn = input(cpstresc, best.);
+    else
+        call missing(cpstresn);
+end;
+
+/* 2. Assumption 4 & 5 强制核查日志提醒 */
+if (not missing(cpcelsta) and missing(cpcsmrks)) or
+   (missing(cpcelsta) and not missing(cpcsmrks)) then
+    put "WARNING: [CP Assump 4] CPCELSTA 与 CPCSMRKS 必须成对出现: " usubjid= cptestcd= cprefid=;
+
+if (not missing(cpsbmrks) or not missing(cpcelsta) or not missing(cpcsmrks))
+   and not prxmatch('/\bSub\b/', cptest) then
+    put "WARNING: [CP Assump 5] 存在亚群/状态限定但 CPTEST 缺 Sub 后缀: " usubjid= cptest=;
+
+/* 3. 研究日 CPDY 计算（无第 0 天） */
+if lengthn(strip(cpdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+    _cpdt = input(substr(cpdtc, 1, 10), ?? yymmdd10.);
+    _rfdt = input(substr(rfstdtc, 1, 10), ?? yymmdd10.);
+    if not missing(_cpdt) and not missing(_rfdt) then
+        cpdy = _cpdt - _rfdt + (_cpdt >= _rfdt);
+end;
+
+/* 4. 按完整业务键排序后生成受试者内唯一 CPSEQ */
+proc sort data=cp_raw;
+    by studyid usubjid cpdtc cpspec cptstpnl cptptref cptptnum cptestcd
+       cpsbmrks cpcelsta cptstcnd cpabclid cprepnum cpcolsrt;
+run;
+
+data cp_final;
+    set cp_raw;
+    by studyid usubjid;
+    if first.usubjid then cpseq = 0;
+    cpseq + 1;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `CP.USUBJID ∈ DM.USUBJID`；`CP.CPDY` 基于 `DM.RFSTDTC`（无 0）；`CPLOBXFL` 基于 `DM.RFXSTDTC`。 |
+| [[LB_实验室检查]] | 主题隔离：血球仪常规分类 → LB；标志物分群 → CP；未分群 PBMC 细胞因子分泌 → LB。同管血可借助 `CPREFID = LBREFID` 对齐。 |
+| [[BS_生物样本发现]] | **`CP.CPREFID = BS.BSREFID`**；用于样本质控放行的细胞总数/活率放 BS，用于表型状态对比的 `VIABLE` 放 CP，**严禁重复提交**。 |
+| [[BE_生物样本事件]] | **`CP.CPREFID = BE.BEREFID`**；`CP.CPDTC`（采集时间）与 `BE` 采集事件时间对齐。 |
+| [[RELSPEC_相关样本_v3.4]] | 样本经过分装/PBMC 分离/混合时，`CP.CPREFID` 指向实际检测那一级样本的 `RELSPEC.REFID`。 |
+| [[GF_基因组学发现]] | 核酸变异/scRNA-seq 表达矩阵放 GF；流式/蛋白标志物表型放 CP。 |
+| [[IS_免疫原性样本评估]] | ADA 与中和抗体滴度放 IS，不放 CP。 |
+| [[MI_显微镜发现]] | 实体组织切片及 IHC 染色结果放 MI，不放 CP。 |
+| [[EX_暴露]] | `CPLOBXFL` 与给药前后动态分析依赖 `EX` 最早给药时间；`CPRFTDTC` 可引用给药时间。 |
+| [[PR_操作与程序]] | 骨髓穿刺、白细胞单采等临床操作记于 PR，产出的悬液检测结果记于 CP。 |
+| [[SUPP_补充限定]] | `SUPPCP` 固定 `RDOMAIN='CP'`、`IDVAR='CPSEQ'`。 |
+| [[RELREC_记录关系]] | 需建立 CP 与 BS/BE/LB 间特定记录关联（且 `--REFID` 不够用）时使用。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+|---|---|---|
+| **域边界** | 把常规血常规分类、IHC 或未分群 PBMC 分泌细胞因子放进 CP | 分别归入 LB / MI / LB |
+| **主题** | 沿用旧 LB 习惯把 `CD4`、`CD4PCT` 填入 `CPTEST`/`CPTESTCD` | `CPTEST` 填公认细胞群名（如 `TLym Help`），标志物放 `CPMRKSTR` |
+| **亚群/状态** | 只填 `CPCELSTA` 不填 `CPCSMRKS`；或填了 `CPSBMRKS` 却漏了 `Sub` 后缀 | 严格执行 Assumptions 4–5 |
+| **标志物** | `CPMRKSTR` 为空；含空格/逗号/`HLA-DR` 连字符；漏 `CD` 前缀 | 遵循 Assumption 8；`CPMRKSTR` 在 CP 为 **Exp** |
+| **标志物** | 单标志物表达 `CPMRKSTR` 漏了开头的定量靶标志物或单位分隔符 | 写成 `CD99 MESF CD45+CD3-CD19+CD99+` |
+| **汇总/派生** | 把供应商报告的复孔均值标成 `CPDRVFL='Y'` | 供应商汇总填 `CPCOLSRT='MEAN'`，`CPDRVFL` 留空 |
+| **变量名** | 照搬正文笔误写出 `CPBNDAGT`、`CPGATEDEF`、`CPSCMRKS` | 严格使用规范表拼写：**`CPBDAGNT`**、**`CPGATDEF`**、**`CPCSMRKS`** |
+| **结果** | 把 `<0.01` 或 `POSITIVE` 塞进数值型 `CPSTRESN`；或 `CPSTRESC` 留空 | `CPSTRESC` 填全值，`CPSTRESN` 仅填纯数值 |
+| **状态** | `CPSTAT='NOT DONE'` 同时填结果；或只填 `CPREASND` | 互斥；未做时结果全空 |
+| **结构** | 私加 `CPCOMP`、`CPCHANNEL` 等非标列 | 一律放入 `SUPPCP` |
+
+### 10.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
+
+| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+|---|---|---|
+| `SD0003` / `SD0004`（`CPMRKSTR` / `CPDTC` / `CPSTRESC` 缺失） | 未意识到 `CPMRKSTR` 是 CP 的 `Exp` 列 | **真错，必改**（`CPSTAT='NOT DONE'` 时结果列可空）。 |
+| `CT2001` / `CT2002`（`CPTESTCD`/`CPTEST`/`CPCAT`/`CELSTATE`/`UNIT` 不在 CT） | 自造短名、单位不在 `UNIT (C71620)` | 核对 C181171–C181175 与 C71620；若为新词且已申请/暂用自定义，在 cSDRG 注明并列出映射。 |
+| `SD0011` / `SD0012`（默认 7 列 Key 重复） | 同一访视同一时间点含多亚群/状态/条件/复孔 | 核查业务键是否真重；若合理共存，在 Define-XML 声明扩展 Key 并在 cSDRG 解释：*"CP records within the same visit/timepoint are uniquely distinguished by CPSBMRKS, CPCELSTA, CPTSTCND, and CPREPNUM."* |
+| `SD0063` / `DD0001`（`CPREPNUM` 未列入 CP 规范表） | 参照 Example 4/8 引入了 `CPREPNUM` | **合法扩展（SDTM v2.0 通用 Findings 变量）**；在 Define-XML 正常定义并 cSDRG 说明：*"CPREPNUM is included per SDTMIG v3.4 Section 6.3.5.3 Examples 4 and 8 to distinguish technical replicates."* |
+| `SD0083` / `SD0070`（`USUBJID` 不在 DM / `CPDY=0`） | 关联失配或研究日公式错误 | **真错，必改**。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E p.453, 456）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
+|---|---|---|---|
+| **域可用性** | **不存在 CP 域**（以往常权宜放在 `LB` 中，并在 `LBTEST` 里塞 `CD4` 等标志物名） | **全新引入正式域（Section 6.3.5.3）**，共 62 个标准变量 | v3.4 项目流式/细胞表型数据迁移到 `cp.xpt`；更新 `TS` 中 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
+| **新增专用变量** | — | 新增 `CPSBMRKS`、`CPCELSTA`、`CPCSMRKS`、`CPTSTCND`、`CPCNDAGT`、`CPBDAGNT`、`CPABCLID`、`CPMRKSTR`（Exp）、`CPGATE`、`CPGATDEF`、`CPSPTSTD`、`CPTSTPNL`、`CPRESSCL`、`CPRESTYP`、`CPCOLSRT`、`CPANMETH` 等 | 严格按 62 列规范表建 Spec，并声明 `CPMRKSTR` 为 `Exp`。 |
+| **新增 CT 代码表** | — | `C181171`（`CPCAT`）、`C181172`（`CELSTATE`）、`C181173`（`CPTESTCD`）、`C181174`（`CPTEST`）、`C181175`（`TESTCOND`）、`C177908`（`COLSTYP`）、`C177910`（`RSLSCLRS`）、`C179588`（`RESTYPRS`） | 在 Define-XML 声明上述 codelist 与项目 CT 版本。 |
+| **配套样本域** | v3.3 无 `BE`/`BS`/`RELSPEC`/`GF` | 同步新增 `BE`、`BS`、`RELSPEC`、`GF` | 通过 `--REFID` 打通样本采集 → 质控 → 表型/基因组全链路。 |
+| **ISO 8601 格式粒度** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` 与 `ISO 8601 duration` | 同步更新 Variables Spec 与 Define-XML 格式列。 |
+
+> **v3.3 项目提醒**：v3.3 中不存在 CP，切勿在 v3.3 提交包中使用；若项目停留在 v3.3 且含流式数据，通常需按申办方与监管沟通方案暂存 `LB`（并在 Define/cSDRG 解释）。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| CP Description/Overview（边界、与 LB/IS/MI/IHC 区分） | 199–200 |
+| CP Specification（62 个标准变量逐字规范表） | 200–204 |
+| CP Assumptions 1–10（成对规则、`Sub` 后缀、单标志物表达、8 条标记串铁律） | 205–208 |
+| Examples 1a & 1b（常规免疫表型 + 简化设门） | 208–211 |
+| Example 2（淋巴细胞凋亡、`CPCELSTA`/`CPCSMRKS`、活死比值） | 211–212 |
+| Example 3（单核细胞亚群、`CPSBMRKS` + `CPCELSTA`） | 212–213 |
+| Example 4（刺激条件、`CPREPNUM`、`CPCOLSRT`） | 213–214 |
+| Example 5（单标志物 CD95 定量表达 `MdFI`、终门 `Events`） | 214–215 |
+| Example 6（复杂 pDC 面板、`CPSPTSTD`） | 215–217 |
+| Example 7（最终受体占用率 3 种设门写法） | 217–218 |
+| Example 8（受体占用**直接法**全流程） | 218–219 |
+| Example 9（受体占用**间接法**全流程） | 219–220 |
+| Appendix E（v3.4 新增域清单与 6.3.5.3 说明） | 453, 456 |
+
+### 12.2 进阶自测题（8 题，点击展开答案）
+
+> [!question]- 题 1：以下哪项数据**应该**放进 CP？① 血球分析仪出的淋巴细胞百分比；② 实体瘤 PD-L1 IHC 染色阳性率；③ 未分群 PBMC 经刺激分泌的 IFN-γ；④ 流式测的 `CD45+CD3+CD4+CD8-` 细胞内 IFN-γ。
+> **只有 ④** 放 CP！① 归 **[[LB_实验室检查]]**；② 归 **[[MI_显微镜发现]]**（IG 明确排除 IHC）；③ 归 **[[LB_实验室检查]]**（Assumption 2 明确排除未定义表型的 `"PBMC"`）。
+
+> [!question]- 题 2：在 CP 62 个标准变量中，唯一新增的 `Exp` 变量是哪个？`CPSTRESN` 的 Core 属性是什么？
+> 唯一新增的 `Exp` 变量是 **`CPMRKSTR`**（全集共 6 Req / 4 Exp / 52 Perm）；**`CPSTRESN` 在 CP 中是 `Perm`**（不同于 BS/LB 的 `Exp`）。
+
+> [!question]- 题 3：判断以下 `CPMRKSTR` 写法哪些违背 Assumption 8：① `45+3+4+`；② `CD45+HLA-DR+`；③ `CD45+CD3+/CD45+`；④ `cCD152+`。
+> ① 违背 **8c**（漏 `"CD"` 前缀）；② 违背 **8a**（`HLA-DR` 含连字符，应写 `HLADR+`）；③④ **完全正确**（`/` 分隔分子分母，小写 `c` 表示胞浆定位）。
+
+> [!question]- 题 4：某记录测的是增殖状态的单核细胞（`CPCELSTA = "PROLIFERATING"`），还应注意哪两个联动规则？
+> 1. **Assumption 4**：必须同时填写 **`CPCSMRKS`**（如 `"Ki67+"`）；
+> 2. **Assumption 5**：`CPTEST` 必须加上 **`"Sub"`** 后缀（如 `"Mono Sub"`）。
+
+> [!question]- 题 5：单标志物定量表达检测 `CD99 Expression`（单位 `MESF`，测在 `CD45+CD3-CD19+CD99+` 细胞群上），`CPMRKSTR` 按 Assumption 6b 应该怎么写？
+> 应写为 **`"CD99 MESF CD45+CD3-CD19+CD99+"`**（靶标志物 + 空格 + 单位缩写分隔符 + 空格 + 含该靶标志物的完整目标细胞群标记串）。
+
+> [!question]- 题 6：中心实验室报告了 2 个复孔结果及它们的均值 `MEAN`，同时还报告了 `STIMULATED/UNSTIMULATED` 刺激指数。这些均值行和指数行的 `CPDRVFL` 要填 `"Y"` 吗？
+> **不要！** 按 **Assumption 3**，供应商按 SOP 计算并报告的结果均视为 collected，**`CPDRVFL` 必须留空**；均值行填 `CPCOLSRT = "MEAN"`，指数行在 `CPANMETH` 写明计算公式。
+
+> [!question]- 题 7：IG 3.4 原文正文和 Assumptions 偶尔出现 `CPBNDAGT`、`CPGATEDEF`、`CPSCMRKS`，在正式 `.xpt` 和 Define-XML 里应该使用哪个拼写？
+> 必须以 **CP 官方规范表（p.200–204）** 为准：分别为 **`CPBDAGNT`**（无 N）、**`CPGATDEF`**（无中间 E）、**`CPCSMRKS`**（带 C 无重复 S）。
+
+> [!question]- 题 8：对比 Example 2（淋巴细胞凋亡）中“单个细胞状态的占比”与“活细胞 / 非活细胞比值（`Lym Viable/Lym NonViable`）”，`CPCELSTA` 与 `Sub` 后缀处理有什么不同？
+> 单个细胞状态占比填 `CPCELSTA` + `CPCSMRKS` 并在 `CPTEST` 加 **`"Sub"`**；而跨两种状态的**比值**把状态**预协调**进了 `CPTEST`（`Lym Viable/Lym NonViable`），因此**清空 `CPCELSTA`/`CPCSMRKS` 且不加 `"Sub"`**（仅在 `CPMRKSTR` 写出 `CD45+7AAD-/CD45+7AAD+`）。
 
 ---
 
@@ -346,12 +544,13 @@ CP 回答的问题主要有六类：
 - [[LB_实验室检查]]
 - [[BS_生物样本发现]]
 - [[BE_生物样本事件]]
+- [[RELSPEC_相关样本_v3.4]]
 - [[GF_基因组学发现]]
 - [[IS_免疫原性样本评估]]
-- [[PR_操作与程序]]
+- [[MI_显微镜发现]]
 - [[EX_暴露]]
+- [[PR_操作与程序]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
-- [[RELSPEC_相关样本_v3.4]]
 - [[09_DefineXML与Pinnacle21]]
 - [[10_版本差异_v3.3与v3.4]]

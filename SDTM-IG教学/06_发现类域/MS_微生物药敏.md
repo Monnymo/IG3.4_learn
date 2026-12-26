@@ -5,310 +5,454 @@ tags:
   - SDTMIG34
   - 发现类
   - MS
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
   - "[[MB_微生物学样本]]"
+  - "[[OI_非宿主生物标识]]"
+  - "[[GF_基因组学发现]]"
+  - "[[BE_生物样本事件]]"
+  - "[[RELSPEC_相关样本_v3.4]]"
+  - "[[DI_器械标识]]"
   - "[[MI_显微镜发现]]"
   - "[[LB_实验室检查]]"
+  - "[[EX_暴露]]"
   - "[[SUPP_补充限定]]"
   - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # MS 微生物药敏（Microbiology Susceptibility）
 
-> 一句话：MS 只回答一个问题——“从样本里鉴定出的那个菌，对某种药是敏感还是耐药、MIC 是多少”。菌的鉴定在 [[MB_微生物学样本]]，MS 不重复记录“是什么菌”，而是记录“这个菌对这个药的药敏结果”。
->
-> 读者定位：零基础。读完能看懂 MS 的 spec、能区分定性药敏（S/I/R）与定量药敏（MIC）、能理解 `NHOID` 为什么是 MS 关联 MB 的关键变量、能正确把 MS 与 MB 关联起来。版本基准为 SDTMIG v3.4，v3.3 仅作对照（第 8 节）。
+> [!summary] 定位：写 MS Spec 的单点参考手册（无需再翻 IG 3.4）
+> - MS 是 [[MB_微生物学样本]] 的域对子域（Domain Pair），**只承载药物敏感性试验结果**：回答“**MB 里查到的那个菌，对某种药是敏感（S）/中介（I）/耐药（R），MIC 或抑菌圈直径是多少**”。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.7.2（PDF p.252–256）** 与 **3 个 MB/MS 联动官方案例（PDF p.256–263）**，逐字核对 **61 个标准变量 + 2 个官方案例追加变量**（含 v3.4 相对 v3.3 清理的 10 个遗留变量及保留的 `MSEVLINT`/`MSEVINTX`）。
+> - Excel 可直接复制粘贴的 Spec 模板：[MS_Variables_IG34.csv](../11_Spec模板库/MS_Variables_IG34.csv)（UTF-8 with BOM，61 标准变量 + 2 案例追加变量）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[MB_微生物学样本]]、[[MI_显微镜发现]]、[[LB_实验室检查]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-MS（Microbiology Susceptibility）属于 **Findings（发现类）**，原文限定得非常窄：**只承载药物敏感性试验结果**。包括：
-
-- **表型药敏**：把药直接加到菌培养里，看菌是否被抑制；
-- **基因型药敏**：结果只有“敏感/耐药”的检测（如某些核酸扩增试验 NAAT）；
-- 适用生物很广：细菌、病毒、真菌、原虫、寄生虫。
-
-**什么时候用 MS**：
-
-- 报告里出现 `SUSCEPTIBLE`、`INTERMEDIATE`、`RESISTANT`（或 S/I/R）；
-- 报告里出现 MIC（Minimum Inhibitory Concentration，最低抑菌浓度）；
-- 报告里出现“某药在某某浓度下抑制/不抑制该菌”；
-- 基因型检测只给“敏感/耐药”，不给具体突变。
-
-**什么时候不用 MS**：
-
-- **菌种鉴定、培养、病毒载量** → [[MB_微生物学样本]]。MS 不回答“是什么菌”，只回答“怕不怕药”。
-- **具体基因突变/氨基酸改变** → PF（药物基因组学/遗传学 Findings）域；如果同时有突变和药敏，突变进 PF、药敏进 MS，用 [[RELREC_记录关系]] 关联。
-- **宿主免疫反应**（抗体、中和抗体）→ [[IS_免疫原性样本评估]]。
-- **常规生化/血常规** → [[LB_实验室检查]]。
-- **给药暴露** → [[EX_暴露]]，不是 MS。
-
-> **零基础提示：为什么 MS 不写菌名？**
-> 因为“菌的身份”已经在 MB 里记录了。MS 的设计是“每个菌的每个药敏试验一行”，菌的身份用 `NHOID`（Non-host Organism ID）指向 MB 里那个菌。这样同一份培养的“鉴定”和“药敏”不会重复，也不会因为两边拼写不一致而打架。
->
-> v3.2 时代没有 `NHOID`，只能靠 `MBGRPID = MSGRPID` 把 MB 和 MS 串起来；v3.3 新增 `NHOID` 后，这个链接不再是必须的。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 域对搭档：[[MB_微生物学样本]] ｜ 关联域：[[OI_非宿主生物标识]]、[[GF_基因组学发现]]、[[BE_生物样本事件]]、[[DI_器械标识]]
 
 ---
 
-## 2. 数据集结构
+## 1. MS 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-based Findings**，原文严格限定其范围：**仅承载药物敏感性试验结果（drug susceptibility testing results only）**，覆盖细菌、病毒、真菌、原虫和寄生虫的两类测试：
+1. **表型药敏（Phenotypic）**：将药物直接加入培养介质，做定性判读（S/I/R）或定量测定（如 MIC、抑菌圈直径 `DIAZOINH`）；
+2. **基因型药敏（Genotypic，仅输出 S/R）**：如仅报告敏感/耐药、不报告具体突变位点的核酸扩增试验（NAAT）。
+
+| ✅ 放 MS | ❌ 不放 MS（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `ms.xpt` |
-| 数据集 Label | Microbiology Susceptibility — Findings |
-| 结构（one record per …） | **One record per microbiology susceptibility test (or other organism-related finding) per organism found in MB**（MB 中每个菌、每项药敏试验一行） |
-| Key | `STUDYID, USUBJID, MSTESTCD, VISITNUM, MSTPTREF, MSTPTNUM`（v3.4 `structures.txt`）；业务上常用 `USUBJID + NHOID + MSTESTCD + MSAGENT + MSDTC` 识别 |
-| 是否有 `--SEQ` | **有**，`MSSEQ`，Req |
-| 典型记录量级 | 一个菌做 10–20 种药敏很常见；多重耐药菌/疫苗研究可更多 |
-| 排序 | 通常按 `USUBJID, MSDTC, NHOID, MSAGENT, MSSEQ` |
-| 变量前缀 | `MS` |
+| 定性表型药敏：预设药浓（`MSCONC`/`MSCONCU`）下的 `SUSCEPTIBLE`、`INTERMEDIATE`、`RESISTANT` | 菌种鉴定、培养、病毒载量、菌落形态、革兰染色 → [[MB_微生物学样本]] |
+| 定量表型药敏：最低抑菌浓度 `MIC`、抑菌圈直径 `DIAZOINH` 及配套 `MICROSUS` 解释行 | **具体基因突变/核苷酸/密码子/氨基酸改变**（即便附带耐药结论，突变本身进 GF）→ [[GF_基因组学发现]]（与 MS 用 `RELREC` 关联） |
+| 仅报告 S/R 的基因型药敏（如某些 NAAT，`MSCONC`/`MSCONCU` 留空） | 微生物分类学层级（Species/Type/Group/Subtype/Genotype）→ [[OI_非宿主生物标识]] |
+| | 宿主免疫反应（抗体、中和抗体）→ [[IS_免疫原性样本评估]] |
+| | 常规生化/血常规 → [[LB_实验室检查]]；体内给药暴露 → [[EX_暴露]] |
 
-**一句话判断“什么进、什么不进”**：主题是“某个已鉴定出的菌对某个药的敏感性”，进 MS；主题是“这是什么菌/培养特征”，进 MB。
-
-**结构上的关键点**：
-
-1. MS 的记录数通常**远多于** MB：MB 一个菌一行（鉴定），MS 是这个菌 × N 个药。
-2. `NHOID` 是菌的“身份证”，同一菌的所有药敏记录应使用同一个 `NHOID`。
-3. 定性药敏和定量药敏的记录形态不同：定性用 `MSCONC`/`MSCONCU` 表示预设浓度，结果是 S/I/R；定量不用 `MSCONC`/`MSCONCU`，结果就是 MIC 数值。
-4. `MSDTC` 在 MS 是 **Perm**（不是 Exp），但仍建议填，因为它是与 MB 对齐的关键时间。
+> [!tip] 零基础提示：为什么 MS 不把菌名塞进 `MSORRES`？
+> `MSORRES` 回答的是“药敏结果是什么（S/I/R 或 MIC）”；“**测的哪个菌**”由标识变量 **`NHOID`**（Non-host Organism ID）回答，“**测的哪个药**”由 **`MSAGENT`** 回答。`NHOID` 必须代表试验前已知的身份（不可拿药敏结果反填），并可与 [[OI_非宿主生物标识]] 的分类学词典对接。
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-按 v3.4 规范表顺序，全部 **61 个变量**逐一列出，`Perm` 变量不省略。v3.4 相对 v3.3 删除了 10 个不再使用的变量（见第 8 节），变量表以 `v34_MS.txt` 为准。
+### 2.1 `Datasets` 表标准元数据（对齐 IG p.18 与 p.252）
 
-### 3.1 标识类（Identifier）
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `MS` | 域缩写大写 |
+| Filename | `ms.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Microbiology Susceptibility` | IG p.18 Dataset-level Metadata；Domain 描述为 `Microbiology Susceptibility — Findings` |
+| Class | `FINDINGS` | 发现类（Section 6.3.5.7.2） |
+| Structure | `One record per microbiology susceptibility test (or other organism-related finding) per organism found in MB` | MB 中检出的每个生物、每项药敏试验一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 一个菌常测 10–20 种药，记录数通常远超 MB |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys（IG p.18） | `STUDYID`, `USUBJID`, `MSTESTCD`, `VISITNUM`, `MSTPTREF`, `MSTPTNUM` | 业务区分通常还需 `NHOID`、`MSAGENT`、`MSMETHOD`、`MSNAM`、`MSREFID`、`MSDTC`（实际主键必含 `MSSEQ`） |
+| 是否有 `--SEQ` | **有**，`MSSEQ`（Num，Req） | 受试者内唯一 |
+| 配套数据集 | `SUPPMS`、`RELREC` | 与 [[MB_微生物学样本]]、[[BE_生物样本事件]]、[[GF_基因组学发现]]、[[DI_器械标识]]、[[OI_非宿主生物标识]] 联动 |
+| 标准变量总数 | **61 个** | **Req 6 / Exp 4 / Perm 51**；**Char 50 / Num 11** |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `MS` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| NHOID | Non-host Organism ID | Char | Identifier | Perm | 申办方定义的菌名 | 被检测的非宿主生物的标识；只在“菌是 TEST 的对象”时填，不能当作结果的限定词 |
-| MSSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一 |
-| MSGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 本域内记录编组；v3.2 为 Exp，v3.3 改为 Perm，且不应用于跨域连接 |
-| MSREFID | Reference ID | Char | Identifier | Perm | 培养物/分离株编号 | 被测试的培养物/分离株 ID；可与 BE 的 `BEREFID` 对接 |
-| MSSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方编号 | CRF 行号或系统行标识 |
-| MSLNKID | Link ID | Char | Identifier | Perm | 自由文本 | 跨域关联，如把 PF 的突变结果与 MS 药敏结果关联 |
+### 2.2 域对关键属性提醒
 
-### 3.2 主题、药物与分组类（Topic / Qualifier / Grouping）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MSTESTCD | Short Name of Assessment | Char | Topic | Req | `(MSTESTCD)` | 药敏检查短名，≤8 字符，如 `MIC`（Minimum Inhibitory Concentration）、`MICROSUS`（Microbial Susceptibility） |
-| MSTEST | Name of Assessment | Char | Synonym Qualifier | Req | `(MSTEST)` | 对应全名，≤40 字符 |
-| MSAGENT | Agent Name | Char | Variable Qualifier | Exp | 药物名 | 被测试的药物名，如 `Penicillin`、`Meropenem`、研究药物名 |
-| MSCONC | Agent Concentration | Num | Variable Qualifier | Perm | 数值 | 预设的药物浓度；**定性药敏**才用，定量 MIC 不用 |
-| MSCONCU | Agent Concentration Units | Char | Variable Qualifier | Perm | `(UNIT)` | `MSCONC` 的单位，如 `mg/L` |
-| MSTSTDTL | Measurement, Test or Examination Detail | Char | Variable Qualifier | Perm | 自由文本 | 对 `MSTESTCD`/`MSTEST` 的进一步说明 |
-| MSCAT | Category | Char | Grouping Qualifier | Perm | `*` | 记录大类 |
-| MSSCAT | Subcategory | Char | Grouping Qualifier | Perm | `*` | 对 `MSCAT` 的再细分 |
-
-### 3.3 结果类（Result Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MSORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始文本/数值 | 原始结果：定性为 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT`，定量为 MIC 数值（如 `2`） |
-| MSORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)` | `MSORRES` 的单位，如 `ug/mL`、`mg/L` |
-| MSSTRESC | Result or Finding in Standard Format | Char | Result Qualifier | Exp | 标准化文本 | 标准化结果；可把 `NONE`/`NEG`/`NEGATIVE` 统一等 |
-| MSSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | 数值结果从 `MSSTRESC` 复制；S/I/R 留空 |
-| MSSTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)` | `MSSTRESC`/`MSSTRESN` 的标准单位，如 `mol/L` |
-| MSNRIND | Normal/Reference Range Indicator | Char | Variable Qualifier | Perm | `Y`/`N`/`HIGH`/`LOW`/`NORMAL`/`ABNORMAL` | 结果是否超出正常/参考范围 |
-| MSRESCAT | Result Category | Char | Variable Qualifier | Perm | `(MSRESCAT)` | 结果分类；**v3.3 起不再用于把 MIC 分成 S/I/R**，该分类直接放 `MSORRES`/`MSSTRESC` |
-| MSSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 试验未做/未产生结果时填 `NOT DONE` |
-| MSREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本 | 配合 `MSSTAT=NOT DONE` |
-| MSXFN | External File Path | Char | Record Qualifier | Perm | 文件路径 | 外部文件（如原始药敏报告）路径 |
-| MSNAM | Laboratory/Vendor Name | Char | Record Qualifier | Perm | 自由文本 | 出结果的实验室/供应商 |
-| MSLOINC | LOINC Code | Char | Synonym Qualifier | Perm | LOINC 代码 | 项目的 LOINC 编码 |
-
-### 3.4 样本与方法类（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MSSPEC | Specimen Material Type | Char | Record Qualifier | Perm | `(SPECTYPE)` | 样本类型，如 `SPUTUM` |
-| MSSPCCND | Specimen Condition | Char | Record Qualifier | Perm | `(SPECCOND)` | 样本状态，如 `CLOUDY` |
-| MSLOC | Location Used for the Measurement | Char | Record Qualifier | Perm | `(LOC)` | 与测量相关的解剖部位 |
-| MSLAT | Laterality | Char | Variable Qualifier | Perm | `(LAT)` | 左右侧 |
-| MSDIR | Directionality | Char | Variable Qualifier | Perm | `(DIR)` | 方向 |
-| MSMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | `(METHOD)` | 药敏方法，如 `EPSILOMETER`、`MACRO BROTH DILUTION` |
-| MSANMETH | Analysis Method | Char | Record Qualifier | Perm | 自由文本 | 对复杂结果做二次分析的方法 |
-
-### 3.5 标志、评估者与定量限类（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MSLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 暴露前最后一次非缺失观测 |
-| MSBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 基线标志；为向后兼容保留，统计基线以 ADaM 为准 |
-| MSFAST | Fasting Status | Char | Record Qualifier | Perm | `(NY)`：`Y`/`N`/`U`/空 | 是否空腹 |
-| MSDRVFL | Derived Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 派生记录标志 |
-| MSEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)` | 评估者角色，如 `ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`MICROSCOPIST` |
-| MSEVALID | Evaluator Identifier | Char | Variable Qualifier | Perm | `(MEDEVAL)` | 区分同角色的多个评估者，如 `RADIOLOGIST1`、`RADIOLOGIST2` |
-| MSACPTFL | Accepted Record Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 多个评估者时，标识被独立评估者接受的那条记录 |
-| MSLLOQ | Lower Limit of Quantitation | Num | Variable Qualifier | Perm | 数值 | 定量下限；单位同 `MSSTRESU` |
-| MSULOQ | Upper Limit of Quantitation | Num | Variable Qualifier | Perm | 数值 | 定量上限；单位同 `MSSTRESU` |
-| MSREPNUM | Repetition Number | Num | Record Qualifier | Perm | 正整数 | 同一时间窗内重复检测的序号 |
-
-### 3.6 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 方案访视名 | 访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划研究日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 样本采集所处元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 样本采集所属试验阶段 |
-| MSDTC | Date/Time of Collection | Char | Timing | Perm | ISO 8601 | 样本采集日期时间 |
-| MSDY | Study Day of Visit/Collection/Exam | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` 的研究日 |
-| MSDUR | Duration | Char | Timing | Perm | ISO 8601 duration | CRF 上收集的持续时间，非派生 |
-| MSTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本 | 计划时间点名称 |
-| MSTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | 时间点排序用 |
-| MSELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 相对参考点的计划经过时间 |
-| MSTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本 | 时间点参考，如 `PREVIOUS DOSE` |
-| MSRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | 参考时间点的实际日期时间 |
-| MSEVLINT | Evaluation Interval | Char | Timing | Perm | ISO 8601 duration | 评估区间，如 `-P2M` 表示过去 2 个月；无法用 duration 表达时改用 `MSEVINTX` |
-| MSEVINTX | Evaluation Interval Text | Char | Timing | Perm | 自由文本 | 无法用 ISO 8601 表示的区间，如 `LIFETIME`、`LAST NIGHT` |
-
-### 3.7 易混变量补充
-
-- **`NHOID` vs `MSAGENT`**：`NHOID` 是“菌是谁”，`MSAGENT` 是“测的什么药”。两者都是“限定”，但前者是生物，后者是药物。
-- **`NHOID` 不能当结果**：原文强调它只能填“试验前已知的菌身份”，不能拿药敏结果反推菌名再填进去。
-- **`MSCONC`/`MSCONCU` 只在定性药敏用**：表示“在哪个预设浓度下判断 S/I/R”；定量 MIC 时这两个变量为空，浓度值本身就是结果。
-- **`MSORRES`/`MSSTRESC`/`MSSTRESN`**：S/I/R 只到 `MSSTRESC`；MIC 数值可到 `MSSTRESN`。低于/高于定量限的结果（如 `<=0.25`、`>32`）保留字符形式，数值留空，并可用 `MSLLOQ`/`MSULOQ` 说明。
-- **`MSRESCAT` 的版本坑**：v3.2 用它把 MIC 分类成 S/I/R；v3.3 起明确**不再这样用**，分类结果直接放 `MSORRES`/`MSSTRESC`。如果项目仍填 `MSRESCAT=SUSCEPTIBLE`，要确认是否沿用旧习惯。
-- **`MSGRPID` 的版本坑**：v3.2 是 Exp，且用于 MB-MS 关联；v3.3 起改为 Perm，且明确不要用 `--GRPID` 跨域连接。用 `NHOID` 即可。
-- **`MSDTC` 是 Perm**：虽然药敏记录通常都有采集日期，但规范表给的是 Perm，不是 Exp；不要因为“常见”就写成 Exp。
-- **`MSMETHOD` vs `MSANMETH`**：`MSMETHOD` 是药敏试验方法（如 `EPSILOMETER`、`MACRO BROTH DILUTION`），`MSANMETH` 是对结果做二次分析的方法；前者回答“怎么测的”，后者回答“怎么算的”，不要互换。
-- **`MSEVLINT` vs `MSEVINTX`**：前者是 ISO 8601 duration（如 `-P2M`），后者是文字区间（如 `LIFETIME`）；能转成 duration 的优先用 `MSEVLINT`，两者不要写相互矛盾的内容。
-- **v3.4 已删除的旧变量**：`MSMODIFY`、`MSENDTC`、`MSENDY`、`MSENRF`、`MSENRTPT`、`MSENTPT`、`MSSTRF`、`MSSTRTPT`、`MSSTTPT`、`MSSPCUFL` 在 v3.4 变量表中不存在，不要再建列；药名改写信息如确需保留，放 SUPPMS。
-- **一般不用于 MS 的限定词**：原文列出 `--MODIFY`、`--BODSYS`、`--TOX`、`--TOXGR`、`--SEV` 一般不用；v3.4 变量表也不含 `MSMODIFY`，不要自行加回。
+- **`MSDTC` 是 `Perm`**（不同于 `MB.MBDTC` 的 `Exp`），但实战中**强烈建议填充**以对齐采集时间和 `MB`。
+- **`MSMETHOD` 是 `Perm`**（不同于 `MB.MBMETHOD` 的 `Exp`）。
+- **`MSAGENT` 是 `Exp`**（MS 特有核心限定词，标识被测药物）。
+- **`MSGRPID` 与 `MSRESCAT` 均为 `Perm`**（v3.2 曾为 `Exp`，v3.3 起降级，原因见第 5 节与第 6 节）。
 
 ---
 
-## 4. 关键派生规则
+## 3. 61 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：MB 中每鉴定出一个菌，针对每个被测药物、每项药敏试验建一条 MS 记录。一个菌测 12 个药就是 12 条（或更多，若有重复/不同方法）。
-2. **`NHOID` 的填法**：用实验室报告的菌身份构造一个直观、稳定的名称（如 `KLEBSIELLA PNEUMONIAE`、`A/California/7/2009 (H1N1)`）。同一菌在 MB 和 MS 中必须用同一个 `NHOID`；`NHOID` 只表示“试验前已知的身份”，不能拿结果回填。
-3. **定性药敏**：`MSAGENT` 填药名，`MSCONC`/`MSCONCU` 填预设浓度与单位，`MSORRES`/`MSSTRESC` 填 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT`，`MSSTRESN` 留空。
-4. **定量药敏（MIC）**：`MSAGENT` 填药名，`MSCONC`/`MSCONCU` **留空**，`MSORRES` 填 MIC 数值，`MSORRESU`/`MSSTRESU` 填单位；能解析为数值时 `MSSTRESN` 同步填。
-5. **`MSRESCAT` 不再承担 S/I/R 分类**：v3.3 起明确把分类结果放 `MSORRES`/`MSSTRESC`；`MSRESCAT` 只用于其他结果分类（如按项目定义）。
-6. **`MSSTAT`/`MSREASND`**：药敏未做（如菌未存活、样本不足）时建记录并填 `NOT DONE` + 原因；结果变量全空。
-7. **单位换算**：`MSORRESU` → `MSSTRESU` 的换算要可追溯；`MSLLOQ`/`MSULOQ` 的单位跟 `MSSTRESU` 走，不能各写一套。
-8. **与 MB 关联**：优先用 `USUBJID + NHOID + 样本 ID + 采集时间`。样本 ID 用 `MSREFID`（对应 `MBREFID`），采集时间用 `MSDTC`（对应 `MBDTC`）。`MBGRPID=MSGRPID` 的旧关联方式自 v3.3 起不再要求。
-9. **与 PF 关联**：基因型检测同时给突变和 S/R 时，突变进 PF、药敏进 MS，用 [[RELREC_记录关系]] 关联；只给 S/R 的 NAAT 可完全放 MS，不必建 PF。
-10. **`MSMETHOD` / `MSANMETH`**：`MSMETHOD` 填药敏试验方法（如 `EPSILOMETER`、`MACRO BROTH DILUTION`、`DISK DIFFUSION`）；`MSANMETH` 只在结果经过二次分析（换算、归类、模型处理）时填，不要用它替代 `MSMETHOD`。
-11. **标志**：`MSLOBXFL` 按 `USUBJID + NHOID + MSTESTCD + MSAGENT` 分组，取 `MSDTC < RFXSTDTC` 的最后非缺失值置 `Y`；`MSBLFL` 按 SAP 基线定义置 `Y`，同组一般只有一条。
-12. **时间**：`MSDTC` 是样本采集时间，不是出报告时间；`MSDUR` 只在 CRF 收集了持续时间时填；`MSDY = MSDTC - RFSTDTC`，无 0。v3.4 变量表没有 `MSENDTC`/`MSENDY`，不要再用“观察结束”整套变量。
-13. **重复检测**：同一时间窗内对同一菌同一药重复做，用 `MSREPNUM` 区分；不要把重复结果硬塞成多条无法区分的记录。
-14. **`MSACPTFL`**：多评估者时，只给被接受的那条置 `Y`，其余为空；不要多条都 `Y`。
+### 3.1 功能分组速记导航（6 组共 61 个）
 
-**关于 S/I/R 的判读标准**：S/I/R 不是 SDTM 规定的固定阈值，而是实验室按 CLSI、EUCAST 或项目方案判读的结果；SDTM 只负责把判读结果原样放进 `MSORRES`/`MSSTRESC`。因此 define 中应说明判读标准及版本，审阅者才能理解为什么同一个 MIC 在不同研究里可能被判为 S 或 R。
+| 分组 | 数量 | 包含变量 |
+|---|---|---|
+| ① 标识类（Identifier） | 9 | `STUDYID`、`DOMAIN`、`USUBJID`、`NHOID`、`MSSEQ`、`MSGRPID`、`MSREFID`、`MSSPID`、`MSLNKID` |
+| ② 主题、药物与分组（Topic / Agent / Grouping） | 8 | `MSTESTCD`、`MSTEST`、`MSAGENT`、`MSCONC`、`MSCONCU`、`MSTSTDTL`、`MSCAT`、`MSSCAT` |
+| ③ 结果类（Result / Status / File / Vendor / Code） | 12 | `MSORRES`、`MSORRESU`、`MSSTRESC`、`MSSTRESN`、`MSSTRESU`、`MSNRIND`、`MSRESCAT`、`MSSTAT`、`MSREASND`、`MSXFN`、`MSNAM`、`MSLOINC` |
+| ④ 样本与方法（Specimen / Location / Method） | 7 | `MSSPEC`、`MSSPCCND`、`MSLOC`、`MSLAT`、`MSDIR`、`MSMETHOD`、`MSANMETH` |
+| ⑤ 标志、评估者与定量限（Flags / Evaluator / Limits / Rep） | 10 | `MSLOBXFL`、`MSBLFL`、`MSFAST`、`MSDRVFL`、`MSEVAL`、`MSEVALID`、`MSACPTFL`、`MSLLOQ`、`MSULOQ`、`MSREPNUM` |
+| ⑥ 时间类（Timing） | 15 | `VISITNUM`、`VISIT`、`VISITDY`、`TAETORD`、`EPOCH`、`MSDTC`、`MSDY`、`MSDUR`、`MSTPT`、`MSTPTNUM`、`MSELTM`、`MSTPTREF`、`MSRFTDTC`、`MSEVLINT`、`MSEVINTX` |
+
+### 3.2 官方物理顺序 61 变量逐字规范表（IG p.252–255）
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[MS_Variables_IG34.csv](../11_Spec模板库/MS_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
+
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 要点 |
+| --: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `MS` | Identifier | **Req** | Assigned | 固定填 `"MS"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 DM。 |
+| 4 | `NHOID` | Non-host Organism ID | Char | — | Identifier | Perm | Assigned / Vendor | 申办方定义的非宿主生物标识；仅在生物是 TEST 对象时填（如 `A/California/7/2009 (H1N1)`、`ENTEROCOCCUS FAECALIS`）；不可作结果限定词；可关联 `OI.NHOID`。 |
+| 5 | `MSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号（可含小数）。 |
+| 6 | `MSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 域内编组（如 Ex1/Ex2 将定量 `MIC`/`DIAZOINH` 与定性 `MICROSUS` 解释绑成一组）。v3.2 为 `Exp`，v3.3 降为 `Perm`。 |
+| 7 | `MSREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 培养物/分离株 ID；关联 `MB.MBREFID`/`BE.BEREFID`/`RELSPEC.REFID`。 |
+| 8 | `MSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方参考编号（CRF 行号或数据库 ID）。 |
+| 9 | `MSLNKID` | Link ID | Char | — | Identifier | Perm | Assigned | 跨域关联 ID（如 Ex3 连接 `BE.BELNKID`，或连接 `GF` 耐药突变记录）。 |
+| 10 | `MSTESTCD` | Short Name of Assessment | Char | `(MSTESTCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，字母/数字/下划线，不以数字开头。例：`MIC`、`MICROSUS`、`DIAZOINH`。 |
+| 11 | `MSTEST` | Name of Assessment | Char | `(MSTEST)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符。例：`Minimum Inhibitory Concentration`、`Microbial Susceptibility`。 |
+| 12 | `MSAGENT` | Agent Name | Char | — | Variable Qualifier | **Exp** | Vendor / Protocol | 被测试药物名（表型或基因型）。例：`Penicillin`、研究药物名。 |
+| 13 | `MSCONC` | Agent Concentration | **Num** | — | Variable Qualifier | Perm | Vendor / Protocol | `MSAGENT` 的预设数值浓度（**仅定性表型药敏填**；定量及基因型 NAAT 留空）。 |
+| 14 | `MSCONCU` | Agent Concentration Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / Protocol | `MSCONC` 的单位（如 `mg/L`）。 |
+| 15 | `MSTSTDTL` | Measurement, Test or Examination Detail | Char | — | Variable Qualifier | Perm | Assigned / Vendor | 对 `MSTESTCD`/`MSTEST` 的进一步说明。 |
+| 16 | `MSCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned | `MSTEST` 记录大类。 |
+| 17 | `MSSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MSCAT` 的再细分。 |
+| 18 | `MSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始药敏结果（S/I/R 或 MIC/抑菌圈直径）。 |
+| 19 | `MSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MSORRES` 的单位（如 `ug/mL`、`mg/L`、`mm`）。 |
+| 20 | `MSSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式字符结果（如 `NONE`/`NEG` → `NEGATIVE`）。数值同时存 `MSSTRESN`。 |
+| 21 | `MSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型标准结果（从 `MSSTRESC` 复制）。定性 S/I/R 或 `<=0.25` 留空。 |
+| 22 | `MSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MSSTRESC`/`MSSTRESN` 标准单位（如 `mol/L`）。 |
+| 23 | `MSNRIND` | Normal/Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | Derived / Vendor | 超参考范围指示（`Y`/`N`/`HIGH`/`LOW`/`NORMAL`/`ABNORMAL`）。⚠️ IG 3.4 原表绑定 **`(NRIND)`**。 |
+| 24 | `MSRESCAT` | Result Category | Char | `(MSRESCAT)` | Variable Qualifier | Perm | Assigned / Vendor | v3.2 曾用于将数值 MIC 分类为 S/I/R；**v3.3 起明确不再用于此目的**，Core 由 `Exp` 改为 `Perm`。 |
+| 25 | `MSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | `"NOT DONE"` 或空。 |
+| 26 | `MSREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MSSTAT="NOT DONE"` 配套。 |
+| 27 | `MSXFN` | External File Path | Char | — | Record Qualifier | Perm | Vendor / Assigned | 外部文件（如原始药敏报告）文件名/路径。 |
+| 28 | `MSNAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 出结果的实验室/供应商名称或编号。 |
+| 29 | `MSLOINC` | LOINC Code | Char | — | Synonym Qualifier | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。 |
+| 30 | `MSSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型（如 `SPUTUM`、`LAVAGE FLUID`）。 |
+| 31 | `MSSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本状态（如 `CLOUDY`）。 |
+| 32 | `MSLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 相关解剖部位（如 `STOMACH`）。 |
+| 33 | `MSLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF / Vendor | 侧别（`RIGHT`/`LEFT`/`BILATERAL`）。 |
+| 34 | `MSDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF / Vendor | 方向（`ANTERIOR`/`LOWER`/`PROXIMAL`）。 |
+| 35 | `MSMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 试验方法（如 `EPSILOMETER`、`MACRO BROTH DILUTION`、`DISK DIFFUSION`、`ANTIBIOTIC AGAR SCREEN`、`NUCLEIC ACID AMPLIFICATION TEST`）。 |
+| 36 | `MSANMETH` | Analysis Method | Char | — | Record Qualifier | Perm | Vendor / Assigned | 二次分析/汇总处理方法（不同于 `MSMETHOD`）。 |
+| 37 | `MSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | `DM.RFXSTDTC` 之前最后一次非缺失观测（`"Y"` 或空）。 |
+| 38 | `MSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志（`"Y"` 或空）；统计基线以 ADaM 为准。 |
+| 39 | `MSFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF / Vendor | `"Y"`/`"N"`/`"U"` 或空。 |
+| 40 | `MSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空）。 |
+| 41 | `MSEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 主观评估者角色（如 `ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`MICROSCOPIST`）。 |
+| 42 | `MSEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | CRF / Vendor | 区分同角色的多个评估者（如 `RADIOLOGIST1`、`RADIOLOGIST2`）。 |
+| 43 | `MSACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | Derived / Assigned | 多评估者时标记被接受记录（`"Y"` 或空）。 |
+| 44 | `MSLLOQ` | Lower Limit of Quantitation | **Num** | — | Variable Qualifier | Perm | Vendor | 定量下限（单位同 `MSSTRESU`）。 |
+| 45 | `MSULOQ` | Upper Limit of Quantitation | **Num** | — | Variable Qualifier | Perm | Vendor | 定量上限（单位同 `MSSTRESU`）。 |
+| 46 | `MSREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | Vendor / Derived | 同一时间窗内重复测定序号。 |
+| 47 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 访视编号（数值型，排序用）。 |
+| 48 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案访视名。 |
+| 49 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | TV / Derived | 计划访视研究日。 |
+| 50 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 样本采集所在元素在臂内的计划顺序。 |
+| 51 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 样本采集所属试验阶段。 |
+| 52 | `MSDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Vendor | 样本采集日期时间（⚠️ **MS 中为 Perm**，仍建议填）。 |
+| 53 | `MSDY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的实际研究日（无 0）。 |
+| 54 | `MSDUR` | Duration | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | CRF 收集的持续时间（非派生）。 |
+| 55 | `MSTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 计划时间点名称。 |
+| 56 | `MSTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | `MSTPT` 的数值排序版。 |
+| 57 | `MSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `MSTPTREF` 的计划经过时间。 |
+| 58 | `MSTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | 固定参考时间点名（如 `PREVIOUS DOSE`）。 |
+| 59 | `MSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `MSTPTREF` 对应的实际日期时间。 |
+| 60 | `MSEVLINT` | Evaluation Interval | Char | `ISO 8601 duration or interval` | **Timing** | Perm | CRF / Protocol | 评估区间（ISO 8601 duration/interval，如 `-P2M` 表示过去 2 个月）。 |
+| 61 | `MSEVINTX` | Evaluation Interval Text | Char | — | **Timing** | Perm | CRF | 无法用 ISO 8601 表达的评估区间文字（如 `LIFETIME`、`LAST NIGHT`、`RECENTLY`）。 |
+
+### 3.3 官方案例 Ex1 & Ex3 实际使用、但未列入 61 变量规范表的追加变量
+
+| Variable Name | 官方 Variable Label | Type | Role | Core | 出现案例与用途 |
+| --- | --- | --- | --- | --- | --- |
+| `SPDEVID` | Sponsor Device Identifier | Char | Identifier | Perm | **Ex3 Rows 3–4**：关联 [[DI_器械标识]] 域（`ABC765` = `HAIN GENOTYPE MTBDRplus`）。 |
+| `MSLNKGRP` | Link Group ID | Char | Identifier | Perm | **Ex1 & `RELREC`**：将多条 MS 药敏记录（`MANY`）连回 `MB.MBLNKID`（`ONE`）。 |
+
+> ¹ **重要提醒**：`MSNRIND` 原表 CDISC Notes 中残留了历史文字 *"May be defined by MSORNRLO and MSORNRHI"*，但 `MSORNRLO`/`MSORNRHI` 并未列入 MS 61 变量规范表（如需使用可按 Findings 通用观察类规则追加）。
 
 ---
 
-## 5. 与其他域的关系
+## 4. 受控术语（CT）摘要与常用 `SUPPMS` 清单
 
-- **与 [[MB_微生物学样本]]**：最核心的一对。MB 记录“菌是什么”，MS 记录“这个菌对药敏不耐药”。关联键是 `USUBJID + NHOID`，再加上样本 ID（`MSREFID`/`MBREFID`）与采集时间（`MSDTC`/`MBDTC`）以保证精确对应。
-- **与 [[MI_显微镜发现]]**：MI 是组织病理，MS 是药敏，二者通常不直接关联；同一感染病例可能同时有组织病理和药敏，但回答不同问题。
-- **与 PF（药物基因组学/遗传学 Findings）**：耐药突变放 PF，药敏表型放 MS；两者都有时用 [[RELREC_记录关系]] 关联。只给 S/R 的基因型检测可只放 MS。
-- **与 [[LB_实验室检查]]**：常规化验放 LB；药敏不是常规生化，放 MS。
-- **与 [[IS_免疫原性样本评估]]**：宿主抗体/中和抗体放 IS；MS 只描述药物对微生物的抑制。
-- **与 [[EX_暴露]]**：MS 本身不记录给药；若研究药物就是 `MSAGENT`（如抗感染药的体外药敏），药名与 EX 的暴露药物可能相同，但语义不同（体外 vs 体内），不要混。
-- **与 BE（Biospecimen Events）**：培养起止日期在 BE，`MSREFID = BEREFID` 可把药敏记录与培养事件对齐。
-- **与 [[SUPP_补充限定]]**：MS 没有标准变量承载的药敏判读标准（如 CLSI/EUCAST 版本）、实验室内部编码等，放 SUPP--。
-- **与 [[RELREC_记录关系]]**：MS 与 PF、MB 需要精确配对且 `--REFID` 不够时使用；能靠 `NHOID` + `--REFID` 唯一对应时可不建。
-- **与 [[DM_人口学]]**：`USUBJID`、`STUDYID` 一致；`MSDY`、`VISITDY`、`EPOCH` 以 `RFSTDTC` 为基准。
+### 4.1 `MS` 核心绑定的官方代码表
 
----
+| Codelist | 绑定变量 | 典型 Submission Value / 用法 | 避坑提醒 |
+| --- | --- | --- | --- |
+| `(MSTESTCD)` / `(MSTEST)` | `MSTESTCD`、`MSTEST` | `MIC` / `Minimum Inhibitory Concentration`；`MICROSUS` / `Microbial Susceptibility`；`DIAZOINH` / `Diameter of the Zone of Inhibition` | 一个菌做定量药敏时常成对输出：`MIC`（数值）+ `MICROSUS`（S/I/R），用同 `MSGRPID` 编组 |
+| `(MSRESCAT)` | `MSRESCAT` | 历史版本用于 S/I/R | **v3.3+ 禁止**再用 `MSRESCAT` 把 MIC 分成 S/I/R；改用单独 `MSTESTCD=MICROSUS` 行，结果放 `MSORRES`/`MSSTRESC` |
+| `(UNIT)` | `MSCONCU`、`MSORRESU`、`MSSTRESU` | `mg/L`、`ug/mL`、`ug/dL`、`mol/L`、`mm` | `MSLLOQ`/`MSULOQ` 单位须跟 `MSSTRESU` 一致 |
+| `(METHOD)` | `MSMETHOD` | `EPSILOMETER`、`MACRO BROTH DILUTION`、`DISK DIFFUSION`、`ANTIBIOTIC AGAR SCREEN`、`NUCLEIC ACID AMPLIFICATION TEST` | 勿填进 `MSANMETH` |
+| `(SPECTYPE)` / `(SPECCOND)` | `MSSPEC`、`MSSPCCND` | `SPUTUM`、`LAVAGE FLUID`；`CLOUDY` | 与 `MB` 保持一致 |
+| `(NRIND)` | `MSNRIND` | `HIGH`、`LOW`、`NORMAL`、`ABNORMAL`、`Y`、`N` | — |
+| `(EVAL)` / `(MEDEVAL)` | `MSEVAL`、`MSEVALID` | `MICROSCOPIST`、`INDEPENDENT ASSESSOR`、`ADJUDICATION COMMITTEE` | 仅主观评估填写 |
+| `(ND)` / `(NY)` / `(EPOCH)` | `MSSTAT`、标志列、`EPOCH` | `NOT DONE` / 空；`Y` / 空；`TREATMENT` 等 | — |
 
-## 6. 完整示例记录
+### 4.2 常用 `SUPPMS` 限定词
 
-下面演示一名受试者（`ABC-001-001`）痰培养检出 *Klebsiella pneumoniae* 后，对 4 种药做药敏的结果：2 条定性、2 条定量 MIC。
-
-| STUDYID | DOMAIN | USUBJID | NHOID | MSSEQ | MSREFID | MSTESTCD | MSTEST | MSAGENT | MSCONC | MSCONCU | MSORRES | MSORRESU | MSSTRESC | MSSTRESN | MSSTRESU | MSSPEC | MSMETHOD | VISITNUM | MSDTC | MSDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | MS | ABC-001-001 | KLEBSIELLA PNEUMONIAE | 1 | S-0001 | MICROSUS | Microbial Susceptibility | Ampicillin | 8 | ug/mL | RESISTANT | | RESISTANT | | | SPUTUM | MACRO BROTH DILUTION | 1 | 2024-03-05 | 5 |
-| ABC-001 | MS | ABC-001-001 | KLEBSIELLA PNEUMONIAE | 2 | S-0001 | MICROSUS | Microbial Susceptibility | Meropenem | 1 | ug/mL | SUSCEPTIBLE | | SUSCEPTIBLE | | | SPUTUM | MACRO BROTH DILUTION | 1 | 2024-03-05 | 5 |
-| ABC-001 | MS | ABC-001-001 | KLEBSIELLA PNEUMONIAE | 3 | S-0001 | MIC | Minimum Inhibitory Concentration | Gentamicin | | | 2 | ug/mL | 2 | 2 | ug/mL | SPUTUM | EPSILOMETER | 1 | 2024-03-05 | 5 |
-| ABC-001 | MS | ABC-001-001 | KLEBSIELLA PNEUMONIAE | 4 | S-0001 | MIC | Minimum Inhibitory Concentration | Ciprofloxacin | | | 0.5 | ug/mL | 0.5 | 0.5 | ug/mL | SPUTUM | EPSILOMETER | 1 | 2024-03-05 | 5 |
-
-**这个例子在演示什么**：
-
-- 行 1–2：定性药敏，`MSCONC`/`MSCONCU` 表示预设浓度（8、1 ug/mL），结果为 `RESISTANT`/`SUSCEPTIBLE`，`MSSTRESN` 为空。
-- 行 3–4：定量 MIC，`MSCONC`/`MSCONCU` 为空，MIC 值就是结果，`MSSTRESN` 同步有值。
-- 所有行 `NHOID` 相同，表示同一个菌；`MSREFID=S-0001` 与 MB 的 `MBREFID` 对应。
-- `MSDTC=2024-03-05`、`RFSTDTC=2024-03-01`，故 `MSDY=5`。
-- `MSRESCAT` 全部为空：v3.3 起不再用它表示 S/I/R。
+| `QNAM` | `QLABEL` | `IDVAR` | 示例 `QVAL` | 来源 / 说明 |
+| --- | --- | --- | --- | --- |
+| `MSMEDTYP` | `Medium Type` | `MSREFID` | `LOWENSTEIN-JENSEN` | IG Ex3 示范为 `MSMEDTYPE`（⚠️ **9 字符超限！** 实战必须截断为 ≤8 字符如 `MSMEDTYP`） |
+| `MSBREAKP`（自定义） | `Susceptibility Breakpoint Standard` | `MSSEQ` / 空 | `CLSI M100 32nd Ed` / `EUCAST v12.0` | 说明 S/I/R 判读折点标准与版本（审阅必问） |
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 5. IG 3.4 官方 Assumptions 逐条全量精讲（PDF p.255–256）
 
-1. **把菌名当结果写进 `MSORRES`**：`MSORRES` 应该是 S/I/R 或 MIC，不是 `KLEBSIELLA PNEUMONIAE`；菌名进 `NHOID` 或 MB。
-2. **`NHOID` 为空或每个药写不同拼写**：同一菌的 4 条药敏用了 4 种菌名，导致无法归组。P21 常见提示大意是“同一受试者内变量值不一致”。
-3. **`NHOID` 拿结果回填**：把“药敏后才知道的菌名/耐药型”写进 `NHOID`，违反“只填试验前已知身份”的规则。
-4. **定量 MIC 还填 `MSCONC`/`MSCONCU`**：混淆了“预设浓度”和“MIC 结果”。
-5. **定性药敏没填 `MSCONC`/`MSCONCU`**：无法解释 S/I/R 是在哪个浓度下判定的。
-6. **S/I/R 塞进 `MSSTRESN`**：非数值进入 Num 变量。
-7. **MIC 是 `<=0.25` 却把 `MSSTRESN` 填 0.25 或 0**：低于定量限应保留字符结果、数值留空，并用 `MSLLOQ` 说明。
-8. **`MSRESCAT` 仍用于 S/I/R**：v3.3 起不再这样用；应把分类放 `MSORRES`/`MSSTRESC`。
-9. **`MSGRPID` 用于跨域连接 MB**：v3.3 起已改为 Perm 且不应用于跨域；应使用 `NHOID`/`--REFID`/`--LNKID`。
-10. **`MSDTC` 写成 Exp**：规范表是 Perm；define 中 Core 写错会被 P21/审阅者指出。
-11. **`MSSTAT=NOT DONE` 但 `MSORRES` 有值**：完成状态与结果矛盾。
-12. **`MSSTRESN` 有值但 `MSSTRESU` 为空**：数值缺单位。
-13. **`MSLLOQ`/`MSULOQ` 单位与 `MSSTRESU` 不一致**：如 LLOQ 用 mg/L、结果用 ug/mL。
-14. **仍按 71 变量旧表提交**：保留了 v3.4 已删除的 `MSMODIFY`、`MSENDTC`、`MSENDY`、`MSENRF`、`MSENRTPT`、`MSENTPT`、`MSSTRF`、`MSSTRTPT`、`MSSTTPT`、`MSSPCUFL`；变量表必须按 61 个重建，define 与数据列都要清理。
-15. **漏建 `MSEVLINT`/`MSEVINTX`**：需要表达评估区间时，用 `MSEVLINT`（ISO 8601 duration）或 `MSEVINTX`（文字），不要塞进 `MSTEST` 或注释。
-16. **`MSANMETH` 与 `MSMETHOD` 混用**：把药敏试验方法写进 `MSANMETH`（或反之），define 中语义会错位。
-17. **`MSACPTFL` 多条 `Y`**：同一组被接受记录只能有一条。
-18. **日期非 ISO 8601 或 `MSDY` 出现 0**：`MSDTC=RFSTDTC` 时 `MSDY` 应为 1。
-19. **`MSSEQ` 重复**：Req 变量，受试者内必须唯一。
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+| --- | --- | --- |
+| **1a-i** | 定性表型药敏 | 在预设药浓下测敏感/耐药时：**`MSAGENT`、`MSCONC`、`MSCONCU`** 必填预设药物、浓度与单位；结果（如 `"SUSCEPTIBLE"`/`"RESISTANT"`）放入 `MSORRES`/`MSSTRESC`。 |
+| **1a-ii** | 定量表型药敏 | 测抑菌浓度（MIC）或抑菌圈直径（`DIAZOINH`）时：**`MSAGENT`** 填药物名；**`MSCONC` 与 `MSCONCU` 留空**；浓度/直径数值放入 `MSORRES`/`MSSTRESC`/`MSSTRESN`，单位放入 `MSORRESU`/`MSSTRESU`。 |
+| **1b** | 基因型药敏（含 `GF` 边界） | 仅输出 S/R 的基因型检测（如 NAAT）放 MS。**若输出具体核苷酸/密码子/氨基酸突变，必须放 [[GF_基因组学发现]]（`GF` 域）**；同时有突变与药敏时，突变进 `GF`、药敏进 `MS`，用 [[RELREC_记录关系]] 关联。<br>• **1b-i**：基因型药敏中 `MSAGENT` 填受该基因标志物影响的药物名；因试验中未实际加药，**`MSCONC` 与 `MSCONCU` 留空**。 |
+| **1c** | 官方 CT 规则 | 参考 CDISC 官方 *Controlled Terminology Rules for Microbiology (MB/MS)*（`cdisc.org`）。 |
+| **2** | `MSDTC` 语义 | **`MSDTC` 表示样本采集日期**（不是培养/药敏检测完成或出报告日期）。 |
+| **3** | 与 `BE` 关联培养起止日期 | 同 `MB`：培养接种与判读日期在 `BE.BESTDTC`/`BEENDTC`，通过 **`MSREFID` ↔ `BEREFID`** 连接；多对多时用 `--LNKID`（见 Ex3 `RELREC`）。 |
+| **4** | **`NHOID` 严格约束** | 申办方定义的直观菌名，**只能填试验前已知的微生物身份**，绝不可用作结果限定词。 |
+| **5** | 通常不用的限定词 | `--MODIFY`、`--BODSYS`、`--TOX`、`--TOXGR`、`--SEV` 通常不在 MS 中使用。 |
+
+> [!warning] IG 3.4 原文 `MS` 案例 5 处已知笔误/勘误（写 Spec 勿照抄！）
+> 1. **Ex1 `ms.xpt` Row 9（PDF p.257）**：`DIAZOINH` 的 `MSORRES="25"`、`MSSTRESC` 留空、`MSSTRESN=25`（正确应 `MSSTRESC="25"` 与 `MSSTRESN=25` 同步有值）。
+> 2. **Ex1 `ms.xpt` 全部 `MSDTC`（PDF p.257）**：为 `2005-06-19`/`2005-06-26`，与父表 `mb.xpt` 的 `2005-07-21` 不一致。
+> 3. **Ex3 说明文字（PDF p.262）**：仍残留旧名 *"Pharmacogenomics/Genetics Findings (PF) domain"*，而 MS Assumption 1b（PDF p.255）已正确更新为 **`Genomic Findings (GF) domain`**。
+> 4. **Ex3 `suppms.xpt`（PDF p.262）**：`IDVAR` 误写为 **`MBREFID`**（正确应为 **`MSREFID`**）！
+> 5. **Ex3 `suppms.xpt`（PDF p.262）**：`QNAM` 误写为 **`MSMEDTYPE`**（**9 字符，超 SAS/SDTM `QNAM` ≤8 字符硬限制！** 正确应截断为如 `MSMEDTYP`）。
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 6. 核心难点深度剖析
 
-**v3.4 基线**：本域在 SDTMIG v3.4（对应 SDTM v2.0）中为 Findings 域，结构为 “One record per microbiology susceptibility test (or other organism-related finding) per organism found in MB”，共 **61 个变量**；仍以 `NHOID` 标识菌、`MSAGENT` 标识药，`MSDTC`/`MSGRPID` 仍为 Perm。
+### 6.1 4 种药敏测试形态对照表（一张表杜绝填错 `MSCONC` 与 `MSRESCAT`）
 
-| 变化 | v3.3 | v3.4 | 影响 |
-|---|---|---|---|
-| 变量数 | 71 | 61 | 删除 10 个变量，变量表需重建 |
-| 删除变量 | `MSMODIFY` | — | 药名改写信息改放 SUPPMS（如确需） |
-| 删除变量 | `MSENDTC`、`MSENDY` | — | 观察结束日期/研究日不再提交 |
-| 删除变量 | `MSSTRF`、`MSENRF` | — | 相对参考期的起止位置不再提交 |
-| 删除变量 | `MSSTRTPT`、`MSSTTPT`、`MSENRTPT`、`MSENTPT` | — | 相对参考时间点的整套变量移除 |
-| 删除变量 | `MSSPCUFL` | — | 样本可用性不再用标准变量表达 |
-| 新增变量 | — | 无 | — |
-| Core/Role | — | 无变化 | `MSDTC` 仍 Perm、`MSGRPID` 仍 Perm、`MSRESCAT` 仍 Perm |
-| CT | 旧版 | 更新 | `(MSTESTCD)`、`(MSTEST)`、`(MSRESCAT)`、`(METHOD)` 需按 v3.4 CT 复核 |
+| 药敏测试形态 | `MSTESTCD` | `MSAGENT` | `MSCONC` / `MSCONCU` | `MSORRES` / `MSSTRESC` | `MSSTRESN` | `MSRESCAT` |
+| --- | --- | --- | --- | --- | --- | --- |
+| **定量 MIC + 解释行**（如 E-test） | 第 1 行 `MIC`<br>第 2 行 `MICROSUS` | 填药名<br>填药名 | **空**<br>**空** | `0.25`<br>`SUSCEPTIBLE` | `0.25`<br>**空** | **空**<br>**空** |
+| **抑菌圈直径 + 解释行**（Disk Diffusion） | 第 1 行 `DIAZOINH`<br>第 2 行 `MICROSUS` | 填药名<br>填药名 | **空**<br>**空** | `23`<br>`SUSCEPTIBLE` | `23`<br>**空** | **空**<br>**空** |
+| **定性表型**（Macro Broth Dilution / Agar Screen） | `MICROSUS` | 填药名 | **必填预设浓度+单位** | `SUSCEPTIBLE` / `RESISTANT` | **空** | **空** |
+| **基因型药敏**（NAAT，仅出 S/R） | `MICROSUS` | 受影响药物名 | **空**（未实际加药） | `SUSCEPTIBLE` / `RESISTANT` | **空** | **空** |
 
-**从 v3.3 升级到 v3.4 的动作**：删除上述 10 列并清理 define/SUPPMS 中的引用；变量表按 61 个重建；复核 `MSTESTCD`/`MSTEST`、`MSRESCAT`、`MSMETHOD` 的 CT 版本；`NHOID` + `MSREFID` 关联 MB 的口径不变，`MSEVLINT`/`MSEVINTX` 按需补建。
+*注意*：当定量 MIC 与对应 `MICROSUS` 解释行成对输出时，用同一个 **`MSGRPID`** 绑在一起（参见 Ex1/Ex2）。
+
+### 6.2 `NHOID` 与 [[OI_非宿主生物标识]] 的协同
+
+- 简单细菌研究：`MS.NHOID` 直接填标准菌名（如 `ENTEROCOCCUS FAECALIS`、`MYCOBACTERIUM TUBERCULOSIS`），可不单独提交 `OI`。
+- 病毒/亚型/参考株研究（如 HIV、HCV、流感）：在 **`oi.xpt`** 中为每个唯一分类组合分配唯一 `NHOID`（如 `HIV1MC`、`H77`），用 `OIPARMCD`/`OIPARM`/`OIVAL` 按层级描述 `SPCIES`→`TYPE`/`GENTYP`→`GROUP`→`SUBTYP`；`MS.NHOID` 精确引用 `OI.NHOID`。
+
+---
+
+## 7. IG 3.4 官方 3 个 MB/MS 联动 Examples 全量精编（PDF p.256–263）
+
+### Example 1：E-test + Macro Broth Dilution + Disk Diffusion 三种方法全展示〔p.256–257〕
+
+同一份皮肤体液样本（`SPEC01`）检出 `ENTEROCOCCUS FAECALIS`，两家实验室用 3 种方法测 `Sponsor Drug` 与 `Amoxicillin`（`MSLNKGRP` 通过 `RELREC` 全部连回 `MB.MBLNKID=1/2`）：
+
+| MSSEQ | MSGRPID | MSREFID | MSLNKGRP | MSTESTCD | MSAGENT | MSCONC | MSCONCU | MSORRES | MSORRESU | MSSTRESC | MSSTRESN | MSSTRESU | MSNAM | MSMETHOD |
+| ---: | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- | ---: | --- | --- | --- |
+| 1 | `1` | `SPEC01` | `1` | `MIC` | `Sponsor Drug` | | | `0.25` | `ug/dL` | `0.25` | 0.25 | `ug/dL` | `CENTRAL LAB ABC` | `EPSILOMETER` |
+| 2 | `1` | `SPEC01` | `1` | `MICROSUS` | `Sponsor Drug` | | | `SUSCEPTIBLE` | | `SUSCEPTIBLE` | | | `CENTRAL LAB ABC` | `EPSILOMETER` |
+| 3 | `2` | `SPEC01` | `1` | `MIC` | `Amoxicillin` | | | `1` | `ug/dL` | `1` | 1 | `ug/dL` | `CENTRAL LAB ABC` | `EPSILOMETER` |
+| 4 | `2` | `SPEC01` | `1` | `MICROSUS` | `Amoxicillin` | | | `RESISTANT` | | `RESISTANT` | | | `CENTRAL LAB ABC` | `EPSILOMETER` |
+| 5 | | `SPEC01` | `2` | `MICROSUS` | `Sponsor Drug` | 0.5 | `ug/dL` | `SUSCEPTIBLE` | | `SUSCEPTIBLE` | | | `LOCAL LAB XYZ` | `MACRO BROTH DILUTION` |
+| 6 | | `SPEC01` | `2` | `MICROSUS` | `Amoxicillin` | 0.5 | `ug/dL` | `RESISTANT` | | `RESISTANT` | | | `LOCAL LAB XYZ` | `MACRO BROTH DILUTION` |
+| 7 | `3` | `SPEC01` | `2` | `DIAZOINH` | `Sponsor Drug` | | | `23` | `mm` | `23` | 23 | `mm` | `LOCAL LAB XYZ` | `DISK DIFFUSION` |
+| 8 | `3` | `SPEC01` | `2` | `MICROSUS` | `Sponsor Drug` | | | `SUSCEPTIBLE` | | `SUSCEPTIBLE` | | | `LOCAL LAB XYZ` | `DISK DIFFUSION` |
+| 9 | `4` | `SPEC01` | `2` | `DIAZOINH` | `Amoxicillin` | | | `25` | `mm` | `25` | 25 | `mm` | `LOCAL LAB XYZ` | `DISK DIFFUSION` |
+| 10 | `4` | `SPEC01` | `2` | `MICROSUS` | `Amoxicillin` | | | `RESISTANT` | | `RESISTANT` | | | `LOCAL LAB XYZ` | `DISK DIFFUSION` |
+
+*(注：全行 `NHOID = "ENTEROCOCCUS FAECALIS"`；Row 9 已补正原文漏填的 `MSSTRESC="25"`。)*
+
+### Example 2：痰培养多菌纵向药敏追踪（接 MB Ex2）〔p.259〕
+
+演示 `SP01`（*S. pneumoniae*，2 药）、`SP02`（*K. pneumoniae*，2 药）、`SP03`（*K. pneumoniae*，Penicillin MIC 从 `0.023` 变 `0.026 mg/L` 仍 `INTERMEDIATE`），全部用 `EPSILOMETER`，每对 `MIC` + `MICROSUS` 共享同一个 `MSGRPID`（1–5）。
+
+| MSSEQ | NHOID | MSREFID | MSGRPID | MSTESTCD | MSAGENT | MSORRES | MSORRESU | MSSTRESN | MSSTRESU | MSDTC |
+| ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| 1 | `STREPTOCOCCUS PNEUMONIAE` | `SP01` | `1` | `MIC` | `Sponsor Drug` | `0.004` | `mg/L` | 0.004 | `mg/L` | `2005-06-19T08:00` |
+| 2 | `STREPTOCOCCUS PNEUMONIAE` | `SP01` | `1` | `MICROSUS` | `Sponsor Drug` | `SUSCEPTIBLE` | | | | `2005-06-19T08:00` |
+| 3 | `STREPTOCOCCUS PNEUMONIAE` | `SP01` | `2` | `MIC` | `Penicillin` | `0.023` | `mg/L` | 0.023 | `mg/L` | `2005-06-19T08:00` |
+| 4 | `STREPTOCOCCUS PNEUMONIAE` | `SP01` | `2` | `MICROSUS` | `Penicillin` | `RESISTANT` | | | | `2005-06-19T08:00` |
+| 5–6 | `KLEBSIELLA PNEUMONIAE` | `SP02` | `3` | `MIC`/`MICROSUS` | `Sponsor Drug` | `0.125` / `SUSCEPTIBLE` | `mg/L` | 0.125 | `mg/L` | `2005-06-26T08:00` |
+| 7–8 | `KLEBSIELLA PNEUMONIAE` | `SP02` | `4` | `MIC`/`MICROSUS` | `Penicillin` | `0.023` / `INTERMEDIATE` | `mg/L` | 0.023 | `mg/L` | `2005-06-26T08:00` |
+| 9–10 | `KLEBSIELLA PNEUMONIAE` | `SP03` | `5` | `MIC`/`MICROSUS` | `Penicillin` | `0.026` / `INTERMEDIATE` | `mg/L` | 0.026 | `mg/L` | `2005-07-06T08:00` |
+
+### Example 3：结核表型（有 `MSCONC`）vs 基因型 NAAT（无 `MSCONC` + `SPDEVID`）〔p.262–263〕
+
+| MSSEQ | SPDEVID | NHOID | MSREFID | MSLNKID | MSTESTCD | MSAGENT | MSCONC | MSCONCU | MSORRES | MSSTRESC | MSSPEC | MSLOC | MSMETHOD |
+| ---: | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- |
+| 1 | | `MYCOBACTERIUM TUBERCULOSIS` | `100.4` | `2` | `MICROSUS` | `Rifampicin` | 1 | `ug/mL` | `RESISTANT` | `RESISTANT` | `LAVAGE FLUID` | `STOMACH` | `ANTIBIOTIC AGAR SCREEN` |
+| 2 | | `MYCOBACTERIUM TUBERCULOSIS` | `100.5` | `3` | `MICROSUS` | `Isoniazid` | 0.2 | `ug/mL` | `SUSCEPTIBLE` | `SUSCEPTIBLE` | `LAVAGE FLUID` | `STOMACH` | `ANTIBIOTIC AGAR SCREEN` |
+| 3 | `ABC765` | `MYCOBACTERIUM TUBERCULOSIS` | `100.2` | | `MICROSUS` | `Rifampicin` | | | `RESISTANT` | `RESISTANT` | `LAVAGE FLUID` | `STOMACH` | `NUCLEIC ACID AMPLIFICATION TEST` |
+| 4 | `ABC765` | `MYCOBACTERIUM TUBERCULOSIS` | `100.2` | | `MICROSUS` | `Isoniazid` | | | `SUSCEPTIBLE` | `SUSCEPTIBLE` | `LAVAGE FLUID` | `STOMACH` | `NUCLEIC ACID AMPLIFICATION TEST` |
+
+*(注：配套 `BE`/`BS`/`RELSPEC`/`DI`/`RELREC` 见 [[MB_微生物学样本]] Example 3；`SUPPMS` 的 `IDVAR` 应修正为 `MSREFID`、`QNAM` 截断为 `MSMEDTYP` ≤8 字符。)*
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 MS Spec 5 张表必检清单
+
+| 工作表 | 必检项 |
+| --- | --- |
+| **`Datasets`** | `MS` / `Microbiology Susceptibility` / `FINDINGS` / `Tabulation` / 结构与 Key 对齐 Section 6.3.5.7.2。 |
+| **`Variables`** | **按 61 列重建**（彻底清理 v3.3 遗留的 10 个删除列！）；核对 `MSDTC`=`Perm`、`MSAGENT`=`Exp`、`MSGRPID`=`Perm`、`MSRESCAT`=`Perm`、`MSEVLINT`/`MSEVINTX` 位于末尾；按需追加 `SPDEVID`/`MSLNKGRP`。 |
+| **`Methods`** | 写明 `NHOID` 构造/对齐规则（与 `OI` 一致）、定性/定量/基因型 `MSCONC` 清空规则、`MIC`+`MICROSUS` 成对 `MSGRPID` 规则、S/I/R 判读折点标准（CLSI/EUCAST 版本）、`MSLLOQ`/`MSULOQ` 处理。 |
+| **`CodeLists`** | `(MSTESTCD)`、`(MSTEST)`、`(UNIT)`、`(NRIND)`、`(MSRESCAT)`、`(METHOD)`、`(SPECTYPE)`、`(EVAL)`、`(MEDEVAL)`。 |
+| **`ValueLevel`** | 按 `MSTESTCD`（`MIC` vs `DIAZOINH` vs `MICROSUS`）区分数值/字符结果与单位。 |
+
+### 8.2 SAS 派生核心模板
+
+```sas
+/* 1. 严格区分定性表型、定量 MIC/DIAZOINH 与基因型药敏 */
+length msorres msstresc $200 msorresu msstresu msconcu $40 msstat $8;
+if mstst_type in ("QUANT_PHENOTYPIC", "GENOTYPIC_SR") then do;
+    call missing(msconc, msconcu); /* 定量与基因型必须清空预设药物浓度 */
+end;
+
+if not missing(msorres) then do;
+    msstat = "";
+    msstresc = strip(upcase(msorres));
+    if mstestcd in ("MIC", "DIAZOINH") then do;
+        /* 仅纯数值写入 MSSTRESN；含 <= / < / > 的超限值留空并配合 MSLLOQ/MSULOQ */
+        if not missing(input(msstresc, ?? best.)) and indexc(msstresc, "<>=") = 0 then do;
+            msstresn = input(msstresc, best.);
+            msstresu = msorresu; /* 若需换算为标准单位，在此乘换算因子 */
+        end;
+        else do;
+            call missing(msstresn);
+            msstresu = msorresu; /* 带 <= / < / > 的超限定量值仍保留单位 */
+        end;
+    end;
+    else if mstestcd = "MICROSUS" then do;
+        /* 标准化 S/I/R 简写 */
+        if msstresc = "S" then msstresc = "SUSCEPTIBLE";
+        else if msstresc = "I" then msstresc = "INTERMEDIATE";
+        else if msstresc = "R" then msstresc = "RESISTANT";
+        call missing(msstresn, msstresu, msrescat); /* v3.3+ 不用 MSRESCAT 存 S/I/R */
+    end;
+end;
+else do;
+    if missing(msstat) then msstat = "NOT DONE";
+    call missing(msorresu, msstresc, msstresn, msstresu);
+end;
+
+/* 2. MSDY 与 MSSEQ */
+if lengthn(strip(msdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+    _msdt = input(substr(msdtc, 1, 10), ?? yymmdd10.);
+    _rfdt = input(substr(rfstdtc, 1, 10), ?? yymmdd10.);
+    if not missing(_msdt) and not missing(_rfdt) then
+        msdy = _msdt - _rfdt + (_msdt >= _rfdt);
+end;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+| --- | --- |
+| [[DM_人口学]] | `USUBJID` ∈ `DM.USUBJID`；`MSDY` 基于 `DM.RFSTDTC`（无 0）；`MSLOBXFL` 基于 `DM.RFXSTDTC`。 |
+| [[MB_微生物学样本]] | `MS` 每条记录原则上须对应 `MB` 检出记录（同 `USUBJID`、样本 `MSREFID=MBREFID`、采集时间 `MSDTC=MBDTC`；若配 `RELREC`，核查 `MB.MBLNKID` ↔ `MS.MSLNKGRP`）。 |
+| [[OI_非宿主生物标识]] | 若提交 `OI`，**所有 `MS.NHOID` 必须存在于 `OI.NHOID`** 且拼写一致。 |
+| [[GF_基因组学发现]] | 基因型检测同时产出具体突变与 S/R 时，突变进 `GF`、药敏进 `MS`，须通过 `RELREC` 双向关联。 |
+| [[BE_生物样本事件]] | `MS.MSREFID` ⊆ `BE.BEREFID`；培养起止时间通过 `RELREC`（`BE.BELNKID` ↔ `MS.MSLNKID`）关联（见 Ex3）。 |
+| [[DI_器械标识]] | 若使用 `SPDEVID`（NAAT 仪），须存在于 `DI.SPDEVID`。 |
+| [[EX_暴露]] | 警惕 `MSAGENT`（体外药敏药物）与 `EX.EXTRT`（体内给药）语义完全不同，勿混用或错关联。 |
+| [[SUPP_补充限定]] | `SUPPMS` 中 `RDOMAIN='MS'`、`QNAM` ≤8 字符、`IDVAR` 必须是 `MS` 中真实存在的变量名（如 `MSREFID`/`MSSEQ`，切勿错写 `MBREFID`）。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 说明模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+| --- | --- | --- |
+| **遗留列** | 沿用 v3.3 旧 **71 变量**表，保留了 `MSMODIFY`、`MSENDTC`、`MSSTRF` 等 10 列 | 按 IG 3.4 **61 变量**重建（第 11 节逐列核对） |
+| **角色/用途** | 把菌名写进 `MSORRES`；或把药敏后推断的菌名反填进 `NHOID` | 菌名进 `NHOID`（仅试验前已知）；`MSORRES` 放 S/I/R 或 MIC |
+| **浓度列** | 定量 MIC 或基因型 NAAT 填了 `MSCONC`/`MSCONCU`；定性表型漏填 `MSCONC`/`MSCONCU` | 严格按第 6.1 节四形态表执行 |
+| **旧分类习惯** | 仍把 S/I/R 放进 `MSRESCAT` | 改用独立 `MICROSUS` 行并写入 `MSORRES`/`MSSTRESC` |
+| **超限数值** | `MIC <= 0.25` 却把 `MSSTRESN` 写成 `0.25` 或 `0` | 保留字符 `MSSTRESC`，`MSSTRESN` 留空，配合 `MSLLOQ`/`MSULOQ` |
+| **属性** | 把 `MSDTC`、`MSGRPID`、`MSRESCAT` 误标为 `Exp` | 三者在 IG 3.4 规范表均为 **`Perm`** |
+| **关联** | 用 `MSGRPID` 跨表连 `MB`；照抄原文 `suppms` 的 `MBREFID` / `MSMEDTYPE` | 改用 `NHOID`/`MSREFID`/`MSLNKGRP`；`SUPPMS` 严格 `MSREFID` 与 ≤8 字符 `QNAM` |
+
+### 10.2 高频 Pinnacle 21 提示与 cSDRG 话术
+
+| P21 提示方向（参考 ID） | 常见原因 | 处理与 cSDRG 说明模板 |
+| --- | --- | --- |
+| `SD0002` / `SD0057`（非标准变量） | ① 保留了 v3.3 删除的 10 个变量；② 使用了 Ex1/Ex3 的 `SPDEVID`/`MSLNKGRP` | ① 删除 10 个遗留列；② 若使用 `SPDEVID`/`MSLNKGRP`，在 cSDRG 说明其取自 SDTM v2.0 通用观察类及 IG 3.4 Section 6.3.5.7.3 示例 |
+| `SD0063`（Core/CT 不匹配） | `MSDTC` 错写 `Exp`、`MSNRIND` 漏绑 `(NRIND)` | 对照第 3.2 节逐字修正 |
+| `SD1077`（`MSSTAT` 与结果矛盾） | `NOT DONE` 但 `MSORRES` 非空 | **真错，必改** |
+| `CT2001` / `CT2002` | `MICROSUS` 结果未标准化为全拼（如留 `S`/`R`） | 标准化为 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT` |
+| `DD0032`（`QNAM` 超 8 字符） | 照抄原文 Ex3 的 `MSMEDTYPE`（9 字符） | 改为 `MSMEDTYP` |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 差异清单（以 SDTMIG v3.4 Section 6.3.5.7.2 原表为准）
+
+> **说明**：SDTMIG v3.4 Appendix E 未单独列出 Section 6.3.5.7.2 的专属变更条目；下表按项目现有 v3.3（71 变量）与 **SDTMIG v3.4 Section 6.3.5.7.2 原表（p.252–255，61 变量）**逐列比对整理。
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4（以原表为准） | Spec 升级动作 |
+| --- | --- | --- | --- |
+| **变量总数** | 71 个 | **61 个**（清理 10 个遗留变量） | 按 61 列重建 Spec 与 XPT |
+| **删除的 10 个遗留变量** | `MSMODIFY`、`MSENDTC`、`MSENDY`、`MSSTRF`、`MSENRF`、`MSSTRTPT`、`MSSTTPT`、`MSENRTPT`、`MSENTPT`、`MSSPCUFL` | **全部移除**（不在 61 变量规范表中） | 删除对应列及 Define 引用；确需保留药名改写信息转入 `SUPPMS` |
+| **末尾区间变量** | `MSEVLINT`、`MSEVINTX` | **保留在规范表第 60–61 位**（`MSEVLINT` 格式列明确为 **`ISO 8601 duration or interval`**，均为 `Perm`） | 按需保留并更新格式描述；勿与已删除的 `MSENDTC` 整套起止变量混淆 |
+| **基因型突变跨域引用** | 原引 PGx `PF` | Assumption 1b 更新为 **`GF`（Genomic Findings）** | 同时有突变与药敏时关联 `GF`（见 [[GF_基因组学发现]]） |
+| **Core / Role / CT** | `MSDTC`/`MSGRPID`/`MSRESCAT` 为 Perm | 保持不变；`MSNRIND` 绑 **`(NRIND)`**；ISO 8601 格式细化 | 核对 `(MSTESTCD)`/`(MSTEST)`/`(MSRESCAT)`/`(METHOD)`/`(NRIND)` 的 v3.4 CT 版本 |
+
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+| --- | --- |
+| Dataset-level Metadata 总表（`MS` Structure & Keys） | 18 |
+| 6.3.5.7.2 MS Description & Specification（61 变量） | 252–255 |
+| MS Assumptions 1–5（定性/定量/基因型 `GF`/`MSDTC`/`BE`/`NHOID`） | 255–256 |
+| Example 1（E-test / Macro Broth / Disk Diffusion + `RELREC`） | 256–257 |
+| Example 2（痰培养多菌纵向 MIC/S·I·R 追踪） | 259 |
+| Example 3（结核表型 vs NAAT 基因型药敏 + `BE`/`DI`/`RELREC`） | 262–263 |
+| 9.2 OI 非宿主生物标识（`NHOID` 分类学字典） | 441–443 |
+| Appendix E 修订历史（通用条款 & Section 6.3.5 新增） | 452, 456 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：定量 `MIC`、定性表型药敏（Macro Broth Dilution）和仅出 S/R 的 NAAT 基因型药敏，分别该不该填 `MSCONC`/`MSCONCU`？
+> **仅定性表型药敏必填 `MSCONC`/`MSCONCU`**（预设药物浓度与单位）。**定量 `MIC`/`DIAZOINH`** 与 **基因型 NAAT 药敏**均**必须留空**（前者浓度本身就是结果；后者检测中未实际加药，见 Assumption 1a-ii 与 1b-i）。
+
+> [!question]- 题 2：某结核基因型检测同时报告了 `rpoB S531L` 突变和“利福平耐药（RESISTANT）”，该如何拆分到 SDTM 域？
+> 严格按 Assumption 1b：具体突变位点 `rpoB S531L` 放入 **[[GF_基因组学发现]]**（v3.4 替代原 `PF`）；利福平耐药结果放入 **MS**（`MSAGENT="Rifampicin"`、`MSCONC` 空、`MSORRES="RESISTANT"`），两者通过 **[[RELREC_记录关系]]** 关联。
+
+> [!question]- 题 3：自 SDTMIG v3.3 起，为什么不该再用 `MSRESCAT` 把数值 MIC 分类成 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT`？正确做法是什么？
+> 因为有些药敏只报定性 S/I/R 而无数值 MIC，为保持结构一致，**S/I/R 应统一放入独立行 `MSTESTCD="MICROSUS"` 的 `MSORRES`/`MSSTRESC` 中**，并通过 `MSGRPID` 与同菌同药的 `MIC` 数值行编组；`MSRESCAT` 已降为 `Perm`。
+
+> [!question]- 题 4：在 IG 3.4 `MS` 规范表中，`MSDTC`、`MSGRPID`、`MSAGENT` 的 Core 分别是什么？
+> `MSDTC` = **`Perm`**（不同于 `MB.MBDTC` 的 `Exp`）；`MSGRPID` = **`Perm`**；`MSAGENT` = **`Exp`**。
+
+> [!question]- 题 5：相比 v3.3 旧的 71 变量表，v3.4 `MS` 的 61 变量表清理了哪些遗留变量？末尾保留了哪两个区间 Timing 变量？
+> 清理了 10 个变量：`MSMODIFY`、`MSENDTC`、`MSENDY`、`MSSTRF`、`MSENRF`、`MSSTRTPT`、`MSSTTPT`、`MSENRTPT`、`MSENTPT`、`MSSPCUFL`。末尾第 60–61 位保留了 **`MSEVLINT`**（`ISO 8601 duration or interval`）和 **`MSEVINTX`**（自由文本区间）。
+
+> [!question]- 题 6：如何用 `NHOID` 和 `OI` 域协同表示病毒亚型（如 HCV 1a 参考株 H77）？
+> 在 [[OI_非宿主生物标识]]（`oi.xpt`）中以 `NHOID="H77"` 建立 3 行层级记录（`SPCIES=HCV`、`GENTYP=1`、`SUBTYP=A`），然后在 `ms.xpt` 中所有针对该参考株的药敏记录均填写相同的 **`NHOID="H77"`**，且 `NHOID` 只能基于试验前已知身份赋值。
+
+> [!question]- 题 7：直接照抄 IG 3.4 Example 3 的 `suppms.xpt` 会踩哪两个 P21 硬错误？
+> ① `IDVAR` 误写为 **`MBREFID`**（正确应为 **`MSREFID`**）；② `QNAM` 误写为 **`MSMEDTYPE`**（9 字符，超 ≤8 字符硬限制，应缩短如 `MSMEDTYP`）。
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
-- [[MB_微生物学样本]]
-- [[MI_显微镜发现]]
-- [[LB_实验室检查]]
-- [[IS_免疫原性样本评估]]
-- [[DM_人口学]]
-- [[SUPP_补充限定]]
-- [[RELREC_记录关系]]
-- [[09_DefineXML与Pinnacle21]]
-- [[10_版本差异_v3.3与v3.4]]
+- [[MB_微生物学样本]]（域对父域）
+- [[OI_非宿主生物标识]]（`NHOID` 分类学字典）
+- [[GF_基因组学发现]]（耐药突变位点）
+- [[BE_生物样本事件]] / [[RELSPEC_相关样本_v3.4]] / [[DI_器械标识]]
+- [[MI_显微镜发现]] / [[LB_实验室检查]] / [[EX_暴露]]
+- [[DM_人口学]] / [[SUPP_补充限定]] / [[RELREC_记录关系]]
+- [[06_日期时间与ISO8601]] / [[07_受控术语与编码]] / [[09_DefineXML与Pinnacle21]] / [[10_版本差异_v3.3与v3.4]]

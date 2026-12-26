@@ -5,298 +5,396 @@ tags:
   - SDTMIG34
   - 关系与补充结构
   - RELSUB
+  - Spec参考
 category: 关系与补充结构
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[08_关系结构总览_SUPP_RELREC_POOLDEF]]"
   - "[[RELREC_记录关系]]"
   - "[[POOLDEF_池定义]]"
   - "[[SUPP_补充限定]]"
   - "[[RELSPEC_相关样本_v3.4]]"
   - "[[DM_人口学]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # RELSUB 受试者关系（Related Subjects）
 
-> 一句话：RELSUB 记录“**受试者与受试者**”之间的亲属关系；每一段关系要写**两条方向相反**的记录，一条从 A 看 B，一条从 B 看 A。
-> 读者定位：零基础；读完能判断母子/双胞胎/家系关系怎么写、为什么一段关系不能只写一行、`USUBJID` 与 `POOLID` 为什么二选一、以及 `SREL` 的取值要注意什么。
+> [!summary] 定位：写 RELSUB Spec 的单点参考手册（无需再翻 IG 3.4）
+> - `RELSUB` 记录“**研究受试者与研究受试者之间**”收集到的亲属或关联关系；**每段关系必须双向成对写 2 行**（A→B 一行、B→A 一行，各自从自身视角填写 `SREL`）。
+> - 本文档完整收录 **SDTMIG v3.4 Section 8.7（PDF 第 437–439 页）**、**Section 3.2.1（p.20）** 及 **Appendix E（p.453）** 的全部元数据、**精确 5 个标准变量逐字规范**、**8 条 Assumptions**、**官方案例 `HEM021` 6 行精编**、**SAS 实战校验模板** 与 **P21/cSDRG 对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[RELSUB_Variables_IG34.csv](../11_Spec模板库/RELSUB_Variables_IG34.csv)（UTF-8 with BOM，5 个标准变量，列头对齐 `DM_Variables_IG34.csv`）。
 
-分类：关系与补充结构 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[RELREC_记录关系]]、[[POOLDEF_池定义]]、[[DM_人口学]]
+分类：关系与补充结构 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[08_关系结构总览_SUPP_RELREC_POOLDEF]]、[[RELREC_记录关系]]、[[POOLDEF_池定义]]、[[RELSPEC_相关样本_v3.4]]、[[DM_人口学]]
 
 ---
 
-## 1. 用途与适用场景
+## 1. 定位与适用场景（放什么 / 不放什么）
 
-RELSUB（Related Subjects）描述**研究受试者之间收集到的关系**。SDTMIG v3.4 第 8.7 节说明：有些研究会纳入彼此相关的受试者，并且需要记录这些关系。最常见的两类场景是：
+`RELSUB`（Related Subjects）用于表达**研究受试者之间收集到的关系**。SDTMIG v3.4 Section 8.7（p.437）列出了两类最典型的研究场景：
 
-1. **母婴研究**：孕妇接受治疗，母亲和她的孩子都是研究受试者；
+1. **母婴研究**：孕妇接受治疗，母亲和她的孩子同时是研究受试者；
 2. **遗传病/家系研究**：纳入彼此有血缘关系的受试者，需要记录亲子、同胞、双胞胎等关系。
 
-RELSUB 的关键限定是“**双方都必须是研究受试者**”。如果一方是受试者、另一方不是受试者（例如入组的母亲与她未入组的孩子，或受试者与其未入组的配偶），这个关系**不能**写进 RELSUB；IG 明确，这种情况只能在 APRELSUB（Associated Persons RELSUB）中表达。
+> [!warning] 硬性前提：双方都必须是研究受试者
+> 如果一方是研究受试者、另一方**不是**研究受试者（例如入组母亲与其未入组婴儿、受试者与其未入组配偶/照顾者），**严禁**写入 `RELSUB`！IG 明确规定此类关系只能在 **`SDTMIG-AP` 的 `APRELSUB`（Associated Persons RELSUB）** 中表达。同时，`RELSUB` 数据集的存在本身不应影响研究是否决定收集关系数据，收集与否完全取决于方案需求。
 
-### 1.1 什么时候用
+### 1.1 SDTM 三层关系结构对照
 
-| 场景 | 用 RELSUB？ | 说明 |
-|---|---|---|
-| 母亲与婴儿都是受试者 | 用 | 最典型，`SREL` 写 `MOTHER, BIOLOGICAL` / `CHILD, BIOLOGICAL` |
-| 一对双胞胎都是受试者 | 用 | `SREL` 写 `TWIN, DIZYGOTIC` 或 CT 里的相应值 |
-| 遗传病家系中父子/兄弟姐妹都是受试者 | 用 | 每段关系成对记录 |
-| 受试者与未入组的家属 | **不用** | 用 APRELSUB，或按项目约定不记录 |
-| 受试者与照顾者/伴侣（非受试者） | **不用** | 同上；RELSUB 只限双方都是受试者 |
-| 受试者与器械 | **不用** | 用 DR（Device-Subject Relationships） |
-| 受试者属于哪个池 | **不用** | 用 [[POOLDEF_池定义]]；池成员不是“亲属关系” |
-| 两条记录之间相关 | **不用** | 用 [[RELREC_记录关系]] |
-| 两个样本之间相关 | **不用** | v3.4 用 [[RELSPEC_相关样本_v3.4]] |
+| 层级 | 结构 | 回答的问题 | 典型例子 |
+| --- | --- | --- | --- |
+| **人 — 人** | **`RELSUB`** | 两个**受试者**之间是什么关系 | 母亲与子代、异卵双胞胎 |
+| 样本 — 样本 | [[RELSPEC_相关样本_v3.4]] | 这个样本从哪个样本衍生而来、第几代 | 组织 → 子组织 → DNA |
+| 记录 — 记录 | [[RELREC_记录关系]] | 哪条临床记录与哪条记录相关 | `AE` 与治疗它的 `CM` |
 
-### 1.2 为什么一段关系要写两行
+### 1.2 什么时候用 / 不用
 
-这是 RELSUB 最核心的设计。IG 规定：**两个受试者之间的每一段关系，在 RELSUB 中都要表示为两条方向相反的关系记录**：
+| 场景 | 用 `RELSUB`？ | 说明 / 替代去向 |
+| --- | --- | --- |
+| 母亲与婴儿均为研究受试者 | **用** | 双向 2 行：`MOTHER, BIOLOGICAL` / `CHILD, BIOLOGICAL` |
+| 一对异卵/同卵双胞胎均为受试者 | **用** | 双向 2 行：`TWIN, DIZYGOTIC` 或 CT 对应词条 |
+| 遗传病家系中父子/同胞均为受试者 | **用** | 每段关系各自双向成对记录 |
+| 受试者与未入组的家属/配偶/照顾者 | **不用** | 走 `SDTMIG-AP` 的 `APRELSUB`，或按方案不记录 |
+| 受试者与医疗器械 | **不用** | 使用 `DR`（Device-Subject Relationships） |
+| 标记某受试者属于哪个受试者池 | **不用** | 池成员映射走 [[POOLDEF_池定义]] |
+| 关联两条临床记录（如母子两条 `AE`） | **不用** | 记录级关联走 [[RELREC_记录关系]] |
+| 关联两个生物样本（如等分/提取 DNA） | **不用** | v3.4 样本谱系走 [[RELSPEC_相关样本_v3.4]] |
 
-- 第一条：`USUBJID = A`，`RSUBJID = B`，`SREL` 描述“A 相对于 B 是什么”；
-- 第二条：`USUBJID = B`，`RSUBJID = A`，`SREL` 描述“B 相对于 A 是什么”。
+### 1.3 为什么一段关系必须写 2 行、多段关系分别成对
 
-例如母亲 M 与孩子 C：
+- **双向视角（Assumption 7）**：任何两个受试者之间的每段关系，必须写成方向相反的 **2 条记录**：
+  - 第 1 条：`USUBJID = A`，`RSUBJID = B`，`SREL` = “A 相对于 B 是什么”；
+  - 第 2 条：`USUBJID = B`，`RSUBJID = A`，`SREL` = “B 相对于 A 是什么”。
+  - 好处：以任意受试者作为 `USUBJID` 检索时，均能直接获取其全部关系，无需反向全表扫描。
+- **多段关系（Assumption 8）**：若两个受试者之间存在**不止一段关系**（IG 原例：一位女性既是婴儿的姨妈 *maternal aunt*，又是婴儿的乳母 *wet nurse*），则**每段关系各自写 2 行**（共 4 行），不得合并成一条复合值。
 
-| USUBJID | RSUBJID | SREL |
-|---|---|---|
-| M | C | MOTHER, BIOLOGICAL |
-| C | M | CHILD, BIOLOGICAL |
-
-这两行的 `SREL` 不是“两个不同的关系”，而是**同一段关系的两个视角**。这样做的好处是：任何受试者作为 `USUBJID` 查询时，都能直接看到“他/她与谁有关系、是什么关系”，不需要反向查找。
-
-### 1.3 多个关系要分别成对
-
-IG 还提到：两个受试者之间可能有**不止一段关系**。例如一位女性既是一个婴儿的姨妈（maternal aunt），又是这个婴儿的乳母（wet nurse）。这时每一段关系都要各自写两条记录，不能合并成一条。
-
-> **零基础提示：RELSUB 是“双向通讯录”**
-> 把 RELSUB 想成一本双向通讯录：A 的手机里存了“B 是我弟弟”，B 的手机里也要存“A 是我哥哥”。只存一边，另一边查不到；存成“A 是 B 的哥哥”一条，又无法回答“B 相对于 A 是什么”。所以 RELSUB 的规则是：**一段关系，两条记录，两个视角，方向相反**。写数据时先问自己“这两条记录是不是同一段关系的两个方向”，能省掉大量重复和矛盾。
+> [!tip] 零基础记忆法：RELSUB 是一本“双向通讯录”
+> A 的名片夹里写“B 是我的孩子（视角：我是 `MOTHER, BIOLOGICAL`）”，B 的名片夹里也要写“A 是我的母亲（视角：我是 `CHILD, BIOLOGICAL`）”。只写一边，关系残缺；把 `MOTHER` 和 `CHILD` 误当两段独立关系各写两遍，则会变成 4 行重复。
 
 ---
 
-## 2. 数据集结构
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-| 项目 | 内容 |
-|---|---|
-| 所属类别 | Relationship（关系结构，特殊用途数据集） |
-| SDTMIG 版本 | v3.4（对应 SDTM v2.0），数据集版本 3.4 |
-| 数据集文件 | `relsub.xpt` |
-| 数据集 Label | Related Subjects — Relationships, Version 1.0 |
-| 结构（one record per …） | **One record per relationship per related subject per subject**（每段关系、每个相关受试者、每个主体受试者一行） |
-| Key | `STUDYID + USUBJID + RSUBJID + SREL`（v3.4 结构表）；使用 `POOLID` 时，主体标识键换成 `POOLID`，即 `STUDYID + POOLID + RSUBJID + SREL` |
-| 是否有 `--SEQ` | **没有**。RELSUB 不使用 `RELSUBSEQ` |
-| 典型记录量级 | 关系对数 × 2（每段关系两条方向记录）；多段关系再乘以关系数 |
-| 排序 | 通常按 `USUBJID`、`RSUBJID`、`SREL` |
-| 变量前缀 | **无**。RELSUB 不是 `--` 域，没有 `DOMAIN`、没有 `--DTC` |
-| 一句话判断 | “两个**受试者**之间有收集到的亲属/家庭关系”时才建 RELSUB |
+严格对齐 **SDTMIG v3.4 Section 3.2.1（p.20）** 与 **Section 8.7（p.438）**：
+
+| 元数据属性 | 标准取值 | 备注 |
+| --- | --- | --- |
+| Dataset Name | `RELSUB` | 关系数据集缩写大写 |
+| Filename | `relsub.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Related Subjects` | Section 8.7 标题栏：`Related Subjects — Relationship`（v3.4 已移除域名版本号，不再写 `Version 1.0`） |
+| Class | `RELATIONSHIP` | 特殊用途关系结构 |
+| Structure | `One record per relationship per related subject per subject` | **Section 3.2.1 p.20 & Section 8.7 p.438 原文** |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一 `USUBJID` 可有多段/多个相关受试者关系 |
+| IsReferenceData | `No` | 受试者级关系表 |
+| Primary Keys | `STUDYID, USUBJID, RSUBJID, SREL` | Section 3.2.1 p.20 原文；若某行使用 `POOLID`，主体标识替换为 `POOLID` |
+| 是否有 `DOMAIN` / `--SEQ` | **均没有** | 无 `DOMAIN`、无 `RELSUBSEQ`、无 `--DTC` 日期变量 |
+| 标准变量总数 | **精确 5 个** | **Req 3 / Exp 1 / Perm 1**；**全部 5 个均为 `Char`**（无 `Num` 变量） |
+| 典型记录量级 | 关系对数 × 2 | 若存在多段关系，按独立关系数逐一 × 2 |
+| 建议排序 | `STUDYID, USUBJID, POOLID, RSUBJID, SREL` | 常规无池时按 `STUDYID, USUBJID, RSUBJID, SREL` |
 
 补充说明：
 
-- **RELSUB 没有 `DOMAIN`。** 判断这一行属于哪个数据集，靠文件名 `relsub.xpt`，不是靠 `DOMAIN` 变量。
-- **RELSUB 没有日期变量。** 它记录“关系是什么”，不记录“关系从什么时候开始/什么时候结束”。如果研究需要表达关系变化的时间，RELSUB 本身装不下，需要在 define/cSDRG 中说明，或按项目约定另做处理。
-- **`USUBJID` 是 Exp，不是 Req，但这不代表可以随便空。** 只有在提交了 `POOLID` 且该行用池表达时才空；不提交 `POOLID` 的研究，每行都必须有 `USUBJID`。
+- **没有 `DOMAIN`**：数据集身份由文件名 `relsub.xpt` 与 Define-XML 标识，不要新增 `DOMAIN = "RELSUB"`。
+- **没有日期变量**：`RELSUB` 只记录“是什么关系”，不记录“关系起止时间”。若研究需要描述关系时间变化，应在 `cSDRG` / `Define-XML` 中说明，切勿擅自添加日期列。
+- **`USUBJID` 的 Core 是 `Exp` 而非 `Req`**：唯一允许 `USUBJID` 为空的情形是**该行填写了 `POOLID`**（且项目提交了 `POOLDEF`）。不使用 `POOLID` 的临床研究，每行 `USUBJID` 均必填。
 
 ---
 
-## 3. 变量逐个说明
+## 3. 5 个标准变量全量规范表（Variables Spec 直接抄）
 
-按原文规范表顺序：`STUDYID` → `USUBJID` → `POOLID` → `RSUBJID` → `SREL`。**5 个变量全部列出，`Perm` 变量也不省略。**
+> Excel Spec 直接复制：[RELSUB_Variables_IG34.csv](../11_Spec模板库/RELSUB_Variables_IG34.csv)（UTF-8 with BOM）。
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 关系所属研究的标识 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Exp | 全研究唯一的受试者 ID | 关系的主体受试者；与 `POOLID` 二选一，二者必须有且仅有一个有值 |
-| POOLID | Pool Identifier | Char | Identifier | Perm | 池标识 | 如果主体是一个受试者池，填 `POOLID`；此时 `USUBJID` 必须为空，且 POOLDEF 必须存在 |
-| RSUBJID | Related Subject or Pool Identifier | Char | Identifier | Req | `USUBJID` 或 `POOLID` 的值 | 相关受试者（或相关池）的标识；每一行都必须有值 |
-| SREL | Subject Relationship | Char | Record Qualifier | Req | C100130（RELSUB），如 `MOTHER, BIOLOGICAL`、`CHILD, BIOLOGICAL`、`TWIN, DIZYGOTIC` | 描述 `USUBJID`/`POOLID` 相对于 `RSUBJID` 的关系；必须有值 |
+### 3.1 官方物理顺序 5 变量逐字规范表（IG 3.4 p.438）
 
-### 3.1 `USUBJID` 与 `POOLID` 的二选一
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | CDISC Notes 原文要点与中文释义 |
+| --: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；与 `DM` 及全库所有域完全一致。 |
+| 2 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Exp | Derived | 跨产品所有研究与申报的全局唯一受试者 ID。**`USUBJID` 或 `POOLID` 必须有且仅有一个有值。** |
+| 3 | `POOLID` | Pool Identifier | Char | — | Identifier | Perm | Assigned | 受试者池标识。**若填写 `POOLID`，必须存在覆盖池内每个成员的 `POOLDEF` 记录，且该行 `USUBJID` 必须为空。** |
+| 4 | `RSUBJID` | Related Subject or Pool Identifier | Char | — | Identifier | **Req** | CRF / Derived | 相关受试者或相关池的标识，每行必填；填入相关受试者的 `USUBJID` 或相关池的 `POOLID`。 |
+| 5 | `SREL` | Subject Relationship | Char | `(RELSUB)` | Record Qualifier | **Req** | CRF | 描述主体（`USUBJID` 或 `POOLID`）相对于相关对象（`RSUBJID`）的关系。对应 CDISC CT 代码表 **`RELSUB`（`C100130`）**。 |
 
-IG 的规则很明确：
+> ¹ 在 IG 规范表中，括号 `(...)` 表示绑定 CDISC/NCI 受控术语代码表（Codelist）。
 
-- 如果提交了 `POOLID`，那么在**任何一条记录**中，`USUBJID` 和 `POOLID` **有且仅有一个**有值；
-- 如果研究不使用 `POOLID`，那么**每一条记录**都必须有 `USUBJID`；
-- 如果使用了 `POOLID`，则必须提交 POOLDEF，且池内每个受试者都要有 POOLDEF 记录。
+### 3.2 关键字段详解与原文细节提示
 
-这里的“二选一”是**行级**的，不是“整个数据集只能选一种”。一个研究可以既有受试者-受试者关系（`USUBJID` 有值），又有池-受试者关系（`POOLID` 有值），只要每一行只填一个。
+1. **`USUBJID` 与 `POOLID` 的“行级二选一”互斥规则**
+   - 若项目提交了 `POOLID`，则**任意单行**中 `USUBJID` 与 `POOLID` **有且仅有一个有值**（`XOR` 关系）；
+   - 若项目不使用 `POOLID`，则每行都必须填写 `USUBJID`（且通常无需输出全空的 `POOLID` 列，或按项目约定保留）；
+   - 这种二选一是**行级**的：同一张 `relsub.xpt` 中，允许一部分行是“受试者 ↔ 受试者”（`USUBJID` 非空、`POOLID` 空），另一部分行是“池 ↔ 受试者”（`POOLID` 非空、`USUBJID` 空）。
 
-### 3.2 `RSUBJID` 必须指向真实存在的受试者/池
+2. **`RSUBJID` 的存在性校验（IG 3.4 原文小差异提醒）**
+   - **规范表（p.438）** 描述：`RSUBJID` 可填写相关受试者的 `USUBJID` **或相关池的 `POOLID`**；
+   - **Assumption 5（p.438）** 文本：*"RSUBJID must be a USUBJID value present in the Demographics (DM) domain. RSUBJID must be populated in every record."*
+   - **实务处理**：常规受试者关系中，`RSUBJID` 必须严格 ∈ `DM.USUBJID`（严禁填未入组家属或 `"MOTHER"` 等自由文本）；若项目确实使用池关系，将 `RSUBJID` 填入已在 `POOLDEF` 中定义的 `POOLID`，并在 `cSDRG` 中注明与 Assumption 5 字面表述的对应说明，避免 P21 误判沟通成本。
 
-`RSUBJID` 是 Req，每行必须有值。IG 明确：`RSUBJID` 必须是 DM 域中存在的 `USUBJID` 值（如果指向池，则是已定义的 `POOLID`）。
+3. **`SREL` 的方向与颗粒度不丢失原则**
+   - 始终按 **“`USUBJID`/`POOLID` 是 `RSUBJID` 的什么”** 读表：
+     - `USUBJID = 母亲`、`RSUBJID = 孩子` ⇒ `SREL = "MOTHER, BIOLOGICAL"`
+     - `USUBJID = 孩子`、`RSUBJID = 母亲` ⇒ `SREL = "CHILD, BIOLOGICAL"`
+   - 优先使用 CDISC CT `RELSUB`（`C100130`）的 **Submission Value**（注意全大写与逗号格式）；
+   - **不得丢失颗粒度（Assumption 6）**：若 CT 中无恰当词条，可使用其他术语，但**不得比原始收集的 verbatim 更笼统**。IG 明确举例：原始收集为 `"brother"` 时，**禁止**泛化记录为 `"RELATIVE, FIRST DEGREE"`。
 
-这意味着：
-
-- 不能把“未入组的父亲”写进 `RSUBJID`；
-- 不能写自由文本（如 `MOTHER`、`TWIN SISTER`）当 `RSUBJID`；
-- `RSUBJID` 的值必须能被 DM（或 POOLDEF）解析。
-
-### 3.3 `SREL` 的方向与具体性
-
-`SREL` 描述的是“**主体相对于相关对象**”的关系：
-
-- `USUBJID = 母亲`、`RSUBJID = 孩子` → `SREL = MOTHER, BIOLOGICAL`；
-- `USUBJID = 孩子`、`RSUBJID = 母亲` → `SREL = CHILD, BIOLOGICAL`。
-
-IG 对 `SREL` 有两条重要要求：
-
-1. **优先使用 CDISC 受控术语 codelist RELSUB 中的值**；
-2. 如果没有合适的词，可以用其他词，但 **`SREL` 不能比原始收集的 verbatim 更笼统**。IG 举例：如果收集到的是 “brother”，就不应该只写 `RELATIVE, FIRST DEGREE`；后者比“兄弟”更模糊，会丢失信息。
-
-### 3.4 特别说明：RELSUB、RELSTR、RELSTRCD 不是本域的变量
-
-有些资料或项目模板里会出现 `RELSUB`、`RELSTR`、`RELSTRCD` 这样的变量名。需要明确：**SDTMIG v3.4 的 RELSUB 数据集只有 5 个变量**（`STUDYID`、`USUBJID`、`POOLID`、`RSUBJID`、`SREL`），关系值统一放在 `SREL`。
-
-- `RELSUB` 是**数据集名**，不是变量名；
-- `RELSTR`/`RELSTRCD` 不是 v3.4 RELSUB 的变量；
-- 看到这类写法，先回 v3.4 原表核对，不要照抄进 define。
-
-如果你需要记录“关系的强度/类型”等额外信息，应判断它是否属于标准 `SREL` 的取值；不属于的话，按项目约定用 SUPP 或 cSDRG 说明，而不是擅自给 RELSUB 加列。
+4. **常见误传的非标变量（切勿照抄进 Spec）**
+   - `RELSUB` 是**数据集名**，不是变量名；
+   - `RELSTR`、`RELSTRCD`、`RELDTC` 均**不属于** SDTMIG v3.4 的 `RELSUB` 变量。
+   - 若确有关系补充属性，应评估是否通过 [[SUPP_补充限定]]（`SUPPRELSUB`——注意部分工具对无 `DOMAIN` 的关系表支持有限，实务上优先在 `cSDRG` 或 [[CO_评论]] 说明）承载，切勿擅自加列。
 
 ---
 
-## 4. 关键派生规则
+## 4. 8 条 Assumptions 官方要点与实战解读（IG 3.4 p.438）
 
-1. **只有双方都是受试者才进 RELSUB**：受试者与未入组家属的关系不属于 RELSUB；IG 明确这种情况只能在 APRELSUB 中表达。
-
-2. **一段关系两条记录**：每段关系必须写成方向相反的两条记录，`USUBJID`/`RSUBJID` 互换，`SREL` 分别描述两个视角。只写一条，关系不完整。
-
-3. **两条记录的 `SREL` 是“同一关系的两个视角”**：例如 `MOTHER, BIOLOGICAL` 与 `CHILD, BIOLOGICAL`，不是两个不同的关系；不要把它们当成两段独立关系再各写两条，导致四条重复记录。
-
-4. **`RSUBJID` 必须是 DM 中的 `USUBJID`（或已定义的 `POOLID`）**：不能指向未入组者、不能写自由文本、不能指向不存在的受试者。
-
-5. **`USUBJID` 与 `POOLID` 行级二选一**：提交了 `POOLID` 时，每行必须有且仅有一个有值；不提交 `POOLID` 时，每行必须有 `USUBJID`。
-
-6. **使用 `POOLID` 必须提交 POOLDEF**：且池内每个受试者都要有 POOLDEF 记录；否则 RELSUB 的池关系无法解析。
-
-7. **多段关系分别成对**：两个受试者之间有多段关系（如姨妈 + 乳母）时，每段关系各自两条记录；不要合并成一条复合 `SREL`。
-
-8. **`SREL` 优先用 CT**：能从 `(RELSUB)` 找到合适值就用；没有合适值可用其他词，但不能比原始收集更笼统（不能把 “brother” 写成 `RELATIVE, FIRST DEGREE`）。
-
-9. **关系是“收集到的”**：不要根据姓氏、地址、出生日期去推断亲属关系；RELSUB 只记录 CRF 上收集到的关系。
-
-10. **不表达“没有关系”**：两个受试者没有关系，就是不写；不要写一行 `SREL = UNRELATED` 来表示“无关”（除非 CT 明确允许且业务确有意义）。
-
-11. **关系变化要有说明**：RELSUB 没有日期变量，不能表达“何时成为母子/何时解除关系”。如果研究需要时间维度，需在 define/cSDRG 中说明处理方式，不要擅自加日期列。
-
-12. **与 DM 的一致性**：母子关系的双方在 DM 中的 `SEX`、`BRTHDTC`、`AGE` 应能相互印证；双胞胎的 `BRTHDTC` 通常相同或非常接近。P21/审阅者会做这类一致性检查。
-
-13. **不要把 RELSUB 当 RELREC 用**：RELSUB 是“受试者—受试者”，RELREC 是“记录—记录”。母亲的一条 AE 与孩子的一条 AE 相关，用 RELREC；母亲与孩子本人的关系，用 RELSUB。
-
-14. **不要把 RELSUB 当 POOLDEF 用**：池成员不是亲属关系；池用 POOLDEF，亲属关系用 RELSUB。两者可以在同一研究中并存，但语义不能混。
+| # | IG 3.4 Assumption 原文核心 | 实战落地要求 |
+| --: | --- | --- |
+| 1 | 仅表示**双方均为研究受试者**之间的关系；非受试者关系禁止入 `RELSUB`，只能报告在 `APRELSUB`；是否收集由研究需求决定 | 建表前先做 `DM` 人员交集过滤，非受试者分流至 `SDTMIG-AP` |
+| 2 | `POOLID` 起源于非临床研究（动物组/笼），因人用临床试验确有必要时亦可使用而保留；**提交 `POOLID` 则必交 `POOLDEF`** | 人用试验若无受试者池，直接不用 `POOLID`；一旦使用则硬绑定 `POOLDEF` |
+| 3 | 若提交 `POOLID`，则在任何一行记录中，`USUBJID` 与 `POOLID` **有且仅有一个**有值 | 编程断言：`missing(USUBJID) + missing(POOLID) = 1` |
+| 4 | 若研究不使用 `POOLID`，则每行记录的 `USUBJID` 必须有值 | 编程断言：无池时 `not missing(USUBJID)` |
+| 5 | `RSUBJID` 必须是 `DM` 域中存在的 `USUBJID`，且每行必填 | 与 `DM` 做左连接校验（有池时联合 `POOLDEF.POOLID` 校验，见 3.2） |
+| 6 | `SREL` 尽量取自 CT codelist `RELSUB`；无合适词时可用其他词，但**不能比原始 verbatim 更笼统**（如 `"brother"` ≠ `"RELATIVE, FIRST DEGREE"`） | 映射表保留 1:1 语义精度，超 CT 词条写入 `Define-XML` 扩展项与 `cSDRG` |
+| 7 | 2 个受试者之间的每段关系必须用 **2 条方向相反的记录**表达，`SREL` 分别从各自视角描述同一关系 | 从单向源表生成 `relsub.xpt` 时，使用双向映射字典成对输出 |
+| 8 | 收集到的所有关系均应记录；若 2 人之间存在多段关系（如姨妈 + 乳母），则**每段关系各写 2 条记录** | 严禁按 `(USUBJID, RSUBJID)` 粗暴去重，去重键须含 `SREL` |
 
 ---
 
 ## 5. 与其他域的关系
 
-- **与 [[DM_人口学]]**：`USUBJID` 和 `RSUBJID` 都必须能在 DM 中找到；DM 的 `SEX`、`BRTHDTC`、`AGE` 是校验 RELSUB 关系合理性的依据。母亲应为 `F`，孩子应有合理的出生日期。
-- **与 [[POOLDEF_池定义]]**：RELSUB 的 `USUBJID`/`POOLID` 二选一；如果 RELSUB 使用 `POOLID`，POOLDEF 必须存在，且池内成员完整。POOLDEF 只说明“池里有谁”，RELSUB 说明“谁与谁是什么关系”。
-- **与 [[RELREC_记录关系]]**：RELSUB 是受试者级关系，RELREC 是记录级关系。两者可以同时存在：母亲与孩子是 RELSUB 关系；母亲的一条 AE 与孩子的一条 AE 相关，是 RELREC 关系。
-- **与 [[RELSPEC_相关样本_v3.4]]**：RELSUB 是“人—人”，RELSPEC 是“样本—样本”。母婴研究里，母亲和孩子的样本各自独立；不要把样本关系写进 RELSUB。
-- **与 [[GF_基因组学发现]]**：家系/遗传病研究常同时提交 RELSUB 与 GF；RELSUB 说明“谁与谁是亲属”，GF 说明“各自的基因组发现是什么”，两者互补但不能互相替代。
-- **与 [[BS_生物样本发现]] / [[BE_生物样本事件]]**：受试者的样本采集、处理事件与样本发现分别进 BE/BS；RELSUB 仍只记录人与人的关系，不承载样本信息。
-- **与 [[SUPP_补充限定]]**：RELSUB 只有 5 个标准变量；如果确实有非标的关系属性需要记录，按项目约定用 SUPP 或 cSDRG 说明，不要擅自加列。大多数情况下，`SREL` 的 CT 已经足够表达关系。
-- **与 APRELSUB**：受试者与**非受试者**（如未入组的家属、照顾者）的关系，不能用 RELSUB，只能用 APRELSUB。两者的区别是“对方是不是研究受试者”，不是“关系亲不亲”。
-- **与 [[AE_不良事件]] / [[DS_处置]]**：母婴研究中，母亲与婴儿的 AE、DS 可能相关；但 RELSUB 只记录“母子关系”本身，不记录 AE 的因果或处置。AE 之间的关系用 RELREC，AE 的因果判断用 `AEREL`。
-- **与 [[CO_评论]]**：关于关系的自由文本说明（如“双胞胎，但出生日期记录不一致”）应放 CO，不要塞进 RELSUB。
+- **[[DM_人口学]]**：`USUBJID`（无池时）与 `RSUBJID` 均须在 `DM` 中存在；`DM.SEX`、`BRTHDTC`、`AGE` 是校验关系合理性的核心依据（如生母应为 `F` 且早于子女出生，双胞胎出生日期通常一致）。
+- **[[POOLDEF_池定义]]**：`RELSUB` 行级使用 `POOLID` 时，必须提交 `POOLDEF` 且列出该池全部成员。`POOLDEF` 回答“池里有谁”，`RELSUB` 回答“谁与谁是什么关系”。
+- **[[RELREC_记录关系]]**：`RELSUB` 是“人—人”关系，`RELREC` 是“记录—记录”关系。母婴研究中，母亲与孩子的血缘关系进 `RELSUB`，母亲某条 `AE` 与孩子某条 `AE` 的临床关联进 `RELREC`。
+- **[[RELSPEC_相关样本_v3.4]]**：`RELSUB` 是“人—人”，`RELSPEC` 是“样本—样本”，两者互不替代。
+- **[[GF_基因组学发现]]**：家系/遗传学研究通常并交 `RELSUB` 与 `GF`（或配合 `BE`/`BS`），`RELSUB` 提供家系拓扑，`GF` 提供各自测序/变异结果。
+- **[[SUPP_补充限定]] / [[CO_评论]]**：对关系存在特殊说明或疑问时（如“报告为双胞胎但出生日期差 1 天”），优先在 `CO` 或 `cSDRG` 说明，不给 `RELSUB` 加非标列。
+- **`APRELSUB`（`SDTMIG-AP`）**：唯一判断标准是**对方是不是本研究受试者**——是则 `RELSUB`，否则 `APRELSUB`。
+- **[[AE_不良事件]] / [[DS_处置]]**：`RELSUB` 不记录因果判断（`AEREL`）或事件处置，仅承载受试者间关系。
 
 ---
 
 ## 6. 完整示例记录
 
-下面用 `ABC-001` 研究中的一位母亲和一对异卵双胞胎演示：母亲 `ABC-001-001`，孩子 `ABC-001-002`、`ABC-001-003`。三人在 DM 中都有记录。
+### 6.1 示例 1：IG 3.4 官方案例 `HEM021`（p.439，完整 6 行）
 
-### 6.1 先看 DM（节选）
+血友病研究 `HEM021` 纳入了一位母亲（`HEM021-001`）和她的一对异卵双胞胎儿子（`HEM021-002`、`HEM021-003`）。原文省略了示例不需要的部分 `Exp`/`Req` 变量。
+
+**`dm.xpt`（节选）**
 
 | Row | STUDYID | DOMAIN | USUBJID | BRTHDTC | AGE | AGEU | SEX |
-|---|---|---|---|---|---|---|---|
-| 1 | ABC-001 | DM | ABC-001-001 | 1985-05-16 | 39 | YEARS | F |
-| 2 | ABC-001 | DM | ABC-001-002 | 2024-04-12 | 0 | YEARS | M |
-| 3 | ABC-001 | DM | ABC-001-003 | 2024-04-12 | 0 | YEARS | M |
+| --: | --- | --- | --- | --- | --: | --- | --- |
+| 1 | HEM021 | DM | HEM021-001 | 1941-05-16 | 60 | YEARS | F |
+| 2 | HEM021 | DM | HEM021-002 | 1965-04-12 | 35 | YEARS | M |
+| 3 | HEM021 | DM | HEM021-003 | 1965-04-12 | 35 | YEARS | M |
 
-### 6.2 `relsub.xpt`
+**`relsub.xpt`（完整 6 行）**
 
-这个例子在演示：母亲与两个孩子各有一段关系，每段关系两条方向记录；两个孩子之间还有一段双胞胎关系，同样两条方向记录。
+| Row | STUDYID | USUBJID | RSUBJID | SREL |
+| --: | --- | --- | --- | --- |
+| 1 | HEM021 | HEM021-001 | HEM021-002 | MOTHER, BIOLOGICAL |
+| 2 | HEM021 | HEM021-001 | HEM021-003 | MOTHER, BIOLOGICAL |
+| 3 | HEM021 | HEM021-002 | HEM021-001 | CHILD, BIOLOGICAL |
+| 4 | HEM021 | HEM021-002 | HEM021-003 | TWIN, DIZYGOTIC |
+| 5 | HEM021 | HEM021-003 | HEM021-001 | CHILD, BIOLOGICAL |
+| 6 | HEM021 | HEM021-003 | HEM021-002 | TWIN, DIZYGOTIC |
+
+逐行解读：
+
+- **第 1 行与第 3 行**（母子关系 1）：母亲 `001` 对长子 `002` 为 `MOTHER, BIOLOGICAL`，反向 `002` 对 `001` 为 `CHILD, BIOLOGICAL`；
+- **第 2 行与第 5 行**（母子关系 2）：母亲 `001` 对次子 `003` 为 `MOTHER, BIOLOGICAL`，反向 `003` 对 `001` 为 `CHILD, BIOLOGICAL`；
+- **第 4 行与第 6 行**（双胞胎关系）：`002` 与 `003` 互为 `TWIN, DIZYGOTIC`；
+- 共 **3 段关系 × 2 行 = 6 行**；本研究不使用受试者池，因此规范表中的 `POOLID` 未展示（或全空）。
+- **版本核实说明**：IG 3.4 原文 p.439 已正确拼写为 **`TWIN, DIZYGOTIC`**（早期版本文档中曾有 `DIZOGOTIC` 笔误，3.4 申报请务必以最新 CDISC CT `C100130` 的 Submission Value 为准）。
+
+### 6.2 示例 2（教学扩充）：两位受试者存在多段关系（Assumption 8）
+
+假设研究 `ABC-002` 中，`ABC-002-010`（成年女性）既是入组婴儿 `ABC-002-011` 的姨妈，又是其乳母。两段关系必须**各自写 2 行，共 4 行**：
+
+| Row | STUDYID | USUBJID | RSUBJID | SREL | 说明 |
+| --: | --- | --- | --- | --- | --- |
+| 1 | ABC-002 | ABC-002-010 | ABC-002-011 | AUNT, MATERNAL | 关系 1 正向（示意值，提交前核对 CT） |
+| 2 | ABC-002 | ABC-002-011 | ABC-002-010 | NEPHEW OR NIECE | 关系 1 反向（按实际性别取更具体词条） |
+| 3 | ABC-002 | ABC-002-010 | ABC-002-011 | WET NURSE | 关系 2 正向（CT 无对应时保留具体词） |
+| 4 | ABC-002 | ABC-002-011 | ABC-002-010 | INFANT, BREASTFED | 关系 2 反向（示意图；不得丢颗粒度） |
+
+> 实战提示：涉及非 CT 扩展词条时，须在 `Define-XML` 中将 codelist 设为可扩展或按规定说明，并在 `cSDRG` 逐条列明对应 verbatim 与理由。
+
+### 6.3 示例 3（教学扩充）：涉及受试者池 `POOLID` 的双向写法
+
+若 `HEM021-002` 与 `HEM021-003` 组成池 `POOL-TWIN-01`（`POOLDEF` 已定义 2 名成员），并需记录该池与母亲 `HEM021-001` 的关系：
 
 | Row | STUDYID | USUBJID | POOLID | RSUBJID | SREL |
-|---|---|---|---|---|---|
-| 1 | ABC-001 | ABC-001-001 | | ABC-001-002 | MOTHER, BIOLOGICAL |
-| 2 | ABC-001 | ABC-001-001 | | ABC-001-003 | MOTHER, BIOLOGICAL |
-| 3 | ABC-001 | ABC-001-002 | | ABC-001-001 | CHILD, BIOLOGICAL |
-| 4 | ABC-001 | ABC-001-002 | | ABC-001-003 | TWIN, DIZYGOTIC |
-| 5 | ABC-001 | ABC-001-003 | | ABC-001-001 | CHILD, BIOLOGICAL |
-| 6 | ABC-001 | ABC-001-003 | | ABC-001-002 | TWIN, DIZYGOTIC |
+| --: | --- | --- | --- | --- | --- |
+| 1 | HEM021 | | POOL-TWIN-01 | HEM021-001 | CHILD, BIOLOGICAL |
+| 2 | HEM021 | HEM021-001 | | POOL-TWIN-01 | MOTHER, BIOLOGICAL |
 
-读法：
-
-- 第 1 行与第 3 行是一对：母亲看孩子是 `MOTHER, BIOLOGICAL`，孩子看母亲是 `CHILD, BIOLOGICAL`。
-- 第 2 行与第 5 行是一对：母亲与第二个孩子的关系。
-- 第 4 行与第 6 行是一对：两个孩子之间的双胞胎关系，互相都是 `TWIN, DIZYGOTIC`。
-- 一共 3 段关系（母子 ×2、双胞胎 ×1），每段 2 行，共 6 行。
-- `POOLID` 全空，说明这个研究没有用池来表达这些关系。
-
-> 说明：SDTMIG 原例（v3.3 沿用至 v3.4）中 `TWIN, DIZOGOTIC` 的拼写为原文示例写法；提交时应以项目所用 CDISC CT 包中的 Submission Value 为准（通常为 `TWIN, DIZYGOTIC`），不要照抄示例拼写。
-
-### 6.3 如果关系涉及池
-
-假设 `ABC-001-002` 和 `ABC-001-003` 被定义为一个池 `POOL-TWIN-01`，且研究要表达“这个池与母亲的关系”，则可以写成：
-
-| Row | STUDYID | USUBJID | POOLID | RSUBJID | SREL |
-|---|---|---|---|---|---|
-| 1 | ABC-001 | | POOL-TWIN-01 | ABC-001-001 | CHILD, BIOLOGICAL |
-| 2 | ABC-001 | ABC-001-001 | | POOL-TWIN-01 | MOTHER, BIOLOGICAL |
-
-这要求 POOLDEF 中 `POOL-TWIN-01` 有 `ABC-001-002`、`ABC-001-003` 两条成员记录。注意每行仍然只有一个主体标识有值：第 1 行是 `POOLID`，第 2 行是 `USUBJID`。
+注意：每行 `USUBJID` 与 `POOLID` 均严格二选一；第 1 行主体是池（`USUBJID` 空），第 2 行主体是母亲（`POOLID` 空）。
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 7. SAS 实战生成与完整性校验模板
 
-1. **只写一条方向记录**：母亲→孩子写了，孩子→母亲没写。P21 常见提示大意是“RELSUB 关系不完整/单向”。RELSUB 要求成对。
+以下脚本演示如何从“单向原始关系采集表”**成对生成双向 `relsub.xpt`**，并执行全量勾稽自检（适用于无池常规人用研究；有池时扩展 `POOLDEF` 联合校验即可）：
 
-2. **把两条方向记录当成两段关系，又各写两条**：结果出现四条重复记录。应理解 `MOTHER`/`CHILD` 是同一段关系的两个视角，不是两段关系。
+```sas
+/*====================================================================
+ * 功能：由单向受试者关系源表生成双向 RELSUB 并完成核心 QC 校验
+ * 适用：SDTMIG v3.4 Section 8.7（常规人用试验，无 POOLID）
+ *====================================================================*/
 
-3. **`RSUBJID` 不在 DM 中**：写了一个未入组的家属，或拼写错误。`RSUBJID` 必须是 DM 中真实存在的 `USUBJID`（或已定义的 `POOLID`）。
+/* 1. 模拟原始单向关系表（仅记录了主体 A -> 对象 B 的一个方向） */
+data work.raw_rel;
+    length STUDYID $20 USUBJID $40 RSUBJID $40 SREL_FWD $40 SREL_REV $40;
+    infile datalines dlm='|' truncover;
+    input STUDYID $ USUBJID $ RSUBJID $ SREL_FWD :$40. SREL_REV :$40.;
+    datalines;
+HEM021|HEM021-001|HEM021-002|MOTHER, BIOLOGICAL|CHILD, BIOLOGICAL
+HEM021|HEM021-001|HEM021-003|MOTHER, BIOLOGICAL|CHILD, BIOLOGICAL
+HEM021|HEM021-002|HEM021-003|TWIN, DIZYGOTIC|TWIN, DIZYGOTIC
+;
+run;
 
-4. **`USUBJID` 与 `POOLID` 同时有值**：提交了 `POOLID` 的研究里，某行既填 `USUBJID` 又填 `POOLID`。行级二选一，必须有且仅有一个有值。
+/* 2. 展开双向成对记录（每段关系输出 2 行，保留全部独立关系） */
+data work.relsub_pre;
+    set work.raw_rel;
+    length SREL $40 _tmp_id $40;
 
-5. **用了 `POOLID` 但没有 POOLDEF**：RELSUB 的池关系无法解析。必须提交 POOLDEF，且池内每个成员都有记录。
+    /* 方向 1：A -> B */
+    SREL = strip(SREL_FWD);
+    output;
 
-6. **`SREL` 为空**：`SREL` 是 Req，不能空。关系值必须明确写出。
+    /* 方向 2：B -> A（互换主体与相关对象，写入反向视角 SREL） */
+    _tmp_id = USUBJID;
+    USUBJID = RSUBJID;
+    RSUBJID = _tmp_id;
+    SREL    = strip(SREL_REV);
+    output;
 
-7. **`SREL` 用了 Decode 值或自由文本**：例如 `Mother`、`biological mother`、`mom`。应使用 CT 的 Submission Value（如 `MOTHER, BIOLOGICAL`），大小写和逗号都要一致。
+    keep STUDYID USUBJID RSUBJID SREL;
+run;
 
-8. **`SREL` 比原始收集更笼统**：收集到 “brother”，却写 `RELATIVE, FIRST DEGREE`。IG 明确不允许这样降级；应尽量保留具体关系。
+/* 3. 按主键去重并排序输出（注意去重键含 SREL，避免误删多段关系） */
+proc sort data=work.relsub_pre
+          out=sdtm.relsub(label="Related Subjects")
+          nodupkey;
+    by STUDYID USUBJID RSUBJID SREL;
+run;
 
-9. **把非受试者写进 RELSUB**：受试者与未入组配偶/孩子的关系。应使用 APRELSUB，或按项目约定不记录。
+/* 4. 核心 QC 校验 */
+/* 4.1 校验 USUBJID 与 RSUBJID 均存在于 DM，且排除自引用（A -> A） */
+proc sql;
+    title "QC-1: RELSUB 中不在 DM 或自引用的异常记录";
+    select a.*
+    from sdtm.relsub a
+    left join sdtm.dm b on a.STUDYID = b.STUDYID and a.USUBJID = b.USUBJID
+    left join sdtm.dm c on a.STUDYID = c.STUDYID and a.RSUBJID = c.USUBJID
+    where missing(b.USUBJID) or missing(c.USUBJID) or a.USUBJID = a.RSUBJID;
 
-10. **把池成员当亲属关系**：为了说明“这几个人属于同一池”，在 RELSUB 里写 `SREL = POOL MEMBER`。池成员用 POOLDEF，不是 RELSUB。
+    /* 4.2 校验双向完整性：每条 (A -> B) 必须存在对应的 (B -> A) 记录 */
+    title "QC-2: 缺少反向配对记录的单向关系";
+    select a.*
+    from sdtm.relsub a
+    left join sdtm.relsub b
+        on a.STUDYID = b.STUDYID
+       and a.USUBJID = b.RSUBJID
+       and a.RSUBJID = b.USUBJID
+    where missing(b.USUBJID);
 
-11. **关系与 DM 矛盾**：母亲 `SEX = M`，或孩子的 `BRTHDTC` 晚于母亲；双胞胎 `BRTHDTC` 相差几年。审阅者会质疑数据质量。
+    /* 4.3 校验母子/双胞胎与 DM 性别及出生日期逻辑一致性 */
+    title "QC-3: 与 DM.SEX 或 DM.BRTHDTC 可能矛盾的亲属关系";
+    select a.USUBJID, a.RSUBJID, a.SREL,
+           b.SEX as SUBJ_SEX, b.BRTHDTC as SUBJ_BRTH,
+           c.SEX as RSUBJ_SEX, c.BRTHDTC as RSUBJ_BRTH
+    from sdtm.relsub a
+    inner join sdtm.dm b on a.STUDYID = b.STUDYID and a.USUBJID = b.USUBJID
+    inner join sdtm.dm c on a.STUDYID = c.STUDYID and a.RSUBJID = c.USUBJID
+    where (index(upcase(a.SREL), 'MOTHER') > 0 and (b.SEX ne 'F' or (not missing(b.BRTHDTC) and not missing(c.BRTHDTC) and b.BRTHDTC >= c.BRTHDTC)))
+       or (index(upcase(a.SREL), 'FATHER') > 0 and (b.SEX ne 'M' or (not missing(b.BRTHDTC) and not missing(c.BRTHDTC) and b.BRTHDTC >= c.BRTHDTC)))
+       or (index(upcase(a.SREL), 'TWIN')   > 0 and not missing(b.BRTHDTC) and not missing(c.BRTHDTC) and b.BRTHDTC ne c.BRTHDTC);
+quit;
+title;
+```
 
-12. **多段关系合并成一条**：一个人既是姨妈又是乳母，却只写一条 `SREL = AUNT`。每段关系应各自成对记录。
-
-13. **把 RELSUB 当 RELREC 用**：用 RELSUB 连接母亲的一条 AE 与孩子的一条 AE。RELSUB 只记录“人—人”的关系；记录关系用 RELREC。
-
-14. **擅自给 RELSUB 加变量**：加 `RELSTR`、`RELSTRCD`、`RELDTC` 等。v3.4 RELSUB 只有 5 个变量；额外信息应通过 SUPP 或 cSDRG 说明。
-
-15. **`STUDYID` 与 DM 不一致**：RELSUB 的 `STUDYID` 写成 `ABC-001`，DM 写成 `ABC001`。所有域的 `STUDYID` 必须逐字符一致。
+> 若研究使用了 `POOLID`，请在校验 4.1 中放宽 `USUBJID` 与 `POOLID` 的联合检查，并增加断言：`where (missing(USUBJID) + missing(POOLID)) ne 1;` 以确保行级互斥；同时校验所有非空 `POOLID`（及池型 `RSUBJID`）均存在于 `POOLDEF`。
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 8. 跨表一致性勾稽矩阵
 
-**v3.4 基线**：本域在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 Relationship 类特殊用途结构，结构为 “One record per relationship per related subject per subject”，Key 为 `STUDYID + USUBJID + RSUBJID + SREL`，共 5 个变量（`STUDYID`、`USUBJID`、`POOLID`、`RSUBJID`、`SREL`），`SREL` 取 C100130（RELSUB）受控术语。
+| 勾稽规则 | QC 必查项 |
+| --- | --- |
+| **主键唯一** | `STUDYID + USUBJID + RSUBJID + SREL` 唯一（有池时为 `STUDYID + POOLID + RSUBJID + SREL`）。 |
+| **双向成对** | 对任何两主体 `(A, B)`，正向记录条数必须等于反向记录条数（且 `SREL` 语义互逆）。 |
+| **无自引用** | `USUBJID ne RSUBJID`（且 `POOLID ne RSUBJID`）。 |
+| **受试者存在性** | 所有非空 `USUBJID` 及非池 `RSUBJID` 均须 ∈ `DM.USUBJID`。 |
+| **池依赖闭环** | 若出现 `POOLID`，每行 `USUBJID`/`POOLID` 必有且仅有一个非空；且 `POOLDEF` 必须提交并覆盖全部成员。 |
+| **人口学合理性** | `MOTHER`/`FATHER` 性别与 `DM.SEX` 相符、出生日期早于 `CHILD`；双胞胎 `BRTHDTC` 通常一致或相近（差异需解释）。 |
 
-| 变化 | v3.3 | v3.4 | 影响 |
-|---|---|---|---|
-| 新增变量 | — | — | 无 |
-| 删除变量 | — | — | 无 |
-| 角色/Core | Identifier 4 + Record Qualifier 1 | 同左 | 无变化 |
-| 结构/Key | 5 变量，一段关系两条方向记录 | 同左 | 无结构变化 |
-| CT/版本声明 | `SREL` 使用 RELSUB codelist（C100130） | 同一 RELSUB codelist，CT 版本更新（亲属关系词条可能新增/修订） | 升级时逐条核对 `SREL` 的 Submission Value |
+---
 
-**从 3.3 升级到 3.4 的动作**：变量与结构不变，重点是核对 `SREL` 是否仍在最新 RELSUB codelist 中、`POOLID` 规则是否与 v3.4 的 POOLDEF 一致，并把 define 中的 SDTMIG 版本声明改为 3.4。APRELSUB 在 v3.4 仍存在，非受试者关系继续走 APRELSUB，不要混入 RELSUB。
+## 9. 常见错误清单 + Pinnacle 21 对照与 cSDRG 话术模板
+
+| 典型错误 / P21 提示方向 | 常见触发原因 | 处理方式 / cSDRG 话术 |
+| --- | --- | --- |
+| 仅写单向记录（缺反向配对） | 漏掉 Assumption 7 双向生成逻辑 | **真错，必改**。成对补充反向记录与对应视角 `SREL`。 |
+| `MOTHER`/`CHILD` 各写 2 遍导致 4 行 | 把一对关系的两个视角误当两段独立关系 | **真错，必改**。一段关系仅 2 行，A→B 与 B→A 各 1 行。 |
+| `RSUBJID` 不在 `DM` 中 | 误将未入组家属写入 `RELSUB` 或拼写错误 | **真错，必改**。非受试者关系移至 `APRELSUB`；核对 ID 拼写。 |
+| `USUBJID` 与 `POOLID` 同时有值或全空 | 违反行级互斥规则 | **真错，必改**。确保每行有且仅有一个有值。 |
+| 使用 `POOLID` 但未提交 `POOLDEF` | 遗漏硬性配套表 | **真错，必改**。补交完整 `POOLDEF` 并核对所有成员。 |
+| `SREL` 含非 CT 值 / Decode 值 / 自由文本 | 写了 `"Mother"` 或 `"mom"`，或将 `"brother"` 泛化为 `"RELATIVE, FIRST DEGREE"` | 若属拼写/泛化，**必改**；若 CT 确无对应词条而保留具体词，在 cSDRG 说明：*"No exact term exists in CDISC CT codelist RELSUB (C100130) for collected verbatim '[verbatim]'. Per SDTMIG v3.4 Section 8.7 Assumption 6, a more specific custom term '[SREL]' was retained rather than generalizing to a less specific CT term."* |
+| 多段关系被去重/合并成 1 对 | 按 `(USUBJID, RSUBJID)` 误删 | **真错，必改**。去重键须包含 `SREL`，每段关系独立成对输出。 |
+| 与 `DM` 性别/出生日期矛盾 | 录入笔误（如双胞胎日期差 1 天或父母 `SEX` 错填） | 回查 CRF 确认；若为原始采集真实情况，保留并在 cSDRG 解释。 |
+| 擅自加 `RELSTR`/`RELSTRCD`/`RELDTC` | 误抄非标模板 | **真错，必改**。严格保留 5 个标准变量。 |
+| `POOLID` 填入 `RSUBJID` 触发 `RSUBJID` 不在 `DM` 提示 | IG Assumption 5 字面仅写 `DM.USUBJID` | 若确为合法池关系，核实 `POOLDEF` 完整后在 cSDRG 说明：*"Per the RELSUB Specification table (SDTMIG v3.4 Section 8.7, p.438), RSUBJID is populated with POOLID for pool-level relationships defined in POOLDEF."* |
+
+---
+
+## 10. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E p.453）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
+| --- | --- | --- | --- |
+| 变量数量与名称 | 5 个（`STUDYID, USUBJID, POOLID, RSUBJID, SREL`） | 同左，无增删 | 无需增减列 |
+| Core / Role / Type | Req 3 / Exp 1 / Perm 1；全 `Char` | 同左 | 无变化 |
+| 域名版本号 | 带有域级版本号（如 v1.0） | **移除域名版本号**（Appendix E Section 2.5 p.453） | `Define-XML` 移除 `Version 1.0` 描述 |
+| `SREL` 受控术语 | `RELSUB`（`C100130`） | 同一 codelist，CT 随版本更新 | 升级时逐条复核 Submission Value |
+| 官方示例拼写 | 曾出现 `TWIN, DIZOGOTIC` 笔误 | p.439 已修正为 **`TWIN, DIZYGOTIC`** | 核对生产数据拼写无误 |
+| 版本声明 | `SDTMIG 3.3` | **`SDTMIG 3.4` / `SDTM 2.0`** | 更新 `TS`（`SDTIGVER`）与 `Define-XML` |
+
+---
+
+## 11. 原文页码速查与进阶自测题
+
+### 11.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+| --- | --- |
+| Section 2.7 `POOLID` 在人用临床试验中的允许说明 | 16 |
+| Section 3.2.1 `RELSUB` 数据集级元数据与 Primary Keys | 20 |
+| Section 8.7 `RELSUB` 概述与背景 | 437 |
+| Section 8.7 `RELSUB` 5 变量规范表与 Assumptions 1–8 | 438 |
+| Section 8.7 Example 1（`HEM021`，`dm.xpt` 3 行 + `relsub.xpt` 6 行） | 439 |
+| Appendix E（移除域级版本号等总体修订） | 452–453 |
+
+### 11.2 进阶自测题（6 题，点击展开答案）
+
+> [!question]- 题 1：某研究纳入了患病母亲（已入组）及其照顾者丈夫（未入组），两人夫妻关系能否写进 `RELSUB`？
+> **不能。** Section 8.7 Assumption 1 明确 `RELSUB` 仅限**双方均为研究受试者**之间的关系。受试者与非受试者之间的关系只能写入 `SDTMIG-AP` 的 **`APRELSUB`**。
+
+> [!question]- 题 2：`RELSUB` 有几个标准变量？其中是否有 `DOMAIN`、`RELSUBSEQ` 或日期变量？
+> 精确 **5 个**（全为 `Char`）：`STUDYID`、`USUBJID`、`POOLID`、`RSUBJID`、`SREL`。**没有** `DOMAIN`、**没有** `RELSUBSEQ`、**没有**日期变量。
+
+> [!question]- 题 3：一对双胞胎和他们的母亲都已入组（类似官方案例 `HEM021`），`relsub.xpt` 至少应有几行？为什么？
+> **6 行**。一共存在 3 段关系（母亲-长子、母亲-次子、长子-次子），根据 Assumption 7 每段关系须双向成对写 2 行，3 × 2 = 6 行。
+
+> [!question]- 题 4：如果两位受试者之间存在两段独立关系（例如既是姨妈又是乳母），该怎么表示？SAS 去重时应注意什么？
+> **每段关系各自成对写 2 行，共 4 行**（Assumption 8），不得合并成一条复合值。SAS 去重键必须包含 `SREL`（`STUDYID USUBJID RSUBJID SREL`），严禁只按 `(STUDYID, USUBJID, RSUBJID)` 去重。
+
+> [!question]- 题 5：CRF 收集到的亲属关系 verbatim 为 `"brother"`，若一时查不到具体词条，能否先写 `SREL = "RELATIVE, FIRST DEGREE"`？
+> **不能。** Assumption 6 明确禁止 `SREL` 比原始收集的 verbatim 更笼统，并以 `"brother"` → `"RELATIVE, FIRST DEGREE"` 作为反面示例。
+
+> [!question]- 题 6：为什么 `RELSUB.USUBJID` 的 Core 是 `Exp` 而不是 `Req`？在什么唯一情形下它允许为空？
+> 因为 `RELSUB` 包含可选变量 `POOLID`；当某一行**使用 `POOLID` 标识受试者池**时，该行 `USUBJID` 必须为空（行级二选一），且项目必须提交 `POOLDEF`。不使用 `POOLID` 的研究，每行 `USUBJID` 均必填。
 
 ---
 

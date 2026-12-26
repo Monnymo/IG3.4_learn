@@ -1,0 +1,8 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,RELREC,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；与关联的父域记录完全一致。
+2,RELREC,RDOMAIN,Related Domain Abbreviation,Char,4,(DOMAIN),Identifier,Req,Assigned,Standard,被关联父域的缩写（C66734）。注：按 Section 4.1.7 规则 8，在数据集级关系中指向拆分 Findings About 域时可填 4 字符数据集名（如 FACM）。
+3,RELREC,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Exp,Derived,Standard,全局唯一受试者编号（须在 DM 中存在）。记录级/组级关系必填；数据集级关系（Section 8.3）必须留空。
+4,RELREC,IDVAR,Identifying Variable,Char,8,*,Identifier,Req,Assigned,Standard,在 RDOMAIN 指定数据集中用来定位被关联记录（或记录组）的变量名（如 --SEQ、--GRPID、--SPID、--REFID、--LNKID、--LNKGRP）。数据集级关系严禁使用 --SEQ。
+5,RELREC,IDVARVAL,Identifying Variable Value,Char,200,,Identifier,Exp,Derived / Assigned,Standard,IDVAR 对应的取值，始终存字符型（即使父域 --SEQ 为数值型，也不得带前导零或小数点）。记录级/组级必填；数据集级关系必须留空。
+6,RELREC,RELTYPE,Relationship Type,Char,4,(RELTYPE),Record Qualifier,Exp,Assigned,Standard,标识数据集级关系中的层级类型（C78737），仅允许 ONE 或 MANY。仅在数据集级关系（Section 8.3）使用；记录级/组级关系必须留空。
+7,RELREC,RELID,Relationship Identifier,Char,20,,Record Qualifier,Req,Assigned,Standard,关系标识符，申办方自定义（建议全数字或统一大写规则）。同一 USUBJID 内（或数据集级关系中）RELID 相同的所有行构成同一条关系。

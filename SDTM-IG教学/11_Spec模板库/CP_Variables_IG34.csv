@@ -1,0 +1,64 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,CP,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,CP,DOMAIN,Domain Abbreviation,Char,2,CP,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""CP""。"
+3,CP,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,全局唯一受试者编号，必须存在于 DM.USUBJID。
+4,CP,CPSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内唯一序号；可为任意有效数字。
+5,CP,CPGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Vendor,Standard,将同一受试者在 CP 内的一组相关记录串联（如某比值与计算该比值的分子/分母记录）。
+6,CP,CPREFID,Reference ID,Char,40,,Identifier,Perm,Vendor / CRF,Standard,内部或外部样本标识（如实验室样本 ID）；建议与 BS.BSREFID/BE.BEREFID/RELSPEC.REFID 对齐。
+7,CP,CPSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,申办方自定义编号（如 CRF 实验室页行号、LIMS 流水号）。
+8,CP,CPLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨域关联记录标识（一对一或一对多），配合 RELREC 使用。
+9,CP,CPLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨域关联记录组标识（通常为多对一），配合 RELREC 使用。
+10,CP,CPTESTCD,Test or Examination Short Name,Char,8,(CPTESTCD),Topic,Req,Assigned / Vendor,Standard,短名（≤8 字符，不能以数字开头，仅限字母/数字/下划线，如 MONO、MNS）。绑定 C181173。
+11,CP,CPTEST,"Name of Measurement, Test or Examination",Char,40,(CPTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,"长名（≤40 字符）。填科学界公认的细胞群名称（而非单靠 CD4 等通俗名）。当使用 CPSBMRKS/CPCELSTA/CPCSMRKS 细分时必须加 ""Sub"" 后缀（如 Monocytes Sub）。绑定 C181174。"
+12,CP,CPSBMRKS,Sublineage Marker String,Char,200,,Variable Qualifier,Perm,Vendor / Assigned,Standard,"亚谱系补充标记字符串（如 CCR2+CD16-），配合 CPTEST（带 ""Sub"" 后缀）定义尚无公认名称的亚谱系。"
+13,CP,CPCELSTA,Cell State,Char,60,(CELSTATE),Variable Qualifier,Perm,Vendor / Assigned,Standard,"细胞功能/生物状态（如 ACTIVATED、PROLIFERATING、APOPTOTIC、VIABLE、NON-VIABLE）。与 CPCSMRKS 严格成对出现（Assumption 4）；多状态用分号分隔（如 ""VIABLE; APOPTOTIC""）。绑定 C181172。"
+14,CP,CPCSMRKS,Cell State Marker String,Char,200,,Variable Qualifier,Perm,Vendor / Assigned,Standard,判定 CPCELSTA 所用标记字符串（如 Ki67+ 对应 PROLIFERATING，7AAD-ANXV+ 对应 VIABLE; APOPTOTIC）。与 CPCELSTA 严格成对出现。
+15,CP,CPTSTCND,Test Condition,Char,60,(TESTCOND),Variable Qualifier,Perm,Vendor / CRF,Standard,检测时施加的可变实验条件（如 WITH STIMULATING AGENT、WITHOUT STIMULATING AGENT、SATURATED CONDITION WITH BINDING AGENT）。绑定 C181175。
+16,CP,CPCNDAGT,Test Condition Agent,Char,100,,Record Qualifier,Perm,Vendor / CRF,Standard,施加 CPTSTCND 条件所用具体试剂（如 PMA、IONOMYCIN、MACROPHAGE INFLAMMATORY PROTEIN 1BETA）。
+17,CP,CPBDAGNT,Binding Agent,Char,100,,Record Qualifier,Perm,Vendor / CRF,Standard,与 CPTEST 目标结合的物质（如治疗性抗体、探针抗体、同型对照 IGG1 ISOTYPE、CDxx 结合分子）。注意规范表拼写为 CPBDAGNT（无 N）。
+18,CP,CPABCLID,Antibody Clone Identifier,Char,60,,Record Qualifier,Perm,Vendor / CRF,Standard,赋予 CPBDAGNT 特异性的抗体克隆号（如 HA5、2D4、UCHT1）。
+19,CP,CPMRKSTR,Marker String,Char,200,,Record Qualifier,Exp,Vendor / Assigned,Standard,"CP 唯一新增的 Exp 变量！完整记录实验室用于操作定义该检测的全部标志物组合（包含 CPSBMRKS/CPCSMRKS 及活率标志物）。比例用 ""/"" 分隔分子与分母；单标志物定量用 ""<marker> <unit> <pop>"" 格式。遵循 Assumption 8。"
+20,CP,CPGATE,Gate,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,申办方/实验室为设门指定的名称（如 LEUK、LYM、BLym Naive、MONOCYTES）。
+21,CP,CPGATDEF,Gate Definition,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,"设门策略定义：按应用顺序列出各级子门参数，使用竖线 ""|"" 分隔（如 FSC+SSC+|CD45+|CD19+）。注意规范表拼写为 CPGATDEF（无 E）。"
+22,CP,CPSPTSTD,Sponsor Test Description,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,高度结构化的申办方/实验室字典级检测全称描述（非随意自由文本），常用于单标志物表达等 CPTEST 不含靶细胞群名的场景。
+23,CP,CPCAT,Category,Char,60,(CPCAT),Grouping Qualifier,Perm,Assigned,Standard,检测大类：IMMUNOPHENOTYPING、CELL FUNCTION、TARGET ENGAGEMENT。绑定 C181171。
+24,CP,CPSCAT,Subcategory,Char,100,,Grouping Qualifier,Perm,Assigned,Standard,CPCAT 的进一步细分（如 B CELL ACTIVATION、RECEPTOR OCCUPANCY）。
+25,CP,CPTSTPNL,Test Panel,Char,100,,Grouping Qualifier,Perm,Assigned / Vendor,Standard,归组同一检测面板（panel）的多项检测，可配合 CPGRPID 关联记录。
+26,CP,CPORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / CRF,Standard,原始接收/收集的结果（字符型，不做单位换算）。
+27,CP,CPORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,CPORRES 的原始单位（如 10^6/L、%、MESF、MdFI、Events）。绑定 C71620。
+28,CP,CPRESSCL,Result Scale,Char,40,(RSLSCLRS),Record Qualifier,Perm,Assigned / Vendor,Standard,原始结果的测量尺度（QUANTITATIVE、ORDINAL、NOMINAL、NARRATIVE 等）。绑定 C177910。
+29,CP,CPRESTYP,Result Type,Char,60,(RESTYPRS),Record Qualifier,Perm,Assigned / Vendor,Standard,原始结果物理量类型（如 NUMBER CONCENTRATION、NUMBER FRACTION、RATIO、FLUORESCENCE INTENSITY、NUMBER）。绑定 C179588。
+30,CP,CPCOLSRT,Collected Summary Result Type,Char,40,(COLSTYP),Record Qualifier,Perm,Vendor / CRF,Standard,供应商/CRF 直接提供的汇总结果类型（如 MEAN、MEDIAN）。若为申办方自算汇总应放 ADaM。绑定 C177908。
+31,CP,CPORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Standard,原单位参考范围下限（仅连续型结果填写）。
+32,CP,CPORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Standard,原单位参考范围上限（仅连续型结果填写）。
+33,CP,CPSTRESC,Result or Finding in Standard Format,Char,200,,Result Qualifier,Exp,Derived,Standard,标准化格式或单位下的字符结果；所有结果均须存放，数值同时存 CPSTRESN。
+34,CP,CPSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,标准单位下的数值结果（注意 CP 中为 Perm，区别于 BS/LB 的 Exp）。纯文字或带符号（如 <0.01）留空。
+35,CP,CPSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,CPSTRESC/CPSTRESN 的标准单位。绑定 C71620。
+36,CP,CPSTNRLO,Reference Range Lower Limit-Std Units,Num,8,,Variable Qualifier,Perm,Derived / Vendor,Standard,标准单位参考范围下限（纯数值，仅连续型结果填写）。
+37,CP,CPSTNRHI,Reference Range Upper Limit-Std Units,Num,8,,Variable Qualifier,Perm,Derived / Vendor,Standard,标准单位参考范围上限（纯数值，仅连续型结果填写）。
+38,CP,CPNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Derived / Vendor,Standard,相对参考范围位置（NORMAL、ABNORMAL、HIGH、LOW）；勿作临床意义。绑定 C78736。
+39,CP,CPSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,"未完成状态：仅允许空值或 ""NOT DONE""（与结果互斥）。绑定 C66789。"
+40,CP,CPREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,"未做原因（如 BROKEN EQUIPMENT、SUBJECT REFUSED、SPECIMEN LOST），仅在 CPSTAT = ""NOT DONE"" 时填写。"
+41,CP,CPNAM,Vendor Name,Char,100,,Record Qualifier,Perm,Assigned / Vendor,Standard,执行检测的实验室名称或标识（原文 CT 列为空）。
+42,CP,CPLOINC,LOINC Code,Char,40,LOINC,Synonym Qualifier,Perm,Assigned / Vendor,Standard,LOINC 编码；词典名称与版本须在 Define-XML 外部 codelist 声明。
+43,CP,CPSPEC,Specimen Type,Char,60,(SPECTYPE),Record Qualifier,Perm,CRF / Vendor,Standard,检测样本类型（如 BLOOD、BONE MARROW）。绑定 C78734。
+44,CP,CPSPCCND,Specimen Condition,Char,60,(SPECCOND),Record Qualifier,Perm,Vendor / CRF,Standard,样本物理状态/质量（如 CLOTTED、HEMOLYZED）。绑定 C78733。
+45,CP,CPMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Perm,Vendor / CRF,Standard,检测方法（如 FLOW CYTOMETRY、CALCULATION）。绑定 C85492。
+46,CP,CPANMETH,Analysis Method,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,用于获得汇总或二次处理结果的计算/分析方法（如公式 STIMULATED/UNSTIMULATED）。
+47,CP,CPLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"首次给药前（RFXSTDTC 之前）最后一条非缺失观测标志；仅填 ""Y"" 或空。绑定 C66742。"
+48,CP,CPBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"基线标志；仅填 ""Y"" 或空。绑定 C66742。"
+49,CP,CPDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标志；仅填 ""Y"" 或空。实验室按 SOP 计算并报告的值视为 collected，本列留空（Assumption 3）。绑定 C66742。"
+50,CP,CPCLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF,Standard,研究者收集的临床意义判断（v3.4 晋升为标准 Findings 变量）。绑定 C66742。
+51,CP,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Derived,Standard,临床访视数值编号，用于排序。
+52,CP,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,方案定义的临床访视名称。
+53,CP,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
+54,CP,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,该评估所属元素在臂内的计划顺序。
+55,CP,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,研究阶段（如 SCREENING、TREATMENT、FOLLOW-UP）。绑定 C99079。
+56,CP,CPDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（ISO 8601；CP 中为 Exp）。
+57,CP,CPDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,采集日相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
+58,CP,CPTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"计划时间点文本描述（如 ""1 hour post""、""PREDOSE""）。"
+59,CP,CPTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,CPTPT 的数值排序版本（相对 CPTPTREF 升序编号）。
+60,CP,CPELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,相对 CPTPTREF 的计划经过时间（ISO 8601 duration，如 -PT15M；注：原文 p.204 举的 T8H 缺前缀 P，正确应写 PT8H）。
+61,CP,CPTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,CPTPT/CPTPTNUM/CPELTM 所参照的固定参考点名称（如 PREVIOUS DOSE、PREVIOUS MEAL）。
+62,CP,CPRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,CPTPTREF 对应固定参考点的实际日期时间。
+9.1,CP,CPREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,Vendor,Additional (Example 4 & 8),SDTM v2.0 通用 Findings 变量（--REPNUM），出现在官方 Example 4 与 Example 8 表头中，用于区分重复孔/复测（如 1、2），但未列入 CP 62 变量规范表；实务归属 Record Qualifier 区。

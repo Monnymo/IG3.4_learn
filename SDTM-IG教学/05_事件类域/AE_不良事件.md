@@ -1,4 +1,4 @@
-﻿---
+---
 title: AE 不良事件（Adverse Events）
 tags:
   - SDTM
@@ -214,7 +214,7 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 
 | `QNAM`（≤8 字符） | `QLABEL`（≤40 字符） | `QVAL` 取值 / 说明 | `QORIG` | 依据与提示 |
 |---|---|---|---|---|
-| `AESOSP` | `Other Medically Important SAE Specify` | 自由文本（`AESMIE = Y` 的具体说明） | CRF | **IG 3.4 官方标准 `QNAM`**（Assumption 7c & Appendix C1） |
+| `AESOSP` | `Other Medically Important SAE` | 自由文本（`AESMIE = Y` 的具体说明） | CRF | **IG 3.4 官方标准 `QNAM`**（Assumption 7c & Appendix C1） |
 | `AETRTEM` | `Treatment Emergent Flag` | `Y`/`N`（仅限确需保留收集值或申办方 SOP 要求） | Derived / CRF | **非 IG 标准变量**：推荐优先放 ADaM `ADAE.TRTEMFL`；若放 `SUPPAE` 须在 cSDRG 说明 |
 | `AEREAS` / 自定义 | 按项目 Define-XML 命名 | 如多段词典补充属性 | CRF / Derived | 严禁自造超过 8 字符的 `QNAM` |
 
@@ -344,12 +344,9 @@ end;
 
 /* 2. SAE 与结局逻辑自检（提交前 QC 必跑） */
 /* 若 AESER='Y'，则至少一个严重性分项为 'Y' */
-if aeser = 'Y' and countw(catx(',', aesdth, aeslife, aeshosp, aesdisab, aescong, aesmie,
-                                aescan, aesod, aesintv), ' ') >= 0 then do;
-    if index(catx('|', aesdth, aeslife, aeshosp, aesdisab, aescong, aesmie,
-                      aescan, aesod, aesintv), 'Y') = 0 then
-        put "ERR" "OR: [SAE检查] AESER=Y 但无任何分项为 Y: " usubjid= aeseq= aeterm=;
-end;
+if aeser = 'Y' and index(catx('|', aesdth, aeslife, aeshosp, aesdisab, aescong, aesmie,
+                                 aescan, aesod, aesintv), 'Y') = 0 then
+    put "ERR" "OR: [SAE检查] AESER=Y 但无任何分项为 Y: " usubjid= aeseq= aeterm=;
 /* 结局 FATAL 与 AESDTH 一致性 */
 if aeout = 'FATAL' and aesdth ne 'Y' then
     put "WARN" "ING: [死亡检查] AEOUT=FATAL 但 AESDTH ne Y: " usubjid= aeseq=;
@@ -420,7 +417,7 @@ if missing(aeendtc) and missing(aeenrf) and missing(aeenrtpt) then
 | **新增 Assumption 6** | 无专章 | 新增 **Assumption 6（Actions taken）**，明确 `AECONTRT` + `AEACN`/`AEACNDEV`/`AEACNOTH` 三分流 | 在 Spec Methods 写清各类动作落点与 `RELREC`。 |
 | **新增官方 Examples** | Ex 1–4 | **新增 Example 5（人工髋关节）与 Example 6（心脏起搏器/传感器）** | 参考示例建模器械归因（留意修正原文 `SEQUELLAE`/年份笔误）。 |
 | **ISO 8601 格式描述** | 笼统 `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** / **`ISO 8601 duration`** | 同步更新 Variables Spec 格式列与 Define-XML。 |
-| **数据结构与 Key** | 事件一行 | 不变；TS 中更新 `SDTMIGVER=3.4`、`SDTMVER=2.0` | 复核 `DEACNDEV`（`C111110`）及 `(NY)`/`(ACN)`/`(OUT)`/`(AESEV)`。 |
+| **数据结构与 Key** | 事件一行 | 不变；TS 中更新 `SDTIGVER=3.4`、`SDTMVER=2.0` | 复核 `DEACNDEV`（`C111110`）及 `(NY)`/`(ACN)`/`(OUT)`/`(AESEV)`。 |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 

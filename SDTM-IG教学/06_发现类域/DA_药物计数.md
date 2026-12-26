@@ -1,262 +1,391 @@
 ---
-title: DA 药物计数（Drug Accountability）
+title: DA 产品计数（Product Accountability）
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
   - DA
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
   - "[[EX_暴露]]"
+  - "[[EC_按收集方式记录的暴露]]"
   - "[[CM_合并用药]]"
   - "[[DM_人口学]]"
+  - "[[DV_方案偏离]]"
   - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
-# DA 药物计数（Drug Accountability）
+# DA 产品计数（Product Accountability）
 
-> 一句话：DA 是研究药物的“收发账本”——收到了多少、发给受试者多少、退回来多少、包装/容器对不对得上；它回答的是“药去哪了”，而不是“受试者实际吃进去多少”。
->
-> 读者定位：零基础。读完能看懂 DA 的 spec，知道一条记录代表“某次对某种药的某项计数”，能区分 DA 与 EX、能判断哪些信息该进 DA、哪些该进 SUPPDA。
->
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）为基准；v3.3 仅作对照，差异见第 8 节。
+> [!summary] 定位：写 DA Spec 的单点参考手册（无需再翻 IG 3.4）
+> - DA 是研究产品的**“收发账本”**——记录产品从药房/中心移交给受试者及从受试者退回的数量核对（receipt、dispensing、return、packaging）；它回答“**产品去哪了**”，而不是“受试者实际摄入/接受了多少”。
+> - **v3.4 重大修订**：域全名由 *Drug Accountability* **正式更名为 `Product Accountability`**，适用范围扩展至药物、营养品等研究产品（**明确排除医疗器械**，器械流转归 SDTMIG-MD 的 `DT` 域）；并**新增 `DALNKID`、`DALNKGRP`** 两个跨域链接变量，用于与 [[EX_暴露]] / [[EC_按收集方式记录的暴露]] 联动。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.1（PDF 第 180–182 页）** 与 Appendix E（PDF 第 456 页）的全部元数据、**27 个标准变量逐字规范**、核心 CT 代码表摘要、**4 条 Assumptions**、**3 个官方案例**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[DA_Variables_IG34.csv](../11_Spec模板库/DA_Variables_IG34.csv)（27 个标准变量，UTF-8 with BOM）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[EX_暴露]]、[[CM_合并用药]]、[[DM_人口学]]、[[SUPP_补充限定]]、[[DV_方案偏离]]
-
----
-
-## 1. 用途与适用场景
-
-DA（Drug Accountability）属于 **Findings（发现类）** 域，原文对它的定义很直白：记录研究药物的计数情况，包括 **receipt（接收）、dispensing（发放）、return（回收）、packaging（包装）** 等信息。也就是说，凡是“药从库房到受试者、再从受试者回到库房”这条链上的数量核对，都归 DA。
-
-DA 通常回答下面几类问题：
-
-1. **发放了多少**：某次访视发给受试者几片、几瓶、几支、几个容器。
-2. **回收了多少**：受试者把未用的药带回来多少，空包装退回多少。
-3. **收到/库存多少**：中心药房收到多少、批号/标签号是什么（很多项目把这部分放在中心层面，不一定按受试者提交）。
-4. **包装/容器是否一致**：有的研究不数药片，只核对“发出去的容器编号是否与随机分配一致”，这时 DA 记录的是容器数而不是药片数。
-5. **依从性的原始依据**：依从性（compliance）本身通常在 ADaM 里计算，但计算所需的“发放量、回收量”原始数据在 DA。
-
-**什么时候用 DA：**
-
-- 研究药物、救援药物（rescue medication）、导入期药物（run-in medication）需要做发放/回收登记时；
-- 口服药按片计数、注射剂按支计数、吸入剂按装置计数、外用制剂按管计数；
-- 只核对容器/包装数量、不核对内容物时（原文第二个 Example 就是这种场景）；
-- 需要记录标签号、容器号、药盒号等追溯信息时（用 `DAREFID`、`DASPID`）。
-
-**什么时候不用 DA：**
-
-- **受试者实际接受了多少药、什么时间接受** → 进 [[EX_暴露]]。DA 是“账”，EX 是“实际给药事件”，两者不能互相替代。
-- **合并用药/既往用药的名称、剂量、起止时间** → 进 [[CM_合并用药]]。救援药如果既做了计数又被作为合并用药记录，计数进 DA、用药事实进 CM/EC，两者用同一套药名口径对齐。
-- **方案偏离**（比如受试者漏服、依从性低于阈值） → 进 [[DV_方案偏离]]，不要在 DA 里写一段“依从性差”的评论。
-- **药物浓度、药代参数** → 分别进 [[PC_药代动力学浓度]]、[[PP_药代动力学参数]]，与 DA 无关。
-- **非标准的补充说明**（比如“药片受潮”“包装破损但数量正确”） → 优先考虑 [[SUPP_补充限定]]（SUPPDA），而不是擅自加列。
-
-> **零基础提示：DA 的“D”不是 Date，是 Drug。**
-> 初学者常把 DA 当成“日期域”。其实 DA = **Drug Accountability**，主题是“药物计数”。它的核心变量是 `DATESTCD`/`DATEST`（计数的项目，如发放量、回收量）和 `DAORRES`（计数值），而不是日期。日期只是 `DADTC`，是 Timing 变量。
-
-DA 的“一行”到底代表什么？原文的结构描述是：**One record per drug accountability finding per subject**——每个受试者的每一条“计数发现”一行。落到操作上，通常可以理解为“**某受试者 × 某种药物 × 某个容器/包装 × 某个计数项目 × 某个时间点**”一行。同一盒药在访视 1 记“发放量”、访视 2 记“回收量”，就是两行。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[EX_暴露]]、[[EC_按收集方式记录的暴露]]、[[CM_合并用药]]、[[DM_人口学]]、[[DV_方案偏离]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
 ---
 
-## 2. 数据集结构
+## 1. DA 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准**：凡是**受试者级、关于研究产品（药物/营养品等，不含器械）移交数量与包装核对**的发现，进 DA；凡是**实际给药/使用事件**，进干预类域。
+
+| ✅ 放 DA | ❌ 不放 DA（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `da.xpt` |
-| 数据集 Label | Drug Accountability |
-| 结构（one record per …） | One record per drug accountability finding per subject（每个受试者的每条药物计数发现一行） |
-| Key | `STUDYID, USUBJID, DATESTCD, DADTC`（v3.4 `structures.txt`）；业务上常按 `USUBJID + DACAT + DASCAT + DATESTCD + DADTC` 理解唯一性 |
-| 是否有 `--SEQ` | **有**，即 `DASEQ`，Req |
-| 典型记录量级 | 每个受试者、每种药、每个访视约 1–3 行；一个 300 人、5 个访视、2 种药的研究，常见量级在几千行 |
-| 排序 | 常按 `USUBJID, DADTC, DASEQ`，或按 `USUBJID, VISITNUM, DASEQ` |
-| 变量前缀 | `DA` |
+| 研究药物、导入期药、救援药的发放量（`DISPAMT`）与回收量（`RETAMT`） | 受试者实际接受的剂量、途径、起止时间 → [[EX_暴露]] / [[EC_按收集方式记录的暴露]] |
+| 只核对容器/药盒数量与随机化一致性（如 `1 CONTAINER`） | **医疗器械**的移交、追踪与处置 → SDTMIG-MD 的 **`DT`（Device Tracking and Disposition）** 域（DA Assumption 1a 明确排除！） |
+| 营养品/配方奶等非药物研究产品的配制量（`PREPAMT`）与剩余量（`REMAMT`） | 合并用药/既往用药的医学事实、剂量与适应症 → [[CM_合并用药]] |
+| 包装标签号、药盒号、容器号等可追溯信息（`DAREFID`、`DASPID`） | **依从性百分比（Compliance %）**等分析派生指标 → **ADaM**（如 `ADEX` / `ADDA`） |
+| 计划计数但未完成（如受试者未带回药瓶）：`DASTAT = "NOT DONE"` + `DAREASND` | 依从性差/漏服等引发的方案偏离判定 → [[DV_方案偏离]] |
+| | 药物浓度、药代参数 → [[PC_药代动力学浓度]] / [[PP_药代动力学参数]] |
+| | 包装破损、药片受潮、温度偏离备注 → [[SUPP_补充限定]]（`SUPPDA`） |
 
-**一句话判断“什么进 DA、什么不进”**：只要是**对药物/包装数量的核对结果**（发了多少、退了多少、收到多少、容器对不对），就进 DA；只要是**药进入人体的实际事件**（剂量、给药途径、给药时间），就进 EX；只要是**用药的医学事实**（为什么吃、吃了什么合并药），就进 CM。
-
-DA 虽然是发现类，但它和 LB 那种“每个实验室指标一行”的密集数据不同：DA 的记录量取决于“药物种类 × 容器数量 × 计数项目 × 访视次数”，项目设计差异很大。原文特别说明，`DAREFID` 和 `DASPID` 都可以用来装标签信息，说明 DA 很强调“可追溯”。
+> [!note] 零基础提示：DA 的 “D” 在 v3.4 已不再局限于 Drug
+> 旧教程常称 DA 为“药物计数”，但 **SDTMIG v3.4 已正式更名为 `Product Accountability`（产品计数）**。它的缩写仍保持 `DA`，但范围涵盖药物、营养制剂等非器械研究产品。只要记住一条：**DA 管“收发账本”，EX/EC 管“实际给药”，DT 管“器械流转”，ADaM 管“依从性计算”**。
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-下面按 v3.4 规范表顺序列出 **全部 27 个变量**，`Perm` 变量一个不省。分组只是为了便于阅读，变量顺序与源表一致。v3.4 相对 v3.3 新增 `DALNKID`、`DALNKGRP` 两个链接变量。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `DA` | 域缩写大写 |
+| Filename | `da.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Product Accountability` | ⚠️ **v3.4 更名**（v3.3 为 *Drug Accountability*） |
+| Class | `FINDINGS` | 发现类 |
+| Structure | `One record per product accountability finding per subject` | 每个受试者每条产品计数发现一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者可有多条记录 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `DATESTCD`, `DADTC` | 取自 IG 3.4 §3.2.1（业务唯一键常需辅以 `DACAT`/`DASCAT`/`DASPID`/`DAGRPID`） |
+| 是否有 `--SEQ` | **有**，`DASEQ`（`Num`, `Req`） | 受试者内唯一 |
+| 配套数据集 | `SUPPDA`（`suppda.xpt`） | 有补充限定词时生成（无则不交） |
+| 标准变量总数 | **27 个** | **Req 6 / Exp 4 / Perm 17**；**Char 21 / Num 6**（`DASEQ`、`DASTRESN`、`VISITNUM`、`VISITDY`、`TAETORD`、`DADY` 为 Num） |
+| 变量前缀 | `DA` | 除 `STUDYID`/`DOMAIN`/`USUBJID`/`VISIT*`/`TAETORD`/`EPOCH` 外 |
 
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识，所有域必须一致 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `DA` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 跨研究/申请唯一标识受试者；必须能在 DM 中找到 |
-| DASEQ | Sequence Number | Num | Identifier | Req | 任意有效整数 | 域内序号，保证同一受试者记录唯一；通常按时间/访视顺序编号 |
-| DAGRPID | Group ID | Char | Identifier | Perm | 自由文本/编号 | 把同一受试者的一组相关记录绑在一起，比如“同一盒药的一次发放+回收” |
-| DAREFID | Reference ID | Char | Identifier | Perm | 内部或外部标识 | 标签号、药盒号等可追溯标识；原文说明它和 `DASPID` 都可承载标签信息 |
-| DASPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方自定义 | CRF 行号、容器识别号、药盒编号等；原文 Example 2 用它记录“发放的容器编号” |
-| DALNKID | Link ID | Char | Identifier | Perm | 自由文本/编号 | **跨域记录级链接 ID**：把本条 DA 记录与对应的 [[EX_暴露]] 或 [[EC_按收集方式记录的暴露]] 记录串起来；关联双方的 `--LNKID` 取值必须相同 |
-| DALNKGRP | Link Group ID | Char | Identifier | Perm | 自由文本/编号 | **跨域链接组 ID**：用于“一组 DA 记录 ↔ 一组 EX/EC 记录”的多对多关系（如一次发放对应一个给药区间）；组内共享同一值 |
-
-### 3.2 主题与同义限定（Topic / Synonym Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| DATESTCD | Short Name of Accountability Assessment | Char | Topic | Req | `(DATESTCD)` | 计数项目的短名，≤8 字符、不能以数字开头；如 `DISPAMT`（发放量）、`RETAMT`（回收量） |
-| DATEST | Name of Accountability Assessment | Char | Synonym Qualifier | Req | `(DATEST)` | 计数项目的可读名称，≤40 字符；如 `Dispensed Amount`、`Returned Amount`，须与 `DATESTCD` 一一对应 |
-
-### 3.3 分组限定（Grouping Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| DACAT | Category | Char | Grouping Qualifier | Perm | `*`，可受 CT 约束 | 区分药物类型；原文例子 `STUDY MEDICATION`、`RESCUE MEDICATION`，也可用于 `RUN-IN MEDICATION` |
-| DASCAT | Subcategory | Char | Grouping Qualifier | Perm | `*` | 在 `DACAT` 下再细分，如 `Bottle A`、`Bottle B`、`Drug A`、`Drug B` |
-
-### 3.4 结果类（Result Qualifier / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| DAORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始结果，字符型 | 按收集到的原样记录计数值，如 `30`、`5`、`0`；即使看起来是数字也要存成字符 |
-| DAORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)` | `DAORRES` 的单位，如 `TABLET`、`CONTAINER` |
-| DASTRESC | Result or Finding in Standard Format | Char | Result Qualifier | Exp | 标准格式字符结果 | 由 `DAORRES` 复制或换算来的标准结果；字符型统一存放 |
-| DASTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | 当标准结果是数值时，从 `DASTRESC` 转成数值存放；无数值结果时为空 |
-| DASTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)` | `DASTRESC`/`DASTRESN` 的标准单位 |
-
-### 3.5 记录限定（Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| DASTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 表示“这次计数没做”；有结果时必须为空 |
-| DAREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本 | 与 `DASTAT = NOT DONE` 配套，说明为什么没做（如 `SUBJECT DID NOT RETURN DRUG`） |
-
-### 3.6 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 访视编号 | 临床访视的数值编号，用于排序 |
-| VISIT | Visit Name | Char | Timing | Perm | 访视名称 | 方案定义的访视名，如 `WEEK 4` |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 计划研究日 | 以 DM 的 `RFSTDTC` 为基准的计划访视日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所在元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 观察所属的研究阶段，如 `TREATMENT`、`FOLLOW-UP` |
-| DADTC | Date/Time of Collection | Char | Timing | Exp | ISO 8601 | 药物计数评估的日期/时间 |
-| DADY | Study Day of Visit/Collection/Exam | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` 的研究日 |
-
-### 3.7 易混变量补充说明
-
-- **`DATESTCD` vs `DATEST`**：这是“短名/长名”一对，必须来自受控术语 `(DATESTCD)` / `(DATEST)`，并且一一对应。`DATESTCD` 是给程序做列名/筛选用的，`DATEST` 是给人读的。不能自己造一个 `DATESTCD` 却配一个对不上的 `DATEST`。
-- **`DAORRES` vs `DASTRESC` vs `DASTRESN`**：`DAORRES` 是“原样收集”，`DASTRESC` 是“标准格式的字符结果”，`DASTRESN` 是“标准格式的数值结果”。对 DA 这种计数值，三者往往数值相同（如 30/30/30），但职责不同：不能只填 `DAORRES` 而空着 `DASTRESC`（`DASTRESC` 是 Exp）；也不能把字符结果硬塞进 `DASTRESN`。
-- **`DAORRESU` vs `DASTRESU`**：原单位 vs 标准单位。DA 通常不需要换算（片就是片），但一旦换算，必须两边都写清楚。
-- **`DACAT` vs `DASCAT`**：`DACAT` 是“哪一类药”（研究药/救援药/导入药），`DASCAT` 是“这一类里的哪个具体包装/药物”（Bottle A/Bottle B）。原文 Assumption 明确说，区分研究药、救援药、导入药的方式之一就是用 `DACAT`。
-- **`DAREFID` vs `DASPID`**：两者都可用于标签/识别信息，原文特意说明二者都保留。项目里常见约定是：`DAREFID` 放标签号/外部参考号，`DASPID` 放 CRF 行号或容器号；关键是**全项目口径统一**，不要一会儿放这、一会儿放那。
-- **`DALNKID` vs `DALNKGRP` vs `DAGRPID`**：`DALNKID`/`DALNKGRP` 是**跨域**链接（DA ↔ EX/EC），取值在关联双方必须一致；`DAGRPID` 只在 DA 内部编组（如把同一盒药的发放与回收串起来），不能当跨域链接用。
-- **`DALNKID` 与 `DALNKGRP` 怎么选**：一条 DA 记录只对应一条给药记录时用 `DALNKID`（一对一）；一次发放对应多条给药记录、或一组 DA 与一组 EX/EC 相互对应时用 `DALNKGRP`（组对组）。
-- **`DAGRPID`**：不是“分组随机号”，而是“把一组相关记录串起来”的组 ID。比如同一盒药的发放与回收可以共用一个 `DAGRPID`，便于审阅者看出它们是一对。
-- **`DASTAT` vs `DAREASND`**：`DASTAT` 只能是 `NOT DONE` 或空；`DAREASND` 只在 `NOT DONE` 时填。二者不能反过来。
-- **`DADTC` vs `DADY`**：`DADTC` 是真实日期，`DADY` 是相对研究参考起点的研究日；`DADY` 依赖 DM 的 `RFSTDTC`，`RFSTDTC` 缺失时无法计算。
-
-> **零基础提示：为什么 DA 的结果也要分“原值/标准值/数值”三件套？**
-> 这是所有 Findings 域的统一套路。哪怕 DA 的“30 片”看起来简单，CDISC 仍要求：`DAORRES` 存原始收集值（字符），`DASTRESC` 存标准格式（字符），`DASTRESN` 存数值（Num）。这样跨研究、跨单位、跨语言的汇总才不会乱。LB 是这套“三件套”的最典型范本，可对照 [[LB_实验室检查]] 一起看。
+> [!tip] 典型数据量级与排序建议
+> - 每个受试者、每种产品/容器、每次访视通常 1–2 行（发放一行、回收一行）；营养品按餐次记录时行数会显著增多。
+> - 排序建议：`STUDYID, USUBJID, DADTC, VISITNUM, DAGRPID, DATESTCD, DASEQ`（确保 `DASEQ` 与阅读顺序一致）。
 
 ---
 
-## 4. 关键派生规则
+## 3. 27 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：只要发生了“接收、发放、回收、包装核对”中的任一计数动作，就应建 DA 记录。一次发放动作如果涉及两种药或两个容器，应拆成多行；不要把所有药塞进一行。原文的结构是“每条计数发现一行”，不是“每次访视一行”。
-2. **`DATESTCD`/`DATEST` 的确定**：必须取自 `(DATESTCD)`/`(DATEST)` 受控术语。常见取值是 `DISPAMT`/`Dispensed Amount`（发放量）与 `RETAMT`/`Returned Amount`（回收量）。原文 Notes 举例用的正是 `DISPAMT`、`RETAMT`；要注意原文第一个 Example 里出现了 `DISAMT`，而第二个 Example 用的是 `DISPAMT`——这属于示例中的不一致，实际项目应**以当前 CT 的 Submission Value 为准**，并在 define 中统一。
-3. **`DAORRES` 的填写**：按 CRF/药房记录原样填写，保留字符型。计数为 0 时也要写 `0`，不能空着——`0` 是有效结果（例如“回收 0 片”），空值代表“没收集/没做”，两者含义完全不同。
-4. **`DASTRESC`/`DASTRESN` 的派生**：`DASTRESC` 通常直接复制 `DAORRES`（DA 很少有单位换算）；当且仅当结果是纯数值时，才把同一个值写进 `DASTRESN`。若结果是文字（如 `NOT RETURNED`），只填 `DASTRESC`，`DASTRESN` 留空。
-5. **`DAORRESU`/`DASTRESU` 的选择**：单位必须来自 `(UNIT)` 受控术语，常用 `TABLET`（片）、`CONTAINER`（容器）、`CAPSULE`（胶囊）、`VIAL`（瓶）等。大小写和单复数要统一，不能一会儿 `tablet`、一会儿 `TABLETS`。原文 Example 2 用 `CONTAINER` 表示“按容器计数”。
-6. **`DACAT`/`DASCAT` 的分层**：用 `DACAT` 区分研究药、救援药、导入药；用 `DASCAT` 区分具体包装或具体药物（如 `Bottle A`、`Drug B`）。原文 Assumption 明确把 `DACAT` 列为区分不同用药类型的推荐手段。
-7. **`DAREFID`/`DASPID` 的追溯**：标签号、药盒号、容器号等要能回溯到药房记录。原文 Example 1 用 `DAREFID`（如 `XBYCC-E990A`）和 `DASPID`（如 `A375827`）分别记录标签与包装识别号；Example 2 用 `DASPID` 记录发放容器的识别号。项目应事先约定两列各自装什么。
-8. **`DAGRPID` 的使用**：当需要把“同一盒药的发放记录”和“回收记录”显式关联时，给它们相同的 `DAGRPID`。它不是必填，但一旦使用，就要保证组内记录确实相关。
-9. **`DASTAT = NOT DONE` 的处理**：如果计划做计数但实际没做（受试者没把药带回来、药房未盘点），建一条 `DASTAT = NOT DONE` 的记录，`DAREASND` 写原因，`DAORRES`/`DASTRESC`/`DASTRESN` 留空。不要“因为没数据就不建记录”，否则审阅者无法区分“没做”和“数据丢失”。
-10. **`DADTC` 的格式**：必须 ISO 8601（`2024-03-01` 或 `2024-03-01T09:30`）。部分日期（只知道年月）按 ISO 8601 规则提交（如 `2024-03`），不要补成当月 1 日。
-11. **`DADY` 的计算**：`DADY = DADTC - RFSTDTC`，规则是“给药前为负、给药当天及之后为正、**没有 0**”。例如 `RFSTDTC = 2024-03-01`，`DADTC = 2024-03-01` → `DADY = 1`；`DADTC = 2024-02-28` → `DADY = -2`。`DADTC` 或 `RFSTDTC` 不完整时不计算。
-12. **`VISITNUM`/`VISIT`/`VISITDY` 的来源**：应与 [[SV_受试者访视]] / [[TV_试验访视]] 的计划访视一致，不要自造访视名。`VISITDY` 是计划日，`DADY` 是实际日，两者不要混。
-13. **与 EX 的勾稽**：DA 的“发放量 - 回收量”是依从性计算的原料，但 **DA 不直接存依从性百分比**；若要把依从性作为分析结果，放到 ADaM。若项目确实要在 SDTM 里提交派生计数，应使用合适的 `DATESTCD` 并在 define 中说明派生逻辑，不能随便造值。
-14. **`DASEQ` 的唯一性**：同一 `USUBJID` 内 `DASEQ` 不得重复。编号顺序建议与 `DADTC`、`VISITNUM`、`DATESTCD` 的阅读顺序一致，便于审阅。
-15. **`DALNKID`/`DALNKGRP` 的跨域链接**：当需要把某条 DA 记录（如一次发放）与某条 EX/EC 记录显式对应时，用 `DALNKID`；一组对一组时用 `DALNKGRP`。关联双方的取值必须一致、同一受试者内不得复用，并在 define 中说明链接语义；能靠 `USUBJID + 时间 + 药物` 唯一对应时可不填。
-16. **`DALNKID`/`DALNKGRP` 不要与 `DAREFID` 混用**：`DAREFID` 是标签/包装的可追溯号，`DALNKID`/`DALNKGRP` 是记录间链接键；把容器号写进 `DALNKID` 会破坏与 EX/EC 的对应关系。
+### 3.1 功能分组速记导航（6 组共 27 个）
 
----
-
-## 5. 与其他域的关系
-
-- **与 [[DM_人口学]]**：`USUBJID` 必须在 DM 中存在；`DADY` 依赖 DM 的 `RFSTDTC`；`ARMCD`/`ACTARMCD` 可用于核对“发放的药是否与分配臂一致”。
-- **与 [[EX_暴露]]**：这是 DA 最重要的邻居。DA 记录“发放/回收了多少”，EX 记录“实际接受了多少、什么时间、什么途径”。二者不能互相替代：只有 DA 没有 EX，说明不了暴露；只有 EX 没有 DA，说明不了药物去向。做依从性分析时，通常用 DA 的发放量与回收量对照 EX 的计划暴露量。需要精确到“哪次发药对应哪次给药”时，用 `DALNKID`（一对一）或 `DALNKGRP`（组对组）把两边串起来。
-- **与 [[CM_合并用药]]**：救援药物既可能有 DA 计数，也可能作为合并用药记录在 CM。DA 记录“领了多少、退了多少”，CM 记录“因何使用、剂量、起止”。两者用药物名称/代码对齐，不要在一处写数量、另一处写医学描述却互不关联。
-- **与 [[EC_按收集方式记录的暴露]]**：如果研究按“收集方式”记录实际给药（如受试者日记），实际给药事实进 EC；DA 仍只做计数。DA 与 EC 的一对多关系同样用 `DALNKGRP` 表达。
-- **与 [[DV_方案偏离]]**：依从性不达标、药物未按要求返还等，若构成方案偏离，应在 DV 中记录偏离事实；DA 只提供数量证据，不承担“判定偏离”的职责。
-- **与 [[PR_操作与程序]]**：药房盘点、销毁、包装等操作若作为程序记录，可在 PR；DA 侧重数量结果。两者边界按项目 SOP 约定。
-- **与 [[SUPP_补充限定]]（SUPPDA）**：非标准信息（如包装破损描述、温度偏差说明、额外计数口径）放 SUPPDA，不要给 DA 擅自加列。DA 的 Assumption 明确列出了“一般不会使用”的限定变量，包括 `--METHOD`、`--BLFL`、`--FAST`、`--LOINC`、`--SPEC` 等。
-- **与 [[RELREC_记录关系]]**：当 DA 与 EX、CM 之间是“多对多”或需要记录组级别的关系时，用 RELREC；简单的一对一/组对组对应优先用 `DALNKID`/`DALNKGRP`，不必再建 RELREC。
-
----
-
-## 6. 完整示例记录
-
-下面演示受试者 `ABC-001-001` 在一个研究药（两瓶）和一个救援药上的计数：访视 1 发放、访视 2 回收。假设 `RFSTDTC = 2024-03-01`，因此 3 月 1 日 `DADY = 1`，3 月 15 日 `DADY = 15`。
-
-| STUDYID | DOMAIN | USUBJID | DASEQ | DAGRPID | DAREFID | DASPID | DALNKID | DALNKGRP | DATESTCD | DATEST | DACAT | DASCAT | DAORRES | DAORRESU | DASTRESC | DASTRESN | DASTRESU | DADTC | DADY | VISITNUM | VISIT |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | DA | ABC-001-001 | 1 | GRP-A | LBL-2024-001 | A375827 | EX-0001 | PERIOD-1 | DISPAMT | Dispensed Amount | STUDY MEDICATION | Bottle A | 30 | TABLET | 30 | 30 | TABLET | 2024-03-01 | 1 | 1 | BASELINE |
-| ABC-001 | DA | ABC-001-001 | 2 | GRP-A | LBL-2024-001 | A375827 | | PERIOD-1 | RETAMT | Returned Amount | STUDY MEDICATION | Bottle A | 5 | TABLET | 5 | 5 | TABLET | 2024-03-15 | 15 | 2 | WEEK 2 |
-| ABC-001 | DA | ABC-001-001 | 3 | GRP-B | LBL-2024-002 | A227588 | EX-0002 | PERIOD-1 | DISPAMT | Dispensed Amount | STUDY MEDICATION | Bottle B | 15 | TABLET | 15 | 15 | TABLET | 2024-03-01 | 1 | 1 | BASELINE |
-| ABC-001 | DA | ABC-001-001 | 4 | GRP-B | LBL-2024-002 | A227588 | | PERIOD-1 | RETAMT | Returned Amount | STUDY MEDICATION | Bottle B | 0 | TABLET | 0 | 0 | TABLET | 2024-03-15 | 15 | 2 | WEEK 2 |
-| ABC-001 | DA | ABC-001-001 | 5 | GRP-C | | A990011 | EX-0003 | PERIOD-1 | DISPAMT | Dispensed Amount | RESCUE MEDICATION | Rescue Pack | 10 | TABLET | 10 | 10 | TABLET | 2024-03-01 | 1 | 1 | BASELINE |
-
-**这个例子在演示什么**：
-
-- 行 1–2：同一瓶药（Bottle A，共用 `DAGRPID = GRP-A`）在访视 1 发放 30 片、访视 2 回收 5 片，`DASEQ` 按时间递增。
-- 行 3–4：第二瓶（Bottle B）发放 15 片、回收 0 片。注意 `DAORRES = 0` 是有效值，不能留空。
-- 行 5：救援药物用 `DACAT = RESCUE MEDICATION` 与研究药区分；`DAREFID` 为空也可以，因为该包装没有标签号，但 `DASPID` 记录了容器识别号。
-- `DALNKID` 把发放记录指向对应的 EX 给药记录（`EX-0001`/`EX-0002`/`EX-0003`）；回收记录没有单条 EX 对应，只填 `DALNKGRP = PERIOD-1`，用组的方式挂到同一给药期。
-- `DALNKGRP = PERIOD-1` 不代表与 `DAGRPID` 等价：前者是跨域链接，后者只在 DA 内编组（GRP-A/B/C）。
-- 全部记录的 `DASTRESC` 与 `DAORRES` 相同、`DASTRESN` 为数值副本，体现“结果三件套”的标准做法；单位统一用 `TABLET`。
-- `DADY` 由 `DADTC` 相对 `RFSTDTC = 2024-03-01` 计算，3 月 1 日为第 1 天，3 月 15 日为第 15 天。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`DATESTCD` 不在受控术语里 / 超过 8 字符**：自己造了 `DISPENSED`、`RETURN` 之类。P21 常见提示大意是“值不在 codelist DATESTCD 中”。应使用 `DISPAMT`、`RETAMT` 等标准 Submission Value。
-2. **同一项目里 `DISAMT` 与 `DISPAMT` 混用**：原文两个 Example 自身就出现了这种不一致。项目必须锁定一个 CT 值，否则同一含义出现两种代码，汇总时会被拆成两个“检验项目”。
-3. **`DATESTCD` 与 `DATEST` 对不上**：例如 `DATESTCD = DISPAMT` 却配 `DATEST = Returned Amount`。这一对必须一一对应。
-4. **`DAORRES` 存成数值型**：`DAORRES` 是 Char，即使内容是数字也要按字符提交；若直接把数值写进字符变量，长度/前导零可能丢失。反过来，把文字结果硬塞进 `DASTRESN` 也是错的。
-5. **`DASTRESC` 为空但 `DAORRES` 有值**：`DASTRESC` 是 Exp，必须有值；常见于只映射了原值、忘了复制标准值。
-6. **单位不在 `(UNIT)` 或大小写混乱**：`tablet`、`TABLETS`、`片` 混用。应统一为 CT 的 Submission Value（如 `TABLET`）。
-7. **`DASTAT = NOT DONE` 却有 `DAORRES` 值**：两者互斥。有结果就不能标 `NOT DONE`；标了 `NOT DONE` 就必须把结果类变量清空。
-8. **`DAREASND` 单独出现**：没有 `DASTAT = NOT DONE` 却填了原因。`DAREASND` 只能与 `NOT DONE` 配套。
-9. **`DADY` 算成 0 或差一天**：`DADTC = RFSTDTC` 时应为 1。P21 常见提示大意是“--DY 不应为 0”或“--DY 计算不一致”。
-10. **`DADTC` 非 ISO 8601**：写成 `2024/03/01`、`01-MAR-2024`，或把只有年月的日期补成 `2024-03-01`。
-11. **`DASEQ` 重复**：同一 `USUBJID` 内两条记录用了同一个 `DASEQ`。P21 常见提示大意是“--SEQ 在受试者内不唯一”。
-12. **`USUBJID` 不在 DM 中**：DA 出现 DM 没有的受试者（常见于测试数据或漏交筛败者）。P21 常见提示大意是“USUBJID 不在 DM 中”。
-13. **混淆 DA 与 EX**：把“实际每次给药剂量”写进 DA，或把“发放/回收数量”写进 EX。两者主题不同，不能互相顶替。
-14. **`DACAT`/`DASCAT` 用反**：把具体瓶号放进 `DACAT`，把“研究药/救援药”放进 `DASCAT`。层级要与原文示例一致。
-15. **擅自增加变量**：给 DA 加了 `DAMETHOD`、`DASPEC` 等原文明确说“一般不用”的限定变量。非标信息应进 SUPPDA。
-16. **仍按 v3.3 的 25 变量旧表提交**：漏建 v3.4 新增的 `DALNKID`/`DALNKGRP`，define 与 IG 变量清单不一致。
-17. **用 `DAGRPID` 做跨域链接**：`DAGRPID` 只在本域内编组；要与 EX/EC 对应必须用 `DALNKID`/`DALNKGRP`。
-18. **`DALNKID` 在关联双方不一致**：DA 填 `EX-0001`、EX 侧却填别的值（或为空），链接失效；两边的 `--LNKID` 必须逐字相同。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：本域在 SDTMIG v3.4（对应 SDTM v2.0）中为 Findings 域，结构为 “One record per drug accountability finding per subject”，共 **27 个变量**；Key 为 `STUDYID, USUBJID, DATESTCD, DADTC`。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 分组 | 回答的问题 | 包含变量 | 数量 |
 |---|---|---|---|
-| 新增变量 | — | `DALNKID`（Identifier，Perm） | 可与 EX/EC 做一对一记录级链接 |
-| 新增变量 | — | `DALNKGRP`（Identifier，Perm） | 可与 EX/EC 做组对组链接 |
-| 变量数 | 25 | 27 | 变量表 +2 |
-| 结构/Key | 结构不变 | 结构不变；Key 按 v3.4 为 `STUDYID, USUBJID, DATESTCD, DADTC` | 第 2 节已对齐 |
-| Core/Role | — | 无变化 | 原有变量 Core 不变 |
-| CT | 旧版 | 更新 | `(DATESTCD)`/`(DATEST)`、`(UNIT)` 按 v3.4 CT 复核 |
+| ① 标识与链接 | 谁的哪条账？对应哪条给药/包装？ | `STUDYID`、`DOMAIN`、`USUBJID`、`DASEQ`、`DAGRPID`、`DAREFID`、`DASPID`、`DALNKID`、`DALNKGRP` | 9 |
+| ② 主题与同义 | 计数的是哪项指标？ | `DATESTCD`、`DATEST` | 2 |
+| ③ 分组限定 | 属于哪类产品、哪个包装/瓶？ | `DACAT`、`DASCAT` | 2 |
+| ④ 结果三件套与单位 | 原值/标准字符/标准数值及单位？ | `DAORRES`、`DAORRESU`、`DASTRESC`、`DASTRESN`、`DASTRESU` | 5 |
+| ⑤ 完成状态 | 这次计数做了没？没做为啥？ | `DASTAT`、`DAREASND` | 2 |
+| ⑥ 时间与访视 | 哪次访视、哪个阶段、哪天数的？ | `VISITNUM`、`VISIT`、`VISITDY`、`TAETORD`、`EPOCH`、`DADTC`、`DADY` | 7 |
 
-**从 v3.3 升级到 v3.4 的动作**：在标识类补 `DALNKID`/`DALNKGRP` 两列，明确它们与 EX/EC 的链接语义并写入 define；Key 改为 `STUDYID, USUBJID, DATESTCD, DADTC`；复核 `DATESTCD`/`DATEST` 与 `(UNIT)` 的 CT 版本；其余结构不变。
+### 3.2 官方物理顺序 27 变量逐字规范表
+
+> 写 Excel Spec 想整列复制粘贴？直接打开：[DA_Variables_IG34.csv](../11_Spec模板库/DA_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
+
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `DA` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"DA"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究与申报唯一的受试者编号；须存在于 [[DM_人口学]]。 |
+| 4 | `DASEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
+| 5 | `DAGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 把同一受试者在本域内的一组相关记录绑在一起（如同一瓶药的发放与回收，或同一餐的配制与剩余）。 |
+| 6 | `DAREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 可选内部或外部标识，如包装码（瓶标、包装标签、药盒标签）。 |
+| 7 | `DASPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 预印行号、操作数据库编号或包装/容器号。 |
+| 8 | `DALNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | **v3.4 新增**。跨域链接相关记录（**一对一或一对多**关系），如关联 `DA` 与 [[EX_暴露]]/[[EC_按收集方式记录的暴露]]。 |
+| 9 | `DALNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | **v3.4 新增**。跨域分组链接相关记录（**通常为多对一**关系）。 |
+| 10 | `DATESTCD` | Short Name of Accountability Assessment | Char | `(DATESTCD)` | **Topic** | **Req** | Assigned / CRF | 计数项目短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"DISPAMT"`、`"RETAMT"`。 |
+| 11 | `DATEST` | Name of Accountability Assessment | Char | `(DATEST)` | **Synonym Qualifier** | **Req** | Assigned / CRF | 计数项目逐字名称，≤40 字符，与 `DATESTCD` 一一对应。例：`"Dispensed Amount"`、`"Returned Amount"`。 |
+| 12 | `DACAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 定义主题变量所属大类（区分产品组）。例：`"STUDY MEDICATION"`、`"RESCUE MEDICATION"`。 |
+| 13 | `DASCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `DACAT` 下的进一步分类（如瓶号、产品子类别）。 |
+| 14 | `DAORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | CRF | 原始接收/收集的计数结果（字符型）。有效计数 `0` 须填 `"0"`。 |
+| 15 | `DAORRESU` | Original Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `DAORRES` 的原始单位（如 `TABLET`、`CONTAINER`、`mL`）。 |
+| 16 | `DASTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | Exp | Derived | 由 `DAORRES` 复制或换算的标准格式/标准单位字符结果；数值结果也必须同时写入 `DASTRESC`。 |
+| 17 | `DASTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 由 `DASTRESC` 转为数值的标准格式结果；仅用于连续或数值型结果。 |
+| 18 | `DASTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `DASTRESC` 与 `DASTRESN` 使用的标准单位。 |
+| 19 | `DASTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Derived | 标识计数评估未完成；仅允许空值或 `"NOT DONE"`。 |
+| 20 | `DAREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF | 未完成原因；仅在 `DASTAT = "NOT DONE"` 时填写。 |
+| 21 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Exp | Assigned / CRF | 临床访视编号（`VISIT` 的数值版，用于排序）。 |
+| 22 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | 方案定义的临床访视名称，可与 `VISITNUM`/`VISITDY` 并用。 |
+| 23 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 [[DM_人口学]] `RFSTDTC` 的计划访视研究日。 |
+| 24 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在 Element 在臂内的计划顺序（见 [[TA_试验臂]]）。 |
+| 25 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 观察开始日期时间（无则取收集日期时间）所属试验阶段。 |
+| 26 | `DADTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF | 产品计数评估日期时间（ISO 8601 字符格式）。 |
+| 27 | `DADY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 计数评估研究日（整数，相对 `DM.RFSTDTC`，无第 0 天）。 |
+
+> **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为 v3.4 细化后的日期格式标注。
+
+---
+
+## 4. 固定受控术语（CT）与代码表摘要
+
+> [!important] 写 Spec 的 CT 提醒
+> - `DA` 绑定的 `(UNIT)` 是**严格大小写敏感**的混合大小写代码表（如 `mL` 绝不可大写为 `ML`）。
+> - `DATESTCD`/`DATEST` 为 **Extensible = Yes**：标准项目优先选用 NCI 官方 Submission Value，自定义扩展须写入 Define-XML 并避免与官方词语义重叠。
+
+| # | Codelist Name | NCI Code | Extensible | 对应 DA 变量 | 高频 Submission Value | Decode / 含义 | 硬约束与避坑 |
+|---:|---|---|---|---|---|---|---|
+| 1 | `DOMAIN` | `C66734` | Yes | `DOMAIN` | `DA` | Product Accountability | 本域固定值 `DA` |
+| 2 | `DATESTCD` | `C78732` | **Yes** | `DATESTCD` | `DISPAMT`（`C78721`） | Dispensed Amount / 发放量 | ≤8 字符；旧项目曾见非标 `DISAMT`，须统一用 `DISPAMT` |
+| | | | | | `RETAMT`（`C78722`） | Returned Amount / 回收量 | 与 `DISPAMT` 最常成对出现 |
+| | | | | | `PREPAMT`（`C170562`） | Prepared Amount / 配制量 | 营养品/液剂场景（v3.4 Example 3） |
+| | | | | | `REMAMT`（`C170563`） | Remaining Amount / 剩余量 | 营养品/液剂场景（v3.4 Example 3） |
+| 3 | `DATEST` | `C78731` | **Yes** | `DATEST` | `Dispensed Amount` | 发放量 | 与 `DATESTCD` 一一对应，≤40 字符 |
+| | | | | | `Returned Amount` | 回收量 | 注意 IG 大小写 |
+| | | | | | `Prepared Amount` | 配制量 | 营养品示例 |
+| | | | | | `Remaining Amount` | 剩余量 | 营养品示例 |
+| 4 | `UNIT` | `C71620` | **Yes** | `DAORRESU` / `DASTRESU` | `TABLET`、`CAPSULE`、`CONTAINER`、`VIAL`、`mL` | 片、胶囊、容器、瓶、毫升 | **大小写敏感**！勿把 `mL` 写成 `ML`，勿用复数 `TABLETS` |
+| 5 | `ND` | `C66789` | **No** | `DASTAT` | `NOT DONE` | Not Done / 未完成 | 仅允许 `NOT DONE` 或空值 |
+| 6 | `EPOCH` | `C99079` | **Yes** | `EPOCH` | `SCREENING`、`RUN-IN`、`TREATMENT`、`FOLLOW-UP` | 试验阶段 | 须与 `TA`/`SE` 口径一致 |
+
+> [!tip] 实际项目锁定 CT 版本核查
+> 其他扩展计数词（如 *Unused Amount*、*Destroyed Amount*、*Lost Amount* 等）是否已收入当期 CT，须以项目锁定的 CDISC SDTM CT Excel `DATESTCD`/`DATEST` 页签为准。
+
+---
+
+## 5. IG 3.4 官方 4 条 Assumptions 逐条精讲（PDF p.181）
+
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | 域范围总述 | 记录移交给受试者或从受试者移交回来的研究产品数量（*amount of study product transferred to or from the study subject*）。 |
+| **1a** | **明确排除器械** | **器械的移交不放在 DA**，而应放在 **Device Tracking and Disposition (`DT`)** 域（参见 *SDTMIG for Medical Devices*）。 |
+| **1b** | 药物常用 test | 对于药物（drugs），移交通常用 `"Dispensed Amount"`（`DISPAMT`）与 `"Returned Amount"`（`RETAMT`）记录。 |
+| **1c** | 非药物产品 test | 其他产品的术语可能不同；例如营养品（nutrition）可能用 `"Prepared Amount"` 和 `"Unused Amount"`。 |
+| **2** | `DACAT` 区分产品组 | `DACAT` 可用于区分不同类别产品的移交（如救援药 *rescue medications* vs. 研究药 *investigational medications*）。 |
+| **3** | 标签信息双通道 | `DAREFID` 和 `DASPID` **两者都可用于捕获标签信息**（如瓶标、包装标签、药盒号）；项目内须统一约定各自含义并写入 Define-XML。 |
+| **4** | 一般不使用的限定词 | `--MODIFY`, `--POS`, `--BODSYS`, `--ORNRLO`, `--ORNRHI`, `--STNRLO`, `--STNRHI`, `--STNRC`, `--NRIND`, `--RESCAT`, `--XFN`, `--NAM`, `--LOINC`, `--SPEC`, `--SPCCND`, `--METHOD`, `--BLFL`, `--FAST`, `--DRVRL`*, `--TOX`, `--TOXGR`, `--SEV`。 |
+
+> [!warning] IG 3.4 原文两处细节勘误提醒
+> 1. **Assumption 1c vs Example 3（p.181–182）**：Assumption 1c 文字举例写的是 `"Unused Amount"`，但紧随其后的 **Example 3** 实际使用的是 **`REMAMT` / `Remaining Amount`**（官方 CT `C170563`）。实际项目务必以锁定 CT 词表为准。
+> 2. **Assumption 4（p.181）**：原文将 `--DRVFL`（Derived Flag）误拼印为 `--DRVRL`。标准变量名应为 `--DRVFL`。
+
+---
+
+## 6. 核心难点深度剖析
+
+### 6.1 识别与链接键四兄弟：`DAGRPID` / `DAREFID` / `DASPID` / `DALNKID` & `DALNKGRP`
+
+| 变量 | 作用范围 | 典型用途 | IG 关系基数 | 严禁误用 |
+|---|---|---|---|---|
+| `DAGRPID` | **仅 DA 域内** | 绑定同一瓶药的发放与回收，或同一餐营养品的配制与剩余（见 Ex3） | 域内分组 | 当作跨域链接键 |
+| `DAREFID` | 追溯/包装号 | 药盒号、瓶标号、外部物流参考号（常与 `EXREFID` 同口径） | 标签标识 | 替代 `DALNKID` |
+| `DASPID` | 申办方自定义号 | CRF 行号、容器 ID（Ex2）、药房系统编号（常与 `EXSPID` 同口径） | 行/容器标识 | 未约定口径前后混填 |
+| **`DALNKID`** | **跨域（v3.4 新增）** | 将 DA 记录与 [[EX_暴露]] / [[EC_按收集方式记录的暴露]] 精确关联 | **一对一或一对多** | 与 `DAREFID` 混填且两侧不一致 |
+| **`DALNKGRP`** | **跨域（v3.4 新增）** | 将一组 DA 记录与另一域的记录/给药周期关联 | **通常为多对一** | 只在 DA 填而不配合 `RELREC`/目标域 |
+
+### 6.2 `DA` 与 `EX` / `EC` / ADaM 依从性的职责边界
+
+```text
+药房/中心发放与回收 (DA)        受试者实际给药 (EC / EX)         分析数据集 (ADaM)
+  • DISPAMT = 30 TABLET   ──┐     • EXSTDTC ~ EXENDTC              • 用药依从性 % =
+  • RETAMT  = 5  TABLET     ├──── • EXDOSE / EXDOSFRQ              •   实际服药量 / 计划服药量
+  • DASPID  = A375827       │     • EXSPID / EXREFID               •   (DISPAMT - RETAMT) / Planned
+  • DALNKID / DALNKGRP   ───┘     • EXLNKID / EXLNKGRP             • 低依从性旗标 (COMPFL)
+```
+
+- **绝对不要把依从性百分比（如 `83.3%`）硬塞进 `DA`**：依从性属于分析派生指标，应在 **ADaM**（如 `ADEX` / `ADDA`）中结合 `DA`（`DISPAMT`/`RETAMT` 及 `DASPID`/`DALNKID`）、`EX`（`EXSPID`/`EXSTDTC`/`EXENDTC`）与方案计划用量计算。
+- **若 CRF 同时用 `EXSPID` 与 `DASPID` 追踪同一药盒/药瓶**：在 Spec `Methods` 与 Define-XML 中明确说明二者映射规则，或在 `v3.4` 中优先配合 `DALNKID`/`DALNKGRP` + [[RELREC_记录关系]] 显式建联。
+- **结果 `0` vs 缺失**：回收 0 片（受试者全部服完）必须填 `DAORRES="0"`, `DASTRESC="0"`, `DASTRESN=0`；受试者忘记带回药瓶导致没法数，应填 `DASTAT="NOT DONE"`, `DAREASND="SUBJECT DID NOT RETURN BOTTLE"`，结果类变量全空。
+
+---
+
+## 7. IG 3.4 官方 3 个 Examples 全量精编（PDF p.182）
+
+### Example 1：研究药（2 瓶）+ 救援药按片计数
+
+`da.xpt`（展示 `EPOCH`、`DAREFID`、`DASPID` 与 `0` 值回收）
+
+| Row | STUDYID | DOMAIN | USUBJID | DASEQ | DAREFID | DASPID | DATESTCD | DATEST | DACAT | DASCAT | DAORRES | DAORRESU | DASTRESC | DASTRESN | DASTRESU | VISITNUM | EPOCH | DADTC |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|---|---:|---|---:|---|---|---|
+| 1 | ABC | DA | ABC-01001 | 1 | XBYCC-E990A | A375827 | DISPAMT | Dispensed Amount | Study Medication | Bottle A | 30 | TABLET | 30 | 30 | TABLET | 1 | Study Med Period 1 | 2004-06-15 |
+| 2 | ABC | DA | ABC-01001 | 2 | XBYCC-E990A | A375827 | RETAMT | Returned Amount | Study Medication | Bottle A | 5 | TABLET | 5 | 5 | TABLET | 2 | Study Med Period 1 | 2004-07-15 |
+| 3 | ABC | DA | ABC-01001 | 3 | XBYCC-E990B | A227588 | DISPAMT | Dispensed Amount | Study Medication | Bottle B | 15 | TABLET | 15 | 15 | TABLET | 1 | Study Med Period 1 | 2004-06-15 |
+| 4 | ABC | DA | ABC-01001 | 4 | XBYCC-E990B | A227588 | RETAMT | Returned Amount | Study Medication | Bottle B | 0 | TABLET | 0 | 0 | TABLET | 2 | Study Med Period 1 | 2004-07-15 |
+| 5 | ABC | DA | ABC-01001 | 5 | | | DISPAMT | Dispensed Amount | Rescue Medication | | 10 | TABLET | 10 | 10 | TABLET | 1 | Study Med Period 1 | 2004-06-15 |
+| 6 | ABC | DA | ABC-01001 | 6 | | | RETAMT | Returned Amount | Rescue Medication | | 10 | TABLET | 10 | 10 | TABLET | 2 | Study Med Period 1 | 2004-07-15 |
+
+### Example 2：仅按容器核对发放（不追踪回收）
+
+`da.xpt`（用 `DASPID` 记录容器编号，验证与随机分配一致）
+
+| Row | STUDYID | DOMAIN | USUBJID | DASEQ | DASPID | DATESTCD | DATEST | DACAT | DASCAT | DAORRES | DAORRESU | DASTRESC | DASTRESN | DASTRESU | VISITNUM | DADTC |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|---|---:|---|---:|---|
+| 1 | ABC | DA | ABC-01001 | 1 | AB001 | DISPAMT | Dispensed Amount | Study Medication | Drug A | 1 | CONTAINER | 1 | 1 | CONTAINER | 1 | 2004-06-15 |
+| 2 | ABC | DA | ABC-01001 | 2 | AB002 | DISPAMT | Dispensed Amount | Study Medication | Drug B | 1 | CONTAINER | 1 | 1 | CONTAINER | 1 | 2004-06-15 |
+
+### Example 3（v3.4 新增）：营养研究配方奶配制量与剩余量
+
+`da.xpt`（用 `DAGRPID` 配对同一餐，`DASPID` 标识容器；注意单位 `mL` 保留标准混合大小写）
+
+| Row | STUDYID | DOMAIN | USUBJID | DASEQ | DAGRPID | DASPID | DATESTCD | DATEST | DACAT | DAORRES | DAORRESU | DASTRESC | DASTRESN | DASTRESU | DADTC | DADY |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|---|---:|---|---|---:|
+| 1 | ABC | DA | 101 | 1 | 1 | 1 | PREPAMT | Prepared Amount | Study Product | 100 | mL | 100 | 100 | mL | 2017-05-19 | 1 |
+| 2 | ABC | DA | 101 | 2 | 1 | 1 | REMAMT | Remaining Amount | Study Product | 15 | mL | 15 | 15 | mL | 2017-05-19 | 1 |
+| 3 | ABC | DA | 101 | 3 | 2 | 2 | PREPAMT | Prepared Amount | Study Product | 100 | mL | 100 | 100 | mL | 2017-05-19 | 1 |
+| 4 | ABC | DA | 101 | 4 | 2 | 2 | REMAMT | Remaining Amount | Study Product | 25 | mL | 25 | 25 | mL | 2017-05-19 | 1 |
+| 5 | ABC | DA | 101 | 5 | 3 | 1 | PREPAMT | Prepared Amount | Study Product | 100 | mL | 100 | 100 | mL | 2017-05-20 | 2 |
+| 6 | ABC | DA | 101 | 6 | 3 | 1 | REMAMT | Remaining Amount | Study Product | 10 | mL | 10 | 10 | mL | 2017-05-20 | 2 |
+
+> [!tip] 关于 `DALNKID` / `DALNKGRP` 的实战用法补充
+> 官方 3 个 Example 未直接演示 `DALNKID`/`DALNKGRP`。若项目需要将“第 1 次发放（`DISPAMT`）”关联到对应给药期的 `EX`/`EC` 记录，可令 `DA.DALNKID = "DA-EX-001"`、`EX.EXLNKID = "DA-EX-001"`（一对一/一对多），或将多条发放/回收记录共用 `DA.DALNKGRP = "PERIOD1"` 对应 `EX.EXLNKGRP = "PERIOD1"`，并配合 [[RELREC_记录关系]] 声明数据集级或记录级链接。
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 DA Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Label = **`Product Accountability`**（勿写旧名 *Drug Accountability*）；Class = `FINDINGS`；Structure = `One record per product accountability finding per subject`；Keys = `STUDYID, USUBJID, DATESTCD, DADTC`。 |
+| **`Variables`** | 27 列物理顺序对齐（含 `DALNKID`、`DALNKGRP`）；Num 仅 6 个（`DASEQ`/`DASTRESN`/`VISITNUM`/`VISITDY`/`TAETORD`/`DADY`），其余 21 个为 Char（含 `DAORRES`、`DASTRESC`）。 |
+| **`Methods`** | 写明 `DAREFID`/`DASPID` 各自含义、`DALNKID`/`DALNKGRP` 链接语义（若启用）、`0` vs `NOT DONE` 处理规则、`DADY` 公式与部分日期规则。 |
+| **`CodeLists`** | `DATESTCD`(`C78732`)、`DATEST`(`C78731`)、`UNIT`(`C71620`，保留混合大小写)、`ND`(`C66789`)、`EPOCH`(`C99079`)。 |
+| **`ValueLevel`** | 按 `DATESTCD` 定义各计项的数据类型、预期单位（如 `TABLET` / `mL`）及 Origin。 |
+
+### 8.2 SAS 派生核心模板（中文注释）
+
+```sas
+/* DA 产品计数核心派生示例：结果三件套、NOT DONE 互斥保护、研究日与排序编号 */
+data da_prep;
+    set raw_da;
+    length studyid $20 domain $2 usubjid $40 dagrpid darefid daspid dalnkid dalnkgrp $40
+           datestcd $8 datest $40 dacat dascat $40
+           daorres dastresc $40 daorresu dastresu $20
+           dastat $8 dareasnd $200 epoch $40 dadtc $20;
+
+    domain = 'DA';
+
+    /* 1. 处理未完成状态与结果三件套互斥规则 */
+    if upcase(strip(notdone_fl)) = 'Y' then do;
+        dastat   = 'NOT DONE';
+        dareasnd = strip(reasnd_raw);
+        call missing(daorres, daorresu, dastresc, dastresn, dastresu);
+    end;
+    else do;
+        call missing(dastat, dareasnd);
+        /* 保留有效 0 值，仅用 missing() 判断是否真正为空 */
+        if not missing(amt_raw) then daorres = strip(put(amt_raw, best32.));
+        daorresu = strip(unit_ct); /* 保持 CT 原始大小写，例如 mL、TABLET */
+        dastresc = daorres;
+        /* 仅当 DASTRESC 为纯合法数值时转为 DASTRESN */
+        if not missing(dastresc) and prxmatch('/^-?\d+(\.\d+)?$/', strip(dastresc)) then
+            dastresn = input(dastresc, best32.);
+        dastresu = daorresu;
+    end;
+
+    /* 2. 计算研究日 DADY（无第 0 天；仅完整 YYYY-MM-DD 日期计算） */
+    if lengthn(strip(dadtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+        _dadt = input(substr(dadtc, 1, 10), yymmdd10.);
+        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if not missing(_dadt) and not missing(_rfdt) then
+            dady = _dadt - _rfdt + (_dadt >= _rfdt);
+    end;
+run;
+
+/* 3. 固定排序后生成受试者内唯一 DASEQ */
+proc sort data=da_prep;
+    by studyid usubjid dadtc visitnum dagrpid datestcd daspid;
+run;
+
+data da;
+    set da_prep;
+    by studyid usubjid;
+    if first.usubjid then daseq = 0;
+    daseq + 1;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `DA.USUBJID` ⊆ `DM.USUBJID`；`DADY` 严格基于 `DM.RFSTDTC` 计算；核对发放产品类别与分配臂（`ARMCD`/`ACTARMCD`）无逻辑矛盾。 |
+| [[EX_暴露]] / [[EC_按收集方式记录的暴露]] | 发放时间通常早于或等于首次实际给药日；`DAREFID`/`DASPID` 与 `EXREFID`/`EXSPID`（或 `EC*`）若共用编号须口径一致；启用 `DALNKID`/`DALNKGRP` 时链接双方取值须逐字匹配。 |
+| [[CM_合并用药]] | 救援药若同时记录于 `DA` 与 `CM`，数量进 `DA`、用药起止与医学原因进 `CM`，药名/阶段逻辑自洽。 |
+| [[SV_受试者访视]] / [[TV_试验访视]] | `VISITNUM`/`VISIT`/`VISITDY` 与 `SV`/`TV` 一致；非计划访视按项目 SOP 编号。 |
+| [[SE_受试者元素]] / [[TA_试验臂]] | 若填入 `EPOCH`/`TAETORD`，须与 `SE` 实际阶段及 `TA` 计划顺序一致。 |
+| [[DV_方案偏离]] | 漏返药/严重低依从构成方案偏离时，偏离记录进 `DV`，`DA` 仅提供客观数量。 |
+| [[SUPP_补充限定]] / [[RELREC_记录关系]] | 非标备注放 `SUPPDA`；复杂多对多跨表关系（如与 `EX`/`EC`/`CM`）用 `RELREC` 声明。 |
+| ADaM（如 `ADEX`/`ADDA`） | 依从性计算公式以 `DA` 的 `DISPAMT`/`RETAMT`（或 `PREPAMT`/`REMAMT`）为源，核查 `DISPAMT >= RETAMT`（异常超返需查明原因并在 cSDRG 说明）。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+| 典型问题 / P21 提示方向 | 常见触发原因 | 真错？ / 处理方案与 cSDRG 话术 |
+|---|---|---|
+| **Dataset Label 仍写 `Drug Accountability`** | 沿用 v3.3 旧模板 | **真错，必改**。v3.4 官方 Label 为 `Product Accountability`。 |
+| **`DAORRES` 存为数值型或 `0` 被误置空** | 直接映射原始数值或用 `if amt` 判断真假 | **真错，必改**。`DAORRES` 必须为 `Char`；计数为 0 须存 `"0"`。 |
+| **`UNIT` 大小写错误（如 `ML` 替代 `mL`、`TABLETS` 替代 `TABLET`）** | 统一 `upcase()` 了混合大小写 CT | **真错，必改**。`(UNIT)`（`C71620`）大小写敏感，保留 CT 原貌。 |
+| **`DATESTCD` 使用非标 `DISAMT` 或超出 8 字符** | 沿用早期旧示例或自造缩写 | **真错，必改**。使用 `C78732` 官方 Submission Value（`DISPAMT`/`RETAMT` 等）。 |
+| **`DASTAT = "NOT DONE"` 同时有 `DAORRES` 或空 `DAREASND`** | 未做互斥清空处理 | **真错，必改**。`NOT DONE` 时清空结果/单位并填 `DAREASND`。 |
+| **`DALNKID`/`DALNKGRP` 与 `EX`/`EC` 失配，或误放容器号** | 把 `DAGRPID`/`DAREFID` 逻辑混用到 `DALNK*` | **真错，必改**。确认链接双方 `--LNKID`/`--LNKGRP` 精确一致并在 Define 说明语义。 |
+| **器械移交数据放进 `DA`** | 未区分药物/产品与医疗器械 | **真错，必改**。器械移交须放 SDTMIG-MD 的 `DT` 域（Assumption 1a）。 |
+| **Primary Key 重复警告（如同日同 `DATESTCD` 多瓶发放）** | 同一受试者同日发放 Bottle A 与 Bottle B（均 `DISPAMT`） | **常见合理警告**。§3.2.1 官方默认键未含 `DASPID`/`DASCAT`/`DAGRPID`，可在 cSDRG 说明：*"Multiple records exist per STUDYID/USUBJID/DATESTCD/DADTC due to multiple containers dispensed on the same date, uniquely identified by DASPID/DASCAT and DASEQ."* |
+| **依从性异常（`RETAMT > DISPAMT`）** | 原始录入串瓶或补发未登记 | **数据质疑核查**。回查 DM/药房原始记录；若为确认事实则在 cSDRG 说明。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.456）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **域名称与定义** | *Drug Accountability*（仅聚焦药物） | **`Product Accountability`**（范围扩至药物、营养品等） | 更新 `Datasets` 表 Label 与 Define-XML 描述。 |
+| **范围排除器械** | 未明确写出排除条款 | **Assumption 1a 明确排除医疗器械**（器械归 SDTMIG-MD 的 `DT` 域） | 核查项目中是否混入器械发放数据。 |
+| **新增标准变量** | 25 个变量 | 新增 **`DALNKID`**、**`DALNKGRP`**（Identifier, Perm），共 **27 个** | 若需与 `EX`/`EC` 联动则纳入 Spec 与 Define-XML。 |
+| **Assumptions & Examples** | 仅 Ex1/Ex2（药物片剂与容器） | 扩写 Assumption 1b/1c，新增 **Example 3（营养品配方奶 `PREPAMT`/`REMAMT`）** | 更新 CT 核查（`PREPAMT`/`REMAMT`）与单位大小写检查（`mL`）。 |
+| **ISO 8601 格式标注** | 笼统写 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` | 同步更新 Variables Spec 与 Define-XML。 |
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| §3.2.1 `DA` Dataset-level Metadata（Primary Keys） | 18 |
+| §6.3.1 `DA` 概述与 27 变量 Specification 表 | 180–181 |
+| `DA` Assumptions 1–4（含 1a 排除器械、1b/1c 药物/营养品、勘误 `--DRVRL`） | 181 |
+| `DA` Examples 1–3（研究药+救援药、容器核对、营养品配方奶） | 182 |
+| Appendix E（v3.4 相对 v3.3 DA 修订历史） | 456 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：SDTMIG v3.4 把 DA 的英文全称改成了什么？为什么改？医疗器械发放能进 DA 吗？
+> 从 *Drug Accountability* 改为 **`Product Accountability`**，以涵盖药物之外的研究产品（如营养品/配方奶，见 Example 3）。**不能放医疗器械**——Assumption 1a 明确规定器械移交应使用 SDTMIG-MD 的 **`DT`** 域。
+
+> [!question]- 题 2：v3.4 在 DA 新增了哪两个变量？它们和 `DAGRPID`、`DAREFID` 有什么本质区别？
+> 新增 **`DALNKID`** 和 **`DALNKGRP`**（均为 Identifier、Perm）。`DAGRPID` 只在 **DA 域内部**编组（如绑定同一瓶药发放与回收）；`DAREFID`/`DASPID` 用于包装/标签/CRF 行追溯；而 `DALNKID`（一对一或一对多）与 `DALNKGRP`（通常多对一）专门用于**跨域**记录级关联（如 `DA` ↔ `EX`/`EC`）。
+
+> [!question]- 题 3：受试者把药片全部吃光、空瓶退回，回收量 `RETAMT` 应该留空还是填 0？如果受试者根本没带回药瓶呢？
+> 全部吃光空瓶退回：是有效观测结果，必须填 **`DAORRES="0"`、`DASTRESC="0"`、`DASTRESN=0`**。没带回药瓶无法盘点：应填 **`DASTAT="NOT DONE"`、`DAREASND="SUBJECT DID NOT RETURN BOTTLE"`**，同时结果与单位变量全部留空。
+
+> [!question]- 题 4：计算药物依从性百分比（如 `86.7%`）应该放在 `DA` 里吗？为什么？
+> **不应该。** `DA` 只存储移交与盘点的原始事实（如 `DISPAMT`、`RETAMT`），依从性百分比需结合实际/计划剂量计算，属于分析派生指标，应放在 **ADaM** 数据集（如 `ADEX`/`ADDA`）中。
+
+> [!question]- 题 5：在 DA Example 3 中，营养品体积单位写的是 `mL`。如果在 SAS 中把所有字符值都执行了 `upcase()` 会有什么后果？
+> 会把 `mL` 错改成 `ML`。而 `(UNIT)`（`C71620`）是**严格大小写敏感**的代码表，`"ML"` 不匹配标准 Submission Value `"mL"`，将触发 P21 受控术语校验错误（甚至产生量纲歧义）。
+
+> [!question]- 题 6：为什么 `DA` 的 `STUDYID+USUBJID+DATESTCD+DADTC` 在实际项目中可能不是绝对唯一的？触发 P21 重复键警告怎么处理？
+> 同一受试者完全可能在同一天发放两瓶不同的药（如 Bottle A 和 Bottle B，都是 `DATESTCD="DISPAMT"`、同一 `DADTC`）。此时可用 `DASPID`/`DASCAT`/`DAGRPID` 与 `DASEQ` 唯一区分，并在 **cSDRG** 中说明这是合法业务场景。
+
+> [!question]- 题 7：在 DA 的官方规范中，`DAORRES` 和 `DASTRESC` 的数据类型和 Core 属性分别是什么？
+> 两者都是 **`Char`**、**`Exp`**。即使计数值是纯数字，也必须先以字符形式存入 `DAORRES` 与 `DASTRESC`，再将纯数值结果同步转换为数值型放入 `DASTRESN`（`Num`、`Perm`）。
 
 ---
 
@@ -274,6 +403,9 @@ DA 虽然是发现类，但它和 LB 那种“每个实验室指标一行”的�
 - [[PR_操作与程序]]
 - [[DV_方案偏离]]
 - [[DM_人口学]]
+- [[SV_受试者访视]]
+- [[SE_受试者元素]]
+- [[TA_试验臂]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
 - [[09_DefineXML与Pinnacle21]]

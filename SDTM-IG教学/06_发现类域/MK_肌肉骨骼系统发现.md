@@ -1,308 +1,415 @@
-﻿---
+---
 title: MK 肌肉骨骼系统发现（Musculoskeletal System Findings）
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
+  - 身体系统域
   - MK
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[MO_形态学]]"
   - "[[PE_体格检查]]"
   - "[[FT_功能测试]]"
   - "[[QS_问卷]]"
   - "[[TU_肿瘤识别]]"
+  - "[[TR_肿瘤结果]]"
+  - "[[RS_疾病反应与临床分类]]"
   - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # MK 肌肉骨骼系统发现（Musculoskeletal System Findings）
 
-> 一句话：MK 装的是“**肌肉、肌腱、韧带、骨、关节及相关组织**”的生理与形态学发现——最典型的就是“**逐个关节**记录压痛/肿胀”，再加影像学的关节间隙狭窄评分、握力、关节活动度；**一行一个关节（或一个部位）、一个体征**。
->
-> 读者定位：零基础。读完能看懂 MK 的 spec、能理解为什么 68 关节计数会产生上百行、能分清 MK 与 QS/FT/PE/RS/TU 的边界、会用 `MKSTAT`/`MKREASND` 表达“这个关节没评估”。
-> 版本：SDTMIG v3.4（对应 SDTM v2.0）；与 v3.3 的差异见第 8 节。
+> [!summary] 定位：写 MK Spec 的单点参考手册（无需再翻 IG 3.4）
+> - `MK` 是 **SDTMIG v3.4 Section 6.3.7.3（PDF p.290–294）** 定义的身体系统发现域，承载**肌肉、肌腱、韧带、骨、关节及相关组织**的**生理学与形态学发现**（如 68/66 关节压痛肿胀计数、X 线 Sharp/Genant 关节间隙狭窄/骨侵蚀评分、握力、活动度、骨密度）。
+> - **v3.4 两大要点**：① `MO` 域正式退役（p.285），非肿瘤性肌肉骨骼形态学 + 生理学发现统一归入 `MK`；② **Section 4.1.9（PDF p.26–28）** 专门用 `MK` 示范了 **Natural Key 演进与 `QNAM.MKHNDPOS` 补充限定词入键**的经典范式！
+> - **硬红线**：`MKLOC` 在本域为 **`Exp`**（`CV`/`NV` 为 `Perm`），且 **`MKLAT` 纳入官方 Keys**；**严禁将肿瘤骨病灶放入 `MK`**（须走 `TU`/`TR`/`RS`）。
+> - 本文完整收录 **42 个标准变量逐字规范（Req 6 / Exp 6 / Perm 30；Char 35 / Num 7）+ 1 个示例借用变量 `SPDEVID`**、CT 摘要、3 条 Assumptions、**2 个官方案例全量 32 行数据 + Sec 4.1.9 自然键案例**、Spec/SAS 实战、跨表勾稽、P21/cSDRG、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - Excel 可直接复制粘贴的 Spec 模板：[MK_Variables_IG34.csv](../11_Spec模板库/MK_Variables_IG34.csv)（42 标准 + 1 `Additional (Sec 4.1.9)`，UTF-8 BOM）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[PE_体格检查]]、[[FT_功能测试]]、[[QS_问卷]]、[[TU_肿瘤识别]]、[[SUPP_补充限定]]
+分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
 
 ---
 
-## 1. 用途与适用场景
+## 1. MK 定位与边界（放什么 / 不放什么）
 
-MK 是 **Findings（发现类）** 域。IG 的定义是：包含与**肌肉、肌腱、韧带、骨、关节及相关组织**系统相关的**生理学与形态学发现**。结构是“每个受试者、每次访视、每个评估一行”。
+**IG 3.4 官方定义**（p.290）：
+> *A findings domain that contains physiological and morphological findings related to the system of muscles, tendons, ligaments, bones, joints, and associated tissues.*
 
-IG 的 Assumption 给出两类典型内容：
+**核心判准**：问自己三个问题——① 这是**肌肉/骨/关节/韧带/肌腱**的形态或生理评估吗？② 它**不是**肿瘤骨病灶吗？③ 它**不是**受试者主观问卷或综合应答分级吗？全部满足，进 `MK`。
 
-1. **形态/生理观察**：肿胀/压痛关节计数（swollen/tender joint count）、肢体活动、力量/握力测量（strength/grip measurements）。
-2. 影像学评分：如手/足 X 线的关节间隙狭窄评分（Sharp/Genant、Sharp/van der Heijde）。
+| ✅ 放 MK（非肿瘤性形态 + 生理） | ❌ 不放 MK（应放哪里） |
+|---|---|
+| 类风湿关节炎（RA）68/66 关节**压痛/肿胀**逐关节评估（`TNDRIND`/`SWLLIND`） | **肿瘤骨病灶**（识别、测量、缓解评估） → [[TU_肿瘤识别]] / [[TR_肿瘤结果]] / [[RS_疾病反应与临床分类]]（**IG 明文禁止放 MK**） |
+| 影像学关节间隙狭窄与骨侵蚀评分（Sharp/Genant、Sharp/van der Heijde，如 `SGJSNSCR`、`SGBESCR`） | “过去一周关节疼痛 VAS”“HAQ-DI”“WOMAC”“BASDAI”等受试者自评 → [[QS_问卷]] |
+| 肢体活动度（ROM）、握力/肌力测量（strength/grip measurements） | 标准化计时任务表现（如 6 分钟步行、9 孔插棒） → [[FT_功能测试]] |
+| 骨密度（DXA 等骨骼形态/定量测量；项目常见约定，须在 Define 说明） | ACR20/50/70、DAS28 活动度分类等综合应答 → [[RS_疾病反应与临床分类]] |
+| 非肿瘤性的肌肉骨骼影像形态学发现（v3.4 原 `MO` 域迁移内容） | 一般性系统体格检查（如笼统记录“四肢正常”） → [[PE_体格检查]] |
+| | 压痛/肿胀关节**总计数**、Sharp **总分（TSS）** → **ADaM**（`MK` 严禁塞 `TOTAL` 行） |
+| | RF、抗 CCP、CRP、ESR、血尿酸、CK → [[LB_实验室检查]] |
+| | 骨折、骨质疏松等临床事件/病史 → [[MH_病史]] / [[AE_不良事件]] / [[CE_临床事件]] |
+| | 关节穿刺、置换手术等操作过程 → [[PR_操作与程序]] |
 
-同时，IG 用一句非常强硬的话划出了禁区：**MK 不应用于肿瘤学中与肌肉骨骼系统相关的数据（例如骨病灶）**，这类数据应放到肿瘤域 [[TU_肿瘤识别]]、[[TR_肿瘤结果]] 和/或 [[RS_疾病反应与临床分类]]。
+> [!danger] 零基础必背的两条 MK 铁律
+> 1. **肿瘤骨病灶绝对禁入 `MK`**：Assumption 1 明文规定必须走 [[TU_肿瘤识别]]、[[TR_肿瘤结果]] 和/或 [[RS_疾病反应与临床分类]]。
+> 2. **“逐关节建行，总分进 ADaM”**：68 关节压痛 + 66 关节肿胀一次访视就产生约 134–136 行。未评估/不可评估的关节也要建 `MKSTAT="NOT DONE"` 行；**不要**在 `MK` 里塞一条 `MKTESTCD="TOTAL"`。
 
-一条 MK 记录通常回答：
+---
 
-1. **查的是哪个体征/评分**：`MKTESTCD`/`MKTEST`（`TNDRIND` 压痛指示、`SWLLIND` 肿胀指示、`SGJSNSCR` Sharp/Genant 关节间隙狭窄评分）；
-2. **在哪个关节**：`MKLOC`（`TEMPOROMANDIBULAR JOINT`、`SHOULDER JOINT`、`INTERPHALANGEAL JOINT 1`），配合 `MKLAT`；
-3. **结果**：`MKORRES` → `MKSTRESC`/`MKSTRESN`；
-4. **谁评的、用什么方法**：`MKEVAL`/`MKEVALID`、`MKMETHOD`（`PHYSICAL EXAMINATION`、`X-RAY`）；
-5. **什么时候、有没有评估**：`MKDTC`/`MKDY`、`MKSTAT`/`MKREASND`。
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-**什么时候用 MK**：
+### 2.1 `Datasets` 表标准元数据（Section 3.2.1 p.18 & Section 6.3.7.3 p.290）
 
-- 类风湿关节炎（RA）的 68 关节压痛计数、66 关节肿胀计数——一个关节一条。
-- 影像学关节间隙狭窄评分（Sharp/Genant、Sharp/van der Heijde），一个关节一条，`MKMETHOD = X-RAY`。
-- 握力（grip strength）、徒手肌力测试（MMT）分级、关节活动度（ROM）测量。
-- 肌肉骨骼专项体检发现：关节压痛、肿胀、畸形、骨擦音。
-- 骨密度（DXA）等骨骼测量项目——v3.4 仍无专用域，项目通常放 MK，用 `MKTESTCD` 区分（**这是项目常见做法，不是 IG 明文规定**，需在 define 中说明）。
-- 多读片人（`MKEVALID`）各自评分。
-
-**什么时候不用 MK**：
-
-| 数据 | 应该去 | 原因 |
+| 元数据属性 | 标准取值 | 备注 |
 |---|---|---|
-| 肿瘤研究中的骨病灶（识别、测量、缓解） | [[TU_肿瘤识别]] / [[TR_肿瘤结果]] / [[RS_疾病反应与临床分类]] | IG 明文禁止把肿瘤骨病灶放 MK |
-| “过去一周关节疼痛评分”“HAQ-DI”“WOMAC”等受试者自评 | [[QS_问卷]] | 主观问卷，不是检查发现 |
-| ACR20/50/70、DAS28 应答、疾病活动度分级 | [[RS_疾病反应与临床分类]] | 综合判断/分类，不是单项测量 |
-| 类风湿因子、抗 CCP 抗体、CRP、ESR、尿酸 | [[LB_实验室检查]] | 实验室指标 |
-| 计时步行、9 孔 peg 等标准化任务成绩 | [[FT_功能测试]] | 任务表现，不是关节体征 |
-| 一般体格检查（外观、心肺、腹部） | [[PE_体格检查]] | 非肌肉骨骼专项 |
-| 骨折、骨质疏松等诊断/事件 | [[MH_病史]] / [[AE_不良事件]] / [[CE_临床事件]] | 诊断与事件 |
-| 关节置换手术 | [[PR_操作与程序]] | 操作/手术 |
+| Dataset Name | `MK` | 域缩写大写 |
+| Filename | `mk.xpt` | SAS Transport V5 小写 |
+| Dataset Label | `Musculoskeletal System Findings` | 31 字符（≤40） |
+| Class | `FINDINGS` | 发现类（Section 6.3.7 形态/生理组） |
+| Structure | `One record per assessment per visit per subject` | 每个受试者、每次访视、每个评估一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 受试者内多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `VISITNUM`, `MKTESTCD`, `MKLOC`, `MKLAT` | ★ Section 3.2.1 官方表（p.18） |
+| 扩展 Natural Key（Sec 4.1.9 示范） | `STUDYID, USUBJID, SPDEVID, VISITNUM, MKTESTCD, MKLOC, MKLAT, MKMETHOD, QNAM.MKHNDPOS` | 多设备/多方法/多手部体位时强烈推荐（见第 5.2 节） |
+| 配套数据集 | `SUPPMK`（`suppmk.xpt`） | 如存放 `MKHNDPOS`（手部体位）等 |
+| 标准变量总数 | **42 个**（+1 示例借用 `SPDEVID`） | **Req 6 / Exp 6 / Perm 30**；**Char 35 / Num 7** |
 
-> **零基础提示：为什么“68 关节计数”会有上百行？**
-> 因为 SDTM 是竖表，而关节计数是**逐关节**采集的：左肩、右肩、左肘、右肘……每个关节的“压痛 Y/N”和“肿胀 Y/N”都要单独成行。
-> 一套 68 关节计数，每个关节一条记录、含左右侧（`MKLOC` + `MKLAT`），压痛和肿胀两项就是 68 × 2 = 136 条；一次访视一套，10 次访视、100 个受试者，就是十几万行。这不是数据冗余，而是**刻意保持“一行一个最细粒度观察”**，这样每个关节都能独立追溯、独立统计。
-> 也正因如此，**总分不在 MK 里**。IG 的示例明确说：肿胀关节总数、压痛关节总数是在 ADaM 里派生的，CRF 上并没有采集“总分”这个字段。谁在 MK 里写一条 `MKTESTCD = TOTAL`，谁就破坏了“一行一个关节”的结构。
+### 2.2 与 `CV`/`NV` 的核心差异速览
+
+- **`MKLOC` 是 `Exp`**：`CV`、`NV` 都是 `Perm`，唯有 `MK` 是 `Exp`（且与 `MKLAT` 同在官方 Keys 中）。
+- **CT 名称特殊**：不是 `MKTESTCD`/`MKTEST`，而是 **`(MUSCTSCD)` / `(MUSCTS)`**！
+- **Label 细节差异**：`MKLNKGRP` 是 **`Link Group ID`**（`CV`/`NV` 为 `Link Group`）；`MKPOS` 是 **`Position of Subject`**（`CV` 多 `During Observation`）；`MKSTRESC` 的 CT 列为空（`CV` 为 `*`）。
+- **`MKDY` 是 `Perm`**（与 `CV`/`NV` 一致，与通用表 6.3.7.1 的 `--DY=Exp` 不同）；**`MKLOBXFL` 是 `Exp`**（与 `CV` 一致，`NV` 为 `Perm`）。
 
 ---
 
-## 2. 数据集结构
+## 3. 42 个标准变量全量规范表（Variables Spec 直接抄）
 
-| 项目 | 内容 |
+按 **SDTMIG v3.4 PDF p.290–291** 官方物理顺序逐字核对，**Req 6 / Exp 6 / Perm 30**，**Num 7**（`MKSEQ`、`MKSTRESN`、`VISITNUM`、`VISITDY`、`TAETORD`、`MKDY`、`MKTPTNUM`）、**Char 35**。
+
+### 3.1 标识类（Identifier，9 个标准 + 1 个 Sec 4.1.9 示例借用）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `MK` | Identifier | **Req** | 固定填 `MK` |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
+| *3.1* | *`SPDEVID`* | *Sponsor Device Identifier* | *Char* | | *Identifier* | *Perm* | *Additional（Sec 4.1.9, p.27–28 自然键示例使用）：如 `ACME3000` 标识成像设备型号* |
+| 4 | `MKSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；允许小数且不必从 1 开始 |
+| 5 | `MKGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如同一次评估的关节记录） |
+| 6 | `MKREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部标识，如医学影像号 |
+| 7 | `MKSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号） |
+| 8 | `MKLNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 链接键 |
+| 9 | `MKLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域多对一链接组（★ Label 含 `ID`） |
+
+### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，4 个）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 10 | `MKTESTCD` | Short Name of Musculoskeletal Test | Char | `(MUSCTSCD)` | Topic | **Req** | ≤8 字符，字母/数字/下划线，不以数字开头；如 `TNDRIND`、`SWLLIND`、`SGJSNSCR`、`SGBESCR` |
+| 11 | `MKTEST` | Name of Musculoskeletal Test | Char | `(MUSCTS)` | Synonym Qualifier | **Req** | ≤40 字符，与 `MKTESTCD` 一一对应 |
+| 12 | `MKCAT` | Category for Musculoskeletal Test | Char | `*` | Grouping Qualifier | Perm | 大类；如 `SWOLLEN/TENDER JOINT ASSESSMENT` |
+| 13 | `MKSCAT` | Subcategory for Musculoskeletal Test | Char | `*` | Grouping Qualifier | Perm | 对 `MKCAT` 的进一步细分 |
+
+### 3.3 结果与限定类（Result / Record / Variable Qualifier，12 个）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 14 | `MKPOS` | Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | 体位（`SUPINE`、`STANDING`、`SITTING`） |
+| 15 | `MKORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始结果（如 `Y`/`N` 或文字分级描述） |
+| 16 | `MKORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `MKORRES` 原始单位；定性/评分无量纲时留空 |
+| 17 | `MKSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果（如 `2`、`2.5`、`Y`）；规范表 CT 列为空 |
+| 18 | `MKSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 数值版；**`0` 是有效分值（NORMAL）**，定性 `Y`/`N` 留空 |
+| 19 | `MKSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位（如 `kg`、`degrees`） |
+| 20 | `MKSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
+| 21 | `MKREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（如 `JOINT NOT EVALUABLE`、`INADEQUATE IMAGE QUALITY`）；未采集时允许为空 |
+| 22 | `MKLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | **Exp** | ★ 具体关节/部位（`INTERPHALANGEAL JOINT 1`、`SHOULDER JOINT`）；**Exp + 官方 Key** |
+| 23 | `MKLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 偏侧性（`RIGHT`、`LEFT`、`BILATERAL`）；★ **纳入官方 Key** |
+| 24 | `MKDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向性（`ANTERIOR`、`LOWER`、`PROXIMAL`） |
+| 25 | `MKMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（`PHYSICAL EXAMINATION`、`X-RAY`、`MRI`、`CT SCAN`） |
+
+### 3.4 标志与评估者类（Record / Variable Qualifier，5 个）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 26 | `MKLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | 暴露前最后非缺失观测标 `Y`（按关节+侧别分组！） |
+| 27 | `MKBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容；权威分析基线在 ADaM |
+| 28 | `MKDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志，`Y` 或空 |
+| 29 | `MKEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评价者角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） |
+| 30 | `MKEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 多读片人区分（`RADIOLOGIST1`、`READER 1`）；填则必有 `MKEVAL` |
+
+### 3.5 时间类（Timing，12 个）
+
+| # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
+|---|---|---|---|---|---|---|---|
+| 31 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 |
+| 32 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 |
+| 33 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（整数） |
+| 34 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属元素在臂内计划顺序 |
+| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 试验阶段 |
+| 36 | `MKDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 实际采集/检查日期时间 |
+| 37 | `MKDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 整数研究日，无 0（★ 专表为 Perm） |
+| 38 | `MKTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称 |
+| 39 | `MKTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时点编号 |
+| 40 | `MKELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点计划经过时长（ISO duration） |
+| 41 | `MKTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（如 `PREVIOUS DOSE`） |
+| 42 | `MKRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 |
+
+---
+
+## 4. 受控术语（CT）与代码表摘要
+
+| 变量 | Codelist | 高频标准取值示例（来源于 IG 3.4 正文与示例） |
+|---|---|---|
+| `DOMAIN` | 固定值 | `MK` |
+| `MKTESTCD` / `MKTEST` | `(MUSCTSCD)` / `(MUSCTS)` | `TNDRIND` / `Tenderness Indicator`、`SWLLIND` / `Swollen Indicator`、`SGJSNSCR` / `Sharp/Genant JSN Score`、`SGBESCR` / `Sharp/Genant Bone Erosion Score` |
+| `MKCAT` | `*` | `SWOLLEN/TENDER JOINT ASSESSMENT` |
+| `MKLOC` | `(LOC)` | `TEMPOROMANDIBULAR JOINT`、`STERNOCLAVICULAR JOINT`、`ACROMIOCLAVICULAR JOINT`、`SHOULDER JOINT`、`INTERPHALANGEAL JOINT 1`、`PROXIMAL INTERPHALANGEAL JOINT 2 OF THE HAND`、`METACARPOPHALANGEAL JOINT 1`–`5` |
+| `MKLAT` | `(LAT)` | `RIGHT`、`LEFT`、`BILATERAL` |
+| `MKMETHOD` | `(METHOD)` | `PHYSICAL EXAMINATION`、`X-RAY`、`MRI`、`CT SCAN` |
+| `MKSTAT` | `(ND)` | `NOT DONE` 或空 |
+| `MKEVAL` / `MKEVALID` | `(EVAL)` / `(MEDEVAL)` | `INDEPENDENT ASSESSOR` / `READER 1`、`RADIOLOGIST` / `RADIOLOGIST1` |
+| `MKPOS` | `(POSITION)` | `SUPINE`、`STANDING`、`SITTING` |
+| `MKORRESU` / `MKSTRESU` | `(UNIT)` | `kg`、`cm`、`degrees`（BMD 如 `g/cm2` 依最新 CT） |
+
+> [!tip] Sharp/Genant 关节间隙狭窄评分（`SGJSNSCR`）文字 → 数值映射速查（源自 IG Ex2 p.293–294）
+> | `MKORRES`（原始文字分级） | `MKSTRESC` / `MKSTRESN` |
+> |---|---|
+> | `NORMAL` | `0`（有效值，非缺失！） |
+> | `QUESTIONABLE` | `0.5` |
+> | `MILD-MODERATE; 26–50% LOSS OF JOINT SPACE` | `1.5` |
+> | `MODERATE; 51–75% LOSS OF JOINT SPACE` | `2` |
+> | `MODERATE-SEVERE; 76–95% LOSS OF JOINT SPACE` | `2.5` |
+> | `SEVERE; COMPLETE LOSS OF JOINT SPACE, DISLOCATION WITH EROSION` | `3` |
+> | `SEVERE; PARTIAL OR EQUIVOCAL ANKYLOSIS` | `3.5` |
+
+---
+
+## 5. IG 3.4 官方 Assumptions 精讲与 Natural Key 经典案例
+
+### 5.1 MK 专章 3 条 Assumptions（PDF p.292）
+
+1. **Assumption 1（严禁肿瘤骨病灶）**：`MK` 不应用于肿瘤学中与肌肉骨骼系统相关的数据（例如骨转移病灶）；此类数据必须置于 [[TU_肿瘤识别]]、[[TR_肿瘤结果]] 和/或 [[RS_疾病反应与临床分类]]。
+2. **Assumption 2（典型评估范围）**：典型示例包括形态学/生理学观察，如肿胀/压痛关节计数、肢体活动度、力量/握力测量等。
+3. **Assumption 3（扩展与通常不用的变量）**：允许补充任意 Identifiers、Timing 或 Findings 通用限定变量（如 Section 4.1.9 中的 `SPDEVID`），但**通常不使用**：`--MODIFY`、`--BODSYS`、`--LOINC`、`--TOX`、`--TOXGR`、`--FAST`、`--ORNRLO`、`--ORNRHI`、`--STNRLO`、`--STNRHI`、`--ORREF`、`--STREFC`、`--STREFN`。
+
+### 5.2 Section 4.1.9 官方 Natural Key 典范：`QNAM.MKHNDPOS`（PDF p.26–28）
+
+IG 3.4 在通用规则第 4.1.9 节（《Assigning Natural Keys in the Metadata》）专门以 `MK` 为例，演示如何**避免把所有属性塞进 `MKTESTCD`**，并把 **`SUPPMK` 变量作为 Natural Key 的组成部分**：
+
+1. **反模式（不推荐）**：为了区分左右手、掌指关节、X 线/MRI、手部朝向，造出大量无直观语义的 8 字符自定义 `MKTESTCD`；
+2. **推荐范式（Generic `TESTCD` + 限定词 + `SUPPMK` 入键）**：保留简洁通用的 `MKTESTCD = "SGBESCR"`（`Sharp/Genant Bone Erosion Score`），其余维度拆分至标准列、设备列和 `SUPPMK`：
+
+| SPDEVID | MKTESTCD | MKTEST | MKLOC | MKLAT | MKMETHOD | QNAM.MKHNDPOS（`SUPPMK`） |
+|---|---|---|---|---|---|---|
+| ACME3000 | SGBESCR | Sharp/Genant Bone Erosion Score | METACARPOPHALANGEAL JOINT 1 | LEFT | X-RAY | PALM UP |
+
+- **逐层演进的 Natural Key**：
+  - Sponsor A（最简）：`STUDYID, USUBJID, VISITNUM, MKTESTCD`
+  - Sponsor B（含部位+方法）：`STUDYID, USUBJID, VISITNUM, MKTESTCD, MKLOC, MKLAT, MKMETHOD`
+  - Sponsor B 终极版（含设备+手部体位 `SUPPMK`）：`STUDYID, USUBJID, SPDEVID, VISITNUM, MKTESTCD, MKLOC, MKLAT, MKMETHOD, QNAM.MKHNDPOS`
+- **命名语法**：两段式 **`QNAM.<QNAM值>`** 表示将 `SUPPMK` 中 `QNAM = "MKHNDPOS"` 的记录横向连接后的逻辑列；**`QNAM` 同样受 ≤8 字符、字母/数字/下划线且不以数字开头的规则约束**（`MKHNDPOS` 恰好 8 字符！）。
+
+---
+
+## 6. IG 3.4 官方 Examples 全量精编（PDF p.292–294）
+
+### Example 1：68 关节肿胀/压痛计数片段（16 行全量，PDF p.293）
+
+受试者 `DEF-138`（`STUDYID="DEF"`, `DOMAIN="MK"`, `VISITNUM=2`, `VISIT="WEEK 4"`, `MKDTC="2012-09-30"`, `MKMETHOD="PHYSICAL EXAMINATION"`）。总计数不在 CRF 采集，在 ADaM 派生。
+
+| Row | MKSEQ | MKTESTCD | MKTEST | MKORRES | MKSTRESC | MKSTAT | MKREASND | MKLOC | MKLAT |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | TNDRIND | Tenderness Indicator | Y | Y | | | TEMPOROMANDIBULAR JOINT | RIGHT |
+| 2 | 2 | SWLLIND | Swollen Indicator | Y | Y | | | TEMPOROMANDIBULAR JOINT | RIGHT |
+| 3 | 3 | TNDRIND | Tenderness Indicator | N | N | | | TEMPOROMANDIBULAR JOINT | LEFT |
+| 4 | 4 | SWLLIND | Swollen Indicator | N | N | | | TEMPOROMANDIBULAR JOINT | LEFT |
+| 5 | 5 | TNDRIND | Tenderness Indicator | Y | Y | | | STERNOCLAVICULAR JOINT | RIGHT |
+| 6 | 6 | SWLLIND | Swollen Indicator | N | N | | | STERNOCLAVICULAR JOINT | RIGHT |
+| 7 | 7 | TNDRIND | Tenderness Indicator | Y | Y | | | STERNOCLAVICULAR JOINT | LEFT |
+| 8 | 8 | SWLLIND | Swollen Indicator | Y | Y | | | STERNOCLAVICULAR JOINT | LEFT |
+| 9 | 9 | TNDRIND | Tenderness Indicator | | | NOT DONE | | ACROMIOCLAVICULAR JOINT | RIGHT |
+| 10 | 10 | SWLLIND | Swollen Indicator | | | NOT DONE | | ACROMIOCLAVICULAR JOINT | RIGHT |
+| 11 | 11 | TNDRIND | Tenderness Indicator | Y | Y | | | ACROMIOCLAVICULAR JOINT | LEFT |
+| 12 | 12 | SWLLIND | Swollen Indicator | Y | Y | | | ACROMIOCLAVICULAR JOINT | LEFT |
+| 13 | 13 | TNDRIND | Tenderness Indicator | | | NOT DONE | JOINT NOT EVALUABLE | SHOULDER JOINT | RIGHT |
+| 14 | 14 | SWLLIND | Swollen Indicator | | | NOT DONE | JOINT NOT EVALUABLE | SHOULDER JOINT | RIGHT |
+| 15 | 15 | TNDRIND | Tenderness Indicator | N | N | | | SHOULDER JOINT | LEFT |
+| 16 | 16 | SWLLIND | Swollen Indicator | Y | Y | | | SHOULDER JOINT | LEFT |
+
+> **两种 `NOT DONE` 细微差别**：行 9–10（漏查）`MKREASND` 合法留空（CRF 未采集漏查原因）；行 13–14（不可评估）填 `MKREASND = "JOINT NOT EVALUABLE"`（不要求再细拆感染/融合/水肿具体原因）。
+
+### Example 2：手部 X 线 Sharp/Genant 关节间隙狭窄评分（16 行全量，PDF p.293–294）
+
+受试者 `XYZ-002`（`STUDYID="XYZ"`, `DOMAIN="MK"`, `MKTESTCD="SGJSNSCR"`, `MKTEST="Sharp/Genant JSN Score"`, `MKMETHOD="X-RAY"`, `MKEVAL="INDEPENDENT ASSESSOR"`, `MKEVALID="READER 1"`, `VISITNUM=4`, `VISIT="WEEK 12"`, `MKDTC="2013-08-12"`）。
+
+| Row | MKSEQ | MKORRES | MKSTRESC | MKSTRESN | MKSTAT | MKREASND | MKLOC | MKLAT |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | MODERATE; 51–75% LOSS OF JOINT SPACE | 2 | 2 | | | INTERPHALANGEAL JOINT 1 | RIGHT |
+| 2 | 2 | MODERATE-SEVERE; 76–95% LOSS OF JOINT SPACE | 2.5 | 2.5 | | | INTERPHALANGEAL JOINT 1 | LEFT |
+| 3 | 3 | | | | NOT DONE | AMPUTATION/MISSING ANATOMY/JOINT REPLACEMENT/SURGICAL ALTERATION | PROXIMAL INTERPHALANGEAL JOINT 2 OF THE HAND | RIGHT |
+| 4 | 4 | SEVERE; PARTIAL OR EQUIVOCAL ANKYLOSIS | 3.5 | 3.5 | | | PROXIMAL INTERPHALANGEAL JOINT 2 OF THE HAND | LEFT |
+| 5 | 5 | MODERATE; 51–75% LOSS OF JOINT SPACE | 2 | 2 | | | PROXIMAL INTERPHALANGEAL JOINT 3 OF THE HAND | RIGHT |
+| 6 | 6 | | | | NOT DONE | INADEQUATE IMAGE QUALITY | PROXIMAL INTERPHALANGEAL JOINT 3 OF THE HAND | LEFT |
+| 7 | 7 | MODERATE-SEVERE; 76–95% LOSS OF JOINT SPACE | 2.5 | 2.5 | | | METACARPOPHALANGEAL JOINT 1 | RIGHT |
+| 8 | 8 | SEVERE; PARTIAL OR EQUIVOCAL ANKYLOSIS | 3.5 | 3.5 | | | METACARPOPHALANGEAL JOINT 1 | LEFT |
+| 9 | 9 | | | | NOT DONE | INADEQUATE IMAGE QUALITY | METACARPOPHALANGEAL JOINT 2 | RIGHT |
+| 10 | 10 | MILD-MODERATE; 26–50% LOSS OF JOINT SPACE | 1.5 | 1.5 | | | METACARPOPHALANGEAL JOINT 2 | LEFT |
+| 11 | 11 | NORMAL | 0 | 0 | | | METACARPOPHALANGEAL JOINT 3 | RIGHT |
+| 12 | 12 | | | | NOT DONE | AMPUTATION/MISSING ANATOMY/JOINT REPLACEMENT/SURGICAL ALTERATION | METACARPOPHALANGEAL JOINT 3 | LEFT |
+| 13 | 13 | SEVERE; COMPLETE LOSS OF JOINT SPACE, DISLOCATION WITH EROSION | 3 | 3 | | | METACARPOPHALANGEAL JOINT 4 | RIGHT |
+| 14 | 14 | SEVERE; PARTIAL OR EQUIVOCAL ANKYLOSIS | 3.5 | 3.5 | | | METACARPOPHALANGEAL JOINT 4 | LEFT |
+| 15 | 15 | QUESTIONABLE | 0.5 | 0.5 | | | METACARPOPHALANGEAL JOINT 5 | RIGHT |
+| 16 | 16 | NORMAL | 0 | 0 | | | METACARPOPHALANGEAL JOINT 5 | LEFT |
+
+> **关键看点**：① `NORMAL` 映射为 `0`（行 11、16），是有效结果，不可留空或误标 `NOT DONE`；② 截肢/置换与图像质量差均用 `MKSTAT="NOT DONE"` + 具体 `MKREASND` 区分；③ 多读片人场景务必成对填写 `MKEVAL` + `MKEVALID`（且若同时提交两位读片人，Natural Key 还需纳入 `MKEVALID`！）。
+
+---
+
+## 7. Spec 撰写与 SAS 编程派生实战手册
+
+### 7.1 编写 MK Spec 必检清单
+
+- **Datasets 表**：主键 `STUDYID, USUBJID, VISITNUM, MKTESTCD, MKLOC, MKLAT`；若混有 `X-RAY`/`MRI` 或多读片人/多设备/多手部体位，在 Define Natural Key 中补齐 `MKMETHOD`/`MKEVALID`/`SPDEVID`/`QNAM.MKHNDPOS`；
+- **Variables 表**：照搬 [MK_Variables_IG34.csv](../11_Spec模板库/MK_Variables_IG34.csv)，核对 `MKLOC = Exp`、`MKLOBXFL = Exp`、`MKDY = Perm`、`MKLNKGRP` Label 为 `Link Group ID`；
+- **Value-Level Metadata（VLM）**：文字评分（如 `SGJSNSCR`）→ 数值分值的完整映射表写入 Define VLM/Computational Method。
+
+### 7.2 SAS 核心派生逻辑示例
+
+```sas
+/* 1. 逐关节评分映射（以 Sharp/Genant JSN 为例，严禁漏掉 NORMAL=0；先统一短破折号 U+2013 为 '-'） */
+select (tranwrd(upcase(strip(mkorres)), '–', '-'));
+    when ('NORMAL')                                                        mkstresn = 0;
+    when ('QUESTIONABLE')                                                  mkstresn = 0.5;
+    when ('MILD-MODERATE; 26-50% LOSS OF JOINT SPACE')                     mkstresn = 1.5;
+    when ('MODERATE; 51-75% LOSS OF JOINT SPACE')                          mkstresn = 2;
+    when ('MODERATE-SEVERE; 76-95% LOSS OF JOINT SPACE')                   mkstresn = 2.5;
+    when ('SEVERE; COMPLETE LOSS OF JOINT SPACE, DISLOCATION WITH EROSION') mkstresn = 3;
+    when ('SEVERE; PARTIAL OR EQUIVOCAL ANKYLOSIS')                        mkstresn = 3.5;
+    otherwise mkstresn = .;
+end;
+if not missing(mkstresn) then mkstresc = strip(put(mkstresn, best32.));
+
+/* 2. 派生 MKLOBXFL（★ 分组键必须含 MKLOC + MKLAT + MKMETHOD [+ MKEVALID]） */
+proc sort data=mk_pre(where=(not missing(mkorres) and length(strip(mkdtc))>=10
+                             and mkdtc < rfxstdtc)) out=mk_pre_fl;
+    by usubjid mktestcd mkloc mklat mkmethod mkevalid mkdtc mkseq;
+run;
+data mk_lobx_keys;
+    set mk_pre_fl;
+    by usubjid mktestcd mkloc mklat mkmethod mkevalid;
+    if last.mkevalid;
+    mklobxfl = 'Y';
+    keep usubjid mkseq mklobxfl;
+run;
+```
+
+---
+
+## 8. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `mk.xpt` |
-| 数据集 Label | Musculoskeletal System Findings |
-| 结构（one record per …） | **One record per assessment per visit per subject**（每个受试者、每次访视、每个评估一行；规范表标注 Version 1.0） |
-| Key 变量 | `STUDYID, USUBJID, MKTESTCD, MKLOC, VISITNUM, MKTPTREF, MKTPTNUM` |
-| 是否有 `--SEQ` | **有**，`MKSEQ` 为 Req；IG 允许小数、不必从 1 开始 |
-| 典型记录量级 | 受试者数 × 访视数 × 关节数 × 体征数。68 关节压痛 + 肿胀一次访视约 136 条；RA 研究很容易到十万行量级 |
-| 排序 | 通常按 `USUBJID`、`VISITNUM`、`MKTESTCD`、`MKLOC`、`MKLAT`、`MKSEQ` 排序 |
-| 变量前缀 | `MK` |
-| 数据集版本声明 | `SDTMIGVER = 3.4`、`SDTMVER = 2.0`（define 中声明） |
-
-**“per assessment”的含义**：这里的 assessment 是“**一个部位 + 一个体征/评分项**”的组合。左膝压痛是一条，左膝肿胀是另一条；右膝压痛是第三条。不要理解成“一次访视一条”。
-
-**一句话判断**：这条数据是“**某个具体关节/部位的某个具体体征或影像评分**”，进 MK；是“受试者自己说疼得怎么样”，进 QS；是“根据所有关节算出的应答”，进 RS；是“肿瘤骨病灶”，进 TU/TR/RS。
+| [[DM_人口学]] | `MK.USUBJID ⊆ DM.USUBJID`；`MKDY` 基于 `DM.RFSTDTC`；`MKLOBXFL` 基于 `DM.RFXSTDTC`。 |
+| [[TU_肿瘤识别]] / [[TR_肿瘤结果]] / [[RS_疾病反应与临床分类]] | 肿瘤骨病灶**严禁**入 `MK`；RA 领域 `ACR20/50/70`、`DAS28` 分类结果进 `RS`，不回填 `MK`。 |
+| [[QS_问卷]] | 受试者自评关节疼痛/僵硬问卷（HAQ-DI、WOMAC 等）进 `QS`，客观关节检查进 `MK`。 |
+| [[FT_功能测试]] | 标准化定时任务表现（如 9 孔插棒）进 `FT`；常规握力/肌力与关节检查通常进 `MK`（依 CT 与方案约定）。 |
+| [[PE_体格检查]] | 一般体格检查进 `PE`，专项逐关节评估进 `MK`，两者不重复记录。 |
+| [[LB_实验室检查]] | RF、抗 CCP、CRP、ESR、血尿酸等仅在 `LB`。 |
+| [[SUPP_补充限定]] | `SUPPMK` 的 `RDOMAIN='MK'`, `IDVAR='MKSEQ'`；若使用 `QNAM.MKHNDPOS`，须在 Define Natural Key 声明。 |
+| [[PR_操作与程序]] | 关节穿刺、置换手术过程在 `PR`；若关节因此不可评估，`MK` 记 `NOT DONE` + `JOINT NOT EVALUABLE`/手术原因。 |
 
 ---
 
-## 3. 变量逐个说明
+## 9. 常见错误清单、Pinnacle 21 提示与 cSDRG 模板
 
-按原文规范表顺序，共 **42 个变量**：标识 9 个、主题与分组 4 个、结果与限定 12 个、标志 5 个、时间 12 个。**全部列出，`Perm` 变量一个不省。**
+| 高频错误 / P21 提示方向 | 典型原因 | 解决方式 / cSDRG 说明 |
+|---|---|---|
+| 把肿瘤骨病灶放进 `MK` | 未遵循 Assumption 1 | 移至 `TU`/`TR`/`RS`。 |
+| `MK` 里出现 `TOTAL` 汇总行 | 把肿胀/压痛关节总数或 Sharp 总分塞回 `MK` | 删除汇总行，移至 ADaM 派生。 |
+| `MKLOC` 缺失或 `MKLAT` 缺失 | 忽略 `MKLOC=Exp` 或未填侧别导致 PK 冲突 | 补齐具体关节名与 `RIGHT`/`LEFT`/`BILATERAL`。 |
+| `CT2001` / `CT2002`（`MKTESTCD` 不在 `(MUSCTSCD)`） | 自造 `TENDER`/`SWELLING`/`JSN` 或误搜不存在的 `(MKTESTCD)` | 使用 `(MUSCTSCD)` 标准代码：`TNDRIND`/`SWLLIND`/`SGJSNSCR`/`SGBESCR`。 |
+| `NORMAL` 的 `0` 被漏掉或当缺失 | SAS 用 `if mkstresn then` 判断非缺失 | 改用 `if not missing(mkstresn)`，`0` 保留且不计入 `NOT DONE`。 |
+| `MKLOBXFL` 同一受试者同测项出现几十个 `Y` 或仅 1 个 `Y` | 按错粒度分组（漏 `MKLOC`/`MKLAT`） | 按 `USUBJID+MKTESTCD+MKLOC+MKLAT[+MKMETHOD+MKEVALID]` 分组。 |
+| `MKSTAT="NOT DONE"` 却有结果 / 漏建未评估关节 | 直接删掉漏查关节行 | 保留行、清空结果列、填 `MKSTAT="NOT DONE"`（`MKREASND` 有采集则填）。 |
+| `MKEVALID` 有值但 `MKEVAL` 空 | 多读片人漏填角色 | 两者成对出现；`MKEVALID` 参考 `(MEDEVAL)`。 |
+| `MKDY` 出现 `0` / 非 ISO 8601 | 日期未按 ISO 8601 或漏 `+1` | 修正公式与格式。 |
 
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号，如 `ABC-001` | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `MK` | 每行都填 `MK` |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须与 [[DM_人口学]] 一致 |
-| MKSEQ | Sequence Number | Num | Identifier | Req | 任意有效数字（可含小数） | 受试者内唯一，保证唯一性与排序；关节多时序号会很长 |
-| MKGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把一组相关记录串起来，如“同一次 68 关节评估”或“同一关节的压痛+肿胀” |
-| MKREFID | Reference ID | Char | Identifier | Perm | 自由文本 | 内部/外部引用号，如影像号、检查单号 |
-| MKSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义编号，如 CRF 预印行号 |
-| MKLNKID | Link ID | Char | Identifier | Perm | 自由文本 | 与其他域记录做一对一/一对多关联的标识 |
-| MKLNKGRP | Link Group ID | Char | Identifier | Perm | 自由文本 | 与其他域记录做多对一关联的组标识 |
-
-### 3.2 主题与分组（Topic / Synonym / Grouping Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MKTESTCD | Short Name of Musculoskeletal Test | Char | Topic | Req | `(MUSCTSCD)`：`TNDRIND`、`SWLLIND`、`SGJSNSCR` 等 | 体征/评分短名；≤8 字符，只能字母/数字/下划线，不能以数字开头 |
-| MKTEST | Name of Musculoskeletal Test | Char | Synonym Qualifier | Req | `(MUSCTS)`：`Tenderness Indicator`、`Swollen Indicator`、`Sharp/Genant JSN Score` | `MKTESTCD` 的全名，≤40 字符，必须成对 |
-| MKCAT | Category for Musculoskeletal Test | Char | Grouping Qualifier | Perm | 受 CT 约束（`*`）；如 `SWOLLEN/TENDER JOINT ASSESSMENT` | 类别，用于把同一类评估归组 |
-| MKSCAT | Subcategory for Musculoskeletal Test | Char | Grouping Qualifier | Perm | 受 CT 约束（`*`） | `MKCAT` 的进一步细分 |
-
-> 注意 `MKCAT` 是 **Perm**（与 FT 的 `FTCAT` 是 Req 不同）。MK 不强制填类别，因为 `MKTESTCD` 本身已经能说明“压痛/肿胀/评分”；`MKCAT` 主要是在一个数据集里混有多种评估体系时帮助分组。
-
-### 3.3 结果与限定（Record Qualifier / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MKPOS | Position of Subject | Char | Record Qualifier | Perm | `(POSITION)`：`SUPINE`、`STANDING`、`SITTING` | 检查时体位；关节活动度/肌力测试常用 |
-| MKORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 自由文本/数值，如 `Y`、`N`、`MODERATE; 51-75% LOSS OF JOINT SPACE` | 原始结果；定性描述照抄 CRF/读片表 |
-| MKORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)`：`kg`、`cm`、`degrees` 等 | `MKORRES` 的采集单位；定性结果可空 |
-| MKSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准化字符结果，如 `Y`、`N`、`2`、`2.5` | `MKORRES` 的标准化版本；文字评分映射到数值字符 |
-| MKSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | `MKSTRESC` 的数值版；**Perm**，`Y`/`N` 等定性结果不填 |
-| MKSTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)`：`kg`、`cm`、`degrees` | 标准单位，只对数值结果有意义 |
-| MKSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 该关节/该测试未评估。有结果时必须为空 |
-| MKREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本，如 `JOINT NOT EVALUABLE` | 未评估的原因；IG 示例中该列可以合法地为空（方案未要求采集原因时） |
-| MKLOC | Location Used for the Measurement | Char | Record Qualifier | Exp | `(LOC)`：`SHOULDER JOINT`、`INTERPHALANGEAL JOINT 1`、`TEMPOROMANDIBULAR JOINT` | 具体关节/部位。**是 Exp**：没有位置，关节计数就没有意义 |
-| MKLAT | Laterality | Char | Variable Qualifier | Perm | `(LAT)`：`RIGHT`、`LEFT`、`BILATERAL` | 偏侧性；同一关节左右各一条，靠它区分 |
-| MKDIR | Directionality | Char | Variable Qualifier | Perm | `(DIR)`：`ANTERIOR`、`LOWER`、`PROXIMAL` | 方向性，如近端/远端 |
-| MKMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | `(METHOD)`：`PHYSICAL EXAMINATION`、`X-RAY`、`MRI`、`CT SCAN` | 评估方法。体检与影像评分必须能区分，否则同一关节的“压痛”和“X 线评分”会混在一起 |
-
-> **`MKLOC` 在 MK 里是 Exp，这是本域最重要的一条硬规则**。CV 的 `CVLOC` 是 Perm，但 MK 的 `MKLOC` 必须是列且必须有值——因为 MK 的整个语义就是“哪个关节怎么样”。同理，`MKORRES`、`MKSTRESC` 也是 Exp。
-
-### 3.4 标志类（Record Qualifier / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MKLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Exp | `(NY)`：`Y` 或空 | 首次暴露（`RFXSTDTC`）前最后一条非缺失记录标 `Y`；程序派生 |
-| MKBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 申办方定义的基线；仅为向后兼容，权威基线在 ADaM |
-| MKDRVFL | Derived Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 标记派生记录，如计算出的均值/指数 |
-| MKEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)`：`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST` | 评价者角色；影像评分/主观分级必须填 |
-| MKEVALID | Evaluator Identifier | Char | Variable Qualifier | Perm | `(MEDEVAL)`：`READER 1`、`READER 2` | 区分同一角色下的多个读片人；填了它必须同时有 `MKEVAL` |
-
-> `MKLOBXFL` 是 **Exp**；`MKBLFL` 只作兼容。`MKEVAL`/`MKEVALID` 在影像评分场景几乎必填——IG 的 Sharp/Genant 示例就写了 `MKEVAL = INDEPENDENT ASSESSOR`、`MKEVALID = READER 1`。
-
-### 3.5 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号，用于排序 |
-| VISIT | Visit Name | Char | Timing | Perm | 方案定义，如 `WEEK 4`、`WEEK 12` | 访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日，以 `RFSTDTC` 为基准 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 评估所属元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 评估所属试验阶段 |
-| MKDTC | Date/Time of Collection | Char | Timing | Exp | ISO 8601 | 评估/检查的实际日期时间 |
-| MKDY | Study Day of Visit/Collection/Exam | Num | Timing | Perm | 整数，无 0 | 以 `RFSTDTC` 为基准的研究日 |
-| MKTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本 | 计划时点名称；同一次访视多次评估时区分 |
-| MKTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | `MKTPT` 的数值版，用于排序 |
-| MKELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 Duration | 相对参考时点的计划经过时长，不是时刻 |
-| MKTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本 | 上述参考点名称 |
-| MKRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | 参考点的实际日期时间 |
-
-### 3.6 易混变量对照
-
-| 容易混的一对 | 区别 |
-|---|---|
-| `MKTESTCD` vs `MKTEST` | 短名（≤8 字符）与全名（≤40 字符）；必须按 `(MUSCTSCD)`/`(MUSCTS)` 成对 |
-| `MKLOC` vs `MKLAT` | 关节/部位 vs 左右侧；同一个 `MKLOC` 配 `RIGHT`/`LEFT` 才是完整定位 |
-| `MKLOC` vs `MKCAT` | 具体关节（肩关节）vs 评估类别（肿胀/压痛关节评估）；不能互相替代 |
-| `MKORRES` vs `MKSTRESC` vs `MKSTRESN` | 原始描述 → 标准化字符（如评分 `2`）→ 标准化数值（`2`）；`Y`/`N` 不填 `MKSTRESN` |
-| `MKSTAT` vs `MKREASND` | 未评估状态 vs 原因；原因允许为空（方案未要求时），状态不能与结果并存 |
-| `MKMETHOD` vs `MKEVAL` | 用什么方法（体检/X 线）vs 谁来评（独立评审/读片人） |
-| `MKEVAL` vs `MKEVALID` | 角色 vs 具体读片人 |
-| `MKLOBXFL` vs `MKBLFL` vs `MKDRVFL` | 暴露前最后一次 / 申办方基线 / 派生记录 |
+> **cSDRG 常用说明模板（Natural Key + 总分归属 + MO 退役）**：
+> *"Per SDTMIG v3.4 Section 6.3.6 and 6.3.7.3, non-oncology musculoskeletal morphological and physiological findings are represented in MK. Joint count totals and total radiographic scores are derived in ADaM and not stored in MK. Where imaging devices and hand positioning differentiate otherwise identical measurements (per Section 4.1.9), the natural key is defined as `STUDYID, USUBJID, SPDEVID, VISITNUM, MKTESTCD, MKLOC, MKLAT, MKMETHOD, QNAM.MKHNDPOS`."*
 
 ---
 
-## 4. 关键派生规则
+## 10. SDTMIG v3.4 vs v3.3 差异清单
 
-1. **什么时候建记录**：每评估一个部位的一个体征/评分项，就建一条。68 关节压痛计数 = 68 条；再加肿胀计数 = 再加 68 条。**不是一次访视一条，也不是一个受试者一条。**
-2. **`MKTESTCD`/`MKTEST` 取自 CT**：压痛指示用 `TNDRIND`/`Tenderness Indicator`，肿胀指示用 `SWLLIND`/`Swollen Indicator`，Sharp/Genant 关节间隙狭窄评分用 `SGJSNSCR`/`Sharp/Genant JSN Score`。不得自造 `TENDER`、`SWELLING`、`JSN`。
-3. **`MKLOC` + `MKLAT` 定位**：`MKLOC` 必须写具体关节（`SHOULDER JOINT`、`INTERPHALANGEAL JOINT 1`），`MKLAT` 写 `RIGHT`/`LEFT`。IG 示例中同一关节左右各一条，靠 `MKLAT` 区分；若项目把左右合并评估（如“双膝”），用 `BILATERAL`，但要在 spec 中明确。
-4. **`MKORRES` → `MKSTRESC`**：`Y`/`N` 直接标准化；文字评分（如 `MODERATE; 51-75% LOSS OF JOINT SPACE`）映射到数值字符（`2`），`MKSTRESN` 填同一数值。映射表（文字 → 分值）必须完整写进 define 的 Value-Level Metadata，不能只给部分映射。
-5. **`MKSTRESN` 只给数值评分**：关节压痛/肿胀的 `Y`/`N`、影像评分的数值（`0`、`0.5`、`1`、`1.5`、`2`、`2.5`、`3`、`3.5`）中，只有后者填 `MKSTRESN`。`0` 是有效结果（`NORMAL`），不是缺失。
-6. **`MKSTAT = NOT DONE` 的两种情形**：① 评估者漏查了该关节——`MKSTAT = NOT DONE`，`MKREASND` 可空；② 该关节不可评估（感染、严重水肿、融合、截肢/关节置换）——`MKSTAT = NOT DONE`，`MKREASND = JOINT NOT EVALUABLE`。IG 的示例把这两类都演示了。**未评估的关节必须建记录**，否则“漏查”会被误当成“阴性”。
-7. **总分在 ADaM**：肿胀关节总数、压痛关节总数、Sharp 总分（TSS）都由逐关节记录汇总，**不在 MK 里建 `TOTAL` 记录**。IG 示例明确说这些总分是在 ADaM 派生的。
-8. **`MKMETHOD` 区分体检与影像**：`PHYSICAL EXAMINATION` 的压痛/肿胀与 `X-RAY` 的关节间隙狭窄评分是两套不同评估，`MKMETHOD` 必须能区分；否则同一 `MKTESTCD`（若 CT 允许）+ 同一 `MKLOC` 会出现无法解释的重复。
-9. **`MKEVAL`/`MKEVALID` 用于读片**：影像评分由独立评审完成时，`MKEVAL = INDEPENDENT ASSESSOR`；两位读片人各自评分时，`MKEVALID = READER 1`/`READER 2`。填 `MKEVALID` 必须同时填 `MKEVAL`。
-10. **`MKLOBXFL` 的派生**：按 `USUBJID + MKTESTCD + MKLOC + MKLAT`（必要时加 `MKMETHOD`）分组，取 `MKDTC < RFXSTDTC` 且结果非缺失的最后一条标 `Y`；每个组合最多一个 `Y`。注意 68 关节场景下要按“关节 × 侧别 × 测试项”分组，不能只按测试项。
-11. **`MKDTC`/`MKDY`**：`MKDTC` 是评估实际日期，不是数据录入日；`MKDY = MKDTC - RFSTDTC`，当天及之后 `+1`，之前不加，**无第 0 天**。
-12. **肿瘤骨病灶不进 MK**：IG 明文禁止。骨转移病灶的识别在 TU、测量在 TR、缓解在 RS；MK 只放非肿瘤性的肌肉骨骼发现。
-13. **单位统一**：握力统一到 `kg`，活动度统一到 `degrees`，长度统一到 `cm`；`MKORRESU` 保留采集单位，`MKSTRESU` 写标准单位。
-14. **不要重复收集**：同一关节的“医生判断肿胀”在 MK，“受试者自评关节疼痛”在 QS；两者可以并存但不能合并成一条。
-
----
-
-## 5. 与其他域的关系
-
-- **与 [[QS_问卷]]（最常混）**：QS 是受试者自评（HAQ-DI、WOMAC、BASDAI、患者总体评分），MK 是医生/评估者的客观检查（关节压痛、肿胀、影像评分）。**同一个“关节”概念，主观感受在 QS、客观体征在 MK**。不要把“关节疼痛 VAS 评分”放进 MK。
-- **与 [[FT_功能测试]]**：FT 是标准化任务表现（计时步行、9 孔 peg），MK 是部位体征/肌力/活动度。IG 在 MK 中把 strength/grip measurements 列为典型内容，所以**握力一般进 MK**；若某个握力测试是有 QRS CT 的独立功能测试组合的一部分，则按该测试规范进 FT。判断标准是“有没有独立的命名规则与 CT”，不是“测的是不是手”。
-- **与 [[PE_体格检查]]**：PE 是一般性系统查体（外观、头颈、心肺、腹部、皮肤、四肢），MK 是肌肉骨骼专项的结构化评估。若 PE 里只写“关节无红肿”，通常留在 PE；若要逐关节计数，进 MK。两域不要重复记录同一发现。
-- **与 [[RS_疾病反应与临床分类]]**：ACR20/50/70、DAS28 缓解/低疾病活动度、EULAR 应答等，是由 MK（关节计数）+ LB（CRP/ESR）+ QS（患者评分）综合得出的**分类/应答**，放 RS。MK 只提供原始关节数据。
-- **与 [[LB_实验室检查]]**：RF、抗 CCP、CRP、ESR、尿酸、肌酸激酶都在 LB；MK 不含实验室指标。
-- **与 [[TU_肿瘤识别]] / [[TR_肿瘤结果]]**：肿瘤骨病灶严禁进 MK（IG 明文），必须走肿瘤三域。这是肿瘤项目最容易被 P21/审阅者挑出的边界错误。
-- **与 [[PR_操作与程序]]**：关节穿刺、关节置换、影像检查的操作过程在 PR；MK 只放评估结果。
-- **与 [[MH_病史]] / [[AE_不良事件]]**：骨折、骨质疏松、关节炎诊断等事件/病史不进 MK；MK 记录的是“检查时看到的体征/评分”。
-- **与 [[DM_人口学]]**：`USUBJID` 一致；`MKDY` 依赖 `RFSTDTC`，`MKLOBXFL` 依赖 `RFXSTDTC`。
-- **与 [[SUPP_补充限定]]（SUPPMK）**：评估条件（如固定体位、辅助装置）、未列入 CT 的评分说明、读片备注放 SUPPMK，`RDOMAIN = MK`、`IDVAR = MKSEQ`。
-- **与 [[RELREC_记录关系]]**：当同一次关节评估的多个记录需要与影像/操作记录做显式关联时使用；多数情况靠 `USUBJID + VISITNUM + MKDTC + MKLOC` 已能对齐。
-
----
-
-## 6. 完整示例记录
-
-下面演示一名受试者在第 4 周（`VISITNUM = 2`，`MKDTC = 2024-03-28`，`MKDY = 28`）做 68 关节压痛/肿胀评估的一个片段，以及第 12 周（`VISITNUM = 4`，`MKDTC = 2024-05-24`，`MKDY = 85`）的一张手部 X 线关节间隙狭窄评分。设 `RFSTDTC = 2024-03-01`。为便于阅读只列部分关节。
-
-| USUBJID | MKSEQ | MKTESTCD | MKTEST | MKCAT | MKORRES | MKSTRESC | MKSTRESN | MKSTAT | MKREASND | MKLOC | MKLAT | MKMETHOD | MKEVAL | MKEVALID | VISITNUM | VISIT | MKDTC | MKDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001-001 | 1 | TNDRIND | Tenderness Indicator | SWOLLEN/TENDER JOINT ASSESSMENT | Y | Y | | | | TEMPOROMANDIBULAR JOINT | RIGHT | PHYSICAL EXAMINATION | | | 2 | WEEK 4 | 2024-03-28 | 28 |
-| ABC-001-001 | 2 | SWLLIND | Swollen Indicator | SWOLLEN/TENDER JOINT ASSESSMENT | N | N | | | | TEMPOROMANDIBULAR JOINT | RIGHT | PHYSICAL EXAMINATION | | | 2 | WEEK 4 | 2024-03-28 | 28 |
-| ABC-001-001 | 3 | TNDRIND | Tenderness Indicator | SWOLLEN/TENDER JOINT ASSESSMENT | N | N | | | | TEMPOROMANDIBULAR JOINT | LEFT | PHYSICAL EXAMINATION | | | 2 | WEEK 4 | 2024-03-28 | 28 |
-| ABC-001-001 | 4 | TNDRIND | Tenderness Indicator | SWOLLEN/TENDER JOINT ASSESSMENT | | | | NOT DONE | | ACROMIOCLAVICULAR JOINT | RIGHT | PHYSICAL EXAMINATION | | | 2 | WEEK 4 | 2024-03-28 | 28 |
-| ABC-001-001 | 5 | TNDRIND | Tenderness Indicator | SWOLLEN/TENDER JOINT ASSESSMENT | | | | NOT DONE | JOINT NOT EVALUABLE | SHOULDER JOINT | RIGHT | PHYSICAL EXAMINATION | | | 2 | WEEK 4 | 2024-03-28 | 28 |
-| ABC-001-001 | 6 | SGJSNSCR | Sharp/Genant JSN Score | | MODERATE; 51-75% LOSS OF JOINT SPACE | 2 | 2 | | | INTERPHALANGEAL JOINT 1 | RIGHT | X-RAY | INDEPENDENT ASSESSOR | READER 1 | 4 | WEEK 12 | 2024-05-24 | 85 |
-
-**这个例子在演示什么**：
-
-- 行 1–3：同一个关节（颞下颌关节）的压痛与肿胀、右侧与左侧分别成行。行 1 右颞下颌压痛 `Y`、行 2 同位置肿胀 `N`，说明“压痛阳性但肿胀阴性”是完全正常的数据形态——每个体征独立判断。
-- 行 4：评估者漏查了右肩锁关节，`MKSTAT = NOT DONE`、`MKREASND` 空（方案未要求采集原因）。这一行必须存在，否则无法区分“漏查”和“阴性”。
-- 行 5：右肩关节因不可评估（如严重水肿、融合、术后）而 `NOT DONE`，原因 `JOINT NOT EVALUABLE`。
-- 行 6：第 12 周的 X 线评分，文字描述放在 `MKORRES`，`MKSTRESC`/`MKSTRESN` 都是 `2`；`MKMETHOD = X-RAY`、`MKEVAL = INDEPENDENT ASSESSOR`、`MKEVALID = READER 1`，与体检数据形成清晰对比。
-- 所有行的 `MKLOC`/`MKLAT` 都完整：这是 MK 的“定位键”，缺了就不知道在说哪个关节。
-- 注意没有“总分”行：压痛总分、肿胀总分应在 ADaM 由这些逐关节记录汇总。
-
----
-
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **把肿瘤骨病灶放进 MK**：IG 明文禁止。骨转移的识别/测量/缓解应在 [[TU_肿瘤识别]] / [[TR_肿瘤结果]] / [[RS_疾病反应与临床分类]]。
-2. **建了一条“总分”记录**：`MKTESTCD = TOTAL` 或把“压痛关节数 12”写成一条。总分应在 ADaM 派生。
-3. **`MKLOC` 为空或过粗**：Exp 变量缺失，或只写 `JOINT`、`KNEE` 而不写具体关节编号（`INTERPHALANGEAL JOINT 1`），导致无法定位。
-4. **`MKLAT` 缺失**：同一关节左右两条记录无法区分，看起来像“重复记录”。
-5. **`MKTESTCD` 自创**：用 `TENDER`、`SWELLING`、`JSN` 而不是 `TNDRIND`/`SWLLIND`/`SGJSNSCR`；或 `MKTEST` 与 `MKTESTCD` 不成对。
-6. **`MKSTRESN` 填了 `Y`/`N`**：定性结果不该有数值；反之，评分 `2` 只填 `MKORRES` 不填 `MKSTRESN`，也属结果不完整。
-7. **文字评分未映射**：`MKORRES = MODERATE; 51-75% LOSS OF JOINT SPACE` 而 `MKSTRESC` 空，或只映射了部分关节。映射表必须完整。
-8. **`0` 被当成缺失**：影像评分 `NORMAL` 对应 `0`，被误删或留空。`0` 是有效结果。
-9. **未评估的关节被整行删除**：漏查或不可评估时不建记录，导致“阴性”与“没查”混淆；也没有 `MKSTAT`/`MKREASND`。
-10. **`MKSTAT = NOT DONE` 却有结果**：`MKORRES` 有值同时 `MKSTAT = NOT DONE`。
-11. **`MKMETHOD` 为空**：体检的压痛/肿胀与 X 线评分混在一起，无法区分数据来源。
-12. **`MKEVALID` 有值但 `MKEVAL` 空**：两者必须成对，`MKEVALID` 还必须在 `(MEDEVAL)` 中。
-13. **`MKLOBXFL` 多个 `Y`**：68 关节场景下只按 `MKTESTCD` 分组，没按 `MKLOC + MKLAT` 分组，导致每个测试项出现几十个 `Y`。
-14. **`MKDY` 算错或出现 0**：`MKDTC = RFSTDTC` 时应为 1；日期不完整时不应硬算。
-15. **`MKDTC` 非 ISO 8601**：`2024/03/28`、`28-MAR-2024`，或把只有日期的记录补成 `T00:00`。
-16. **与 QS 混用**：把受试者自评的关节疼痛 VAS 放进 MK，或把医生关节计数放进 QS。
-
----
-
-## 8. v3.4 与 v3.3 差异（对照）
-
-**v3.4 基线**：MK 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是系统特异性 Findings 域，数据集 `mk.xpt`，结构为 one record per assessment per visit per subject，Key 为 `STUDYID, USUBJID, MKTESTCD, MKLOC, VISITNUM, MKTPTREF, MKTPTNUM`，共 **42 个变量**；`MKLOC` 仍为 Exp，肿瘤骨病灶仍明确排除在外。
-
-| 变化 | v3.3 | v3.4 | 影响 |
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
 |---|---|---|---|
-| 变量集 | 42 个 | 42 个（延续） | v3.4 延续 3.3 的变量集 |
-| 结构/Key | one record per assessment per visit per subject | 同左 | 无结构变化 |
-| 形态学承接 | MO 可承载部分肌肉骨骼形态学结果 | MO 退役，形态学结果归 MK 等身体系统域 | v3.4 中 MK 承接更多形态学结果，复用现有 `MKTESTCD`/`MKLOC` 映射 |
-| CT/版本 | `SDTMIGVER = 3.3`、`SDTMVER = 1.7` | `SDTMIGVER = 3.4`、`SDTMVER = 2.0` | define 版本声明与 CT 包需同步升级 |
+| **MO 域退役整合** | `MO` 与 `MK` 并存 | **`MO` 正式退役**（p.285），非肿瘤性肌肉骨骼形态学统一归 `MK` | 迁移原 `MO` 肌肉骨骼记录至 `MK`，不再交 `mo.xpt`。 |
+| **域独立版本号** | 规范表含版本号 | **移除域独立版本号**（Appendix E, p.453） | 删除 Spec 中的 `Domain Version 1.0` 字段。 |
+| **ISO 8601 格式粒度** | 笼统写 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Variables 表 Format 列与 Define-XML。 |
+| **标准变量数与 Keys** | 42 个 | **42 个延续**；官方 Keys 为 `STUDYID, USUBJID, VISITNUM, MKTESTCD, MKLOC, MKLAT`（p.18） | 核对旧 Spec 是否误写了 `MKTPTREF`/`MKTPTNUM`。 |
+| **TS 版本声明** | `SDTIGVER=3.3`、`SDTMVER=1.7` | `SDTIGVER=3.4`、`SDTMVER=2.0` | 升级 `TS` 与 CT 包。 |
 
-**从 3.3 升级到 3.4 的动作**：更新 define 版本声明为 3.4/2.0；复核 `(MUSCTSCD)`/`(MUSCTS)`、`(LOC)`、`(METHOD)` 等 CT 版本；把原 MO 中的肌肉骨骼形态学结果按 `MKTESTCD` + `MKLOC` + `MKLAT` 迁入 MK，不再提交 MO；回归校验 `MKLOC` 非空、`MKSEQ` 唯一。
+---
+
+## 11. 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| Section 3.2.1 Dataset-level Metadata（`MK` 官方 Keys） | 18 |
+| Section 4.1.9 Assigning Natural Keys（`MK` + `SPDEVID` + `QNAM.MKHNDPOS` 范例） | 26–28 |
+| Section 6.3.6 Morphology (`MO`) Decommissioning Update | 285 |
+| Section 6.3.7.1 Generic Morphology/Physiology Specification | 285–286 |
+| Section 6.3.7.3 `MK` Description & 42-Variable Specification | 290–291 |
+| `MK` Assumptions 1–3 | 292 |
+| `MK` Example 1（68 关节压痛/肿胀 16 行片段） | 292–293 |
+| `MK` Example 2（Sharp/Genant JSN 评分 16 行全量） | 293–294 |
+| Appendix E Revision History（`MO` 退役 / 移除域版本号） | 452–453 |
+
+---
+
+## 12. 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：肿瘤临床试验中，CT 发现患者股骨/腰椎有骨转移病灶，可以放进 `MK` 吗？
+> **严禁！** `MK` Assumption 1 明文禁止存放肿瘤学肌肉骨骼数据（如骨病灶），必须使用 [[TU_肿瘤识别]]、[[TR_肿瘤结果]] 和/或 [[RS_疾病反应与临床分类]]。
+
+> [!question]- 题 2：`MKTESTCD` 和 `MKTEST` 绑定的 CDISC CT 代码表名字是什么？是 `(MKTESTCD)` 吗？
+> **不是**。在 `MK` 中，官方代码表名称是 **`(MUSCTSCD)`** 和 **`(MUSCTS)`**（这一点与 `CV`/`NV` 直接叫 `(CVTESTCD)`/`(NVTESTCD)` 不同）。
+
+> [!question]- 题 3：在 IG 3.4 Section 3.2.1 官方元数据表中，`MK` 的 Primary Keys 是什么？`MKLOC` 的 Core 是 `Exp` 还是 `Perm`？
+> 官方 Primary Keys 是 **`STUDYID, USUBJID, VISITNUM, MKTESTCD, MKLOC, MKLAT`**（不含 `MKTPTREF`/`MKTPTNUM`）；且 `MKLOC` 的 Core 是 **`Exp`**（`CV`/`NV` 中均为 `Perm`）。
+
+> [!question]- 题 4：为什么 IG 3.4 Section 4.1.9 在 `MK` 案例里推荐使用 `QNAM.MKHNDPOS` 作为 Natural Key 的一部分？
+> 因为使用通用 `MKTESTCD`（如 `SGBESCR`）可避免造出大量难以维护的 8 字符复合代码；把设备号放 `SPDEVID`、手部体位放 `SUPPMK`（`QNAM="MKHNDPOS"`），并在 Define 中以 **`QNAM.MKHNDPOS`** 声明入键，既保持受控术语简洁又完整保障记录唯一性。
+
+> [!question]- 题 5：68 关节评估中，肿胀/压痛关节总数和 Sharp 总分（TSS）应该放在 `MK` 的哪一行？
+> **不放 `MK` 里。** IG Ex1 和 Ex2 均明确指出：总计数与总分在 **ADaM** 派生，`MK` 严格保持“一个关节 + 一个体征/评分项一行”。
+
+> [!question]- 题 6：X 线评估某个关节为 `NORMAL`（映射得分 `0`），另一个关节因“漏查”未评估，第三个关节因“截肢/关节置换”不可评估，分别怎么填？
+> - `NORMAL`：`MKORRES="NORMAL"`、`MKSTRESC="0"`、`MKSTRESN=0`、`MKSTAT` 空（**`0` 是有效结果！**）。
+> - 漏查：`MKORRES`/`MKSTRESC`/`MKSTRESN` 空、`MKSTAT="NOT DONE"`、`MKREASND` 空（方案未采集原因时允许空）。
+> - 截肢/置换：结果列空、`MKSTAT="NOT DONE"`、`MKREASND="AMPUTATION/MISSING ANATOMY/JOINT REPLACEMENT/SURGICAL ALTERATION"`（或按方案 `JOINT NOT EVALUABLE`）。
+
+> [!question]- 题 7：受试者自评的“过去一周关节疼痛评分（HAQ-DI）”、医生做的“左膝压痛”、ACR20 达标判定，分别进哪三个域？
+> HAQ-DI 自评进 **[[QS_问卷]]**；医生左膝压痛进 **`MK`**；ACR20 综合应答判定进 **[[RS_疾病反应与临床分类]]**。
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
-- [[PE_体格检查]]
-- [[FT_功能测试]]
-- [[QS_问卷]]
-- [[RS_疾病反应与临床分类]]
-- [[TU_肿瘤识别]]
-- [[TR_肿瘤结果]]
-- [[LB_实验室检查]]
-- [[PR_操作与程序]]
-- [[MH_病史]]
-- [[SUPP_补充限定]]
-- [[RELREC_记录关系]]
-- [[09_DefineXML与Pinnacle21]]
-- [[10_版本差异_v3.3与v3.4]]
+- [[MO_形态学]]（v3.4 已退役）
+- [[CV_心血管系统发现]] ｜ [[NV_神经系统发现]]
+- [[PE_体格检查]] ｜ [[FT_功能测试]] ｜ [[QS_问卷]]
+- [[TU_肿瘤识别]] ｜ [[TR_肿瘤结果]] ｜ [[RS_疾病反应与临床分类]]
+- [[LB_实验室检查]] ｜ [[PR_操作与程序]] ｜ [[MH_病史]] ｜ [[AE_不良事件]]
+- [[DM_人口学]] ｜ [[SUPP_补充限定]] ｜ [[RELREC_记录关系]]
+- [[09_DefineXML与Pinnacle21]] ｜ [[10_版本差异_v3.3与v3.4]]

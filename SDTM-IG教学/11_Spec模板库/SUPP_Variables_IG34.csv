@@ -1,0 +1,11 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,SUPP--,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,父记录所属研究的唯一编号；与父域完全一致。
+2,SUPP--,RDOMAIN,Related Domain Abbreviation,Char,2,(DOMAIN),Identifier,Req,Assigned,Standard,父记录所在域的两字符缩写（C66734），如 DM、AE、QS、SV。注：拆分域如 SUPPFACM 的 RDOMAIN 仍必须填 2 字符 FA（Section 4.1.7 规则 7）。
+3,SUPP--,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,父记录所属受试者的全局唯一编号；必须与父域一致（不可为空）。
+4,SUPP--,IDVAR,Identifying Variable,Char,8,*,Identifier,Exp,Assigned,Standard,父域中用于定位父记录的变量名（如 --SEQ、--GRPID、QSCAT）。例外：DM 的 SUPPDM 中 IDVAR 与 IDVARVAL 均必须留空。
+5,SUPP--,IDVARVAL,Identifying Variable Value,Char,200,,Identifier,Exp,Derived / Assigned,Standard,IDVAR 对应的取值，始终存字符型。例外：DM 的 SUPPDM 中 IDVAR 与 IDVARVAL 均必须留空。
+6,SUPP--,QNAM,Qualifier Variable Name,Char,8,*,Topic,Req,Assigned,Standard,补充限定词短名（转置回父域时作列名）。硬约束：<=8 字符、字母开头、仅含字母/数字/下划线、不得与父域变量重名。v3.4 全局规范：除 DM 等少数例外外，建议以 2 字符域缩写开头；标准代码见 Appendix C1。
+7,SUPP--,QLABEL,Qualifier Variable Label,Char,40,,Synonym Qualifier,Req,Assigned,Standard,QNAM 对应的变量标签，<=40 字符。注意（Section 4.5.3.2）：>200 字符超长文本拆分时 QLABEL 不加数字后缀；多值分别存放时 QNAM 与 QLABEL 都必须唯一区分。
+8,SUPP--,QVAL,Data Value,Char,200,,Result Qualifier,Req,CRF / Derived / Assigned / eDT,Standard,补充限定词的实际值，始终存字符型且严禁为空（null）。提交前必须删除 QVAL 为空的记录。超 200 字符按 Section 4.5.3.2 拆分。
+9,SUPP--,QORIG,Origin,Char,20,,Record Qualifier,Req,Assigned,Standard,QVAL 的数据来源（见 Section 4.1.8 Origin Metadata），常见 CRF、eDT、Derived、Assigned。
+10,SUPP--,QEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Exp,Assigned,Standard,评价者角色（C78735，如 ADJUDICATION COMMITTEE、SPONSOR、STATISTICIAN）。仅用于主观判定值；客观收集或算法推导值原则上留空。

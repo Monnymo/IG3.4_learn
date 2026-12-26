@@ -97,7 +97,7 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 |---|---|---|---|---|---|
 | `HOMODIFY` | `Modified Reported Term` | Char | Synonym Qualifier | `HODECOD` 的 CDISC Notes 直接提及（`HOTERM or HOMODIFY`） | `HOTERM` 之后、`HODECOD` 之前 |
 
-> [!danger] HO 通常**不使用**的 21 个 Events 类限定词（Assumption 5，v3.4 勘误）
+> [!danger] HO 通常**不使用**的 20 个 Events 类限定词（Assumption 5，v3.4 勘误）
 > `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--BODSYS`, `--LOC`, `--SEV`, `--TOX`, `--TOXGR`, `--PATT`, `--CONTRT`（注：原文 p.169 列出 20 个词干，严禁给 HO 加 `HOSER`、`HOSEV`、`HOBODSYS`、`HOLOC` 等变量）。
 
 ---
@@ -307,22 +307,28 @@ data ho_pre;
     end;
 run;
 
-/* 2. 排序生成 HOSEQ（同一次转院或再住院各占一行） */
+/* 2. 排序生成中间集 ho_seq（含 hoseq 与 raw_*），供 suppho 读取 */
 proc sort data=ho_pre;
     by studyid usubjid hostdtc hoendtc hoterm;
 run;
-data ho;
+data ho_seq;
     set ho_pre;
     by studyid usubjid;
     if first.usubjid then hoseq = 0;
     hoseq + 1;
 run;
 
+/* 正式父域 ho：严禁残留非标准 raw_* 变量列 */
+data ho;
+    set ho_seq;
+    drop raw_:;
+run;
+
 /* 3. 生成 SUPPHO（HOINDC / HOREAS / HONAM） */
 data suppho;
     length studyid $20 rdomain $2 usubjid $40 idvar $8 idvarval $20
            qnam $8 qlabel $40 qval $200 qorig $20 qeval $40;
-    set ho;
+    set ho_seq;
     rdomain  = 'HO';
     idvar    = 'HOSEQ';
     idvarval = strip(put(hoseq, best.));
@@ -393,7 +399,7 @@ run;
 | **Assumption 5（及 Appendix E 注记 Example 5）勘误** | 误写引用 Findings qualifiers | **修正为引用 Events general observation-class qualifiers**（注：Appendix E p.456 同时提及 *Example 5 and Assumption 5*；现行 IG v3.4 PDF `HO` 章节正文实际共包含 Example 1–2） | 更新 Spec/文档参考依据。 |
 | **ISO 8601 格式说明** | 笼统写 `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** 与 **`ISO 8601 duration`**（`HODUR`） | 同步更新 Variables Spec 格式列与 Define-XML。 |
 | **`HODECOD` CT 标注** | 需对照项目 CT | 规范表标注 `(HODECOD)`（复核 `C171444`） | 核对锁库版 CDISC CT。 |
-| **数据集结构 / 变量数量 / Key** | 28 变量、Req 5 / Exp 1 / Perm 22、`STUDYID, USUBJID, HOTERM, HOSTDTC` | 不变 | 无需改动结构；TS 中更新 `SDTMIGVER=3.4`、`SDTMVER=2.0`。 |
+| **数据集结构 / 变量数量 / Key** | 28 变量、Req 5 / Exp 1 / Perm 22、`STUDYID, USUBJID, HOTERM, HOSTDTC` | 不变 | 无需改动结构；TS 中更新 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 

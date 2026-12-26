@@ -1,4 +1,4 @@
-﻿---
+---
 title: TD 试验疾病评估（Trial Disease Assessments）
 tags:
   - SDTM
@@ -244,7 +244,14 @@ data qc_td_check;
     set sdtm.td;
     array durs[4] $20 TDSTOFF TDTGTPAI TDMINPAI TDMAXPAI;
     array days[4]     _off _tgt _min _max;
+    /* 先校验负号（compress(..., 'kd') 会剥离 '-' 导致后续负值判断失效） */
+    if substr(strip(TDSTOFF), 1, 1) = '-' then put "ERR" "OR: TDSTOFF 不可为负 TDORDER=" TDORDER;
     do i = 1 to 4;
+        if missing(durs[i]) then continue;
+        if not prxmatch('/^P\d+[DWMY]$/i', strip(durs[i])) then do;
+            put "WAR" "NING: 非单一 ISO 8601 duration，需改用复合解析 -> " TDORDER= durs[i]=;
+            continue;
+        end;
         _num = input(compress(durs[i], '', 'kd'), best.);
         _unit = upcase(substr(strip(durs[i]), lengthn(strip(durs[i])), 1));
         if _unit = 'D' then days[i] = _num;
@@ -252,8 +259,8 @@ data qc_td_check;
         else if _unit = 'M' then days[i] = _num * 30.4375;
         else if _unit = 'Y' then days[i] = _num * 365.25;
     end;
-    if not (_min <= _tgt <= _max) then put "ERR" "OR: 窗口与目标逻辑矛盾 TDORDER=" TDORDER;
-    if _off < 0 then put "ERR" "OR: TDSTOFF 不可为负 TDORDER=" TDORDER;
+    if not missing(_min) and not missing(_tgt) and not missing(_max) and not (_min <= _tgt <= _max)
+        then put "ERR" "OR: 窗口与目标逻辑矛盾 TDORDER=" TDORDER;
     if missing(TDNUMRPT) or TDNUMRPT <= 0 then put "ERR" "OR: TDNUMRPT 非法 TDORDER=" TDORDER;
 run;
 ```

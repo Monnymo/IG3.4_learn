@@ -1,0 +1,43 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,CV,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库所有域取值必须完全一致。
+2,CV,DOMAIN,Domain Abbreviation,Char,2,CV,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""CV""。"
+3,CV,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 DM。
+4,CV,CVSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number to ensure uniqueness of records within a dataset for a subject. May be any valid number (including decimals) and does not have to start at 1.
+5,CV,CVGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,"Optional group identifier, used to link together a block of related records within a subject in a domain. 例：IG Ex1 将胸主动脉 3 条评估记录编为组 2。"
+6,CV,CVREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Optional internal or external identifier. 如影像检查流水号、超声报告号。
+7,CV,CVSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Sponsor-defined identifier. Example: a preprinted line identifier on a CRF.
+8,CV,CVLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains. One-to-one or one-to-many. 常与 PR.PRLNKID 关联检查过程与结果。
+9,CV,CVLNKGRP,Link Group,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains. Usually many-to-one. 注意 Label 为 Link Group（非 Link Group ID）。
+10,CV,CVTESTCD,Short Name of Cardiovascular Test,Char,8,(CVTESTCD),Topic,Req,Assigned / Vendor,Standard,"Short name of the measurement, test, or examination (<=8 chars, letters/numbers/underscores, cannot start with a number). 例：ANEURIND, DISECIND, STANFADC, MNDIAEVS。"
+11,CV,CVTEST,Name of Cardiovascular Test,Char,40,(CVTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,Long name for CVTESTCD (<=40 chars). 与 CVTESTCD 一一对应。
+12,CV,CVCAT,Category for Cardiovascular Test,Char,40,*,Grouping Qualifier,Perm,Assigned / Vendor,Standard,"Used to define a category of topic-variable values. 例：VALVULAR STRUCTURE, COMMON。"
+13,CV,CVSCAT,Subcategory for Cardiovascular Test,Char,40,*,Grouping Qualifier,Perm,Assigned / Vendor,Standard,Used to define a further categorization of CVCAT values.
+14,CV,CVPOS,Position of Subject During Observation,Char,20,(POSITION),Record Qualifier,Perm,CRF / Vendor,Standard,"Position of the subject during a measurement or examination. Examples: SUPINE, STANDING, SITTING. （NV 域无 --POS，CV/MK 有。）"
+15,CV,CVORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / Vendor,Standard,Result of the measurement or finding as originally received or collected. 按原样保存字符型。
+16,CV,CVORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF / Vendor,Standard,Original units in which the data were collected. Unit for CVORRES. 定性结果留空。
+17,CV,CVSTRESC,Character Result/Finding in Std Format,Char,200,*,Result Qualifier,Exp,Derived,Standard,Result value for all findings in standard format or standard units. 数值结果同时存入 CVSTRESN。注意 CV 规范表 CT 列标注为 *。
+18,CV,CVSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Used for continuous or numeric results or findings in standard format; copied in numeric format from CVSTRESC. 定性结果留空。
+19,CV,CVSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,Standardized units used for CVSTRESC and CVSTRESN. 定性结果留空。
+20,CV,CVSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,"Indicates a question was not asked, test not done, or attempted without result. Null or ""NOT DONE"". 与结果变量互斥。"
+21,CV,CVREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,"Describes why a measurement or test was not performed (e.g., BROKEN EQUIPMENT, SUBJECT REFUSED). Used with CVSTAT = ""NOT DONE""."
+22,CV,CVLOC,Location Used for the Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF / Vendor,Standard,"Anatomical location relevant to the collection (e.g., HEART, LEFT VENTRICLE, THORACIC AORTA, AORTIC VALVE ANNULUS). 注意 CV 中 Core 为 Perm（MK 为 Exp），但实践极关键。"
+23,CV,CVLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Qualifier for anatomical location detailing laterality (RIGHT, LEFT, BILATERAL, UNILATERAL)."
+24,CV,CVDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Standard,"Qualifier for anatomical location detailing directionality (ANTERIOR, LOWER, PROXIMAL)."
+25,CV,CVMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,CRF / Vendor,Standard,"Method used to create the result (e.g., TRANSTHORACIC ECHOCARDIOGRAPHY, MRI, CT SCAN)."
+26,CV,CVLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"Operationally-derived indicator for last non-missing value prior to DM.RFXSTDTC. ""Y"" or null. 注意 CV/MK 为 Exp，NV 为 Perm。"
+27,CV,CVBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Retained for backward compatibility; authoritative baseline is in ADaM. ""Y"" or null."
+28,CV,CVDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicates a derived record (e.g., average of other records). ""Y"" or null."
+29,CV,CVEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of the person who provided the evaluation (subjective results only; e.g., ADJUDICATION COMMITTEE, INDEPENDENT ASSESSOR, RADIOLOGIST)."
+30,CV,CVEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,Vendor / Assigned,Standard,"Distinguishes multiple evaluators with the same role in CVEVAL (e.g., RADIOLOGIST1, RADIOLOGIST2). 填此列须同时填 CVEVAL。"
+31,CV,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting. 应与 TV/SV 对齐。"
+32,CV,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of clinical encounter.
+33,CV,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of VISIT. Should be an integer.
+34,CV,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
+35,CV,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
+36,CV,CVDTC,Date/Time of Test,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date and time of an observation. 注意 CV Label 为 Date/Time of Test（MK/NV 为 Date/Time of Collection）。
+37,CV,CVDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day in integer days relative to DM.RFSTDTC (无第 0 天). 注意：Section 6.3.7.1 通用表标注 --DY 为 Exp，但 CV 专表为 Perm。
+38,CV,CVTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,Text description of time when measurement should be taken as defined in protocol.
+39,CV,CVTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numeric version of planned time point used in sorting.
+40,CV,CVELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to CVTPTREF (not a clock time; ISO 8601 duration e.g., PT2H)."
+41,CV,CVTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point referred to by CVELTM, CVTPTNUM, and CVTPT (e.g., PREVIOUS DOSE, PREVIOUS MEAL)."
+42,CV,CVRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by CVTPTREF.

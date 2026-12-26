@@ -1,0 +1,23 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,SS,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,SS,DOMAIN,Domain Abbreviation,Char,2,SS,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""SS""。"
+3,SS,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须存在于 DM。
+4,SS,SSSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字。
+5,SS,SSGRPID,Group ID,Char,40,,Identifier,Perm,Derived / Assigned,Standard,将同一受试者的一组相关状态记录串联（如同一次随访多个状态问题）。
+6,SS,SSSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Standard,申办方参考编号（IG 示例：操作或检查页面的行号）。
+7,SS,SSTESTCD,Status Short Name,Char,8,(SSTESTCD),Topic,Req,Assigned / CRF,Standard,状态评估短名，≤8 字符、不以数字开头、仅含字母/数字/下划线。IG 示例：SURVSTAT（具体术语以项目锁定 CT 与 SS Codetable 为准）。
+8,SS,SSTEST,Status Name,Char,40,(SSTEST),Synonym Qualifier,Req,Assigned / CRF,Standard,状态评估全名，≤40 字符，与 SSTESTCD 一一对应。IG 示例：Survival Status。
+9,SS,SSCAT,Category for Assessment,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,跨受试者对观察记录分类。
+10,SS,SSSCAT,Subcategory for Assessment,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,SSCAT 的进一步细分。
+11,SS,SSORRES,Result or Finding Original Result,Char,40,,Result Qualifier,Exp,CRF,Standard,原始收集的状态评估结果（注意 Label 无 in）；示例：ALIVE、DEAD。不存死因等细节。
+12,SS,SSSTRESC,Character Result/Finding in Std Format,Char,40,(SSTATRS),Result Qualifier,Exp,Derived / CRF,Standard,标准格式字符结果（C124304；示例：ALIVE、DEAD、UNKNOWN）。注意：失访未评估用 SSSTAT=NOT DONE 而非 UNKNOWN。
+13,SS,SSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"指示状态评估未完成（C66789，仅允许 ""NOT DONE""）；SSORRES 有值时必须为空。"
+14,SS,SSREASND,Reason Assessment Not Performed,Char,200,,Record Qualifier,Perm,CRF,Standard,"未评估原因（如 ""Subject refused""、""LOST TO FOLLOW-UP""），与 SSSTAT = ""NOT DONE"" 配套。"
+15,SS,SSEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Assigned,Standard,"提供主观评价的人员/机构角色（C78735，如 ""CAREGIVER""、""ADJUDICATION COMMITTEE""、""FRIEND""）；常规采集/派生记录应为空。"
+16,SS,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床接触/访视编号（含电话随访编号），数值型用于排序；须与 TV/SV 对齐。
+17,SS,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的访视名称（如 MONTH 1）。
+18,SS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+19,SS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,所属 Element 在试验臂内的计划顺序号。
+20,SS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估开始日期所属试验阶段（C99079；常见 FOLLOW-UP）。
+21,SS,SSDTC,Date/Time of Assessment,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,状态评估日期时间（ISO 8601，v3.4 细化标注）；如电话随访日（注意：≠ DM.DTHDTC 实际死亡日期）。
+22,SS,SSDY,Study Day of Assessment,Num,8,,Timing,Perm,Derived,Standard,评估日相对 DM.RFSTDTC 的研究日（整数，无第 0 天；部分日期不计算）。

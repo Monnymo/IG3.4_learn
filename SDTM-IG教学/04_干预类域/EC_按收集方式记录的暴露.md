@@ -277,7 +277,7 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 | **`Datasets`** | `EC` / `Exposure as Collected` / `INTERVENTIONS` / Keys: **`STUDYID, USUBJID, ECTRT, ECSTDTC, ECMOOD`**。 |
 | **`Variables`** | 45 列物理顺序对齐 PDF p.107–109；含 v3.4 **`ECREASOC`**；`ECDOSFRQ`/`ECDOSRGM` Role=`Record Qualifier`，**`ECROUTE` Role=`Variable Qualifier`**；启用 `ECMOOD` 则全表非空。 |
 | **`Methods`** | 明确 `ECOCCUR="N"` 的转换逻辑（绝不置 0）、`ECREASOC` 映射、盲态 `ECTRT` 策略、时点给药 `ECENDTC=ECSTDTC` 复制、与 EX 的聚合边界。 |
-| **`CodeLists`** | 绑定 `(BRDGMOOD)`、` (UNIT)`、`(FRM)`、`(FREQ)`（⚠️ `QS`/`EVERY 2/3/4 WEEKS`）、`(ROUTE)`、`(EPOCH)`、`(NY)`、`(LOC)`/`(LAT)`/`(DIR)`/`(PORTOT)`；`ECREASOC`/`ECADJ` 无官方绑定 CT。 |
+| **`CodeLists`** | 绑定 `(BRDGMOOD)`、` (UNIT)`、`(FRM)`、`(FREQ)`（⚠️ `EVERY WEEK` / `EVERY 2/3/4 WEEKS`，`QW`/`QS` 均非 Submission Value）、`(ROUTE)`、`(EPOCH)`、`(NY)`、`(LOC)`/`(LAT)`/`(DIR)`/`(PORTOT)`；`ECREASOC`/`ECADJ` 无官方绑定 CT。 |
 | **`RELREC` / `SUPPEC`** | `ECREASOC` 放主表；仅超出标准变量的补充说明放 `SUPPEC`；`EC↔EX`/`VS` 关系写入 `RELREC`。 |
 
 ### 7.2 原始片数/漏服清洗标准 SAS 模板
@@ -353,7 +353,7 @@ run;
 | **Role 变更：`ECDOSFRQ`/`ECDOSRGM`** | Variable Qualifier | **Record Qualifier** | 同步更新 Variables Spec 与 Define-XML。 |
 | **Examples 更新** | 未体现 `ECREASOC` | Ex 1、Ex 7 更新为用 `ECREASOC` 表达 `ECOCCUR="N"` 的原因 | 对齐新版示例模板。 |
 | **ISO 8601 格式细化** | `ISO 8601` | `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Spec 与 Define-XML。 |
-| **数据结构与 Key** | 不变 | 不变；Key = `STUDYID, USUBJID, ECTRT, ECSTDTC, ECMOOD` | TS 中更新 `SDTMIGVER=3.4`、`SDTMVER=2.0`。 |
+| **数据结构与 Key** | 不变 | 不变；Key = `STUDYID, USUBJID, ECTRT, ECSTDTC, ECMOOD` | TS 中更新 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
 
 ---
 

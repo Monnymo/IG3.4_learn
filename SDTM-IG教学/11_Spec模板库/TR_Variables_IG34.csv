@@ -1,0 +1,33 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,TR,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一标识符；全库所有域取值必须完全一致。
+2,TR,DOMAIN,Domain Abbreviation,Char,2,TR,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""TR""。"
+3,TR,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨产品所有研究及申报全局唯一的受试者编号；必须能在 DM 中找到。
+4,TR,TRSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内确保记录唯一的序号，可为任意有效数字。
+5,TR,TRGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,可选组标识，用于关联同受试者内一组相关记录（如 TARGET、NON-TARGET、NEW）。
+6,TR,TRREFID,Reference ID,Char,40,,Identifier,Perm,CRF / eDT,Standard,内部或外部引用标识符（如影像系统 ID 或工单号）。
+7,TR,TRSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / eDT,Standard,申办方自定义标识符。
+8,TR,TRLNKID,Link ID,Char,40,,Identifier,Exp,CRF / Derived,Standard,链接到 TU 中单个肿瘤/病灶识别记录的唯一标识（TR.TRLNKID = TU.TULNKID）；需在 RELREC 中声明数据集级关联。
+9,TR,TRLNKGRP,Link Group,Char,40,,Identifier,Perm,Assigned / Derived,Standard,将参与同一份 RS 应答评估的一组测量记录分组（如 A1/A2/A3），对应 RS.RSLNKGRP；需在 RELREC 声明。
+10,TR,TRTESTCD,Tumor/Lesion Assessment Short Name,Char,8,(TRTESTCD),Topic,Req,CRF / eDT,Standard,肿瘤测量/评估项短名（≤8字符）。如 TUMSTATE、DIAMETER、LDIAM、LPERP、SUMDIAM、LESSCIND、LESRVIND。见 Assumption 3（勿派生未采集项）。
+11,TR,TRTEST,Tumor/Lesion Assessment Test Name,Char,40,(TRTEST),Synonym Qualifier,Req,CRF / eDT,Standard,肿瘤测量/评估项全名（≤40字符），如 Tumor State、Diameter、Volume、Sum of Diameter。与 TRTESTCD 成对。
+12,TR,TRORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / eDT,Standard,原始采集的测量或定性评估结果。RECIST 例外：TOO SMALL TO MEASURE 可存原样并映射 TRSTRESN=5（见 Assumption 4）。
+13,TR,TRORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Exp,CRF / eDT,Standard,原始采集单位（如 mm、cm、%）；定性结果（如 TUMSTATE）留空。
+14,TR,TRSTRESC,Character Result/Finding in Std Format,Char,200,(TRPROPRS),Result Qualifier,Exp,Derived / CRF,Standard,标准化字符结果（数值转标准单位后存字符，定性映射至 TRPROPRS C124309）。
+15,TR,TRSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived / CRF,Standard,标准化数值结果（如 mm 下的直径数值）；定性结果留空。
+16,TR,TRSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Exp,Derived / CRF,Standard,TRSTRESN 对应的标准单位（如 mm、%）。
+17,TR,TRSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / eDT,Standard,标记扫描/影像/体检或单项病灶测量未完成（NOT DONE）；有 TRORRES 时必须为空。
+18,TR,TRREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / eDT,Standard,未测量/未检查原因（如 SCAN NOT PERFORMED、NOT ASSESSABLE: IMAGE OBSCURED TUMOR），与 TRSTAT=NOT DONE 配套。
+19,TR,TRNAM,Laboratory/Vendor Name,Char,100,,Record Qualifier,Perm,eDT / Assigned,Standard,执行测量/评估的影像中心或供应商名称；仅研究者提供全部数据时可留空。
+20,TR,TRMETHOD,Method Used to Identify the Tumor/Lesion,Char,40,(METHOD),Record Qualifier,Exp,CRF / eDT,Standard,IG v3.4 官方 Label 原文作 Identify（CDISC Notes 正文说明为 Method used to measure the tumor/lesion/location of interest），如 MRI、CT SCAN、PET SCAN、Coronary angiography。
+21,TR,TRLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"首次暴露（RFXSTDTC）前最后一条非缺失记录标志；仅填 ""Y"" 或空。"
+22,TR,TRBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"申办方基线标志（""Y"" 或空）。仅为向后兼容保留，权威分析基线标志位于 ADaM。"
+23,TR,TREVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Exp,CRF / eDT,Standard,给出主观评估或测量的人员角色（如 INVESTIGATOR、INDEPENDENT ASSESSOR、ADJUDICATION COMMITTEE）。
+24,TR,TREVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,eDT / Assigned,Standard,区分同一角色下的多个具体评价人（如 RADIOLOGIST 1、RADIOLOGIST 2）。填此列时 TREVAL 必须有值。见 Assumption 6。
+25,TR,TRACPTFL,Accepted Record Flag,Char,1,(NY),Record Qualifier,Perm,eDT,Standard,"多独立评审时标记被采纳记录（""Y"" 或空）。必须由独立评审方给出，严禁申办方自行派生。见 Assumption 5。"
+26,TR,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,临床访视编号，用于排序，须与 SV/TV 对齐。
+27,TR,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的临床访视名称（如 SCREEN、WEEK 6）。
+28,TR,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+29,TR,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,执行评估所属 Element 在 Arm 中的计划顺序号。（注：IG v3.4 PDF p.351 将本行与 EPOCH 行的 Notes 印反，按变量本义实现。）
+30,TR,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段（如 SCREENING、TREATMENT）。（注：IG v3.4 PDF p.351 与 TAETORD Notes 印反，按变量本义实现。）
+31,TR,TRDTC,Date/Time of Tumor/Lesion Measurement,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,扫描/影像/体检的实际执行日期时间；不是读片日期，也不是访视日期。
+32,TR,TRDY,Study Day of Tumor/Lesion Measurement,Num,8,,Timing,Perm,Derived,Standard,扫描/影像/体检相对 DM.RFSTDTC 的整数研究日（无第 0 天）。

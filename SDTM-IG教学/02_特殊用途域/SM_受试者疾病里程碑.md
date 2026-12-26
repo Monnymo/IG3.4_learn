@@ -218,6 +218,7 @@ IG 3.4 的 `SM` 只有 **Example 1**，演示一项糖尿病研究：关注两�
 > 2. **时间前导零缺失**：`sm.xpt` Row 3 与 `ce.xpt` Row 2 写 `2013-09-24T8:48`，标准 ISO 8601 必须两位小时补零：**`2013-09-24T08:48`**。
 > 3. **`ce.xpt` 结束时间异常**：Row 1 `CEENDTC` 印为 `2013-09-01T2:30`（缺前导零且早于开始时间 `11:00`，疑似 `12:30` 或 `14:30` 漏印十位 `1`）。
 > 4. **`ce.xpt` 序号重复**：Row 1 与 Row 2 的 `CESEQ` 都印成了 `1`，真实数据同一受试者 `CESEQ` 必须唯一（应为 **`1` 和 `2`**）。
+> 5. **研究日 `SMSTDY` 算术不一致**：由 `mh.xpt`（`MHDTC=2013-08-06`, `MHDY=1`）反推 `RFSTDTC=2013-08-06`，按无第 0 天公式计算，Row 2（`2013-09-01`）应为 `27`（原文印 `25`）、Row 3（`2013-09-24`）应为 `50`（若按另一基准日推算则与 Row 2 存在偏差）、Row 4（`2010-05-15`）应为 `-1179`（原文印 `-1046`），属 IG 原文示例算术误差。
 
 ---
 
@@ -281,6 +282,7 @@ data sm_final;
     retain studyid domain usubjid smseq mids midstype smstdtc smendtc smstdy smendy;
     set sm_joined;
     by studyid usubjid;
+    call missing(smstdy, smendy); /* 防止 retain 列在部分日期/空结束日期行上继承上一行研究日 */
 
     /* 校验 MIDSTYPE 必须存在于 TM */
     if missing(midstype) then
@@ -372,7 +374,7 @@ run;
 | --- | --- | --- | --- |
 | **`USUBJID` Notes** | 旧版描述 | 更新 `USUBJID` 的 CDISC Notes 描述以与全库其他域保持一致 | 同步更新 Variables Spec 说明列 |
 | **日期格式列** | `ISO 8601` | `SMSTDTC`、`SMENDTC` 细化为 **`ISO 8601 datetime or interval`** | 更新 Variables Spec 格式列与 Define-XML |
-| **域级版本号** | Domain Version 1.0 | **取消**域级版本号（统一随 SDTMIG v3.4） | 更新 TS `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| **域级版本号** | Domain Version 1.0 | **取消**域级版本号（统一随 SDTMIG v3.4） | 更新 TS `SDTIGVER=3.4`、`SDTMVER=2.0` |
 | **配套 `TM` 域变更** | `TM.TMDEF` Role 为 `Rule` | **`TM.TMDEF` Role 改为 `Variable Qualifier`**（Variable Qualified: `MIDSTYPE`） | 升级 `TM` Spec 时务必同步修改 `TMDEF` 角色！ |
 | **变量清单 / 数量 / Key** | 10 变量；`STUDYID, USUBJID, MIDS` | **完全不变** | 无需增删列 |
 

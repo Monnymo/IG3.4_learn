@@ -5,330 +5,340 @@ tags:
   - SDTMIG34
   - 发现类
   - RS
+  - Spec参考
+  - RECIST
+  - QRS
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
+  - "[[CT_肿瘤与疗效_TU_TR_RS]]"
   - "[[TU_肿瘤识别]]"
   - "[[TR_肿瘤结果]]"
-  - "[[LB_实验室检查]]"
-  - "[[SUPP_补充限定]]"
+  - "[[QS_问卷]]"
+  - "[[FT_功能测试]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # RS 疾病反应与临床分类（Disease Response and Clin Classification）
 
-> 一句话：RS 装的是“**判断**”而不是“**测量**”——肿瘤治疗有没有效（CR/PR/SD/PD）、疾病属于哪一级（Child-Pugh A/B/C），都放在这里；支撑这个判断的病灶尺寸在 [[TR_肿瘤结果]]，病灶在哪里、有几个在 [[TU_肿瘤识别]]。
->
-> 读者定位：零基础。读完能看懂 RS 的 spec，能分清 RS/TU/TR 三兄弟的分工，能写出 RECIST 1.1 的靶病灶/非靶病灶/总体应答记录，也知道“最佳应答”为什么不能由申办方算完塞进 RS。
-> 版本：SDTMIG v3.4；与 v3.3 的差异见第 8 节。
+> [!summary] 定位：写 RS Spec 的单点参考手册（无需再翻 IG 3.4）
+> - RS 装的是“**判断 / 分类**”而不是“**原始测量**”：它归属 QRS（Section 6.3.9），在 SDTMIG v3.4 中**共享一套 46 变量规范表，但拆分为两个独立用例与假设子章节**：
+>   1. **6.3.9.3.1 Disease Response Use Case（疾病反应）**：如 RECIST 1.1、iRECIST、Lugano、RANO 等肿瘤疗效评价（输出 `CR`/`PR`/`SD`/`PD`/`NE`）。
+>   2. **6.3.9.3.2 Clinical Classifications Use Case（临床分类）**：如 ECOG、NYHA、Child-Pugh、GCS NINDS VERSION 等已发表临床分类工具（输出序数等级/分值）。
+> - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.3（PDF 第 318、329–339 页）** 的全部元数据、**46 个标准变量逐字规范**（含 **v3.4 新增 `RSMETHOD`**）、**两个用例的 Assumptions 核心差异（尤其 `RSEVAL`/`RSEVALID` 禁用边界！）**、**4 个官方案例**、**Spec/SAS 实战与 P21/cSDRG 指南**。
+> - 配套受控术语库：[[CT_肿瘤与疗效_TU_TR_RS]]（收录 `ONCRSCAT`、`ONCRTSCD`、`ONCRTS`、`ONCRSR`、`CCCAT`、`QRSMTHOD`、`MEDEVAL` 等 NCI EVS 编码）。
+> - Excel 可直接导入的 Spec 模板：[RS_Variables_IG34.csv](../11_Spec模板库/RS_Variables_IG34.csv)（46 标准变量）｜ [TU_TR_RS_CodeLists_IG34.csv](../11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv)。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[LB_实验室检查]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套码表：[[CT_肿瘤与疗效_TU_TR_RS]] ｜ 相关：[[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[QS_问卷]]、[[FT_功能测试]]、[[RELREC_记录关系]]
 
 ---
 
-## 1. 用途与适用场景
+## 1. 定位与边界（两个用例对比 + 放什么 / 不放什么）
 
-RS 是 **Findings（发现类）** 域，原文定义只有一句：用于**疾病对治疗的反应评估（disease response to therapy）**，或**基于已发表标准的临床分类（clinical classification based on published criteria）**。它覆盖两大类看起来不同、建模却一致的数据：
+### 1.1 两大用例核心对比（IG v3.4 拆分子章节！）
 
-1. **肿瘤疗效评价**：RECIST 1.1（实体瘤）、Lugano Classification（淋巴瘤）、Hallek / iwCLL（慢性淋巴细胞白血病）、RANO（脑肿瘤）、iRECIST（免疫治疗）等。输出是分类变量：`CR`、`PR`、`SD`、`PD`、`NE`。
-2. **临床分类/分级工具**：Child-Pugh 分级、MELD 评分、NYHA 心功能分级、Killip 分级、GOLD 分级等。输出是等级或分值：`A/B/C`、`1/2/3/4`、分值 5～15。
-
-两类数据的共同点是：**它们都是“把若干原始观察综合起来后给出的判断”**，而不是某一次测量的原始数值。这正是 RS 与 [[LB_实验室检查]]、[[TR_肿瘤结果]] 的根本区别。
-
-**什么时候用 RS**：
-
-- 方案规定按 RECIST 1.1 评价肿瘤应答，需要在每个肿瘤评估访视提交靶病灶应答、非靶病灶应答、新病灶情况、总体应答。
-- 需要提交**独立评审（IRC）**与研究者（INV）两套评价，并标明哪一套是“被接受的”。
-- 需要提交**最佳总体应答（Best Overall Response）**——注意：必须是**评价者给出的**，不是申办方事后算的。
-- 需要提交对既往治疗/后续治疗的疗效（如“既往化疗最佳疗效 SD”），以及进展时间点。
-- 需要提交临床分类分级（Child-Pugh、NYHA 等），且该工具属于“分类判定”而非“逐题问卷”。
-
-**什么时候不用 RS**：
-
-| 数据 | 应该去 | 原因 |
+| 对比维度 | 6.3.9.3.1 Disease Response（疾病反应） | 6.3.9.3.2 Clinical Classifications（临床分类） |
 |---|---|---|
-| 病灶的长径、短径、体积、摄取程度（SUV） | [[TR_肿瘤结果]] | 这是**测量值**，是 RS 判断的输入 |
-| 病灶的解剖位置、病灶编号、是新病灶还是既有病灶 | [[TU_肿瘤识别]] | RS 不重复存放位置与识别信息 |
-| 逐题作答、按手册计分的量表（HAMD、SF-36、EQ-5D） | [[QS_问卷]] | 属于 QRS 中的“问卷”，不是分类判定 |
-| 步态、握力、6 分钟步行 | [[FT_功能测试]] | QRS 中的“功能测试” |
-| 申办方从多次评估中算出的最佳应答、缓解持续时间、DoR | ADaM（ADRS） | IG 明确：RS 只放**采集到的**（含评价者/采集工具产生的）记录，不放申办方派生结果 |
-| 单个实验室指标 | [[LB_实验室检查]] | 不是综合判断 |
-| 生存状态（存活/死亡） | [[SS_受试者状态]] | 是受试者状态，不是疾病反应 |
+| 典型标准 / 工具 | `RECIST 1.1`、`iRECIST`、`LUGANO`、`RANO`、`WHO` | `ECOG`、`NYHA`、`CHILD-PUGH CLASSIFICATION`、`GCS NINDS VERSION` |
+| `RSCAT` 代码表 | `(ONCRSCAT)`（`C124298`）；未知填 `UNSPECIFIED` | `(CCCAT)`（`C118971`）；**非肿瘤临床分类实质必填** |
+| `RSTESTCD` / `RSTEST` | `(ONCRTSCD)` / `(ONCRTS)`（`C96782` / `C96781`） | **按 QRS Naming Rules 使用该工具专属 codelist**（如 `GCS0101`、`CPS0102`） |
+| `RSSTRESC` / `RSSTRESN` | `(ONCRSR)`（`C96785`）；`RSSTRESN` 通常**为空** | 分值或序数等级；数值评分同时填 `RSSTRESN` |
+| **`RSEVAL` / `RSEVALID`** | **期望填写**！含独立评审时整列不得有空；`RSEVALID` 受 `(MEDEVAL)` 约束 | **禁止使用！**（通用 QRS Assumption 8：*`--EVAL` and `--EVALID` must not be used to model QRS data in SDTM*） |
+| `RSDRVFL` | **严禁**放申办方派生的应答/最佳应答（放 ADaM） | 申办方操作性派生的总分/小计可标 `Y`（外部供应商/研究者直报不标） |
+| `RSLOBXFL` | Perm | 多次评估含基线时**应包含**（CDISC Notes） |
+| 源数据链接 | `RSLNKGRP` ↔ `TR.TRLNKGRP` / `LB` / `CM` / `PR` | 源实验室/生命体征值须留在 LB/VS 原域，RS 仅放评分范围与分数 |
 
-> **零基础提示：RS、TU、TR 到底怎么分工？**
-> 把肿瘤学数据想成三层：
-> 1. **TU（Tumor Identification）**：发现了哪些病灶？在哪个器官、哪一侧、是靶病灶还是非靶病灶？——**“有哪些”**。
-> 2. **TR（Tumor Results）**：每个病灶这次量出来多大？——**“多大”**。
-> 3. **RS（Response）**：按 RECIST 规则综合这些尺寸，这次评价是 CR、PR、SD 还是 PD？——**“怎么样”**。
->
-> 所以 RS 里**不应该出现毫米数**；TR 里**不应该出现 CR/PR**；TU 里**不应该出现尺寸**。三层用 `TRLNKID`/`TRLNKGRP` 与 `RSLNKID`/`RSLNKGRP` 串起来，关系再登记到 [[RELREC_记录关系]]。
+### 1.2 放 RS vs 不放 RS
 
----
-
-## 2. 数据集结构
-
-| 项目 | 内容 |
+| ✅ 放 RS | ❌ 不放 RS（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `rs.xpt` |
-| 数据集 Label | Disease Response and Clin Classification |
-| 结构（one record per …） | **One record per response assessment or clinical classification assessment per time point per visit per subject per assessor per medical evaluator**（每个受试者、每个时间点/访视、每个评价者、每个医学评价人、每项评估一行） |
-| Key 变量 | `STUDYID, USUBJID, RSTESTCD, RSCAT, RSEVAL, VISITNUM`（v3.4 结构定义；`RSSEQ` 为保证记录唯一的技术序号，业务上还需 `RSEVALID`/`RSTPTNUM` 才能区分同一角色下的多次评价） |
-| 是否有 `--SEQ` | **有**，`RSSEQ` 为 Req，受试者内唯一 |
-| 典型记录量级 | 受试者数 × 评估时点（每 6～8 周一次）× 评估项（靶/非靶/新病灶/总体，约 3～5 项）× 评价者（1～2 套）；肿瘤研究常见几千到几万行 |
-| 排序 | 通常按 `USUBJID`、`RSCAT`、`VISITNUM`/`RSTPTNUM`、`RSEVAL`、`RSEVALID`、`RSSEQ` 排序 |
-| 变量前缀 | `RS` |
-
-**“per assessor per medical evaluator”是什么意思**：同一个时点，研究者评一套、独立评审（IRC）再评一套，甚至 IRC 内部有放射科医生 1、放射科医生 2 各评一套。每一套都是**独立的记录**，靠 `RSEVAL`（角色）与 `RSEVALID`（具体评价人标识）区分，再用 `RSACPTFL` 标出“最终被接受”的那一套。
-
-**一句话判断**：这条数据是“**综合判断/分类结论**”，就进 RS；是“**某病灶的测量值**”进 TR；是“**某病灶的身份与位置**”进 TU。
+| 靶/非靶/总体疗效判断、新病灶进展（`NEWLPROG`）、症状性恶化（`SYMPTDTR`） | 病灶的长径/短径测量值、非靶状态 → [[TR_肿瘤结果]] |
+| 评价者（研究者/BICR）直接给出的 `BESTRESP`、既往/后续治疗疗效 | 病灶解剖位置、病灶编号清单、分裂/新病灶身份 → [[TU_肿瘤识别]] |
+| 疾病复发指示题（`DRCRIND`，`RSCAT = PROTOCOL DEFINED RESPONSE CRITERIA`） | 申办方事后从时间序列计算的 BOR、DoR、PFS、TTP → ADaM `ADRS` / `ADTTE` |
+| 临床分类工具（ECOG、Child-Pugh、NYHA、GCS）各分项与总分 | 逐题自评问卷量表（SF-36、EQ-5D、SWLS）→ [[QS_问卷]] |
+| | 动作/任务型功能测试（6 分钟步行、T25FW）→ [[FT_功能测试]] |
+| | 单项实验室检验值（如 M 蛋白、总胆红素原始值）→ [[LB_实验室检查]] |
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构
 
-按 v3.4 规范表顺序，共 **46 个变量**（含全部 `Perm` 变量）。这是发现类里变量最多的域之一，因为要同时支撑“肿瘤应答”和“临床分类”两种场景；v3.4 相比 v3.3 新增了 `RSMETHOD`。
-
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `RS` | 每行都填 `RS` |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 [[DM_人口学]] 一致 |
-| RSSEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一，保证记录唯一性并用于排序 |
-| RSGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把一组相关记录串起来（如同一评价者同一时点的全部评估项） |
-| RSREFID | Reference ID | Char | Identifier | Perm | 自由文本 | 内部或外部引用标识（如影像系统编号、评审系统工单号） |
-| RSSPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 自由文本 | 申办方自定义编号，如 CRF 行号 |
-| RSLNKID | Link ID | Char | Identifier | Perm | 自由文本 | 把**本条应答记录**链接到**另一域的单条测量记录**（如某条 TR 记录）；`LNKID` 在 `USUBJID` 内成组 |
-| RSLNKGRP | Link Group ID | Char | Identifier | Perm | 自由文本 | 把**本条应答记录**链接到**一组**测量/评估记录（如本次总体应答用到的全部 TR 记录）；`LNKGRP` 在 `USUBJID` 内成组 |
-
-> `RSLNKID` 是“点对点”，`RSLNKGRP` 是“点对面”。做总体应答（`OVRLRESP`）时，通常会用到本次时点的多条 TR 记录（靶病灶若干条 + 非靶病灶若干条），因此用 `RSLNKGRP` 更自然；如果只想追到某一条关键测量，用 `RSLNKID`。
-
-### 3.2 主题与分类（Topic / Grouping）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| RSTESTCD | Assessment Short Name | Char | Topic | Req | 肿瘤：`(ONCRTSCD)`；临床分类：该工具专属 codelist | 评估项短名，≤8 字符、只能字母/数字/下划线。IG 举例 `TRGRESP`、`NTRGRESP`、`OVRLRESP`、`SYMPTDTR`、`CPS0102`。**用哪套 codelist 取决于 `RSCAT`** |
-| RSTEST | Assessment Name | Char | Synonym Qualifier | Req | 肿瘤：`(ONCRTS)`；临床分类：该工具专属 codelist | 评估项全名，≤40 字符。IG 举例 `Target Response`、`Non-target Response`、`Overall Response`、`Symptomatic Deterioration`、`CPS01-Ascites` |
-| RSCAT | Category for Assessment | Char | Grouping Qualifier | Exp | 肿瘤：`(ONCRSCAT)`；其他临床分类：`(CCCAT)` | 评估所属的**标准/工具**，如 `RECIST 1.1`、`CHILD-PUGH CLASSIFICATION`。原文注：**非肿瘤的临床分类必须填 RSCAT**；肿瘤应答虽为 Exp，实务上也总是填（否则无法知道用的是 RECIST 1.1 还是 iRECIST） |
-| RSSCAT | Subcategory | Char | Grouping Qualifier | Perm | 自由文本 | `RSCAT` 的进一步细分，如 `TARGET LESIONS`、`NON-TARGET LESIONS`，或用于区分不同评价标准/版本 |
-
-> **关键理解**：`RSTESTCD` 的 codelist 不是全局唯一的一套，而是**跟着 `RSCAT` 走**。
-> - `RSCAT` 属于 `ONCRSCAT`（肿瘤应答标准）→ `RSTESTCD` 用 `ONCRTSCD`、`RSTEST` 用 `ONCRTS`、`RSSTRESC` 用 `ONCRSR`。
-> - `RSCAT` 属于 `CCCAT`（其他临床分类）→ `RSTESTCD`/`RSTEST` 按 QRS Naming Rules 使用该工具**专属**的 codelist（例如 `CPS0102` / `CPS01-Ascites`）。
-> 所以“`RSTESTCD` 到底允许哪些值”这个问题，必须先回答“`RSCAT` 是什么”。
-
-### 3.3 结果类（Result Qualifier / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| RSORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 自由文本，如 `PR`、`SD`、`EQUIVOCAL`、`Increased weakness and weight loss` | 评价者原始判读结果；大小写随采集介质。症状性恶化时这里放**文字描述**，不是 `PD` |
-| RSORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)` | `RSORRES` 的单位；应答分类通常为空，评分类工具可能用分 |
-| RSSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 肿瘤：`(ONCRSR)`；临床分类：分值/等级 | 标准化结果，如 `CR`、`PR`、`SD`、`PD`、`NE`；临床分类可为分数（如 `8`） |
-| RSSTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | `RSSTRESC` 的数值版；肿瘤应答一般**为空**（应答是分类），临床分类评分才填 |
-| RSSTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)` | 标准单位；评分类工具才用 |
-| RSSTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` | 评估未做（如该时点没做影像）；有结果时必须为空 |
-| RSREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本，如 `All target tumors not evaluated`、`Subject does not have non-target tumors` | 未做的原因，与 `RSSTAT = NOT DONE` 配套 |
-
-> **易混点**：非靶病灶“本来就没有”不是“未评估”。如果受试者基线就没有非靶病灶，应按项目/RECIST 约定记录为 `NTRGRESP = NE` 或不建该条记录，而**不是**随手写 `RSSTAT = NOT DONE`。`RSREASND` 的 IG 示例里确实有 `Subject does not have non-target tumors`，但这类用法必须与方案/RECIST 规则一致，不能成了“省事”的借口。
-
-### 3.4 评价者、方法与标志（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| RSNAM | Vendor Name | Char | Record Qualifier | Perm | 自由文本，如 `ACE IMAGING` | 执行评估的影像/评审供应商名称；研究者自己评时可为空 |
-| RSMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | C158113（QRSMTHOD），如 `CT SCAN`、`MRI`、`PET/CT` | **v3.4 新增**。该项应答/分类所依据的检查或评估方法；用于说明“这个判断是怎么得到的”（如 RECIST 的影像方法、Child-Pugh 的临床+实验室综合判断），与 `RSCAT`（用哪套标准）互补 |
-| RSLOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | `RFXSTDTC` 之前**最后一条非缺失**记录标 `Y`；临床分类多次评估（含基线）时应包含该列 |
-| RSBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 申办方定义的基线；仅为向后兼容保留，**权威基线在 ADaM** |
-| RSDRVFL | Derived Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 标记派生记录，如由 eCRF/ePRO 工具算出的总分；**申办方派生的应答不应出现在 RS** |
-| RSEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)`，如 `INVESTIGATOR`、`INDEPENDENT ASSESSOR`、`ADJUDICATION COMMITTEE`、`RADIOLOGIST` | 给出评价的人的角色。**肿瘤应答期望必填**；一旦数据里混入独立评审，整列就不能有空值（研究者那几行要写 `INVESTIGATOR`） |
-| RSEVALID | Evaluator Identifier | Char | Variable Qualifier | Perm | `(MEDEVAL)`，如 `RADIOLOGIST1`、`RADIOLOGIST2` | 区分**同一角色**下的多个评价人。`RSEVALID` 有值时 `RSEVAL` 必填 |
-| RSACPTFL | Accepted Record Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 多评价者时，标出“被接受”的那条评估。**必须由独立评审给出，不能由申办方派生** |
-
-> 这四个变量是一组：`RSEVAL` 说“什么角色”，`RSEVALID` 说“这个角色里的哪一位”，`RSACPTFL` 说“最终采信哪一条”，`RSNAM` 说“哪家供应商”。做 IRC 研究时，这四列几乎都要在 spec 里定义清楚。`RSMETHOD` 不属于评价者组合，它回答的是“用什么方法评的”，例如 RECIST 1.1 通常填 `CT SCAN` 或 `MRI`，Child-Pugh 可填 `CLINICAL AND LABORATORY ASSESSMENT`。
-
-> **评估方法（RECIST/WHO 等）怎么落变量**：分两个层次表达。**“用哪套评价标准/工具”** 放 `RSCAT`——如 `RECIST 1.1`、`WHO`、`IRECIST`、`LUGANO CLASSIFICATION`、`CHILD-PUGH CLASSIFICATION`；**“本次判断依据的检查方法”** 放 v3.4 新增的 `RSMETHOD`——如 `CT SCAN`、`MRI`、`PET/CT`、`BONE SCAN`。同一研究混用 RECIST 与 WHO 时必须用 `RSCAT` 区分，不能靠 `RSMETHOD` 或 `RSSCAT` 隐式表达；`RSMETHOD` 应与 [[TR_肿瘤结果]] 中测量所用的方法一致，避免“TR 用 MRI 测、RS 却写 CT”的溯源矛盾。
-
-### 3.5 访视与时间（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号，与 [[SV_受试者访视]] 对齐 |
-| VISIT | Visit Name | Char | Timing | Perm | 自由文本，如 `WEEK 6` | 方案定义的访视名 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划访视日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所属元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 观察日期所属试验阶段 |
-| RSDTC | Date/Time of Assessment | Char | Timing | Exp | ISO 8601 | 评估日期/时间。临床分类若基于多项不同日期的检查，**可以派生**（按项目规则取关键日期） |
-| RSDY | Study Day of Assessment | Num | Timing | Perm | 整数，无 0 | `RSDTC` 相对 `RFSTDTC` 的研究日 |
-
-### 3.6 时间点与相对时间（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| RSTPT | Planned Time Point Name | Char | Timing | Perm | 自由文本 | 计划时间点名称（可相对于末次给药等固定参照） |
-| RSTPTNUM | Planned Time Point Number | Num | Timing | Perm | 数值 | `RSTPT` 的数值版，用于排序 |
-| RSELTM | Planned Elapsed Time from Time Point Ref | Char | Timing | Perm | ISO 8601 duration | 相对参照点的计划经过时间；不是时刻/日期时间 |
-| RSTPTREF | Time Point Reference | Char | Timing | Perm | 自由文本，如 `PREVIOUS DOSE` | `RSELTM`/`RSTPTNUM`/`RSTPT` 的参照点 |
-| RSRFTDTC | Date/Time of Reference Time Point | Char | Timing | Perm | ISO 8601 | 上述参照点的实际日期时间 |
-| RSEVLINT | Evaluation Interval | Char | Timing | Perm | ISO 8601 duration，如 `-P2M` | 评估所覆盖的回顾区间（如“过去 2 个月”） |
-| RSEVINTX | Evaluation Interval Text | Char | Timing | Perm | 自由文本，如 `LIFETIME`、`LAST NIGHT`、`RECENTLY` | 无法用 ISO 8601 表达的时间区间文字 |
-| RSSTRTPT | Start Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)`，如 `BEFORE`、`AFTER` | 观察**起点**相对于 `RSSTTPT` 的前后关系（不是所有 CT 值都允许，见 SDTMIG 4.4.7） |
-| RSSTTPT | Start Reference Time Point | Char | Timing | Perm | 日期或文本，如 `SCREEN` | `RSSTRTPT` 所参照的起点 |
-| RSENRTPT | End Relative to Reference Time Point | Char | Timing | Perm | `(STENRF)`，如 `BEFORE`、`AFTER` | 观察**终点**相对于 `RSENTPT` 的前后关系 |
-| RSENTPT | End Reference Time Point | Char | Timing | Perm | 日期或文本，如 `SCREEN`、`STUDY TREATMENT DISCONTINUATION` | `RSENRTPT` 所参照的终点 |
-
-> **易混补充**：
-> - `RSTESTCD` / `RSTEST`：短名/全名，且**受 `RSCAT` 约束**；`TRGRESP` 只属于肿瘤应答标准，不能用于 Child-Pugh。
-> - `RSCAT` / `RSSCAT`：标准/工具名 vs 其内部细分；`RSCAT` 在非肿瘤临床分类中是必填。
-> - `RSORRES` / `RSSTRESC`：原始判读 vs 标准化（`ONCRSR`）；肿瘤应答两者常常字面相同，但语义不同（一个是采集值，一个是标准值）。
-> - `RSSTRESN`：肿瘤应答**不用**；临床分类评分才用。
-> - `RSLNKID` / `RSLNKGRP`：点对点 vs 点对面；都必须在 [[RELREC_记录关系]] 中有对应关系。
-> - `RSEVAL` / `RSEVALID`：角色 vs 具体评价人；后者有值时前者不能空。
-> - `RSACPTFL`：不是“最好的那条”，而是“评审委员会接受的那条”，且**不得由申办方派生**。
-> - `RSSTRTPT`/`RSSTTPT` 与 `RSENRTPT`/`RSENTPT`：成对使用，描述“观察区间相对于某个参照点”的位置；常用于既往治疗疗效、筛选前进展。
-> - **`RSCAT` / `RSMETHOD`**：`RSCAT` 是“用哪套标准/工具”（RECIST 1.1、WHO、Child-Pugh），`RSMETHOD` 是“用什么方法得到本次判断”（CT、MRI、临床评估）。二者不能互相替代：只写 `RSMETHOD` 无法知道判定标准，只写 `RSCAT` 无法知道依据什么检查。
-> - **v3.3 与 v3.4 的 RS 规范表里都没有 `RSRESCAT`**：不要因为其他发现类域有 `--RESCAT` 就顺手加一列。若项目确实需要给应答结果再分一层类，应在 spec/cSDRG 中说明理由，或把非标分类放 SUPPRS；擅自加列会被 P21 报“变量不在标准中”。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `RS` | 域缩写大写 |
+| Filename | `rs.xpt` | SAS Transport V5 文件名 |
+| Dataset Label | `Disease Response and Clin Classification` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类（QRS 家族） |
+| Structure | `One record per response assessment or clinical classification assessment per time point per visit per subject per assessor per medical evaluator` | 每个受试者、每时间点/访视、每评估者、每医学评估人、每评估项一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一受试者有多条记录 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID, USUBJID, RSTESTCD, VISITNUM, RSTPTREF, RSTPTNUM, RSEVAL, RSEVALID` | IG §3.2.1（p.19）官方 Keys；实务含多套评价标准/工具时建议追加 `RSCAT` |
+| 配套数据集 | `SUPPRS`（`supprs.xpt`）、`RELREC`（`relrec.xpt`） | `RELREC` 声明 RS–TR、RS–LB、RS–CM、RS–PR |
+| 标准变量总数 | **46 个**（v3.3 为 45 个，**新增 `RSMETHOD`**） | **Req 6 / Exp 5 / Perm 35**；**Char 39 / Num 7**（`RSSEQ`, `RSSTRESN`, `VISITNUM`, `VISITDY`, `TAETORD`, `RSDY`, `RSTPTNUM` 为 Num） |
+| 版本声明 | `SDTIGVER = 3.4`、`SDTMVER = 2.0` | Define-XML 头声明（v3.4 已取消域级版本号） |
 
 ---
 
-## 4. 关键派生规则
+## 3. 46 个标准变量逐字规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：每次疾病评估时点（如每 6 周或 8 周），按**评估项 × 评价者 × 评价人**建记录。RECIST 1.1 的典型组合是：靶病灶应答（`TRGRESP`）、非靶病灶应答（`NTRGRESP`）、新病灶（`NEWLPROG`）、总体应答（`OVRLRESP`）。临床分类则按该工具的项目（如 Child-Pugh 的 5 个成分 + 总分/分级）建记录。
-2. **`RSTESTCD` / `RSTEST` 映射**：先确定 `RSCAT`，再选 codelist。肿瘤应答用 `ONCRTSCD`/`ONCRTS` 的 Submission Value：`TRGRESP`/`Target Response`、`NTRGRESP`/`Non-target Response`、`NEWLPROG`/`New Lesion Progression`、`OVRLRESP`/`Overall Response`、`BESTRESP`/`Best Response`、`SYMPTDTR`/`Symptomatic Deterioration`。临床分类用该工具专属 codelist（如 `CPS0102`/`CPS01-Ascites`）。
-3. **`RSCAT` 填写**：肿瘤应答填标准的 CT 术语（如 `RECIST 1.1`、`LUGANO CLASSIFICATION`、`IRECIST`）；非肿瘤临床分类填 `CCCAT` 中的术语（如 `CHILD-PUGH CLASSIFICATION`）。**判据标准未知或未收集**时，用 `RSCAT = UNSPECIFIED`（原文明确允许），不要空着。
-4. **`RSORRES` 采集口径**：填评价者当时给出的原始判读（`PR`、`SD`、`EQUIVOCAL`、`UNEQUIVOCAL`），保留原始大小写。**唯一例外**是症状性恶化：`RSORRES` 放文字描述（如 `Increased weakness and weight loss`），`RSSTRESC` 放标准应答 `PD`——这是 SDTMIG 4.5.1.1“原始结果与标准结果”规则的特例，原文专门注明。
-5. **`RSSTRESC` / `RSSTRESN` 派生**：肿瘤应答把 `RSORRES` 映射到 `(ONCRSR)` 的标准值（`CR`/`PR`/`SD`/`PD`/`NE` 等）；`RSSTRESN` 通常为空。临床分类把原始等级/描述映射为分值或等级，`RSSTRESN` 填数值（如 Child-Pugh 总分 8）。
-6. **RECIST 1.1 靶病灶判定**（写进派生逻辑，供核对）：
-   - `CR`：全部靶病灶消失，且所有病理性淋巴结短径缩小至 **<10 mm**；
-   - `PR`：靶病灶直径之和（SLD）较**基线**减少 **≥30%**；
-   - `PD`：SLD 较**研究期间最小 SLD** 增加 **≥20%**，且绝对值增加 **≥5 mm**；
-   - `SD`：既未达 PR 也未达 PD。
-   这些 SLD 计算属于分析层（ADaM/ADTR），RS 只承载“评价者按上述规则给出的结论”。
-7. **RECIST 1.1 总体应答判定**（靶 + 非靶 + 新病灶综合）：
-   - 出现**明确的新病灶** → `PD`；
-   - 靶病灶 `CR` 且非靶病灶 `CR`（且无新病灶）→ `CR`；
-   - 靶病灶 `PR` 且非靶病灶非 PD → `PR`；
-   - 任一为 `PD` → `PD`；
-   - 其余 → `SD`。
-   新病灶“可疑/不确定”时可记为 `EQUIVOCAL`，下一次确认 `UNEQUIVOCAL` 后再判 `PD`——这正是 IG 第二个示例演示的场景。
-8. **`RSLNKGRP` / `RSLNKID`**：把总体应答（`OVRLRESP`）链接到支撑它的 TR 记录组时，`RSLNKGRP` 与 TR 的 `TRLNKGRP` 取同一值（如 `A2`）；点对点溯源用 `RSLNKID` 对应 `TRLNKID`。**只写链接值不够**：必须在 [[RELREC_记录关系]] 里登记 `RS` 与 `TR`（或 `LB`、`CM`、`PR`）的关系，`RDOMAIN`/`IDVAR`/`IDVARVAL` 要能对上。
-9. **`RSEVAL` / `RSEVALID` / `RSACPTFL`**：研究者评一套写 `RSEVAL = INVESTIGATOR`；独立评审写 `INDEPENDENT ASSESSOR`，并用 `RSEVALID` 区分 `RADIOLOGIST1`/`RADIOLOGIST2`。一旦数据里含独立评审，`RSEVAL` **整列不得有空值**。`RSACPTFL = Y` 由独立评审给出，**申办方不得自行派生**；采信规则的分析在 ADaM 完成。
-10. **`RSDTC` / `RSDY`**：`RSDTC` 是**评估日期**（影像检查/临床评估日），不是读片日，也不一定是访视日；`RSDY = RSDTC − RFSTDTC`，无 0，日期不完整则不计算。临床分类基于多项不同日期的检查时，`RSDTC` 可按项目规则派生（如取最晚的关键检查日），并在 cSDRG 说明。
-11. **最佳总体应答（`BESTRESP`）**：只有当**评价者**（研究者或 IRC）明确给出最佳应答时才进 RS；申办方从时间序列里挑出来的“最佳”属于分析结果，放 ADaM。确认（confirmed）规则（如需两次相隔 ≥4 周的 PR/CR 确认）按方案执行，不要在 RS 里自造确认标志。
-12. **症状性恶化（`SYMPTDTR`）**：当临床判断“症状恶化 = 疾病进展”且无影像证据时，建一条 `RSTESTCD = SYMPTDTR` 的记录：`RSORRES` 为症状描述，`RSSTRESC = PD`，`RSCAT` 可为 `PROTOCOL DEFINED RESPONSE CRITERIA`。它通常还会参与总体应答判定，因此要写清与 `OVRLRESP` 的推导关系。
-13. **既往治疗/后续治疗疗效**：用 `RSCAT = UNSPECIFIED`（标准未知）+ `RSSTRTPT`/`RSSTTPT`、`RSENRTPT`/`RSENTPT` 表示“在筛选前/研究治疗终止后”。例如 `RSENRTPT = BEFORE` + `RSENTPT = SCREEN` 表示该进展发生在筛选前；`RSSTRTPT = AFTER` + `RSSTTPT = STUDY TREATMENT DISCONTINUATION` 表示后续治疗期间。与 [[CM_合并用药]]/[[PR_操作与程序]] 的关联用 `RSLNKGRP` ↔ `CMLNKGRP`/`PRLNKGRP`。
-14. **临床分类的总分/子分数**：如果由评价者记录，算“采集数据”，正常填 `RSORRES`/`RSSTRESC`/`RSSTRESN`；如果由 eCRF/ePRO 等采集工具在后台计算，则 `RSDRVFL = Y`。**注意原文在此处把变量写成了 `RSDRVL`，正确变量名是 `RSDRVFL`**。
-15. **`RSSTAT` / `RSREASND`**：评估未做（如受试者未做影像、影像不可评估）才用 `NOT DONE` 并给原因；非靶病灶“不存在”应按 RECIST/方案约定处理，不要滥用 `NOT DONE`。
-16. **多标准并存**：同一研究先用 RECIST 1.1、后改用 iRECIST 时，用 `RSCAT` 区分（`RECIST 1.1` vs `IRECIST`），不要靠 `RSSCAT` 隐式表达；否则 CT 校验与跨研究比较都会出问题。
-17. **`RSMETHOD` 的填充（v3.4）**：凡提交了应答/分类记录，就应说明依据的检查方法。`RSMETHOD` 写实际使用的检查方法（`CT SCAN`、`MRI`、`PET/CT`、临床评估等），并尽量与同一次评估的 [[TR_肿瘤结果]] 测量方法一致；若同一时点靶病灶用 CT、脑部用 MRI，应按评估项分别填写，不要一条记录混写。
+按 **SDTMIG v3.4 Section 6.3.9.3（PDF 第 329–332 页）** 原文顺序完整收录；模板见 [RS_Variables_IG34.csv](../11_Spec模板库/RS_Variables_IG34.csv)。
 
----
+### 3.1 标识类（Identifier，9 个）
 
-## 5. 与其他域的关系
+| Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
+|---|---|---|---|---|---|---|
+| `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识符 |
+| `DOMAIN` | Domain Abbreviation | Char | `RS` | Identifier | Req | 固定填 `RS` |
+| `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者编号 |
+| `RSSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号 |
+| `RSGRPID` | Group ID | Char | | Identifier | Perm | 组标识（临床分类无版本CT时可暂存版本号） |
+| `RSREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部引用号 |
+| `RSSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号 |
+| `RSLNKID` | Link ID | Char | | Identifier | Perm | 点对点链接到另一域单条测量记录（`USUBJID` 内成组） |
+| `RSLNKGRP` | Link Group ID | Char | | Identifier | Perm | 点对面链接到一组支撑记录（`TR.TRLNKGRP`/`CM.CMLNKGRP`/`PR.PRLNKGRP`） |
 
-- **与 [[TU_肿瘤识别]]（核心）**：TU 定义“有哪些病灶、在哪里、是靶还是非靶”，并给出 `TULNKID`；RS 通过 `RSLNKID`/`RSLNKGRP` 引用这些病灶记录。**RS 不存位置、不存病灶编号清单**，否则与 TU 重复。TU 的 `TUTESTCD`（如 `TUMIDENT`）描述识别行为，RS 的 `RSTESTCD` 描述应答判定——两者不能混。
-- **与 [[TR_肿瘤结果]]（核心）**：TR 存每个病灶每次的测量值（`DIAMETER`、`TUMSTATE` 等），RS 存综合后的应答。TR 的 `TRLNKGRP` 与 RS 的 `RSLNKGRP` 取同一值，即“这一组测量支撑了这一条总体应答”；点对点用 `TRLNKID` ↔ `RSLNKID`。v3.4 的 `RSMETHOD` 应与支撑该判断的 TR 记录的测量方法（`TRMETHOD`）一致。**RS 里出现毫米数、TR 里出现 CR/PR，都是典型分层错误。**
-- **与 [[DM_人口学]]**：`USUBJID` 一致；`RSDY` 依赖 `DM.RFSTDTC`；死亡日期 `DTHDTC` 与肿瘤应答的“进展后死亡”分析相关，但不在 RS 内重复。
-- **与 [[SV_受试者访视]] / [[TV_试验访视]]**：`VISITNUM`/`VISIT`/`VISITDY` 来自访视体系；肿瘤评估往往有独立的“影像访视”，需在 TV 与 SV 中对齐。
-- **与 [[TD_试验疾病评估]] / [[TM_试验疾病里程碑]]**：TD 定义计划评估区间（如每 8 周 ±7 天），TM 定义计划里程碑（如进展、死亡）；RS 的 `VISITNUM`/`RSTPTNUM` 应与 TD 的计划对齐，实际是否按时由 SV 反映。
-- **与 [[LB_实验室检查]]**：某些应答标准会用到实验室指标（如骨髓瘤的 M 蛋白、CLL 的淋巴细胞计数）。**源数据必须留在 LB**，RS 只放综合判断；两者用 RELREC 关联。
-- **与 [[CM_合并用药]] / [[PR_操作与程序]]**：既往化疗/放疗的疗效、后续治疗期间的进展，用 `RSLNKGRP` ↔ `CMLNKGRP`/`PRLNKGRP` 关联；`RSSTRTPT`/`RSENRTPT` 表达时间关系。
-- **与 [[QS_问卷]] / [[FT_功能测试]]**：三者同属 QRS。问卷/量表 → QS；功能测试 → FT；疾病反应与临床分类 → RS。像“症状性恶化”这种基于临床判断的进展，仍属 RS，不进 QS。
-- **与 [[SUPP_补充限定]]（SUPPRS）**：标准变量放不下的信息（如具体读片软件版本、评审批次号、非标评分说明）走 SUPPRS，`RDOMAIN = RS`、`IDVAR = RSSEQ`。
-- **与 [[RELREC_记录关系]]**：`RSLNKID`/`RSLNKGRP` 只提供“链接值”，真正的域间关系必须在 RELREC 中登记；肿瘤研究里 RS–TR、RS–TU、RS–LB 的关系是高频检查点。
-- **与 ADaM（ADRS/ADTR）**：最佳应答、确认应答、缓解持续时间（DoR）、至进展时间（TTP）等分析派生量都在 ADaM；**不要把 ADaM 结果反填回 RS**，否则违反“RS 只放采集数据”的原则。
+### 3.2 主题与分类（Topic / Grouping Qualifier，4 个）
 
----
+| Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
+|---|---|---|---|---|---|---|
+| `RSTESTCD` | Assessment Short Name | Char | `(ONCRTSCD)` | Topic | Req | ≤8 字符；肿瘤用 `(ONCRTSCD)`，临床分类用该工具专属 codelist |
+| `RSTEST` | Assessment Name | Char | `(ONCRTS)` | Synonym Qualifier | Req | ≤40 字符；肿瘤用 `(ONCRTS)`，临床分类用该工具专属 codelist |
+| `RSCAT` | Category for Assessment | Char | `(ONCRSCAT)(CCCAT)` | Grouping Qualifier | Exp | 肿瘤用 `(ONCRSCAT)`；临床分类**必须填** `(CCCAT)`；未知填 `UNSPECIFIED` |
+| `RSSCAT` | Subcategory | Char | | Grouping Qualifier | Perm | `RSCAT` 的进一步细分（非 CDISC CT 管控） |
 
-## 6. 完整示例记录
+### 3.3 结果类（Result / Variable Qualifier，7 个）
 
-这个例子演示一位受试者按 **RECIST 1.1** 做两次肿瘤评估：第 6 周靶病灶 `PR`、非靶病灶 `SD`、总体 `PR`；第 12 周靶病灶 `PD`、出现**明确的新病灶**、总体 `PD`。`RFSTDTC = 2024-03-01`，故第 6 周 `RSDY = 41`、第 12 周 `RSDY = 83`。
+| Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
+|---|---|---|---|---|---|---|
+| `RSORRES` | Result or Finding in Original Units | Char | | Result Qualifier | Exp | 原始采集结果；**症状性恶化特例**放症状描述文本 |
+| `RSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位（临床分类引用检查范围时使用；肿瘤应答空） |
+| `RSSTRESC` | Character Result/Finding in Std Format | Char | `(ONCRSR)` | Result Qualifier | Exp | 肿瘤用 `(ONCRSR)`；临床分类存序数等级或分值字符 |
+| `RSSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 肿瘤应答通常为空；临床分类数值分值填此列 |
+| `RSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位 |
+| `RSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 评估未执行填 `NOT DONE`（与 `RSORRES` 互斥） |
+| `RSREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未执行原因（如 `All target tumors not evaluated`） |
 
-| STUDYID | DOMAIN | USUBJID | RSSEQ | RSLNKGRP | RSTESTCD | RSTEST | RSCAT | RSMETHOD | RSORRES | RSSTRESC | RSEVAL | VISITNUM | VISIT | RSDTC | RSDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | RS | ABC-001-001 | 1 | | TRGRESP | Target Response | RECIST 1.1 | CT SCAN | PR | PR | INVESTIGATOR | 40 | WEEK 6 | 2024-04-10 | 41 |
-| ABC-001 | RS | ABC-001-001 | 2 | | NTRGRESP | Non-target Response | RECIST 1.1 | CT SCAN | SD | SD | INVESTIGATOR | 40 | WEEK 6 | 2024-04-10 | 41 |
-| ABC-001 | RS | ABC-001-001 | 3 | A2 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PR | PR | INVESTIGATOR | 40 | WEEK 6 | 2024-04-10 | 41 |
-| ABC-001 | RS | ABC-001-001 | 4 | | TRGRESP | Target Response | RECIST 1.1 | CT SCAN | PD | PD | INVESTIGATOR | 60 | WEEK 12 | 2024-05-22 | 83 |
-| ABC-001 | RS | ABC-001-001 | 5 | | NEWLPROG | New Lesion Progression | RECIST 1.1 | CT SCAN | UNEQUIVOCAL | UNEQUIVOCAL | INVESTIGATOR | 60 | WEEK 12 | 2024-05-22 | 83 |
-| ABC-001 | RS | ABC-001-001 | 6 | A3 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PD | PD | INVESTIGATOR | 60 | WEEK 12 | 2024-05-22 | 83 |
+### 3.4 方法、评价者与标志（Record / Variable Qualifier，8 个）
 
-**这个例子在演示什么**：
+| Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
+|---|---|---|---|---|---|---|
+| `RSNAM` | Vendor Name | Char | | Record Qualifier | Perm | 执行评估的供应商/中心影像机构名称（如 `ACE IMAGING`） |
+| **`RSMETHOD`** | **Method of Test or Examination** | **Char** | **`(QRSMTHOD)`** | **Record Qualifier** | **Perm** | **⭐ v3.4 新增！** 绑定可扩展 `(QRSMTHOD)`（`C158113`），与 `RSCAT`（标准名）互补 |
+| `RSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 前最后非缺失记录标 `Y`（临床分类多时点时应包含） |
+| `RSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅为向后兼容保留；权威基线在 ADaM |
+| `RSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 申办方操作性派生的记录标 `Y`（肿瘤应答禁交申办方派生结果） |
+| `RSEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | **肿瘤应答期望必填**（含 IRC 整列禁空）；**临床分类禁止使用！** |
+| `RSEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 肿瘤应答区分多读片人（`RADIOLOGIST 1/2`、`ADJUDICATOR`）；**临床分类禁止使用！** |
+| `RSACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 多独立评审中标出被采纳记录；**严禁申办方自行派生** |
 
-- 每个评估时点有三类记录：靶病灶应答、非靶病灶应答、总体应答（第 12 周多一条新病灶）。它们**不是**一条记录里三个字段，而是三/四条记录。
-- 总体应答行带 `RSLNKGRP = A2`/`A3`，表示“这一条总体结论是由 A2/A3 那一组 TR 测量支撑的”；TR 里应有相同 `TRLNKGRP` 的记录，RELREC 中也应有 `RS–TR` 的关系登记。
-- 第 12 周“新病灶”用独立记录 `NEWLPROG` 表达，值为 `UNEQUIVOCAL`（若不确定则为 `EQUIVOCAL`，如 IG 第二个示例）；总体应答据此判为 `PD`。
-- 所有行 `RSEVAL = INVESTIGATOR`，说明是研究者评价。如果同一时点还有 IRC 数据，应另起一套记录，`RSEVAL = INDEPENDENT ASSESSOR`、`RSEVALID = RADIOLOGIST 1`，并用 `RSACPTFL` 标出被接受的那套。
-- v3.4 新增的 `RSMETHOD = CT SCAN` 说明这些应答判断基于 CT 影像，与 TR 中同一时点的 CT 测量方法一致；若某次评估改用 MRI，应如实写 `MRI`，不要照抄前一次。
-- `RSSTRESN` 全空：肿瘤应答是分类变量，不填数值；如果这是 Child-Pugh 分类，`RSSTRESN` 才会承载总分。
+### 3.5 访视与相对时间（Timing，18 个）
 
----
+| Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
+|---|---|---|---|---|---|---|
+| `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号 |
+| `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
+| `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视研究日 |
+| `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属 Element 在 Arm 中的计划顺序 |
+| `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 |
+| `RSDTC` | Date/Time of Assessment | Char | ISO 8601 datetime or interval | Timing | Exp | 评估日期时间；基于多日检查的应答可按规则派生（Assump 10） |
+| `RSDY` | Study Day of Assessment | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的整数研究日，无第 0 天 |
+| `RSTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点文本描述 |
+| `RSTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值版 |
+| `RSELTM` | Planned Elapsed Time from Time Point Ref | Char | ISO 8601 duration | Timing | Perm | 相对 `RSTPTREF` 的计划经过时间（duration） |
+| `RSTPTREF` | Time Point Reference | Char | | Timing | Perm | 计划时间点参照点 |
+| `RSRFTDTC` | Date/Time of Reference Time Point | Char | ISO 8601 datetime or interval | Timing | Perm | 参照点实际日期时间 |
+| `RSEVLINT` | Evaluation Interval | Char | ISO 8601 duration or interval | Timing | Perm | 回顾评估区间（如 `-P2M`） |
+| `RSEVINTX` | Evaluation Interval Text | Char | | Timing | Perm | 无法用 ISO 表达的评估区间文本（如 `LIFETIME`） |
+| `RSSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 起点相对 `RSSTTPT` 关系（如 `AFTER`） |
+| `RSSTTPT` | Start Reference Time Point | Char | | Timing | Perm | 起点参照点（如 `STUDY TREATMENT DISCONTINUATION`） |
+| `RSENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 终点相对 `RSENTPT` 关系（如 `BEFORE`） |
+| `RSENTPT` | End Reference Time Point | Char | | Timing | Perm | 终点参照点（如 `SCREEN`） |
 
-## 7. 常见错误与 Pinnacle 21 常报问题
-
-1. **`RSCAT` 为空**：非肿瘤临床分类中 `RSCAT` 实质必填；肿瘤应答空着也无法判断用的是哪套标准。P21 常见提示大意是“RSCAT is null / not in codelist”。
-2. **`RSCAT` 与 `RSTESTCD` 不匹配**：`RSCAT = CHILD-PUGH CLASSIFICATION` 却用 `TRGRESP`；或 `RSCAT = RECIST 1.1` 却用 `CPS0102`。因为 `RSTESTCD` 的 codelist 由 `RSCAT` 决定，这类错误会同时触发 CT 与逻辑检查。
-3. **`RSTESTCD` 不在对应 CT**：大小写不对（`trgresp`）、超过 8 字符、含空格，或用了非该标准的自创缩写。
-4. **`RSORRES` 里放测量值**：如 `RSORRES = 32`（毫米），这是 TR 的内容；RS 只放判读结论。
-5. **症状性恶化写反**：`SYMPTDTR` 的 `RSORRES` 直接写 `PD`，丢掉了症状描述；正确是 `RSORRES = 症状文本`、`RSSTRESC = PD`。
-6. **申办方派生的最佳应答进了 RS**：`BESTRESP` 不是评价者给的，而是编程从时间序列挑的，应放 ADaM。P21/审阅常见提示大意是“record not traceable to assessor”。
-7. **`RSACPTFL` 由申办方填写**：原文明确不得派生；必须来自独立评审的采信结果。
-8. **`RSLNKGRP` 有值但 RELREC 里没有对应关系**：链接值成了“孤儿”；或 `RSLNKGRP` 与 `TRLNKGRP` 取值不一致，导致溯源断裂。
-9. **`RSEVAL` 有空值但数据里混有独立评审**：只要包含 IRC 数据，研究者行也必须写 `INVESTIGATOR`，否则整列不完整。
-10. **`RSEVALID` 有值而 `RSEVAL` 为空**：违反“`RSEVALID` 有值时 `RSEVAL` 必填”。
-11. **`RSSTAT = NOT DONE` 却有 `RSORRES`/`RSSTRESC`**：状态与结果互斥；P21 常见提示大意是“Result present when --STAT = NOT DONE”。
-12. **把“无非靶病灶”写成 `NOT DONE`**：造成“未评估”与“本来就没有”混淆，影响总体应答判定。
-13. **`RSDTC` 用了读片日期**：影像检查日与读片日可能相差数周，用错会把 `RSDY` 整体推移，影响 TTP 分析。
-14. **`RSDY` 出现 0 或差一天**：`RSDTC = RFSTDTC` 时应为 1；`RFSTDTC` 缺失时不计算。
-15. **`RSSEQ` 重复**：合并研究者与 IRC 两套数据、或合并多个评估项时最常见。
-16. **同一时点多个评价者未区分**：两套记录 `RSEVAL`/`RSEVALID` 都一样，审阅者无法判断哪套是 IRC；或 `RSACPTFL` 两条都为 `Y`。
-17. **`RSDRVFL` 该标不标**：eCRF 自动计算的总分当成采集数据，`RSORRES` 又为空，来源无法解释。
-18. **`RSSTRESC` 用了非标准值**：如 `PARTIAL RESPONSE`、`PR（部分缓解）`，而 `(ONCRSR)` 要求 `PR`。
-19. **（v3.4）仍按 3.3 的 45 变量表建 spec**：漏掉新增的 `RSMETHOD`，define 与数据集都没有该列，审阅者无法知道应答依据的检查方法。
-20. **（v3.4）`RSMETHOD` 填错对象**：把标准名（`RECIST 1.1`）写进 `RSMETHOD`，或把评价者角色（`INVESTIGATOR`）写进去；`RSMETHOD` 只放检查/评估方法，标准名归 `RSCAT`、评价者归 `RSEVAL`。
-21. **（v3.4）`RSMETHOD` 与 TR 的测量方法矛盾**：同一次评估在 RS 写 `CT SCAN`，TR 的 `TRMETHOD` 却是 `MRI`；除非确有两套检查，否则应统一并能在 RELREC 中追溯。
+> [!tip] `RSCAT` vs `RSMETHOD` 区分口诀
+> **`RSCAT`** 回答“**依据哪套标准/工具判定的？**”（`RECIST 1.1`、`iRECIST`、`LUGANO`、`ECOG`、`CHILD-PUGH CLASSIFICATION`）；**`RSMETHOD`**（v3.4 新增，`C158113`/`QRSMTHOD`）回答“**用什么检查/评估方法得到本次结果的？**”（如可扩展填入 `CT SCAN`、`MRI` 或量表技术 `VISUAL ANALOG SCALE (100 MM)`）。切忌把 `RECIST 1.1` 写进 `RSMETHOD`！
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 4. 受控术语摘要
 
-**v3.4 基线**：RS 在 SDTMIG v3.4（对应 SDTM v2.0）中仍是 Findings 域，`rs.xpt`，结构为“每受试者、每时间点/访视、每评价者、每医学评价人、每项应答/分类评估一行”，Key 为 `STUDYID, USUBJID, RSTESTCD, RSCAT, RSEVAL, VISITNUM`，共 **46 个变量**（v3.3 为 45 个）。核心建模原则不变：位置在 [[TU_肿瘤识别]]、测量在 [[TR_肿瘤结果]]、判断在 RS。
+完整 NCI EVS 编码表见 [[CT_肿瘤与疗效_TU_TR_RS]] 与 [TU_TR_RS_CodeLists_IG34.csv](../11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv)。
 
-| 变化 | v3.3 | v3.4 | 影响 |
+| 变量 | Codelist Name | NCI Code | Extensible | 代表性提交值 |
+|---|---|---|---|---|
+| `RSCAT`（肿瘤） | `ONCRSCAT` | `C124298` | Yes | `RECIST 1.1`、`iRECIST`、`LUGANO`、`RANO`、`WHO`、`PROTOCOL DEFINED RESPONSE CRITERIA`、`UNSPECIFIED` |
+| `RSCAT`（临床分类） | `CCCAT` | `C118971` | Yes | `ECOG`、`CHILD-PUGH CLASSIFICATION`、`GCS NINDS VERSION`、`NYHA CLASS` |
+| `RSTESTCD` / `RSTEST`（肿瘤） | `ONCRTSCD` / `ONCRTS` | `C96782` / `C96781` | Yes | `OVRLRESP`、`TRGRESP`、`NTRGRESP`、`NEWLPROG`、`NEWLIND`、`BESTRESP`、`SYMPTDTR`、`DRCRIND` |
+| `RSSTRESC`（肿瘤） | `ONCRSR` | `C96785` | Yes | `CR`、`PR`、`SD`、`PD`、`NE`、`NON-CR/NON-PD`、`iCR`/`iPR`/`iSD`/`iUPD`/`iCPD`、`EQUIVOCAL`/`UNEQUIVOCAL` |
+| `RSMETHOD`（v3.4 新增） | `QRSMTHOD` | `C158113` | Yes | `VISUAL ANALOG SCALE (100 MM)` 等（可扩展） |
+| `RSEVAL` / `RSEVALID`（肿瘤） | `EVAL` / `MEDEVAL` | `C78735` / `C96777` | Yes | `INVESTIGATOR`、`INDEPENDENT ASSESSOR`；`RADIOLOGIST 1`、`RADIOLOGIST 2`、`ADJUDICATOR` |
+
+---
+
+## 5. 核心 Assumptions 与官方 Examples（两大用例详解）
+
+### 5.1 Disease Response 用例（6.3.9.3.1，11 条 Assumptions，PDF p.332–336）
+
+1. **`ONCRSR` 统一用 `Response` 不用 `Remission`（Assump 2b）**：实体瘤与非实体瘤统一提交 `CR`/`PR` 等，`remission` 仅作同义词。
+2. **严禁申办方派生结果入 RS（Assump 3）**：`BESTRESP`（最佳总体应答）**仅在研究者或独立评审直接给出时**才入 RS；申办方从时间序列派生的 BOR/DoR/PFS 必须放 ADaM `ADRS`/`ADTTE`。
+3. **跨源数据保留原域 + `RELREC`（Assump 4 & 5）**：支撑应答的实验室指标留在 [[LB_实验室检查]]、影像测量留在 [[TR_肿瘤结果]]，通过 `RSLNKGRP`/`RSLNKID` + `RELREC` 串联。
+4. **症状性恶化 `SYMPTDTR` 特例（Assump 5c）**：`RSORRES` 放**症状描述原文**（如 `Pleural Effusion` / `Increased weakness and weight loss`），`RSSTRESC` 放标准应答 **`PD`**，`RSCAT = PROTOCOL DEFINED RESPONSE CRITERIA`。
+5. **既往/后续治疗疗效（Assump 6，Ex3）**：标准未知用 `RSCAT = UNSPECIFIED`；用 `RSENRTPT = BEFORE`/`RSENTPT = SCREEN` 表达筛选前、`RSSTRTPT = AFTER`/`RSSTTPT = STUDY TREATMENT DISCONTINUATION` 表达停药后；用 `RSLNKGRP` 链接 `CM.CMLNKGRP` / `PR.PRLNKGRP`。
+6. **`RSEVALID`、`RSACPTFL` 与复发指示（Assump 7–9）**：疾病反应中 `RSEVALID` 受 `MEDEVAL`（`C96777`）约束；`RSACPTFL` **不得由申办方派生**；疾病复发评估用 `RSTESTCD = DRCRIND`（`Disease Recurrence Indicator`）。
+7. **多日检查允许派生 `RSDTC`（Assump 10）**：当一次总体应答基于不同日期的多个扫描/体检时，允许按项目规则派生 `RSDTC`（如取最晚扫描日）并在 cSDRG 说明。
+8. **官方 Example 1–3 要点**：
+   - **Ex1（PDF p.334）**：研究者按 RECIST 1.1 在第 6 周评 `PR`（`RSLNKGRP = A2`），第 12 周因胸腔积液症状性恶化（`SYMPTDTR`）按 `PROTOCOL DEFINED RESPONSE CRITERIA` 评 `PD`（`A3`）；
+   - **Ex2（PDF p.335）**：独立评审 `ACE IMAGING` / `RADIOLOGIST 1`（`RSACPTFL = Y`）第 6 周发现**可疑新病灶**（`NEWLPROG = EQUIVOCAL`，总体仍 `PR`），第 12 周确认为**明确新病灶**（`UNEQUIVOCAL`，总体 `PD`）；
+   - **Ex3（PDF p.336）**：既往化疗/放疗及停药后抗癌治疗的 `BESTRESP` 与 `OVRLRESP`（`CM1`/`CM2`/`PR2`/`CM3` 链接）。*(注：Ex3 Row 3 PDF 原文将 `MINIMAL RESPONSE` 误拼为 `MINIMAL REPSONSE`，正文说明中亦将 `RSLNKGRP` 误印为 `RSPLNKGRP`。)*
+
+### 5.2 Clinical Classifications 用例（6.3.9.3.2，PDF p.336–339）
+
+1. **专属规则（Assump 1–3）**：基于已发表标准输出序数或分类分数（如 ECOG 0–5、Child-Pugh、GCS）；若引用了其他域的数值区间（如“胆红素 2–3 mg/dL”），**原始值留在 LB**，RS 仅放区间字符串与对应分数！
+2. **与 FT/QS 共享的 10 条通用 QRS Assumptions**：
+   - `RSCAT` 取 `CCCAT`（`C118971`），**版本号**原则上含在 `--CAT` 中（或暂存 `RSGRPID` 并写入 Define-XML Comments）；
+   - 小计/总分若在 CRF 上出现或由外部中心给出，按采集值处理（`RSDRVFL` 为空）；若由申办方操作性后台计算，则标 `RSDRVFL = Y`；
+   - **⚠️ 铁律（通用 QRS Assumption 8）**：临床分类建模**严禁使用 `RSEVAL` 与 `RSEVALID`**！
+   - **官方 Ex1（GCS NINDS VERSION，PDF p.339）**：演示 `GCS0101`–`GCS0104`（含总分 `5`）及混淆因素项 `GCS0105A`–`GCS0105H`，`RSLOBXFL = Y`，`RSEVAL` 留空不适用。
+
+---
+
+## 6. Spec / SAS 实战示例
+
+### 6.1 典型数据集示例（`rs.xpt`：RECIST 1.1 研究者 vs BICR + `RSMETHOD`）
+
+| USUBJID | RSSEQ | RSLNKGRP | RSTESTCD | RSTEST | RSCAT | RSMETHOD | RSORRES | RSSTRESC | RSNAM | RSEVAL | RSEVALID | RSACPTFL | VISITNUM | VISIT | RSDTC | RSDY |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ABC-001-001 | 1 | | TRGRESP | Target Response | RECIST 1.1 | CT SCAN | PR | PR | | INVESTIGATOR | | | 40 | WEEK 6 | 2024-04-12 | 43 |
+| ABC-001-001 | 2 | | NTRGRESP | Non-target Response | RECIST 1.1 | MRI | CR | CR | | INVESTIGATOR | | | 40 | WEEK 6 | 2024-04-12 | 43 |
+| ABC-001-001 | 3 | A2 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PR | PR | | INVESTIGATOR | | | 40 | WEEK 6 | 2024-04-12 | 43 |
+| ABC-001-001 | 4 | A2 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PR | PR | ACE IMAGING | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y | 40 | WEEK 6 | 2024-04-12 | 43 |
+| ABC-001-001 | 5 | | NEWLPROG | New Lesion Progression | RECIST 1.1 | CT SCAN | UNEQUIVOCAL | UNEQUIVOCAL | | INVESTIGATOR | | | 60 | WEEK 12 | 2024-05-24 | 85 |
+| ABC-001-001 | 6 | A3 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PD | PD | | INVESTIGATOR | | | 60 | WEEK 12 | 2024-05-24 | 85 |
+
+### 6.2 SAS 核心映射代码骨架（兼顾两个用例与 `SYMPTDTR` 特例）
+
+```sas
+/* 目的：合并肿瘤疗效与临床分类并执行关键边界控制 */
+data work.rs_onco;
+    length STUDYID $20 DOMAIN $2 USUBJID $40 RSLNKGRP $40 RSTESTCD $8 RSTEST $40
+           RSCAT $60 RSMETHOD $40 RSORRES RSSTRESC $200 RSNAM $100
+           RSEVAL RSEVALID $40 RSACPTFL $1 VISIT $40 RSDTC $20;
+    set raw_rs_onco;
+    STUDYID = "ABC-001";
+    DOMAIN  = "RS";
+    /* 1. 症状性恶化特例：保留症状文本，标准结果置 PD */
+    if upcase(rstestcd) = "SYMPTDTR" then do;
+        rscat    = "PROTOCOL DEFINED RESPONSE CRITERIA";
+        rsstresc = "PD";
+    end;
+    else do;
+        rsstresc = upcase(strip(rsorres));
+    end;
+    /* 2. 含独立评审数据时，研究者行 RSEVAL 必须显式填 INVESTIGATOR */
+    if missing(rseval) and upcase(source) = "INV" then rseval = "INVESTIGATOR";
+    /* 3. RSACPTFL 仅透传独立评审方值，严禁申办方自行派生 */
+    /* 4. 临床分类记录（另一数据流）严禁填充 RSEVAL / RSEVALID！ */
+run;
+```
+
+---
+
+## 7. 跨表勾稽与三域联动
+
+- **与 [[TR_肿瘤结果]]**：`TR.TRLNKGRP` = `RS.RSLNKGRP`（`RELREC` 数据集级链接）；`RS.RSMETHOD` 若填写影像方法，须与支撑它的 `TR.TRMETHOD` 一致。
+- **与 [[TU_肿瘤识别]]**：通过 `TR` 间接串联；`TU` 的 `TULNKID` 不直接出现于 `RS.OVRLRESP`。
+- **与 [[CM_合并用药]] / [[PR_操作与程序]]**：既往/后续抗肿瘤治疗疗效通过 `RSLNKGRP` ↔ `CMLNKGRP`/`PRLNKGRP` 链接并登记 `RELREC`。
+- **与 [[LB_实验室检查]]**：多发性骨髓瘤（M 蛋白）、CLL 等需综合实验室值判定应答，以及 Child-Pugh 引用胆红素/白蛋白时，源值留在 LB，用 `RELREC` 链接。
+- **与 [[DM_人口学]] / [[SV_受试者访视]] / [[TD_试验疾病评估]] / [[TM_试验疾病里程碑]]**：`RSDY` 依赖 `DM.RFSTDTC`；评估访视计划对齐 TV/TD/TM。
+
+---
+
+## 8. 常见错误、Pinnacle 21 核查与 cSDRG 说明要点
+
+1. **仍按 v3.3 的 45 变量表建 spec**：漏掉了 **v3.4 新增的 `RSMETHOD`**。
+2. **把标准名（`RECIST 1.1`）填进 `RSMETHOD`**：标准名归 `RSCAT`，方法归 `RSMETHOD`。
+3. **临床分类误填 `RSEVAL` / `RSEVALID`**：违反 QRS 通用 Assumption 8。
+4. **肿瘤应答含 BICR 却遗漏研究者行 `RSEVAL = INVESTIGATOR`**，或 `RSEVALID` 有值而 `RSEVAL` 空。
+5. **申办方自行派生的 `BESTRESP` 或 `RSACPTFL` 进了 RS**：违反 Assumption 3 / 8a，应在 ADaM 处理。
+6. **症状性恶化 `SYMPTDTR` 写反**：把 `PD` 写进 `RSORRES` 丢掉了症状描述原文。
+7. **`RSLNKGRP` 无对应 `RELREC` 记录**，或 `RSCAT` 与 `RSTESTCD` 所属 codelist 不匹配。
+8. **误加非标准列 `RSRESCAT`**：v3.3 与 v3.4 的 RS 规范表均无此列。
+9. **`cSDRG` 必写要点**：分别说明疾病反应与临床分类两类记录的 `RSCAT` 体系、是否使用 `RSMETHOD` 及扩展值、`RSEVAL`/`RSEVALID` 的分用例使用规则、多日扫描下 `RSDTC` 派生法则以及 `RELREC` 链接明细。
+
+---
+
+## 9. v3.4 与 v3.3 差异对照
+
+| 维度 | SDTMIG v3.3 | SDTMIG v3.4 | 迁移影响 |
 |---|---|---|---|
-| 新增变量 | — | `RSMETHOD`（Method of Test or Examination，Record Qualifier，Perm，C158113/QRSMTHOD） | 可结构化记录应答判断依据的检查方法（CT、MRI、PET/CT、临床评估），补上“标准 + 方法”的另一半信息 |
-| 删除变量 | — | 无 | — |
-| 角色/Core | `RSMETHOD` 不存在 | 新增变量为 Record Qualifier、Perm | 不影响既有变量角色；spec 需新增一列并定义 CT |
-| 结构/CT | 45 变量；结构同左 | 46 变量；结构不变；`(ONCRSCAT)`/`(ONCRTSCD)`/`(ONCRTS)`/`(ONCRSR)`/`(CCCAT)`/`(MEDEVAL)` 随 CT 版本更新 | 需按 v3.4 CT 复核 `RSCAT`、`RSTESTCD`、`RSEVALID` 取值 |
+| 变量总数 | 45 变量 | **46 变量**（**新增 `RSMETHOD`**，Perm，`C158113`/`QRSMTHOD`） | Spec/数据集/Define 需评估新增 `RSMETHOD` |
+| 域级版本号 | 规范表标注版本 | **取消**域级版本号（Appendix E p.453） | Define-XML 更新为 `SDTIGVER = 3.4` / `SDTMVER = 2.0` |
+| 子章节结构 | 合并呈现 | 明确拆分为 **6.3.9.3.1 Disease Response** 与 **6.3.9.3.2 Clinical Classifications** | 分别核对两类用例的 CT 与 `RSEVAL` 禁用约束 |
+| `RSDTC` 格式 | `ISO 8601` | 细化为 `ISO 8601 datetime or interval` | 更新 Define-XML 声明 |
+| 已知勘误 | `RSDRVL` 等 | PDF 仍偶见 `RSPLNKGRP`/`MINIMAL REPSONSE`，按标准 `RSLNKGRP`/`MINIMAL RESPONSE` 实施 | 勿照抄 PDF 笔误 |
 
-**从 3.3 升级到 3.4 的动作**：①在 spec 与数据集中新增 `RSMETHOD`，为每条应答/分类记录填写检查或评估方法，并与 TR 的测量方法核对；②按 v3.4 CT 复核 `RSCAT`（RECIST 1.1、WHO、iRECIST、Lugano 等）、`RSTESTCD`/`RSTEST`、`RSSTRESC` 与 `RSEVALID`；③更新 define 的 `SDTMIGVER = 3.4`、`SDTMVER = 2.0`，并在 value-level metadata 中保留 `RSCAT` 与 `RSMETHOD` 的组合；④确认 RELREC 中 RS–TR、RS–TU 的关系仍完整。
+---
+
+## 10. IG v3.4 原文页码速查
+
+| 章节 / 内容 | PDF 页码 |
+|---|---|
+| 6.3.9 QRS Domains 总述（说明 RS 拆分双用例） | p.318 |
+| 6.3.9.3 RS Description & Specification（46 变量，含 `RSMETHOD`） | p.329–332 |
+| 6.3.9.3.1 Disease Response Use Case Assumptions（1–11） | p.332–334 |
+| Disease Response Examples 1–3（SYMPTDTR / BICR EQUIVOCAL / Prior Therapy） | p.334–336 |
+| 6.3.9.3.2 Clinical Classifications Use Case & 通用 QRS Assumptions（含禁用 `RSEVAL`） | p.336–339 |
+| Clinical Classifications Example 1（GCS NINDS VERSION） | p.339 |
+
+---
+
+## 11. 自测题（8 道，点击展开核对答案）
+
+> [!question]- Q1：SDTMIG v3.4 相比 v3.3，RS 域新增了哪个变量？它的 Role、Core 和绑定 codelist 是什么？
+> **答案**：新增了 **`RSMETHOD`**（Label: `Method of Test or Examination`），Role 为 `Record Qualifier`，Core 为 `Perm`，绑定可扩展 codelist **`(QRSMTHOD)`（`C158113`）**。
+
+> [!question]- Q2：`RSCAT` 和 `RSMETHOD` 有什么本质区别？
+> **答案**：`RSCAT` 记录**评价标准或工具名称**（如 `RECIST 1.1`、`iRECIST`、`ECOG`、`CHILD-PUGH CLASSIFICATION`）；`RSMETHOD` 记录**检查或评估方法**（如 `CT SCAN`、`MRI` 或量表技术）。两者互补，绝不能把 `RECIST 1.1` 填进 `RSMETHOD`。
+
+> [!question]- Q3：同在 RS 域中，Disease Response 与 Clinical Classifications 对 `RSEVAL`/`RSEVALID` 的规定有何根本不同？
+> **答案**：**Disease Response** 中 `RSEVAL` 期望填写（一旦含独立评审，整列不得有空），`RSEVALID` 受 `(MEDEVAL)`（`C96777`）约束；而 **Clinical Classifications**（遵循通用 QRS Assumption 8）**严禁使用 `RSEVAL` 和 `RSEVALID`**。
+
+> [!question]- Q4：为什么在 `ONCRSR`（`C96785`）中没有 `COMPLETE REMISSION`，淋巴瘤研究也要提交 `CR`？
+> **答案**：IG v3.4 Assumption 2b 说明，FDA、CDISC 与 NCI-EVS 达成共识：实体瘤的 *response* 与血液瘤的 *remission* 功能同义，统一以 `Response` 作为提交值（`remission` 仅作为同义词）。
+
+> [!question]- Q5：症状性恶化（`SYMPTDTR`）记录的 `RSORRES` 和 `RSSTRESC` 应该分别填什么？
+> **答案**：这是官方特例：`RSORRES` 填**症状恶化原文描述**（如 `Pleural Effusion`），`RSSTRESC` 填标准化应答 **`PD`**，`RSCAT` 常用 `PROTOCOL DEFINED RESPONSE CRITERIA`。
+
+> [!question]- Q6：程序员能不能根据受试者所有访视的 `OVRLRESP` 自己算出一条 `BESTRESP`（最佳总体应答）放进 RS？
+> **答案**：**不能**。IG v3.4 Assumption 3a 明确规定，只有研究者或独立评审**直接给出**的 `BESTRESP` 才能进入 RS；申办方派生的最佳应答必须在 ADaM `ADRS` 中提供。
+
+> [!question]- Q7：如果一条 RS 总体应答记录基于 3 次不同日期的检查（如胸部 CT 与头颅 MRI 差了 2 天），`RSDTC` 怎么办？
+> **答案**：IG v3.4 Disease Response Assumption 10 允许在多日检查场景下**派生 `RSDTC`**（例如按项目规则取最晚关键扫描日），并在 Define-XML 与 cSDRG 中写明派生规则。
+
+> [!question]- Q8：记录既往化疗疗效且不知具体评价标准时，`RSCAT`、`RSENRTPT`/`RSENTPT` 和 `RSLNKGRP` 怎么配合？
+> **答案**：`RSCAT = "UNSPECIFIED"`，`RSENRTPT = "BEFORE"`，`RSENTPT = "SCREEN"`，并用 `RSLNKGRP` 与 [[CM_合并用药]] 的 `CMLNKGRP` 取同值并在 [[RELREC_记录关系]] 中声明关联。
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
-- [[DM_人口学]]
+- [[CT_肿瘤与疗效_TU_TR_RS]]
 - [[TU_肿瘤识别]]
 - [[TR_肿瘤结果]]
+- [[DM_人口学]]
 - [[QS_问卷]]
 - [[FT_功能测试]]
 - [[LB_实验室检查]]
 - [[SV_受试者访视]]
-- [[TV_试验访视]]
 - [[TD_试验疾病评估]]
 - [[TM_试验疾病里程碑]]
 - [[CM_合并用药]]
 - [[PR_操作与程序]]
-- [[SS_受试者状态]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]
 - [[09_DefineXML与Pinnacle21]]

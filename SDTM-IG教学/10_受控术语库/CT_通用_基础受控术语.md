@@ -48,7 +48,7 @@ updated: 2026-12-20
 | Codelist 名称 | 中文名称 | NCI C-Code | Extensible | 典型绑定变量 | 核心使用注意 |
 |---|---|---|:---:|---|---|
 | **`NY`** | 是否响应（No Yes Response） | `C66742` | **No** | `--PRESP`, `--OCCUR`, `AESER`, `--CLSIG`, `--LOBXFL` 等 | 封闭清单；变量长度固定为 `1`（仅 `NA` 场景为 `2`） |
-| **`ND`** | 未完成（Not Done） | `C66789` | Yes | `--STAT`（Findings 类、部分其他域） | 仅在**未完成/未执行**时填 `NOT DONE`；已完成则**留空** |
+| **`ND`** | 未完成（Not Done） | `C66789` | **No** | `--STAT`（Findings 类、部分其他域） | 仅在**未完成/未执行**时填 `NOT DONE`；已完成则**留空** |
 | **`NRIND`** | 参考范围指示符 | `C78736` | Yes | `LBNRIND`, `VSNRIND`, `EGNRIND` 等 | 勿将 `H`/`L`/`CRITICAL` 等实验室原始简写直接入库 |
 | **`EVAL`** | 评估者（Evaluator） | `C78735` | Yes | `--EVAL`, `QEVAL`（`SUPP--`） | 区分研究者、独立评审、裁决委员会等评估角色 |
 | **`EPOCH`** | 试验阶段（Epoch） | `C99079` | Yes | `EPOCH`（**无域前缀**！）、`TA.EPOCH`, `SE` | 需与试验设计域 `TA`/`TE`/`SE` 的阶段命名严格一致 |
@@ -93,7 +93,7 @@ updated: 2026-12-20
 |---|---|
 | Codelist Name | `ND` |
 | NCI C-Code | `C66789` |
-| Extensible | **Yes**（可扩展） |
+| Extensible | **No**（封闭代码表） |
 | 适用场景 | Findings 类及部分其他域的 `--STAT`（Completion Status）变量 |
 
 | Submission Value | Decode | 中文释义 | 使用注意 |
@@ -287,7 +287,7 @@ updated: 2026-12-20
 | **胸部 / 心血管** | `CHEST`, `LUNG`, `HEART`, `BREAST`, `MEDIASTINUM`, `PLEURA`, `AORTA` | 胸、肺、心、乳腺、纵隔、胸膜、主动脉 | `TU`, `TR`, `PR`, `PE` |
 | **腹盆 / 消化泌尿** | `ABDOMEN`, `LIVER`, `STOMACH`, `COLON`, `RECTUM`, `PANCREAS`, `SPLEEN`, `KIDNEY`, `BLADDER`, `PROSTATE`, `UTERUS`, `OVARY`, `PELVIS` | 腹、肝、胃、结肠、直肠、胰腺、脾、肾、膀胱、前列腺、子宫、卵巢、盆腔 | `TU`, `TR`, `PR`, `MI` |
 | **四肢 / 骨骼肌肉** | `ARM`, `FOREARM`, `UPPER ARM`, `HAND`, `LEG`, `THIGH`, `KNEE`, `FOOT`, `AXILLA`, `ABDOMINAL WALL`, `BACK`, `BONE`, `SPINE` | 上肢、前臂、上臂、手、腿、大腿、膝、足、腋窝、腹壁、背、骨、脊柱 | `VS`, `EX`, `PR`, `TU` |
-| **体表 / 给药相关** | `SKIN`, `SUBCUTANEOUS TISSUE`, `VEIN`, `ARTERIAL`, `ANTECUBITAL FOSSA`, `ORAL`, `BUTTOCK` | 皮肤、皮下组织、静脉、动脉、肘前窝、口腔、臀部 | `EX`, `CM`, `LB`, `VS` |
+| **体表 / 给药相关** | `SKIN`, `SUBCUTANEOUS TISSUE`, `VEIN`, `ARTERY`, `ANTECUBITAL FOSSA`, `BUTTOCK` | 皮肤、皮下组织、静脉、动脉、肘前窝、臀部 | `EX`, `CM`, `LB`, `VS` |
 | **造血 / 淋巴免疫** | `LYMPH NODE`, `BONE MARROW`, `BLOOD` | 淋巴结、骨髓、血液 | `TU`, `MI`, `LB`, `PR` |
 
 > [!tip] 拆解原则：不要把侧别和方向塞进 `--LOC`
@@ -320,7 +320,7 @@ updated: 2026-12-20
 | **细胞计数** | `10^9/L`, `10^12/L`, `10^6/L`, `cells/uL`, `10^3/uL` | 血液学/细胞计数常用单位（以 CT 实际符号写法为准） | `LB`（血常规） |
 | **酶活性** | `U/L`, `IU/L`, `U/mL` | 肝酶/血清酶活性单位 | `LB`（ALT/AST/ALP 等） |
 | **生命体征 / 测量** | `mmHg`, `beats/min`, `breaths/min`, `C`, `F`, `cm`, `m`, `kg/m2`, `ms`, `s`, `msec` | 血压、心率、呼吸频率、摄氏/华氏度、身高、BMI、ECG 间期 | `VS`, `EG`, `PE` |
-| **时间 / 频率 / 年龄** | `YEAR`, `MONTH`, `WEEK`, `DAY`, `HOUR`, `MIN`, `SEC` | 时间/年龄单位（注：`AGEU` 常用 `YEARS`/`MONTHS`/`WEEKS`/`DAYS`） | `DM`, `EX`, `CM`, `PP` |
+| **时间 / 频率 / 年龄** | `yr`/`a`, `mo`, `wk`, `d`, `h`/`hr`, `min`, `s`/`sec` | `UNIT` 规范大小写时间单位（注：`AGEU` `C66781` 才用全大写复数 `YEARS`/`MONTHS`/`WEEKS`/`DAYS`/`HOURS`） | `DM`, `EX`, `CM`, `PP` |
 
 > [!note] 单位换算防错联动
 > - `LBORRESU` 保存实验室**原始报告单位**；`LBSTRESU` 保存项目统一换算后的**标准化单位**（例如将 `g/dL` 统一换算为 `g/L`）。

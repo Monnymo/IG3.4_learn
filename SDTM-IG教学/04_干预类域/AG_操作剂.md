@@ -29,7 +29,7 @@ updated: 2026-12-20
 > - AG 专门记录**为了完成某项操作/检查而给受试者施用的制剂**（如激发剂、造影剂、麻醉剂、短效支气管扩张剂、放射性示踪剂、糖耐量试验葡萄糖），区别于“治病用药（CM）”与“试验治疗（EX）”。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.1（PDF 第 92–97 页）** 及联动章节（`DM` Assumption 10c / Section 4.2.8.3 / 4.4.7 / 4.5.6 / Appendix E 6.1）的全部元数据、**41 个标准变量逐字规范**、**核心 CT 摘要**、**5 条官方 Assumptions**、**2 个官方完整跨表案例（BAC 递增过敏原 + 可逆性试验 5 域联表）**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
 > - **v3.4 核心关注**：① 激发剂（Challenge Agent）通过 `AG` 直接派生 **`DM.RFCSTDTC`/`DM.RFCENDTC`**；② **`AGDOSFRQ` 的 Role 由 `Variable Qualifier` 正式变更为 `Record Qualifier`**（`AGDOSRGM` 同理，但本域一般不用）。
-> - 大体积给药途径/频次/剂型码表见后续配套 `CT_干预类_给药途径频次剂型`（纯文本提示）。
+> - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[AG_Variables_IG34.csv](../11_Spec模板库/AG_Variables_IG34.csv)（UTF-8 with BOM，41 标准变量 + 4 常用可借用通用变量）。
 
 分类：干预类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[PR_操作与程序]]、[[CM_合并用药]]、[[EX_暴露]]、[[RE_呼吸系统发现]]、[[DI_器械标识]]、[[RELREC_记录关系]]
@@ -167,7 +167,7 @@ IG Assumption 5 允许按需从 Interventions 通用观察类添加 Identifier�
 
 ## 4. 受控术语（CT）与代码表速查
 
-完整大体积给药途径 `(ROUTE)`、给药频次 `(FREQ)`、剂型 `(FRM)` 与常用单位 `(UNIT)` 对照表，请见配套 `CT_干预类_给药途径频次剂型`。此处汇总 `AG` 直接绑定的关键代码表约束：
+完整大体积给药途径 `(ROUTE)`、给药频次 `(FREQ)`、剂型 `(FRM)` 与常用单位 `(UNIT)` 对照表，请见配套 [[CT_干预类_给药途径频次剂型]]。此处汇总 `AG` 直接绑定的关键代码表约束：
 
 | Codelist | NCI Code | 绑定 AG 变量 | 常见 / 官方示例值 | 变量级硬约束 |
 |---|---|---|---|---|
@@ -432,7 +432,7 @@ quit;
 | **激发剂与 DM 联动** | `DM` 无激发剂参考期 | `DM` 新增 **`RFCSTDTC` / `RFCENDTC`**（Perm），固定源自 AG 激发剂记录 | 激发试验须确保 `AGCAT` 区分激发剂并收集完整 `AGSTDTC`/`AGENDTC` |
 | **ISO 8601 格式说明** | 笼统写 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Variables Spec Format 列 |
 | **通用变量 `--REASOC`** | 仅作补充限定词 | 晋升为 SDTM v2.0 标准变量（可按需借用 `AGREASOC`） | 预指定未施用且收集了原因时优先用 `AGREASOC` 而非 `SUPPAG` |
-| **结构 / Key / 示例** | 相同 | 不变（`Example 1`、`Example 2` 延续） | `TS` 中升级 `SDTMIGVER=3.4`、`SDTMVER=2.0` |
+| **结构 / Key / 示例** | 相同 | 不变（`Example 1`、`Example 2` 延续） | `TS` 中升级 `SDTIGVER=3.4`、`SDTMVER=2.0` |
 
 ---
 

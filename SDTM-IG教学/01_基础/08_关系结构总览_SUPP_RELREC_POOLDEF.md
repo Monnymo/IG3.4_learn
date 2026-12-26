@@ -153,7 +153,7 @@ SDTM **禁止在标准域中私自新增列**。所有非标准变量（NSV）�
 | # | Variable Name | Variable Label | Type | CT / Codelist / Format | Role | Core | CDISC Notes 关键规则 |
 |---|---|---|---|---|---|---|---|
 | 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | 父记录研究标识 |
-| 2 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Identifier | **Req** | 父域 2 字符缩写（拆分域仍填其 2 字符域代码或约定值，见 IG） |
+| 2 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Identifier | **Req** | 父域 2 字符缩写（拆分域的 `SUPP--` 仍必须填 2 字符域代码，如 `QS`、`FA`，见 IG 4.1.7 Rule 7） |
 | 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | 父记录受试者标识 |
 | 4 | `IDVAR` | Identifying Variable | Char | `*` | Identifier | **Exp** | 定位父记录的变量名（如 `--SEQ`、`--GRPID`、`QSCAT`）；**`SUPPDM` 必须为空** |
 | 5 | `IDVARVAL` | Identifying Variable Value | Char | — | Identifier | **Exp** | `IDVAR` 的值（字符型）；**`SUPPDM` 必须为空** |
@@ -208,7 +208,7 @@ SDTM **禁止在标准域中私自新增列**。所有非标准变量（NSV）�
 | 关联层级 | 典型来源 | `RDOMAIN` | `IDVAR` | `IDVARVAL` |
 |---|---|---|---|---|
 | 1. 仅关联受试者整体 | 独立的通用评论日志页（Log-style CRF） | 空 | 空 | 空 |
-| 2. 关联受试者某整个域 | “AE 页面总体备注” | 父域代码（如 `AE`） | 空 | 空 |
+| 2. 关联受试者某整个域 | “AE 页面总体备注” | 父域 2 字符缩写（拆分域的 `SUPP--` 仍必须填 2 字符域代码，如 `QS`、`FA`，见 IG 4.1.7 Rule 7） | 空 | 空 |
 | 3. 关联特定记录或记录组 | 某条 AE 或某组联合用药的备注 | 父域代码（如 `CM`） | 如 `AESEQ` / `CMGRPID` | 如 `5` / `COMBO1` |
 
 - **补充定位手段**：无法仅靠上述键表达时，可用 `COREF` 填写 CRF 页码或模块名，并可按 Section 5.1 Assumption 5 添加 Timing 变量（如 `VISITNUM`、`VISIT`）。

@@ -1,0 +1,39 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,FT,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一标识符；全库所有域取值必须完全一致。
+2,FT,DOMAIN,Domain Abbreviation,Char,2,FT,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""FT""。"
+3,FT,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报全局唯一的受试者编号；必须能在 DM 中找到。
+4,FT,FTSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,受试者内确保记录唯一的序号，可为任意有效数字。
+5,FT,FTGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,可选组标识，用于关联同受试者内一组相关记录（如 6MWT 全部 6 分钟记录关联 SUPPFT；亦可用于暂存测试版本号）。
+6,FT,FTREFID,Reference ID,Char,40,,Identifier,Perm,CRF / eDT,Standard,可选内部或外部引用标识（如测试表号、设备记录号）。
+7,FT,FTSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / eDT,Standard,申办方自定义标识符，如 CRF 测试页预印行号。
+8,FT,FTTESTCD,Short Name of Test,Char,8,*,Topic,Req,CRF / eDT,Standard,测试条目短名（≤8字符，仅字母/数字/下划线，不能以数字开头）；CT 按各测试独立发布，如 W250101、W25F0102。
+9,FT,FTTEST,Name of Test,Char,40,*,Synonym Qualifier,Req,CRF / eDT,Standard,测试条目全名（≤40字符，超长截短并记入 study metadata）；CT 按各测试独立发布，如 W2501-25 Foot Walk Time。
+10,FT,FTCAT,Category,Char,60,(FTCAT),Grouping Qualifier,Req,CRF / Assigned,Standard,指定所属功能测试名称（C115304），如 25 FOOT WALK、SIX MINUTE WALK。Req 必填；FTTESTCD/FTTEST 在 FTCAT 内唯一。
+11,FT,FTSCAT,Subcategory,Char,40,,Grouping Qualifier,Perm,CRF / Assigned,Standard,对 FTCAT 的进一步细分（不由 CDISC CT 体系管控，按 QRS supplement 约定）。
+12,FT,FTPOS,Position of Subject During Observation,Char,40,(POSITION),Record Qualifier,Perm,CRF / eDT,Standard,测试时受试者体位（如 SUPINE/STANDING/SITTING）。QRS 通用 Assumption 10 列出 --POS 一般不使用，启用前核对 supplement。
+13,FT,FTORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / eDT,Standard,原始接收或收集的测试结果。
+14,FT,FTORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,CRF / eDT,Standard,原始采集单位（FTORRES 的单位），定性条目可为空。
+15,FT,FTSTRESC,Result or Finding in Standard Format,Char,200,,Result Qualifier,Exp,Derived / CRF,Standard,标准格式或标准单位下的字符结果（自 FTORRES 复制或换算）；数值型结果须同步填入 FTSTRESN。
+16,FT,FTSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,标准格式下的数值型结果，从 FTSTRESC 转为数值；定性条目留空。
+17,FT,FTSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,FTSTRESC 与 FTSTRESN 使用的标准单位。
+18,FT,FTSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Assigned,Standard,"表示测试未做或尝试了但未产生结果；仅允许为空或 ""NOT DONE""（与结果互斥）。"
+19,FT,FTREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Assigned,Standard,"未做/未产生结果原因，与 FTSTAT = ""NOT DONE"" 配套。v3.4 Section 4.5.1.2 例外：QRS 逻辑跳题亦须填本列。"
+20,FT,FTXFN,External File Path,Char,200,,Record Qualifier,Perm,Assigned / eDT,Standard,外部文件路径。QRS 通用 Assumption 10 列出 --XFN 一般不使用，启用前核对 supplement。
+21,FT,FTNAM,Vendor Name,Char,100,,Record Qualifier,Perm,Assigned / eDT,Standard,提供测试结果的供应商或实验室名称/标识。
+22,FT,FTMETHOD,Method of Test or Examination,Char,60,(QRSMTHOD),Record Qualifier,Perm,CRF / eDT,Standard,测试或检查方法，绑定可扩展代码表 (QRSMTHOD)（C158113）。注意 v3.4 已移除 FTEVAL，禁用 --EVAL/--EVALID。
+23,FT,FTLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"操作性派生标志：RFXSTDTC 之前最后一条非缺失记录填 ""Y""，否则为空。"
+24,FT,FTBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"申办方定义基线标志（""Y"" 或空）；仅为向后兼容保留，权威基线在 ADaM。"
+25,FT,FTDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标志（""Y"" 或空），用于申办方操作性派生的记录（如均值/派生小计总分）；供应商/研究者直报不标。"
+26,FT,FTREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,CRF / Derived,Standard,同一测试在给定时间窗内的重复次数编号；第 1 次填 1，第 2 次填 2，依此类推。
+27,FT,VISITNUM,Visit Number,Num,8,,Timing,Exp,Protocol / Assigned,Standard,临床访视编号（数值版），用于排序。
+28,FT,VISIT,Visit Name,Char,40,,Timing,Perm,Protocol / Assigned,Standard,方案定义的临床访视名称。
+29,FT,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
+30,FT,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Protocol / Derived,Standard,评估所属 Element 在 Arm 中的计划顺序。
+31,FT,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属试验阶段。
+32,FT,FTDTC,Date/Time of Test,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,功能测试采集日期时间（ISO 8601）。
+33,FT,FTDY,Study Day of Test,Num,8,,Timing,Perm,Derived,Standard,相对 DM.RFSTDTC 的实际研究日（整数，无第 0 天）。
+34,FT,FTTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,方案定义的计划时间点名称（如相对末次给药）。
+35,FT,FTTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,计划时间点数值版，用于排序。
+36,FT,FTELTM,Planned Elapsed Time from Time Point Ref,Char,40,ISO 8601 duration,Timing,Perm,Protocol / Assigned,Standard,相对 FTTPTREF 的计划经过时长（ISO 8601 duration，如 PT2H，非时刻）。
+37,FT,FTTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol / Assigned,Standard,FTELTM/FTTPTNUM/FTTPT 参照的固定时间点，如 PREVIOUS DOSE、PREVIOUS MEAL。
+38,FT,FTRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,固定参照点 FTTPTREF 的实际日期时间。

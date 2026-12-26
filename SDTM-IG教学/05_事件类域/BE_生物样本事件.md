@@ -297,7 +297,7 @@ updated: 2026-12-20
 > [!warning] IG 3.4 Example 2 原文印刷笔误清单（写 Spec 避坑）
 > 1. **文字残留旧称 `PF` / 误印 `BESPDEVID`**：说明文字 Rows 2 & 4 误写 `BESPDEVID`（规范表与数据列均为 **`SPDEVID`**）；Row 8 说明仍残留旧称 `PF`（Pharmacogenomics Findings），但 **`relrec.xpt` 已正确改用 `GF` / `GFSEQ`**！
 > 2. **时间缺前导零**：原文 Rows 3–4 印为 `2010-04-02T8:00` 与 `2010-04-02T9:00`；实操 ISO 8601 **必须补前导零**为 `08:00` / `09:00`（上表已标注 `*`）。
-> 3. **`bs.xpt` 笔误**：原文 Rows 1–2 的 `BSSTRESN` 错印成 `6`（对应 `BSORRES` 是 `12 mL` / `7 mL`）；Rows 3–4 的 `BSREFID` 误印为 `298B1-1R0`（`be.xpt`/`suppbe.xpt`/`relspec.xpt` 均为 **`298R1-1R0`**）。
+> 3. **`bs.xpt` 笔误**：原文 Rows 1–2 的 `BSSTRESC` 与 `BSSTRESN` 均错印成 `6`（对应 `BSORRES` 是 `12 mL` / `7 mL`）；Rows 3–4 的 `BSREFID` 误印为 `298B1-1R0`（`be.xpt`/`suppbe.xpt`/`relspec.xpt` 均为 **`298R1-1R0`**）。
 
 ---
 
@@ -415,7 +415,7 @@ run;
 | **基因组学联动域** | 指向旧域 **`PF`**（Pharmacogenomics Findings） | **`PF` 正式替换为 `GF`**（Genomics Findings） | 所有 `RELREC` 及 Spec 说明中将 `PF`/`PFSEQ` 改为 **`GF`/`GFSEQ`** |
 | **样本关系域联动** | 主 IG 无正式 `RELSPEC` | **`RELSPEC`**（Section 8.8）正式并入 v3.4 | 用 `RELSPEC` 替代旧版变通关联表 |
 | **时间格式粒度** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 同步更新 Variables Spec 与 Define-XML |
-| **版本声明** | `SDTMIGVER = 3.3` / `SDTMVER = 1.7` | `SDTMIGVER = 3.4` / `SDTMVER = 2.0` | 同步更新 `TS` 与 Define-XML |
+| **版本声明** | `SDTIGVER = 3.3` / `SDTMVER = 1.7` | `SDTIGVER = 3.4` / `SDTMVER = 2.0` | 同步更新 `TS` 与 Define-XML |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 

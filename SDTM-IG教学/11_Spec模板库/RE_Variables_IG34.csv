@@ -1,0 +1,48 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,RE,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库所有域取值必须完全一致。
+2,RE,DOMAIN,Domain Abbreviation,Char,2,RE,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""RE""。"
+3,RE,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 DM。
+4,RE,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Standard,Sponsor-defined identifier for a device. ★ 显式收录于 RE 专表（关联 SDTMIG-MD 的 DI/DU 域；见 Ex1/Ex2 肺量计 ABC001 与峰流速仪 DEF999）。
+5,RE,RESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number to ensure uniqueness of records within a dataset for a subject. May be any valid number (including decimals) and does not have to start at 1.
+6,RE,REGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,"Optional group identifier, used to link together a block of related records within a subject in a domain. 例：AG Ex2（p.97）用 REGRPID=RV1 与 RELREC 联动 AG/CM。"
+7,RE,REREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Optional internal or external procedure identifier.
+8,RE,RESPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Sponsor-defined identifier (preprinted CRF line ID or operational DB ID).
+9,RE,RELNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (one-to-one or one-to-many).
+10,RE,RELNKGRP,Link Group,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (usually many-to-one). 注意 Label 为 Link Group（无 ID 后缀）。
+11,RE,RETESTCD,Short Name of Respiratory Test,Char,8,(RETESTCD),Topic,Req,Assigned / Vendor,Standard,"Short name of the test (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: FEV1, FVC, FEV1PP, FVCPP, PEF, PTCREV."
+12,RE,RETEST,Name of Respiratory Test,Char,40,(RETEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Verbatim name of the test or examination (<=40 chars). Examples: Forced Expiratory Volume in 1 Second, Forced Vital Capacity."
+13,RE,RECAT,Category for Respiratory Test,Char,40,,Grouping Qualifier,Perm,Assigned / Vendor,Standard,"Used to categorize observations across subjects (e.g., SPIROMETRY, LUNG VOLUMES, DIFFUSION)."
+14,RE,RESCAT,Subcategory for Respiratory Test,Char,40,,Grouping Qualifier,Perm,Assigned / Vendor,Standard,A further categorization of RECAT.
+15,RE,REPOS,Position of Subject During Observation,Char,20,(POSITION),Record Qualifier,Perm,CRF / Vendor,Standard,"Position of the subject during a measurement or examination. Examples: SUPINE, STANDING, SITTING."
+16,RE,REORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / Vendor,Standard,Result of the procedure measurement or finding as originally received or collected.
+17,RE,REORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Original units in which the data were collected. The unit for REORRES and REORREF (e.g., L, L/s, %)."
+18,RE,REORREF,Reference Result in Original Units,Char,40,,Variable Qualifier,Perm,Vendor / CRF,Standard,Reference result (predicted value) for continuous measurements in original units. Should be collected only for continuous results. ★ 肺功能预计值专用（RE 无 --ORNRLO/--ORNRHI）。
+19,RE,RESTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,Contains the result value for all findings copied or derived from REORRES in standard format/units. 数值结果同时存入 RESTRESN。
+20,RE,RESTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Continuous or numeric results in standard format; copied from RESTRESC.
+21,RE,RESTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,"Standardized unit used for RESTRESC, RESTRESN, and RESTREFN."
+22,RE,RESTREFC,Character Reference Result,Char,40,,Variable Qualifier,Perm,Derived,Standard,Reference value copied or derived from REORREF in a standard format. （注：IG 原文 CDISC Notes 保留泛型写法 --ORREF。）
+23,RE,RESTREFN,Numeric Reference Result in Std Units,Num,8,,Variable Qualifier,Perm,Derived,Standard,Reference result (predicted value) for continuous measurements in standard units. Continuous results only.
+24,RE,RESTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,Indicates a test was not done or a measurement was not taken. Should be null if a result exists in REORRES.
+25,RE,REREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,"Describes why a measurement or test was not performed (e.g., BROKEN EQUIPMENT, SUBJECT REFUSED). Used with RESTAT = ""NOT DONE""."
+26,RE,RELOC,Location Used for the Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF / Vendor,Standard,"Anatomical location relevant to collection (e.g., LUNG, BRONCHUS)."
+27,RE,RELAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Side of the body used to collect measurement (e.g., RIGHT, LEFT)."
+28,RE,REDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Standard,"Qualifier for anatomical location further detailing directionality (e.g., ANTERIOR, LOWER, PROXIMAL)."
+29,RE,REMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,CRF / Vendor,Standard,"Method used to create the result (e.g., SPIROMETRY, PLETHYSMOGRAPHY)."
+30,RE,RELOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"Operationally-derived indicator for last non-missing value prior to DM.RFXSTDTC. ""Y"" or null."
+31,RE,REBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Retained for backward compatibility; authoritative baseline is in ADaM. ""Y"" or null."
+32,RE,REDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicates a derived record (e.g., average of other records). ""Y"" or null. When Y, REORRES may be null."
+33,RE,REEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of evaluator (subjective results only; e.g., ADJUDICATION COMMITTEE, INDEPENDENT ASSESSOR, RADIOLOGIST)."
+34,RE,REEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,Vendor / Assigned,Standard,"Distinguishes multiple evaluators with the same role in REEVAL (e.g., RADIOLOGIST1, RADIOLOGIST2)."
+35,RE,REREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,CRF / Vendor,Standard,"Instance number of a test repeated within a given timeframe (e.g., multiple spirometry efforts 1–4; see Ex2). 已纳入 RE 官方 Keys（p.19）。"
+36,RE,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting."
+37,RE,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of a clinical encounter.
+38,RE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of the visit based upon DM.RFSTDTC.
+39,RE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
+40,RE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
+41,RE,REDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Date/time of procedure or test (ISO 8601).
+42,RE,REDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day in integer days relative to DM.RFSTDTC (无第 0 天). 注意：Section 6.3.7.1 通用表标注 --DY 为 Exp，但 RE 专表为 Perm。
+43,RE,RETPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of planned time point (e.g., START, 5 MINUTES POST, PRE-BRONCHODILATOR ADMINISTRATION)."
+44,RE,RETPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numeric version of RETPT to aid in sorting. 已纳入 RE 官方 Keys（p.19）。
+45,RE,REELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to RETPTREF (ISO 8601 duration, e.g., -PT15M, PT8H, -PT5M, PT20M)."
+46,RE,RETPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point (e.g., PREVIOUS DOSE, PREVIOUS MEAL, BRONCHODILATOR ADMINISTRATION)."
+47,RE,RERFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by RETPTREF（支气管舒张试验中对齐 AG.AGSTDTC）。

@@ -5,6 +5,7 @@ tags:
   - SDTMIG34
   - 发现类
   - DD
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
@@ -13,222 +14,338 @@ related:
   - "[[DM_人口学]]"
   - "[[DS_处置]]"
   - "[[AE_不良事件]]"
+  - "[[PR_操作与程序]]"
   - "[[RELREC_记录关系]]"
+  - "[[SUPP_补充限定]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # DD 死亡详情（Death Details）
 
-> 一句话：DD 专门装“死亡原因与死亡相关细节”——主要死因、次要死因、死亡地点等；它不替代 AE 的致死事件，也不替代 DS 的死亡处置，更不替代 DM 的死亡日期。
->
-> 读者定位：零基础。读完能看懂 DD 的 spec，知道 `DDTESTCD` 该填什么、`DDDTC` 为什么不是死亡日期、DD 与 DM/DS/AE 死亡信息如何对齐。
->
-> 版本：SDTMIG v3.4；与 v3.3 的差异见第 8 节。
+> [!summary] 定位：写 DD Spec 的单点参考手册（无需再翻 IG 3.4）
+> - DD 是**死亡原因与相关评估细节**的统一存放域（主要死因、次要死因、死亡地点、是否目击等）；它**不替代** `DM` 的死亡日期/标志、`DS` 的死亡处置，也**不汇总** `AE` 的致死事件。
+> - **v3.4 重点变化**：**新增 Assumption 4**，正式引用 CDISC 官方 **`DD codetable`** 来约束 `DDTESTCD`/`DDTEST` 与对应响应代码表的映射关系；并同步细化 `DDDTC` 的 ISO 8601 格式标注。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.2（PDF 第 183–185 页）** 与 Appendix E（PDF 第 456 页）的全部元数据、**12 个标准变量逐字规范**、核心 CT 代码表摘要、**5 条 Assumptions**、**2 个官方案例（含 `AE+DD+DS+RELREC` 四表联动）**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - Excel 可直接复制粘贴的 Spec 模板：[DD_Variables_IG34.csv](../11_Spec模板库/DD_Variables_IG34.csv)（12 个标准变量，UTF-8 with BOM）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[DS_处置]]、[[AE_不良事件]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
-
----
-
-## 1. 用途与适用场景
-
-DD（Death Details）属于 **Findings（发现类）** 域，原文定义是：包含对受试者**死亡原因的诊断**。它的设计初衷是给“死亡时通常会收集、但以前没有明确归属”的信息一个统一的家，例如官方死因、死亡地点、是否目击等。
-
-DD 回答的是这样一些问题：
-
-1. **主要死因是什么**：`DDTESTCD = PRCDTH`，`DDORRES` 填具体死因。
-2. **有没有次要死因**：`DDTESTCD = SECDTH`，可有多条。
-3. **死亡发生在哪里**：`DDTESTCD = LOCDTH`，如 `HOME`、`HOSPITAL`。
-4. **这个死因是否与治疗相关**：用 `DDRESCAT` 记录结果分类，如 `TREATMENT RELATED`、`NONTREATMENT RELATED`、`UNDETERMINED`、`ACCIDENTAL`。
-5. **谁做的评估**：用 `DDEVAL` 记录评估者角色（如 `INVESTIGATOR`、`ADJUDICATION COMMITTEE`）。
-
-**什么时候用 DD：**
-
-- 研究中有受试者死亡，且 CRF 专门收集了死亡原因/死亡细节；
-- 需要把“主要死因、次要死因、死亡地点、是否目击”等按统一结构提交；
-- 需要把 DD 与 AE 的致死事件、DS 的死亡处置用 RELREC 关联起来。
-
-**什么时候不用 DD：**
-
-- **AE 里的致死事件本身**（`AEOUT = FATAL`、`AESDTH = Y`） → 留在 [[AE_不良事件]]，DD 不重复收集。
-- **DS 里的死亡处置记录**（`DSTERM = DEATH`） → 留在 [[DS_处置]]，DD 不替代它。
-- **DM 里的死亡日期和死亡标志**（`DTHDTC`、`DTHFL`） → 留在 [[DM_人口学]]。
-- **尸检（autopsy）发现** → 原文明确说 DD 不用于装尸检数据；尸检是一个“操作/程序”，应按 [[PR_操作与程序]] 处理，其发现再按相应发现类域提交。
-- **死亡相关的 SAE 详细叙述** → 仍在 AE/CO 等域，DD 只装死亡细节。
-
-> **零基础提示：同一个人死亡，为什么会在 DM、DS、AE、DD 四个域都出现？**
-> 因为它们回答的问题不同：
-> - **DM**：这个人“什么时候死的、死没死”（`DTHDTC`、`DTHFL`），是受试者级属性；
-> - **DS**：死亡作为“退出研究/处置事件”被记录（`DSTERM = DEATH`）；
-> - **AE**：导致死亡的不良事件（`AESDTH = Y`、`AEOUT = FATAL`）；
-> - **DD**：死亡原因的诊断细节（主要死因、次要死因、地点）。
-> 四个域各司其职，通过 `USUBJID` 对齐，必要时用 [[RELREC_记录关系]] 做记录级关联。DD **不是**“死亡总表”，不要把所有死亡信息都搬进 DD。
-
-DD 的数据来源通常有三类：**死亡证明（death certificate）**、**研究者/临床医生的死亡原因判定**、**终点裁定委员会（adjudication committee）的裁定**。不同来源的措辞可能不同，所以 DD 同时保留 `DDORRES`（原样）和 `DDSTRESC`（标准化），并用 `DDEVAL` 说明是谁做的评估。若同一受试者既有死亡证明又有研究者判定，项目应事先约定以哪个为主、是否需要拆成多条记录；不要在一个 `DDORRES` 里混写两种来源的结论。
-
-DD 的另一个特点是“**多死因**”。原文 Assumption 明确：死亡原因可能不止一个，可以拆成主要死因（primary）、次要死因（secondary）和/或其他合适的命名。落地时通常用 `DDTESTCD = PRCDTH` 记主要死因、`SECDTH` 记次要死因；如果有第三个、第四个 contributing cause，也建多条 `SECDTH`（或按项目扩展的 CT），用 `DDSEQ` 区分。不要把所有死因挤在一个 `DDORRES` 里用逗号分隔，那样既无法统计，也无法与 AE/DS 做记录级关联。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[DS_处置]]、[[AE_不良事件]]、[[PR_操作与程序]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
 
 ---
 
-## 2. 数据集结构
+## 1. DD 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+**核心判准**：只有**专门的死亡详情 CRF 页面或死亡证明/裁定委员会收集到的死亡原因诊断与死亡细节评估**，才进 DD。
+
+| ✅ 放 DD | ❌ 不放 DD（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `dd.xpt` |
-| 数据集 Label | Death Details |
-| 数据集版本 | SDTMIG 3.4（对应 SDTM 2.0） |
-| 结构（one record per …） | One record per finding per subject（每个受试者的每条死亡详情发现一行） |
-| Key | `STUDYID, USUBJID, DDTESTCD`（取自 v3.4 structures.txt） |
-| 是否有 `--SEQ` | **有**，即 `DDSEQ`，Req |
-| 典型记录量级 | 只对死亡受试者建记录；每人通常 1–5 行（主要死因、次要死因、地点等） |
-| 排序 | 常按 `USUBJID, DDSEQ`，`DDSEQ` 按主要→次要→地点的逻辑顺序 |
-| 变量前缀 | `DD` |
+| 主要死因（`PRCDTH`）、次要死因（`SECDTH`） | 受试者死亡日期与死亡标志（`DTHDTC`、`DTHFL`） → [[DM_人口学]] |
+| 死亡地点（`LOCDTH`，如 `HOME`、`HOSPITAL`） | 导致死亡的不良事件（`AESDTH="Y"`、`AEOUT="FATAL"`） → [[AE_不良事件]] |
+| 是否目击死亡等其他细节评估（按 CT 与 `DD codetable`） | 死亡作为研究退出/处置事件（`DSDECOD="DEATH"`） → [[DS_处置]] |
+| 治疗相关性结果分类（`DDRESCAT`）与评估者角色（`DDEVAL`） | **尸检操作及尸检发现结果** → 操作进 [[PR_操作与程序]]，发现进对应发现域（如 [[MI_显微镜发现]] / [[LB_实验室检查]]）（Assumption 3） |
+| 死因未知时的显式记录（`DDORRES="UNKNOWN"`） | 死亡事件大段自由文本叙述 → [[CO_评论]]（或 `SUPPDD` 放额外属性如死亡证明编号） |
 
-**一句话判断“什么进 DD、什么不进”**：只有“**关于死亡原因/死亡情况的评估性发现**”才进 DD；死亡这个事件本身在 AE/DS，死亡日期/标志在 DM，尸检操作在 PR。
-
-DD 的记录量很小——只有死亡受试者才有。它不是“每个受试者都有一行”的域，也不是“每个死亡受试者只有一行”的域：一个受试者可以有主要死因、次要死因、死亡地点等多条记录，所以需要 `DDSEQ` 来保证唯一。
+> [!note] 零基础提示：同一个人死亡，为什么会同时出现在 DM、DS、AE、DD 四个域？
+> - **DM** 回答“**死了没、哪天死的**”（受试者级 `DTHFL`、`DTHDTC`）；
+> - **DS** 回答“**是否因死亡退出/结束研究**”（处置事件 `DSCAT="DISPOSITION EVENT"`, `DSDECOD="DEATH"`）；
+> - **AE** 回答“**哪个不良事件导致了死亡**”（不良事件 `AESDTH="Y"`, `AEOUT="FATAL"`）；
+> - **DD** 回答“**死亡原因诊断与细节是什么**”（发现类 `PRCDTH`、`SECDTH`、`LOCDTH`）。
+> 四域各司其职，通过 `USUBJID` 勾稽；如需精确说明“哪条 AE / DS 记录对应哪条 DD 死因”，使用 [[RELREC_记录关系]] 显式建立记录级关联。
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-下面按 v3.4 规范表顺序列出 **全部 12 个变量**，`Perm` 变量不省略。
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `DD` | 域缩写大写 |
+| Filename | `dd.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Death Details` | ≤40 字符 |
+| Class | `FINDINGS` | 发现类 |
+| Structure | `One record per finding per subject` | 每个受试者每条死亡详情发现一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一死亡受试者通常有多行（主要死因/次要死因/地点等） |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys | `STUDYID`, `USUBJID`, `DDTESTCD`, `DDDTC` | ⚠️ **取自 IG 3.4 §3.2.1**（注意包含 `DDDTC`） |
+| 是否有 `--SEQ` | **有**，`DDSEQ`（`Num`, `Req`） | 受试者内唯一 |
+| 配套数据集 | `SUPPDD`（`suppdd.xpt`） | 仅在有非标准补充字段时生成 |
+| 标准变量总数 | **12 个** | **Req 6 / Exp 3 / Perm 3**；**Char 10 / Num 2**（仅 `DDSEQ`、`DDDY` 为 Num） |
+| 变量前缀 | `DD` | 除 `STUDYID`/`DOMAIN`/`USUBJID` 外 |
 
-### 3.1 标识类（Identifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一的研究标识 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `DD` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 必须是死亡受试者，且能在 DM 中找到 |
-| DDSEQ | Sequence Number | Num | Identifier | Req | 任意有效整数 | 域内序号，保证同一受试者记录唯一 |
-
-### 3.2 主题与同义限定（Topic / Synonym Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| DDTESTCD | Death Detail Assessment Short Name | Char | Topic | Req | `(DTHDXCD)` | 死亡详情项目的短名，≤8 字符；如 `PRCDTH`（主要死因）、`SECDTH`（次要死因）、`LOCDTH`（死亡地点） |
-| DDTEST | Death Detail Assessment Name | Char | Synonym Qualifier | Req | `(DTHDX)` | 项目的可读名称，≤40 字符；如 `Primary Cause of Death`、`Secondary Cause of Death`、`Location of Death` |
-
-### 3.3 结果类（Result Qualifier / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| DDORRES | Result or Finding as Collected | Char | Result Qualifier | Exp | 原始结果，字符型 | 按收集到的原样记录死因/地点等，如 `SUDDEN CARDIAC DEATH`、`HOME` |
-| DDSTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准格式字符结果 | 由 `DDORRES` 复制或标准化；如 `CHF` → `CONGESTIVE HEART FAILURE`、`MEMORIAL HOSPITAL` → `HOSPITAL` |
-| DDRESCAT | Result Category | Char | Variable Qualifier | Perm | `*` | 对结果分类，如 `TREATMENT RELATED`、`NONTREATMENT RELATED`、`UNDETERMINED`、`ACCIDENTAL` |
-
-### 3.4 记录限定（Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| DDEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)` | 提供评估的人的角色，如 `INVESTIGATOR`、`ADJUDICATION COMMITTEE`；只用于主观评估数据 |
-
-### 3.5 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| DDDTC | Date/Time of Collection | Char | Timing | Exp | ISO 8601 | **死亡详情数据的收集/评估日期**，不一定是死亡日期 |
-| DDDY | Study Day of Collection | Num | Timing | Perm | 整数，无 0 | 相对 DM 的 `RFSTDTC` 计算的研究日 |
-
-### 3.6 易混变量补充说明
-
-- **`DDTESTCD` vs `DDTEST`**：短名/长名一对，必须来自 `(DTHDXCD)` / `(DTHDX)` 且一一对应。`PRCDTH` 对应 `Primary Cause of Death`，`SECDTH` 对应 `Secondary Cause of Death`；不要自己拼一个 `CAUSE1` 之类的代码。
-- **`DDORRES` vs `DDSTRESC`**：DD 没有 `DDSTRESN`，也没有 `--ORRESU`，因为死亡详情基本都是文字。`DDORRES` 是原样收集（如 `CHF`），`DDSTRESC` 是标准化后的文字（如 `CONGESTIVE HEART FAILURE`）。两者都是 Exp，**不能只填一个**。
-- **`DDRESCAT` 不是“死因分类”**：它是“结果分类”，用来标这个死因与治疗的关系（治疗相关/无关/未定/意外）。不要把“心血管”“呼吸系统”这类医学系统分类塞进 `DDRESCAT`；系统分类应通过 `DDTESTCD`/`DDORRES` 的编码或 SUPPDD 处理。
-- **`DDEVAL` 不是“评估日期”**：它是评估者角色（`EVAL` codelist），不是日期；日期在 `DDDTC`。
-- **`DDDTC` vs DM 的 `DTHDTC`**：`DDDTC` 是“死亡详情被评估/收集的日期”，`DTHDTC` 是“死亡发生的日期”。二者可以不同：例如 5 月 18 日死亡、5 月 20 日死亡原因评估完成，则 `DTHDTC = 2024-05-18`、`DDDTC = 2024-05-20`。原文专门强调 `DDDTC` “is not necessarily the date of death”。
-- **`DDDY` vs `DTHDTC`**：`DDDY` 是基于 `DDDTC` 的研究日，不是死亡日的研究日；死亡日的研究日不在 DD 里单独设变量。
-
-> **零基础提示：为什么 DD 没有 `DDSTAT`？**
-> 因为 DD 的记录本身就是“已经收集到的死亡详情”。如果某个死因不知道，原文示例的做法是直接记录 `DDORRES = UNKNOWN`、`DDSTRESC = UNKNOWN`，而不是用 `NOT DONE`。DD 的 Assumption 也没有给 `--STAT` 留位置，所以不要给 DD 硬加 `DDSTAT`。
+> [!tip] DD 没有 `DDORRESU`、`DDSTRESN`、`DDSTRESU`、`DDSTAT`
+> 死亡详情基本是分类或文字描述，无需数值化与单位变量；“不知道死因”时官方示例直接建记录并填 `DDORRES="UNKNOWN"`、`DDSTRESC="UNKNOWN"`，因此也不使用 `DDSTAT`。
 
 ---
 
-## 4. 关键派生规则
+## 3. 12 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：只有受试者死亡且收集了死亡详情时才建 DD。一个受试者可以有多条：主要死因、次要死因、死亡地点、是否目击等，每条一个 `DDTESTCD`。
-2. **`DDTESTCD`/`DDTEST` 的确定**：必须取自 `(DTHDXCD)`/`(DTHDX)`。主要死因用 `PRCDTH`/`Primary Cause of Death`，次要死因用 `SECDTH`/`Secondary Cause of Death`，死亡地点用 `LOCDTH`/`Location of Death`（均为原文示例值）。若有多个次要死因，可建多条 `SECDTH` 记录，用 `DDSEQ` 区分。
-3. **`DDORRES` 的填写**：按 CRF/死亡证明/研究者记录原样填写，保留原始拼写与缩写（如 `CHF`、`MI`）。字符型，不存数值。
-4. **`DDSTRESC` 的标准化**：把 `DDORRES` 转成标准表述。原文示例把 `CHF` 标准化为 `CONGESTIVE HEART FAILURE`、把 `MEMORIAL HOSPITAL` 标准化为 `HOSPITAL`。标准化规则要写进 define 或 cSDRG，保证可复现。
-5. **`DDRESCAT` 的使用**：当 CRF 收集了“是否与治疗相关”时，把结论放 `DDRESCAT`（`TREATMENT RELATED`、`NONTREATMENT RELATED`、`UNDETERMINED`、`ACCIDENTAL` 等，见原文示例）。它是 Variable Qualifier，修饰的是结果，不是主题。
-6. **`DDEVAL` 的使用**：只有当死因判断是“人/委员会做出的主观评估”时才填，如 `INVESTIGATOR`、`ADJUDICATION COMMITTEE`。如果死因直接抄自死亡证明、没有评估者角色，可留空。
-7. **`DDDTC` 的填写**：填“死亡详情被收集/评估”的日期时间，ISO 8601 格式。**不要**想当然地填死亡日期；死亡日期在 DM 的 `DTHDTC`。若评估日期与死亡日期相同，也照实填，不要为了“看起来一致”而改。
-8. **`DDDY` 的计算**：`DDDY = DDDTC - RFSTDTC`，规则同其他域：给药前为负、给药当天及以后为正、没有 0。`DDDTC` 或 `RFSTDTC` 不完整时不计算。
-9. **与 AE 致死事件的关联**：DD 不复制 AE 的 `AEOUT`、`AESDTH`。若需要说明“这条 DD 记录对应哪条 AE 致死事件”，用 [[RELREC_记录关系]] 建立 `AE` 与 `DD` 的记录级关系（原文第二个 Example 就是 DS/AE/DD 三域用 RELREC 关联）。
-10. **与 DS 死亡处置的关联**：DS 里的 `DSTERM = SUDDEN CARDIAC DEATH`、`DSDECOD = DEATH` 是“死亡作为处置事件”；DD 是“死因诊断”。两者可以同值也可以不同值，不要强行让它们相等，必要时用 RELREC 关联。
-11. **与 DM 死亡信息的一致性**：DD 存在意味着该受试者应死亡，DM 的 `DTHFL` 应为 `Y`，`DTHDTC` 应有值（已知时）。若 DM 没有死亡标志而 DD 有记录，属于跨域逻辑错误。
-12. **多条死因的排序**：`DDSEQ` 建议按“主要死因 → 次要死因 → 死亡地点 → 其他”的业务顺序编号，便于审阅者阅读；`DDSEQ` 只需唯一，不要求连续。
-13. **死因未知的处理**：原文示例中，不知道死因时 `DDORRES = UNKNOWN`、`DDSTRESC = UNKNOWN`，仍然建记录。这样能区分“不知道”与“没收集”。
-14. **尸检数据不进 DD**：若收集了尸检发现，应按 [[PR_操作与程序]] 记录尸检操作，其发现放到相应的发现类域（如 [[LB_实验室检查]]、[[MI_显微镜发现]] 等），不要塞进 DD。
-15. **死因编码的处理**：DD 本身没有专门的“编码变量”。如果项目需要对死因做 MedDRA 或 ICD 编码，编码结果通常放 SUPPDD（或按项目约定的编码域），`DDORRES`/`DDSTRESC` 仍保留文字死因。不要为了放编码而擅自给 DD 加 `DDDECOD` 列。
-16. **与死亡证明的一致性**：若 `DDORRES` 直接抄自死亡证明，应保持原文；若研究者有不同的临床判断，应另建一条记录或用 `DDEVAL` 区分，不要把两种结论合并成一句。跨来源的差异应在 cSDRG/define 中说明处理规则。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[DD_Variables_IG34.csv](../11_Spec模板库/DD_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
----
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `DD` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"DD"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨研究/申报唯一受试者编号；须存在于 `DM` 且对应 `DM.DTHFL="Y"`。 |
+| 4 | `DDSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
+| 5 | `DDTESTCD` | Death Detail Assessment Short Name | Char | `(DTHDXCD)` | **Topic** | **Req** | Assigned / CRF | 死亡详情评估短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"PRCDTH"`、`"SECDTH"`。 |
+| 6 | `DDTEST` | Death Detail Assessment Name | Char | `(DTHDX)` | **Synonym Qualifier** | **Req** | Assigned / CRF | `DDTESTCD` 对应的长名称，≤40 字符。例：`"Primary Cause of Death"`、`"Secondary Cause of Death"`。 |
+| 7 | `DDORRES` | Result or Finding as Collected | Char | — | Result Qualifier | Exp | CRF | 原始收集的评估结果（注意 Label 为 `as Collected`）。响应值 codelist 关联见 `DD codetable`。 |
+| 8 | `DDSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / CRF | 从 `DDORRES` 复制或标准化后的字符结果。例：`CHF` → `CONGESTIVE HEART FAILURE`。 |
+| 9 | `DDRESCAT` | Result Category | Char | `*` | **Variable Qualifier** | Perm | CRF / Assigned | 结果分类。例：`"TREATMENT RELATED"`、`"NONTREATMENT RELATED"`、`"UNDETERMINED"`、`"ACCIDENTAL"`。 |
+| 10 | `DDEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | 提供评估的人员/委员会角色（如 `"INVESTIGATOR"`、`"ADJUDICATION COMMITTEE"`）。 |
+| 11 | `DDDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF | 死亡诊断或死亡详情评估数据的**收集日期时间**（ISO 8601）。**不一定是死亡日期！** |
+| 12 | `DDDY` | Study Day of Collection | **Num** | — | **Timing** | Perm | Derived | 基于 `DDDTC` 与 `DM.RFSTDTC` 计算的收集研究日（整数，无第 0 天）。 |
 
-## 5. 与其他域的关系
-
-- **与 [[DM_人口学]]**：`USUBJID` 必须存在于 DM；DD 有记录时 DM 的 `DTHFL = Y`、`DTHDTC` 应有值（已知时）。DM v3.4 中 `DTHDTC`/`DTHFL` 都是 Record Qualifier、`Exp`，且 `DTHFL` 在死亡日期未知时也必须填 `Y`。`DDDY` 依赖 DM 的 `RFSTDTC`。DM 是受试者级“死亡事实”，DD 是“死亡原因细节”。
-- **与 [[DS_处置]]**：DS 记录死亡作为处置事件（`DSTERM`/`DSDECOD = DEATH`，`DSCAT = DISPOSITION EVENT`）；DD 记录死因诊断。原文示例明确演示了同一受试者的 DS 死亡记录与 DD 主要死因记录通过 RELREC 关联。
-- **与 [[AE_不良事件]]**：AE 记录导致死亡的不良事件（`AESDTH = Y`、`AEOUT = FATAL`）；DD 记录死亡原因评估。原文强调 DD 不用于“汇总”AE 的 `AEOUT`/`AESDTH`，相关数据用 RELREC 链接。
-- **与 [[RELREC_记录关系]]**：当需要把 DD 的某条死因记录与 AE 的致死事件、DS 的死亡处置显式关联时，用 RELREC。原文第二个 Example 给出了 `DS`、`AE`、`DD` 三域同一 `RELID` 的写法。
-- **与 [[PR_操作与程序]]**：尸检是程序，不是 DD 的发现；尸检操作进 PR，尸检发现进相应发现域。
-- **与 [[SUPP_补充限定]]（SUPPDD）**：DD 没有的补充信息（如死亡证明编号、死亡证明语言、额外备注）放 SUPPDD，不要擅自给 DD 加列。DD 的 Assumption 也列出了“一般不用”的限定变量（`--POS`、`--BODSYS`、`--SPEC`、`--METHOD`、`--BLFL` 等）。
-- **与 [[CO_评论]]**：对死亡的自由文本叙述放 CO，不要塞进 `DDORRES` 当“大段描述”。
+> **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为 v3.4 细化标注。
 
 ---
 
-## 6. 完整示例记录
+## 4. 固定受控术语（CT）与 `DD codetable` 摘要
 
-下面演示受试者 `ABC-001-001` 死亡后的三条 DD 记录：主要死因、次要死因、死亡地点。假设 `RFSTDTC = 2024-03-01`，死亡日期为 2024-05-18，死亡详情评估日期为 2024-05-20，因此 `DDDY = 81`。
+| # | Codelist Name | NCI Code | Extensible | 对应 DD 变量 | 常见 Submission Value | Decode / 含义 | 硬约束与避坑 |
+|---:|---|---|---|---|---|---|---|
+| 1 | `DOMAIN` | `C66734` | Yes | `DOMAIN` | `DD` | Death Details | 本域固定值 `DD` |
+| 2 | `DTHDXCD` | `C116108` | **Yes** | `DDTESTCD` | `PRCDTH` | Primary Cause of Death / 主要死因 | IG Example 1 & 2 使用 |
+| | | | | | `SECDTH` | Secondary Cause of Death / 次要死因 | IG Example 1 使用；多条次要死因用 `DDSEQ` 区分 |
+| | | | | | `LOCDTH` | Location of Death / 死亡地点 | IG Example 1 使用 |
+| | | | | | `DTHAUTOP`（核查当期 CT） | Autopsy Performed / 是否尸检（指示项） | ⚠️ 仅当锁定 CT 存在且只记录“是否做了尸检”的指示器时核实使用；**尸检发现本身严禁进 DD**（Assumption 3） |
+| 3 | `DTHDX` | `C116107` | **Yes** | `DDTEST` | `Primary Cause of Death` 等 | 与 `DTHDXCD` 一一对应 | ≤40 字符 |
+| 4 | `EVAL` | `C78735` | **Yes** | `DDEVAL` | `INVESTIGATOR`、`ADJUDICATION COMMITTEE` | 研究者、裁定委员会 | 填**角色**，不填具体姓名或日期 |
 
-| STUDYID | DOMAIN | USUBJID | DDSEQ | DDTESTCD | DDTEST | DDORRES | DDSTRESC | DDRESCAT | DDEVAL | DDDTC | DDDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | DD | ABC-001-001 | 1 | PRCDTH | Primary Cause of Death | ACUTE MYOCARDIAL INFARCTION | ACUTE MYOCARDIAL INFARCTION | TREATMENT RELATED | INVESTIGATOR | 2024-05-20 | 81 |
-| ABC-001 | DD | ABC-001-001 | 2 | SECDTH | Secondary Cause of Death | CHF | CONGESTIVE HEART FAILURE | NONTREATMENT RELATED | INVESTIGATOR | 2024-05-20 | 81 |
-| ABC-001 | DD | ABC-001-001 | 3 | LOCDTH | Location of Death | MEMORIAL HOSPITAL | HOSPITAL | | | 2024-05-20 | 81 |
-
-**这个例子在演示什么**：
-
-- 行 1：主要死因，`DDORRES` 与 `DDSTRESC` 相同；`DDRESCAT` 说明评估为治疗相关；`DDEVAL` 记录评估者为研究者。
-- 行 2：次要死因，`DDORRES = CHF` 是缩写，`DDSTRESC = CONGESTIVE HEART FAILURE` 是标准化后的完整表述，体现“原值/标准值”的区别。
-- 行 3：死亡地点，`DDORRES = MEMORIAL HOSPITAL` 标准化为 `HOSPITAL`；地点不涉及治疗相关性，`DDRESCAT` 与 `DDEVAL` 留空。
-- 三条记录 `DDDTC` 都是 2024-05-20，表示同一次死亡详情评估；它不是死亡日期 2024-05-18。
-- `DDDY = 81` 由 `DDDTC` 相对 `RFSTDTC = 2024-03-01` 计算：3 月 1 日为第 1 天，5 月 20 日为第 81 天。
-
-配套地，DM 中该受试者应有 `DTHFL = Y`、`DTHDTC = 2024-05-18`；DS 中应有一条 `DSTERM = DEATH`、`DSDECOD = DEATH` 的处置记录；AE 中若有致死事件，应有 `AESDTH = Y`、`AEOUT = FATAL`。这四者通过 `USUBJID` 对齐，需要记录级关联时再用 RELREC。
+> [!important] v3.4 新增要点：`DD codetable` 官方映射表
+> **SDTMIG v3.4 Assumption 4** 明确规定：DD 的检验项（`DDTESTCD`/`DDTEST`）与对应的**响应值（`DDORRES`/`DDSTRESC`）代码表**是分开维护的，两者之间的配对规则发布在官方 **`DD codetable`** 中（[CDISC Controlled Terminology](https://www.cdisc.org/standards/terminology/controlled-terminology)）。写 Spec 时应下载项目锁定日期对应的 `DD codetable` 核查每个 `DDTESTCD` 允许的响应值 codelist（如是/否型、地点型、自由文本型等）。
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 5. IG 3.4 官方 5 条 Assumptions 逐条精讲（PDF p.184）
 
-DD 的检查重点不是“记录多不多”，而是“跨域死亡信息是否自洽”：DM 有没有死亡标志、DS 有没有死亡处置、AE 有没有致死事件、DD 的死因是否与它们讲得通。下面按结构、CT、日期、逻辑、关系五类列出常见问题。
-
-1. **`DDTESTCD` 不在 `(DTHDXCD)` 中**：自己造 `CAUSE`、`DEATH1` 之类。P21 常见提示大意是“值不在 codelist DTHDXCD 中”。应使用 `PRCDTH`、`SECDTH`、`LOCDTH` 等标准值。
-2. **`DDTESTCD` 与 `DDTEST` 不匹配**：如 `PRCDTH` 配 `Secondary Cause of Death`。两者必须一一对应。
-3. **`DDSTRESC` 为空但 `DDORRES` 有值**：两者都是 Exp，必须都填；常见于只映射原值、忘了标准化。
-4. **把 `DDDTC` 当成死亡日期**：直接填 DM 的 `DTHDTC`，导致“评估日期”与“死亡日期”被混为一谈。原文明确说 `DDDTC` 不一定是死亡日期。
-5. **死因未知时不建记录**：导致“不知道死因”和“没收集”无法区分。原文示例用 `UNKNOWN` 明确表达“未知”。
-6. **把 AE/DS 信息复制进 DD**：在 DD 里重复 `AEOUT`、`AESDTH`、`DSTERM` 的内容。DD 不用于汇总这些，相关记录用 RELREC 关联即可。
-7. **把尸检发现写进 DD**：尸检是程序，应按 PR + 相应发现域处理。
-8. **DD 有记录但 DM 无 `DTHFL = Y`**：跨域逻辑矛盾。P21 常见提示大意是“DD 记录对应的受试者在 DM 中未标记死亡”。
-9. **`DDRESCAT` 滥用**：把“心血管系统”“呼吸系统”等医学分类塞进 `DDRESCAT`，或把“主要/次要”塞进去。`DDRESCAT` 是结果分类（治疗相关/无关/未定/意外）。
-10. **`DDEVAL` 填了日期或姓名**：`DDEVAL` 是 `(EVAL)` 角色代码，不是日期也不是人名。
-11. **`DDDY` 算成 0 或差一天**：`DDDTC = RFSTDTC` 时应为 1；部分日期不完整时不应硬算。
-12. **`DDDTC` 非 ISO 8601**：写成 `2024/05/20`、`20-MAY-2024`，或把只有年月的日期补成具体日。
-13. **`DDSEQ` 重复**：同一 `USUBJID` 内两条记录 `DDSEQ` 相同。P21 常见提示大意是“--SEQ 在受试者内不唯一”。
-14. **`USUBJID` 不在 DM 中**：DD 出现 DM 没有的受试者。P21 常见提示大意是“USUBJID 不在 DM 中”。
-15. **给 DD 擅自加列**：如 `DDAUTOPSY`、`DDCAUSE`。非标信息应进 SUPPDD。
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+|---|---|---|
+| **1** | 多死因与额外细节 | 死因可能不止一个，可拆分为主要死因（primary）、次要死因（secondary）或其他合适分类；也可包含死亡地点、是否目击（witnessed）等细节。切勿把多个死因拼成一个字符串塞入同一行。 |
+| **2** | 不替代/不汇总其他域 | 死亡详情通常收集于专门 CRF 页。**DD 不用于汇总其他域的标准变量**（如 `AE.AEOUT`、`AE.AESDTH`、`DS.DSTERM`）。与其他域中死亡相关记录的关联应使用 [[RELREC_记录关系]]。 |
+| **3** | **不含尸检数据** | DD **不用于存放尸检（autopsy）获得的数据**。尸检属于操作程序（procedure），通常会伴随多种发现，应按 [[PR_操作与程序]] 及其配套发现域（如 [[MI_显微镜发现]] / [[LB_实验室检查]]）处理。 |
+| **4** | **v3.4 新增：`DD codetable`** | DD 的 tests 与 responses 各有独立 codelist；二者之间的关联关系在官方 **`DD codetable`** 中说明（`https://www.cdisc.org/standards/terminology/controlled-terminology`）。 |
+| **5** | 一般不使用的限定词 | 允许按需补充通用 Identifier、Timing 或 Findings 限定词，但以下一般不用：`--MODIFY`, `--POS`, `--BODSYS`, `--ORNRLO`, `--ORNRHI`, `--STNRLO`, `--STNRHI`, `--STNRC`, `--NRIND`, `--NAM`, `--LOINC`, `--SPEC`, `--SPCCND`, `--LOBXFL`, `--BLFL`, `--FAST`, `--DRVFL`, `--TOX`, `--TOXGR`, `--SEV`。 |
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 6. 核心难点深度剖析
 
-**v3.4 基线**：DD 在 SDTMIG v3.4（对应 SDTM v2.0）中属于 Findings 类，结构为“One record per finding per subject”，Key 为 `STUDYID, USUBJID, DDTESTCD`，共 **12 个变量**；`DDTESTCD`/`DDTEST` 为 Topic/Synonym，`DDORRES`/`DDSTRESC` 为结果，`DDDTC` 是收集日期（不是死亡日期）。
+### 6.1 四域死亡信息严格勾稽分工图
 
-v3.4 与本域 v3.3 的变量集/结构一致；差异仅在 CT 版本与 define 的版本声明（SDTMIG 3.4 / SDTM 2.0）。
+```text
+                       受试者 ABC12301001 于 2011-01-10 突发心源性死亡
+                                            │
+        ┌───────────────────┬───────────────┴───────────────┬───────────────────┐
+        ▼                   ▼                               ▼                   ▼
+   DM (受试者级)       DS (处置事件)                   AE (不良事件)        DD (死亡详情发现)
+  • DTHFL = "Y"      • DSCAT="DISPOSITION EVENT"     • AESDTH = "Y"       • DDTESTCD = "PRCDTH"
+  • DTHDTC =         • DSDECOD = "DEATH"             • AEOUT  = "FATAL"   • DDORRES/DDSTRESC =
+    "2011-01-10"     • DSTERM  = "SUDDEN CARDIAC     • AETERM = "SUDDEN     "SUDDEN CARDIAC DEATH"
+                       DEATH"                          CARDIAC DEATH"     • DDDTC = "2011-01-12"
+                     • DSSTDTC = "2011-01-10"        • AEENDTC="2011-01-10"  (评估/收集日≠死亡日!)
+                            │                               │                   │
+                            └───────────────────────────────┴───────────────────┘
+                                        RELREC: 同一 RELID = 1 显式链接
+```
 
-**从 3.3 升级到 3.4 的动作**：无需改变量结构；复核 `(DTHDXCD)`（C116108）、`(DTHDX)`（C116107）、`(EVAL)`（C78735）等 codelist 的 Submission Value；确保 DD 与 DM 的 `DTHDTC`/`DTHFL`、DS 的 `DEATH`、AE 的 `AESDTH`/`AEOUT` 对齐，define 声明 SDTMIG 3.4 / SDTM 2.0。全项目级差异见 [[10_版本差异_v3.3与v3.4]]。
+### 6.2 `DDDTC` vs `DM.DTHDTC`：绝对不要混淆！
+
+- **`DM.DTHDTC`**：实际**死亡发生**的日期时间（例如 `2011-01-10`）。
+- **`DD.DDDTC`**：死亡原因诊断/死亡详情评估**被收集**的日期时间（例如 `2011-01-12`，评估晚于死亡 2 天）。
+- 原文 CDISC Notes 明确警示：*"This is not necessarily the date of death."* **`DDDY` 是基于 `DDDTC` 计算的收集研究日**，而不是死亡日研究日。
+
+### 6.3 `DDRESCAT`、`DDEVAL` 与医学编码的处理
+
+- **`DDRESCAT`**：修饰结果的分类（如 `TREATMENT RELATED` / `NONTREATMENT RELATED` / `UNDETERMINED` / `ACCIDENTAL`），**不要**把“主要/次要”或心血管/呼吸系统分类塞进 `DDRESCAT`。
+- **`DDEVAL`**：仅在主观判定场景（如研究者、终点裁定委员会）填写 `(EVAL)` 角色；直接誊抄死亡证明且无评估角色时可留空。
+- **多来源差异与 MedDRA/ICD 编码**：若死亡证明与研究者判定结论不一致，可拆成多条记录并用 `DDEVAL`（或 `SUPPDD` 来源说明）区分，并在 cSDRG 中交代优先级。DD 无标准 `DDDECOD`/`DDBODSYS` 列，若项目需编码死因，可置于 `SUPPDD` 而不要擅自加列。
+
+---
+
+## 7. IG 3.4 官方 2 个 Examples 全量精编（PDF p.184–185）
+
+### Example 1：主要死因、次要死因、死亡地点与 `UNKNOWN` 场景
+
+`dd.xpt`
+
+| Row | STUDYID | DOMAIN | USUBJID | DDSEQ | DDTESTCD | DDTEST | DDORRES | DDSTRESC | DDDTC |
+|---:|---|---|---|---:|---|---|---|---|---|
+| 1 | ABC123 | DD | ABC12301001 | 1 | PRCDTH | Primary Cause of Death | SUDDEN CARDIAC DEATH | SUDDEN CARDIAC DEATH | 2011-01-12 |
+| 2 | ABC123 | DD | ABC12301001 | 2 | LOCDTH | Location of Death | HOME | HOME | 2011-01-12 |
+| 3 | ABC123 | DD | ABC12301002 | 1 | PRCDTH | Primary Cause of Death | UNKNOWN | UNKNOWN | 2011-03-15 |
+| 4 | ABC123 | DD | ABC12301002 | 2 | LOCDTH | Location of Death | UNKNOWN | UNKNOWN | 2011-03-15 |
+| 5 | ABC123 | DD | ABC12301023 | 1 | PRCDTH | Primary Cause of Death | CARDIAC ARRHYTHMIA | CARDIAC ARRHYTHMIA | 2011-09-09 |
+| 6 | ABC123 | DD | ABC12301023 | 2 | SECDTH | Secondary Cause of Death | CHF | CONGESTIVE HEART FAILURE | 2011-09-09 |
+| 7 | ABC123 | DD | ABC12301023 | 3 | LOCDTH | Location of Death | MEMORIAL HOSPITAL | HOSPITAL | 2011-09-09 |
+
+**要点解读**：
+- Row 3–4：死因或地点未知时仍建记录并填 `UNKNOWN`，以区分“未知”与“漏收”。
+- Row 6–7：`CHF` 标准化为 `CONGESTIVE HEART FAILURE`，`MEMORIAL HOSPITAL` 标准化为 `HOSPITAL`，展现 `DDORRES` 与 `DDSTRESC` 的分工。
+
+### Example 2：`AE` + `DD` + `DS` + `RELREC` 四表联动
+
+1. **`ae.xpt`**（致死不良事件）
+
+| Row | STUDYID | DOMAIN | USUBJID | AESEQ | AETERM | AESTDTC | AEENDTC | AEDECOD | AEBODSYS | AEOUT | AESER | AESDTH |
+|---:|---|---|---|---:|---|---|---|---|---|---|---|---|
+| 1 | ABC123 | AE | ABC12301001 | 6 | SUDDEN CARDIAC DEATH | 2011-01-10 | 2011-01-10 | SUDDEN CARDIAC DEATH | CARDIOVASCULAR SYSTEM | FATAL | Y | Y |
+
+2. **`dd.xpt`**（主要死因诊断，收集日期 `2011-01-12` 晚于死亡日 `2011-01-10`）
+
+| Row | STUDYID | DOMAIN | USUBJID | DDSEQ | DDTESTCD | DDTEST | DDORRES | DDSTRESC | DDDTC |
+|---:|---|---|---|---:|---|---|---|---|---|
+| 1 | ABC123 | DD | ABC12301001 | 1 | PRCDTH | Primary Cause of Death | SUDDEN CARDIAC DEATH | SUDDEN CARDIAC DEATH | 2011-01-12 |
+
+3. **`ds.xpt`**（死亡处置事件，`DSSTDTC = DSDTC = 2011-01-10`）
+
+| Row | STUDYID | DOMAIN | USUBJID | DSSEQ | DSTERM | DSDECOD | DSCAT | DSDTC | DSSTDTC |
+|---:|---|---|---|---:|---|---|---|---|---|
+| 1 | ABC123 | DS | ABC12301001 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | 2011-01-02 | 2011-01-02 |
+| 2 | ABC123 | DS | ABC12301001 | 2 | RANDOMIZED | RANDOMIZED | PROTOCOL MILESTONE | 2011-01-03 | 2011-01-03 |
+| 3 | ABC123 | DS | ABC12301001 | 3 | SUDDEN CARDIAC DEATH | DEATH | DISPOSITION EVENT | 2011-01-10 | 2011-01-10 |
+
+4. **`relrec.xpt`**（三域通过同一 `RELID = 1` 绑定）
+
+| Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
+|---:|---|---|---|---|---|---|---|
+| 1 | ABC123 | DS | ABC12301001 | DSSEQ | 3 | | 1 |
+| 2 | ABC123 | AE | ABC12301001 | AESEQ | 6 | | 1 |
+| 3 | ABC123 | DD | ABC12301001 | DDSEQ | 1 | | 1 |
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 编写 DD Spec 的 5 张表必检清单
+
+| Spec 工作表 | 必检项 |
+|---|---|
+| **`Datasets`** | Label = `Death Details`；Class = `FINDINGS`；Structure = `One record per finding per subject`；Keys = **`STUDYID, USUBJID, DDTESTCD, DDDTC`**。 |
+| **`Variables`** | 12 列物理顺序对齐；`DDSEQ`、`DDDY` 为 `Num`，其余 10 个为 `Char`；Label 精确使用 `Result or Finding as Collected` 等 IG 原文。 |
+| **`Methods`** | 写明 `DDTESTCD`/`DDTEST` 映射、`DDSTRESC` 标准化规则（及 `UNKNOWN` 处理）、`DDDTC` 来源（区分于 `DM.DTHDTC`）、与 `AE`/`DS` 的 `RELREC` 策略。 |
+| **`CodeLists`** | `DTHDXCD`(`C116108`)、`DTHDX`(`C116107`)、`EVAL`(`C78735`)，并核查官方 **`DD codetable`** 响应值约束。 |
+| **`ValueLevel`** | 按 `DDTESTCD` 逐项指定 `DDORRES`/`DDSTRESC` 的允许值或代码表引用。 |
+
+### 8.2 SAS 派生核心模板（中文注释）
+
+```sas
+/* DD 死亡详情核心派生示例：标准化结果、UNKNOWN 显式保留与收集研究日计算 */
+data dd_prep;
+    set raw_dd;
+    length studyid $20 domain $2 usubjid $40
+           ddtestcd $8 ddtest $40 ddorres ddstrsc_tmp ddstresc $200
+           ddrescat $40 ddeval $40 dddtc $20;
+
+    domain = 'DD';
+
+    /* 1. 仅按原始收集值映射，未知值明确保留 UNKNOWN */
+    ddorres = strip(raw_result);
+    if missing(ddorres) and upcase(strip(unk_fl)) = 'Y' then ddorres = 'UNKNOWN';
+
+    /* 2. 标准化结果（项目示例映射，实际按 Spec 字典表 join） */
+    ddstrsc_tmp = upcase(ddorres);
+    select (ddstrsc_tmp);
+        when ('CHF')               ddstresc = 'CONGESTIVE HEART FAILURE';
+        when ('MEMORIAL HOSPITAL') ddstresc = 'HOSPITAL';
+        otherwise                  ddstresc = ddstrsc_tmp;
+    end;
+
+    /* 3. 计算收集研究日 DDDY（基于 DDDTC，不是 DM.DTHDTC；无第 0 天） */
+    if lengthn(strip(dddtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
+        _dddt = input(substr(dddtc, 1, 10), yymmdd10.);
+        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+        if not missing(_dddt) and not missing(_rfdt) then
+            dddy = _dddt - _rfdt + (_dddt >= _rfdt);
+    end;
+
+    drop ddstrsc_tmp;
+run;
+
+/* 4. 建议按主要死因 → 次要死因 → 地点 → 其他顺序编号 DDSEQ */
+proc sort data=dd_prep;
+    by studyid usubjid dddtc ddtestcd ddorres;
+run;
+
+data dd;
+    set dd_prep;
+    by studyid usubjid;
+    if first.usubjid then ddseq = 0;
+    ddseq + 1;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+|---|---|
+| [[DM_人口学]] | `DD` 中出现的每个 `USUBJID` 在 `DM` 中必须满足 **`DM.DTHFL = "Y"`**；若 `DM.DTHDTC` 有值，核对 `DD.DDDTC ≥ DM.DTHDTC`（评估通常不早于死亡日，例外须核查）。`DDDY` 基于 `DM.RFSTDTC`。 |
+| [[DS_处置]] | 死亡受试者通常在 `DS` 有一条 `DSDECOD="DEATH"`、`DSCAT="DISPOSITION EVENT"` 的记录；`DS.DSSTDTC` 应与 `DM.DTHDTC` 一致；必要时用 `RELREC` 与 `DD` 绑定。 |
+| [[AE_不良事件]] | 若死亡由 AE 引起，`AE` 中应有 `AEOUT="FATAL"` 且 `AESDTH="Y"` 的记录，其 `AEENDTC` 应与 `DM.DTHDTC` 一致或合理接近；与 `DD` 死因逻辑相符，用 `RELREC` 链接。 |
+| [[PR_操作与程序]] | 尸检操作进 `PR`，尸检发现进相应发现类域（如 [[MI_显微镜发现]] / [[LB_实验室检查]]），不进 `DD`。 |
+| [[RELREC_记录关系]] | 显式记录 `DS` ↔ `AE` ↔ `DD` 对应死亡记录之间的关系（见 IG Example 2）。 |
+| [[SUPP_补充限定]] / [[CO_评论]] | 死亡证明编号、额外编码或备注放 `SUPPDD`；自由文本叙述放 `CO`。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+| 典型问题 / P21 提示方向 | 常见触发原因 | 真错？ / 处理方案与 cSDRG 话术 |
+|---|---|---|
+| **DD 有记录但 `DM.DTHFL ≠ "Y"`** | 漏更新 `DM` 死亡标志或受试者过滤错误 | **真错，必改**。核查死亡状态并在四域（`DM`/`DS`/`AE`/`DD`）闭环修正。 |
+| **直接把 `DM.DTHDTC` 填入 `DD.DDDTC`** | 混淆死亡日与评估/收集日 | **真错，必改**。`DDDTC` 应取死亡详情实际收集/评估日期。 |
+| **Primary Key 重复警告（同一受试者多条 `SECDTH`）** | 同一受试者同次评估存在 2 个及以上次要死因 | **常见合理警告**。在 cSDRG 说明：*"Multiple SECDTH records on the same DDDTC represent multiple contributing/secondary causes of death, uniquely identified by DDSEQ."* |
+| **把尸检结果明细写入 `DD`** | 忽略 Assumption 3 限制 | **真错，必改**。尸检操作转入 `PR`，发现转入对应发现类域。 |
+| **擅自新增 `DDDECOD` / `DDSTAT` / `DDAUTOPSY` 列** | 未按 IG 12 变量规范建模 | **真错，必改**。非标准字段进 `SUPPDD`。 |
+| **`DDTESTCD` 不在 `(DTHDXCD)` 或响应不符合 `DD codetable`** | 自造 `CAUSE1` 等非标词，或未核查 v3.4 `DD codetable` | **真错/需审阅**。优先采用官方 `C116108` 术语；合理扩展须在 Define-XML 与 cSDRG 说明。 |
+| **`DDORRES` 有值但 `DDSTRESC` 为空** | 遗漏派生 Exp 变量 `DDSTRESC` | **真错，必改**。无须标准化时也须原样复制至 `DDSTRESC`。 |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 完整差异清单（含 Appendix E p.456）
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+|---|---|---|---|
+| **Assumptions 新增** | 4 条 Assumptions | **新增 Assumption 4：正式引用官方 `DD codetable`**（原第 4 条顺延为第 5 条） | 按锁定版本核对 `DD codetable` 中 test 与 response codelist 的配对关系。 |
+| **ISO 8601 格式标注** | 笼统写 `ISO 8601` | `DDDTC` 细化为 `ISO 8601 datetime or interval` | 同步更新 Variables Spec 与 Define-XML。 |
+| **变量清单与结构** | 12 变量 | **无变化**（仍为 12 变量；Key = `STUDYID, USUBJID, DDTESTCD, DDDTC`） | 复核 `(DTHDXCD)`/`(DTHDX)`/`(EVAL)` CT 版本及 TS 版本声明 `SDTIGVER=3.4`。 |
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+|---|---|
+| §3.2.1 `DD` Dataset-level Metadata（Primary Keys） | 18 |
+| §6.3.2 `DD` 概述与 12 变量 Specification 表 | 183 |
+| `DD` Assumptions 1–5（含 v3.4 新增 Assumption 4 `DD codetable`） | 184 |
+| `DD` Example 1（主/次死因、地点、`UNKNOWN`） | 184 |
+| `DD` Example 2（`AE` + `DD` + `DS` + `RELREC` 联动） | 184–185 |
+| Appendix E（v3.4 相对 v3.3 DD 修订历史） | 456 |
+
+### 12.2 进阶自测题（6 题，点击展开答案）
+
+> [!question]- 题 1：SDTMIG v3.4 相对 v3.3 对 DD 域最核心的修订是什么？
+> **新增 Assumption 4**，明确指出 DD 的 tests 与 responses 使用各自独立的 codelist，并引用 CDISC 官方 **`DD codetable`** 来规定二者之间的关联。变量总数仍为 12 个。
+
+> [!question]- 题 2：受试者 2024-05-18 死亡，研究者 2024-05-20 在死亡详情页填写了主要死因。`DM.DTHDTC` 和 `DD.DDDTC` 分别填什么？
+> `DM.DTHDTC = "2024-05-18"`（实际死亡日期），`DD.DDDTC = "2024-05-20"`（死亡详情**评估/收集**日期）。`DD.DDDY` 必须基于 `DDDTC` 计算。
+
+> [!question]- 题 3：同一受试者死亡时，`DM`、`DS`、`AE`、`DD` 四个域分别承担什么职责？如何做记录级关联？
+> `DM` 记录受试者级死亡事实（`DTHFL="Y"`、`DTHDTC`）；`DS` 记录死亡处置事件（`DSDECOD="DEATH"`）；`AE` 记录致死不良事件（`AESDTH="Y"`、`AEOUT="FATAL"`）；`DD` 记录死因诊断与死亡细节（`PRCDTH`/`SECDTH`/`LOCDTH`）。跨表记录级关联通过 **`RELREC`** 使用同一 `RELID` 完成。
+
+> [!question]- 题 4：尸检（autopsy）发现的心肌梗死面积、肺部病理切片结果应该放进 `DD` 吗？
+> **绝对不能。** Assumption 3 明确规定 DD 不包含尸检数据。尸检操作应按 **`PR`**（操作与程序）处理，尸检发现则按性质进入对应发现类域（如 `MI`/`LB`）。
+
+> [!question]- 题 5：某受试者确认死亡但死因和死亡地点均未知，DD 里该怎么处理？需要用 `DDSTAT="NOT DONE"` 吗？
+> 不需要（DD 标准规范中不含 `DDSTAT`）。参照 IG Example 1 Row 3–4，应建记录并显式填 **`DDORRES="UNKNOWN"`、`DDSTRESC="UNKNOWN"`**，以区别于“未收集”。
+
+> [!question]- 题 6：在 `DD` 官方 §3.2.1 规范中，Dataset Primary Keys 包含哪几个变量？如果一个受试者同日有两条 `SECDTH` 记录怎么办？
+> 官方 Primary Keys 为 **`STUDYID, USUBJID, DDTESTCD, DDDTC`**。同日有多条次要死因（`SECDTH`）时，每条保持唯一 `DDSEQ`，并在 **cSDRG** 中说明多条次要死因导致主键警告属合法业务情形。
 
 ---
 
@@ -244,6 +361,8 @@ v3.4 与本域 v3.3 的变量集/结构一致；差异仅在 CT 版本与 define
 - [[DS_处置]]
 - [[AE_不良事件]]
 - [[PR_操作与程序]]
+- [[MI_显微镜发现]]
+- [[LB_实验室检查]]
 - [[CO_评论]]
 - [[SUPP_补充限定]]
 - [[RELREC_记录关系]]

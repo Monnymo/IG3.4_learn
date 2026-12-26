@@ -1,0 +1,26 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,SC,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,SC,DOMAIN,Domain Abbreviation,Char,2,SC,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""SC""。"
+3,SC,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须存在于 DM。
+4,SC,SCSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字。
+5,SC,SCGRPID,Group ID,Char,40,,Identifier,Perm,Derived / Assigned,Standard,将同一受试者的一组相关记录串联（如多选特征拆分）。
+6,SC,SCSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Standard,申办方参考编号（可为 CRF 预印行号或运营数据库标识）。
+7,SC,SCTESTCD,Subject Characteristic Short Name,Char,8,(SCTESTCD),Topic,Req,Assigned / CRF,Standard,特征短名，≤8 字符、不以数字开头、仅含字母/数字/下划线。绑定 C74559；IG 示例：MARISTAT、NATORIG（Ex2/Ex3 另有 EGESTAGE、STDNTIND）。
+8,SC,SCTEST,Subject Characteristic,Char,40,(SCTEST),Synonym Qualifier,Req,Assigned / CRF,Standard,特征全名，≤40 字符，与 SCTESTCD 严格一一对应。绑定 C103330；IG 示例：Marital Status、National Origin。
+9,SC,SCCAT,Category for Subject Characteristic,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,特征大类（如 PREGNANCY-RELATED FINDINGS、SOCIOECONOMIC）。
+10,SC,SCSCAT,Subcategory for Subject Characteristic,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,SCCAT 的进一步细分。
+11,SC,SCORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF,Standard,原始收集的特征结果（保留原始写法，如 UNITED STATES）。响应值 codelist 关联见 SC Codetable（Assumption 2）。
+12,SC,SCORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,CRF,Standard,SCORRES 的原始单位（C71620；数值特征如 DAYS 才填，分类特征留空）。
+13,SC,SCSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / CRF,Standard,"标准格式字符结果（如 USA；""NONE""/""NEG""/""NEGATIVE"" → ""NEGATIVE""）。数值结果也须同步存为字符形式。"
+14,SC,SCSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,数值型特征的标准数值结果（如胎龄 100），从 SCSTRESC 复制为数值型。
+15,SC,SCSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / CRF,Standard,SCSTRESC/SCSTRESN 对应的标准单位（C71620，如 DAYS）。
+16,SC,SCSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"指示测量/评估未执行（C66789，仅允许 ""NOT DONE""）；SCORRES 有值时必须为空。"
+17,SC,SCREASND,Reason Not Performed,Char,200,,Record Qualifier,Perm,CRF,Standard,"未获得结果的原因（如 ""Subject refused""），与 SCSTAT = ""NOT DONE"" 配套。"
+17.1,SC,SCMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,CRF / Assigned,Additional (Assumption 3 / Example 2),IG 3.4 Example 2 借用的 Findings 通用变量（Assumption 3 未禁用 --METHOD）；用于记录如 MENSTRUAL HISTORY / ULTRASOUND / BALLARD。插入位置：SCREASND 之后、VISITNUM 之前。
+18,SC,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / CRF,Standard,v3.4 新增。访视编号（数值型，用于排序；计划外访视可用小数如 13.1）。
+19,SC,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,v3.4 新增。方案定义的访视名称，须与 TV/SV 一致。
+20,SC,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,v3.4 新增。基于 DM.RFSTDTC 的计划访视研究日（计划外访视留空）。
+21,SC,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,所属 Element 在受试者试验臂内的计划顺序号。
+22,SC,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估/收集开始日期所属的试验阶段（C99079；须与 TA/SE 匹配）。
+23,SC,SCDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,受试者特征收集日期时间（ISO 8601，v3.4 细化标注）；虽为 Perm，实务强烈建议填写。
+24,SC,SCDY,Study Day of Examination,Num,8,,Timing,Perm,Derived,Standard,收集日相对 DM.RFSTDTC 的研究日（整数，无第 0 天；部分日期不计算）。

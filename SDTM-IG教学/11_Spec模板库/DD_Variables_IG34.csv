@@ -1,0 +1,13 @@
+﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
+1,DD,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
+2,DD,DOMAIN,Domain Abbreviation,Char,2,DD,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""DD""。"
+3,DD,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,"跨该产品所有研究及申报的全局唯一受试者编号；须与 DM.USUBJID 一致，且对应 DM.DTHFL=""Y""。"
+4,DD,DDSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字；建议按主要死因→次要死因→其他详情排序。
+5,DD,DDTESTCD,Death Detail Assessment Short Name,Char,8,(DTHDXCD),Topic,Req,Assigned / CRF,Standard,死亡详情评估短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。绑定 C116108（Extensible=Yes）；示例：PRCDTH、SECDTH、LOCDTH。
+6,DD,DDTEST,Death Detail Assessment Name,Char,40,(DTHDX),Synonym Qualifier,Req,Assigned / CRF,Standard,死亡详情评估完整名称，≤40 字符，与 DDTESTCD 严格一一对应。绑定 C116107（Extensible=Yes）；示例：Primary Cause of Death、Secondary Cause of Death。
+7,DD,DDORRES,Result or Finding as Collected,Char,200,,Result Qualifier,Exp,CRF,Standard,"原始收集的死亡详情结果（注意 Label 为 as Collected，无单位变量）。未知时建议填 ""UNKNOWN""；响应值 codelist 关联见 DD codetable（Assumption 4）。"
+8,DD,DDSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / CRF,Standard,"标准格式字符结果（由 DDORRES 复制或标准化，如 ""CHF"" → ""CONGESTIVE HEART FAILURE""、""MEMORIAL HOSPITAL"" → ""HOSPITAL""）。"
+9,DD,DDRESCAT,Result Category,Char,40,*,Variable Qualifier,Perm,CRF / Assigned,Standard,"结果分类；官方示例：""TREATMENT RELATED""、""NONTREATMENT RELATED""、""UNDETERMINED""、""ACCIDENTAL""。"
+10,DD,DDEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Assigned,Standard,"提供评估的人员/委员会角色（C78735，Extensible=Yes；如 ""INVESTIGATOR""、""ADJUDICATION COMMITTEE""）。"
+11,DD,DDDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,死亡诊断或死亡详情评估数据的收集日期时间（ISO 8601）。注意：不一定是死亡日期（死亡日期存 DM.DTHDTC）。
+12,DD,DDDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,基于 DDDTC 与 DM.RFSTDTC 计算的收集研究日（整数，无第 0 天；部分日期不计算）。

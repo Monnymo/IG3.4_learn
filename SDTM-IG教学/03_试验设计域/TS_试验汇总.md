@@ -79,7 +79,7 @@ updated: 2026-12-20
 | Primary Keys | `STUDYID, TSPARMCD, TSSEQ` | 唯一主键；配对关系用 `TSGRPID` 表达 |
 | 是否有 `--SEQ` | **有 `TSSEQ`（`Req`，`Num`）** | 保证同一 `TSPARMCD` 内唯一（IG Example 1/4 按参数从 1 编号；全表递增亦不违规） |
 | 排序要求 | **无强制顺序** | Assumption 3 明确说明对参数排列顺序无任何要求 |
-| 标准变量总数 | **11 个**（含扩展长文本列 `TSVAL1..n`） | **Req 5 / Exp 5 / Perm 1**；**Char 10 / Num 1**（仅 `TSSEQ` 为 Num） |
+| 标准变量总数 | **11 个**（不含扩展长文本列 `TSVAL1..n`，超长文本按需追加） | **Req 5 / Exp 4 / Perm 2**；**Char 10 / Num 1**（仅 `TSSEQ` 为 Num） |
 | 域级版本号 | **已移除** | IG 3.4 Appendix E (§2.5) 移除了 v3.3 的域级版本号 |
 
 ---
@@ -240,12 +240,24 @@ data work.ts_split;
             _rem = "";
         end;
         else do;
-            /* 在 200 字符内寻找最后一个空格实现按单词断行 */
-            _pos = findc(reverse(substr(_rem, 1, 200)), " ");
-            if _pos > 0 then _cut = 200 - _pos + 1;
-            else _cut = 200;
-            vals[_i] = strip(substr(_rem, 1, _cut - 1));
-            _rem = strip(substr(_rem, _cut + 1));
+            /* 若第 201 位恰好为空格，直接整取前 200 字符 */
+            if substr(_rem, 201, 1) = " " then do;
+                vals[_i] = substr(_rem, 1, 200);
+                _rem = strip(substr(_rem, 202));
+            end;
+            else do;
+                /* 在 200 字符内寻找最后一个空格实现按单词断行；无空格时硬切 200 字符不丢字 */
+                _pos = findc(reverse(substr(_rem, 1, 200)), " ");
+                if _pos > 0 then do;
+                    _cut = 200 - _pos + 1;
+                    vals[_i] = strip(substr(_rem, 1, _cut - 1));
+                    _rem = strip(substr(_rem, _cut + 1));
+                end;
+                else do;
+                    vals[_i] = substr(_rem, 1, 200);
+                    _rem = strip(substr(_rem, 201));
+                end;
+            end;
         end;
     end;
 
@@ -288,7 +300,7 @@ run;
 | **版本声明取值** | `SDTIGVER=3.3`、`SDTMVER=1.7` | **`SDTIGVER=3.4`、`SDTMVER=2.0`** | 必须同步更新 `TSVAL` |
 | **`TSSEQ` 定义** | 早期表述模糊 | 明确 *"ensure uniqueness within a parameter"* | 可按参数从 1 编号（与官方示例一致） |
 | **`INDIC` 与 `TSGRPID`** | 说明较简略 | 明确健康受试者 PK 研究 `INDIC` 填 `TSVALNF=NA`；新增 Example 4 演示多阶段/多药 `TSGRPID` | 按新示例建模 |
-| **变量数与结构** | 11 个变量 | **11 个变量**（含扩展 `TSVAL1..n`），结构不变 | 物理结构兼容 |
+| **变量数与结构** | 11 个变量 | **11 个变量**（不含扩展 `TSVAL1..n`，超长文本按需追加），结构不变 | 物理结构兼容 |
 
 全项目级变化见 [[10_版本差异_v3.3与v3.4]]；全量核心参数见 [[CT_TS_试验汇总参数]]。
 

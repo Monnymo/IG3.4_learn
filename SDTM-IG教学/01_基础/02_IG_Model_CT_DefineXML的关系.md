@@ -77,7 +77,7 @@ SDTM Model（v3.4 对应 **SDTM v2.0**；旧版 v3.3 对应 **SDTM v1.7**）是�
 | `Variable Label` | 官方英文标签（**≤40 字符**）；域内可能已按上下文定制；若借用规范表外允许变量，申办方须按 **Title Case** 自拟合适 Label | ✅ 是（`ItemDef/Description`） |
 | `Type` | 只有 **`Char`** 或 **`Num`** 两种（直接取自 SDTM Model） | ✅ 是（`ItemDef/@DataType`） |
 | `Controlled Terms, Codelist or Format` | 受控术语、外部词典或 ISO 8601 格式（**完整 7 种写法见下节 3.1**） | ✅ 是（`CodeListRef` / 格式说明） |
-| `Role` | 直接取自 SDTM Model。*注：若某变量是 Variable Qualifier 或 Synonym Qualifier，IG 规范表会同时列出它所修饰的变量* | ✅ 是（`def:Role`） |
+| `Role` | 直接取自 SDTM Model。*注：若某变量是 Variable Qualifier 或 Synonym Qualifier，SDTM Model 会列出它所修饰的变量，但 SDTMIG 域规范表不会单列* | ✅ 是（`def:Role`） |
 | **`CDISC Notes`** *(灰底列)* | 解释变量含义、跨变量关系、何时/如何赋值及示例（**示例不代表正式 CT**） | ⚠️ **不原样提交给 FDA**（Section 3.1），但它是写 Spec `Methods`/`Comments` 与业务校验的根本依据 |
 | **`Core`** *(灰底列)* | `Req` / `Exp` / `Perm`（详见 [[04_变量角色与Core属性]]） | ⚠️ **不原样提交**，但决定 `Mandatory="Yes/No"` 及缺列/全空注释 |
 
@@ -173,7 +173,7 @@ CRF 问“不良事件严重程度”，选项：`轻 / 中 / 重`。
 | 历史存量项目 | v1.7 | v3.3 | 2.0 / 2.1 | 仅作对照，详见 [[10_版本差异_v3.3与v3.4]] |
 | 更早项目 | v1.4 | v3.2 | 2.0 | 不建议新项目使用 |
 
-> **全项目必须统一**：在 `ts.xpt` 中通过 `TSPARMCD="SDTMIGVER"`（`TSVAL="3.4"`）、`TSPARMCD="SDTMVER"`（`TSVAL="2.0"`）声明，并与 `define.xml` 的 `def:Standard` 完全一致。
+> **全项目必须统一**：在 `ts.xpt` 中通过 `TSPARMCD="SDTIGVER"`（`TSVAL="3.4"`）、`TSPARMCD="SDTMVER"`（`TSVAL="2.0"`）声明，并与 `define.xml` 的 `def:Standard` 完全一致。
 
 ---
 

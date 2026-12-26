@@ -71,7 +71,7 @@ SDTM（Study Data Tabulation Model，研究数据列表模型）由 **CDISC**（
 | 版本 | 发布日期 | 对应 SDTM 模型 | 说明 |
 |---|---|---|---|
 | **3.4 Final** | **2021-11-29** | **SDTM v2.0** | **本教程基准**；取代此前所有版本 |
-| 3.3 Final | 2018-02-20 | SDTM v1.7 | 存量项目常见对照版本 |
+| 3.3 Final | 2018-11-20 *(IG 3.4 PDF 封面误印为 2018-02-20)* | SDTM v1.7 | 存量项目常见对照版本 |
 | 3.2 Final | 2013-11-26 | SDTM v1.4 | 较老存量项目 |
 | 3.1.3 Final | 2012-07-16 | SDTM v1.3 | 历史版本 |
 | 3.1.2 / 3.1.1 / 3.1 | 2004–2008 | SDTM v1.1–v1.2 | FDA 首次正式引用 3.1 |
@@ -110,7 +110,7 @@ flowchart LR
 | 组成 | 文件名示例 | 作用 |
 |---|---|---|
 | SDTM 数据集 | `dm.xpt`、`ae.xpt`、`lb.xpt`… | 每个域（或拆分数据集）一个传输文件，小写命名 |
-| `define.xml` | `define.xml`（配 `define2-1-0.xsl` 样式表） | **机器可读**元数据：声明数据集、变量、长度、Label、Origin、Codelist、VLM 与派生方法 |
+| `define.xml` | `define.xml`（配 `define2-1.xsl` 样式表） | **机器可读**元数据：声明数据集、变量、长度、Label、Origin、Codelist、VLM 与派生方法 |
 | 注释 CRF（aCRF） | `acrf.pdf` | 标明每个 CRF 字段流向哪个 SDTM 变量/SUPP `QNAM` |
 | 审阅者指南（cSDRG） | `csdrg.pdf` | 临床研究数据审阅者指南：解释数据来源、特殊约定、P21 未修复问题与原因 |
 | TS 数据集 | `ts.xpt` | 试验设计摘要（必含标准版本、CT 版本、适应症、终点等） |
@@ -143,7 +143,7 @@ v3.4 旨在与此前版本**向后兼容**，相对 v3.3 最重要的 13 项变�
 | 1 | `DA` 范围扩展 | 从“药物计数（Drug Accountability）”扩展为“**产品计数（Product Accountability）**”，覆盖药物、营养品等（不含器械） |
 | 2 | 样本类发现域重组 | 新增 Section 6.3.5 统一归拢基于样本的实验室域（`BS`/`CP`/`GF`/`IS`/`LB`/`MB`/`MS`/`MI`/`PC`/`PP`）及通用规范表 |
 | 3 | `IS` 域大幅扩展 | 扩展免疫原性范围，新增 6 个变量（Section 1.3 点名 3 个概念，Appendix E 明列 `ISBDAGNT`、`ISMSCBCE`、`ISTSTOPO`、`ISTSTCND`、`ISCNDAGT`、`NHOID`） |
-| 4 | `LB` 域新增 10 变量 | `LBTSTCND`、`LBBDAGNT`、`LBTSTOPO`、`LBRESCL`（Result Scale）等 10 个新变量（详见 [[LB_实验室检查]]） |
+| 4 | `LB` 域新增 10 变量 | `LBTSTCND`、`LBBDAGNT`、`LBTSTOPO`、`LBRESSCL`（Result Scale）等 10 个新变量（另含通用晋升变量 `LBCLSIG`，Appendix E 共列 11 个；详见 [[LB_实验室检查]]） |
 | 5 | `MO` 域正式退役 | **Decommissioned**，v3.4 不得提交；形态学发现合并入身体系统发现域（`CV`/`MK`/`NV`/`OE`/`RE`/`UR`/`RP`） |
 | 6 | 新增 `CP` 与 `GF` | `CP`（细胞表型发现）与 `GF`（基因组学发现，替代原 PGx 临时 `PF` 域） |
 | 7 | 并入 `BE`、`BS`、`RELSPEC` | 从临时标准 `SDTMIG-PGx v1.0` 并入主 IG，准备最终废弃 `SDTMIG-PGx` |
@@ -212,7 +212,7 @@ v3.4 旨在与此前版本**向后兼容**，相对 v3.3 最重要的 13 项变�
 
 - **US FDA**：要求电子申报符合最新 Study Data Technical Conformance Guide (TCG) 与 Data Standards Catalog；新研究普遍采用 **SDTMIG v3.4 + Define-XML 2.1**（存量旧研究保留 v3.3）。
 - **中国 NMPA / 日本 PMDA / EMA**：均接受或要求 CDISC 标准；提交前须核对目标监管机构当期技术指导原则（尤其是 `COUNTRY` 码表、非 ASCII 中文字符处理及 CT 版本要求）。
-- **全项目版本唯一性**：严禁“DM 用 v3.4、AE 用 v3.3”或“数据集按 v3.4 建、`ts.xpt` 里却写 `SDTMIGVER=3.3`”。
+- **全项目版本唯一性**：严禁“DM 用 v3.4、AE 用 v3.3”或“数据集按 v3.4 建、`ts.xpt` 里却写 `SDTIGVER=3.3`”。
 
 ---
 

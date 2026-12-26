@@ -1,290 +1,420 @@
-﻿---
+---
 title: MI 显微镜发现（Microscopic Findings）
 tags:
   - SDTM
   - SDTMIG34
   - 发现类
   - MI
+  - Spec参考
 category: 发现类域
 ig_version: SDTMIG v3.4
 compare_version: SDTMIG v3.3
 related:
   - "[[00_SDTM教程总索引]]"
   - "[[MB_微生物学样本]]"
+  - "[[MS_微生物药敏]]"
+  - "[[CP_细胞表型发现]]"
   - "[[LB_实验室检查]]"
   - "[[TU_肿瘤识别]]"
   - "[[TR_肿瘤结果]]"
+  - "[[RS_疾病反应与临床分类]]"
+  - "[[PR_操作与程序]]"
   - "[[SUPP_补充限定]]"
+  - "[[RELREC_记录关系]]"
 created: 2026-12-06
+updated: 2026-12-20
 ---
 
 # MI 显微镜发现（Microscopic Findings）
 
-> 一句话：MI 装的是“把组织放到显微镜下（常常还染了色）看到的结果”——组织病理、免疫组化、细胞学评分；它不是微生物培养（[[MB_微生物学样本]]），也不是血/尿里细胞计数的常规化验（[[LB_实验室检查]]）。
->
-> 读者定位：零基础。读完能看懂 MI 的 spec、能判断一个病理/免疫组化结果该进 MI 还是 LB/MB、能正确拆出 `MITESTCD` + `MITSTDTL` + `MIGRPID` 这组“生物标志物三件套”。
+> [!summary] 定位：写 MI Spec 的单点参考手册（无需再翻 IG 3.4）
+> - MI 装的是**组织样本在显微镜下的组织病理学、免疫组化（IHC）与染色评分发现**；它**不是**流式细胞表型（**IHC 归 MI，不归 [[CP_细胞表型发现]]**），**不是**血/尿等体液细胞计数（那是 [[LB_实验室检查]]），也**不是**微生物培养鉴定（那是 [[MB_微生物学样本]]）。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.8（PDF p.263–267）** 的全部元数据、**37 个标准变量 + 1 个官方案例追加变量（`MIDRVFL`）**、**3 条 Assumptions** 与 **3 个官方案例（HER2 / ER Allred / NKX2-1 H-Score + `SUPPMI.MISCELOC`）**。
+> - ⚠️ **重点勘误**：已修正旧笔记中的 Core 笔误——对照 IG 3.4 原表（p.265），**`MILOBXFL` = `Exp`、`MIBLFL` = `Perm`**！
+> - Excel 可直接复制粘贴的 Spec 模板：[MI_Variables_IG34.csv](../11_Spec模板库/MI_Variables_IG34.csv)（UTF-8 with BOM，37 标准变量 + 1 案例追加变量）。
 
-分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[MB_微生物学样本]]、[[LB_实验室检查]]、[[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
-
----
-
-## 1. 用途与适用场景
-
-MI（Microscopic Findings）属于 **Findings（发现类）**，承载**组织样本的显微镜检查和组织病理学发现**。原文定义很直接：contains histopathology findings and microscopic evaluations。典型场景：
-
-- 肿瘤组织的病理诊断：良性/恶性、组织学类型；
-- 免疫组化（IHC）：HER2、ER/PR、BRCA1、TTF1、PD-L1 等；
-- 特殊染色：Crystal Violet、Safranin、Trypan Blue、Propidium Iodide 等；
-- 染色结果的半定量评分：反应评分（Reaction Score）、染色强度（Stain Intensity）、H-Score、阳性细胞百分比；
-- 骨髓、皮肤、肝、肾等组织活检的显微镜描述。
-
-**什么时候用 MI**：
-
-- 检查对象是**组织（TISSUE）**，需要制片、染色、显微镜/病理医生判读；
-- 结果是**病理学/细胞学**的性质（malignant/benign、染色评分、细胞百分比）。
-
-**什么时候不用 MI**：
-
-- **血液、尿液等体液里的细胞计数/形态**：原文明确说，这类“fluid specimens such as blood or urine”的细胞检查按 lab test 处理，进 [[LB_实验室检查]]。
-- **微生物培养、鉴定、病毒载量** → [[MB_微生物学样本]]；药敏 → [[MS_微生物药敏]]。
-- **影像学看到的肿块大小/位置** → [[TU_肿瘤识别]]（识别病灶）和 [[TR_肿瘤结果]]（测量/评估）；MI 是“取到组织后在显微镜下看”，不是影像。
-- **手术/活检操作本身** → [[PR_操作与程序]]；MI 只记录操作得到的病理结果。
-
-> **零基础提示：MI 与 LB 最容易混。**
-> 同样是“显微镜下看细胞”，关键看**样本是什么**：
-> - 血、尿、脑脊液等**体液**里的细胞计数/分类 → LB；
-> - 取出来的**组织块**做成切片、染色、由病理医生判读 → MI。
-> 另一个判断法：报告来自“检验科/血液科实验室”多半是 LB；来自“病理科”的多半是 MI。
+分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 核心边界：[[CP_细胞表型发现]]、[[LB_实验室检查]]、[[MB_微生物学样本]] ｜ 肿瘤协同：[[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]]
 
 ---
 
-## 2. 数据集结构
+## 1. MI 定位与边界（放什么 / 不放什么）
 
-| 项目 | 内容 |
+MI（Microscopic Findings）属于 **Findings（发现类）→ Specimen-based Findings**，专门承载**组织样本经制片染色后的显微镜检查和组织病理学发现（histopathology findings and microscopic evaluations）**，包括采用细胞化学/免疫细胞化学染色评估的生物标志物。
+
+| ✅ 放 MI | ❌ 不放 MI（应放哪里） |
 |---|---|
-| 所属类别 | Findings（发现类） |
-| 数据集文件 | `mi.xpt` |
-| 数据集 Label | Microscopic Findings — Findings |
-| 结构（one record per …） | **One record per finding per specimen per subject**（每个受试者、每个样本、每项显微镜发现一行） |
-| Key | `STUDYID, USUBJID, MISEQ`；业务上常用 `USUBJID + MISPEC + MITESTCD + MITSTDTL + MIDTC` 识别 |
-| 是否有 `--SEQ` | **有**，`MISEQ`，Req |
-| 典型记录量级 | 肿瘤研究每个受试者几条到几十条；一个生物标志物可按染色强度/百分比拆成多条 |
-| 排序 | 通常按 `USUBJID, MIDTC, MITESTCD, MITSTDTL, MISEQ` |
-| 变量前缀 | `MI` |
+| 肿瘤组织病理诊断（良性/恶性 `MIRESCAT`、组织学类型） | 血液、尿液等**体液样本**的细胞计数/分类/形态 → [[LB_实验室检查]]（Assumption 1 明文规定） |
+| **免疫组化（IHC）**生物标志物：`HER2`、`BRCA1`、`TTF1`、`ESTRCPT`（ER）、`NKX2_1`、PD-L1 等 | **流式细胞术/质谱流式**等非显微镜细胞表型分析（IG `CP` 明文排除 IHC）→ [[CP_细胞表型发现]] |
+| 特殊染色与半定量评分：Allred 评分、H-Score、染色强度（`0–3+`/`STRONG`）、阳性细胞百分比 | 微生物培养、菌种鉴定、病毒载量、革兰染色 → [[MB_微生物学样本]]；药敏 → [[MS_微生物药敏]] |
+| 骨髓、肝、肾、皮肤、肺、乳腺等组织活检切片病理 | 影像学病灶识别与大小测量 → [[TU_肿瘤识别]] / [[TR_肿瘤结果]]；总体疗效评估 → [[RS_疾病反应与临床分类]] |
+| 染色方法如 `IHC`、`Crystal violet`、`Safranin`、`Trypan blue`、`Propidium iodide` | 活检、穿刺、手术切除操作本身 → [[PR_操作与程序]] |
+| | 亚细胞定位（细胞核 `NUCLEUS` / 细胞质 `CYTOPLASM`）→ [[SUPP_补充限定]]（`SUPPMI.MISCELOC`） |
 
-**一句话判断“什么进、什么不进”**：主题是“组织切片在显微镜下的病理/染色发现”，进 MI；主题是“体液细胞计数”进 LB，“微生物”进 MB，“影像病灶”进 TU/TR。
-
-**结构上的关键点**：
-
-1. `MISPEC` 在 MI 是 **Req**（不是 Perm），每条记录都必须说明样本类型（`TISSUE`、`BLOOD`、`BONE MARROW` 等）。
-2. 一个生物标志物往往不是一行，而是“反应评分、染色强度、复合评分”多行，用同一个 `MIGRPID` 串起来，用 `MITSTDTL` 区分。
-3. `MISEQ` 只保证唯一，不表达业务顺序；业务顺序用 `MIGRPID` + `MITSTDTL` + `MISEQ` 组合表达。
+> [!important] 必记边界：IHC 归 MI，不归 CP！
+> SDTMIG v3.4 [[CP_细胞表型发现]]（Section 6.3.5.3, PDF p.200）明确规定：*“nor is it intended for findings originating from microscopic assessment of cells, including those employing immunohistochemical (IHC) techniques.”* **凡是显微镜/切片/IHC 来源的生物标志物表达与染色评分，一律放入 `MI`！**
 
 ---
 
-## 3. 变量逐个说明
+## 2. 数据集级元数据与物理结构（Datasets Spec 直接抄）
 
-按原文规范表顺序，全部 37 个变量逐一列出，`Perm` 变量不省略。
+### 2.1 `Datasets` 表标准元数据（对齐 IG p.18 与 p.264）
 
-### 3.1 标识类（Identifier）
+| 元数据属性 | 标准取值 | 备注 |
+|---|---|---|
+| Dataset Name | `MI` | 域缩写大写 |
+| Filename | `mi.xpt` | SAS Transport V5 文件名小写 |
+| Dataset Label | `Microscopic Findings` | IG p.18 Dataset-level Metadata；Domain 描述为 `Microscopic Findings — Findings` |
+| Class | `FINDINGS` | 发现类（Section 6.3.5.8） |
+| Structure | `One record per finding per specimen per subject` | 每个受试者、每个样本、每项显微镜发现一行 |
+| Purpose | `Tabulation` | 制表数据集 |
+| Repeating | `Yes` | 同一标志物可按比例/强度/总分拆多行 |
+| IsReferenceData | `No` | 受试者级数据 |
+| Primary Keys（IG p.18） | `STUDYID`, `USUBJID`, `MISPEC`, `MITESTCD` | 业务区分常还需 `MIREFID`、`MIGRPID`、`MITSTDTL`、`MILOC`、`MILAT`、`MIDTC`（实际主键必含 `MISEQ`） |
+| 是否有 `--SEQ` | **有**，`MISEQ`（Num，Req） | 受试者内唯一 |
+| 配套数据集 | `SUPPMI`（常用 `QNAM=MISCELOC`）、`RELREC` | 常与 [[PR_操作与程序]]、[[BE_生物样本事件]]、[[TU_肿瘤识别]] 联动 |
+| 标准变量总数 | **37 个** | **Req 7 / Exp 6 / Perm 24**；**Char 31 / Num 6** |
 
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| STUDYID | Study Identifier | Char | Identifier | Req | 研究编号 | 全研究统一 |
-| DOMAIN | Domain Abbreviation | Char | Identifier | Req | 固定值 `MI` | 本域缩写 |
-| USUBJID | Unique Subject Identifier | Char | Identifier | Req | 全研究唯一 | 与 DM 一致 |
-| MISEQ | Sequence Number | Num | Identifier | Req | 正整数 | 受试者内唯一 |
-| MIGRPID | Group ID | Char | Identifier | Perm | 自由文本 | 把同一生物标志物的多行（反应评分/强度/复合评分）编组 |
-| MIREFID | Reference ID | Char | Identifier | Perm | 样本编号 | 内部/外部样本标识，如病理号、条码号 |
-| MISPID | Sponsor-Defined Identifier | Char | Identifier | Perm | 申办方编号 | CRF 行号或实验室系统行标识 |
+### 2.2 结构上的 3 个关键特征（与 MB/LB 的重要差异！）
 
-### 3.2 主题与分组类（Topic / Synonym / Record / Grouping Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MITESTCD | Microscopic Examination Short Name | Char | Topic | Req | `(MITSCD)` | 显微镜检查短名，≤8 字符，如 `HER2`、`BRCA1`、`TTF1` |
-| MITEST | Microscopic Examination Name | Char | Synonym Qualifier | Req | `(MITS)` | 对应全名，≤40 字符，如 `Human Epidermal Growth Factor Receptor 2` |
-| MITSTDTL | Microscopic Examination Detail | Char | Record Qualifier | Perm | `(MIFTSDTL)` | 说明具体看的是哪个属性：`Reaction Score`、`Stain Intensity Score`、`Composite Score`、`H-Score`、某强度细胞百分比等 |
-| MICAT | Category for Microscopic Finding | Char | Grouping Qualifier | Perm | `*` | 记录大类 |
-| MISCAT | Subcategory for Microscopic Finding | Char | Grouping Qualifier | Perm | `*` | 对 `MICAT` 的再细分 |
-
-> 注意 `MITSTDTL` 在 MI 的角色是 **Record Qualifier**（在 MB 里 `MBTSTDTL` 是 Variable Qualifier），这是原文的差异，写 define 时不要照抄 MB 的角色。
-
-### 3.3 结果类（Result Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MIORRES | Result or Finding in Original Units | Char | Result Qualifier | Exp | 原始文本/数值 | 原始病理报告值，如 `0`、`2+`、`STRONG`、`25` |
-| MIORRESU | Original Units | Char | Variable Qualifier | Perm | `(UNIT)` | `MIORRES` 的原始单位，如 `%` |
-| MISTRESC | Character Result/Finding in Std Format | Char | Result Qualifier | Exp | 标准化文本 | 标准化后的字符结果 |
-| MISTRESN | Numeric Result/Finding in Standard Units | Num | Result Qualifier | Perm | 数值 | 结果是数值时从 `MISTRESC` 复制；`2+`、`STRONG` 这类留空 |
-| MISTRESU | Standard Units | Char | Variable Qualifier | Perm | `(UNIT)` | `MISTRESC`/`MISTRESN` 的标准单位 |
-| MIRESCAT | Result Category | Char | Variable Qualifier | Perm | 如 `MALIGNANT`、`BENIGN` | 结果分类；肿瘤病理常用 |
-| MISTAT | Completion Status | Char | Record Qualifier | Perm | `(ND)`：`NOT DONE` 或空 | 检查未做/结果缺失时填 `NOT DONE`；有结果时必须空 |
-| MIREASND | Reason Not Done | Char | Record Qualifier | Perm | 自由文本 | 如 `SAMPLE AUTOLYZED`、`SPECIMEN LOST` |
-| MINAM | Laboratory/Vendor Name | Char | Record Qualifier | Perm | 自由文本 | 出报告的实验室/病理科/供应商 |
-
-### 3.4 样本与方法类（Record / Variable Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MISPEC | Specimen Material Type | Char | Record Qualifier | Req | `(SPECTYPE)` | 样本类型，如 `TISSUE`、`BLOOD`、`BONE MARROW`；**必填** |
-| MISPCCND | Specimen Condition | Char | Record Qualifier | Exp | `(SPECCOND)` | 样本状态，如 `AUTOLYZED` |
-| MILOC | Specimen Collection Location | Char | Record Qualifier | Perm | `(LOC)` | 采集部位，如 `LUNG`、`BREAST`、`KNEE JOINT` |
-| MILAT | Specimen Laterality within Subject | Char | Variable Qualifier | Perm | `(LAT)` | 左侧/右侧/双侧 |
-| MIDIR | Specimen Directionality within Subject | Char | Variable Qualifier | Perm | `(DIR)` | 方向，如 `DORSAL`、`PROXIMAL` |
-| MIMETHOD | Method of Test or Examination | Char | Record Qualifier | Perm | `(METHOD)` | 方法/染色，如 `IHC`、`Crystal Violet`、`Safranin`、`Trypan Blue`、`Propidium Iodide` |
-
-### 3.5 标志与评估者类（Record Qualifier）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| MILOBXFL | Last Observation Before Exposure Flag | Char | Record Qualifier | Exp | `(NY)`：`Y` 或空 | 暴露前最后一次非缺失观测 |
-| MIBLFL | Baseline Flag | Char | Record Qualifier | Perm | `(NY)`：`Y` 或空 | 基线标志；为向后兼容保留，统计基线以 ADaM 为准 |
-| MIEVAL | Evaluator | Char | Record Qualifier | Perm | `(EVAL)` | 评估者角色，如 `PATHOLOGIST`、`PEER REVIEW`、`SPONSOR PATHOLOGIST` |
-
-### 3.6 时间类（Timing）
-
-| 变量 | Label | 类型 | 角色 | Core | 取值 / CT | 说明 |
-|---|---|---|---|---|---|---|
-| VISITNUM | Visit Number | Num | Timing | Exp | 数值 | 访视编号 |
-| VISIT | Visit Name | Char | Timing | Perm | 方案访视名 | 访视名称 |
-| VISITDY | Planned Study Day of Visit | Num | Timing | Perm | 整数 | 计划研究日 |
-| TAETORD | Planned Order of Element within Arm | Num | Timing | Perm | 整数 | 该评估所处元素在臂内的计划顺序 |
-| EPOCH | Epoch | Char | Timing | Perm | `(EPOCH)` | 样本采集所属试验阶段 |
-| MIDTC | Date/Time of Specimen Collection | Char | Timing | Exp | ISO 8601 | **样本采集**日期时间 |
-| MIDY | Study Day of Specimen Collection | Num | Timing | Perm | 整数，无 0 | 相对 `RFSTDTC` 的研究日 |
-
-### 3.7 易混变量补充
-
-- **`MITESTCD` vs `MITSTDTL`**：`MITESTCD` 是“查哪个标志物/检查”（HER2、BRCA1），`MITSTDTL` 是“看这个标志物的哪个属性”（反应评分、染色强度、H-Score、某强度细胞百分比）。同一 `MITESTCD` 可以有多条 `MITSTDTL`。
-- **`MIGRPID` vs `MISEQ`**：`MIGRPID` 把同一标志物的多行绑成一个逻辑组；`MISEQ` 只是唯一序号。派生复合评分时，靠 `MIGRPID` 让审阅者知道“这几行是一套”。
-- **`MIORRES` / `MISTRESC` / `MISTRESN`**：`2+`、`STRONG` 这类只能到 `MISTRESC`；`3`、`25`、`110` 这类数值才进 `MISTRESN`。派生评分（Composite Score、H-Score）通常 `MIORRES` 为空，值放在 `MISTRESC`/`MISTRESN`。
-- **`MISPEC` 是 Req**：MI 不能像某些域那样把样本类型留空；没有样本类型就无法解释病理结果。
-- **`MIBLFL` 与 `MILOBXFL`**：前者是基线，后者是暴露前最后观测，定义不同。原文 Assumptions 把 `--BLFL` 列为“一般不用于 MI”，但规范表确实有 `MIBLFL`（Exp）；建列按规范表，填充按项目基线定义。
-- **示例里的 `MIDRVFL`/`MIDRVL` 陷阱**：原文 MI 示例表头出现过 `MIDRVFL`、`MIDRVL`，但 v3.3 MI 规范表中**没有** `MIDRVFL`，Assumptions 还明确 `--DRVFL` 一般不用。建数据集时不要照抄示例列；派生记录的信息放 define 或 [[SUPP_补充限定]]。
-- **`MIEVAL`**：只有主观评估（病理医生判读）才填；纯机器读数/派生值不填。
-- **一般不用于 MI 的限定词**：原文列出 `--POS`、`--MODIFY`、`--ORNRLO`、`--ORNRHI`、`--STNRLO`、`--STNRHI`、`--STNRC`、`--NRIND`、`--LEAD`、`--CSTATE`、`--FAST`、`--DRVFL`、`--LLOQ`、`--ULOQ` 一般不用；`MIBLFL` 是规范表明确保留的例外，建列按规范表。
+1. **`MISPEC` 是 `Req` 必填**（MB/MS/CP/BS 中都是 `Perm`），每条 MI 记录必须声明样本类型（如 `TISSUE`、`BONE MARROW`）。
+2. **`MISPCCND`（样本状态）和 `MILOBXFL`（暴露前最后观测标志）都是 `Exp`**，而 **`MIBLFL` 是 `Perm`**！（旧笔记曾误将 `MIBLFL` 标为 `Exp`，已修正。）
+3. **`MITSTDTL` 的 Role 是 `Record Qualifier`**（绑定 `(MIFTSDTL)`），不同于 `MB.MBTSTDTL` 的 `Variable Qualifier`（绑定 `(MBFTSDTL)`）。
 
 ---
 
-## 4. 关键派生规则
+## 3. 37 个标准变量全量规范表（Variables Spec 直接抄）
 
-1. **记录何时创建**：每份组织样本、每项显微镜检查、每个发现建一条记录。同一标志物拆成反应评分、染色强度、复合评分时，分别建行，用 `MIGRPID` 编组。
-2. **`MISPEC` 必填**：所有 MI 记录都要有样本类型；常见 `TISSUE`，骨髓活检 `BONE MARROW`。体液细胞学若按 lab test 处理，应改放 LB，而不是把 `MISPEC=BLOOD` 硬塞进 MI。
-3. **`MITESTCD`/`MITEST` 映射**：生物标志物用标志物名（`HER2`、`BRCA1`、`TTF1`），特殊染色/检查用检查名。`MITESTCD` ≤8 字符，只能用字母/数字/下划线，且不能以数字开头。
-4. **`MITSTDTL` 的拆法**：
-   - 反应评分 → `Reaction Score`；
-   - 染色强度 → `Stain Intensity Score`（原始可能是 `Absent`/`Mild`/`Moderate`/`Strong`，标准值可能是 0–3）；
-   - 复合评分 → `Composite Score`；
-   - H-Score → `H-Score`（0–300）；
-   - 各强度细胞百分比 → `The percentage of cells with 0 intensity of staining` 这类描述。
-5. **结果三件套**：`MIORRES` 保留原始报告；`MISTRESC` 标准化（如 `STRONG` 对应 `3`）；`MISTRESN` 只在数值时填。百分比结果单位 `%` 同时填 `MIORRESU`/`MISTRESU`。
-6. **派生评分**：复合评分 = 反应评分 × 染色强度；H-Score = Σ（各强度百分比 × 强度分值）。派生行 `MIORRES` 留空，`MISTRESC`/`MISTRESN` 填派生值；因为规范表没有 `MIDRVFL`，派生说明写进 define/SUPP，不要自创变量。
-7. **`MIRESCAT`**：肿瘤病理按 `MALIGNANT`/`BENIGN` 分类；同一 `MITESTCD` 的不同记录可以有不同的 `MIRESCAT`，但必须与结果逻辑一致。
-8. **`MISTAT`/`MIREASND`**：样本自溶、丢失、无法判读时，建记录并填 `MISTAT=NOT DONE` + 原因；此时结果变量全空。
-9. **`MIMETHOD`**：IHC、特殊染色、原位杂交等方法要写清楚；同一标志物用不同方法检测时，`MIMETHOD` 是区分记录的关键之一。
-10. **`MILOC`/`MILAT`/`MIDIR`**：解剖部位必尽量填；左右成对器官（乳腺、肺、肾）必须用 `MILAT` 区分，否则两条记录无法解释。
-11. **`MIBLFL`/`MILOBXFL`**：按 `USUBJID + MITESTCD + MITSTDTL + MISPEC + MILOC` 分组，暴露前最后一条非缺失值置 `MILOBXFL=Y`；基线按 SAP 定义置 `MIBLFL=Y`，同组一般只有一条。
-12. **`MIDTC` 与 `MIDY`**：`MIDTC` 是样本采集时间，不是出报告时间；`MIDY = MIDTC - RFSTDTC`，无 0，日期不完整不计算。
-13. **亚细胞定位**：如“细胞核/细胞质染色”没有标准变量，放 SUPP--（`QNAM=MISCELOC`），用 `IDVAR=MIGRPID` 关联到对应组。
+### 3.1 功能分组速记导航（6 组共 37 个）
 
-**把一份 IHC 报告拆成 MI 行，可以按下面四步走**：
+| 分组 | 数量 | 包含变量 |
+|---|---|---|
+| ① 标识类（Identifier） | 7 | `STUDYID`、`DOMAIN`、`USUBJID`、`MISEQ`、`MIGRPID`、`MIREFID`、`MISPID` |
+| ② 主题与分组（Topic / Synonym / Detail / Grouping） | 5 | `MITESTCD`、`MITEST`、`MITSTDTL`、`MICAT`、`MISCAT` |
+| ③ 结果类（Result / Status / Vendor） | 9 | `MIORRES`、`MIORRESU`、`MISTRESC`、`MISTRESN`、`MISTRESU`、`MIRESCAT`、`MISTAT`、`MIREASND`、`MINAM` |
+| ④ 样本与方法（Specimen / Location / Method） | 6 | `MISPEC`、`MISPCCND`、`MILOC`、`MILAT`、`MIDIR`、`MIMETHOD` |
+| ⑤ 标志与评估者（Flags / Evaluator） | 3 | `MILOBXFL`、`MIBLFL`、`MIEVAL` |
+| ⑥ 时间类（Timing） | 7 | `VISITNUM`、`VISIT`、`VISITDY`、`TAETORD`、`EPOCH`、`MIDTC`、`MIDY` |
 
-1. 确定 `MITESTCD`/`MITEST`：报告测的是 HER2 就写 HER2，是 BRCA1 就写 BRCA1；不要把“IHC”当测试名，IHC 是 `MIMETHOD`。
-2. 确定 `MITSTDTL`：报告里的“反应评分”“染色强度”“阳性细胞百分比”“H-Score”“复合评分”各自成行，因为它们回答的是同一标志物的不同属性。
-3. 确定 `MIGRPID`：同一份切片、同一个标志物的所有属性行用同一个组 ID；如果同一受试者左右乳各取一份组织，则左右各自一组，不能合并。
-4. 确定结果落点：`2+`、`STRONG` 这类字符结果只到 `MISTRESC`；百分比、评分、H-Score 这类数值同时进 `MISTRESN`；派生行把 `MIORRES` 留空。这样拆出来的 MI 既能被程序汇总，也能让病理医生逐行核对。
+### 3.2 官方物理顺序 37 变量逐字规范表（IG p.264–265）
 
-另外，`MIRESCAT` 不要拿来装自由度太大的分类；肿瘤病理最常用 `MALIGNANT`/`BENIGN`。如果报告写的是“阳性”，优先用 `MISTRESC` 表达，不要为了填 `MIRESCAT` 而自造 CT 值。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[MI_Variables_IG34.csv](../11_Spec模板库/MI_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
----
+| # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 要点 |
+| --: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `MI` | Identifier | **Req** | Assigned | 固定填 `"MI"`。 |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 DM。 |
+| 4 | `MISEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号（可为任意合法数值）。 |
+| 5 | `MIGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 把同一受试者域内相关记录绑为一组（非治疗组号），如 Allred/H-Score 多行及 `SUPPMI.MISCELOC` 绑定键。 |
+| 6 | `MIREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 内部/外部样本编号（如病理条码号、切片 ID）；可关联 `BE`/`BS`/`RELSPEC`。 |
+| 7 | `MISPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方参考编号（如 CRF MI 页行号）。 |
+| 8 | `MITESTCD` | Microscopic Examination Short Name | Char | `(MITSCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，字母/数字/下划线，不以数字开头。例：`HER2`、`BRCA1`、`TTF1`、`ESTRCPT`、`NKX2_1`。 |
+| 9 | `MITEST` | Microscopic Examination Name | Char | `(MITS)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符。例：`Human Epidermal Growth Factor Receptor 2`、`Breast Cancer Susceptibility Gene 1`、`Thyroid Transcription Factor 1`。 |
+| 10 | `MITSTDTL` | Microscopic Examination Detail | Char | `(MIFTSDTL)` | **Record Qualifier** | Perm | Assigned / Vendor | 染色/评分具体属性（如 `STAINING INTENSITY`、`H SCORE TOTAL SCORE`、`PERCENT POSITIVE CELL`）。⚠️ **Role 为 Record Qualifier**（不同于 MB 的 Variable Qualifier）。 |
+| 11 | `MICAT` | Category for Microscopic Finding | Char | `*` | Grouping Qualifier | Perm | Assigned | 相关记录大类。 |
+| 12 | `MISCAT` | Subcategory for Microscopic Finding | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MICAT` 的再细分。 |
+| 13 | `MIORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始病理报告值。派生总分行（如 Allred/H-Score Total）**留空**（见 Ex2/Ex3）。 |
+| 14 | `MIORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MIORRES` 原始单位（如 `%`）。 |
+| 15 | `MISTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化字符结果（数值结果同时写入 `MISTRESN`）。例：`STRONG` → `3`、`2+` 保留字符。 |
+| 16 | `MISTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型标准结果（从 `MISTRESC` 复制）。如 `3`、`25`、`110`；`2+` 留空。 |
+| 17 | `MISTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MISTRESC`/`MISTRESN` 标准单位（如 `%`）。 |
+| 18 | `MIRESCAT` | Result Category | Char | `*` | Variable Qualifier | Perm | Assigned / Vendor | 结果分类。例：`MALIGNANT`、`BENIGN`、`POSITIVE`、`NEGATIVE`（Ex1 演示）。 |
+| 19 | `MISTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | 有结果须为空；`MIORRES` 为空且未完成时填 `"NOT DONE"`。 |
+| 20 | `MIREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MISTAT="NOT DONE"` 配套。例：`SAMPLE AUTOLYZED`、`SPECIMEN LOST`。 |
+| 21 | `MINAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 提供结果的实验室/病理科/供应商。 |
+| 22 | `MISPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | **Req** | CRF / Vendor | 观察对象/样本类型（如 `TISSUE`、`BLOOD`、`BONE MARROW`）。⚠️ **MI 中为 Req 必填**。 |
+| 23 | `MISPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | **Exp** | Vendor / CRF | 样本状态（如 `AUTOLYZED`）。⚠️ **MI 中为 Exp**。 |
+| 24 | `MILOC` | Specimen Collection Location | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 采集解剖部位（如 `LUNG`、`BREAST`、`KNEE JOINT`、`ARM`、`THIGH`）。 |
+| 25 | `MILAT` | Specimen Laterality within Subject | Char | `(LAT)` | Variable Qualifier | Perm | CRF / Vendor | 侧别（`LEFT`、`RIGHT`、`BILATERAL`）。 |
+| 26 | `MIDIR` | Specimen Directionality within Subject | Char | `(DIR)` | Variable Qualifier | Perm | CRF / Vendor | 方向（`DORSAL`、`PROXIMAL`）。 |
+| 27 | `MIMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检查技术或染色方法。例：`IHC`、`Crystal violet`、`Safranin`、`Trypan blue`、`Propidium iodide`。 |
+| 28 | `MILOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | `DM.RFXSTDTC` 之前最后一次非缺失观测（`"Y"` 或空）。⚠️ **IG 3.4 原表 Core 为 `Exp`**。 |
+| 29 | `MIBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志（`"Y"` 或空），为向后兼容保留；统计基线以 ADaM 为准。⚠️ **IG 3.4 原表 Core 为 `Perm`（非 Exp）**。 |
+| 30 | `MIEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 评估者角色（如 `PATHOLOGIST`、`PEER REVIEW`、`SPONSOR PATHOLOGIST`）。 |
+| 31 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 访视编号（数值型，排序用）。 |
+| 32 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案访视名。 |
+| 33 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | TV / Derived | 计划访视研究日。 |
+| 34 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在元素在臂内的计划顺序。 |
+| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 样本采集所属试验阶段。 |
+| 36 | `MIDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集**日期时间（非病理报告签发日）。 |
+| 37 | `MIDY` | Study Day of Specimen Collection | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的样本采集研究日（无第 0 天）。 |
 
-## 5. 与其他域的关系
+### 3.3 官方案例 Ex2 & Ex3 实际使用的追加变量
 
-- **与 [[DM_人口学]]**：`USUBJID`、`STUDYID` 必须一致；`MIDY`、`VISITDY`、`EPOCH` 以 DM 的 `RFSTDTC` 为基准；`MILOBXFL` 以 `RFXSTDTC` 为界。
-- **与 [[MB_微生物学样本]]**：MB 是“微生物培养/鉴定”，MI 是“组织病理/显微镜”。组织切片里看到真菌/抗酸杆菌等，若主题是“微生物鉴定”可放 MB；若主题是“组织病理形态”放 MI。两者都可能来自同一份组织样本，用 `--REFID` 或 RELREC 关联。
-- **与 [[LB_实验室检查]]**：体液（血、尿、脑脊液）的细胞计数/分类放 LB；组织切片放 MI。这是原文明确划出的边界。
-- **与 [[TU_肿瘤识别]] / [[TR_肿瘤结果]]**：TU 负责“识别有哪些病灶”，TR 负责“病灶怎么测量/评估”；MI 负责“取到组织后显微镜下是什么”。三者常在同一肿瘤研究中并用，但不要互相替代。
-- **与 [[PR_操作与程序]]**：活检、穿刺、手术等操作放 PR；MI 记录操作得到的病理结果。需要精确对应时用 [[RELREC_记录关系]]。
-- **与 [[SUPP_补充限定]]**：亚细胞定位（核/质/膜）、染色平台细节、病理报告原文等非标信息放 SUPP--；MI 本身只保留标准变量。
-- **与 [[RELREC_记录关系]]**：同一组织块同时产生 MI、MB、PF 记录，或 MI 需要与 PR/影像精确配对时使用；能靠 `--REFID` 唯一对应时可不建。
-- **与 [[RS_疾病反应与临床分类]]**：MI 提供病理证据，RS 做整体反应/分类判断；不要把 RS 的总体结论塞进 MI。
-
-**在肿瘤研究里，MI 常常不是孤立存在的**：同一份活检组织可能先由病理科出 MI（HER2、PD-L1 等），再由中心实验室出配套的分子检测；影像侧的病灶识别/测量在 TU/TR，疗效的总体判断在 RS。写 spec 时要把“组织从哪来（PR/样本 ID）、显微镜下是什么（MI）、影像上多大（TU/TR）、总体疗效如何（RS）”四条线分开，不能因为都叫“肿瘤评估”就混在一个域里。
-
-如果同一受试者有多份样本（穿刺、手术切除、转移灶活检），`MIREFID` 必须能区分样本；`MILOC`/`MILAT` 要跟着样本走，不能把原发灶的部位套到转移灶上。审阅者常常就是靠 `MIREFID + MILOC + MIDTC` 判断“这是不是同一份组织”。
-
----
-
-## 6. 完整示例记录
-
-下面演示一名乳腺癌受试者（`ABC-001-001`）在同一份组织样本上的 HER2 与 BRCA1 结果：HER2 反应评分、BRCA1 反应评分/染色强度/复合评分。
-
-| STUDYID | DOMAIN | USUBJID | MISEQ | MIGRPID | MIREFID | MITESTCD | MITEST | MITSTDTL | MIORRES | MIORRESU | MISTRESC | MISTRESN | MISTRESU | MIRESCAT | MISPEC | MILOC | MILAT | MIMETHOD | MIEVAL | VISITNUM | MIDTC | MIDY |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | MI | ABC-001-001 | 1 | 1 | P-0001 | HER2 | Human Epidermal Growth Factor Receptor 2 | Reaction Score | 2+ | | 2+ | | | POSITIVE | TISSUE | BREAST | LEFT | IHC | PATHOLOGIST | 1 | 2024-03-05 | 5 |
-| ABC-001 | MI | ABC-001-001 | 2 | 2 | P-0001 | BRCA1 | Breast Cancer Susceptibility Gene 1 | Reaction Score | 2 | | 2 | 2 | | | TISSUE | BREAST | LEFT | IHC | PATHOLOGIST | 1 | 2024-03-05 | 5 |
-| ABC-001 | MI | ABC-001-001 | 3 | 2 | P-0001 | BRCA1 | Breast Cancer Susceptibility Gene 1 | Stain Intensity Score | STRONG | | 3 | 3 | | | TISSUE | BREAST | LEFT | IHC | PATHOLOGIST | 1 | 2024-03-05 | 5 |
-| ABC-001 | MI | ABC-001-001 | 4 | 2 | P-0001 | BRCA1 | Breast Cancer Susceptibility Gene 1 | Composite Score | | | 6 | 6 | | | TISSUE | BREAST | LEFT | IHC | | 1 | 2024-03-05 | 5 |
-| ABC-001 | MI | ABC-001-001 | 5 | 3 | P-0002 | TTF1 | Thyroid Transcription Factor 1 | H-Score of staining | | | 110 | 110 | | | TISSUE | LUNG | RIGHT | IHC | PATHOLOGIST | 1 | 2024-03-05 | 5 |
-
-**这个例子在演示什么**：
-
-- 行 1：HER2 反应评分 `2+` 是字符结果，`MISTRESN` 为空；`MIRESCAT=POSITIVE`。
-- 行 2–4：BRCA1 的三行用 `MIGRPID=2` 编组；反应评分 2、强度 `STRONG` 标准为 3、复合评分 6（派生行 `MIORRES` 为空）。
-- 行 5：TTF1 的 H-Score 是数值，`MISTRESN=110`；`MIORRES` 为空（派生值）。
-- 所有行 `MISPEC=TISSUE`（Req），`MIDTC=2024-03-05`，`RFSTDTC=2024-03-01`，故 `MIDY=5`。
+| Variable Name | 官方 Variable Label | Type | CT | Role | Core | 说明与勘误 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `MIDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 未列入 37 变量规范表（Assumption 3 提示 `--DRVFL` 一般不用），但在 **Ex2**（正确拼写 **`MIDRVFL`**）与 **Ex3**（表头误拼 `MIDRVL`）中用于标记派生总分行（`Y`）。如项目需要标记申办方派生总分，按 Findings 通用观察类规则合理追加并在 cSDRG 说明。 |
 
 ---
 
-## 7. 常见错误与 Pinnacle 21 常报问题
+## 4. 受控术语（CT）摘要与常用 `SUPPMI` 清单
 
-1. **`MISPEC` 为空**：MI 的 `MISPEC` 是 Req，P21 会直接报缺失；很多项目从 LB 习惯里带过来把样本类型留空。
-2. **把体液细胞计数放进 MI**：血/尿细胞学按原文应进 LB；P21 不会识别“业务错域”，但审阅者会质疑。
-3. **把微生物培养放进 MI**：菌名、培养结果应在 MB；MI 只做组织病理。
-4. **`MITESTCD` 超过 8 字符或含非法字符**：如 `HER2PROTEIN`、`P53-MUT`。
-5. **`MITEST` 超过 40 字符**：长名称被截断。
-6. **`MITSTDTL` 角色写错**：在 define 里把 MI 的 `MITSTDTL` 写成 Variable Qualifier（照抄 MB），与原文 Record Qualifier 不一致。
-7. **`2+` 塞进 `MISTRESN`**：非数值进入 Num 变量，导致类型/解析错误。
-8. **派生评分 `MIORRES` 也填了值**：复合评分/H-Score 是派生值，`MIORRES` 应为空；否则审阅者无法区分“实测”与“算出来”。
-9. **`MISTAT=NOT DONE` 但 `MIORRES` 有值**：完成状态与结果矛盾。
-10. **左右部位没填 `MILAT`**：乳腺/肺/肾等成对器官出现两条同 `MITESTCD`、同 `MITSTDTL` 的记录却无法区分。
-11. **`MIDTC` 填成报告日期**：`MIDTC` 是样本采集时间；报告日期不是 SDTM 标准变量。
-12. **`MIDY` 出现 0 或日期不完整硬算**：`MIDTC=RFSTDTC` 应为 1；部分日期不计算。
-13. **自创 `MIDRVFL`**：原文示例有该列，但规范表没有；P21 会报“变量不在标准中”。
-14. **`MIBLFL` 同组多个 `Y`**：同一 `USUBJID + MITESTCD + MITSTDTL + MISPEC + MILOC` 只能有一个基线。
-15. **`MIEVAL` 填了机器/派生记录**：`MIEVAL` 只用于主观评估者。
-16. **`MIRESCAT` 与结果矛盾**：如结果为 `BENIGN` 却 `MIRESCAT=MALIGNANT`。
+### 4.1 `MI` 核心绑定的官方代码表
+
+| Codelist | 绑定变量 | 典型 Submission Value / 示例 | 避坑提醒 |
+| --- | --- | --- | --- |
+| `(MITSCD)` / `(MITS)` | `MITESTCD`、`MITEST` | `HER2` / `Human Epidermal Growth Factor Receptor 2`；`BRCA1` / `Breast Cancer Susceptibility Gene 1`；`TTF1` / `Thyroid Transcription Factor 1`；`ESTRCPT` / `Estrogen Receptor`；`NKX2_1` / `NK2 Homeobox 1` | 注意 `MITESTCD` ≤8 字符（`NKX2_1` 用下划线替代连字符） |
+| `(MIFTSDTL)` | `MITSTDTL` | `STAINING INTENSITY`、`ALLRED PROPORTION POSITIVE SCORE`、`ALLRED STAINING INTENSITY SCORE`、`ALLRED TOTAL SCORE`、`H SCORE STAINING INTENSITY 0`..`3+`、`H SCORE TOTAL SCORE`、`PERCENT POSITIVE CELL` | 不要把 `IHC` 写进 `MITSTDTL`（`IHC` 进 `MIMETHOD`） |
+| `(SPECTYPE)` | `MISPEC` | `TISSUE`、`BONE MARROW`、`BLOOD` | **`MISPEC` 为 `Req` 必填**；但血/尿常规细胞学按 Assumption 1 进 `LB` |
+| `(SPECCOND)` | `MISPCCND` | `AUTOLYZED` | **`MISPCCND` 为 `Exp`** |
+| `(LOC)` / `(LAT)` / `(DIR)` | `MILOC`、`MILAT`、`MIDIR` | `BREAST`、`LUNG`、`KNEE JOINT`；`LEFT`/`RIGHT`/`BILATERAL`；`DORSAL`/`PROXIMAL` | 成对器官务必填 `MILAT` |
+| `(METHOD)` | `MIMETHOD` | `IHC`、`Crystal violet`、`Safranin`、`Trypan blue`、`Propidium iodide` | IHC 明确放 MI |
+| `(UNIT)` | `MIORRESU`、`MISTRESU` | `%` | H-Score / Allred 评分无单位 |
+| `(EVAL)` | `MIEVAL` | `PATHOLOGIST`、`PEER REVIEW`、`SPONSOR PATHOLOGIST` | 派生行或纯仪器值留空 |
+| `(ND)` / `(NY)` / `(EPOCH)` | `MISTAT`、`MILOBXFL`/`MIBLFL`、`EPOCH` | `NOT DONE` / 空；`Y` / 空；`SCREENING` 等 | 标志列仅 `Y`/空 |
+
+### 4.2 标准 `SUPPMI` 限定词（IG Ex2 & Ex3）
+
+| `QNAM` | `QLABEL` | `IDVAR` | 示例 `QVAL` | `QORIG` | 适用场景 |
+| --- | --- | --- | --- | --- | --- |
+| **`MISCELOC`** | `Subcellular Location` | **`MIGRPID`** | `NUCLEUS`（细胞核）、`CYTOPLASM`（细胞质） | `CRF` | IHC 染色亚细胞定位（Ex2/Ex3 官方示范） |
 
 ---
 
-## 8. v3.4 与 v3.3 差异（对照）
+## 5. IG 3.4 官方 3 条 Assumptions 逐条全量精讲（PDF p.265）
 
-- **MI 在 v3.4 未见结构性变化**：仍是“一发现一样本一行”，`MISPEC` 仍为 Req，`MITESTCD/MITEST/MITSTDTL` 的组织方式不变。
-- v3.4 需要复核的是 CT 版本：`(MITSCD)`、`(MITS)`、`(MIFTSDTL)` 等 codelist 是否有新增/调整；以及 `MIBLFL` 的 Core 是否仍为 Exp（以 v3.4 原表为准）。
-- 全项目级差异（MO 退役、GF/CP/BE/BS/RELSPEC 新增等）见 [[10_版本差异_v3.3与v3.4]]，与 MI 无直接结构关系。
-- 若项目从 3.3 升 3.4，建议重点核对 `MITSTDTL` 的自由文本与 CT 映射，以及示例中“派生评分”的表达方式是否被新版接受。
+| 编号 | 主题 | 官方规则核心内容与 Spec 落地要求 |
+| --- | --- | --- |
+| **1** | 组织病理与体液边界 | 本域存放**组织样本（tissue samples）的显微镜检查发现**（通常经染色制片）。血液、尿液等**体液中的细胞检查**归为临床检验，应存入 **[[LB_实验室检查]]**。通过组织学/组织病理学检查（采用细胞化学/免疫细胞化学染色，如 IHC）评估的生物标志物存入 **MI**。 |
+| **2** | 生物标志物拆分规范 | 在 MI 中表示生物标志物结果时：**`MITESTCD`** 反映目标标志物（如 `"BRCA1"`、`"HER2"`、`"TTF1"`），**`MITSTDTL`** 进一步描述染色结果细节（如 `"H SCORE TOTAL SCORE"`、`"STAINING INTENSITY"`、`"PERCENT POSITIVE CELL"`）。 |
+| **3** | 通常不用的限定词 | 可按需追加任意 Identifier、Timing 或 Findings 通用观察类限定词；但以下限定词通常不在 MI 中使用：`--POS`、`--MODIFY`、`--ORNRLO`、`--ORNRHI`、`--STNRLO`、`--STNRHI`、`--STNRC`、`--NRIND`、`--LEAD`、`--CSTATE`、`--BLFL`、`--FAST`、`--DRVFL`、`--LLOQ`、`--ULOQ`。 |
+
+> [!warning] IG 3.4 原文 `MI` 2 处容易踩坑的细节
+> 1. **`MILOBXFL` vs `MIBLFL` Core**：规范表（p.265）明确为 **`MILOBXFL` = `Exp`**、**`MIBLFL` = `Perm`**（且 Assumption 3 建议通常不用 `--BLFL`）。*旧笔记第 3.7/8 节曾误将 `MIBLFL` 写成 `Exp`，本次已彻底修正！*
+> 2. **Ex3 `mi.xpt` 表头拼写笔误（p.267）**：原文将 `MIDRVFL` 误印为 **`MIDRVL`**（少字母 `F`）；正确变量名见 Ex2：`MIDRVFL`（且注意它不在 37 变量规范表中）。
+
+---
+
+## 6. 核心难点深度剖析：IHC 报告拆解四步法
+
+收到一份免疫组化（IHC）病理报告时，按以下 4 步拆解为标准 MI 记录：
+
+1. **定主题 `MITESTCD`/`MITEST`**：测什么标志物就写什么（`HER2`、`ESTRCPT`、`NKX2_1`），**绝不要把 `IHC` 当测试名**（`IHC` 进 `MIMETHOD`）。
+2. **拆属性 `MITSTDTL`**：把同一标志物的“比例分 / 强度等级 / 各强度细胞占比 / 派生总分（Allred Total 或 H-Score）”拆成**多行**，每行一个 `MITSTDTL`。
+3. **编组 `MIGRPID`**：同一份切片、同一标志物（及同一亚细胞定位）的所有行共享同一个 **`MIGRPID`**；若同时测了左乳与右乳、或同时判读了核与质，必须拆成不同 `MIGRPID`。亚细胞定位挂 `SUPPMI`：`IDVAR="MIGRPID"`、`QNAM="MISCELOC"`。
+4. **分结果落点**：
+   - 字符/分级结果（`0`、`2+`）：`MISTRESC` 保留字符；可转纯数字（如 `STRONG` → `3`、`25%` → `25`）时同步填 `MISTRESN`；
+   - **申办方派生总分**（如 Allred Total = 比例分 + 强度分，H-Score = `0×%0 + 1×%1+ + 2×%2+ + 3×%3+`）：**`MIORRES` 留空**，`MISTRESC`/`MISTRESN` 填总分（若为病理医生直接报出的总分则属 Collected，填入 `MIORRES`）；
+   - 定性结论（如 HER2 `0`/`1+` → `NEGATIVE`、`2+`/`3+` → `POSITIVE`；肿瘤 `MALIGNANT`/`BENIGN`）放入 `MIRESCAT`。
+
+---
+
+## 7. IG 3.4 官方 3 个 Examples 全量精编（PDF p.266–267）
+
+### Example 1：HER2 IHC 染色强度与阴/阳性分类（`MIRESCAT`）〔p.266〕
+
+规则：0–1+ 归为 `NEGATIVE`，2+–3+ 归为 `POSITIVE`。
+
+| USUBJID | MISEQ | MITESTCD | MITEST | MITSTDTL | MIORRES | MISTRESC | MIRESCAT | MISPEC | MILOC | MIMETHOD | VISIT | MIDTC |
+| --- | ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ABC-1001` | 1 | `HER2` | Human Epidermal Growth Factor Receptor 2 | `STAINING INTENSITY` | `0` | `0` | `NEGATIVE` | `TISSUE` | `BREAST` | `IHC` | `SCREENING` | `2001-06-15` |
+| `ABC-2002` | 1 | `HER2` | Human Epidermal Growth Factor Receptor 2 | `STAINING INTENSITY` | `2+` | `2+` | `POSITIVE` | `TISSUE` | `BREAST` | `IHC` | `SCREENING` | `2001-06-15` |
+
+### Example 2：雌激素受体（ER）Allred 评分 + `SUPPMI.MISCELOC`〔p.266〕
+
+Allred 总分 = 比例阳性分（0–5）+ 染色强度分（None=0, Weak=1, Intermediate=2, Strong=3）。派生总分行 **`MIORRES` 留空**，`MIDRVFL=Y`。
+
+**`mi.xpt`**（`USUBJID=ABC-1001`，`MISPEC=TISSUE`，`MILOC=BREAST`，`MIMETHOD=IHC`，`VISIT=SCREENING`，`MIDTC=2001-06-15`）：
+
+| MISEQ | MIGRPID | MITESTCD | MITEST | MITSTDTL | MIORRES | MISTRESC | MISTRESN | MIDRVFL |
+| ---: | --- | --- | --- | --- | --- | --- | ---: | --- |
+| 1 | `1` | `ESTRCPT` | Estrogen Receptor | `ALLRED PROPORTION POSITIVE SCORE` | `3` | `3` | 3 | |
+| 2 | `1` | `ESTRCPT` | Estrogen Receptor | `ALLRED STAINING INTENSITY SCORE` | `STRONG` | `3` | 3 | |
+| 3 | `1` | `ESTRCPT` | Estrogen Receptor | `ALLRED TOTAL SCORE` | | `6` | 6 | `Y` |
+
+**`suppmi.xpt`**：`IDVAR="MIGRPID"`, `IDVARVAL="1"`, `QNAM="MISCELOC"`, `QLABEL="Subcellular Location"`, `QVAL="NUCLEUS"`, `QORIG="CRF"`。
+
+### Example 3：NKX2-1（TTF1）H-Score（0–300）+ `SUPPMI.MISCELOC`〔p.267〕
+
+`H-Score = 0×25 + 1×40 + 2×35 + 3×0 = 110`（注：原文 `MIDRVL` 已正名为 `MIDRVFL`）。
+
+**`mi.xpt`**（`USUBJID=ABC-1001`，`MISPEC=TISSUE`，`MILOC=LUNG`，`MIMETHOD=IHC`，`VISIT=SCREENING`，`MIDTC=2001-06-15`）：
+
+| MISEQ | MIGRPID | MITESTCD | MITEST | MITSTDTL | MIORRES | MIORRESU | MISTRESC | MISTRESN | MISTRESU | MIDRVFL |
+| ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
+| 1 | `1` | `NKX2_1` | NK2 Homeobox 1 | `H SCORE STAINING INTENSITY 0` | `25` | `%` | `25` | 25 | `%` | |
+| 2 | `1` | `NKX2_1` | NK2 Homeobox 1 | `H SCORE STAINING INTENSITY 1+` | `40` | `%` | `40` | 40 | `%` | |
+| 3 | `1` | `NKX2_1` | NK2 Homeobox 1 | `H SCORE STAINING INTENSITY 2+` | `35` | `%` | `35` | 35 | `%` | |
+| 4 | `1` | `NKX2_1` | NK2 Homeobox 1 | `H SCORE STAINING INTENSITY 3+` | `0` | `%` | `0` | 0 | `%` | |
+| 5 | `1` | `NKX2_1` | NK2 Homeobox 1 | `H SCORE TOTAL SCORE` | | | `110` | 110 | | `Y` |
+
+**`suppmi.xpt`**：`IDVAR="MIGRPID"`, `IDVARVAL="1"`, `QNAM="MISCELOC"`, `QLABEL="Subcellular Location"`, `QVAL="CYTOPLASM"`, `QORIG="CRF"`。
+
+---
+
+## 8. Spec 撰写与 SAS 编程派生实战手册
+
+### 8.1 MI Spec 5 张表必检清单
+
+| 工作表 | 必检项 |
+| --- | --- |
+| **`Datasets`** | `MI` / `Microscopic Findings` / `FINDINGS` / `Tabulation` / 结构与 Key 对齐 Section 6.3.5.8。 |
+| **`Variables`** | 按 37 列顺序；必核 **`MISPEC`=`Req`**、**`MISPCCND`=`Exp`**、**`MILOBXFL`=`Exp`**、**`MIBLFL`=`Perm`**、**`MITSTDTL` Role = `Record Qualifier`**。若建 `MIDRVFL` 须在 cSDRG 说明出处。 |
+| **`Methods`** | 写明 `MITESTCD`/`MITSTDTL` 映射、强度分值转换（如 `STRONG`→`3`）、Allred/H-Score 派生公式（并留空 `MIORRES`）、`MIGRPID` 编组规则、`MILOBXFL` 分组键、`MIDY` 算法。 |
+| **`CodeLists`** | `(MITSCD)`、`(MITS)`、`(MIFTSDTL)`、`(SPECTYPE)`、`(SPECCOND)`、`(LOC)`、`(LAT)`、`(DIR)`、`(METHOD)`、`(EVAL)`、`(UNIT)`。 |
+| **`ValueLevel`** | 按 `MITESTCD` + `MITSTDTL` 区分评分类型、单位（`%` vs 无单位）及 `MIRESCAT` 规则；`SUPPMI` 定义 `MISCELOC`。 |
+
+### 8.2 SAS 派生核心模板（Allred / H-Score / `MILOBXFL`）
+
+```sas
+/* 1. H-Score 自动汇总派生（同一 usubjid + migrpid + mitestcd） */
+proc sql;
+    create table hscore_drv as
+    select studyid, domain, usubjid, migrpid, mirefid, mitestcd, mitest,
+           "H SCORE TOTAL SCORE" as mitstdtl length=60,
+           "" as miorres length=200,
+           sum(
+               case
+                   when mitstdtl = "H SCORE STAINING INTENSITY 0"  then 0 * mistresn
+                   when mitstdtl = "H SCORE STAINING INTENSITY 1+" then 1 * mistresn
+                   when mitstdtl = "H SCORE STAINING INTENSITY 2+" then 2 * mistresn
+                   when mitstdtl = "H SCORE STAINING INTENSITY 3+" then 3 * mistresn
+                   else 0
+               end
+           ) as mistresn,
+           mispec, mispccnd, miloc, milat, midir, mimethod,
+           visitnum, visit, midtc, midy
+    from mi_raw
+    where mitstdtl like "H SCORE STAINING INTENSITY %"
+    group by studyid, domain, usubjid, migrpid, mirefid, mitestcd, mitest,
+             mispec, mispccnd, miloc, milat, midir, mimethod, visitnum, visit, midtc, midy
+    having count(distinct mitstdtl) = 4; /* 4 个强度齐全才派生 */
+quit;
+
+data hscore_drv;
+    set hscore_drv;
+    mistresc = strip(put(mistresn, best.));
+    midrvfl  = "Y"; /* 若项目决定包含 MIDRVFL；否则删除此行并在 Define/cSDRG 说明 */
+run;
+
+/* 2. MILOBXFL 派生（Core=Exp：RFXSTDTC 之前最后一次非缺失观测） */
+proc sort data=mi_all;
+    by usubjid mitestcd mitstdtl mispec miloc milat midtc mi_tmp_ord;
+run;
+data mi_lobx_pre;
+    set mi_all;
+    length milobxfl $1;
+    /* 比较完整 ISO 日期时间（含给药当天给药前）；参照变量为 RFXSTDTC */
+    if not missing(mistresc) and not missing(midtc) and not missing(rfxstdtc)
+       and midtc <= rfxstdtc then _cand = 1;
+    else _cand = 0;
+run;
+proc sort data=mi_lobx_pre;
+    by usubjid mitestcd mitstdtl mispec miloc milat _cand midtc mi_tmp_ord;
+run;
+data mi_lobx;
+    set mi_lobx_pre;
+    by usubjid mitestcd mitstdtl mispec miloc milat _cand midtc mi_tmp_ord;
+    if _cand = 1 and last._cand then milobxfl = 'Y';
+    drop _cand;
+run;
+```
+
+---
+
+## 9. 与其他域的跨表一致性勾稽矩阵
+
+| 关联域 | 关键勾稽规则（QC 必查） |
+| --- | --- |
+| [[DM_人口学]] | `USUBJID` ∈ `DM.USUBJID`；`MIDY` 基于 `DM.RFSTDTC`（无 0）；`MILOBXFL` 基于 `DM.RFXSTDTC`。 |
+| [[CP_细胞表型发现]] | 核查无越界：**凡显微镜/IHC 结果须在 `MI`**，流式细胞术表型在 `CP`。 |
+| [[LB_实验室检查]] | 体液（血、尿、脑脊液）常规细胞学/形态学应在 `LB`；组织切片病理在 `MI`。 |
+| [[MB_微生物学样本]] | 微生物培养/鉴定/革兰染色进 `MB`；组织病理进 `MI`；同一组织样本同时产出时用 `--REFID` 或 `RELREC` 关联。 |
+| [[TU_肿瘤识别]] / [[TR_肿瘤结果]] / [[RS_疾病反应与临床分类]] | 肿瘤研究中 `PR`（活检）→ `MI`（病理/IHC）→ `TU`/`TR`（影像病灶与测量）→ `RS`（总体疗效评估），四条线清晰分离，按需用 `RELREC` 关联。 |
+| [[PR_操作与程序]] | 活检/切除操作在 `PR`，结果在 `MI`；`MIDTC` 应与活检采样日对齐。 |
+| [[SUPP_补充限定]] | `SUPPMI` 的 `QNAM="MISCELOC"` 如绑定 `IDVAR="MIGRPID"`，核查同组记录确属同一亚细胞定位。 |
+
+---
+
+## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 说明模板
+
+### 10.1 高频错误快速自查表
+
+| 类别 | 典型错误 | 正确做法 |
+| --- | --- | --- |
+| **Core 误写** | **`MISPEC` 留空**；把 **`MILOBXFL` 写成 Perm** 或把 **`MIBLFL` 写成 Exp** | 对照 IG 3.4 原表：`MISPEC`=`Req`、`MISPCCND`=`Exp`、`MILOBXFL`=`Exp`、`MIBLFL`=`Perm` |
+| **错域** | 把 IHC 放进 `CP`；把血/尿细胞计数放进 `MI`；把微生物培养放进 `MI` | IHC → `MI`；体液细胞学 → `LB`；微生物 → `MB` |
+| **Role** | 把 `MITSTDTL` 的 Role 照抄 `MB` 写成 `Variable Qualifier` | `MI.MITSTDTL` Role 必须为 **`Record Qualifier`** |
+| **结果** | 派生总分行（Allred/H-Score）仍填了 `MIORRES`；把 `2+` 塞进 `MISTRESN` | 派生总分 `MIORRES` 留空；字符评分留空 `MISTRESN` |
+| **部位** | 乳腺/肺/肾等成对器官漏填 `MILAT` | 填 `LEFT`/`RIGHT`/`BILATERAL` |
+| **变量名** | 照抄 Ex3 表头拼错 **`MIDRVL`** | 正确变量名为 **`MIDRVFL`**（且注意不在规范表，若添加须说明） |
+| **时间** | `MIDTC` 填成病理报告签发日；`MIDY` 出现 `0` | `MIDTC` 填样本采集时间；无第 0 天 |
+| **评估者** | 给纯派生总分行填 `MIEVAL='PATHOLOGIST'` | 派生行 `MIEVAL` 留空（见 Ex2/Ex3） |
+
+### 10.2 高频 Pinnacle 21 提示与 cSDRG 话术
+
+| P21 提示方向（参考 ID） | 常见原因 | 处理与 cSDRG 说明模板 |
+| --- | --- | --- |
+| `SD0002`（`MISPEC` 缺失） | 从 LB 习惯漏填样本类型 | **真错，必改**（`MISPEC` 为 `Req`） |
+| `SD0063`（Role / Core 不一致） | `MITSTDTL` Role 错写、`MILOBXFL`/`MIBLFL` Core 颠倒 | 对照第 3.2 节逐字修正 |
+| `SD0057`（`MIDRVFL` 不在 MI 规范表） | 按 Ex2/Ex3 加入了 `MIDRVFL` | 合法追加；cSDRG 说明：*"Per SDTMIG v3.4 Section 6.3.5.8 Examples 2 and 3, MIDRVFL was added from the SDTM v2.0 Findings general observation class to flag derived total scores."* |
+| `SD1076`（`MILOBXFL` 缺失） | `MILOBXFL` 为 `Exp` 但未生成或未解释 | 按 `RFXSTDTC` 派生；若全研究无暴露前组织样本，在 cSDRG 说明原因 |
+| `SD1077`（`MISTAT` 与结果矛盾） | `NOT DONE` 与 `MIORRES` 并存 | **真错，必改** |
+
+---
+
+## 11. SDTMIG v3.4 vs v3.3 差异清单（对照 Appendix E）
+
+> **Appendix E 说明**：SDTMIG v3.4 Appendix E 未单独列出 Section 6.3.5.8（MI）的专属变更条目，MI 的 37 变量结构与 v3.3 保持稳定；关键更新如下：
+
+| 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
+| --- | --- | --- | --- |
+| **章节归类** | Findings 独立小节 | 归入新增 **Section 6.3.5 Specimen-based Findings Domains** | 更新 Spec 引用章节号 |
+| **变量数 / Core** | 37 变量 | **37 变量不变**：`MISPEC`=`Req`、`MISPCCND`=`Exp`、**`MILOBXFL`=`Exp`**、**`MIBLFL`=`Perm`** | 务必修正旧资料中误写 `MIBLFL=Exp` 的错误 |
+| **与新增 `CP` 域的边界** | 无 `CP` 域 | v3.4 新增 [[CP_细胞表型发现]]，并明确 **IHC 仍归 `MI`、不归 `CP`** | 多组学/肿瘤项目 Spec 评审明确划分 `MI` vs `CP` |
+| **ISO 8601 格式粒度** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` | 同步更新 Variables Spec 格式列 |
+| **CT 复核** | 旧版 CT | 复核 `(MITSCD)`、`(MITS)`、`(MIFTSDTL)`、`(SPECTYPE)`、`(METHOD)` | 对齐项目锁定 CT Excel |
+
+项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
+
+---
+
+## 12. 原文页码速查与进阶自测题
+
+### 12.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+
+| 内容 | PDF 页码 |
+| --- | --- |
+| Dataset-level Metadata 总表（`MI` Structure & Keys） | 18 |
+| `CP` 排除 IHC 边界说明（Section 6.3.5.3） | 200 |
+| 6.3.5.8 MI Description & Specification（37 变量） | 263–265 |
+| MI Assumptions 1–3（组织 vs 体液、标志物拆分、不用限定词） | 265 |
+| Example 1（HER2 IHC 强度与 `MIRESCAT`） | 266 |
+| Example 2（ER Allred 评分 + `MIDRVFL` + `SUPPMI.MISCELOC`） | 266 |
+| Example 3（NKX2-1 / TTF1 H-Score + `SUPPMI.MISCELOC`） | 267 |
+| Appendix E 修订历史（通用条款 & Section 6.3.5 新增） | 452, 456 |
+
+### 12.2 进阶自测题（7 题，点击展开答案）
+
+> [!question]- 题 1：在 SDTMIG v3.4 `MI` 规范表中，`MILOBXFL`、`MIBLFL`、`MISPEC`、`MISPCCND` 的 Core 分别是什么？
+> `MISPEC` = **`Req`**；`MISPCCND` = **`Exp`**；**`MILOBXFL` = `Exp`**；**`MIBLFL` = `Perm`**（切勿再沿用旧笔记把 `MIBLFL` 写成 `Exp`）。
+
+> [!question]- 题 2：SDTMIG v3.4 新增了 `CP`（细胞表型发现）域，免疫组化（IHC）测出的 PD-L1 / HER2 应该进 `CP` 还是 `MI`？
+> **进 `MI`。** `CP`（Section 6.3.5.3, PDF p.200）明确规定不用于显微镜细胞评估及采用 IHC 技术的发现；`MI` Assumption 1 明确规定组织病理学与细胞化学/免疫细胞化学染色标志物存入 `MI`。
+
+> [!question]- 题 3：血液/尿液里的红白细胞形态和骨髓活检组织的切片病理，分别进哪个域？
+> 血/尿等**体液细胞学**按 Assumption 1 归为常规实验室检查，进 **[[LB_实验室检查]]**；**组织块制片染色**（如骨髓活检、肿瘤切片）进 **`MI`**。
+
+> [!question]- 题 4：`MI` 中派生出的 Allred Total Score 或 H-Score 记录，`MIORRES` 应该怎么填？`MIDRVFL` 在规范表里吗？
+> 派生总分行的 **`MIORRES` 留空**，数值写入 `MISTRESC` 和 `MISTRESN`（见 Ex2 Row 3 与 Ex3 Row 5）。**`MIDRVFL` 不在 37 变量规范表中**（且 Ex3 表头原文误拼为 `MIDRVL`），若项目决定添加，须在 Define-XML / cSDRG 中说明其源自 SDTM v2.0 Findings 类及官方 Ex2/Ex3。
+
+> [!question]- 题 5：IHC 报告同时注明染色发生在“细胞核（Nucleus）”，该信息放在 `MI` 的哪一列？
+> `MI` 无亚细胞定位标准变量；按官方 Ex2/Ex3 示范，放入 **`SUPPMI`**：`IDVAR="MIGRPID"`、`IDVARVAL=<对应组号>`、`QNAM="MISCELOC"`、`QLABEL="Subcellular Location"`、`QVAL="NUCLEUS"`。
+
+> [!question]- 题 6：为什么在肿瘤研究 `MI` 里 `MIGRPID` 特别重要？左右乳腺各做了一次 HER2 检测能共享同一个 `MIGRPID` 吗？
+> `MIGRPID` 把同一份切片、同一标志物的多项评分行（如比例分、强度分、总分）以及对应的 `SUPPMI.MISCELOC` 绑成逻辑组。**左右乳腺不能共享同一个 `MIGRPID`**，必须拆成两组并用 `MILAT="LEFT"` / `"RIGHT"` 区分。
+
+> [!question]- 题 7：在 Define-XML 里填写 `MI.MITSTDTL` 时，其 Role 和 Codelist 是什么？能直接复制 `MB.MBTSTDTL` 吗？
+> **不能复制！** `MI.MITSTDTL` 的 Role 是 **`Record Qualifier`**，绑定 **`(MIFTSDTL)`**；而 `MB.MBTSTDTL` 的 Role 是 `Variable Qualifier`，绑定 `(MBFTSDTL)`。
 
 ---
 
 ## 相关笔记
 
 - [[00_SDTM教程总索引]]
-- [[03_域的分类与数据集结构]]
-- [[04_变量角色与Core属性]]
-- [[05_变量命名与派生规则]]
-- [[06_日期时间与ISO8601]]
-- [[07_受控术语与编码]]
-- [[MB_微生物学样本]]
-- [[MS_微生物药敏]]
+- [[CP_细胞表型发现]]（IHC 边界对照）
+- [[MB_微生物学样本]] / [[MS_微生物药敏]]
 - [[LB_实验室检查]]
-- [[TU_肿瘤识别]]
-- [[TR_肿瘤结果]]
-- [[RS_疾病反应与临床分类]]
-- [[PR_操作与程序]]
-- [[DM_人口学]]
-- [[SUPP_补充限定]]
-- [[RELREC_记录关系]]
-- [[09_DefineXML与Pinnacle21]]
-- [[10_版本差异_v3.3与v3.4]]
+- [[TU_肿瘤识别]] / [[TR_肿瘤结果]] / [[RS_疾病反应与临床分类]]
+- [[PR_操作与程序]] / [[DM_人口学]] / [[SUPP_补充限定]] / [[RELREC_记录关系]]
+- [[06_日期时间与ISO8601]] / [[07_受控术语与编码]] / [[09_DefineXML与Pinnacle21]] / [[10_版本差异_v3.3与v3.4]]

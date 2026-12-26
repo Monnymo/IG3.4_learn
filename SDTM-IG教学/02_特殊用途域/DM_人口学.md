@@ -648,7 +648,7 @@ end;
 | **ISO 8601 格式描述** | 笼统写 `ISO 8601` | 全部日期列细化为 **`ISO 8601 datetime or interval`** | 同步更新 Variables Spec 格式列与 Define-XML。 |
 | **Assumption 6 / 6a** | 未详述 `UNKNOWN` 与官方对照表链接 | ① 明确补充受试者不知/难民/收养等场景填 `RACE = "UNKNOWN"`；② 6a 指向官方 **`Racec-Ethnicc Codetable`** | 更新 `RACE` 映射文档及 `SUPPDM.RACEREAS` 说明。 |
 | **Official Examples** | 旧版 Ex 2/3/4/5/8/10 | **大幅重构**：删除旧 Ex 2/3/4/5/8/10，新增/重写 **Ex 4–7** 以体现 CDASH → SDTM 连续性（含中国民族 Ex5 与 `OTHER`/`UNKNOWN` Ex7） | 按新版 Ex 4–7 规范 `CRACEn` / `ETHNICn` / `RACEOTH` / `RACEREAS` 命名。 |
-| **数据集结构 / Key** | 一人一行、`STUDYID+USUBJID` | 不变 | 无需调整；TS 中更新 `SDTMIGVER=3.4`、`SDTMVER=2.0`。 |
+| **数据集结构 / Key** | 一人一行、`STUDYID+USUBJID` | 不变 | 无需调整；TS 中更新 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 

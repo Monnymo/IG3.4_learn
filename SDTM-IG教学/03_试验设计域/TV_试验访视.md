@@ -61,7 +61,7 @@ updated: 2026-12-20
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | 同一研究多行 |
 | IsReferenceData | `Yes` | 试验级参考数据（不含 `USUBJID`） |
-| Primary Keys | `STUDYID`, `VISITNUM`, `ARMCD` | `ARMCD` 全空时逻辑唯一键为 `STUDYID`, `VISITNUM` |
+| Primary Keys | `STUDYID, ARMCD, VISITNUM`（IG §3.2.1 p.20 官方示例 Keys：`STUDYID, ARM, VISIT`） | 实操推荐唯一主键；`ARMCD` 全空时为 `STUDYID, VISITNUM` |
 | 是否有 `--SEQ` | **无** | 不设 `TVSEQ`；顺序由 `VISITNUM` 表达 |
 | 允许追加变量 | 无 | 访视窗上下限等通常放方案/ADaM，确需补充时评估 `SUPPTV` |
 | 标准变量总数 | **9 个** | **Req 5 / Exp 1 / Perm 3**；**Char 7 / Num 2**（仅 `VISITNUM`、`VISITDY` 为 Num） |
@@ -223,7 +223,7 @@ Arm A 在第 4 周访视，Arm B 在第 6 周访视；两臂均定义“疾病�
 
 | Spec 工作表 | 必检项 |
 |---|---|
-| **`Datasets`** | Dataset=`TV`、Label=`Trial Visits`、Class=`TRIAL DESIGN`、Structure=`One record per planned Visit per Arm`、Keys=`STUDYID, VISITNUM, ARMCD`、IsReferenceData=`Yes`。 |
+| **`Datasets`** | Dataset=`TV`、Label=`Trial Visits`、Class=`TRIAL DESIGN`、Structure=`One record per planned Visit per Arm`、Keys=`STUDYID, ARMCD, VISITNUM`（IG §3.2.1 官方示例 Keys：`STUDYID, ARM, VISIT`）、IsReferenceData=`Yes`。 |
 | **`Variables`** | 严格 9 列物理顺序；`VISITNUM`/`VISITDY` 为 `Num`，其余 7 列为 `Char`；**`VISIT` Core 标为 `Req`**；`TVSTRL`/`TVENRL` Role 为 `Rule`。 |
 | **`Methods`** | 说明：① 是否按臂拆分（`ARMCD` 全空或全填的理由）；② `VISITDY` 基准（相对 `RFSTDTC`，无 Day 0）及哪些访视留空；③ `TVENRL` 留空语义；④ 条件访视与非计划访视的边界。 |
 | **`CodeLists`** | `DOMAIN` 固定 `TV`；`ARMCD`/`ARM` 声明源自 `TA`；无需为 `VISIT` 绑定官方 CT，但须说明全库一致性。 |
@@ -326,7 +326,7 @@ quit;
 | **Rule 变量定义** | 旧版描述 | SDTM v2.0 修订 Rule 变量定义（Appendix E §2.1 p.453） | `TVSTRL`/`TVENRL` 角色仍为 `Rule`，复核定义说明。 |
 | **域级版本号** | `Trial Design, Version 3.2` 等 | **移除域级版本号**（Appendix E §2.5 p.453） | 从 Spec / Define 注释中移除旧域级版本号，TS 中声明 `SDTIGVER=3.4`、`SDTMVER=2.0`。 |
 | **与 `SV` 的联动** | `SV` 仅含实际发生的访视 | `SV` 扩展为同时含实际与未发生计划访视（新增 `SVPRESP`/`SVOCCUR`/`SVREASOC`/`SVCNTMOD`/`SVEPCHGI`） | 核对 TV 计划访视集合与 SV `SVPRESP='Y'` 记录的完整映射。 |
-| **变量总数 / 结构 / 主键** | 9 个变量，每臂每计划访视一行 | **不变**（9 个变量，`STUDYID, VISITNUM, ARMCD`） | 无需增删列。 |
+| **变量总数 / 结构 / 主键** | 9 个变量，每臂每计划访视一行 | **不变**（9 个变量；IG §3.2.1 官方示例 Keys：`STUDYID, ARM, VISIT`，实操推荐 `STUDYID, ARMCD, VISITNUM`） | 无需增删列。 |
 
 项目级全库版本差异见 [[10_版本差异_v3.3与v3.4]]。
 
@@ -343,7 +343,7 @@ quit;
 | TV Assumptions 1–6 | 408 |
 | TV Example 1（平行设计跨 Epoch 访视示意图与两套 `tv.xpt`） | 409 |
 | 7.3.1.1 Trial Visits Issues（4 大议题：识别/规则/范围/条件访视） | 409–410 |
-| SV（Section 5.5，联动参考） | 86–92 |
+| SV（Section 5.5，联动参考） | 86–91 |
 | Appendix E（v3.4 相对 v3.3 TV 变更：`VISIT` 改 `Req`、移除域版本号） | 453, 458 |
 
 ### 12.2 进阶自测题（7 题，点击展开答案）
