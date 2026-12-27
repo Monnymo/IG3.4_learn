@@ -16,11 +16,11 @@
 11,SV,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,计划访视研究日（整数，来自 TV.VISITDY）。计划外访视不得填写（Assumption 8）。
 11.1,SV,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Additional (Assumption 15a),谨慎追加：若添加，必须取访视开始时（而非结束时）对应的 TAETORD。插入位置：Timing 区、SVSTDTC 之前。
 11.2,SV,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Additional (Assumption 15a),谨慎追加：若添加，必须取访视开始时（而非结束时）对应的 EPOCH。插入位置：TAETORD 之后、SVSTDTC 之前。
+11.3,SV,SVDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 15b),"谨慎追加：已发生访视通常不需要；但当 SVPRESP = ""Y"" 且 SVOCCUR = ""N"" 时，可用于记录“获知/登记该访视未发生”的日期。"
 12,SV,SVSTDTC,Start Date/Time of Observation,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Derived,Standard,访视实际开始日期时间（ISO 8601）。筛选期从评估日期推导时须排除知情同意前的历史检查日期（Assumption 13）。未发生计划访视（SVOCCUR = N）留空。
 13,SV,SVENDTC,End Date/Time of Observation,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Derived,Standard,访视实际结束日期时间（ISO 8601）。单日访视复制 SVSTDTC；跨天访视（常见于筛选期）须反映真实起止跨度（Assumption 11）。未发生计划访视留空。
+13.1,SV,SVDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (Assumption 15b),"谨慎追加：对应 SVDTC 的研究日（当 SVPRESP = ""Y"" 且 SVOCCUR = ""N"" 记录未发生登记日时可用）。"
 14,SV,SVSTDY,Study Day of Start of Observation,Num,8,,Timing,Perm,Derived,Standard,访视实际开始研究日（相对 DM.RFSTDTC，整数，无第 0 天）。与 VISITDY 对比可识别超窗；部分日期或 RFSTDTC 为空（如筛败）时留空（Assumption 9）。
 15,SV,SVENDY,Study Day of End of Observation,Num,8,,Timing,Perm,Derived,Standard,访视实际结束研究日（相对 DM.RFSTDTC，整数，无第 0 天）。部分日期或 RFSTDTC 为空时留空（Assumption 10）。
+15.1,SV,SVDUR,Duration of Visit,Char,20,ISO 8601 duration,Timing,Perm,CRF,Additional (Assumption 15c),谨慎追加：仅当访视持续时间为直接收集（非派生）时允许添加。
 16,SV,SVUPDES,Description of Unplanned Visit,Char,200,,Record Qualifier,Perm,CRF,Standard,描述计划外访视中发生的情况或原因（如 EVALUATION OF AE）。仅限计划外访视填写；v3.4 Role 为 Record Qualifier（由 v3.3 Synonym Qualifier 变更）。
-16.7,SV,SVDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 15b),"谨慎追加：已发生访视通常不需要；但当 SVPRESP = ""Y"" 且 SVOCCUR = ""N"" 时，可用于记录“获知/登记该访视未发生”的日期。"
-16.8,SV,SVDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (Assumption 15b),"谨慎追加：对应 SVDTC 的研究日（当 SVPRESP = ""Y"" 且 SVOCCUR = ""N"" 记录未发生登记日时可用）。"
-16.9,SV,SVDUR,Duration of Visit,Char,20,ISO 8601 duration,Timing,Perm,CRF,Additional (Assumption 15c),谨慎追加：仅当访视持续时间为直接收集（非派生）时允许添加。

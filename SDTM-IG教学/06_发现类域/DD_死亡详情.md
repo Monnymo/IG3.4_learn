@@ -72,8 +72,8 @@ updated: 2026-12-20
 | 标准变量总数 | **12 个** | **Req 6 / Exp 3 / Perm 3**；**Char 10 / Num 2**（仅 `DDSEQ`、`DDDY` 为 Num） |
 | 变量前缀 | `DD` | 除 `STUDYID`/`DOMAIN`/`USUBJID` 外 |
 
-> [!tip] DD 没有 `DDORRESU`、`DDSTRESN`、`DDSTRESU`、`DDSTAT`
-> 死亡详情基本是分类或文字描述，无需数值化与单位变量；“不知道死因”时官方示例直接建记录并填 `DDORRES="UNKNOWN"`、`DDSTRESC="UNKNOWN"`，因此也不使用 `DDSTAT`。
+> [!tip] DD 规范表未列 `DDORRESU`、`DDSTRESN`、`DDSTRESU`、`DDSTAT`
+> 第 184 页假设 5 允许追加适用的 Findings 限定词。已明确报告死因未知时，示例使用 `DDORRES=UNKNOWN`、`DDSTRESC=UNKNOWN`。不能仅凭死因未知填 `DDSTAT=NOT DONE`。
 
 ---
 
@@ -252,7 +252,7 @@ updated: 2026-12-20
 | **直接把 `DM.DTHDTC` 填入 `DD.DDDTC`** | 混淆死亡日与评估/收集日 | **真错，必改**。`DDDTC` 应取死亡详情实际收集/评估日期。 |
 | **Primary Key 重复警告（同一受试者多条 `SECDTH`）** | 同一受试者同次评估存在 2 个及以上次要死因 | **常见合理警告**。在 cSDRG 说明：*"Multiple SECDTH records on the same DDDTC represent multiple contributing/secondary causes of death, uniquely identified by DDSEQ."* |
 | **把尸检结果明细写入 `DD`** | 忽略 Assumption 3 限制 | **真错，必改**。尸检操作转入 `PR`，发现转入对应发现类域。 |
-| **擅自新增 `DDDECOD` / `DDSTAT` / `DDAUTOPSY` 列** | 未按 IG 12 变量规范建模 | **真错，必改**。非标准字段进 `SUPPDD`。 |
+| 将自定义列与通用变量混为一谈 | 把 `DDSTAT` 与 `DDDECOD`、`DDAUTOPSY` 一同处理 | 如明确记录未执行某项评估，按第 4.5.1.2 节判断 `DDSTAT`。其他信息先查标准检项与结果结构，确需非标准限定词时再用 `SUPPDD`。 |
 | **`DDTESTCD` 不在 `(DTHDXCD)` 或响应不符合 `DD codetable`** | 自造 `CAUSE1` 等非标词，或未核查 v3.4 `DD codetable` | **真错/需审阅**。优先采用官方 `C116108` 术语；合理扩展须在 Define-XML 与 cSDRG 说明。 |
 | **`DDORRES` 有值但 `DDSTRESC` 为空** | 遗漏派生 Exp 变量 `DDSTRESC` | **真错，必改**。无须标准化时也须原样复制至 `DDSTRESC`。 |
 
@@ -296,7 +296,7 @@ updated: 2026-12-20
 > **绝对不能。** Assumption 3 明确规定 DD 不包含尸检数据。尸检操作应按 **`PR`**（操作与程序）处理，尸检发现则按性质进入对应发现类域（如 `MI`/`LB`）。
 
 > [!question]- 题 5：某受试者确认死亡但死因和死亡地点均未知，DD 里该怎么处理？需要用 `DDSTAT="NOT DONE"` 吗？
-> 不需要（DD 标准规范中不含 `DDSTAT`）。参照 IG Example 1 Row 3–4，应建记录并显式填 **`DDORRES="UNKNOWN"`、`DDSTRESC="UNKNOWN"`**，以区别于“未收集”。
+> 明确报告未知时，按原例填 `DDORRES=UNKNOWN` 和 `DDSTRESC=UNKNOWN`。仅凭未知不能判定该项评估未执行。
 
 > [!question]- 题 6：在 `DD` 官方 §3.2.1 规范中，Dataset Primary Keys 包含哪几个变量？如果一个受试者同日有两条 `SECDTH` 记录怎么办？
 > 官方 Primary Keys 为 **`STUDYID, USUBJID, DDTESTCD, DDDTC`**。同日有多条次要死因（`SECDTH`）时，每条保持唯一 `DDSEQ`，并在 **cSDRG** 中说明多条次要死因导致主键警告属合法业务情形。

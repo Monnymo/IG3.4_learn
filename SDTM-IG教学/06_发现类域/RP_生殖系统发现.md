@@ -93,7 +93,7 @@ updated: 2026-12-20
 | **官方 Keys（p.19）** | 无时间点骨架 | `STUDYID, DOMAIN, USUBJID, RPTESTCD, VISITNUM` | 14 个字段 | 6 个字段 |
 
 > [!warning] 重要核对：`RPLOC` / `RPLAT` / `RPMETHOD` / `RPSPEC` 不在 v3.4 专表内
-> 这 4 个变量均**不在** SDTMIG v3.4 `RP` 36 个标准变量表中（部分旧示例或模型超集可见，但切勿直接照搬为“标准列”）。如需表达部位/侧别/方法，优先顺序：① 语义写入 `RPTESTCD`/`RPTEST` 与 `RPCAT`/`RPSCAT`；② 按 Assumption 4 在 Define 中声明从 Findings 通用类合法借用；③ 或放入 **`SUPPRP`**（`RDOMAIN="RP"`, `IDVAR="RPSEQ"`）；④ 若本质是标本检验（如精液/分泌物），分流至 **`LB`** / **`BS`**。
+> 按第 306 页 RP 假设 4，先确定观测属于 RP，再判断是否需追加 `RPLOC`、`RPLAT`、`RPMETHOD` 或 `RPSPEC`。部位、侧别和方法已有适用的通用限定词时，不拼入检项名。血液或尿液妊娠检验按假设 2 归入 LB。
 
 ---
 
@@ -234,7 +234,7 @@ updated: 2026-12-20
 ### 7.1 编写 RP Spec 必检清单
 
 - **Datasets 表**：Primary Keys 写全 **5 项（含 `DOMAIN`）**：`STUDYID, DOMAIN, USUBJID, RPTESTCD, VISITNUM`；
-- **Variables 表**：严格复制 [RP_Variables_IG34.csv](../11_Spec模板库/RP_Variables_IG34.csv)，核对 `RPLOBXFL=Perm`、`RPDY=Perm`、`RPLNKGRP` Label 带 `ID`、无 `RPLOC`/`RPLAT`/`RPMETHOD`/`RPSPEC`；
+- **Variables 表**　以 [RP_Variables_IG34.csv](../11_Spec模板库/RP_Variables_IG34.csv) 为起点。核对 `RPLOBXFL`、`RPDY` 均为 Perm，`RPLNKGRP` 的标签带 ID。按假设 4 判断是否需要追加限定词。
 - **CodeLists 表**：逐一核对项目锁定的 **RP Codetable**，确保每个 `RPTESTCD` 对应正确的响应码表与单位；
 - **性别逻辑约束**：在 Spec/QC 文档中明确哪些 `RPTESTCD` 仅适用于 `DM.SEX="F"`（如 `MENARAGE`/`MENOSTAT`/`MENOAGE`/`CHILDPOT`），哪些仅适用于 `M`（如男性生殖器 Tanner 分期）。
 
@@ -261,7 +261,7 @@ updated: 2026-12-20
 | 把 HCG 妊娠试验（`PGTEST`）放进 `RP` | 混淆“实验室化验”与“问诊发现” | 血/尿 β-HCG 检测迁回 [[LB_实验室检查]]；`RP` 只放 `PREGST`/`CHILDPOT` 等发现。 |
 | 把避孕药/促排卵药放进 `RP` | 忽略 Assumption 2 | 药物本身必须迁回 [[CM_合并用药]]；`RP.BCMETHOD` 只记避孕方法分类。 |
 | 把末次月经日期放进 `RPDTC` | 混淆“结果日期”与“评估日期” | 末次月经日期放 **`RPORRES`/`RPSTRESC`**（ISO 8601）；`RPDTC` 放本次问诊日。 |
-| 硬加 `RPLOC`/`RPLAT`/`RPMETHOD`/`RPSPEC` | 误以为所有身体系统域都有相同列 | v3.4 `RP` 36 变量表不含这 4 列；优先用 `RPTESTCD`/`RPCAT` 或 `SUPPRP` 或分流 `LB`/`BS`。 |
+| 仅凭专表缺列决定转域或改检项名 | 未区分观测对象和限定信息 | 先选域。属于 RP 的记录可按需采用 `RPLOC`、`RPLAT`、`RPMETHOD`、`RPSPEC`。 |
 | `CT2002`（可扩展码表术语检查：`RPTESTCD`/响应不在 CT；具体规则号与级别以目标 P21 规则库为准） | 大小写不统一或未核对 RP Codetable | 逐字对齐项目锁定版 RP Codetable（修正 `Pre-Menopause` 等混写问题）。 |
 | 男性出现 `MENARAGE` / 女性出现男性 Tanner 分期 | 映射脚本未按 `DM.SEX` 过滤 | 增加 `DM.SEX` 跨表 QC 核查。 |
 | 把 `INABORTN=0` 当缺失跳过 | 没有区分零次与未知次数 | 已确认次数为零时填写 `RPSTRESN=0`。 |
@@ -308,7 +308,7 @@ updated: 2026-12-20
 > **问诊日期 `2024-03-10` 放 `RPDTC`**；**末次月经日期 `2024-02-20` 是“结果本身”**，应以 ISO 8601 字符串放 **`RPORRES` 与 `RPSTRESC`**（`RPSTRESN` 留空）。
 
 > [!question]- 题 4：`RP` 专表包含 `RPLOC`、`RPLAT`、`RPMETHOD`、`RPSPEC` 这 4 个变量吗？
-> **不包含。** SDTMIG v3.4 `RP` 专表仅有 **36 个标准变量**（最精简的身体系统域）。不要将它们误当作标准列直接照抄。
+> 这四项未列入 RP 的 36 个规范表变量。第 306 页假设 4 允许按实际需要追加适用的 Findings 限定词。
 
 > [!question]- 题 5：`RP` 专表相比其他身体系统域（`CV`/`MK`/`NV`/`OE`/`RE`）独有的一个时间变量是什么？
 > **`RPDUR`**（Duration，ISO 8601 duration，Perm）。官方 Ex1 用它记录 CRF 直接采集的避孕方式持续时长（如 `P3Y`），注意不可由起止日期差反推。

@@ -94,6 +94,8 @@ updated: 2026-12-20
 | **一般无必要** | `--STRF`、`--ENRF`、`--STRTPT`、`--STTPT`、`--ENRTPT`、`--ENTPT` | Timing | IG 称 *"although this seems unnecessary"*（Assumption 15e–f） |
 | **明确不适用（禁止）** | `--TPT`、`--TPTNUM`、`--ELTM`、`--TPTREF`、`--RFTDTC` | Timing | SV 的主题是访视（Visit）而非时间点（Time Point）（Assumption 15d） |
 
+> **模板排序**　按本地 FDA 2508.1 配置，选用时将 `SVDTC` 排在 `SVSTDTC` 前、`SVDY` 排在 `SVSTDY` 前、`SVDUR` 排在 `SVENDY` 和 `SVUPDES` 之间。小数序号仅供模板插排。第 88 页假设 15 说明选用条件，未指定这些小数序号。
+
 ---
 
 ## 3. 16 个标准变量全量规范表（Variables Spec 直接抄）

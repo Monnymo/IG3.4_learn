@@ -30,7 +30,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 MS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - MS 是 [[MB_微生物学样本]] 的域对子域（Domain Pair），**只承载药物敏感性试验结果**：回答“**MB 里查到的那个菌，对某种药是敏感（S）/中介（I）/耐药（R），MIC 或抑菌圈直径是多少**”。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.7.2（PDF p.252–256）** 与 **3 个 MB/MS 联动官方案例（PDF p.256–263）**，逐字核对 **61 个标准变量 + 2 个官方案例追加变量**（含 v3.4 相对 v3.3 清理的 10 个遗留变量及保留的 `MSEVLINT`/`MSEVINTX`）。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.7.2（PDF p.252–256）** 与 **3 个 MB/MS 联动官方案例（PDF p.256–263）**，逐字核对 **61 个标准变量 + 2 个官方案例追加变量**（另讨论旧模板的 10 个差异项及 `MSEVLINT`/`MSEVINTX`）。
 > - Excel 可直接复制粘贴的 Spec 模板：[MS_Variables_IG34.csv](../11_Spec模板库/MS_Variables_IG34.csv)（UTF-8 with BOM，61 标准变量 + 2 案例追加变量）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 域对搭档：[[MB_微生物学样本]] ｜ 关联域：[[OI_非宿主生物标识]]、[[GF_基因组学发现]]、[[BE_生物样本事件]]、[[DI_器械标识]]
@@ -121,7 +121,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 | 16 | `MSCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned | `MSTEST` 记录大类。 |
 | 17 | `MSSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MSCAT` 的再细分。 |
 | 18 | `MSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始药敏结果（S/I/R 或 MIC/抑菌圈直径）。 |
-| 19 | `MSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MSORRES` 的单位（如 `ug/mL`、`mg/L`、`mm`）。 |
+| 19 | `MSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MSORRES` 的单位（如 `mg/L`、`mm`）。 |
 | 20 | `MSSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式字符结果（如 `NONE`/`NEG` → `NEGATIVE`）。数值同时存 `MSSTRESN`。 |
 | 21 | `MSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型标准结果（从 `MSSTRESC` 复制）。定性 S/I/R 或 `<=0.25` 留空。 |
 | 22 | `MSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MSSTRESC`/`MSSTRESN` 标准单位（如 `mol/L`）。 |
@@ -184,7 +184,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 | --- | --- | --- | --- |
 | `(MSTESTCD)` / `(MSTEST)` | `MSTESTCD`、`MSTEST` | `MIC` / `Minimum Inhibitory Concentration`；`MICROSUS` / `Microbial Susceptibility`；`DIAZOINH` / `Diameter of the Zone of Inhibition` | 一个菌做定量药敏时常成对输出：`MIC`（数值）+ `MICROSUS`（S/I/R），用同 `MSGRPID` 编组 |
 | `(MSRESCAT)` | `MSRESCAT` | 历史版本用于 S/I/R | **v3.3+ 禁止**再用 `MSRESCAT` 把 MIC 分成 S/I/R；改用单独 `MSTESTCD=MICROSUS` 行，结果放 `MSORRES`/`MSSTRESC` |
-| `(UNIT)` | `MSCONCU`、`MSORRESU`、`MSSTRESU` | `mg/L`、`ug/mL`、`ug/dL`、`mol/L`、`mm` | `MSLLOQ`/`MSULOQ` 单位须跟 `MSSTRESU` 一致 |
+| `(UNIT)` | `MSCONCU`、`MSORRESU`、`MSSTRESU` | `mg/L`、`ug/dL`、`mol/L`、`mm` | `MSLLOQ`/`MSULOQ` 单位须跟 `MSSTRESU` 一致 |
 | `(METHOD)` | `MSMETHOD` | `EPSILOMETER`、`MACRO BROTH DILUTION`、`DISK DIFFUSION`、`ANTIBIOTIC AGAR SCREEN`、`NUCLEIC ACID AMPLIFICATION TEST` | 勿填进 `MSANMETH` |
 | `(SPECTYPE)` / `(SPECCOND)` | `MSSPEC`、`MSSPCCND` | `SPUTUM`、`LAVAGE FLUID`；`CLOUDY` | 与 `MB` 保持一致 |
 | `(NRIND)` | `MSNRIND` | `HIGH`、`LOW`、`NORMAL`、`ABNORMAL`、`Y`、`N` | — |
@@ -288,6 +288,8 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 | 3 | `ABC765` | `MYCOBACTERIUM TUBERCULOSIS` | `100.2` | | `MICROSUS` | `Rifampicin` | | | `RESISTANT` | `RESISTANT` | `LAVAGE FLUID` | `STOMACH` | `NUCLEIC ACID AMPLIFICATION TEST` |
 | 4 | `ABC765` | `MYCOBACTERIUM TUBERCULOSIS` | `100.2` | | `MICROSUS` | `Isoniazid` | | | `SUSCEPTIBLE` | `SUSCEPTIBLE` | `LAVAGE FLUID` | `STOMACH` | `NUCLEIC ACID AMPLIFICATION TEST` |
 
+> **单位映射**　上表保留原例 `ug/mL`。按 SDTM CT 2024-09-27 和 2026-03-27 的 `UNIT`，前两行 `MSCONCU` 用 `mg/L`（C64572），`MSCONC` 分别为 1 和 0.2。这里的单位对应药物浓度，定性药敏结论无需填写结果单位。
+
 *(注：配套 `BE`/`BS`/`RELSPEC`/`DI`/`RELREC` 见 [[MB_微生物学样本]] Example 3；`SUPPMS` 的 `IDVAR` 应修正为 `MSREFID`、`QNAM` 截断为 `MSMEDTYP` ≤8 字符。)*
 
 ---
@@ -299,7 +301,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 | 工作表 | 必检项 |
 | --- | --- |
 | **`Datasets`** | `MS` / `Microbiology Susceptibility` / `FINDINGS` / `Tabulation` / 结构与 Key 对齐 Section 6.3.5.7.2。 |
-| **`Variables`** | **按 61 列重建**（彻底清理 v3.3 遗留的 10 个删除列！）；核对 `MSDTC`=`Perm`、`MSAGENT`=`Exp`、`MSGRPID`=`Perm`、`MSRESCAT`=`Perm`、`MSEVLINT`/`MSEVINTX` 位于末尾；按需追加 `SPDEVID`/`MSLNKGRP`。 |
+| **`Variables`** | 以 61 个规范表变量为起点，按业务判断追加列；核对 `MSDTC`=`Perm`、`MSAGENT`=`Exp`、`MSGRPID`=`Perm`、`MSRESCAT`=`Perm`、`MSEVLINT`/`MSEVINTX` 位于末尾；按需追加 `SPDEVID`/`MSLNKGRP`。 |
 | **`Methods`** | 写明 `NHOID` 构造/对齐规则（与 `OI` 一致）、定性/定量/基因型 `MSCONC` 清空规则、`MIC`+`MICROSUS` 成对 `MSGRPID` 规则、S/I/R 判读折点标准（CLSI/EUCAST 版本）、`MSLLOQ`/`MSULOQ` 处理。 |
 | **`CodeLists`** | `(MSTESTCD)`、`(MSTEST)`、`(UNIT)`、`(NRIND)`、`(MSRESCAT)`、`(METHOD)`、`(SPECTYPE)`、`(EVAL)`、`(MEDEVAL)`。 |
 | **`ValueLevel`** | 按 `MSTESTCD`（`MIC` vs `DIAZOINH` vs `MICROSUS`）区分数值/字符结果与单位。 |
@@ -327,7 +329,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 
 | 类别 | 典型错误 | 正确做法 |
 | --- | --- | --- |
-| **遗留列** | 沿用 v3.3 旧 **71 变量**表，保留了 `MSMODIFY`、`MSENDTC`、`MSSTRF` 等 10 列 | 按 IG 3.4 **61 变量**重建（第 11 节逐列核对） |
+| **旧模板差异** | 照搬旧列或按列数批量删除 | 按第 255 页假设 5 逐项判断，结合实际采集核对 `MSENDTC`、`MSSTRF` 等变量。 |
 | **角色/用途** | 把菌名写进 `MSORRES`；或把药敏后推断的菌名反填进 `NHOID` | 菌名进 `NHOID`（仅试验前已知）；`MSORRES` 放 S/I/R 或 MIC |
 | **浓度列** | 定量 MIC 或基因型 NAAT 填了 `MSCONC`/`MSCONCU`；定性表型漏填 `MSCONC`/`MSCONCU` | 严格按第 6.1 节四形态表执行 |
 | **旧分类习惯** | 仍把 S/I/R 放进 `MSRESCAT` | 改用独立 `MICROSUS` 行并写入 `MSORRES`/`MSSTRESC` |
@@ -339,7 +341,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 
 | P21 检查（FDA 2508.1）与项目核查 | 常见原因 | 处理与 cSDRG 说明模板 |
 | --- | --- | --- |
-| 人工核查（通用观察类变量与域假设是否允许追加） | ① 保留了 v3.3 删除的 10 个变量；② 使用了 Ex1/Ex3 的 `SPDEVID`/`MSLNKGRP` | ① 删除 10 个遗留列；② 若使用 `SPDEVID`/`MSLNKGRP`，在 cSDRG 说明其取自 SDTM v2.0 通用观察类及 IG 3.4 Section 6.3.5.7.3 示例 |
+| 项目核查（追加变量） | 未区分通用变量与非标准字段 | 按假设 5 和通用规则核对用途。`MSMODIFY` 通常不用。`SPDEVID`、`MSLNKGRP` 可参考第 6.3.5.7.3 节示例。 |
 | 对照 IG 规范表人工复核Core 和 CT | `MSDTC` 错写 `Exp`、`MSNRIND` 漏绑 `(NRIND)` | 对照第 3.2 节逐字修正 |
 | `SD1123`（`MSSTAT=NOT DONE` 却有 `MSORRES`） | `NOT DONE` 但 `MSORRES` 非空 | 回查实际检测情况。确未做则清除误带的原始和标准结果，确已做则纠正状态。 |
 | `CT2002`（可扩展码表术语检查，具体规则号与级别以目标 P21 规则库为准） | `MICROSUS` 结果未标准化为全拼（如留 `S`/`R`） | 标准化为 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT` |
@@ -349,13 +351,13 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 
 ## 11. SDTMIG v3.4 vs v3.3 差异清单（以 SDTMIG v3.4 Section 6.3.5.7.2 原表为准）
 
-> **说明**：SDTMIG v3.4 Appendix E 未单独列出 Section 6.3.5.7.2 的专属变更条目；下表按项目现有 v3.3（71 变量）与 **SDTMIG v3.4 Section 6.3.5.7.2 原表（p.252–255，61 变量）**逐列比对整理。
+> **说明**：SDTMIG v3.4 Appendix E 未单独列出 Section 6.3.5.7.2 的专属变更条目；下表按旧模板（71 个候选项）与 **SDTMIG v3.4 Section 6.3.5.7.2 原表（p.252–255，61 变量）**逐列比对整理。
 
-| 变更项 | SDTMIG v3.3 | SDTMIG v3.4（以原表为准） | Spec 升级动作 |
+| 变更项 | 旧模板对照 | SDTMIG v3.4（以原表为准） | Spec 升级动作 |
 | --- | --- | --- | --- |
-| **变量总数** | 71 个 | **61 个**（清理 10 个遗留变量） | 按 61 列重建 Spec 与 XPT |
-| **删除的 10 个遗留变量** | `MSMODIFY`、`MSENDTC`、`MSENDY`、`MSSTRF`、`MSENRF`、`MSSTRTPT`、`MSSTTPT`、`MSENRTPT`、`MSENTPT`、`MSSPCUFL` | **全部移除**（不在 61 变量规范表中） | 删除对应列及 Define 引用；确需保留药名改写信息转入 `SUPPMS` |
-| **末尾区间变量** | `MSEVLINT`、`MSEVINTX` | **保留在规范表第 60–61 位**（`MSEVLINT` 格式列明确为 **`ISO 8601 duration or interval`**，均为 `Perm`） | 按需保留并更新格式描述；勿与已删除的 `MSENDTC` 整套起止变量混淆 |
+| **变量总数** | 71 个候选项 | 规范表 61 个 | 实交列数取决于适用的 Perm 和追加变量。 |
+| **需复核的 10 项** | `MSMODIFY`、`MSENDTC`、`MSENDY`、`MSSTRF`、`MSENRF`、`MSSTRTPT`、`MSSTTPT`、`MSENRTPT`、`MSENTPT`、`MSSPCUFL` | 未列入 61 个规范表变量 | 区分通常不用的 `MSMODIFY` 与其他时间或样本变量。按假设 5 和第 4.4.8 节核实需要后选列，在 Define 中说明。 |
+| **末尾区间变量** | `MSEVLINT`、`MSEVINTX` | **保留在规范表第 60–61 位**（`MSEVLINT` 格式列明确为 **`ISO 8601 duration or interval`**，均为 `Perm`） | 按实际区间含义填写，另判断是否需记录采集结束时间。 |
 | **基因型突变跨域引用** | 原引 PGx `PF` | Assumption 1b 更新为 **`GF`（Genomic Findings）** | 同时有突变与药敏时关联 `GF`（见 [[GF_基因组学发现]]） |
 | **Core / Role / CT** | `MSDTC`/`MSGRPID`/`MSRESCAT` 为 Perm | 保持不变；`MSNRIND` 绑 **`(NRIND)`**；ISO 8601 格式细化 | 核对 `(MSTESTCD)`/`(MSTEST)`/`(MSRESCAT)`/`(METHOD)`/`(NRIND)` 的 v3.4 CT 版本 |
 
@@ -392,8 +394,8 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 > [!question]- 题 4：在 IG 3.4 `MS` 规范表中，`MSDTC`、`MSGRPID`、`MSAGENT` 的 Core 分别是什么？
 > `MSDTC` = **`Perm`**（不同于 `MB.MBDTC` 的 `Exp`）；`MSGRPID` = **`Perm`**；`MSAGENT` = **`Exp`**。
 
-> [!question]- 题 5：相比 v3.3 旧的 71 变量表，v3.4 `MS` 的 61 变量表清理了哪些遗留变量？末尾保留了哪两个区间 Timing 变量？
-> 清理了 10 个变量：`MSMODIFY`、`MSENDTC`、`MSENDY`、`MSSTRF`、`MSENRF`、`MSSTRTPT`、`MSSTTPT`、`MSENRTPT`、`MSENTPT`、`MSSPCUFL`。末尾第 60–61 位保留了 **`MSEVLINT`**（`ISO 8601 duration or interval`）和 **`MSEVINTX`**（自由文本区间）。
+> [!question]- 题 5：旧模板多出的 10 项应怎样处理？规范表末尾保留了哪些区间变量？
+> 对照第 11 节的差异清单逐项评估。`MSMODIFY` 通常不用，其他时间或样本变量按实际用途核对。第 60–61 项为 `MSEVLINT` 和 `MSEVINTX`。
 
 > [!question]- 题 6：如何用 `NHOID` 和 `OI` 域协同表示病毒亚型（如 HCV 1a 参考株 H77）？
 > 在 [[OI_非宿主生物标识]]（`oi.xpt`）中以 `NHOID="H77"` 建立 3 行层级记录（`SPECIES=HCV`、`GENOTYPE=1`、`SUBTYPE=A`），然后在 `ms.xpt` 中所有针对该参考株的药敏记录均填写相同的 **`NHOID="H77"`**，且 `NHOID` 只能基于试验前已知身份赋值。

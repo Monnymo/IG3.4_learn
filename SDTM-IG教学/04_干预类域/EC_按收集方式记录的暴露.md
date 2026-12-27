@@ -141,7 +141,7 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 | 29 | `ECPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | CRF | 解剖分布范围（如 `"ENTIRE"`、`"SINGLE"`、`"SEGMENT"`）。 |
 | 30 | `ECFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF | 是否空腹给药（`"Y"`/`"N"`）。 |
 | 31 | `ECPSTRG` | Pharmaceutical Strength | **Num** | — | Record Qualifier | Perm | CRF / Protocol | 制剂强度/浓度数值（如 `5.5`、`4.12`）。 |
-| 32 | `ECPSTRGU` | Pharmaceutical Strength Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF / Protocol | 制剂强度/浓度单位（如 `"mg/TABLET"`、`"mg/mL"`）。 |
+| 32 | `ECPSTRGU` | Pharmaceutical Strength Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF / Protocol | 制剂强度或浓度单位，如 `g/L`。第 108 页所举 `mg/TABLET` 在 2026-03-27 版 UNIT 中可查，2024-09-27 版未收录。 |
 | 33 | `ECADJ` | Reason for Dose Adjustment | Char | — | Record Qualifier | Perm | CRF | 剂量调整原因（注意 PDF p.108 原表 CT 列为空，而 `EXADJ` 标 `*`）。勿与 `ECREASOC` 混淆。 |
 | 34 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 给药开始所在 Element 在 Arm 中的计划顺序。 |
 | 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（如 `"RUN-IN"`、`"TREATMENT"`）。 |
@@ -253,6 +253,8 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 | 5 | | V3 | **`SCHEDULED`** | | | 7.5 | `mg/kg` | | | | 3 | 2009-02-27 | 2009-02-27 |
 | 6 | `20090227` | V3 | **`PERFORMED`** | **`N`** | **`PERSONAL REASON`** | *(空)* | `mL` | 4.12 | `mg/mL` | | 3 | 2009-02-27 | 2009-02-27 |
 
+> **单位映射**　表中 `mg/mL` 保留第 118 页原例写法。按 SDTM CT 2024-09-27 和 2026-03-27 的 `UNIT`（C71620），`ECPSTRGU` 用 `g/L`（C42576）。1 mg/mL = 1 g/L，因此 5.5 和 4.12 均保持不变。
+
 - **`ex.xpt`**：仅 **2 行**（V1 `9.9 mg/kg`；V2 `2.6 mg/kg` + `EXADJ="Injection site reaction"`；**V3 无行**）。
 - **`vs.xpt`**：2 行体重（V1/V2 均 `55 kg`），含 `VSLNKID` 与 `VSLNKGRP`。
 - **`relrec.xpt`**：
@@ -355,7 +357,7 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 > 保留收集态：`ECTRT = "BOTTLE 1"`/`"BOTTLE 2"`（若无代号需跨方交换则写 `"MASKED"`），`ECDOSU = "CAPSULE"`/`"TABLET, COATED"`。揭盲后再在 **EX** 转换为真实药名（或 `PLACEBO` + `0 mg`）与方案单位 `mg`。
 
 > [!question]- 题 7：静脉输注 99 mL、浓度 5.5 mg/mL，在 EC 里应该用哪 4 个变量记录体积和浓度？
-> `ECDOSE = 99`、`ECDOSU = "mL"`、`ECPSTRG = 5.5`、`ECPSTRGU = "mg/mL"`（见 Example 7）。
+> 来源浓度为 5.5 mg/mL。按本例 `UNIT` 填 `ECDOSE=99`、`ECDOSU=mL`、`ECPSTRG=5.5`、`ECPSTRGU=g/L`。
 
 > [!question]- 题 8：在什么情况下可以完全不提交 EC 数据集？
 > 当整个 EC 数据集与 EX **逐行完全重复**时（例如开放标签研究直接按方案单位 `mg` 收集，无漏服/计划实际双轨需求），EC 是可选的（Assumption 1b，见 Example 4）。

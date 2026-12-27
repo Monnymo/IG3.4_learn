@@ -31,7 +31,7 @@
 27,SR,SREVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Assigned,Standard,"Role of person who provided evaluation. Used only for results that are subjective. Should be null for collected or derived data. Examples: ""INVESTIGATOR"", ""ADJUDICATION COMMITTEE"", ""VENDOR""."
 27.1,SR,SRCLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF / Investigator,Additional (Assumption 4 / SDTM v2.0),SR 规范表（39 列）未内置此变量；因 SDTMIG v3.4 已将 --CLSIG 晋升为 Findings 通用标准变量（Appendix E p.454/456），若项目收集了临床意义判断可按 Assumption 4 直接追加至 sr.xpt。
 28,SR,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting. 已纳入 SR 官方 Keys（p.19）。"
-29,SR,VISIT,Visit Name,Char,40,*,Timing,Perm,Assigned / CRF,Standard,Protocol-defined description of clinical encounter. May be used in addition to VISITNUM and/or VISITDY.
+29,SR,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,Protocol-defined description of clinical encounter. May be used in addition to VISITNUM and/or VISITDY.
 30,SR,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,Planned study day of the visit based upon RFSTDTC in Demographics.
 31,SR,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Number that gives the planned order of the element within the arm.
 32,SR,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"Epoch associated with the date/time of the observation. Examples: ""SCREENING"", ""TREATMENT"", and ""FOLLOW-UP""."

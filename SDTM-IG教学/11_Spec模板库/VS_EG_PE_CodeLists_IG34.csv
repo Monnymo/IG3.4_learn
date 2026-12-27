@@ -2,8 +2,8 @@
 C66734,DOMAIN,Yes,VS.DOMAIN,VS,Vital Signs,生命体征,VS 固定取 VS。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66734,DOMAIN,Yes,EG.DOMAIN,EG,ECG Test Results,心电图检查,EG 固定取 EG。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66734,DOMAIN,Yes,PE.DOMAIN,PE,Physical Examination,体格检查,PE 固定取 PE。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
-C66742,NY,No,VS/EG/PE flags & CLSIG,Y,Yes,是,标志变量（*LOBXFL/*BLFL/*DRVFL）仅允许 Y 或空；VSCLSIG/EGCLSIG 允许 Y、N 或空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
-C66742,NY,No,VSCLSIG; EGCLSIG,N,No,否,不可用于 *LOBXFL/*BLFL/*DRVFL。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66742,NY,No,VS/EG/PE flags & CLSIG,Y,Yes,是,标志变量（*LOBXFL/*BLFL/*DRVFL）仅允许 Y 或空；VSCLSIG/EGCLSIG/PECLSIG 允许 Y、N 或空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66742,NY,No,VSCLSIG; EGCLSIG; PECLSIG,N,No,否,不可用于 *LOBXFL/*BLFL/*DRVFL。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
 C66789,ND,No,VSSTAT; EGSTAT; PESTAT,NOT DONE,Not Done,未完成/未做,唯一常用提交值；结果非空时 --STAT 必须为空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C71148,POSITION,Yes,VSPOS; EGPOS,SUPINE,Supine,仰卧位,EG 最常用；体位性血压成对记录之一。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C71148,POSITION,Yes,VSPOS; EGPOS,SITTING,Sitting,坐位,常规血压/脉搏最常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量

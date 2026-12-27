@@ -26,7 +26,7 @@ updated: 2026-12-20
 
 > [!summary] 一句话与手册定位（Define-XML 2.1 × SDTMIG v3.4 × SDTM v2.0）
 > - **数据集是事实，Define-XML 是事实的机器可读说明书，Pinnacle 21（P21）核验“事实、标准、说明书”三方一致性，cSDRG 解释无法清零的合理差异。**
-> - 本篇为**「编写 Spec → 生成 Define-XML 2.1 → P21 校验（SDTMIG 3.4）→ 撰写 cSDRG」完整闭环实战手册**，涵盖 Define-XML 2.1 相比 2.0 的关键升级、完整合法 XML 示例片段、P21 高频规则核查对照表、英文 cSDRG 标准说明话术模板、提交包最终 QC Checklist 及 8 道自测题。
+> - 本篇为**「编写 Spec → 生成 Define-XML 2.1 → P21 校验（SDTMIG 3.4）→ 撰写 cSDRG」完整闭环实战手册**，涵盖 Define-XML 2.1 相比 2.0 的关键升级、分步 XML 示例与依赖说明、P21 高频规则核查对照表、英文 cSDRG 标准说明话术模板、提交包最终 QC Checklist 及 8 道自测题。
 
 分类：基础 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 上一篇：[[08_关系结构总览_SUPP_RELREC_POOLDEF]] ｜ 下一篇：[[10_版本差异_v3.3与v3.4]]
 
@@ -108,9 +108,18 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 ---
 
-## 3. Define-XML 2.1 完整可参考 XML 示例片段
+## 3. Define-XML 2.1 分步示例
 
-> 以下片段遵循 Define-XML 2.1 官方命名空间与结构，可直接对照检查工具生成的 `define.xml`。
+> [!important] 这是六组教学片段，各自演示一个结构，不能直接拼成提交文件。
+> 第 3.1 节提供命名空间和文档外壳。其余片段共用这套声明。实际使用时按 [Define-XML 2.1](https://www.cdisc.org/standards/data-exchange/define-xml/define-xml-v2-1) 的元素顺序组织文档，并补齐下列依赖。
+
+| 省略的内容 | 组装完整文档时要补充的对象 |
+|---|---|
+| AE 变量定义 | `IT.AE.STUDYID`、`IT.AE.DOMAIN`、`IT.AE.USUBJID`、`IT.AE.AESEQ`、`IT.AE.AETERM`、`IT.AE.AEDECOD`、`IT.AE.AESTDTC`、`IT.AE.AEENDTC` |
+| 值级条件引用的变量 | `IT.LB.LBTESTCD`、`IT.LB.LBSPEC`、`IT.SUPPDM.QNAM` |
+| 代码表与注释 | `CL.AESEV`、`CL.QUALRES`、`COM.STD.SDTM20` |
+
+还须完整描述实际提交的各域、变量、来源和外部文件。在最终 Define 中验证每个引用都能定位到相应定义，按 XSD 校验并与数据集逐列比对。
 
 ### 3.1 根元素、`MetaDataVersion` 与 `def:Standards` 声明
 
@@ -202,19 +211,20 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   <ItemRef ItemOID="IT.AE.AETERM"  OrderNumber="5" Mandatory="Yes"/>
   <ItemRef ItemOID="IT.AE.AEDECOD" OrderNumber="6" Mandatory="Yes"/>
   <ItemRef ItemOID="IT.AE.AESEV"   OrderNumber="7" Mandatory="No"/>
-  <ItemRef ItemOID="IT.AE.AEENDTC" OrderNumber="8" Mandatory="No"
+  <ItemRef ItemOID="IT.AE.AESTDTC" OrderNumber="8" Mandatory="No"/>
+  <ItemRef ItemOID="IT.AE.AEENDTC" OrderNumber="9" Mandatory="No"
            def:HasNoData="Yes"/>
-  <ItemRef ItemOID="IT.AE.AESTDY"  OrderNumber="9" Mandatory="No"
+  <ItemRef ItemOID="IT.AE.AESTDY"  OrderNumber="10" Mandatory="No"
            MethodOID="MT.AE.AESTDY"/>
-  <!-- 物理文件映射：<def:leaf> 可位于 <ItemGroupDef> 内，也可作为 <MetaDataVersion> 子元素 -->
+  <!-- 数据集文件通过 def:ArchiveLocationID 关联到对应的 leaf。 -->
   <def:leaf ID="LF.AE" xlink:href="ae.xpt">
     <def:title>ae.xpt</def:title>
   </def:leaf>
 </ItemGroupDef>
-<!-- 注：对应变量 AEENDTC 的 def:CommentOID="COM.AE.AEENDTC" 应放在其 <ItemDef> 上，指向已有 <def:CommentDef> -->
+<!-- 示例仅展示部分列。AEENDTC 的 ItemDef 应通过 def:CommentOID 引用 COM.AE.AEENDTC。 -->
 ```
 
-> **提示**：`<def:Class Name="EVENTS"/>` 在 Define-XML 2.1 中应作为 `<ItemGroupDef>` 的**子元素**（替代 2.0 的属性写法）。数据集文件的 `<def:leaf>` 在 2.1 扩展模式与官方示例中可放在 `<ItemGroupDef>` 内部（也可与文档 `<def:leaf>` 同级放在 `<MetaDataVersion>` 下），通过 `ID` 与 `def:ArchiveLocationID="LF.AE"` 关联。
+> 此处仅示范 AE 的部分列和引用。`AESTDY` 的来源包括 `AE.AESTDTC` 与 `DM.RFSTDTC`。实交时按 AE 规范表保留全部 Req、Exp 列及适用的 Perm 列，按物理列序重新编号。`def:Class` 描述数据集类别，`def:ArchiveLocationID` 引用本例的 `LF.AE`。
 
 ### 3.3 `ItemDef`（涵盖 Collected、Derived 与挂 VLM 三类典型变量）
 
@@ -264,14 +274,16 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 ### 3.4 `def:ValueListDef` 与 `def:WhereClauseDef`（双场景示例：Findings 与 SUPP--）
 
+本例假设尿液葡萄糖只采集定性结果。`LBTESTCD=GLUC` 与 `LBSPEC=URINE` 两个条件应同时成立才使用 `CL.QUALRES`。血清、血浆的定量葡萄糖不进入此分支。若尿液也有定量检测，还须按研究实际记录的检测方法或类别进一步区分，并为其他分支另建值级定义。
+
 ```xml
-<!-- 场景 A：LB.LBORRES 按 LBTESTCD 区分数值检验与定性检验（避免用感染宿主抗体 HIV 演示 LB 边界） -->
+<!-- 场景 A：用 LBTESTCD 识别检项，定性尿糖分支还须满足 LBSPEC=URINE。 -->
 <def:ValueListDef OID="VL.LB.LBORRES">
   <ItemRef ItemOID="IT.LB.LBORRES.HGB" OrderNumber="1" Mandatory="No">
     <def:WhereClauseRef WhereClauseOID="WC.LB.LBTESTCD.HGB"/>
   </ItemRef>
-  <ItemRef ItemOID="IT.LB.LBORRES.GLUC" OrderNumber="2" Mandatory="No">
-    <def:WhereClauseRef WhereClauseOID="WC.LB.LBTESTCD.GLUC"/>
+  <ItemRef ItemOID="IT.LB.LBORRES.GLUC.URINE" OrderNumber="2" Mandatory="No">
+    <def:WhereClauseRef WhereClauseOID="WC.LB.LBTESTCD.GLUC.URINE"/>
   </ItemRef>
 </def:ValueListDef>
 
@@ -289,9 +301,12 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   </RangeCheck>
 </def:WhereClauseDef>
 
-<def:WhereClauseDef OID="WC.LB.LBTESTCD.GLUC">
+<def:WhereClauseDef OID="WC.LB.LBTESTCD.GLUC.URINE">
   <RangeCheck SoftHard="Soft" def:ItemOID="IT.LB.LBTESTCD" Comparator="EQ">
     <CheckValue>GLUC</CheckValue>
+  </RangeCheck>
+  <RangeCheck SoftHard="Soft" def:ItemOID="IT.LB.LBSPEC" Comparator="EQ">
+    <CheckValue>URINE</CheckValue>
   </RangeCheck>
 </def:WhereClauseDef>
 
@@ -301,7 +316,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   </RangeCheck>
 </def:WhereClauseDef>
 
-<!-- 值级 ItemDef（展示 SignificantDigits、CodeListRef 与独立 Origin；注：感染宿主抗体归 IS、Ag/Ab 联检归 MB） -->
+<!-- 值级 ItemDef 分别描述定量血红蛋白与定性尿糖。 -->
 <ItemDef OID="IT.LB.LBORRES.HGB" Name="HGB" DataType="float" Length="8" SignificantDigits="1">
   <Description>
     <TranslatedText xml:lang="en">Hemoglobin</TranslatedText>
@@ -309,9 +324,9 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   <def:Origin Type="Collected" Source="Vendor"/>
 </ItemDef>
 
-<ItemDef OID="IT.LB.LBORRES.GLUC" Name="GLUC" DataType="text" Length="20">
+<ItemDef OID="IT.LB.LBORRES.GLUC.URINE" Name="GLUC_URINE" DataType="text" Length="20">
   <Description>
-    <TranslatedText xml:lang="en">Urine Glucose</TranslatedText>
+    <TranslatedText xml:lang="en">Qualitative Urine Glucose</TranslatedText>
   </Description>
   <CodeListRef CodeListOID="CL.QUALRES"/>
   <def:Origin Type="Collected" Source="Vendor"/>
@@ -379,10 +394,10 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 <MethodDef OID="MT.AE.AESTDY" Name="Algorithm to derive AESTDY" Type="Computation">
   <Description>
     <TranslatedText xml:lang="en">
-      Study day relative to DM.RFSTDTC:
-      If AESTDTC &gt;= DM.RFSTDTC, then AESTDY = (AESTDTC - DM.RFSTDTC) + 1;
-      else AESTDY = AESTDTC - DM.RFSTDTC.
-      Set to null if AESTDTC is partial/missing or DM.RFSTDTC is missing.
+      Use the calendar date portions of AE.AESTDTC and DM.RFSTDTC. Ignore time of day.
+      If either date lacks a year, month or day, leave AESTDY null.
+      Otherwise subtract the reference date from the event start date in calendar days.
+      Add one to a nonnegative difference. Keep a negative difference unchanged.
     </TranslatedText>
   </Description>
 </MethodDef>
@@ -421,7 +436,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 ```
 
 > [!note] XML 特殊字符转义提醒
-> 在 `<TranslatedText>` 中写逻辑符号时，`>` / `<` / `&` **必须**转义为 `&gt;` / `&lt;` / `&amp;`，否则直接导致 `DD0001` 解析失败！
+> [XML 1.0 第 2.4 节](https://www.w3.org/TR/xml/#syntax) 规定，普通元素文本中的字面量 `<` 和 `&` 分别写作 `&lt;` 和 `&amp;`。普通 `>` 可以原样保留，也可写作 `&gt;`。若文本需要表示 `]]>`，其中的 `>` 必须转义，例如 `]]&gt;`。
 
 ### 3.7 数据集（`.xpt`）与 `define.xml` 必须 100% 一致的关键属性
 
@@ -481,7 +496,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 | **`SD1079`** | Warning | `Variable is in wrong order within domain` | **真错必改** | 检查是否把 `EPOCH` 或 `Perm` 变量直接拼在了数据集末尾。三大通用观察类按 **Identifiers → Topic → Qualifier → Timing** 及角色内模型顺序排列，其他域查对应规范表。同步更新 Define（见 [[04_变量角色与Core属性]]） |
 | **`SD1113`** | Error / Warning | `Missing Trial Elements (TE) dataset` | **真错必改** | 核对试验设计与接收方要求。应交而漏交时补建 `TE` 并与 `SE`/`TA` 核对 `ETCD`/`ELEMENT` |
 | 项目核查 | 依接收方要求 | Applicability of INDIC | 查提交要求 | 依据 IG 第 418 页 TS 假设 2 和接收方规则判断是否须提交 `INDIC`。需要提交但不适用时核对 `TSVALNF` 的使用条件。 |
-| **`DD0001`** | Error | `Define-XML schema/structure validation error` | **真错必改（红线）** | XML 非良构或违反 Define-XML 2.1 XSD（常见：未转义 `<`/`>`/`&`、标签未闭合、属性拼错、混入未声明 `nciodm:` 前缀、`def:leaf` 放错层级）。用 XML 编辑器按 XSD 验证修复后重跑 |
+| **`DD0001`** | Error | `Define-XML schema/structure validation error` | **真错必改（红线）** | XML 非良构或违反 Define-XML 2.1 XSD（常见：普通文本中未转义的字面量 `<` 或 `&`、标签未闭合、属性拼错、混入未声明 `nciodm:` 前缀、`def:leaf` 放错层级）。用 XML 编辑器按 XSD 验证修复后重跑 |
 | **`DD0024`** | Warning / Error | `Invalid Term in codelist '<Codelist Name>'` | **真错必改；偶见 IG-CT 限制冲突可解释** | 最常见：给 `DM.DTHFL`、`--BLFL`、`--PRESP` 等只允许 **`Y` 或空**的变量绑定了完整 `(NY)` 码表（含 `N`/`U`/`NA`）。应为该变量建立子集 Codelist（仅保留 `Y`）。若属 IG 与 P21 规则库对某枚举存在版本差，可在 cSDRG 说明 |
 | 结构与引用检查（编号以目标规则库为准） | Error / Warning | `Define-XML consistency / element occurrence mismatch` | **真错必改** | Define 元素出现次数/必需属性/交叉引用不一致（如 `ItemRef` 指向不存在的 `ItemOID`、重复 `OrderNumber`、缺失必需属性）。定位具体报错行，回到 Spec 修正并**重新生成** Define |
 
@@ -577,14 +592,16 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 
 | 变量 | `MethodDef` 标准英文写法示范 |
 |---|---|
-| `AE.AESTDY` | `Study day relative to DM.RFSTDTC: if AESTDTC >= DM.RFSTDTC then AESTDY = (AESTDTC - DM.RFSTDTC) + 1; else AESTDY = AESTDTC - DM.RFSTDTC. Set to null if AESTDTC is partial/missing or DM.RFSTDTC is missing.` |
+| `AE.AESTDY` | Use the calendar dates of AE.AESTDTC and DM.RFSTDTC, ignoring time of day. If either date lacks a year, month or day, leave AESTDY null. Otherwise subtract the reference date from the event start date in calendar days. Add one to a nonnegative difference. Keep a negative difference unchanged. |
 | `AE.EPOCH` | `Assigned by comparing AE.AESTDTC against subject element intervals in SE (SESTDTC/SEENDTC). Pre-study events prior to screening start have EPOCH left null. No date imputation is performed; ambiguous partial dates remain null.` |
-| `DM.RFXSTDTC` | `Earliest non-null exposure start date/time (EX.EXSTDTC) where EX.EXDOSE > 0 or EX.EXOCCUR = 'Y'. Null if subject received no study treatment.` |
+| `DM.RFXSTDTC` | Identify actual exposures to any study treatment, including administered placebo with EXDOSE equal to zero. Exclude missed and unadministered doses. Use EX.EXSTDTC for the earliest actual exposure. Leave RFXSTDTC null if no study treatment was received. Investigate incomplete dates before determining the first exposure. |
+
+**边界核对**　同日 08:00 发生事件、09:30 为研究参考起点，`AESTDY` 仍为 1。参考日只有年月时不推算研究日。第 1 日实际服用安慰剂、第 8 日首次服用活性药，`RFXSTDTC` 取第 1 日实际给药时间。不能靠剂量大于零筛选，也不依赖 EX 通常不用的 `--OCCUR`。参见 IG 第 41–42、63、105–107 页。
 
 四条硬要求：
 1. **写明源变量全称**：用 `域.变量`（如 `DM.RFSTDTC`、`EX.EXSTDTC`），不要只写含糊的“首剂日期”。
 2. **写明边界与缺失处理**：部分日期、空值、跨期、等于边界（`>=` vs `>`）必须明确。
-3. **XML 内合法转义**：`>=`、`<=`、`&` 分别写成 `&gt;=`、`&lt;=`、`&amp;`。
+3. **XML 文本转义**　在普通元素文本中，`<=` 写成 `&lt;=`，字面量 `&` 写成 `&amp;`。`>=` 和 `&gt;=` 都可以表示大于或等于。
 4. **与实际派生规则一致**：QC 比对不仅比对值，还要抽查 `MethodDef` 与实际算法是否一致。
 
 ---

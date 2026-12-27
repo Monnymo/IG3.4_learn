@@ -14,12 +14,12 @@
 11,MS,MSTEST,Name of Assessment,Char,40,(MSTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Verbatim name of the test or examination (<=40 chars). Examples: Minimum Inhibitory Concentration, Microbial Susceptibility, Diameter of the Zone of Inhibition."
 12,MS,MSAGENT,Agent Name,Char,60,,Record Qualifier,Exp,Vendor / Protocol,Standard,"Name of the agent for which resistance is tested (phenotypic or genotypic). Examples: Penicillin, Amoxicillin, Rifampicin, Sponsor Drug.（注：SDTMIG v3.4 原排印版 PDF p.253 误印为 Variable Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。）"
 13,MS,MSCONC,Agent Concentration,Num,8,,Variable Qualifier,Perm,Vendor / Protocol,Standard,Numeric concentration of agent listed in MSAGENT. 仅定性表型药敏使用；定量药敏（MIC/DIAZOINH）及基因型 NAAT 药敏留空。
-14,MS,MSCONCU,Agent Concentration Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / Protocol,Standard,"Units for value of agent concentration listed in MSCONC (e.g., mg/L, ug/mL, ug/dL)."
+14,MS,MSCONCU,Agent Concentration Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / Protocol,Standard,"Unit for MSCONC (e.g., mg/L). Under UNIT, 1 ug/mL is represented as 1 mg/L."
 15,MS,MSTSTDTL,"Measurement, Test or Examination Detail",Char,40,,Variable Qualifier,Perm,Assigned / Vendor,Standard,Further description of MSTESTCD and MSTEST.
 16,MS,MSCAT,Category,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a category of MSTEST values.
 17,MS,MSSCAT,Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a further categorization of MSCAT values.
 18,MS,MSORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / CRF,Standard,Result of the measurement or finding as originally received or collected (S/I/R 或 MIC/抑菌圈直径原值).
-19,MS,MSORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,"Unit for MSORRES (e.g., ug/mL, mg/L, mm)."
+19,MS,MSORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,"Unit for MSORRES (e.g., mg/L, mm)."
 20,MS,MSSTRESC,Result or Finding in Standard Format,Char,200,,Result Qualifier,Exp,Derived,Standard,"All findings copied or derived from MSORRES in standard format/units (e.g., NONE/NEG/NEGATIVE -> NEGATIVE). Numeric results also stored in MSSTRESN."
 21,MS,MSSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Used for continuous or numeric results in standard format; copied from MSSTRESC. 定性 S/I/R 或含 </>/<= 字符结果留空。
 22,MS,MSSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,"Standardized units used for MSSTRESC and MSSTRESN (e.g., mol/L, mg/L)."

@@ -39,8 +39,8 @@
 33,CM,CMSTDY,Study Day of Start of Medication,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的用药开始研究日（无第 0 天；部分日期不计算）。
 34,CM,CMENDY,Study Day of End of Medication,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的用药结束研究日（无第 0 天；部分日期不计算）。
 35,CM,CMDUR,Duration,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,CRF 直接收集的用药持续时间；不得由 CMSTDTC/CMENDTC 推算填入。
-36,CM,CMSTRF,Start Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"开始时间相对研究参考期（DM.RFSTDTC~RFENDTC）的前后关系；如 ""PRIOR"" 可转译至此；见 §4.4.7。"
-37,CM,CMENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"结束时间相对研究参考期的前后关系（如 ""PRIOR""、""ONGOING""、""CONTINUING""）；见 §4.4.7。"
+36,CM,CMSTRF,Start Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,相对整个研究参考期。确认开始于参考期前用 BEFORE。若只知早于筛选日，按该时点使用 CMSTRTPT 和 CMSTTPT。
+37,CM,CMENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,确认在参考期前结束用 BEFORE。已知在参考期前及期间均未结束可用 AFTER。仅知某次评估仍持续，用 CMENRTPT=ONGOING 和 CMENTPT。见 IG 第 43–45 页。
 37.1,CM,CMEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,CRF / Assigned,Additional (AG Example 2),"AG 官方 Example 2 中 cm.xpt 使用：回溯评估时间窗（如 ""-PT4H"" 表示检查前 4 小时）。"
 38,CM,CMSTRTPT,Start Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,开始时间相对参照时点（CMSTTPT）的前后关系；见 §4.4.7。
 39,CM,CMSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"CMSTRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2003-12-15""、""VISIT 1""）。"

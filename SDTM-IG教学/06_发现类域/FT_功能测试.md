@@ -159,7 +159,7 @@ updated: 2026-12-20
 | `FTTESTCD` / `FTTEST` | 按测试**独立发布**的 codelist | — | — | 见 CDISC CT 网页；遵循 QRS Naming Rules（如 `W250101`/`W2501-25 Foot Walk Time`、`SIXMW101`/`SIXMW1-Distance at 1 Minute`） |
 | `FTMETHOD` | `QRSMTHOD`（QRS Method） | `C158113` | Yes | 可扩展，**切勿写成旧称 `(FTMETHOD)`**；提交值须对齐锁定版 CDISC CT（参见 [[CT_肿瘤与疗效_TU_TR_RS]] 中同表说明） |
 | `FTPOS` | `POSITION` | `C71148` | Yes | `SUPINE`、`STANDING`、`SITTING`（默认一般不用，见 Assump 10） |
-| `FTORRESU` / `FTSTRESU` | `UNIT` | `C71620` | Yes | 如 `m`、`sec`、`count`（见 [[CT_通用_基础受控术语]]） |
+| `FTORRESU` / `FTSTRESU` | `UNIT` | `C71620` | Yes | 如 `m`、`s`（见 [[CT_通用_基础受控术语]]） |
 | `FTSTAT` | `ND` | `C66789` | No | 仅 `NOT DONE` 或空 |
 | `FTLOBXFL` / `FTBLFL` / `FTDRVFL` | `NY` | `C66742` | No | **变量级约束**：仅允许 `Y` 或空（严禁填 `N`） |
 | `EPOCH` | `EPOCH` | `C99079` | Yes | `SCREENING`、`RUN-IN`、`TREATMENT`、`FOLLOW-UP` |
@@ -243,10 +243,10 @@ updated: 2026-12-20
 
 | USUBJID | FTSEQ | FTCAT | FTTESTCD | FTTEST | FTORRES | FTORRESU | FTSTRESC | FTSTRESN | FTSTRESU | FTSTAT | FTREASND | FTREPNUM | FTLOBXFL | VISITNUM | VISIT | FTDTC | FTDY |
 |---|---:|---|---|---|---|---|---|---:|---|---|---|---:|---|---:|---|---|---:|
-| ABC-001-001 | 1 | 25 FOOT WALK | W250101 | W2501-25 Foot Walk Time | 5.2 | sec | 5.2 | 5.2 | sec | | | 1 | Y | 1 | BASELINE | 2024-02-28 | -2 |
-| ABC-001-001 | 2 | 25 FOOT WALK | W250101 | W2501-25 Foot Walk Time | 5.0 | sec | 5.0 | 5.0 | sec | | | 2 | Y | 1 | BASELINE | 2024-02-28 | -2 |
+| ABC-001-001 | 1 | 25 FOOT WALK | W250101 | W2501-25 Foot Walk Time | 5.2 | s | 5.2 | 5.2 | s | | | 1 | Y | 1 | BASELINE | 2024-02-28 | -2 |
+| ABC-001-001 | 2 | 25 FOOT WALK | W250101 | W2501-25 Foot Walk Time | 5.0 | s | 5.0 | 5.0 | s | | | 2 | Y | 1 | BASELINE | 2024-02-28 | -2 |
 | ABC-001-001 | 3 | 25 FOOT WALK | W25F0102 | W25F-More Than Two Attempts | N | | N | | | | | | Y | 1 | BASELINE | 2024-02-28 | -2 |
-| ABC-001-001 | 4 | 25 FOOT WALK | W250101 | W2501-25 Foot Walk Time | 4.8 | sec | 4.8 | 4.8 | sec | | | 1 | | 5 | WEEK 24 | 2024-08-16 | 169 |
+| ABC-001-001 | 4 | 25 FOOT WALK | W250101 | W2501-25 Foot Walk Time | 4.8 | s | 4.8 | 4.8 | s | | | 1 | | 5 | WEEK 24 | 2024-08-16 | 169 |
 | ABC-001-001 | 5 | 25 FOOT WALK | W250101 | W2501-25 Foot Walk Time | | | | | | NOT DONE | SUBJECT REFUSED | 2 | | 5 | WEEK 24 | 2024-08-16 | 169 |
 | ABC-001-001 | 6 | 25 FOOT WALK | W25F0102 | W25F-More Than Two Attempts | | | | | | NOT DONE | LOGICALLY SKIPPED | | | 5 | WEEK 24 | 2024-08-16 | 169 |
 
@@ -255,6 +255,8 @@ updated: 2026-12-20
 ### 6.3 历史示例和受控术语版本
 
 > 上文 `25 FOOT WALK`、`W250101` 属于历史示例写法。在 SDTM CT 2026-03-27 下，若确认量表和题项为 Timed 25-Foot Walk 对应的计时项，先将 `FTCAT`、`FTTESTCD`、`FTTEST` 分别映射为 `T25FW`、`T25FW101`、`T25FW1-Time to Complete 25-Foot Walk`（后两者均对应 C115817）。
+
+> 时间单位按 `UNIT` 映射。来源 `sec` 写作 `s`（C42535），如 5.2 秒记录为 5.2 s。计数项目应另核对单位。
 
 ---
 

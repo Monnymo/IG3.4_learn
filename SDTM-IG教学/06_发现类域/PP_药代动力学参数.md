@@ -215,6 +215,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 
 > [!warning] IG 3.4 原书 PP 章节排版勘误清单（千万别照抄！）
 > 1. **Example 1（p.273）**：Row 1/4 的 `PPSTRESU` 误印为大写 `H`（标准值为小写 `h`）。
+>    原例的 `Time of CMAX` 为历史写法。按 SDTM CT 2024-09-27 和 2026-03-27，`PPTESTCD=TMAX` 对应 `PPTEST=Time of CMAX Observation`（C70919）。
 > 2. **Example 2（p.274）**：表头误印 `PPRFID`（应为 `PPREFID`）和 `PPNOMDY`（v3.4 规范表无此变量）；且 Row 6–7 `PPSEQ` 重新从 `1、2` 编号（与 Row 1–2 冲突！）。
 > 3. **Example 3（p.275）**：Row 6 `VZFO` `PPORRES=256 L` 却误印 `PPSTRESC=256000`、`PPSTRESU=L`；Row 7 `CLFO` `PPORRES=20.2 L/hr` 却误印 `PPSTRESC=20200`、`PPSTRESU=L/h`（数值乘了 1000 但标准单位忘了换算为 mL！）。
 > 4. **Section 6.3.5.9.3 `PC-PP` 关联表（p.276–278）**：`PC` 表多印了 `PCBLFL`（PC 规范表无此列）；`PP` 表 Row 1–6 的 `PPTESTCD` 错列印成 `TMAX`/`CMAX`/`AUC`/`OTHER`；Method A Row 3 把 `PC` 的 `IDVAR` 误印成 `PPGRPID`（应为 `PCGRPID`）；Method B Row 13/26 把 `PP` 的 `RDOMAIN` 误印成 `PC`（应为 `PP`），Row 26 `IDVARVAL` 和 `RELID` 也错拷了 Day 1 的值。

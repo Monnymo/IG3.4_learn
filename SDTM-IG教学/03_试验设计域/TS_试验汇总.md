@@ -77,7 +77,7 @@ updated: 2026-12-20
 | Repeating | `Yes` | 多参数多行，同参数可多值 |
 | IsReferenceData | `Yes` | 非受试者级参考设计数据（无 `USUBJID`） |
 | Primary Keys | `STUDYID, TSPARMCD, TSSEQ` | 唯一主键；配对关系用 `TSGRPID` 表达 |
-| 是否有 `--SEQ` | **有 `TSSEQ`（`Req`，`Num`）** | 保证同一 `TSPARMCD` 内唯一（IG Example 1/4 按参数从 1 编号；全表递增亦不违规） |
+| 是否有 `--SEQ` | **有 `TSSEQ`（`Req`，`Num`）** | 同一研究的同一 `TSPARMCD` 内唯一。可按参数从 1 编号，分组时见第 6.2 节。 |
 | 排序要求 | **无强制顺序** | Assumption 3 明确说明对参数排列顺序无任何要求 |
 | 标准变量总数 | **11 个**（不含扩展长文本列 `TSVAL1..n`，超长文本按需追加） | **Req 5 / Exp 4 / Perm 2**；**Char 10 / Num 1**（仅 `TSSEQ` 为 Num） |
 | 域级版本号 | **已移除** | IG 3.4 Appendix E (§2.5) 移除了 v3.3 的域级版本号 |
@@ -150,13 +150,13 @@ updated: 2026-12-20
 
 ### 4.3 `TSVALCD` / `TSVCDREF` / `TSVCDVER` 外部编码三件套规则
 
-> **原例与校验版本**　IG 3.4 第 421 页 Example 1 第 43 行把 `ISO 8601` 放在 SSTDTC 的 TSVCDREF。第 6 节保留该示例写法。第 7 节和联合模拟研究按本次术语版本将日期写入 `TSVAL`，没有外部编码时留空 `TSVCDREF`。它未列入 2026-03-27 版 DICTNAM，FDA 2508.1 会报 CT2002。实施时按目标版本核对扩展依据。该警告与缺少 SSTDTC（SD2232）或日期格式错误（SD2247）分别处理。
+> **原例与术语版本**　IG 第 421 页 Example 1 的日期行用 `ISO 8601`，国家行用 `ISO 3166-1 Alpha-3`。这两种写法均未列入本例所用 SDTM CT 2026-03-27 的 `DICTNAM`。第 6.1 节用 ISO 8601 格式表示日期或时长，无外部编码时将 `TSVCDREF` 留空。国家仍填三字母代码，词典名用 `ISO 3166`。
 
 | 场景 | `TSVAL` | `TSVALCD` | `TSVCDREF` | `TSVCDVER` |
 |---|---|---|---|---|
 | 自由文本/纯数字（`TITLE`, `PLANSUB`, `ACTSUB`, `NARMS`, `OBJPRIM`, `RANDQT`） | 实际文本/数字 | **空** | **空** | **空** |
 | CDISC CT 响应项（`RANDOM`, `TBLIND`, `TCNTRL`, `INTMODEL`, `SEXPOP`, `TPHASE`, `TTYPE`, `STYPE`, `INTTYPE`） | 标准 Submission Value | NCI Term C-Code（如 `C49488`） | `CDISC CT` | CT 发布日期（如 `2021-12-17`） |
-| ISO 8601 日期/时长（`SSTDTC`, `SENDTC`, `DCUTDTC`, `AGEMIN`, `AGEMAX`, `LENGTH`） | 如 `2024-03-11`、`P18Y` | **空** | 本次实现留空，见第 6 节原例 | 空 |
+| ISO 8601 日期/时长（`SSTDTC`, `SENDTC`, `DCUTDTC`, `AGEMIN`, `AGEMAX`, `LENGTH`） | 如 `2024-03-11`、`P18Y` | **空** | 本例留空，见第 6.1 节 | 空 |
 | ISO 3166 国家（`FCNTRY`） | 如 `CHN`、`USA` | **空** | `ISO 3166` | 可空 |
 | 适应证/诊断组（`INDIC`, `TDIGRP`） | 疾病名称 | SNOMED CT Code | `SNOMED` | 如 `2021-09` |
 | 试验药物/对照药（`TRT`, `CURTRT`） | 药物名称 | FDA UNII Code（10 位） | `UNII` | 记录实际使用的 UNII 发布版本 |
@@ -184,39 +184,43 @@ updated: 2026-12-20
 
 ---
 
-## 6. 官方示例精粹（IG 3.4 Example 1, 3, 4）
+## 6. 依据 IG 3.4 示例改编的练习
 
-### 6.1 核心参数 + 版本声明 + `TSVALCD` 示范
+### 6.1 自编研究的核心参数和术语版本
+
+以下 `DEMO-TS` 为独立教学示例，研究编号、日期和版本均为自编。参考第 420–423 页的表格结构，按 SDTM CT 2026-03-27 选值。C15602 的提交值为 `PHASE III TRIAL`，显示名 `Phase III Trial` 不用作本版提交值。
 
 | STUDYID | DOMAIN | TSSEQ | TSGRPID | TSPARMCD | TSPARM | TSVAL | TSVALNF | TSVALCD | TSVCDREF | TSVCDVER |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ABC-001 | TS | 1 | | `SDTIGVER` | SDTM IG Version | 3.4 | | | | |
-| ABC-001 | TS | 1 | | `SDTMVER` | SDTM Version | 2.0 | | | | |
-| ABC-001 | TS | 1 | | `SSTDTC` | Study Start Date | 2024-01-15 | | | ISO 8601 | |
-| ABC-001 | TS | 1 | | `TITLE` | Trial Title | A Phase 3 Study of Drug A in Disease X | | | | |
-| ABC-001 | TS | 1 | | `NARMS` | Planned Number of Arms | 2 | | | | |
-| ABC-001 | TS | 1 | | `RANDOM` | Trial is Randomized | Y | | C49488 | CDISC CT | 2021-12-17 |
-| ABC-001 | TS | 1 | | `TBLIND` | Trial Blinding Schema | DOUBLE BLIND | | C15228 | CDISC CT | 2021-12-17 |
-| ABC-001 | TS | 1 | | `AGEMIN` | Planned Minimum Age of Subjects | P18Y | | | ISO 8601 | |
-| ABC-001 | TS | 1 | | `AGEMAX` | Planned Maximum Age of Subjects | | `PINF` | | | |
-| ABC-001 | TS | 1 | | `TPHASE` | Trial Phase Classification | Phase III Trial | | C15602 | CDISC CT | 2021-12-17 |
-| ABC-001 | TS | 1 | | `TTYPE` | Trial Type | EFFICACY | | C49666 | CDISC CT | 2021-12-17 |
-| ABC-001 | TS | 2 | | `TTYPE` | Trial Type | SAFETY | | C49667 | CDISC CT | 2021-12-17 |
-| ABC-001 | TS | 1 | | `FCNTRY` | Planned Country of Investigational Sites | CHN | | | ISO 3166-1 Alpha-3 | |
-| ABC-001 | TS | 2 | | `FCNTRY` | Planned Country of Investigational Sites | USA | | | ISO 3166-1 Alpha-3 | |
+| DEMO-TS | TS | 1 | | `SDTIGVER` | SDTM IG Version | 3.4 | | | | |
+| DEMO-TS | TS | 1 | | `SDTMVER` | SDTM Version | 2.0 | | | | |
+| DEMO-TS | TS | 1 | | `SSTDTC` | Study Start Date | 2024-01-15 | | |  | |
+| DEMO-TS | TS | 1 | | `TITLE` | Trial Title | A Phase 3 Study of Drug A in Disease X | | | | |
+| DEMO-TS | TS | 1 | | `NARMS` | Planned Number of Arms | 2 | | | | |
+| DEMO-TS | TS | 1 | | `RANDOM` | Trial is Randomized | Y | | C49488 | CDISC CT | 2026-03-27 |
+| DEMO-TS | TS | 1 | | `TBLIND` | Trial Blinding Schema | DOUBLE BLIND | | C15228 | CDISC CT | 2026-03-27 |
+| DEMO-TS | TS | 1 | | `AGEMIN` | Planned Minimum Age of Subjects | P18Y | | |  | |
+| DEMO-TS | TS | 1 | | `AGEMAX` | Planned Maximum Age of Subjects | | `PINF` | | | |
+| DEMO-TS | TS | 1 | | `TPHASE` | Trial Phase Classification | PHASE III TRIAL | | C15602 | CDISC CT | 2026-03-27 |
+| DEMO-TS | TS | 1 | | `TTYPE` | Trial Type | EFFICACY | | C49666 | CDISC CT | 2026-03-27 |
+| DEMO-TS | TS | 2 | | `TTYPE` | Trial Type | SAFETY | | C49667 | CDISC CT | 2026-03-27 |
+| DEMO-TS | TS | 1 | | `FCNTRY` | Planned Country of Investigational Sites | CHN | | | ISO 3166 | |
+| DEMO-TS | TS | 2 | | `FCNTRY` | Planned Country of Investigational Sites | USA | | | ISO 3166 | |
 
-### 6.2 `TSGRPID` 分组配对示范（摘自 IG 3.4 Assumption 13 & Example 4）
+### 6.2 用 `TSGRPID` 配对（据假设 13 和 Example 4 改编）
 
-当多个剂量方案或分阶段研究（如 Phase 1b/3）并存时，必须用 `TSGRPID` 绑定同一组参数：
+同一研究有多个给药方案时，可用 `TSGRPID` 标识每组相关记录。它是 Perm 变量。
 
 | TSSEQ | TSGRPID | TSPARMCD | TSPARM | TSVAL |
 |---:|---|---|---|---|
 | 1 | `DRUG X` | `DOSE` | Dose per Administration | 200 |
 | 1 | `DRUG X` | `DOSU` | Dose Units | mg |
 | 1 | `DRUG X` | `DOSFRQ` | Dosing Frequency | EVERY WEEK |
-| 1 | `DRUG Z` | `DOSE` | Dose per Administration | 10000 |
-| 1 | `DRUG Z` | `DOSU` | Dose Units | PFU |
-| 1 | `DRUG Z` | `DOSFRQ` | Dosing Frequency | EVERY 2 WEEKS |
+| 2 | `DRUG Z` | `DOSE` | Dose per Administration | 10000 |
+| 2 | `DRUG Z` | `DOSU` | Dose Units | PFU |
+| 2 | `DRUG Z` | `DOSFRQ` | Dosing Frequency | EVERY 2 WEEKS |
+
+> **原表与练习的区别**　第 423 页 Example 4 中两组的 `DOSE`、`DOSU`、`DOSFRQ` 均使用 `TSSEQ=1`。按第 417 页的唯一性定义，第二组在各参数内续编为 2。组号变化不重置序号。
 
 > [!note] IG 3.4 原文几处笔误勘误汇总
 > - **Assumption 16** 将主要终点参数代码误印为 `OUTMSPR`，正确 CT 代码为 **`OUTMSPRI`**（Example 1 正确）。
@@ -267,7 +271,7 @@ updated: 2026-12-20
 | **旧 `Appendix C1`** | 含 `Trial Summary Codes` | **已彻底移除**（改引外部 CT 与 TS Codetable） | 必须查最新 NCI EVS `C66738`/`C67152` 及监管 TCG |
 | **域级版本号** | `Version 3.2` | **已移除**（Appendix E §2.5） | Define-XML 不再声明域级版本号 |
 | **版本声明取值** | `SDTIGVER=3.3`、`SDTMVER=1.7` | **`SDTIGVER=3.4`、`SDTMVER=2.0`** | 适用时按接收方要求同步更新 `TSVAL`（§7.4.2 Assumption 2） |
-| **`TSSEQ` 定义** | 早期表述模糊 | 明确 *"ensure uniqueness within a parameter"* | 可按参数从 1 编号（与官方示例一致） |
+| **`TSSEQ` 定义** | 早期表述模糊 | 明确 *"ensure uniqueness within a parameter"* | 可按参数从 1 编号。第 6.2 节展示同一参数跨组时如何续编。 |
 | **`INDIC` 与 `TSGRPID`** | 说明较简略 | 明确健康受试者 PK 研究 `INDIC` 填 `TSVALNF=NA`；新增 Example 4 演示多阶段/多药 `TSGRPID` | 按新示例建模 |
 | **变量数与结构** | 11 个变量 | **11 个变量**（不含扩展 `TSVAL1..n`，超长文本按需追加），结构不变 | 物理结构兼容 |
 

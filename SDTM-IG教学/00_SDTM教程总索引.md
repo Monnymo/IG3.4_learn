@@ -290,7 +290,7 @@ CSV 使用 UTF-8 BOM 编码。在 Excel 导入时，代码、术语和标识符�
 | [CP_Variables_IG34.csv](11_Spec模板库/CP_Variables_IG34.csv) | [[CP_细胞表型发现]] | CP 62 标准变量（v3.4 全新域）+ `CPREPNUM` |
 | [VS_Variables_IG34.csv](11_Spec模板库/VS_Variables_IG34.csv) | [[VS_生命体征]] | VS 38 标准变量（含 `VSTOX`/`VSTOXGR`/`VSCLSIG`）+ 4 追加 |
 | [EG_Variables_IG34.csv](11_Spec模板库/EG_Variables_IG34.csv) | [[EG_心电图检查]] | EG 44 标准变量（含 `EGCLSIG`/`EGBEATNO`）+ 3 追加 |
-| [PE_Variables_IG34.csv](11_Spec模板库/PE_Variables_IG34.csv) | [[PE_体格检查]] | PE 30 标准变量（无 `PECLSIG`/`PEALL`） |
+| [PE_Variables_IG34.csv](11_Spec模板库/PE_Variables_IG34.csv) | [[PE_体格检查]] | PE 30 个规范表变量，另列可选 `PECLSIG` |
 | [VS_EG_PE_CodeLists_IG34.csv](11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv) | [[VS_生命体征]]、[[EG_心电图检查]]、[[PE_体格检查]] | **151 条**教学条目，涵盖 VS/EG/PE 高频 CT 和扩展示例（如 `O2FLOW`） |
 | [GF_Variables_IG34.csv](11_Spec模板库/GF_Variables_IG34.csv) | [[GF_基因组学发现]] | GF 57 标准变量（v3.4 全新域，替代 PGx `PF`） |
 | [IS_Variables_IG34.csv](11_Spec模板库/IS_Variables_IG34.csv) | [[IS_免疫原性样本评估]] | IS 54 标准变量（含 v3.4 新增 6 变量） |

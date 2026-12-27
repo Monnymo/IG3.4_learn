@@ -36,7 +36,7 @@
 30,SU,SUENDY,Study Day of End of Substance Use,Num,8,,Timing,Perm,Derived,Standard,SUENDTC 相对 DM.RFSTDTC 的研究日（整数，无第 0 天；部分日期不计算）。
 31,SU,SUDUR,Duration of Substance Use,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,CRF 直接收集的持续时间（ISO 8601 duration）；不得由起止日期推算。
 32,SU,SUSTRF,Start Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,开始相对研究参考期（RFSTDTC~RFENDTC）的前后关系；并非全部 STENRF 值均可用，见 §4.4.7。
-33,SU,SUENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"结束相对研究参考期的前后关系（如 ""PRIOR""、""ONGOING""）；见 §4.4.7。"
+33,SU,SUENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,确认在参考期前结束用 BEFORE。已知在参考期前及期间均未结束可用 AFTER。仅知某次评估仍持续，用 SUENRTPT=ONGOING 和 SUENTPT。见 IG 第 43–45 页。
 34,SU,SUSTRTPT,Start Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"开始相对参照时点（SUSTTPT）的前后关系（如 ""BEFORE""）；见 §4.4.7。"
 35,SU,SUSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"SUSTRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2006-01-01""、""VISIT 1""）。"
 36,SU,SUENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"结束相对参照时点（SUENTPT）的前后关系（如 ""ONGOING""）；见 §4.4.7。"

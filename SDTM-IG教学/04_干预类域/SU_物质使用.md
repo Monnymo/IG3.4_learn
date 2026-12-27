@@ -144,7 +144,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | 30 | `SUENDY` | Study Day of End of Substance Use | **Num** | — | Timing | Perm | Derived | 相对 `DM.RFSTDTC` 的结束研究日（无第 0 天）。 |
 | 31 | `SUDUR` | Duration of Substance Use | Char | `ISO 8601 duration` | Timing | Perm | CRF | CRF 直接收集的持续时间；不得由起止推算。 |
 | 32 | `SUSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对研究参考期（`RFSTDTC`~`RFENDTC`）的关系；见 §4.4.7。 |
-| 33 | `SUENRF` | End Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 结束相对研究参考期的关系（如 `"PRIOR"`、`"ONGOING"`）。 |
+| 33 | `SUENRF` | End Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 确认在参考期前结束用 BEFORE。已知在参考期前及期间均未结束可用 AFTER。仅知某次评估仍持续，用 SUENRTPT=ONGOING 和 SUENTPT。 |
 | 34 | `SUSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对参照时点（`SUSTTPT`）的关系；见 §4.4.7。 |
 | 35 | `SUSTTPT` | Start Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `SUSTRTPT` 指向的参照时点或 ISO 日期。 |
 | 36 | `SUENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 结束相对参照时点（`SUENTPT`）的关系；见 §4.4.7。 |
@@ -164,7 +164,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | `FREQ` (`C71113`) | `SUDOSFRQ` | **`QD`**（官方 Example 1 使用！）、`EVERY WEEK`、`BID` | 勿自造 `"PER DAY"` 替代 CT 词 **`QD`**，也勿误填非官方 Submission Value `QW`（若项目锁定 CT 无对应值再核实扩展） |
 | `FRM` (`C66726`) | `SUDOSFRM` | `LIQUID`、`POWDER`、`INJECTABLE` | PDF p.130 绑定 **`(FRM)`**，非自由文本 `*` |
 | `ROUTE` (`C66729`) | `SUROUTE` | `ORAL`、`INTRAVENOUS`、`RESPIRATORY (INHALATION)` | 吸烟途径勿简写 `INHALATION` |
-| `STENRF` (`C66728`) | `SUSTRF`/`SUENRF`/`SUSTRTPT`/`SUENRTPT` | `BEFORE`、`ONGOING`、`PRIOR`、`AFTER` | 并非全部值均可用于每个变量，见 IG §4.4.7 |
+| `STENRF` (`C66728`) | `SUSTRF`/`SUENRF`/`SUSTRTPT`/`SUENRTPT` | `BEFORE`、`DURING`、`AFTER`、`ONGOING` 等 | `PRIOR`、`CONTINUING` 是采集措辞，需按参照对象映射。`ONGOING` 仅用于 `SUENRTPT`，见第 4.4.7 节。 |
 
 ---
 

@@ -197,7 +197,7 @@ updated: 2026-12-20
 |---|---|---|---|
 | `DOMAIN` | 固定值 | 非可扩展 | `OE` |
 | `FOCID` | **`(OEFOCUS)`** | **非可扩展** | **`OD`**（右眼）、**`OS`**（左眼）、**`OU`**（双眼）——仅此 3 值 |
-| `OETESTCD` / `OETEST` | `(OETESTCD)` / `(OETEST)` | 可扩展（核对最新 CT） | `NUMLCOR` / `Number of Letters Correct`、`INTP` / `Interpretation`、`OEEXAM` / `Ophthalmic Examination`、`COLOR` / `Color`、`LENSSTAT` / `Lens Status`、`HYPERMIA` / `Hyperemia`、`CUPDISC` / `Cup-to-Disc Ratio`、`EDEMA` / `Edema`、`THICK` / `Thickness`、`EYDCOMGR` / `Eye Drop Comfort Grade` |
+| `OETESTCD` / `OETEST` | `(OETESTCD)` / `(OETEST)` | 可扩展（核对最新 CT） | `NUMLCOR` / `Number of Letters Correct`、`INTP` / `Interpretation`、`OEEXAM` / `Ophthalmic Examination`、`COLOR` / `Color`、`LENSSTAT` / `Lens Status`、`HYPERMIA` / `Hyperemia`、`CUPDISC` / `Cup to Disc Ratio`、`EDEMA` / `Edema`、`THICK` / `Thickness`、`EYDCOMGR` / `Eye Drop Comfort Grade` |
 | `OECAT` / `OESCAT` | `*` | 申办方/CT | `VISUAL ACUITY`、`CONTRAST SENSITIVITY`、`OCULAR COMFORT`；`HIGH CONTRAST` / `LOW CONTRAST` |
 | `OEORRESU` / `OESTRESU` | `(UNIT)` | 可扩展 | `mm`、`um`、`mmHg`、`RATIO` |
 | `OENRIND` | `(NRIND)` | 可扩展 | `NORMAL`、`ABNORMAL`、`HIGH`、`LOW` |
@@ -271,6 +271,8 @@ updated: 2026-12-20
 | 6 | OS | 6 | HYPERMIA | Hyperemia | ABSENT | | ABSENT | | | CONJUNCTIVA | LEFT | OPHTHALMOSCOPY | INVESTIGATOR | |
 | 7 | OD | 7 | CUPDISC | Cup-to-Disc Ratio | 0.5 | RATIO | 0.5 | 0.5 | RATIO | OPTIC DISC | RIGHT | OPHTHALMOSCOPY | INVESTIGATOR | |
 | 8 | OS | 8 | CUPDISC | Cup-to-Disc Ratio | 0.6 | RATIO | 0.6 | 0.6 | RATIO | OPTIC DISC | LEFT | OPHTHALMOSCOPY | INVESTIGATOR | |
+
+> **检项名称映射**　第 7、8 行保留原例的 `Cup-to-Disc Ratio`。按 SDTM CT 2024-09-27 和 2026-03-27，`OETESTCD=CUPDISC` 对应 `OETEST=Cup to Disc Ratio`（C120714）。
 
 **`suppoe.xpt`**
 

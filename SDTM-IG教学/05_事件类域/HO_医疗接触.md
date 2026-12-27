@@ -97,8 +97,8 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 |---|---|---|---|---|---|
 | `HOMODIFY` | `Modified Reported Term` | Char | Synonym Qualifier | `HODECOD` 的 CDISC Notes 直接提及（`HOTERM or HOMODIFY`） | `HOTERM` 之后、`HODECOD` 之前 |
 
-> [!danger] HO 通常**不使用**的 20 个 Events 类限定词（Assumption 5，v3.4 勘误）
-> `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--BODSYS`, `--LOC`, `--SEV`, `--TOX`, `--TOXGR`, `--PATT`, `--CONTRT`（注：原文 p.169 列出 20 个词干，严禁给 HO 加 `HOSER`、`HOSEV`、`HOBODSYS`、`HOLOC` 等变量）。
+> [!note] HO 通常不用的限定词。第 23 页第 4.1.5 节允许在有充分依据时使用。
+> `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--BODSYS`, `--LOC`, `--SEV`, `--TOX`, `--TOXGR`, `--PATT`, `--CONTRT`。
 
 ---
 
@@ -188,7 +188,7 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 | **2** | 地点与日期语义 | `HOTERM` 通常描述医疗接触的**地点/场所**（例如 `"HOSPITAL"` 而非 `"HOSPITALIZATION"`）。`HOSTDTC` 应表示开始或入院日期，`HOENDTC` 表示结束或出院日期。 |
 | **3** | 原因进 `SUPPHO` | 收集到接触原因时使用以下补充限定词：<br>• **3a**：`QNAM = "HOINDC"` 表示医学指征/疾病原因（如卒中）；`--INDC` 属 Interventions 类，不是 `HO` 标准变量。<br>• **3b**：`QNAM = "HOREAS"` 表示非医学原因（如年度体检、康复）。 |
 | **4** | 机构名称进 `SUPPHO` | 收集到医疗机构或提供者名称时，使用 `QNAM = "HONAM"`。`--NAM` 属 Findings 类，不是 `HO` 标准变量。 |
-| **5** | 禁用限定词（v3.4 勘误） | 可按需添加任意 Identifier、Timing 或 **Events** 类限定词，但以下限定词通常不应使用：`--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--BODSYS`, `--LOC`, `--SEV`, `--TOX`, `--TOXGR`, `--PATT`, `--CONTRT`。 |
+| **5** | 通常不用的限定词 | 可按需添加任意 Identifier、Timing 或 **Events** 类限定词，但以下限定词通常不应使用：`--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--BODSYS`, `--LOC`, `--SEV`, `--TOX`, `--TOXGR`, `--PATT`, `--CONTRT`。 |
 
 ---
 
@@ -323,7 +323,7 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 | 类别 | 典型错误 | 正确做法 |
 |---|---|---|
 | **Topic** | `HOTERM` 写成疾病原因（`PNEUMONIA`）或动作（`HOSPITALIZATION`） | `HOTERM` 写地点/场所（`HOSPITAL`、`ICU`）；原因进 `SUPPHO.HOINDC` |
-| **结构** | 在 `HO` 主表直接添加 `HOINDC`、`HOREAS`、`HONAM`、`HOSEV`、`HOSER` | `HOINDC`/`HOREAS`/`HONAM` 必须放 **`SUPPHO`**；`HOSEV`/`HOSER` 禁用 |
+| **结构** | 仅凭主表未列就将医疗接触补充信息和通常不用的 Events 变量作同一处理 | `HOINDC`、`HOREAS`、`HONAM` 按假设 3–4 作为补充信息处理。`HOSEV`、`HOSER` 属假设 5 所列通常不用的变量，需逐项说明适用依据。 |
 | **粒度** | 多次住院合并一行，或转科未拆分 | 每次接触各占一行，用 `HOSEQ` 区分（必要时 `HOGRPID` 串联） |
 | **日期** | `HOSTDTC` 为空（`Exp` 变量）或误将收集日 `HODTC` 当入院日 | `HOSTDTC` 填入院日；`HODTC` 填收集日 |
 | **时长** | 已有起止日期却重复填 `HODUR`，或 `HODUR` 与起止天数冲突 | `HODUR` 仅在 CRF 直接收集且无法由起止日期推导时使用 |
@@ -364,7 +364,7 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 | 内容 | PDF 页码 |
 |---|---|
 | HO 变量规范表（Specification，28 变量） | 167–169 |
-| HO Assumptions 1–5（`HOINDC`/`HOREAS`/`HONAM` 与 Events 禁用限定词） | 169 |
+| HO Assumptions 1–5（`HOINDC`/`HOREAS`/`HONAM` 与 Events 通常不用的限定词） | 169 |
 | Example 1（自由文本接触、`HODUR`、`suppho.xpt`） | 169–170 |
 | Example 2（初/再住院、ICU 时分精度、`ONGOING`、`suppho.xpt`） | 170–171 |
 | 相对时间点规则（Section 4.4.7 `--STRTPT`/`--ENRTPT`） | 43–45 |

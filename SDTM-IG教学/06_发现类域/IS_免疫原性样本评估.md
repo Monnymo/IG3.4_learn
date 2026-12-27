@@ -79,13 +79,13 @@ related:
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | ADA 分层测试与疫苗多抗原常为同访视多行 |
 | IsReferenceData | `No` | 受试者级数据 |
-| Primary Keys | `STUDYID`, `USUBJID`, `ISTESTCD`, `ISBDAGNT`, **`ISMSCBCE`**（原文 Section 3.2.1 笔误写作 `ISSCMBCL`）, `ISTSTOPO`, `VISITNUM` | 对齐 IG 3.4 Section 3.2.1；**务必勘误 `ISSCMBCL` → `ISMSCBCE`** |
+| 参考键（示例） | `STUDYID`, `USUBJID`, `ISTESTCD`, `ISBDAGNT`, **`ISMSCBCE`**（原文 Section 3.2.1 笔误写作 `ISSCMBCL`）, `ISTSTOPO`, `VISITNUM` | 实际键按记录粒度确定。只有适用并参与区分记录时，才将 `ISMSCBCE` 列入键。 |
 | 是否有 `--SEQ` | **有**，`ISSEQ`（Req） | 同一 `USUBJID` 内唯一，不强制从 1 连续递增（可为任意有效数值） |
 | 配套数据集 | `SUPPIS`（`suppis.xpt`）、`OI`（非宿主生物）、`RELREC` | 如混合过敏原组分可拆入 `SUPPIS`（Ex 11 历史表头写作 `ISMIXCOP`，实施须用唯一 `QNAM` 如 `ISMIX1..4`） |
 | 标准变量总数 | **54 个** | **Req 6 / Exp 13 / Perm 35**；**Char 43 / Num 11**（`ISSEQ`、`ISSTRESN`、`ISSTNRLO`、`ISSTNRHI`、`ISLLOQ`、`VISITNUM`、`VISITDY`、`TAETORD`、`ISDY`、`ISENDY`、`ISTPTNUM` 为 Num） |
 
 > [!warning] 官方 Key 笔误与实际唯一键提醒
-> 1. `SDTMIG_v3.4.pdf` Section 3.2.1（及 `ALL_Datasets_IG34.csv`）的 IS Primary Keys 印作 `ISSCMBCL`，但 IS 规范表里的真实变量名是 **`ISMSCBCE`**（Molecule Secreted by Cells）。写 Define-XML 时必须填 `ISMSCBCE`！
+> 1. 第 18 页第 3.2.1 节示例键印作 `ISSCMBCL`。第 229 页规范表、`ALL_Datasets_IG34.csv` 和 `IS_Variables_IG34.csv` 均为 `ISMSCBCE`（Molecule Secreted by Cells，Perm）。按检测内容选列，核验实际键的唯一性后在 Define-XML 中描述。
 > 2. 同一访视内若出现不同刺激条件（`ISTSTCND`/`ISCNDAGT`）、不同细节（`ISTSTDTL`，如 Ex 10 `STAINING PATTERN` / Ex 11 `RAST SCORE`）、不同时间点（`ISTPTNUM`）或不同组（`ISGRPID`，如 Ex 10 的 `1a`/`1b`），需在 Define-XML / cSDRG 说明扩展业务唯一键。
 
 ---
@@ -230,7 +230,7 @@ related:
 
 | 原文位置 | 原文笔误 | 实际提交修正 |
 |---|---|---|
-| Section 3.2.1 Primary Keys (`ALL_Datasets_IG34.csv`) | `ISSCMBCL` | 规范表正确变量名为 **`ISMSCBCE`** |
+| 第 18 页第 3.2.1 节示例键 | `ISSCMBCL` | 规范表和当前两份 CSV 均为 `ISMSCBCE` |
 | Example 5 Row 6–7 (p.236) | `STUDYID` 误印为 `RSC1230` | 应为 **`RSV1230`** |
 | Example 5 Row 3–7 (p.236) & Example 10 Row 6–11 (p.240) | `ISSEQ` 在同一 `USUBJID` 内重置回 `1` | 实际提交 `ISSEQ` 必须在同一受试者内唯一（**不强制从 1 连续递增**；不同 `USUBJID` 可各自重复编号） |
 | Example 11 Row 2–9 (p.241) | 成对行的 `ISSEQ` 重复（`2,2,3,3,4,4,5,5`） | 实际提交必须每行唯一编号（如 `1..9`，不必强制连续） |
@@ -395,8 +395,8 @@ related:
 > [!question]- 题 6：混合动物过敏原检测（包含狗、猫、马、牛皮屑），`ISBDAGNT` 应按什么格式填写？单个成分放在哪里？
 > `ISBDAGNT` 填 **`"ANIMAL MIX ANTIGENS, MULTIPLE"`**（格式 `"XXX, Multiple"`，Assumption 7b）；单个成分拆分放入 **`SUPPIS`**（PDF p.241 原例表头历史注写作 `ISMIXCOP` 且 `IDVAR="ISBDAGNT"`；实施时**仅在本例**可用 `IDVAR="ISSEQ"`，勿推广为全部 `SUPPIS` 固定用 `ISSEQ`，且 4 组分须使用唯一 `QNAM` 如 `ISMIX1..4` 及各自 `QLABEL`）。
 
-> [!question]- 题 7：IS 域在 IG 3.4 Section 3.2.1（及 `ALL_Datasets_IG34.csv`）的 Primary Keys 里印了一个拼错的变量名，是哪一个？正确名是什么？
-> 印错为 **`ISSCMBCL`**，IS 规范表里的正确变量名是 **`ISMSCBCE`**（Molecule Secreted by Cells）。
+> [!question]- 题 7：第 18 页 IS 示例键与第 229 页规范表的拼写有何不同？当前 CSV 用哪一个？研究是否都要使用这个键？
+> 第 18 页印作 `ISSCMBCL`。规范表和两份 CSV 使用 `ISMSCBCE`。该变量为 Perm，按检测内容选用。实际键应能唯一标识记录。
 
 > [!question]- 题 8：在 T 细胞 ELISpot（Example 7）中，“用 `RSV-EPITOPE B` 刺激 PBMC 后分泌 `INTERFERON GAMMA` 的细胞数”，`RSV-EPITOPE B` 应填 `ISBDAGNT` 还是 `ISCNDAGT`？
 > 填 **`ISCNDAGT`**（并配套 `ISTSTCND = "WITH STIMULATING AGENT"`），而 `INTERFERON GAMMA` 填 **`ISMSCBCE`**。`ISBDAGNT` 仅用于与 `ISTEST` 实体形成结合关系的靶抗原/分子。

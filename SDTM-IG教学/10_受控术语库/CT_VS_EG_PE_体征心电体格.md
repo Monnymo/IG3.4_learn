@@ -267,7 +267,7 @@ updated: 2026-12-20
 
 - **`EG` 常用 `(UNIT)` (`C71620`)**：`ms`（毫秒，间期标准，`msec` 仅同义词）、`s`（秒，`sec` 仅同义词，换算 `ms = s × 1000`）、`beats/min`（次/分）、`deg`（度，电轴）、`mV`（毫伏，波幅）。
 - **`(ND)` (`C66789`, 封闭)**：`NOT DONE`。
-- **`(NY)` (`C66742`, 封闭)**：`Y` / `N`（注意：`*LOBXFL`/`*BLFL`/`*DRVFL` **只许 `Y` 或空**；`VSCLSIG`/`EGCLSIG` 允许 `Y`/`N`/空）。
+- **`(NY)` (`C66742`, 封闭)**：`Y` / `N`（注意：`*LOBXFL`/`*BLFL`/`*DRVFL` **只许 `Y` 或空**；`VSCLSIG`/`EGCLSIG`/`PECLSIG` 允许 `Y`/`N`/空）。
 - **`(EVAL)` (`C78735`)**：`INVESTIGATOR`、`PRINCIPAL INVESTIGATOR`、`CARDIOLOGIST`、`ADJUDICATION COMMITTEE`、`VENDOR`。
 - **`(MEDEVAL)` (`C96777`)**：`RADIOLOGIST 1`、`RADIOLOGIST 2` 等。
 - **`(EPOCH)` (`C99079`)**：`SCREENING`、`RUN-IN`、`TREATMENT`、`FOLLOW-UP`。

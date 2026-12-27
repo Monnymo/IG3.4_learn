@@ -266,7 +266,7 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 | 变量元数据检查点（`EGBEATNO` Role 与 IG 3.4 不符；具体规则号以目标 P21 规则库为准） | 沿用 v3.3 写成 Variable Qualifier | v3.4 须改为 **`Identifier`** |
 | `EGCLSIG` 放 `SUPPEG` 或填 `YES`/`NO` | 沿用 v3.3 旧做法或未控 CT | 迁入标准列 `EG.EGCLSIG`，仅取 `Y`/`N`/空 |
 | 派生 QTc 未标 `EGDRVFL = Y` 或误填 `EGORRES` | 混淆厂商返回与申办方派生 | 申办方算：`EGDRVFL=Y`、`EGORRES` 空；厂商给：`EGORRES` 填、`EGDRVFL` 空 |
-| 只改 `EGSTRESU = msec` 没把 `0.15` 乘 1000 | 单位换算漏乘系数 | 同步更新 `EGSTRESC`/`EGSTRESN` 为 `150` |
+| 将 0.15 s 的单位改为 ms 却保留原数值 | 漏乘 1000 | 标准结果同步填 `EGSTRESC=150`、`EGSTRESN=150` 和 `EGSTRESU=ms` |
 | 混淆 `EGTESTCD` 与 `HETESTCD` | Holter 测项填进常规码表 | 按数据类型严格分套表 |
 | `EGSTRESC` 遗漏 `(NORMABNM)` 绑定 | Define-XML 未挂 `C101834` | VLM 中将 `INTP` 的 `EGSTRESC` 挂 `NORMABNM`（`C101834`） |
 

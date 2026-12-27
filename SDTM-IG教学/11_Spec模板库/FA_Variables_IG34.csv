@@ -27,7 +27,7 @@
 23,FA,FAEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Assigned,Standard,"Role of the person who provided the evaluation. Used only for results that are subjective (e.g., assigned by a person or a group). Should be null for collected or derived data. Examples: ""INVESTIGATOR"", ""ADJUDICATION COMMITTEE"", ""VENDOR""."
 23.1,FA,FAEVALID,Evaluator Identifier,Char,40,*,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 6 / Sec 6.4.1),Sec 6.4.1 Points to Consider（p.363）明确提及：若存在多个评估者意见，FA 可使用 FAEVALID 区分不同评估者身份（如 RADIOLOGIST 1/2）。
 24,FA,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,"1. Clinical encounter number. 2. Numeric version of VISIT, used for sorting. 已纳入 FA 官方 Keys（p.19）。"
-25,FA,VISIT,Visit Name,Char,40,*,Timing,Perm,Assigned / CRF,Standard,1. Protocol-defined description of clinical encounter. 2. May be used in addition to VISITNUM and/or VISITDY.
+25,FA,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,1. Protocol-defined description of clinical encounter. 2. May be used in addition to VISITNUM and/or VISITDY.
 26,FA,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,Planned study day of the visit based upon RFSTDTC in Demographics.
 27,FA,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Number that gives the planned order of the element within the arm.
 28,FA,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"Epoch associated with the date/time of the observation. Examples: ""SCREENING"", ""TREATMENT"", ""FOLLOW-UP""."

@@ -127,7 +127,7 @@ updated: 2026-12-20
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
 | 15 | `NVORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始结果（字符型） |
-| 16 | `NVORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位（如 `msec`、`uV`、`RATIO`） |
+| 16 | `NVORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位（如 `ms`、`uV`、`RATIO`） |
 | 17 | `NVSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；规范表 CT 列为空 |
 | 18 | `NVSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 标准化数值；定性结果（如 `INTP=ABNORMAL`）留空 |
 | 19 | `NVSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位 |
@@ -177,7 +177,7 @@ updated: 2026-12-20
 | `DOMAIN` | 固定值 | `NV` |
 | `NVTESTCD` / `NVTEST` | `(NVTESTCD)` / `(NVTEST)` | `SUVR` / `Standard Uptake Value Ratio`、`N75LAT` / `N75 Latency`、`P100LAT` / `P100 Latency`、`N145LAT` / `N145 Latency`、`P100AMP` / `P100 Amplitude`、`INTP` / `Interpretation` |
 | `NVCAT` | 自由文本（无绑定 CT） | `VISUAL EVOKED POTENTIAL` |
-| `NVORRESU` / `NVSTRESU` | `(UNIT)` | `RATIO`、`msec`、`uV` |
+| `NVORRESU` / `NVSTRESU` | `(UNIT)` | `RATIO`、`ms`、`uV` |
 | `NVLOC` | `(LOC)` | `BRAIN`、`EYE`、`PRECUNEUS`、`CINGULATE CORTEX` |
 | `NVLAT` | `(LAT)` | `RIGHT`、`LEFT`、`BILATERAL` |
 | `NVDIR` | `(DIR)` | `ANTERIOR`、`LOWER`、`PROXIMAL`、`POSTERIOR` |
@@ -256,6 +256,8 @@ updated: 2026-12-20
 | 8 | OS | 8 | 2 | N145LAT | N145 Latency | 160 | msec | 160 | 160 | msec | 115.65 | 157.65 | ABNORMAL | LEFT |
 | 9 | OS | 9 | 2 | P100AMP | P100 Amplitude | 4.37 | uV | 4.37 | 4.37 | uV | 4.78 | 12.7 | ABNORMAL | LEFT |
 | 10 | OS | 10 | 2 | INTP | Interpretation | ABNORMAL | | ABNORMAL | | | | | | LEFT |
+
+> **单位映射**　原例潜伏期的 `msec` 在 SDTM CT 2024-09-27 和 2026-03-27 的 `UNIT` 中对应 `ms`（C41140）。第 1–3、6–8 行的 `NVORRESU` 和 `NVSTRESU` 用 `ms`，数值保持不变。
 
 > **关键看点**：① VEP 尽管刺激眼睛，但记录在 `NV` 且 `NVMETHOD="EEG"`；② `FOCID="OD"/"OS"` 与 `NVLAT="RIGHT"/"LEFT"` 配合区分左右眼；③ 各成分与总体判读 `INTP` 用 `NVGRPID=1/2` 串联；④ `INTP` 行 `NVSTRESN` 与参考范围列全部为空。
 

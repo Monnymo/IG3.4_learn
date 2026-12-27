@@ -47,7 +47,7 @@ updated: 2026-12-20
 | 整份体格检查合并为一条结论（`PETESTCD = PHYSEXAM`） | 血常规、生化、尿常规 → [[LB_实验室检查]] |
 | 同一体系统内多处异常（拆多行，用 `PESPID` 区分） | 心电图测量与判读 → [[EG_心电图检查]] |
 | 异常的部位（`PELOC`）、侧别（`PELAT`）、手法（`PEMETHOD`） | 治疗靶器官专项检查 → [[OE_眼科检查]] / [[CV_心血管系统发现]] / [[NV_神经系统发现]] / [[RE_呼吸系统发现]] / [[RP_生殖系统发现]] |
-| | 临床意义判断（**PE 无标准 `PECLSIG` 变量！**） → **`SUPPPE`**（`QNAM = PECLSIG`） |
+| 对具体体检结果采集的临床意义判断（可追加 `PECLSIG`） | 额外评价者的独立归因按第 4.5.4 节判断是否使用 `SUPPPE` |
 | | 入组前既往疾病/基线后达标 AE（采用 CDASH 路线时） → [[MH_病史]] / [[AE_不良事件]] |
 
 ---
@@ -65,19 +65,19 @@ updated: 2026-12-20
 | Repeating | `Yes` | 同一受试者多行 |
 | IsReferenceData | `No` | 受试者级数据 |
 | Primary Keys | `STUDYID, USUBJID, PETESTCD, VISITNUM` | IG §3.2.1（p.19）官方 Keys；同访视同体系统多条异常可用 `PESPID`/`PESEQ` 唯一区分 |
-| 配套数据集 | `SUPPPE`（`supppe.xpt`） | 存 `PECLSIG` 等非标补充字段 |
+| 配套数据集 | `SUPPPE`（`supppe.xpt`） | 存放必要的非标准补充信息或额外归因 |
 | 标准变量总数 | **30 个** | **Req 6 / Exp 4 / Perm 20**；**Char 25 / Num 5**（`PESEQ, VISITNUM, VISITDY, TAETORD, PEDY`） |
 
-> [!warning] PE 没有 `PECLSIG` 也没有 `PEALL`！
-> 逐字核对 IG 3.4 `PE` 规范表（PDF p.316–317）：
-> - **`PECLSIG` 不是 PE 标准变量**（VS 和 EG 有 `--CLSIG`，但 PE 规范表未纳入）。若 CRF 收集了体格检查临床意义，应放入 **`SUPPPE`**（`QNAM = PECLSIG`、`QLABEL = Clinically Significant`、`QVAL = Y/N`、`IDVAR = PESEQ`）。
+> [!note] 区分 PE 规范表和可追加的通用变量
+> 第 316–317 页列出 30 个规范表变量。PE 假设 3 允许按需追加 Findings 限定词。
+> - 根据第 57 页第 4.5.5 节，若在 PE 记录了体检结果并采集了对应的临床意义判断，可将 `PECLSIG` 加在该结果所在行。它沿用 Findings 的 `--CLSIG` 定义。
 > - **`PEALL` 不是 PE 标准变量**。若整份体格检查合并为一条记录提交，IG 原文规定使用 **`PETESTCD = "PHYSEXAM"`**、**`PETEST = "Physical Examination"`**。
 
 ---
 
 ## 3. 30 个标准变量全量规范表（Variables Spec 直接抄）
 
-> Excel 直接复制粘贴：[PE_Variables_IG34.csv](../11_Spec模板库/PE_Variables_IG34.csv)（UTF-8 with BOM，30 标准变量）。
+> Excel 直接复制粘贴：[PE_Variables_IG34.csv](../11_Spec模板库/PE_Variables_IG34.csv)（UTF-8 with BOM，30 个规范表变量和 1 个按需追加的 `PECLSIG`）。
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 核实细则 |
 |---:|---|---|---|---|---|---|---|---|
@@ -152,11 +152,11 @@ updated: 2026-12-20
 
 ---
 
-## 7. 采集临床意义时的 SUPPPE 映射
+## 7. 采集临床意义时如何填写 PECLSIG
 
-**`SUPPPE` 临床意义映射模板（当 CRF 采集了 `PECLSIG` 时）**：
-- `STUDYID`、`RDOMAIN = "PE"`、`USUBJID`、`IDVAR = "PESEQ"`、`IDVARVAL` 取 `PESEQ` 的字符表示
-- `QNAM = "PECLSIG"`、`QLABEL = "Clinically Significant"`、`QVAL = "Y"` 或 `"N"`、`QORIG = "Collected"`
+**示例**　检查者报告心脏听诊异常，并明确判断该异常无临床意义。
+- 在同一条 PE 记录中保留检查所见，填 `PECLSIG=N`。如果只报告异常而未评价临床意义，就没有依据填 Y 或 N。
+- 本模板将 `PECLSIG` 作为可选的 Record Qualifier，使用 `NY` 的 Y/N 子集。使用时在 Define-XML 描述采集来源，按所选列重编号。若研究未涉及该项，则不选该列。
 
 ---
 
@@ -168,7 +168,7 @@ updated: 2026-12-20
 | [[VS_生命体征]] | 身高/体重/血压/体温/脉搏均在 VS，不出现在 PE。 |
 | [[MH_病史]] / [[AE_不良事件]] | 如采用 **CDASH Best Practice** 路线，确认异常在 MH/AE 中无遗漏；如双报，用 [[RELREC_记录关系]] 关联避免重复计数。 |
 | [[PR_操作与程序]] | 采用 CDASH Best Practice 时，体检是否完成与日期在 `PR`（`PRTRT = PHYSICAL EXAMINATION`）。 |
-| [[SUPP_补充限定]]（`SUPPPE`） | `PECLSIG`、`IDVAR = PESEQ`、`IDVARVAL` 须存在于 `PE.PESEQ`。 |
+| [[SUPP_补充限定]]（`SUPPPE`） | 仅对确需补充的非标准信息或额外归因建记录。按单行挂接时以 `IDVAR=PESEQ` 和相应的 `IDVARVAL` 指向父记录。 |
 | 专项系统域 | 心血管 [[CV_心血管系统发现]]、眼科 [[OE_眼科检查]]、呼吸 [[RE_呼吸系统发现]]、神经 [[NV_神经系统发现]] 等不混入 PE。 |
 
 ---
@@ -182,12 +182,12 @@ updated: 2026-12-20
 | `PEORRES` 空但 `PESTRESC` 非空 | 违背 IG 硬规则 | 两者同步置空 |
 | 正常写成 `WNL`/`NEGATIVE`/`未见异常` | 不符合 IG Notes | 固定统一填 **`NORMAL`** |
 | `PESTAT = NOT DONE` 仍有结果或填 `NORMAL` | 逻辑矛盾 | 未查时 `PEORRES`/`PESTRESC` 必空 |
-| `PE` 里强行添加 `PECLSIG` 或 `PEALL` 列 | 误以为是标准变量 | `PECLSIG` 移入 `SUPPPE`；合并一行用 `PETESTCD = PHYSEXAM` |
+| 从异常结论自动推断 `PECLSIG=Y`，或新增 `PEALL` 列 | 混淆异常与临床意义，或混淆检项代码与变量名 | 按实际采集填写 `PECLSIG`。整份体检结果合并为一条记录时使用 `PETESTCD=PHYSEXAM`。 |
 | `PELOC` 写 `LEFT ARM` | 未拆侧别 | 拆为 `PELOC = ARM` + `PELAT = LEFT` |
 | 变量元数据检查点（`PELAT` Role 误写；具体规则号以目标 P21 规则库为准） | 误照抄 VS 的 Role | PE 中 `PELAT` Role 为 **`Variable Qualifier`** |
 
 **cSDRG 说明模板（`PE` 路线声明）**：
-> *"Physical examination data were collected by body system and submitted in the PE domain per SDTMIG v3.4 Section 6.3.8. Clinical significance assessments collected on the CRF were stored in SUPPPE (QNAM='PECLSIG'). Sponsor-defined PETESTCD/PETEST terms are documented in Define-XML."*
+> *Physical examination findings were recorded by body system in PE. When collected, the investigator’s clinical significance assessment was recorded in PECLSIG on the corresponding result record. The sponsor-defined PETESTCD and PETEST terms are documented in define.xml.*
 
 ---
 
@@ -209,15 +209,15 @@ updated: 2026-12-20
 |---|---|
 | `--MODIFY`/`--BODSYS` 趋势声明 & CDASH Best Practice 路线 | 315 |
 | `6.3.8 Physical Examination (PE)` 变量规范表（30 变量） | 316–317 |
-| PE Assumptions 1–3（全身体检 vs 专项域、编码、禁用限定词） | 317 |
+| PE Assumptions 1–3（全身体检 vs 专项域、编码、通常不用的限定词） | 317 |
 | PE Example 1（`HEAD`/`ENT`/`SKIN` 多异常/`HEART`） | 318 |
 
 ---
 
 ## 12. 进阶自测题（8 题，点击展开答案）
 
-> [!question]- 题 1：`PECLSIG` 是 SDTMIG v3.4 `PE` 域的标准变量吗？临床意义放哪里？
-> **不是。** VS（`VSCLSIG`）和 EG（`EGCLSIG`）有标准变量，但 PE 规范表共 30 个变量中**不含 `PECLSIG`**。若 CRF 采集了体格检查临床意义，应放 **`SUPPPE`**（`QNAM = "PECLSIG"`、`IDVAR = "PESEQ"`）。
+> [!question]- 题 1：30 个规范表变量里找不到 `PECLSIG`。项目采集了临床意义判断，应怎样处理？
+> PE 假设 3 允许按需追加通用 Findings 限定词。把直接采集的判断记录在对应体检结果的 `PECLSIG` 中，见第 4.5.5 节。
 
 > [!question]- 题 2：如果将整份体格检查合并为一条记录提交，`PETESTCD` 和 `PETEST` 应填什么？能不能自造 `PEALL`？
 > IG 3.4 明确规定填 **`PETESTCD = "PHYSEXAM"`**、**`PETEST = "Physical Examination"`**；PE 规范表没有 `PEALL` 列。

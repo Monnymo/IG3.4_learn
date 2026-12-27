@@ -39,7 +39,7 @@ related:
 
 > [!summary] 定位：写 UR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `UR` 是 **SDTMIG v3.4 Section 6.3.7.8（PDF p.312–315）** 定义的身体系统发现域，承载**泌尿道（肾、输尿管、膀胱、尿道）**相关的**生理学与形态学发现**（如肾脏尺寸/体积、肾动脉/肾静脉数量、肾皮质血肿/手术损伤指示、PAH 清除率测肾血流、膀胱镜观察、尿流率/残余尿量等）。
-> - **v3.4 三大核对要点**：① `MO` 域正式退役（p.285），**泌尿系统非肿瘤形态学测量全部统一归入 `UR`**；② **标准 43 变量表中不含 `URSPEC`、`URSPCUFL`**（尿液标本常规检测应进 [[LB_实验室检查]]，切勿按旧表补列！）；③ **官方 Keys 包含 `URLOC`、`URLAT`、`URDIR`**（不含时间点变量！），而 **`URDY` 在专表中为 `Perm`**（Generic 表为 `Exp`）。
+> - **v3.4 三大核对要点**：① `MO` 域正式退役（p.285），**泌尿系统非肿瘤形态学测量全部统一归入 `UR`**；② **标准 43 变量表中不含 `URSPEC`、`URSPCUFL`**（尿液标本常规检测应进 [[LB_实验室检查]]，追加变量见假设 1）；③ **官方 Keys 包含 `URLOC`、`URLAT`、`URDIR`**（不含时间点变量！），而 **`URDY` 在专表中为 `Perm`**（Generic 表为 `Exp`）。
 > - 本文完整收录 **43 个标准变量逐字规范（Req 6 / Exp 5 / Perm 32；Char 36 / Num 7）**、CT 摘要（特别标注历史代码表名 `(URNSTSCD)`/`(URNSTS)`）、官方 Assumption、**2 个官方案例逐字全量数据**、Spec 要点、跨表勾稽、P21/cSDRG、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[UR_Variables_IG34.csv](../11_Spec模板库/UR_Variables_IG34.csv)（43 个标准变量，UTF-8 BOM）。
 
@@ -88,7 +88,7 @@ related:
 | IsReferenceData | `No` | 受试者级数据 |
 | Primary Keys | `STUDYID`, `USUBJID`, `VISITNUM`, `URTESTCD`, `URLOC`, `URLAT`, `URDIR` | ★ Section 3.2.1 官方表（见 `ALL_Datasets_IG34.csv`），**不含时间点列** |
 | 扩展 Natural Key（项目实践） | `STUDYID, USUBJID, VISITNUM, URTESTCD, URLOC, URLAT, URDIR, URMETHOD, URTPTREF, URTPTNUM, URDTC` | 若项目含多种检查方法或重复时间点（如排尿前后/多时点尿流率），需扩展键并在 cSDRG 说明 |
-| 配套数据集 | `SUPPUR`（`suppur.xpt`）、`RELREC`（`relrec.xpt`） | `UR` 无 `SPDEVID`，若需关联影像设备通过 `PR`/`RELREC` 衔接 |
+| 配套数据集 | `SUPPUR`（`suppur.xpt`）、`RELREC`（`relrec.xpt`） | 连接设备时按使用场景评估 `SPDEVID`，涉及其他域的关联另查 `PR` 和 `RELREC`。 |
 | 标准变量总数 | **43 个**（不含 `URSPEC`/`URSPCUFL`） | **Req 6 / Exp 5 / Perm 32**；**Char 36 / Num 7** |
 
 ### 2.2 与姊妹身体系统域（`CV` / `MK` / `NV` / `RP`）的关键差异速记
@@ -110,7 +110,7 @@ related:
 按 **SDTMIG v3.4 PDF p.312–314** 官方物理顺序逐字核对，共 **43 个标准变量**（**Req 6 / Exp 5 / Perm 32**；**Num 7 / Char 36**）。`Num 7` 为：`URSEQ`、`URSTRESN`、`VISITNUM`、`VISITDY`、`TAETORD`、`URDY`、`URTPTNUM`。
 
 > [!warning] 核对结论：`UR` 规范表不含 `URSPEC`、`URSPCUFL`
-> 经逐字核对 **IG 3.4 PDF p.312–314**，`UR` 43 个标准变量表中**没有 `URSPEC`（标本类型）和 `URSPCUFL`（标本可用性）**，也没有 `SPDEVID`、`URCLSIG`、`URORNRLO`/`URORNRHI`/`URSTNRLO`/`URSTNRHI`/`URNRIND`。若项目确属尿液标本实验室检查，请直接归入 [[LB_实验室检查]] 或 [[MB_微生物学样本]]；若确属 `UR` 但需要补充非标准说明，应写入 `SUPPUR`，切勿擅自加列。
+> UR 的 43 个规范表变量未列 `URSPEC`、`URSPCUFL`。第 314 页假设 1 允许按需追加标识、时间变量与适用的 Findings 限定词。先判断观测是否属于 UR。尿液实验室检验按目的归入 [[LB_实验室检查]] 或 [[MB_微生物学样本]]。
 
 ### 3.1 标识类（Identifier，9 个）
 
@@ -278,7 +278,7 @@ related:
 ### 7.1 编写 UR Spec 必检清单
 
 1. **边界清查**：确认 spec 中没有混入尿常规、尿蛋白、血肌酐、eGFR、尿培养（这些必须分流到 [[LB_实验室检查]] / [[MB_微生物学样本]]）。
-2. **变量核验**：直接基于 [UR_Variables_IG34.csv](../11_Spec模板库/UR_Variables_IG34.csv) 建表；确认**不包含 `URSPEC`、`URSPCUFL`**，也未误加 `URNRIND`/`URORNRLO`/`SPDEVID`。
+2. **变量核验**　参照 [UR_Variables_IG34.csv](../11_Spec模板库/UR_Variables_IG34.csv) 核对标准列。对 `URSPEC`、`URSPCUFL` 及 `SPDEVID` 逐项说明用途。参考范围相关变量通常不用。
 3. **代码表核验**：在 Define-XML 的 Codelist 中将 `URTESTCD`/`URTEST` 对应到 **`(URNSTSCD)` / `(URNSTS)`**（或核对当期 CT 最新名称），确保 `RNLANUM`、`RNLVNUM`、`BLDFLRT` 等取值均已登记。
 4. **成对器官主键核验**：对肾脏、输尿管等成对结构，强制要求源端采集/映射 `URLAT`（`LEFT`/`RIGHT`/`BILATERAL`），避免官方 Keys 冲突。
 5. **未做记录与 `URLOBXFL`**：检查未执行时保留一行 `URSTAT="NOT DONE"` + `URREASND`；派生 `URLOBXFL` 时剔除 `URSTAT="NOT DONE"` 或空结果记录。
@@ -295,7 +295,7 @@ related:
 | [[LB_实验室检查]] | 主题分工 | 尿常规、尿蛋白、血肌酐、eGFR、BUN 必须放 `LB`，不得出现在 `UR`；与 `UR` 无重复指标 |
 | [[MB_微生物学样本]] / [[MS_微生物药敏]] | 主题分工 | 尿培养/病原体鉴定与药敏走 `MB`/`MS`，`UR` 不接收微生物学结果 |
 | [[PR_操作与程序]] | `URLNKID` ↔ `PRLNKID` 或 `RELREC` | CT、超声、膀胱镜、导尿等操作过程放 `PR`；本域放检查结果，若建链接不得出现孤链 |
-| `DI` / `DU`（器械域） | 通过 `PR` 或 `RELREC` 间接关联 | `UR` 无 `SPDEVID` 标准列，不得硬加；设备型号与使用参数放 `DI`/`DU` |
+| `DI` / `DU`（器械域） | 通过 `PR` 或 `RELREC` 间接关联 | 按实际需要评估通用标识 `SPDEVID`，设备属性及使用参数分别按适用域建模。 |
 | [[MO_形态学]] | v3.4 退役迁移 | v3.4 严禁再提交 `mo.xpt`；原 `MO` 泌尿非肿瘤形态学测量须全部映射并迁入 `UR` |
 | [[TU_肿瘤识别]] / [[TR_肿瘤结果]] | 主题分工 | 肾脏/膀胱肿瘤靶病灶追踪测量放 `TU`/`TR`；`UR` 只装非肿瘤形态/功能发现 |
 | [[AE_不良事件]] / [[MH_病史]] | 事件 vs 发现 | 肾绞痛、尿路感染发作放 `AE`；慢性肾病/结石史放 `MH`；可按需建 `RELREC` |
@@ -313,8 +313,8 @@ related:
 | # | 常见错误 | 典型 Pinnacle 21 提示 | 修正方法 |
 |---|---|---|---|
 | 1 | 将 `DOMAIN` 误写为 `UI` 或变量用 `UI--` | Invalid Domain / Variable not in IG | 严格使用 `UR` 与 `UR--` 前缀 |
-| 2 | 仍按旧表提交 `URSPEC` / `URSPCUFL` | Unexpected variable in UR | 删除两列；尿液标本检验分流至 `LB`/`MB`，补充说明放 `SUPPUR` |
-| 3 | 硬加 `URNRIND` / `URORNRLO` / `SPDEVID` | Variable not in domain table | 分类用 `URRESCAT`；设备信息走 `DI`/`DU` + `PR`/`RELREC` |
+| 2 | 仅凭 `URSPEC` 或 `URSPCUFL` 决定删列或转域 | 未核对观测的实际含义 | 先判断是否属于尿液实验室检验。对于 UR 观测，按假设 1 判断是否需要相应标准变量。 |
+| 3 | 把参考范围限定词和设备标识一概视为禁用 | 变量用途不同 | `URNRIND`、`URORNRLO` 通常不用。设备标识 `SPDEVID` 按适用性判断。 |
 | 4 | Define-XML Codelist 误命名为 `URTESTCD` | Terminology / Codelist mismatch | 按 IG 3.4 原文核对 `(URNSTSCD)` / `(URNSTS)` |
 | 5 | 成对器官（左/右肾）漏填 `URLAT` | Duplicate Key (`STUDYID, USUBJID, VISITNUM, URTESTCD, URLOC, URLAT, URDIR`) | 左右肾/输尿管分别填 `LEFT`/`RIGHT`，双侧汇总填 `BILATERAL` |
 | 6 | 把尿常规/血肌酐/eGFR 塞进 `UR` | 审阅质询 / 域归属错误 | 标本化验全部迁移至 [[LB_实验室检查]] |
@@ -329,7 +329,7 @@ related:
 
 > **Urinary System Findings (`UR`)**
 > 1. **Domain Scope & Boundary**: Pursuant to SDTMIG v3.4 Section 6.3.7.8, the `UR` domain contains physiological and morphological findings of the urinary tract (e.g., renal imaging dimensions, renal vessel counts, renal blood flow, and bladder/urodynamic assessments). Routine urinalysis, serum creatinine, eGFR, and blood urea nitrogen are reported in `LB`, and urine culture results are reported in `MB`/`MS`. With the decommissioning of `MO` in SDTMIG v3.4, all non-oncology urinary morphology findings are consolidated in `UR`.
-> 2. **Variables Excluded / Omitted**: Consistent with the SDTMIG v3.4 `UR` specification (43 variables), `URSPEC` and `URSPCUFL` are not included. Normal range variables (`URORNRLO`, `URORNRHI`, `URSTNRLO`, `URSTNRHI`, `URNRIND`) are not used per the `UR` domain assumption.
+> 2. **Variable selection**　This study collected no specimen-level qualifiers for UR findings. URSPEC and URSPCUFL were therefore omitted. The study did not use reference ranges for these findings.
 > 3. **Key Structure & Terminology**: Records are uniquely identified by `STUDYID`, `USUBJID`, `VISITNUM`, `URTESTCD`, `URLOC`, `URLAT`, and `URDIR` [if multiple time points/methods exist, state additional natural key variables]. Controlled terminology codelists `(URNSTSCD)` and `(URNSTS)` are applied to `URTESTCD` and `URTEST` [list any sponsor-extended terms].
 
 ---
@@ -338,7 +338,7 @@ related:
 
 | 对比维度 | SDTMIG v3.3 | SDTMIG v3.4 | 实操影响 |
 |---|---|---|---|
-| 变量总数与标本列 | 旧版部分资料/模板常含 `URSPEC`/`URSPCUFL`（共 45 列） | **官方 43 变量表不含 `URSPEC`、`URSPCUFL`** | 必须按 v3.4 表删除这两列；尿液标本检验分流 `LB`/`MB`，补充信息放 `SUPPUR` |
+| 变量总数与标本列 | 旧版部分资料/模板常含 `URSPEC`/`URSPCUFL`（共 45 列） | **官方 43 变量表不含 `URSPEC`、`URSPCUFL`** | 按临床观测选择域，再判断是否需追加这两项。不要凭旧模板的列数决定取舍。 |
 | `MO` 形态学域生态 | `MO` 与 `UR` 并存，泌尿形态学可二选一 | **`MO` 正式退役**，非肿瘤泌尿形态学统一迁入 `UR` | 升级时将原 `MO` 泌尿发现映射为 `URTESTCD`/`URLOC`/`URLAT`，并停止提交 `mo.xpt` |
 | 数据集版本号声明 | 域级版本号（如 Version 3.3） | Appendix E p.453：**取消域级版本号**，统一随 IG 3.4 / SDTM v2.0 | Define-XML 声明 `SDTIGVER=3.4`、`SDTMVER=2.0` |
 | 时间格式标注 | `ISO 8601` 笼统描述 | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Define-XML / Spec 中的格式描述 |
@@ -375,7 +375,7 @@ related:
 <details>
 <summary><b>Q2.</b> SDTMIG v3.4 的 `UR` 官方规范表共多少个变量？`URSPEC` 和 `URSPCUFL` 能否放入 `ur.xpt`？</summary>
 
-共 **43 个**标准变量（Req 6 / Exp 5 / Perm 32；Char 36 / Num 7）。**不含 `URSPEC` 与 `URSPCUFL`**，因此 v3.4 项目不得将这两列放入 `ur.xpt`；标本化验应走 `LB`/`MB`，非标准补充信息放 `SUPPUR`。
+共 **43 个**规范表变量（Req 6 / Exp 5 / Perm 32，Char 36 / Num 7）。`URSPEC` 和 `URSPCUFL` 未列入专表。若数据确属 UR，按假设 1 评估是否需要追加。尿液标本的实验室检验按目的选择 LB 或 MB。
 </details>
 
 <details>

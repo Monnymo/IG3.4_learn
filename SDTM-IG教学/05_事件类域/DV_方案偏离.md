@@ -102,8 +102,8 @@ DV 规范表不含收集/发现日期，但 Assumption 3 允许按需添加任�
 | `DVDTC` | `Date/Time of Collection` | Char | Timing | 方案偏离信息的收集/发现日期时间（ISO 8601），**不可替代 `DVSTDTC`** |
 | `DVDY` | `Study Day of Collection` | Num | Timing | 收集/发现日相对 `DM.RFSTDTC` 的研究日（无第 0 天） |
 
-> [!danger] DV 通常**不使用**的 24 个 Events 类限定词（Assumption 3，v3.4 勘误）
-> `--PRESP`, `--OCCUR`, `--STAT`, `--REASND`, `--BODSYS`, `--LOC`, `--SEV`, `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--PATT`, `--OUT`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--CONTRT`, `--TOXGR`。（注：原文 `p.179` 列出以上 24 个词干，严禁给 DV 自造 `DVSEV`、`DVSER`、`DVACN`、`DVREL`、`DVOCCUR`。）
+> [!note] DV 通常不用的限定词。第 23 页第 4.1.5 节允许在有充分依据时使用。
+> `--PRESP`, `--OCCUR`, `--STAT`, `--REASND`, `--BODSYS`, `--LOC`, `--SEV`, `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--PATT`, `--OUT`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--CONTRT`, `--TOXGR`。
 
 ---
 
@@ -181,7 +181,7 @@ ICH E3 要求在 CSR 中区分“重大方案偏离（Important / Major Protocol
 |---|---|---|
 | **1** | 收集域而非推导域 | `DV` 是针对**收集到的**方案偏离的 Events 模型，**不用于**更偏分析层面的推导偏离。Events 域记录发生了什么（`--TERM`）以及何时发生（起止日期）。本域旨在捕获研究过程中（见 ICH E3 Section 10.2）发生的偏离，通常发生在受试者随机化或首次给药之后。 |
 | **2** | 与 `IE` 的边界 | 本域**不应用来**收集入排标准评估信息。违反入排标准记录在 [[IE_未满足入排标准]] 中；`DV` 用于更广泛的偏离数据。**例外**：若方案明确规定“研究过程中（首次给药后）违反某条入排标准属于方案违背”，则该信息放入 **`DV`**。 |
-| **3** | 允许追加与禁用限定词 | 可按需添加任何 Identifier、Timing 变量或 Events 通用观察类限定词，但以下限定词**通常不应使用**（**v3.4 修正为 Events qualifiers 而非 Findings qualifiers**）：`--PRESP`, `--OCCUR`, `--STAT`, `--REASND`, `--BODSYS`, `--LOC`, `--SEV`, `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--PATT`, `--OUT`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--CONTRT`, `--TOXGR`。 |
+| **3** | 可追加与通常不用的限定词 | 可按需添加任何 Identifier、Timing 变量或 Events 通用观察类限定词，但以下限定词**通常不应使用**（**v3.4 修正为 Events qualifiers 而非 Findings qualifiers**）：`--PRESP`, `--OCCUR`, `--STAT`, `--REASND`, `--BODSYS`, `--LOC`, `--SEV`, `--SER`, `--ACN`, `--ACNOTH`, `--REL`, `--RELNST`, `--PATT`, `--OUT`, `--SCAN`, `--SCONG`, `--SDISAB`, `--SDTH`, `--SHOSP`, `--SLIFE`, `--SOD`, `--SMIE`, `--CONTRT`, `--TOXGR`。 |
 
 ---
 
@@ -284,7 +284,7 @@ ICH E3 要求在 CSR 中区分“重大方案偏离（Important / Major Protocol
 | **定位** | 未经监查/临床确认，编程自动推导超窗写入 `DV` | `DV` 仅放**收集到的**偏离；推导偏离放分析层 |
 | **定位** | 因偏离退出仅写 `DV` 或 `DS` 重复计数 | `DS` 记退出处置状态，`DV` 记偏离事件本身 |
 | **命名/Label** | **`DVENDY` 仍沿用 v3.3 旧 Label `Study Day of End of Observation`** | **改为 v3.4 标准 `Study Day of End of Deviation Event`** |
-| **结构** | 在 `DV` 主表中添加 `DVSEV`/`DVSER`/`DVACN`/`DVREL` | 规范明确禁用（Assumption 3），医学后果放 `AE` |
+| **结构** | 未核对含义就填 `DVSEV`、`DVSER`、`DVACN` 或 `DVREL` | 假设 3 将它们列为通常不用。确需使用时核对标准含义及数据依据，符合 AE 定义的医学事件另行记录。 |
 | **日期** | `DVSTDTC` 填成了监查发现日期/录入日期 | 填偏离**实际发生日**；发现日放借用变量 `DVDTC` 或 `SUPPDV` |
 | **日期** | `DVENDTC < DVSTDTC`；部分日期被强补 `01`；`DVSTDY = 0` | 严格校验起止顺序、保留部分日期精度、无第 0 天 |
 | **编码** | `DVTERM` 为空或写成笼统的 `DEVIATION` | 写明具体违反条款与表现 |
@@ -300,7 +300,7 @@ ICH E3 要求在 CSR 中区分“重大方案偏离（Important / Major Protocol
 | 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | 包含未提交 `DM` 的受试者 | **真错，必改**。核查过滤条件与 `DM` 全集。 |
 | `DVENDTC < DVSTDTC` | 持续偏离日期录入反转 | **真错，必改**。回溯 EDC/监查日志修正。 |
 | `--DY` 计算不一致 | `DVSTDY`/`DVENDY` 出现 `0` 或与 `RFSTDTC` 计算差 1 天 | **真错，必改**。复核无第 0 天公式。 |
-| 出现非标变量如 `DVSEV` | 自行在 `DV` 增加严重性/严重程度列 | **真错，必改**。移出 `DV`，重大标志放 `SUPPDV` 或 `DVCAT`。 |
+| 重大偏离标志与严重程度混用 | 把重大标志直接赋给 `DVSEV` | 独立的重大标志可用 `SUPPDV` 表达。若采集的是偏离分类，可考虑 `DVCAT` 或 `DVSCAT`。 |
 | `CT2002`（可扩展）术语检查（`EPOCH` 须对齐 `C99079` 与 `TA.EPOCH`；具体规则号与级别以目标 P21 规则库为准） | `EPOCH` 拼写与 `C99079` 或 `TA.EPOCH` 不一致 | **真错，必改**。对齐 `TA.EPOCH`。 |
 | 空数据集提醒 | 研究无任何方案偏离记录 | 若确无偏离，遵循 Define-XML v2.1 / MSG v2.0（`Has No Data` / 不提交空 xpt，并在 cSDRG 说明）。 |
 
@@ -349,7 +349,7 @@ ICH E3 要求在 CSR 中区分“重大方案偏离（Important / Major Protocol
 > **`DV`** 记录“服用禁用药”这一偏离事件本身（`DVSTDTC`/`DVENDTC` 填用药起止日）；**`DS`** 记录“因方案违背退出研究”这一处置状态（`DSCAT = DISPOSITION EVENT`、`DSDECOD = PROTOCOL VIOLATION`、`DSSTDTC` 填退出决定日）。两者可用 `RELREC` 关联，不可互相替代。
 
 > [!question]- 题 6：申办方想在 `DV` 中直接增加 `DVSEV`（偏离严重程度）和 `DVMAJOR`（重大偏离标志）两列，合规吗？
-> **不合规。** Assumption 3 明确一般不使用 `--SEV`、`--SER` 等限定词（医学严重程度归 `AE`）；“重大/重要偏离标志”并非标准变量，也不等于严重程度，应放入 **`SUPPDV`**（如 `DVIMPFL`）或在 `DVCAT`/`DVSCAT` 中表达并在 Define-XML 声明。
+> `DVSEV` 是通常不用的 Events 变量，只有标准含义确实适用且有依据时才考虑。`DVMAJOR` 属自定义字段，不能直接在主域造列。独立的重大标志可放 `SUPPDV`，如 `DVIMPFL`。
 
 > [!question]- 题 7：受试者于 `2024-03-15`（访视 3）漏服规定剂量，监查员于 `2024-03-29` 监查发现并录入系统。`DVSTDTC` 应该填哪个日期？`2024-03-29` 放哪里？
 > `DVSTDTC` 必须填偏离实际发生日 **`2024-03-15`**；发现/收集日期 `2024-03-29` 可放进借用的 Timing 变量 **`DVDTC`** 或 **`SUPPDV`**，严禁覆盖 `DVSTDTC`。

@@ -22,6 +22,7 @@
 21,PE,PELOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"RFXSTDTC 之前最后一条非缺失结果标 ""Y""，其余为空。⚠️ PE 中 Core 为 Perm（与 VS/EG 的 Exp 不同）。"
 22,PE,PEBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"仅向后兼容保留（""Y"" 或空）；统计权威基线在 ADaM。"
 23,PE,PEEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF,Standard,"评估者角色（C78735）；仅用于主观评估，如 ""INVESTIGATOR""。"
+23.1,PE,PECLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF / Investigator,Additional (Assumption 3 / SDTM v2.0),按第 4.5.5 节记录对应结果的临床意义判断。已采集时按实际判断填 Y 或 N，未评价时不推断。未计入 PE 规范表的 30 列。
 24,PE,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床访视数值编号，用于排序，须与 SV/TV 对齐。
 25,PE,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的临床访视名称。
 26,PE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,计划访视研究日（整数）。

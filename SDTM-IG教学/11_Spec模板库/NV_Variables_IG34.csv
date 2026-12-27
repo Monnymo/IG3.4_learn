@@ -15,7 +15,7 @@
 13,NV,NVCAT,Category for Nervous System Test,Char,40,,Grouping Qualifier,Perm,Assigned / Vendor,Standard,Category of topic-variable values. Example: VISUAL EVOKED POTENTIAL. 注意 NV 规范表 CT 列为空（非 *）。
 14,NV,NVSCAT,Subcategory for Nervous System Test,Char,40,,Grouping Qualifier,Perm,Assigned / Vendor,Standard,Further categorization of NVCAT values. 注意 NV 规范表 CT 列为空。
 15,NV,NVORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / Vendor,Standard,Result of the procedure measurement or finding as originally received or collected.
-16,NV,NVORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Original units in which the data were collected (e.g., msec, uV, RATIO)."
+16,NV,NVORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Original units in which the data were collected (e.g., ms, uV, RATIO)."
 16.1,NV,NVORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Additional (Ex2),IG 3.4 NV Ex2 (p.298) VEP 案例使用：健康对照正常范围下限（如 N75LAT=54.68）。
 16.2,NV,NVORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Additional (Ex2),IG 3.4 NV Ex2 (p.298) VEP 案例使用：健康对照正常范围上限（如 N75LAT=94）。
 17,NV,NVSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,Result value for all findings in standard format or standard units. 数值结果同时存入 NVSTRESN。注意 NV 规范表 CT 列为空。

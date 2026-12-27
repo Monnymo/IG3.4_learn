@@ -161,8 +161,8 @@ related:
 | `BSDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | 方向（修饰 `BSLOC`） |
 | `BSPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | 部分/整体（修饰 `BSLOC`） |
 
-> [!warning] BS 标准规范表里**没有**的常见字段（不要照搬 LB/CP！）
-> `BSDRVFL`、`BSLOINC`、`BSEVAL`、`BSBDAGNT`、`BSCLSIG`、`BSLOBXFL`、`EPOCH`、`TAETORD`、`BSXFN`、`BSRUNID` 均**不在 BS 的 35 变量规范表**中。若项目确实需要这些字段（例如检测日期 `BSQCDTC`、临床意义 `BSCLSIG`、分析批次号 `BSRUNID`），请放入 **`SUPPBS`** 并写入 Define-XML，或在 cSDRG 中解释。
+> [!note] 如何处理 BS 规范表未列的字段
+> 先按第 2.7 节、第 4.1.5 节和 BS 假设 4–5 核对模型与适用性。可用的 Findings 限定词包括 `BSCLSIG`、`BSDRVFL`、`BSLOINC`、`BSBDAGNT` 等。仅在业务含义符合且有数据依据时选用。`EPOCH`、`TAETORD` 按适用的 Timing 规则处理。第 198 页假设 4 对 `BSANTREG` 另有规定。
 
 ---
 
@@ -200,7 +200,7 @@ related:
 
 > [!warning] IG 3.4 原文两处勘误提示（写 Spec 时注意！）
 > 1. **Assumption 5（p.198）**：原文把 `--ORNRLO`、`--ORNRHI`、`--STNRLO` 少印了一个字母 `R`（写成了 `--ORNLO`、`--ORNHI`、`--STRNLO`），正确标准变量名带 `R`。
-> 2. **Example 1（p.199）**：从旧版 SDTMIG-PGx 搬运时，示范表头保留了 **`BSXFN`** 和 **`BSRUNID`** 两列——但这两列**并不在 BS 的 35 变量规范表中**（`--XFN` 属通用 Findings 变量，`--RUNID` 在 PGx/实验室场景常见，临床提交若使用须在 Define-XML 明确来源与角色，或放 `SUPPBS`）。
+> 2. 第 199 页示例使用了 `BSXFN` 和 `BSRUNID`。这两项不计入 35 个规范表变量。若研究需记录外部文件或分析批次，核对 Findings 通用变量定义后按需选用。
 
 ### 5.2 官方 Example 1：RNA 纯度与完整性 QC〔IG p.198–199〕
 
@@ -214,6 +214,8 @@ related:
 | 4 | A12345 | BS | 43871 | 4 | 1148.26704 | `RIN` | `RNA INTEGRITY NUMBER` | `QUALITY CONTROL` | 9.5 | 9.5 | 9.5 | 2.16.090.1.135764.3.4:7280912 | Deluxe Central Labs | `rRNA` | `ELECTROPHORESIS` | 1000450001 | Baseline | 1 | 1 | 2005-03-21T11:28:17 |
 
 *注：`BSXFN`、`BSRUNID` 为原文 Example 1 保留列，非 BS 35 标准规范表变量。四个指标均为无量纲值，故示范表未列 `BSORRESU`/`BSSTRESU`（实际提交仍需按表结构建列并置空或依项目需要说明）。*
+
+> **检项名称映射**　表中保留历史长名。按 SDTM CT 2024-09-27 和 2026-03-27，`A260A230` 对应 `A260/A230 Ratio`（C139281），`A260A280` 对应 `A260/A280 Ratio`（C139280），`RIN` 对应 `RNA Integrity Number`（C63637）。
 
 ### 5.3 实战扩展示例：全血 → 血浆 → DNA 样本质控链条
 
@@ -237,10 +239,10 @@ related:
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | Dataset=`BS`、Label=`Biospecimen Findings`、Class=`FINDINGS`、Structure=`One record per measurement per biospecimen identifier per subject`、Keys=`STUDYID, USUBJID, BSREFID, BSTESTCD`。 |
-| **`Variables`** | 按本文 3.2 节逐列对齐 35 列物理顺序与 Label；核对 `BSREFID`/`BSCAT`/`BSORRESU`/`BSSTRESN`/`BSSTRESU`/`VISITNUM` 均为 **`Exp`**；若按 Assumption 4 使用 `BSLOC`/`BSLAT`/`BSDIR`/`BSPORTOT`，移除 `BSANTREG`。 |
+| **`Variables`** | 从 35 项规范表出发，保留 Req 和 Exp，按研究内容选择 Perm 及追加列。按假设 4 处理 `BSANTREG`、`BSLOC` 及相关定位变量。 |
 | **`Methods`** | 写清 `BSREFID` 统一编号规范（与 BE/RELSPEC/GF/CP 对齐）、单位换算规则、`BSDTC` 取样本采集日（非检测日）、重复测量时间点规则（`BSTPT*`）、`BSBLFL` 基线选取逻辑。 |
 | **`CodeLists`** | 明确 `BSSPEC` 采用 `SPECTYPE (C78734)` 还是 `GENSMP (C111114)`（或二者并存，分别说明适用范围）；绑定 `BSTESTCD`/`BSTEST`/`UNIT`/`ND`/`SPECCOND`/`METHOD`/`NY`。 |
-| **`ValueLevel`（`SUPPBS`）** | 收集到的非标字段（如检测日期 `BSQCDTC`、冻融次数 `FRZTHWN`、临床意义 `BSCLSIG`、`BSDRVFL`、`BSRUNID`）逐一定义 `QNAM`（≤8 字符）、`IDVAR='BSSEQ'`。 |
+| **`ValueLevel`（`SUPPBS`）** | 对不能由标准变量表达的独立补充信息定义 `QNAM`、`QLABEL` 和来源。按行挂接时以 `IDVAR=BSSEQ` 指向父记录。 |
 
 ---
 
@@ -275,7 +277,7 @@ related:
 | **状态** | `BSSTAT='NOT DONE'` 同时有结果值，或只填 `BSREASND` 没填 `BSSTAT` | 二者互斥；未做时结果变量全空 |
 | **时间** | 把 QC **检测日期**填进 `BSDTC` | `BSDTC` 只能填**样本采集时间**；检测日期若需保留放 `SUPPBS` |
 | **边界** | 把 ALT/肌酐写进 BS、把 EGFR 突变写进 BS、把 CD4% 写进 BS | 分别归入 LB / GF / CP |
-| **结构** | 直接给 `bs.xpt` 加 `BSBDAGNT`/`BSCLSIG`/`BSDRVFL`/`BSLOINC` | 放入 `SUPPBS` 并在 Define-XML 声明 |
+| **结构** | 把专表未列的限定词一律放入 `SUPPBS` | 先核对通用变量定义。直接采集的临床意义可用 `BSCLSIG`，满足派生标志定义时可用 `BSDRVFL`。分别判断 `BSLOINC`、`BSBDAGNT` 的适用性。 |
 | **版本** | 在 SDTMIG v3.3 项目中直接提交 `bs.xpt` | v3.3 主 IG 无 BS，仅 v3.4 项目可直接按主 IG 提交 |
 
 ### 8.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
@@ -285,7 +287,7 @@ related:
 | `BSREFID`/`BSCAT`/`BSSTRESN` 等 Exp 缺失（`SD0057` 仅检查 Exp 缺列，行值另查） | 未按 BS 规范表保留 Exp 列，或字符结果导致整列 `BSSTRESN` 为空 | 若为纯定性/无量纲检测导致 `BSSTRESN`/`BSORRESU` 全空：**可解释**，在 cSDRG 说明：*"BSORRESU/BSSTRESU/BSSTRESN are null for dimensionless or qualitative biospecimen tests (e.g., Hemolysis visual grading)."* |
 | `CT2002`（可扩展码表术语检查：`BSSPEC` 不在 codelist 中；具体规则号与级别以目标 P21 规则库为准） | 混合使用了 `SPECTYPE (C78734)` 与 `GENSMP (C111114)`（如 `rRNA`/`DNA` 与 `PLASMA`） | 核对项目锁定 CT 与 Assumption 2–4；若混用需在 Define-XML 用 Value-Level Metadata 区分绑定 codelist，并在 cSDRG 注明。 |
 | 受试者引用完整性检查点（`USUBJID` 不在 `DM`；具体规则号以目标 P21 规则库为准） | 样本来自未入 DM 的记录 | **真错，必改**。 |
-| 非标准/追加变量元数据检查点（`BSXFN`/`BSRUNID`；具体规则号以目标 P21 规则库为准） | 照抄了 IG Example 1 中的 `BSXFN`/`BSRUNID` | 核对是否真正需要；若使用 `BSRUNID`，推荐移至 `SUPPBS`，或按 Define-XML 规范在 cSDRG 说明其源自 SDTMIG v3.4 Section 6.3.5.2 Example 1。 |
+| 项目核查（`BSXFN`、`BSRUNID`） | 无实际来源却照搬示例列，或仅因不在专表而移入补充域 | 查明文件和分析批次的实际含义，按模型和项目需要在主域选列，并在 Define 中说明。 |
 | `BSDY = 0` 或与 `RFSTDTC` 不符 | 研究日公式误算为 0 或对部分日期强行补 `01` | **真错，必改**。 |
 
 ---
@@ -312,7 +314,7 @@ related:
 |---|---|
 | Section 6.3.5 样本类发现域总述 & 6.3.5.1 通用模板 | 194–196 |
 | BS Description/Overview & Specification（35 变量） | 196–198 |
-| BS Assumptions 1–5（含 GENSMP / SPEC / SPECTYPE 适配与禁用变量） | 198 |
+| BS Assumptions 1–5（含 GENSMP / SPEC / SPECTYPE 适配与通常不用的变量） | 198 |
 | BS Example 1（RNA 纯度与完整性 QC，`A260A230`/`A260A280`/`I28S18S`/`RIN`） | 198–199 |
 | Appendix E（v3.4 新增域清单 & 6.3.5.2 移除 Row 5 / Maycox 引用说明） | 453, 456 |
 
@@ -337,7 +339,7 @@ related:
 > 根据 **Appendix E（PDF p.456）**，v3.4 删除了旧版 **Row 5** 以及对 **Maycox 论文的引用**（原文注明其已过时且可能存在错误，保留会造成混淆）。
 
 > [!question]- 题 7：BS 官方 Example 1 的表格里出现了 `BSXFN` 和 `BSRUNID` 两列，它们是 BS 标准 35 变量表里的吗？
-> **不是**。这两列是搬运 SDTMIG-PGx 示例时保留下来的非 BS 规范表列；编写正式 Spec 时，如需保留批次号（`BSRUNID`）建议放 `SUPPBS`，如按通用 Findings 借用 `BSXFN` 则需在 Define-XML 中明确说明。
+> 两者均未计入 35 个规范表变量。第 199 页示例展示了 `BSXFN` 和 `BSRUNID`。当通用定义适用于实际采集信息时，可在 BS 中追加并说明来源。
 
 > [!question]- 题 8：PBMC 复苏后同时报告了“样本活率 92%（用于质控放行）”和“CD4+ T 细胞占淋巴细胞 38%”，以及“PBMC 冻存→复苏”的操作记录。这三个信息分别怎么落域？
 > 冻存/复苏动作 → **[[BE_生物样本事件]]**；用于质控放行的样本活率 → **BS**；CD4+ T 细胞免疫表型比例 → **[[CP_细胞表型发现]]**。三者通过统一的样本标识（`BEREFID = BSREFID = CPREFID`）关联；如果样本有父子衍生关系，再用 **[[RELSPEC_相关样本_v3.4]]** 串联。

@@ -140,8 +140,8 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 | 33 | `CMSTDY` | Study Day of Start of Medication | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的用药开始研究日（无第 0 天）。 |
 | 34 | `CMENDY` | Study Day of End of Medication | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的用药结束研究日（无第 0 天）。 |
 | 35 | `CMDUR` | Duration | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | 仅在 CRF 直接收集疗程时填入；**不得由起止时间计算**。 |
-| 36 | `CMSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对研究参考期（`DM.RFSTDTC`~`RFENDTC`）的前后关系；`"PRIOR"` 可转译至此；见 §4.4.7。 |
-| 37 | `CMENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对研究参考期的前后关系（如 `"PRIOR"`、`"ONGOING"`、`"CONTINUING"`）；见 §4.4.7。 |
+| 36 | `CMSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 相对整个研究参考期。确认开始于参考期前可填 `BEFORE`。若只知早于筛选日，按实际参照点使用 `CMSTRTPT` 和 `CMSTTPT`。 |
+| 37 | `CMENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 确认在参考期前结束用 BEFORE。已知在参考期前及期间均未结束可用 AFTER。仅知某次评估仍持续，用 CMENRTPT=ONGOING 和 CMENTPT。 |
 | 38 | `CMSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对参照时点 `CMSTTPT` 的前后关系；见 §4.4.7。 |
 | 39 | `CMSTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CMSTRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-15"`、`"VISIT 1"`）。 |
 | 40 | `CMENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对参照时点 `CMENTPT` 的前后关系（如 `"BEFORE"`、`"ONGOING"`）；见 §4.4.7。 |
@@ -175,7 +175,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 | `FREQ` | `C71113` | `CMDOSFRQ` | `QD`、`BID`、`Q12H`、`PRN`、`ONCE` | v3.4 Role = `Record Qualifier` |
 | `ROUTE` | `C66729` | `CMROUTE` | `ORAL`、`INTRAVENOUS`、`SUBCUTANEOUS` | 按锁定 CT 版本填写 |
 | `EPOCH` | `C99079` | `EPOCH` | `SCREENING`、`TREATMENT`、`FOLLOW-UP` | **入组前开始的药必须为空** |
-| `STENRF` | `C66728` | `CMSTRF`、`CMENRF`、`CMSTRTPT`、`CMENRTPT` | `BEFORE`、`DURING`、`AFTER`、`ONGOING`、`PRIOR` | 并非全集通用，见 IG §4.4.7 |
+| `STENRF` | `C66728` | `CMSTRF`、`CMENRF`、`CMSTRTPT`、`CMENRTPT` | `BEFORE`、`DURING`、`AFTER`、`ONGOING` 等 | `PRIOR`、`CONTINUING` 是采集措辞，需按参照对象映射。`ONGOING` 仅用于 `CMENRTPT`，见第 4.4.7 节。 |
 
 ### 4.2 WHO Drug 编码全流程与超长字符串规则
 
