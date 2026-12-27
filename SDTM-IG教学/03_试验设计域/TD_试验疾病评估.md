@@ -206,7 +206,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 TD Spec 的 5 张表必检清单
 
@@ -217,61 +217,6 @@ updated: 2026-12-20
 | **`Methods`** | 写清：① 是否适用 TD（RECIST 固定节律）；② `ANCH1DT`/`ANCH2DT` 在 ADSL 中的派生口径（如随机化日/扩展期首剂日）；③ **明确按 Assumption 4 定义 `TDSTOFF`**；④ 开放式 `TDNUMRPT` 的动态统计规则（锁库更新）。 |
 | **`CodeLists`** | `DOMAIN` 固定 `TD`；无需外部 CT。 |
 | **`ValueLevel`** | 无。 |
-
-### 8.2 SAS 创建 `TD` 及开放式 `TDNUMRPT` 校验模板
-
-```sas
-/* 1. 由方案评估模式表生成 TD（实际 TDNUMRPT 可在开放式模式按 RS/TR 动态更新） */
-data sdtm.td;
-    length STUDYID $20 DOMAIN $2 TDORDER 8 TDANCVAR $8
-           TDSTOFF $20 TDTGTPAI $20 TDMINPAI $20 TDMAXPAI $20 TDNUMRPT 8;
-    input TDORDER TDANCVAR $ TDSTOFF $ TDTGTPAI $ TDMINPAI $ TDMAXPAI $ TDNUMRPT;
-    STUDYID = "ABC-001";
-    DOMAIN  = "TD";
-    datalines;
-1 ANCH1DT P0D  P8W  P53D P9W  6
-2 ANCH1DT P48W P12W P11W P13W 4
-3 ANCH1DT P96W P24W P23W P25W 12
-;
-run;
-
-proc sort data=sdtm.td nodupkey dupout=dup_td;
-    by STUDYID TDORDER;
-run;
-
-/* 2. 简易 ISO 8601 duration 转天数函数式校验：确认 TDMINPAI <= TDTGTPAI <= TDMAXPAI */
-data qc_td_check;
-    set sdtm.td;
-    array durs[4] $20 TDSTOFF TDTGTPAI TDMINPAI TDMAXPAI;
-    array days[4]     _off _tgt _min _max;
-    do i = 1 to 4;
-        if missing(durs[i]) then do;
-            put 'ERROR: [TD_MISSING] 缺少必需间隔。' TDORDER= i=;
-            continue;
-        end;
-        /* 负偏移只报一次，其余窗口仍须逐项检查。 */
-        if i=1 and substr(strip(durs[i]),1,1)='-' then do;
-            put 'ERROR: [TD_NEG] TDSTOFF 不可为负。' TDORDER= TDSTOFF=;
-            continue;
-        end;
-        if not prxmatch('/^P\d+[DWMY]$/i', strip(durs[i])) then do;
-            put 'WARNING: [TD_FORMAT] 超出本例的单一间隔格式，请核实。' TDORDER= i= durs[i]=;
-            continue;
-        end;
-        _num = input(compress(durs[i], '', 'kd'), best.);
-        _unit = upcase(substr(strip(durs[i]), lengthn(strip(durs[i])), 1));
-        if _unit = 'D' then days[i] = _num;
-        else if _unit = 'W' then days[i] = _num * 7;
-        else if _unit = 'M' then days[i] = _num * 30.4375;
-        else if _unit = 'Y' then days[i] = _num * 365.25;
-    end;
-    if not missing(_min) and not missing(_tgt) and not missing(_max) and not (_min <= _tgt <= _max)
-        then put "ERR" "OR: 窗口与目标逻辑矛盾 TDORDER=" TDORDER;
-    if missing(TDNUMRPT) or TDNUMRPT <= 0 or TDNUMRPT ne int(TDNUMRPT) then put "ERR" "OR: TDNUMRPT 非法 TDORDER=" TDORDER;
-run;
-```
-
-这里的 `PUT` 负责写日志。自动化流程如需阻断输出，应另行统计异常并设置停止条件，不能仅凭批处理返回码判断数据合格。
 
 ---
 

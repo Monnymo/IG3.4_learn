@@ -27,7 +27,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 FT Spec 的单点参考手册（无需再翻 IG 3.4）
 > - FT 装的是“**让受试者当场执行一套有名称、独立、基于任务的标准化测试，并客观测量其表现**”——覆盖**活动能力（mobility）、精细操作/灵活性（dexterity）或认知能力（cognitive ability）**（如 6 分钟步行试验、Timed 25-Foot Walk、9-Hole Peg Test、TUG、Hauser Ambulation Index、SDMT/MoCA 等任务型测评）。
 > - 它归属 **QRS（Questionnaires, Ratings, and Scales，Section 6.3.9）** 家族，与 [[QS_问卷]]（主观/问卷）和 [[RS_疾病反应与临床分类]]（疾病反应/临床分类）共同遵守 **10 条通用 QRS Assumptions**（尤其 **v3.4 移除 `FTEVAL`、禁用 `--EVAL`/`--EVALID`**）以及 **Section 4.5.1.2 两条 QRS 监管例外**（保留 CRF 全部条目 + 逻辑跳题填 `FTREASND`）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.1（PDF 第 318–324 页）** 及引用章节（3.2.1 / 4.1.8.2 / 4.5.1.2 / Appendix E）的全部元数据、**38 个标准变量逐字规范**（`FTMETHOD` 绑定 `(QRSMTHOD)` `C158113`）、**CT 摘要**、**FT 专属与 QRS 共享 Assumptions**、**官方案例（6 分钟步行试验 + `SUPPFT`）**、**Spec/SAS 实战与 P21/cSDRG 指南**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.1（PDF 第 318–324 页）** 及引用章节（3.2.1 / 4.1.8.2 / 4.5.1.2 / Appendix E）的全部元数据、**38 个标准变量逐字规范**（`FTMETHOD` 绑定 `(QRSMTHOD)` `C158113`）、**CT 摘要**、**FT 专属与 QRS 共享 Assumptions**、**官方案例（6 分钟步行试验 + `SUPPFT`）**、**Spec 要点与 P21/cSDRG 指南**。
 > - Excel 可直接复制粘贴的 Spec 模板：[FT_Variables_IG34.csv](../11_Spec模板库/FT_Variables_IG34.csv)（38 标准变量，UTF-8 with BOM）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[QS_问卷]]、[[RS_疾病反应与临床分类]]、[[PE_体格检查]]、[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[SUPP_补充限定]]
@@ -223,7 +223,7 @@ updated: 2026-12-20
 
 ---
 
-## 6. Spec 撰写与 SAS 编程派生实战
+## 6. Spec 撰写要点
 
 ### 6.1 编写 FT Spec 的 5 张表必检清单
 
@@ -250,82 +250,9 @@ updated: 2026-12-20
 
 > **要点解读**：行 1–2 演示同一时点重复试验用 `FTREPNUM = 1/2` 区分（`FTLOBXFL` 按重复维度分别标记）；行 3 是定性条目，`FTSTRESN`/`FTSTRESU` 为空；行 5 是受试者拒绝；行 6 演示 **Section 4.5.1.2 逻辑跳题例外**（当主条件未满足导致子题跳过时，保留记录填 `FTSTAT = "NOT DONE"` + `FTREASND = "LOGICALLY SKIPPED"`）。
 
-### 6.3 SAS 核心映射代码骨架
+### 6.3 历史示例和受控术语版本
 
-> 上文 `25 FOOT WALK`、`W250101` 属于历史示例写法。在 SDTM CT 2026-03-27 下，若确认量表和题项为 Timed 25-Foot Walk 对应的计时项，先将 `raw_cat`、`raw_testcd`、`FTTEST` 分别映射为 `T25FW`、`T25FW101`、`T25FW1-Time to Complete 25-Foot Walk`（后两者均对应 C115817）。下方代码只统一大小写，不能代替量表版本核对。
-
-> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
-
-```sas
-/* 目的：构建符合 SDTMIG v3.4 的 FT 数据集（严禁包含 FTEVAL/FTEVALID） */
-/* raw_ft 已带研究号、访视、重复号和计划时点。DM 在研究和受试者内唯一。 */
-proc sort data=raw_ft out=ft_sorted;
-    by studyid usubjid;
-run;
-proc sort data=dm(keep=studyid usubjid rfstdtc rfxstdtc) out=ft_dm;
-    by studyid usubjid;
-run;
-data work.ft_base;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 FTGRPID $40
-           FTTESTCD $8 FTTEST $40 FTCAT $60 FTSCAT $40
-           FTORRES FTSTRESC $200 FTORRESU FTSTRESU $20
-           FTSTAT $8 FTREASND $200 FTMETHOD $40
-           FTLOBXFL FTDRVFL $1 VISIT $40 FTDTC $40;
-    merge ft_sorted(in=a) ft_dm;
-    by studyid usubjid;
-    if a;
-
-    call missing(ftdy,ftstresu);
-    DOMAIN  = "FT";
-    FTCAT   = upcase(strip(raw_cat));      /* 映射至 (FTCAT) C115304 */
-    FTTESTCD = upcase(strip(raw_testcd));  /* ≤8 字符，遵循 QRS CT */
-
-    /* 1. 未做/逻辑跳题：仅在明确未答或跳题时填 NOT DONE；有值时清理旧状态；待传数据留空待核 */
-    if not missing(raw_orres) then do;
-        call missing(FTSTAT, FTREASND);
-        FTORRES  = strip(raw_orres);
-        FTORRESU = strip(raw_orresu);
-        FTSTRESC = strip(raw_orres);
-        /* 仅纯数值字符串转换 FTSTRESN（避免不等号/定性文本报错） */
-        if prxmatch('/^-?\d+(\.\d+)?$/', strip(FTSTRESC)) then do;
-            FTSTRESN = input(FTSTRESC, best32.);
-            FTSTRESU = FTORRESU;
-        end;
-        else call missing(FTSTRESN);
-    end;
-    else if skip_flag = 1 or upcase(strip(raw_stat)) = "NOT DONE" then do;
-        FTSTAT = "NOT DONE";
-        if skip_flag = 1 and missing(raw_reasnd) then FTREASND = "LOGICALLY SKIPPED";
-        else FTREASND = upcase(strip(raw_reasnd));
-        call missing(FTORRES, FTORRESU, FTSTRESC, FTSTRESN, FTSTRESU);
-    end;
-    else do;
-        call missing(FTORRES, FTORRESU, FTSTRESC, FTSTRESN, FTSTRESU, FTSTAT, FTREASND);
-    end;
-
-    /* 2. 研究日 FTDY（无第 0 天；部分日期留空） */
-    if index(strip(FTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(FTDTC)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _ftdt = input(substr(strip(FTDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_ftdt) and not missing(_rfdt) then
-            FTDY = _ftdt - _rfdt + (_ftdt >= _rfdt);
-    end;
-
-    /* 3. FTLOBXFL 仅在暴露前非缺失记录上按分组排序后打标（此处先做筛选） */
-    call missing(ftlobxfl);
-    %ig_pre(ftdtc,ftstresc,_pre_exp)
-    _src_ord=_n_;
-run;
-proc sort data=work.ft_base;
-    by studyid usubjid ftcat fttestcd ftrepnum _pre_exp _obs_dt visitnum fttptnum _src_ord;
-run;
-data work.ft_flag;
-    set work.ft_base;
-    by studyid usubjid ftcat fttestcd ftrepnum _pre_exp;
-    if _pre_exp and last._pre_exp then ftlobxfl='Y';
-    drop _pre_exp _obs_dt _src_ord _ftdt _rfdt;
-run;
-```
+> 上文 `25 FOOT WALK`、`W250101` 属于历史示例写法。在 SDTM CT 2026-03-27 下，若确认量表和题项为 Timed 25-Foot Walk 对应的计时项，先将 `FTCAT`、`FTTESTCD`、`FTTEST` 分别映射为 `T25FW`、`T25FW101`、`T25FW1-Time to Complete 25-Foot Walk`（后两者均对应 C115817）。
 
 ---
 

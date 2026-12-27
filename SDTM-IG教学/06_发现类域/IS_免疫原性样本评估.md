@@ -40,7 +40,7 @@ related:
 
 > [!summary] 定位：写 IS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **IS（Immunogenicity Specimen Assessments）** 是 **SDTMIG v3.4 大幅修订扩展** 的 Findings 域：从“仅评估治疗诱导免疫反应”扩展到“**任何抗原（药物、疫苗、病原体、过敏原、自身抗原）诱导的体液或细胞免疫反应**”；**Appendix E（p.456）** 明确列出 **v3.4 新增 6 个核心变量：`NHOID`、`ISTSTCND`、`ISCNDAGT`、`ISBDAGNT`、`ISTSTOPO`、`ISMSCBCE`**，并补入一批原未列出的 Permissible 变量（全集达 **54 个变量**），重写全部 Assumptions 1–10，**重写 Examples 1–2 并新增 Examples 3–11**！
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.5（PDF 第 228–241 页）** 全部元数据、**54 个标准变量逐字规范**、**CT 代码表摘要**、**ADA 三层检测模型（`SCREEN`→`CONFIRM`→`QUANTIFY`）与疫苗/ELISpot/OPK 专题**、**11 个官方 Examples 全导览与核心实录**、**Spec/SAS 实战**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.5（PDF 第 228–241 页）** 全部元数据、**54 个标准变量逐字规范**、**CT 代码表摘要**、**ADA 三层检测模型（`SCREEN`→`CONFIRM`→`QUANTIFY`）与疫苗/ELISpot/OPK 专题**、**11 个官方 Examples 全导览与核心实录**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
 > - Excel 可直接复制粘贴的 Spec 模板：[IS_Variables_IG34.csv](../11_Spec模板库/IS_Variables_IG34.csv)（54 标准变量）｜ [IS_CodeLists_IG34.csv](../11_Spec模板库/IS_CodeLists_IG34.csv)（74 条常用 CT 与规范值，UTF-8 with BOM）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[EX_暴露]]、[[PC_药代动力学浓度]]、[[CP_细胞表型发现]]、[[GF_基因组学发现]]、[[MB_微生物学样本]]、[[BE_生物样本事件]]、[[BS_生物样本发现]]、[[RELSPEC_相关样本_v3.4]]、[[OI_非宿主生物标识]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -302,86 +302,7 @@ related:
 
 ---
 
-## 7. Spec 撰写与 SAS 实现实战要点
-
-```sas
-/*====================================================================
- * IS 免疫原性样本评估核心派生模板（SDTMIG v3.4）
- * 重点：1) 滴度 "1:25" -> 数值 25（保留原值在 ISORRES）
- *       2) ISSPCUFL 不可用填 "N"，可用留空（严禁填 "Y"！）
- *       3) ISTSTOPO 的 IG 示例列三值，另核对锁定 CT 是否适用 OVERALL SUBJECT STATUS（22 字符）
- *       4) ISSTAT="NOT DONE" 与结果互斥
- *===================================================================*/
-data is_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 NHOID $40
-           ISGRPID $20 ISREFID $40 ISTESTCD $8 ISTEST $40
-           ISTSTCND $60 ISCNDAGT $60 ISBDAGNT $80 ISTSTOPO $30
-           ISMSCBCE $60 ISTSTDTL $60 ISCAT $60 ISSCAT $40
-           ISORRES $200 ISORRESU $20 ISORNRLO $40 ISORNRHI $40
-           ISSTRESC $200 ISSTRESU $20 ISSTNRC $60 ISNRIND $20
-           ISSTAT $8 ISREASND $200 ISNAM $100
-           ISSPEC $40 ISSPCCND $40 ISSPCUFL $1 ISMETHOD $60
-           ISLOBXFL $1 ISBLFL $1 ISDRVFL $1
-           ISDTC $40 ISENDTC $40 VISIT $40;
-    set raw_is_mapped;
-
-    /* 输入表须含 STUDYID，保留源研究编号。 */
-    DOMAIN  = "IS";
-
-    /* 样本可用性标志防护：仅允许 "N" 或空 */
-    if upcase(strip(ISSPCUFL)) = "Y" then ISSPCUFL = "";
-
-    /* 滴度及纯数值标准化 */
-    if not missing(ISORRES) then do;
-        ISSTAT   = "";
-        ISREASND = "";
-        /* 如 "1:25" / "1:340" 提取稀释倒数 */
-        if prxmatch('/^1:\d+(\.\d+)?$/', strip(ISORRES)) then do;
-            ISSTRESC = strip(scan(ISORRES, 2, ':'));
-            ISSTRESN = input(ISSTRESC, best.);
-            if missing(ISSTRESU) then ISSTRESU = "titer";
-        end;
-        else do;
-            ISSTRESC = upcase(strip(ISORRES));
-            if prxmatch('/^[+-]?\d+(\.\d+)?$/', strip(ISSTRESC)) then do;
-                ISSTRESN = input(ISSTRESC, best.);
-                ISSTRESU = ISORRESU;
-            end;
-            else do;
-                ISSTRESN = .;
-                ISSTRESU = ISORRESU; /* 带 </> 等符号的定量结果保留单位 */
-            end;
-        end;
-    end;
-    else if ISSTAT = "NOT DONE" then do;
-        call missing(ISORRES, ISORRESU, ISSTRESC, ISSTRESN, ISSTRESU);
-    end;
-
-    /* 研究日计算（无第 0 天；防护部分/无效日期） */
-    if index(strip(ISDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(ISDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _dt   = input(substr(strip(ISDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if not missing(_dt) and not missing(_rfdt) then
-            ISDY = ifn(_dt >= _rfdt, _dt - _rfdt + 1, _dt - _rfdt);
-    end;
-    drop _dt _rfdt;
-run;
-
-proc sort data=is_prep;
-    by USUBJID VISITNUM ISDTC ISTPTNUM ISTESTCD ISBDAGNT ISMSCBCE ISTSTOPO ISGRPID ISTSTDTL;
-run;
-
-data is_final;
-    set is_prep;
-    by USUBJID;
-    if first.USUBJID then ISSEQ = 0;
-    ISSEQ + 1;
-run;
-```
-
----
-
-## 8. 跨表一致性勾稽矩阵
+## 7. 跨表一致性勾稽矩阵
 
 | 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
@@ -398,9 +319,9 @@ run;
 
 ---
 
-## 9. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
+## 8. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
-### 9.1 高频错误快速自查表
+### 8.1 高频错误快速自查表
 
 | 类别 | 典型错误 | 正确做法 |
 |---|---|---|
@@ -413,7 +334,7 @@ run;
 | **序号唯一** | 照搬 IG 3.4 Example 5/10/11 重置或重复 `ISSEQ` | 同一 `USUBJID` 内 **`ISSEQ` 必须严格唯一** |
 | **抗原/刺激** | 把 `RSV-EPITOPE B` 填进 `ISBDAGNT`（ELISpot 刺激剂） | 刺激条件放 `ISTSTCND` + `ISCNDAGT`；结合靶分子才放 `ISBDAGNT` |
 
-### 9.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
+### 8.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
 
 | 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
@@ -425,7 +346,7 @@ run;
 
 ---
 
-## 10. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E p.456）
+## 9. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E p.456）
 
 | 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
 |---|---|---|---|
@@ -438,9 +359,9 @@ run;
 
 ---
 
-## 11. 原文页码速查与进阶自测题
+## 10. 原文页码速查与进阶自测题
 
-### 11.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+### 10.1 原文页码速查（`SDTMIG_v3.4.pdf`）
 
 | 内容 | PDF 页码 |
 |---|---|
@@ -454,7 +375,7 @@ run;
 | Examples 10–11（干燥综合征自身抗体、混合动物过敏原 + `SUPPIS`） | 240–241 |
 | Appendix E（6.3.5.5 修订摘要） | 456 |
 
-### 11.2 进阶自测题（8 题，点击展开答案）
+### 10.2 进阶自测题（8 题，点击展开答案）
 
 > [!question]- 题 1：SDTMIG v3.4 Appendix E 明确指出 IS 域**新增了哪 6 个核心变量**？
 > **`ISBDAGNT`、`ISMSCBCE`、`ISTSTOPO`、`ISTSTCND`、`ISCNDAGT`、`NHOID`**。

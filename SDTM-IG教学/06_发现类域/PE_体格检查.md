@@ -27,7 +27,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 PE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - PE 装的是**全身体格检查（general physical examination）**通过视、触、叩、听得到的宏观结论（按体系统逐项记录 `NORMAL` / 异常描述 / `NOT DONE`）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.8（PDF 第 315–318 页）** 全部元数据、**30 个标准变量逐字规范**、**顶部两大官方声明（`--MODIFY`/`--BODSYS` 趋势 & CDASH Best Practice）**、**3 条 Assumptions**、**官方案例 Example 1**、**Spec/SAS 实战与 P21/cSDRG 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.8（PDF 第 315–318 页）** 全部元数据、**30 个标准变量逐字规范**、**顶部两大官方声明（`--MODIFY`/`--BODSYS` 趋势 & CDASH Best Practice）**、**3 条 Assumptions**、**官方案例 Example 1**、**Spec 要点与 P21/cSDRG 核查对照**。
 > - 配套受控术语库：[[CT_VS_EG_PE_体征心电体格]]（常用体系统 `PETESTCD`/`PETEST`、`METHOD`/`LOC`/`LAT`）。
 > - Excel 可直接导入的 Spec 模板：[PE_Variables_IG34.csv](../11_Spec模板库/PE_Variables_IG34.csv)（30 标准变量）｜ [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)。
 
@@ -152,57 +152,10 @@ updated: 2026-12-20
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战
-
-```sas
-/* raw_pe 已合入受试者的 RFSTDTC，并包含原始状态、异常描述及编码列。 */
-data pe_pre pe_review;
-    length pestat $8 pereasnd peorres pestresc pebodsys $200;
-    set raw_pe;
-    call missing(pedy);
-/* 1. PEORRES 三态处理与 PESTRESC 同步规则 */
-if upcase(strip(pe_status)) = 'NOT DONE' then do;
-    pestat   = 'NOT DONE';
-    pereasnd = upcase(strip(raw_reason));
-    call missing(peorres, pestresc, pebodsys);
-end;
-else if upcase(strip(pe_status)) = 'NORMAL' then do;
-    peorres  = 'NORMAL';
-    pestresc = 'NORMAL';
-    call missing(pestat, pereasnd, pebodsys);
-end;
-else do;
-    /* 异常发现：原始文本 -> peorres；MedDRA 编码 PT -> pestresc（未编码则复制 peorres） */
-    peorres  = upcase(strip(raw_abnorm));
-    pestresc = coalescec(strip(meddra_pt), peorres);
-    pebodsys = strip(meddra_soc);
-    call missing(pestat, pereasnd);
-end;
-
-/* 2. 硬性校验：PEORRES 空则 PESTRESC 必空 */
-if missing(peorres) then do;
-    if not missing(pebodsys) or not missing(pestresc) then do;
-        put 'WARNING: 无原文但有编码，保留该行并核实来源。' usubjid=;
-        output pe_review;
-        delete;
-    end;
-    call missing(pestresc,pebodsys);
-end;
-
-/* 3. 研究日 PEDY（无第 0 天） */
-if index(strip(pedtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(pedtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-    _pedt = input(substr(strip(pedtc), 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_pedt) and not missing(_rfdt) then
-        pedy = _pedt - _rfdt + (_pedt >= _rfdt);
-end;
-output pe_pre;
-drop _pedt _rfdt;
-run;
-```
+## 7. 采集临床意义时的 SUPPPE 映射
 
 **`SUPPPE` 临床意义映射模板（当 CRF 采集了 `PECLSIG` 时）**：
-- `STUDYID`、`RDOMAIN = "PE"`、`USUBJID`、`IDVAR = "PESEQ"`、`IDVARVAL = strip(put(peseq, best.))`
+- `STUDYID`、`RDOMAIN = "PE"`、`USUBJID`、`IDVAR = "PESEQ"`、`IDVARVAL` 取 `PESEQ` 的字符表示
 - `QNAM = "PECLSIG"`、`QLABEL = "Clinically Significant"`、`QVAL = "Y"` 或 `"N"`、`QORIG = "CRF"`
 
 ---

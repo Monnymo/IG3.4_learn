@@ -30,7 +30,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 BE Spec 的单点参考手册（v3.4 新并入正式域，无需再翻 IG 3.4）
 > - BE 记录**“生物样本自身经历了什么动作”**——采集、速冻、储存、解冻、提取、分装、测序、运输、销毁等生命周期事件；它**不记录受试者医学事件**，也**不记录测量结果值**。
 > - **v3.4 重大变更**：BE（连同 `BS`、`RELSPEC`）从 **SDTMIG-PGx（2015-05-26 临时版）** 复制并最小化更新后正式并入 SDTMIG v3.4 主 IG，用于准备废弃 SDTMIG-PGx。原文同步更新了 `BETERM`/`BEDECOD`，并将旧域简称 **`PF` 更新为 `GF`**（Genomics Findings）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.2（PDF 第 143–148 页）** 及 Section 3.2.1 / Appendix E（PDF p.453, p.455）的全部元数据、**25 个标准变量逐字规范**、**7 条 Assumptions**、**2 个官方完整示例（含 `BE+SUPPBE+BS+RELSPEC+RELREC` 联动）**、**Spec/SAS 实战与 P21/cSDRG 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.2（PDF 第 143–148 页）** 及 Section 3.2.1 / Appendix E（PDF p.453, p.455）的全部元数据、**25 个标准变量逐字规范**、**7 条 Assumptions**、**2 个官方完整示例（含 `BE+SUPPBE+BS+RELSPEC+RELREC` 联动）**、**Spec 要点与 P21/cSDRG 核查对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[BE_Variables_IG34.csv](../11_Spec模板库/BE_Variables_IG34.csv)（25 个标准变量，UTF-8 with BOM）。
 
 分类：事件类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[BS_生物样本发现]]、[[RELSPEC_相关样本_v3.4]]、[[GF_基因组学发现]]、[[CP_细胞表型发现]]、[[LB_实验室检查]]、[[DI_器械标识]]、[[DM_人口学]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -303,7 +303,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 BE Spec 的 5 张表必检清单
 
@@ -315,65 +315,11 @@ updated: 2026-12-20
 | **`CodeLists`** | 绑定 `(BEDECOD)` `C124297`、`(LOC)` `C74456` 及 `SUPPBE.BESPEC` 的 `(SPECTYPE)` / `(GENSMP)`。 |
 | **`ValueLevel`/`SUPPBE`** | 明确 `IDVAR = BEREFID`（样本级，如 `BESPEC`）与 `IDVAR = BESEQ`（事件级，如冻融次数）各自的 `QNAM`/`QLABEL`/`QORIG`。 |
 
-### 8.2 SAS 派生核心模板
+### 8.2 采样日与处理日的区别
 
 > **SD1083 与附加时间变量**　IG 3.4 第 23 页 §4.1.5 允许按模型补充未被限制的时间变量。§6.2.2 第 144–145 页说明 BEDTC 是原始采样时间，衍生样本可继承父样本的采样时间。按 §4.4.4 第 41–42 页，从 BEDTC 和 DM.RFSTDTC 的日期部分计算 BEDY。它是附加的 Timing 数值列，在 BEENDTC 后、BESTDY 前，未计入上文的 25 列基表。
 >
 > **区分采样与处理**　若 RFSTDTC 为 2024-02-29，2 月 28 日采样、3 月 1 日处理，则 BEDY 为 −1，BESTDY 为 2。若采样时间只知年月，即使处理日期完整，也要留空 BEDY。BEENDTC 与 BESTDTC 相同时按假设 6a 留空 BEENDTC，对应 BEENDY 也留空。
-
-```sas
-/* 假设 work.be_raw 已包含原始样本事件、父样本采集时间 _par_bedtc 与采集访视 */
-/* 并已从 DM 关联 RFSTDTC */
-data work.be_pre;
-    set work.be_raw;
-
-    /* 1. 瞬时事件：BEENDTC 与 BESTDTC 完全相同时，按 Assumption 6a 置空 */
-    if not missing(beendtc) and strip(beendtc) = strip(bestdtc) then
-        call missing(beendtc);
-
-    /* 2. BEDTC 继承规则（Assumption 6b）：衍生样本沿用父样本原始采集时间 */
-    if missing(bedtc) and not missing(_par_bedtc) then
-        bedtc = _par_bedtc;
-
-    /* 3. 分别计算采集日、事件开始日、事件结束日。 */
-    length bedy bestdy beendy 8;
-    label bedy = "Study Day of Visit/Collection/Exam";
-    call missing(bedy, bestdy, beendy);
-    drop _coldate _stdt _endt _rfdt _par_bedtc rfstdtc;
-    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(bedtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-        _coldate = input(substr(strip(bedtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_coldate) and not missing(_rfdt) then
-            bedy = _coldate - _rfdt + (_coldate >= _rfdt);
-    end;
-    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(bestdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-        _stdt = input(substr(strip(bestdtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_stdt) and not missing(_rfdt) then
-            bestdy = _stdt - _rfdt + (_stdt >= _rfdt);
-    end;
-    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(beendtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-        _endt = input(substr(strip(beendtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_endt) and not missing(_rfdt) then
-            beendy = _endt - _rfdt + (_endt >= _rfdt);
-    end;
-
-    /* 4. 注意：BEDUR 仅在 CRF 直接收集时保留，禁止用起止时间反推后混填 */
-run;
-
-/* 5. 按时间顺序生成受试者内唯一 BESEQ */
-proc sort data=work.be_pre;
-    by studyid usubjid bestdtc berefid beterm;
-run;
-
-data work.be;
-    set work.be_pre;
-    by studyid usubjid;
-    if first.usubjid then beseq = 0;
-    beseq + 1;
-run;
-```
 
 ---
 

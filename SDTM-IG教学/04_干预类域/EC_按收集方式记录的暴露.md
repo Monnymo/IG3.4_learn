@@ -268,7 +268,7 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 EC Spec 的 5 表必检清单
 
@@ -279,56 +279,6 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 | **`Methods`** | 明确 `ECOCCUR="N"` 的转换逻辑（绝不置 0）、`ECREASOC` 映射、盲态 `ECTRT` 策略、时点给药 `ECENDTC=ECSTDTC` 复制、与 EX 的聚合边界。 |
 | **`CodeLists`** | 绑定 `(BRDGMOOD)`、` (UNIT)`、`(FRM)`、`(FREQ)`（⚠️ `EVERY WEEK` / `EVERY 2/3/4 WEEKS`，`QW`/`QS` 均非 Submission Value）、`(ROUTE)`、`(EPOCH)`、`(NY)`、`(LOC)`/`(LAT)`/`(DIR)`/`(PORTOT)`；`ECREASOC`/`ECADJ` 无官方绑定 CT。 |
 | **`RELREC` / `SUPPEC`** | `ECREASOC` 放主表；仅超出标准变量的补充说明放 `SUPPEC`；`EC↔EX`/`VS` 关系写入 `RELREC`。 |
-
-### 7.2 原始片数/漏服清洗标准 SAS 模板
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`。输入按研究和受试者合入 DM.RFSTDTC。
-
-```sas
-data sdtm.ec ec_review;
-    length studyid $20 domain $2 usubjid $40 ectrt $200 ecmood $20
-           ecpresp $1 ecoccur $1 ecreasoc $200 ecdosu $40 ecpstrgu $40
-           ecstdtc $40 ecendtc $40;
-    set raw.exp_log;
-    studyid = strip(study);
-    domain  = 'EC';
-    usubjid = catx('-', studyid, strip(site), strip(subj));
-    ectrt   = upcase(strip(bottle_name)); /* 盲态保留 BOTTLE A / MASKED */
-    ecmood  = 'PERFORMED';                /* 若启用 ECMOOD，所有行必须赋值 */
-    ecpresp = 'Y';
-
-    /* 关键规则：0 片 / 0 mL 转换为 ECOCCUR='N'，ECDOSE 留空，原因进 ECREASOC */
-    /* 缺乏发生证据、负剂量或剂量与回答冲突时保留原始行待核。 */
-    if (missing(raw_dose) and upcase(strip(given_yn)) not in ('Y','N'))
-       or (not missing(raw_dose) and raw_dose < 0)
-       or (raw_dose > 0 and upcase(strip(given_yn)) = 'N')
-       or (raw_dose = 0 and upcase(strip(given_yn)) = 'Y') then do;
-        output ec_review;
-        delete;
-    end;
-    if raw_dose = 0 or upcase(strip(given_yn)) = 'N' then do;
-        ecoccur  = 'N';
-        call missing(ecdose);
-        ecreasoc = upcase(strip(miss_reason));
-    end;
-    else do;
-        ecoccur  = 'Y';
-        ecdose   = raw_dose;
-        call missing(ecreasoc);
-    end;
-
-    ecdosu  = 'TABLET';                   /* 收集单位原样保留 */
-    call missing(ecstdtc, ecendtc);
-    if not missing(start_dt) then ecstdtc = put(start_dt, yymmdd10.);
-    /* 时点给药复制 ECSTDTC 至 ECENDTC */
-    if not missing(end_dt) then ecendtc = put(end_dt, yymmdd10.);
-    else ecendtc = ecstdtc;
-    %calc_sdtm_dy(dtc=ecstdtc,outdy=ecstdy)
-    %calc_sdtm_dy(dtc=ecendtc,outdy=ecendy)
-    drop rfstdtc;
-    output sdtm.ec;
-run;
-```
 
 ---
 

@@ -28,7 +28,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 CE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - CE 收录**“方案定义有临床意义、但不归类为不良事件（AE）的临床事件”**——如所研究疾病本身的症状、疗效终点事件、疫苗试验的特定体征/症状、研究期发生的非 AE 骨折事件等。
 > - **v3.4 三大重要变化**：① **新增 `CETOXGR`**（`Perm`，标准毒性分级，数值量表只填数字如 `"2"`）；② **新增 Example 3 骨折事件**（旧版放在 `FA` Example 4，现迁至 `MH + CE + PR + RELREC`）；③ 修订 Examples 1 与 2 提升清晰度。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.3（PDF 第 148–155 页）** 及 Appendix E（p.455）的全部元数据、**32 个标准变量逐字规范**、**6 条 Assumptions**、**3 个官方完整示例 + `CETOXGR` 补充示例**、**Spec/SAS 实战与 P21/cSDRG 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.3（PDF 第 148–155 页）** 及 Appendix E（p.455）的全部元数据、**32 个标准变量逐字规范**、**6 条 Assumptions**、**3 个官方完整示例 + `CETOXGR` 补充示例**、**Spec 要点与 P21/cSDRG 核查对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[CE_Variables_IG34.csv](../11_Spec模板库/CE_Variables_IG34.csv)（32 标准变量 + 4 常用合法追加 Events 变量，UTF-8 with BOM）。
 
 分类：事件类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[AE_不良事件]]、[[MH_病史]]、[[DS_处置]]、[[HO_医疗接触]]、[[PR_操作与程序]]、[[FA_发现类About总论]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -291,7 +291,7 @@ CRF 预列 `Nausea`/`Vomit`/`Diarrhea`，另设 `Other, Specify` 手写栏（须
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 CE Spec 的 5 张表必检清单
 
@@ -303,61 +303,7 @@ CRF 预列 `Nausea`/`Vomit`/`Diarrhea`，另设 `Other, Specify` 手写栏（须
 | **`CodeLists`** | `(NY)`、`(ND)`、`(SEVRS)`、`(EPOCH)`、`(STENRF)`，以及 External Codelist（如 MedDRA、CTCAE 版本）。 |
 | **`ValueLevel`/`SUPPCE`** | 若含 `CECAUSE`、`CECPLIND` 等补充项，写清 `IDVAR = CESEQ`、`QORIG` 及取值规则。 |
 
-### 8.2 SAS 派生核心模板（含 `CETOXGR` 清洗与四象限质检）
-
-```sas
-data work.ce_pre work.ce_review;
-    length cetoxgr $20;
-    set work.ce_raw;
-    /* 先核对来源，再清理互斥字段。保留冲突行的原始状态、日期、严重度和等级。 */
-    if cepresp='Y' and (
-          (not missing(ceoccur) and cmiss(cestat,cereasnd)<2)
-       or (not missing(cereasnd) and cestat ne 'NOT DONE')
-       or ((ceoccur='N' or cestat='NOT DONE')
-           and cmiss(cestdtc,ceendtc,cesev,cetoxgr,_raw_toxgr)<5)
-    ) then do;
-        put 'WARNING: [CE_CONFLICT] 发生、未做或事件详情冲突，请核实。' usubjid= _n_= ceoccur= cestat=;
-        output work.ce_review;
-        delete;
-    end;
-    call missing(cestdy,ceendy);
-
-    /* 示例限定单个整数等级或 Grade 加整数。允许范围另按实际量表检查。 */
-    call missing(cetoxgr);
-    if not missing(_raw_toxgr) then do;
-        if prxmatch('/^(grade\s+)?\d{1,2}$/i',strip(_raw_toxgr)) then
-            cetoxgr=prxchange('s/^grade\s+//i',1,strip(_raw_toxgr));
-        else put 'WARNING: 无法确定单一毒性等级。' usubjid= _raw_toxgr=;
-    end;
-
-    /* 2. 预设与发生逻辑保护 */
-    if cepresp = 'Y' then do;
-        if ceoccur = 'N' then call missing(cestdtc, ceendtc, cesev, cetoxgr, cestat, cereasnd);
-        else if cestat = 'NOT DONE' then call missing(ceoccur, cestdtc, ceendtc, cesev, cetoxgr);
-    end;
-    else do;
-        /* 自发报告事件（如 Other, Specify）CEPRESP 与 CEOCCUR 均置空 */
-        call missing(cepresp, ceoccur);
-    end;
-
-    /* 3. 研究日计算（基于 RFSTDTC，无第 0 天） */
-    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(cestdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-        _stdt = input(substr(strip(cestdtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_stdt) and not missing(_rfdt) then
-            cestdy = _stdt - _rfdt + (_stdt >= _rfdt);
-    end;
-    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(ceendtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-        _endt = input(substr(strip(ceendtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_endt) and not missing(_rfdt) then
-            ceendy = _endt - _rfdt + (_endt >= _rfdt);
-    end;
-    output work.ce_pre;
-run;
-```
-
-`work.ce_review` 保存待核记录。应将其与 `work.ce_pre` 的行数相加核对输入总数，解决冲突后重跑，避免在提交时漏掉待核事件。提交前按实际研究阶段核对 `EPOCH`，并按最终数据重新评估字符列宽。
+> 提交前核对待查事件是否遗漏，并按实际研究阶段确认 `EPOCH`。
 
 ---
 

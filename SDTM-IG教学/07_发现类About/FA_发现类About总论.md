@@ -31,7 +31,7 @@ created: 2026-12-06
 
 > [!summary] 定位：写 FA（及自定义 Findings About 域）Spec 的单点参考手册（无需再翻 IG 3.4）
 > - FA 是 Findings 通用观察类的特化结构——在标准 Findings 变量基础上**额外增加标志性变量 `--OBJ`**，用于存储无法放进事件/干预域主表或 `SUPP--` 的“关于某个事件或干预的附加发现”。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.4.1–6.4.4（PDF 第 361–375 页）** 及引用章节（4.1.7 拆分规则 / 4.2.7.4 `--OBJ` 决策树 / 8.6.3 域辨析 / Appendix E p.457–458）的全部规范：**30 个标准变量 + 10 个常用追加变量**、**v3.4 关键修正 `FADTC` Core = `Exp`**、**6.4.1 三大准入标准（删除旧第 3/4 条）与 Points to Consider**、**6.4.2 拆分命名规则**、**6.4.3 独有变量**、**6 个官方案例（含 Ex2 病变计数新建模、Ex3 迁 MH、旧 Ex4 骨折迁 CE）**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.4.1–6.4.4（PDF 第 361–375 页）** 及引用章节（4.1.7 拆分规则 / 4.2.7.4 `--OBJ` 决策树 / 8.6.3 域辨析 / Appendix E p.457–458）的全部规范：**30 个标准变量 + 10 个常用追加变量**、**v3.4 关键修正 `FADTC` Core = `Exp`**、**6.4.1 三大准入标准（删除旧第 3/4 条）与 Points to Consider**、**6.4.2 拆分命名规则**、**6.4.3 独有变量**、**6 个官方案例（含 Ex2 病变计数新建模、Ex3 迁 MH、旧 Ex4 骨折迁 CE）**、**Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[FA_Variables_IG34.csv](../11_Spec模板库/FA_Variables_IG34.csv)（30 标准变量 + 10 允许追加通用变量）。
 
 分类：发现类About ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[SR_皮肤反应]]、[[AE_不良事件]]、[[CE_临床事件]]、[[MH_病史]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]、[[08_关系结构总览_SUPP_RELREC_POOLDEF]]
@@ -251,7 +251,7 @@ flowchart TD
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 FA Spec 的 5 张表必检清单
 
@@ -262,69 +262,6 @@ flowchart TD
 | **`Methods`** | 写清 `FAOBJ` 抄父域 `--DECOD` 还是 `--TERM`/`--TRT`（引用 Sec 4.2.7.4）、`FASEQ` 跨拆分文件全局唯一算法、`FASTRESC`/`FASTRESN` 单位换算与区间留空规则、`FALOBXFL`/`FADY`/`EPOCH` 派生逻辑。 |
 | **`CodeLists`** | 绑定 `(FATESTCD)`/`(FATEST)`（注明所属通用/治疗领域 CT）、`(UNIT)`、`(ND)`、`(LOC)`、`(LAT)`、`(NY)`、`(EVAL)`、`(EPOCH)`。 |
 | **`ValueLevel`** | 对不同 `FATESTCD` 定义精确的值级元数据（如 `SEV` 的 CT 范围、`LDIAM` 单位及长度、`OCCUR` 仅 `Y`/`N`）。 |
-
-### 8.2 SAS 核心派生模板（含拆分 FA 全局 `FASEQ` 与单位/区间安全处理）
-
-```sas
-/* 1. FASTRESC / FASTRESN 安全转换：区间或含比较符（如 ">10", "26 to 100"）绝不硬塞 FASTRESN */
-data fa_base;
-    length fastresc $200 fastresu $40;
-    set raw_fa;
-    fastresc = upcase(strip(faorres));
-
-    /* 阴性结果标准化示例 */
-    if fastresc in ('NEG', 'NONE', 'NEGATIVE') then fastresc = 'NEGATIVE';
-
-    /* 仅当为纯数字且无比较符/区间时转换为 FASTRESN */
-    if prxmatch('/^[+-]?\d+(\.\d+)?$/', strip(fastresc)) then do;
-        fastresn = input(strip(fastresc), best32.);
-        /* 示例：长度单位从 cm / IN 统一换算为 mm */
-        if upcase(strip(faorresu)) = 'CM' then do;
-            fastresn = round(fastresn * 10, 0.001);
-            fastresc = strip(put(fastresn, best32.));
-            fastresu = 'mm';
-        end;
-        else if upcase(strip(faorresu)) in ('IN', 'INCH') then do;
-            fastresn = round(fastresn * 25.4, 0.001);
-            fastresc = strip(put(fastresn, best32.));
-            fastresu = 'mm';
-        end;
-        else if not missing(faorresu) then fastresu = faorresu;
-    end;
-    else do;
-        call missing(fastresn);
-        if missing(faorres) and missing(fastat) then call missing(fastresu);
-    end;
-
-    /* 2. FASTAT = NOT DONE 互斥保护 */
-    if fastat = 'NOT DONE' then call missing(faorres, faorresu, fastresc, fastresn, fastresu);
-
-    /* 3. FADY 计算（无第 0 天） */
-    if index(strip(fadtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(fadtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _fadt = input(substr(strip(fadtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_fadt) and not missing(_rfdt) then
-            fady = _fadt - _rfdt + (_fadt >= _rfdt);
-    end;
-run;
-
-/* 4. 拆分 FA 时跨文件生成 USUBJID 内全局唯一 FASEQ */
-/* raw_fa 已用 _src 标记来源。若分别处理多个来源，在此 SET 中并列列出
-   各标准化表，统一编号后按 _src 拆回物理数据集。 */
-data fa_all;
-    set fa_base;
-run;
-proc sort data=fa_all;
-    by studyid usubjid _src faobj fatestcd visitnum fadtc;
-run;
-
-data fa_seq;
-    set fa_all;
-    by studyid usubjid;
-    if first.usubjid then faseq = 1;
-    else faseq + 1;
-run;
-```
 
 ---
 

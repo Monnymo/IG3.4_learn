@@ -29,7 +29,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 CO Spec 的单点参考手册（无需再翻 IG 3.4）
 > - CO 是专门存放**非结构化、主动填报自由文本评论**的特殊用途域（Special Purpose），通过 `RDOMAIN` / `IDVAR` / `IDVARVAL` 实现**受试者级、域级、记录/记录组级**三层挂接。
-> - 本文档完整收录 **SDTMIG v3.4 Section 5.1（PDF 第 60–62 页）** 及引用章节（3.2.1 / 4.5.3 / 8.5 / Appendix E p.454）的全部元数据、**13 个标准变量逐字规范**、**受控术语速查**、**6 条官方 Assumptions（含 SDTM vs SDTMIG 结构差异与 `COVAL1..n` 拆分规则）**、**官方 Example 1 全部 8 行精编解读**、**Spec/SAS 实战与 P21 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.1（PDF 第 60–62 页）** 及引用章节（3.2.1 / 4.5.3 / 8.5 / Appendix E p.454）的全部元数据、**13 个标准变量逐字规范**、**受控术语速查**、**6 条官方 Assumptions（含 SDTM vs SDTMIG 结构差异与 `COVAL1..n` 拆分规则）**、**官方 Example 1 全部 8 行精编解读**、**Spec 要点与 P21 核查对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[CO_Variables_IG34.csv](../11_Spec模板库/CO_Variables_IG34.csv)（13 标准变量 + 4 常见动态/追加变量：`COVAL1`、`VISITNUM`、`VISIT`、`VISITDY`，UTF-8 with BOM）。
 
 分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套术语：[[CT_通用_基础受控术语]] ｜ 相关：[[DM_人口学]]、[[SV_受试者访视]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -253,7 +253,7 @@ IG 3.4 的 `CO` 只有 **Example 1**，共 8 行，一次性覆盖了受试者�
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 CO Spec 的 5 张表必检清单
 
@@ -265,79 +265,10 @@ IG 3.4 的 `CO` 只有 **Example 1**，共 8 行，一次性覆盖了受试者�
 | **`CodeLists`** | `DOMAIN`（`C66734`，固定 `CO`）、`RDOMAIN`（`C66734`，仅限提交域）、`COEVAL`（`C78735` `(EVAL)`）、`COEVALID`（`(MEDEVAL)`）、`CODTC`（`ISO 8601 datetime or interval`）。 |
 | **`Comments / cSDRG`** | 说明是否因单评论跨多域进行了复制；如含访视级评论，注明采用 Row 6/7/8 中的哪一种策略；如有非 `EVAL` 扩展值需说明。 |
 
-### 8.2 SAS 单词边界拆分 `COVAL` 与挂接标准化模板
-
-```sas
-/* max_n 包括首列。示例按单字节提交文本拆分，先转换并检查字符编码。 */
-%macro split_co(max_n=3);
-%local j;
-%if &max_n < 1 %then %do;
-    %put ERROR: max_n must be positive.;
-    %return;
-%end;
-data co_split;
-    length _rem $32767 _chunk $200;
-    array cvals[&max_n] $200 coval
-        %do j=1 %to %eval(&max_n-1); %str( )coval&j %end; ;
-    set raw_co;
-    call missing(of cvals[*]);
-
-    /* 清理首尾空白与非法换行/制表符（压缩多余空白为单空格） */
-    _rem = compbl(translate(strip(raw_comment), '   ', '0D0A09'x));
-    _rem = strip(_rem);
-
-    do _i = 1 to &max_n.;
-        if missing(_rem) then leave;
-        if lengthn(_rem) <= 200 then do;
-            cvals{_i} = _rem;
-            _rem = '';
-        end;
-        else do;
-            /* 从第 201 位往前找最后一个空格，保证不在单词中间切断 */
-            if substr(_rem, 201, 1) = ' ' then _cut = 200;
-            else do;
-                _chunk = substr(_rem, 1, 200);
-                _pos = findc(_chunk, ' ', 'b'); /* 'b' = 反向查找最后一个空格 */
-                if _pos > 0 then _cut = _pos - 1;
-                else _cut = 200; /* 极罕见：单个连续字符串 >200 字符，只能硬切 */
-            end;
-            cvals{_i} = strip(substr(_rem, 1, _cut));
-            _rem = strip(substr(_rem, _cut + 1));
-        end;
-    end;
-
-    if not missing(_rem) then do;
-        put 'ERROR: 评论未拆完，请增加 max_n 后重跑。' usubjid=;
-        abort cancel;
-    end;
-
-    /* 2. 标准化 IDVARVAL（防止数值转字符带前导空格或小数点） */
-    if not missing(idvar) then do;
-        idvar = upcase(strip(idvar));
-        idvarval = strip(idvarval);
-    end;
-    else call missing(idvarval);
-
-    /* 3. 记录级评论（IDVAR 非空）强制清空 CODTC 与 CODY（Assumption 3c） */
-    if not missing(idvar) then call missing(codtc, cody);
-    else if index(strip(codtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(codtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _codt = input(substr(strip(codtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_codt) and not missing(_rfdt) then
-            cody = _codt - _rfdt + (_codt >= _rfdt);
-    end;
-
-    /* 4. 按 IG 3.4 规则固定续写列 Label 为 "Comment" */
-    label coval="Comment"
-        %do j=1 %to %eval(&max_n-1); %str( )coval&j="Comment" %end; ;
-    drop _rem _chunk _i _cut _pos _codt _rfdt;
-run;
-%mend;
-%split_co(max_n=3);
-```
+### 8.2 父记录标识的字符表示
 
 > [!tip] 数值键转字符防坑
-> 生成 `IDVARVAL` 时，如果父域主键是数值型（如 `AESEQ = 7` 或 `VISITNUM = 4.1`），务必用 `strip(put(aeseq, best.))`（或对整数用 `best32.`），避免产生 `"         7"`（左补空格）或 `"7.00"`，导致跨表 join 失败。
+> 父域标识为数值时，`IDVARVAL` 采用与父记录一致的字符表示。例如 `AESEQ=7` 对应 `"7"`，`VISITNUM=4.1` 对应 `"4.1"`。避免左补空格或多余的末尾零。
 
 ---
 
@@ -347,7 +278,7 @@ run;
 | --- | --- |
 | [[DM_人口学]] | 全量 `CO.USUBJID` ⊆ `DM.USUBJID`；`STUDYID` 一致；`CODY` 基于 `DM.RFSTDTC` 计算（无 0）。 |
 | **所有 `RDOMAIN` 指向的父域** | 非空 `CO.RDOMAIN` 必须是本次提交实际存在的数据集（且 `RDOMAIN ≠ 'CO'`）；`IDVAR` 必须是该父域真实存在的列名。 |
-| **记录级关联**（`AE`/`CM`/`EX`/`VS`/`LB`/`PE`/`SV` 等） | 当 `IDVAR`/`IDVARVAL` 非空时，`SQL join` 条件 `(CO.USUBJID = P.USUBJID AND CO.IDVARVAL = strip(put(P.<IDVAR>, best.)))`（字符列直接相等）**必须至少命中 1 条父记录**，零孤儿评论！ |
+| **记录级关联**（`AE`/`CM`/`EX`/`VS`/`LB`/`PE`/`SV` 等） | 按研究、受试者和 `RDOMAIN` 定位父域。`IDVAR` 和 `IDVARVAL` 非空时，指定变量的值应至少匹配一条父记录。 |
 | [[SV_受试者访视]] | 若采用访视评论方案 A：`RDOMAIN='SV'`、`IDVAR='VISITNUM'`、`IDVARVAL` 必须能在该受试者 `SV` 中匹配到对应访视。 |
 | [[SUPP_补充限定]] | 自由文本评论不得误塞入 `SUPP--`；结构化非标准属性不得误塞入 `CO`。 |
 | [[RELREC_记录关系]] | IG Section 8.3 明确指出：**无需**在 `RELREC` 中再次声明 `CO` 与父域的关系，因为 `CO` 自带 `RDOMAIN`/`IDVAR`/`IDVARVAL`。 |
@@ -438,7 +369,7 @@ run;
 > 因为同一受试者完全可能有多条独立评论同时满足 `IDVAR=""`、`COREF=""`、`CODTC` 相同或空（如两段同日通用评论），此时官方自然键无法唯一区分行。`COSEQ` 是必填 Identifier，能绝对保证受试者内每行唯一。
 
 > [!question]- 题 7：研究在源数据表里把 `AE` 的某条评论写在了 `AE` 表的 `AECOM` 字段里。映射成 SDTM 时，该放 `SUPPAE` 还是 `CO`？需要在 `RELREC` 里登记吗？
-> 应放 **`CO`**（`RDOMAIN="AE"`, `IDVAR="AESEQ"`, `IDVARVAL=strip(put(AESEQ,best.))`），**不要**放 `SUPPAE`（Section 8.4.4 明确规定评论不放 `SUPP--`）。也**不需要**在 `RELREC` 里登记（Section 8.3）。
+> 应放 **`CO`**（`RDOMAIN="AE"`, `IDVAR="AESEQ"`, `IDVARVAL` 取 `AESEQ` 的字符表示），**不要**放 `SUPPAE`（Section 8.4.4 明确规定评论不放 `SUPP--`）。也**不需要**在 `RELREC` 里登记（Section 8.3）。
 
 > [!question]- 题 8：IG 3.4 规范表里的 `COVAL` CDISC Notes 写着 `"See Assumption 3."`，而 Section 8.5 写着 `"CO assumptions #5"`，分别实际对应哪个 Assumption？
 > 这是 IG 3.4 原文的两处编号笔误：`COVAL` 超 200 字符拆分规则实际在 **Assumption 4**；允许添加 Identifier/Timing 及通常不用的限定词清单实际在 **Assumption 6**。

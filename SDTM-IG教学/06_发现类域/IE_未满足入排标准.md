@@ -25,7 +25,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 IE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - IE 是受试者入组资格判定时的**“错题本”**——**仅记录受试者未满足的那几条入排标准**，绝不抄录全部标准；全部入排标准的完整清单放在试验设计域 [[TI_入排标准]]（“考卷”）。
 > - **两大官方特例必背**：① **`IETEST` 上限 200 字符**（通用 `--TEST` 40 字符规则的官方例外，见 IG §4.5.3.1）；② **`IEORRES` / `IESTRESC` 方向须结合 `IECAT`**：**入选未满足填 `"N"`，排除被触发填 `"Y"`**。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.4（PDF 第 193–194 页）** 与 §4.5.3.1（PDF 第 54–56 页）、§7.4.1（TI 联动）的全部元数据、**18 个标准变量逐字规范**、CT 摘要、**4 条 Assumptions**、**官方案例**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.4（PDF 第 193–194 页）** 与 §4.5.3.1（PDF 第 54–56 页）、§7.4.1（TI 联动）的全部元数据、**18 个标准变量逐字规范**、CT 摘要、**4 条 Assumptions**、**官方案例**、**Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[IE_Variables_IG34.csv](../11_Spec模板库/IE_Variables_IG34.csv)（18 个标准变量，UTF-8 with BOM）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[TI_入排标准]]、[[DM_人口学]]、[[DV_方案偏离]]、[[SV_受试者访视]]、[[SUPP_补充限定]]
@@ -176,7 +176,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 IE Spec 的 5 张表必检清单
 
@@ -188,62 +188,7 @@ updated: 2026-12-20
 | **`CodeLists`** | `IECAT`(`C66797`, Extensible=No)、`NY`(`C66742`, Extensible=No)、`EPOCH`(`C99079`)。 |
 | **`ValueLevel` / 元数据** | 若有 `IETEST` 原始描述 >200 字符，在 Define-XML / cSDRG 完整记录原文映射表。 |
 
-### 8.2 SAS 派生核心模板（中文注释）
-
-> **实跑核查**　`raw_ie` 需含按实际评估日期与研究阶段核对的 EPOCH。不能只因是入排标准就一律写 SCREENING。
-
-```sas
-/* IE 未满足入排标准派生示例：仅保留未满足条目，并严格对齐 TI 元数据 */
-/* ti_latest_map 必须按研究、版本、代码唯一，超长标准先在 TI 完成摘要与元数据全文核对。 */
-data _null_;
-    set ti_latest_map;
-    if missing(ietest) or lengthn(strip(ietest))>200 then do;
-        put 'ERROR: 请核对 TI 摘要。' studyid= tivers= ietestcd=;
-        abort cancel;
-    end;
-run;
-proc sql;
-    create table ie_prep as
-    select
-        a.studyid,
-        'IE' as domain length=2,
-        a.usubjid,
-        strip(a.iespid) as iespid length=20,
-        strip(a.ietestcd) as ietestcd length=8,
-        /* 严格从 TI 关联标准的原文、大类与小类，避免手工拼写不一致 */
-        strip(t.ietest) as ietest length=200,
-        strip(t.iecat) as iecat length=10,
-        strip(t.iescat) as iescat length=40,
-        upcase(strip(a.raw_resp)) as ieorres length=1,
-        upcase(strip(a.raw_resp)) as iestresc length=1,
-        a.visitnum,
-        strip(a.visit) as visit length=40,
-        a.visitdy,
-        a.epoch,
-        strip(a.iedtc) as iedtc length=40,
-        d.rfstdtc
-    from raw_ie as a
-    inner join ti_latest_map as t
-        on a.studyid=t.studyid and a.ietestcd = t.ietestcd and a.tivers = t.tivers
-    left join dm as d
-        on a.studyid=d.studyid and a.usubjid = d.usubjid
-    /* 核心过滤：仅保留入选未满足 (N) 或排除被触发 (Y) */
-    where (upcase(strip(t.iecat)) = 'INCLUSION' and upcase(strip(a.raw_resp)) = 'N')
-       or (upcase(strip(t.iecat)) = 'EXCLUSION' and upcase(strip(a.raw_resp)) = 'Y')
-    order by a.studyid, a.usubjid, t.iecat, a.ietestcd;
-quit;
-
-data ie;
-    set ie_prep;
-    by studyid usubjid;
-    /* 先编译《06_日期时间与ISO8601》§13.2 的 %calc_sdtm_dy。
-       在 DATA 步校验完整日期并计算研究日，筛选期可为负数。 */
-    %calc_sdtm_dy(dtc=iedtc,refdtc=rfstdtc,outdy=iedy)
-    drop rfstdtc;
-    if first.usubjid then ieseq = 0;
-    ieseq + 1;
-run;
-```
+> 依据实际评估日期与研究阶段确定 `EPOCH`，不能仅因记录来自入排标准就统一填写 SCREENING。
 
 ---
 

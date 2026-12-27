@@ -33,7 +33,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 SS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SS 是 **Findings（发现类）** 域，专门存放“**为判断是否发生变化而周期性评估的受试者一般状态**”（最典型即肿瘤/长期随访研究的**生存状态 `SURVSTAT`**：`ALIVE` / `DEAD` / `UNKNOWN`）。
 > - **核心铁律（Assumption 1 & §4.5.8 长期随访）**：SS **只存“状态问题 + 状态回答 + 评估日期”**，**严禁塞入细节**！一旦评估结果为 `DEAD`，死亡日期/标志必须同步落入 [[DM_人口学]]（`DTHDTC`/`DTHFL`），研究退出/终末处置必须落入 [[DS_处置]]，死因细节落入 [[DD_死亡详情]]，需要跨表显式联动时使用 [[RELREC_记录关系]]。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.11（PDF 第 342–344 页）** 与 **Section 4.5.8（PDF 第 58–59 页，Accounting for Long-term Follow-up）** 的全部元数据、**22 个标准变量逐字规范**、CT 摘要、**4 条 Assumptions**、**官方生存随访案例**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.11（PDF 第 342–344 页）** 与 **Section 4.5.8（PDF 第 58–59 页，Accounting for Long-term Follow-up）** 的全部元数据、**22 个标准变量逐字规范**、CT 摘要、**4 条 Assumptions**、**官方生存随访案例**、**P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[SS_Variables_IG34.csv](../11_Spec模板库/SS_Variables_IG34.csv)（22 个标准变量，UTF-8 with BOM）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[DS_处置]]、[[DD_死亡详情]]、[[SC_受试者特征]]、[[SV_受试者访视]]、[[RELREC_记录关系]]
@@ -208,81 +208,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
-
-### 8.1 SAS 构造 `SS` 并执行 `DM`/`DS` 死亡一致性自检
-
-```sas
-/* 先编译《06_日期时间与ISO8601》§13.2 中的 %calc_sdtm_dy。 */
-/* 1. 生成 SS 数据集 */
-/* 输入为生存随访记录，DM 在研究与受试者内唯一。 */
-proc sort data=raw_ss out=_ss_in;
-    by studyid usubjid;
-run;
-proc sort data=sdtm.dm(keep=studyid usubjid rfstdtc) out=_ss_dm;
-    by studyid usubjid;
-run;
-data ss_base;
-    length STUDYID $20 DOMAIN $2 USUBJID $40
-           SSTESTCD $8 SSTEST $40 SSCAT $40
-           SSORRES SSSTRESC $40 SSSTAT $8 SSREASND $200
-           SSEVAL $40 VISIT $40 EPOCH $40 SSDTC $40;
-    merge _ss_in(in=a) _ss_dm;
-    by STUDYID USUBJID;
-    if a;
-
-    DOMAIN   = "SS";
-    SSTESTCD = "SURVSTAT";
-    SSTEST   = "Survival Status";
-    EPOCH    = "FOLLOW-UP"; /* 实务中应按 SSDTC 与 SE 区间匹配动态派生 */
-
-    /* 状态与结果互斥处理 */
-    if upcase(SSSTAT) = "NOT DONE" then do;
-        call missing(SSORRES, SSSTRESC);
-    end;
-    else do;
-        call missing(SSSTAT, SSREASND);
-        select (upcase(strip(SSORRES)));
-            when ("ALIVE", "LIVING") SSSTRESC = "ALIVE";
-            when ("DEAD", "DECEASED") SSSTRESC = "DEAD";
-            when ("UNKNOWN") SSSTRESC = "UNKNOWN";
-            otherwise SSSTRESC = upcase(strip(SSORRES));
-        end;
-    end;
-
-    /* SSDY 计算：完整日期且 RFSTDTC 存在时派生，无第 0 天 */
-    %calc_sdtm_dy(dtc=ssdtc,outdy=ssdy)
-    drop rfstdtc;
-run;
-
-proc sort data=ss_base;
-    by STUDYID USUBJID SSTESTCD VISITNUM SSDTC;
-run;
-
-data sdtm.ss(label="Subject Status");
-    retain STUDYID DOMAIN USUBJID SSSEQ SSTESTCD SSTEST SSCAT
-           SSORRES SSSTRESC SSSTAT SSREASND SSEVAL
-           VISITNUM VISIT VISITDY EPOCH SSDTC SSDY;
-    set ss_base;
-    by STUDYID USUBJID;
-    if first.USUBJID then SSSEQ = 0;
-    SSSEQ + 1;
-run;
-
-/* 2. 跨表死亡一致性自检：SS=DEAD 的受试者必须在 DM 标记 DTHFL='Y' */
-proc sql;
-    create table qc_ss_dm_death as
-    select a.STUDYID, a.USUBJID, a.SSDTC, b.DTHFL, b.DTHDTC
-    from sdtm.ss(where=(SSTESTCD="SURVSTAT" and SSSTRESC="DEAD")) as a
-    left join sdtm.dm as b
-      on a.STUDYID=b.STUDYID and a.USUBJID = b.USUBJID
-    where b.DTHFL ne "Y" or (lengthn(strip(a.SSDTC)) >= 10 and lengthn(strip(b.DTHDTC)) >= 10 and substr(strip(a.SSDTC), 1, 10) < substr(strip(b.DTHDTC), 1, 10));
-quit;
-```
-
----
-
-## 9. 与其他域的跨表一致性勾稽矩阵
+## 8. 与其他域的跨表一致性勾稽矩阵
 
 | 关联域 | 勾稽规则 | 常见冲突 |
 |---|---|---|
@@ -296,7 +222,7 @@ quit;
 
 ---
 
-## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+## 9. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
 
 | # | 常见错误 / P21 触发场景 | 核查方向 | 修正动作 |
 |--:|---|---|---|
@@ -315,7 +241,7 @@ quit;
 
 ---
 
-## 11. SDTMIG v3.4 vs v3.3 完整差异清单
+## 10. SDTMIG v3.4 vs v3.3 完整差异清单
 
 | 变更维度 | SDTMIG v3.3 | SDTMIG v3.4 | 说明 |
 |---|---|---|---|
@@ -328,9 +254,9 @@ quit;
 
 ---
 
-## 12. 原文页码速查与进阶自测题
+## 11. 原文页码速查与进阶自测题
 
-### 12.1 IG v3.4 原文页码速查
+### 11.1 IG v3.4 原文页码速查
 
 | 章节内容 | PDF 页码 |
 |---|---|
@@ -340,7 +266,7 @@ quit;
 | §6.3.11 SS Assumptions（4 条 + 26 个禁用限定词） | p.343–344 |
 | §6.3.11 SS Example 1（`SURVSTAT` 月度电话随访） | p.344 |
 
-### 12.2 进阶自测题（点击展开核对答案）
+### 11.2 进阶自测题（点击展开核对答案）
 
 > [!question]- Q1：SS 的结构描述（Structure）与 Primary Keys 是什么？共有多少个标准变量？Req / Exp / Perm 及 Char / Num 分布如何？
 > **答案**：Structure 为 `One record per status per visit per subject`；Keys 为 `STUDYID, USUBJID, SSTESTCD, VISITNUM`；共 **22 个标准变量**：**Req 6** / **Exp 4**（`SSORRES`, `SSSTRESC`, `VISITNUM`, `SSDTC`）/ **Perm 12**；**Char 17 / Num 5**（`SSSEQ`, `VISITNUM`, `VISITDY`, `TAETORD`, `SSDY`）。

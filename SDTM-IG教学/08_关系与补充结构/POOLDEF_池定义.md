@@ -171,77 +171,9 @@ updated: 2026-12-20
 
 ---
 
-## 7. SAS 完整性校验模板
+## 7. 核对池与成员
 
-以下脚本用于对已生成的 `pooldef.xpt` 与引用域（以 `PC` 为例）做全量闭环 QC：
-
-```sas
-/*====================================================================
- * 功能：POOLDEF 与观测域（以 PC 为例）及 DM 的完整性闭环校验
- * 适用：SDTM v2.0 Model / SDTMIG v3.4 联合提交项目
- *====================================================================*/
-
-/* 1. 检查 POOLDEF 自身结构：主键唯一、排除空 POOLID 与双空成员 */
-proc sql;
-    title "POOL-QC1: POOLDEF 重复成员行或关键标识缺失";
-    create table work.pool_qc1 as
-    select STUDYID, POOLID, USUBJID, APID, count(*) as n_dup
-    from sdtm.pooldef
-    group by STUDYID, POOLID, USUBJID, APID
-    having count(*) > 1
-        or missing(STUDYID)
-        or missing(POOLID)
-        or (missing(USUBJID) and missing(APID));
-
-    /* 2. 检查去重后的有效成员人数：预警单成员池（n_mem = 1） */
-    title "POOL-QC2: 仅含 1 名不同成员的疑似单成员池";
-    create table work.pool_qc2 as
-    select STUDYID, POOLID, count(*) as n_mem
-    from (select distinct STUDYID, POOLID, USUBJID, APID
-          from sdtm.pooldef
-          where not missing(STUDYID) and not missing(POOLID)
-            and not (missing(USUBJID) and missing(APID))) as members
-    group by STUDYID, POOLID
-    having count(*) < 2;
-
-    /* 3. 检查受试者存在性：所有非空 USUBJID 必须存在于 DM */
-    title "POOL-QC3: POOLDEF 中不在 DM 的 USUBJID";
-    create table work.pool_qc3 as
-    select a.*
-    from sdtm.pooldef a
-    left join sdtm.dm b
-        on a.STUDYID = b.STUDYID and a.USUBJID = b.USUBJID
-    where not missing(a.USUBJID) and missing(b.USUBJID);
-
-    /* 4. 检查观测域（PC）行级互斥规则：USUBJID 与 POOLID 必须二选一 */
-    title "POOL-QC4: PC 中 USUBJID 与 POOLID 同时有值或同时为空";
-    create table work.pool_qc4 as
-    select STUDYID, USUBJID, POOLID, PCSEQ, PCTESTCD
-    from sdtm.pc
-    where (missing(USUBJID) + missing(POOLID)) ne 1;
-
-    /* 5. 检查双向引用完整性：PC.POOLID 必须在 POOLDEF 有定义 */
-    title "POOL-QC5: PC 中引用了但 POOLDEF 未定义的 POOLID";
-    create table work.pool_qc5 as
-    select distinct a.STUDYID, a.POOLID
-    from sdtm.pc a
-    left join sdtm.pooldef b
-        on a.STUDYID = b.STUDYID and a.POOLID = b.POOLID
-    where not missing(a.POOLID) and missing(b.POOLID);
-
-    /* 6. 检查孤立池：POOLDEF 定义了但全库（此处仅示 PC）未引用的 POOLID */
-    title "POOL-QC6: POOLDEF 中未被 PC 引用的孤立 POOLID（需结合其他域复核）";
-    create table work.pool_qc6 as
-    select distinct a.STUDYID, a.POOLID
-    from sdtm.pooldef a
-    left join sdtm.pc b
-        on a.STUDYID = b.STUDYID and a.POOLID = b.POOLID
-    where missing(b.POOLID);
-quit;
-title;
-```
-
-> 若研究中除 `PC` 外还有 `PP`、`LB`、`MB`、`IS` 或 `RELSUB` 引用了 `POOLID`，请在校验 4–6 中将全部引用域纳入联合检查（例如用 `union` 汇总所有引用的 `(STUDYID, POOLID)`）。
+按 `STUDYID` 和 `POOLID` 核对各引用域中的池是否在 `POOLDEF` 中定义，再按 `USUBJID` 核对成员。多个域使用同一池时，应核查全部引用，避免只检查 PC。
 
 ---
 

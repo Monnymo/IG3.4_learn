@@ -26,7 +26,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 DD Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DD 是**死亡原因与相关评估细节**的统一存放域（主要死因、次要死因、死亡地点、是否目击等）；它**不替代** `DM` 的死亡日期/标志、`DS` 的死亡处置，也**不汇总** `AE` 的致死事件。
 > - **v3.4 重点变化**：**新增 Assumption 4**，正式引用 CDISC 官方 **`DD codetable`** 来约束 `DDTESTCD`/`DDTEST` 与对应响应代码表的映射关系；并同步细化 `DDDTC` 的 ISO 8601 格式标注。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.2（PDF 第 183–185 页）** 与 Appendix E（PDF 第 456 页）的全部元数据、**12 个标准变量逐字规范**、核心 CT 代码表摘要、**5 条 Assumptions**、**2 个官方案例（含 `AE+DD+DS+RELREC` 四表联动）**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.2（PDF 第 183–185 页）** 与 Appendix E（PDF 第 456 页）的全部元数据、**12 个标准变量逐字规范**、核心 CT 代码表摘要、**5 条 Assumptions**、**2 个官方案例（含 `AE+DD+DS+RELREC` 四表联动）**、**Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[DD_Variables_IG34.csv](../11_Spec模板库/DD_Variables_IG34.csv)（12 个标准变量，UTF-8 with BOM）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[DS_处置]]、[[AE_不良事件]]、[[PR_操作与程序]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
@@ -215,7 +215,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 DD Spec 的 5 张表必检清单
 
@@ -226,54 +226,6 @@ updated: 2026-12-20
 | **`Methods`** | 写明 `DDTESTCD`/`DDTEST` 映射、`DDSTRESC` 标准化规则（及 `UNKNOWN` 处理）、`DDDTC` 来源（区分于 `DM.DTHDTC`）、与 `AE`/`DS` 的 `RELREC` 策略。 |
 | **`CodeLists`** | `DTHDXCD`(`C116108`)、`DTHDX`(`C116107`)、`EVAL`(`C78735`)，并核查官方 **`DD codetable`** 响应值约束。 |
 | **`ValueLevel`** | 按 `DDTESTCD` 逐项指定 `DDORRES`/`DDSTRESC` 的允许值或代码表引用。 |
-
-### 8.2 SAS 派生核心模板（中文注释）
-
-```sas
-/* DD 死亡详情核心派生示例：标准化结果、UNKNOWN 显式保留与收集研究日计算 */
-data dd_prep;
-    length studyid $20 domain $2 usubjid $40
-           ddtestcd $8 ddtest $40 ddorres ddstrsc_tmp ddstresc $200
-           ddrescat $40 ddeval $40 dddtc $40;
-    set raw_dd;
-
-    domain = 'DD';
-
-    /* 1. 仅按原始收集值映射，未知值明确保留 UNKNOWN */
-    ddorres = strip(raw_result);
-    if missing(ddorres) and upcase(strip(unk_fl)) = 'Y' then ddorres = 'UNKNOWN';
-
-    /* 2. 标准化结果（项目示例映射，实际按 Spec 字典表 join） */
-    ddstrsc_tmp = upcase(ddorres);
-    select (ddstrsc_tmp);
-        when ('CHF')               ddstresc = 'CONGESTIVE HEART FAILURE';
-        when ('MEMORIAL HOSPITAL') ddstresc = 'HOSPITAL';
-        otherwise                  ddstresc = ddstrsc_tmp;
-    end;
-
-    /* 3. 计算收集研究日 DDDY（基于 DDDTC，不是 DM.DTHDTC；无第 0 天） */
-    if index(strip(dddtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(dddtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _dddt = input(substr(strip(dddtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_dddt) and not missing(_rfdt) then
-            dddy = _dddt - _rfdt + (_dddt >= _rfdt);
-    end;
-
-    drop ddstrsc_tmp;
-run;
-
-/* 4. 建议按主要死因 → 次要死因 → 地点 → 其他顺序编号 DDSEQ */
-proc sort data=dd_prep;
-    by studyid usubjid dddtc ddtestcd ddorres;
-run;
-
-data dd;
-    set dd_prep;
-    by studyid usubjid;
-    if first.usubjid then ddseq = 0;
-    ddseq + 1;
-run;
-```
 
 ---
 

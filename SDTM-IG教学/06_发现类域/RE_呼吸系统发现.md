@@ -33,7 +33,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 RE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RE` 是 **SDTMIG v3.4 Section 6.3.7.7（PDF p.308–312）** 定义的身体系统发现域，承载**呼吸系统（鼻、咽、喉、气管、支气管和肺）**的**生理学与形态学发现**（肺功能 FEV1/FVC/PEF/DLCO、预计值百分比 `FEV1PP`/`FVCPP`、支气管激发/舒张可逆性试验等）。
 > - **v3.4 关键变化**：① `MO`（Morphology）域正式退役（Section 6.3.6, p.285），**呼吸系统形态学 + 生理学发现全部统一归入 `RE`**；② **`RE` 显式内置 `SPDEVID`**（关联 `DI`/`DU`）与**预计值三件套 `REORREF`/`RESTREFC`/`RESTREFN`**（无 `--ORNRLO`/`--ORNRHI`）；③ 支气管舒张可逆性试验与 **`AG` / `CM` / `DI` / `RELREC` 联动**（参见 IG §6.1.1 AG Ex2, p.96–97）。
-> - 本文完整收录 Section 6.3.7.1 对比、**47 个标准变量逐字规范（Req 6 / Exp 5 / Perm 36；Char 38 / Num 9）**、CT 摘要、3 条 Assumptions、**2 个 RE 官方案例 + 1 个 AG/CM/RE/DI/RELREC 支气管舒张联表案例**、Spec/SAS 实战、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - 本文完整收录 Section 6.3.7.1 对比、**47 个标准变量逐字规范（Req 6 / Exp 5 / Perm 36；Char 38 / Num 9）**、CT 摘要、3 条 Assumptions、**2 个 RE 官方案例 + 1 个 AG/CM/RE/DI/RELREC 支气管舒张联表案例**、Spec 要点、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[RE_Variables_IG34.csv](../11_Spec模板库/RE_Variables_IG34.csv)（47 标准变量，UTF-8 BOM）。
 
 分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
@@ -291,7 +291,7 @@ updated: 2026-12-20
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 RE Spec 必检清单
 
@@ -299,64 +299,6 @@ updated: 2026-12-20
 - **Variables 表**：复制 [RE_Variables_IG34.csv](../11_Spec模板库/RE_Variables_IG34.csv)，确认包含 `SPDEVID`、预计值三件套（`REORREF`/`RESTREFC`/`RESTREFN`）、`RELOBXFL=Exp`、`REDY=Perm`；
 - **器械域联动**：有 `SPDEVID` 时同步规划 `DI`（设备类型/型号）与 `DU`（如参考方程 `SPIREFEQ`）；
 - **舒张/激发试验联动**：在 Methods 中明确 `RERFTDTC = AG.AGSTDTC` 与 `RELREC` 的 `RV1` 等绑定键规则。
-
-### 7.2 SAS 核心派生逻辑示例
-
-```sas
-/* 先编译《06_日期时间与ISO8601》§13.2 的 %ig_time 和 %ig_pre。
-   输入已合入 DM.RFXSTDTC，并已分配稳定的 RESEQ。多次吹气先按方案选定最佳有效记录。 */
-/* 预计百分比行不再带预计值。先保留冲突输入，供核对来源。 */
-data re_review;
-    set raw_re;
-    if retestcd in ('FEV1PP','FVCPP') and not missing(reorref);
-run;
-
-data re_pre;
-    length restresc restrefc $200 restresu $40 relobxfl $1;
-    set raw_re;
-    call missing(redy);
-    call missing(restresc, restresn, restresu, restrefc, restrefn);
-    /* 1. 数值结果与预计值同步转换（FEV1PP/FVCPP 预计值置空） */
-    if not missing(reorres) and missing(restat) then do;
-        if not missing(input(reorres, ?? best32.)) then do;
-            restresn = input(reorres, best32.);
-            restresc = strip(put(restresn, best32.));
-            restresu = reorresu; /* 若需 mL->L 换算，须同步按因子换算 REORREF! */
-        end;
-        else restresc = upcase(strip(reorres));
-    end;
-
-    if retestcd in ('FEV1PP','FVCPP') then call missing(reorref);
-    else if not missing(reorref) then do;
-        if not missing(input(reorref, ?? best32.)) then do;
-            restrefn = input(reorref, best32.);
-            restrefc = strip(put(restrefn, best32.));
-        end;
-        else restrefc = upcase(strip(reorref));
-    end;
-
-    /* 2. 派生研究日 REDY（Perm，无第 0 天） */
-    if index(strip(redtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(redtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _redt = input(substr(strip(redtc), 1, 10), ?? e8601da.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? e8601da.);
-        if n(_redt, _rfdt) = 2 then redy = _redt - _rfdt + (_redt >= _rfdt);
-    end;
-    call missing(relobxfl);
-    %ig_pre(redtc,restresc,_pre)
-    drop _redt _rfdt;
-run;
-
-/* 暴露前末次非缺失结果。保留所有行，按实际时间排序，同刻按预定顺序决胜。 */
-proc sort data=re_pre;
-    by studyid usubjid retestcd retptnum _pre _obs_dt rerepnum reseq;
-run;
-data re_final;
-    set re_pre;
-    by studyid usubjid retestcd retptnum _pre;
-    if _pre=1 and last._pre then relobxfl='Y';
-    drop _pre _obs_dt;
-run;
-```
 
 ---
 

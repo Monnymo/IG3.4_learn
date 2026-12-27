@@ -26,7 +26,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 TA Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TA 是试验设计模型（Trial Design Model）的核心骨架数据集，按 **“每条计划臂 × 路径上每次出现的元素”** 展开，定义方案原本打算怎么分组、每组依次经历哪些 `EPOCH` 与 `ELEMENT`。
-> - 本文档完整收录 **SDTMIG v3.4 Section 7.1–7.2.1（PDF 第 382–402 页）** 及 **Appendix E（PDF p.453, 458）** 的全部概念定义、**10 个标准变量逐字规范**、`(EPOCH)` 受控术语约束、**12 条 Assumptions**、**7.2.1.1 全部 4 大议题（Issues）**、**7 个官方 Trial Design Examples 精编**、跨表勾稽矩阵、Spec/SAS 实战及 P21/cSDRG 话术。
+> - 本文档完整收录 **SDTMIG v3.4 Section 7.1–7.2.1（PDF 第 382–402 页）** 及 **Appendix E（PDF p.453, 458）** 的全部概念定义、**10 个标准变量逐字规范**、`(EPOCH)` 受控术语约束、**12 条 Assumptions**、**7.2.1.1 全部 4 大议题（Issues）**、**7 个官方 Trial Design Examples 精编**、跨表勾稽矩阵、Spec 要点及 P21/cSDRG 话术。
 > - 配套受控术语总表见 [[CT_通用_基础受控术语]]（`EPOCH` C99079）；元素字典见 [[TE_试验元素]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[TA_Variables_IG34.csv](../11_Spec模板库/TA_Variables_IG34.csv)（UTF-8 with BOM，10 个标准变量）。
 
@@ -309,7 +309,7 @@ updated: 2026-12-20
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 TA Spec 必检清单
 
@@ -319,57 +319,6 @@ updated: 2026-12-20
 | **`Variables`** | 10 列顺序完全一致；仅 `TAETORD` 为 `Num`；`ARMCD` 长度 ≤20、`ETCD` 长度 ≤8；Role 核对：`ARMCD`=Topic、`ETCD`=Record Qualifier、`TABRANCH`/`TATRANS`=Rule、`TAETORD`/`EPOCH`=Timing。 |
 | **`CodeLists`** | `EPOCH` 绑定 `(EPOCH)` (`C99079`, `Extensible=Yes`)；若扩展了 `WASHOUT 1`、`TREATMENT 1` 等词，在 Define-XML 中标 `def:ExtendedValue="Yes"`。 |
 | **`Comments / Methods`** | 说明 `ARMCD`/`ARM` 来源（方案版本号）、重复元素最大周期数的确定依据、多分支路径拆解逻辑。 |
-
-### 7.2 SAS 构建与全库自检参考模板
-
-```sas
-/* 从方案设计的 Trial Design Matrix 展开生成 TA，并与 TE 强校验 */
-data ta;
-    length STUDYID $20 DOMAIN $2 ARMCD $20 ARM $200 ETCD $8
-           ELEMENT $200 TABRANCH $200 TATRANS $200 EPOCH $40;
-    label
-        STUDYID  = "Study Identifier"
-        DOMAIN   = "Domain Abbreviation"
-        ARMCD    = "Planned Arm Code"
-        ARM      = "Description of Planned Arm"
-        TAETORD  = "Planned Order of Element within Arm"
-        ETCD     = "Element Code"
-        ELEMENT  = "Description of Element"
-        TABRANCH = "Branch"
-        TATRANS  = "Transition Rule"
-        EPOCH    = "Epoch"
-    ;
-    STUDYID = "ABC-001";
-    DOMAIN  = "TA";
-
-    /* 示例：2 臂平行试验（含 Screening、Treatment、Follow-up） */
-    ARMCD="A"; ARM="Drug A";
-    TAETORD=1; ETCD="SCRN"; ELEMENT="Screen";    TABRANCH="Randomized to Drug A"; TATRANS=""; EPOCH="SCREENING"; output;
-    TAETORD=2; ETCD="TRTA"; ELEMENT="Drug A";    TABRANCH="";                     TATRANS=""; EPOCH="TREATMENT"; output;
-    TAETORD=3; ETCD="FU";   ELEMENT="Follow-up"; TABRANCH="";                     TATRANS=""; EPOCH="FOLLOW-UP"; output;
-
-    ARMCD="B"; ARM="Placebo";
-    TAETORD=1; ETCD="SCRN"; ELEMENT="Screen";    TABRANCH="Randomized to Placebo"; TATRANS=""; EPOCH="SCREENING"; output;
-    TAETORD=2; ETCD="PBO";  ELEMENT="Placebo";   TABRANCH="";                      TATRANS=""; EPOCH="TREATMENT"; output;
-    TAETORD=3; ETCD="FU";   ELEMENT="Follow-up"; TABRANCH="";                      TATRANS=""; EPOCH="FOLLOW-UP"; output;
-run;
-
-/* 关键自检 1：主键唯一性 & 排序 */
-proc sort data=ta nodupkey dupout=dup_ta;
-    by STUDYID ARMCD TAETORD;
-run;
-
-/* 关键自检 2：ARMCD 与 ARM 严格 1:1 */
-proc sql;
-    select STUDYID, ARMCD, count(distinct ARM) as n_arm from ta group by STUDYID, ARMCD having calculated n_arm > 1;
-    select STUDYID, ARM, count(distinct ARMCD) as n_armcd from ta group by STUDYID, ARM having calculated n_armcd > 1;
-    /* 关键自检 3：TA 的 ETCD/ELEMENT 必须与 TE 完全一致 */
-    create table qc_ta_te as
-    select distinct a.STUDYID, a.ETCD, a.ELEMENT as TA_ELEM, b.ELEMENT as TE_ELEM
-    from ta a left join te b on a.STUDYID = b.STUDYID and a.ETCD = b.ETCD
-    where missing(b.ETCD) or a.ELEMENT ne b.ELEMENT;
-quit;
-```
 
 ---
 

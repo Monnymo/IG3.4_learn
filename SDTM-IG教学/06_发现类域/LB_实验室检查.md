@@ -36,7 +36,7 @@ related:
 
 > [!summary] 定位：写 LB Spec 的单点权威参考手册（无需再翻 IG 3.4）
 > - LB 是临床试验数据量最大、最核心的 **Findings（发现类）** 域之一，也是“**原值 / 标准字符值 / 标准数值**”三件套与 **LOINC 映射元数据** 的标杆范本。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.6（PDF p.241–248）** 及通用规范 **Section 6.3.5.1（p.194–196）**、**Section 4.5.1 / 4.5.5**、**Appendix E（p.457）** 的全部元数据、**62 个标准变量逐字规范**、**8 条 Assumptions**、**5 个官方案例**、**SAS 实战代码**、**P21 核查与 cSDRG 模板**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.6（PDF p.241–248）** 及通用规范 **Section 6.3.5.1（p.194–196）**、**Section 4.5.1 / 4.5.5**、**Appendix E（p.457）** 的全部元数据、**62 个标准变量逐字规范**、**8 条 Assumptions**、**5 个官方案例**、**P21 核查与 cSDRG 模板**。
 > - 配套重磅受控术语速查库：**[[CT_LB_实验室检项与单位]]**（含 115 个唯一 LB 检项的 `LBTESTCD`/`LBTEST`、SI 与传统单位换算系数、`LBSPEC`、`LBNRIND`、定性结果及 v3.4 新变量 CT）。
 > - Excel 可直接复制粘贴的 Spec 模板：[LB_Variables_IG34.csv](../11_Spec模板库/LB_Variables_IG34.csv)（62 标准变量 + 2 通用实验室可选变量）｜ [LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv)（全套核心代码表与 115 个 LB 检项及 10 个跨域参考项）。
 
@@ -310,7 +310,7 @@ related:
 
 ---
 
-## 8. Spec 撰写、VLM 与 SAS 编程实战手册
+## 8. Spec 撰写与值级元数据（VLM）
 
 ### 8.1 Define-XML 的 VLM（Value-Level Metadata）编写要点
 
@@ -319,108 +319,6 @@ LB 的 `LBORRES`、`LBSTRESC`、`LBSTRESN`、`LBSTRESU`、`LBRESSCL` 等高度�
 - `WhereClause` 示例：`LBCAT = 'URINALYSIS' AND LBTESTCD = 'PROT' AND LBSPEC = 'URINE'` → DataType=`text`、绑定定性 `CodeList`；
 - `LBNRIND` 的 `Comments` **必须明确写明**参照的是 `LBORNRLO/HI` 还是 `LBSTNRLO/HI`；
 - `LBTOX`/`LBTOXGR` 须配置外部词典（如 `NCI CTCAE v5.0`）。
-
-### 8.2 SAS 核心派生模板（单位换算 + 不等号保护 + `LBNRIND` + `LBLOBXFL`）
-
-> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。DM 应有 RFSTDTC 与 RFXSTDTC。
-
-```sas
-/* 1. SI 单位标准化换算 + 不等号（< / >）安全保留（遵循 IG 3.4 Section 4.5.1.1） */
-data lb_std;
-    length lbstresc $200 lbstresu $40 lbnrind $20 _op $4 _numtxt $40;
-    set lb_raw; /* 预先按稳定来源顺序排列。std_unit、factor 为映射表给出的目标单位、乘数。 */
-    _raw_seq=_n_;
-    /* 拆解可能存在的比较符（如 "<0.1"、">=1000"） */
-    _op = '';
-    if prxmatch('/^(<=|>=|<|>)\s*/', strip(lborres)) then do;
-        _op     = strip(prxchange('s/^(<=|>=|<|>)\s*.*$/$1/', 1, strip(lborres)));
-        _numtxt = strip(prxchange('s/^(<=|>=|<|>)\s*//', 1, strip(lborres)));
-    end;
-    else _numtxt = strip(lborres);
-
-    /* 若为有效纯数值文本：同单位显式取 1，缺映射系数须告警待核，严禁掉入定性分支！ */
-    call missing(_eff_factor,lbstnrlo,lbstnrhi,lbstresc,lbstresn,lbstresu,lbnrind);
-    _orig_n = input(_numtxt, ?? best32.);
-    if not missing(_orig_n) then do;
-        if strip(lborresu)=strip(std_unit) and (missing(factor) or factor=1) then
-            _eff_factor=1; /* 两单位均空时仅适用于已确认的无量纲检项 */
-        else if cmiss(lborresu,std_unit)=0 and strip(lborresu) ne strip(std_unit)
-                and factor>0 then _eff_factor=factor;
-        else put 'ERROR: [LB_CONV] 单位或系数待核，不生成标准值和标准范围。'
-            usubjid= lbtestcd= lborresu= std_unit= factor=;
-        if not missing(_eff_factor) then do;
-            _std_n = _orig_n * _eff_factor;
-            lbstresu = std_unit;
-            if missing(_op) then do;
-                lbstresn = _std_n;
-                lbstresc = strip(putn(_std_n, 'best32.'));
-            end;
-            else do;
-                lbstresn = .;
-                lbstresc = cats(_op, strip(putn(_std_n, 'best32.')));
-            end;
-        end;
-    end;
-    else do;
-        /* 定性结果标准化（如 - / NEG / NONE → NEGATIVE） */
-        lbstresn = .;
-        lbstresu = '';
-        select (upcase(strip(lborres)));
-            when ('-', 'NEG', 'NONE', 'NEGATIVE') lbstresc = 'NEGATIVE';
-            when ('+', 'POS', 'POSITIVE')         lbstresc = 'POSITIVE';
-            otherwise lbstresc = upcase(strip(lborres));
-        end;
-    end;
-
-    /* 参考范围换算（仅连续型结果） */
-    if not missing(_eff_factor) then do;
-        _lo=input(lbornrlo,?? best32.);
-        _hi=input(lbornrhi,?? best32.);
-        if not missing(_lo) then lbstnrlo=_lo*_eff_factor;
-        if not missing(_hi) then lbstnrhi=_hi*_eff_factor;
-    end;
-    drop _lo _hi _eff_factor _numtxt _orig_n _std_n _op;
-
-    /* 2. LBNRIND 判定（以标准范围为例；Define Comments 须说明口径） */
-    if not missing(lbstresn) then do;
-        if not missing(lbstnrlo) and lbstresn < lbstnrlo then lbnrind = 'LOW';
-        else if not missing(lbstnrhi) and lbstresn > lbstnrhi then lbnrind = 'HIGH';
-        else if not missing(lbstnrlo) or not missing(lbstnrhi) then lbnrind = 'NORMAL';
-    end;
-
-    /* 3. 样本可用性与 Flag 硬约束兜底 */
-    if lbspcufl = 'Y' then call missing(lbspcufl); /* IG3.4：可用必为空 */
-    if lbptfl = 'Y' then call missing(lbpdur);     /* IG3.4：与 LBPDUR 互斥 */
-run;
-
-/* 4. 派生 LBLOBXFL（RFXSTDTC 之前最后一个非缺失观测） */
-proc sql;
-    create table lb_pre as
-    select a.*, b.rfstdtc, b.rfxstdtc
-    from lb_std a
-    left join dm b on a.studyid=b.studyid and a.usubjid = b.usubjid;
-quit;
-
-data lb_flag;
-    length lblobxfl $1;
-    set lb_pre;
-    %calc_sdtm_dy(dtc=lbdtc,outdy=lbdy)
-    drop rfstdtc;
-    call missing(lblobxfl);
-    %ig_pre(lbdtc,lbstresc,_is_pre)
-run;
-proc sort data=lb_flag;
-    by studyid usubjid lbtestcd lbspec _is_pre _obs_dt _raw_seq;
-run;
-data lb_final;
-    set lb_flag;
-    by studyid usubjid lbtestcd lbspec _is_pre;
-    if _is_pre=1 and last._is_pre then lblobxfl='Y';
-    drop _is_pre _obs_dt _raw_seq;
-run;
-```
 
 ---
 
@@ -443,9 +341,7 @@ run;
 
 **同一检测的两套单位**　按 [FDA 数据技术一致性指南的 LB 与 LC 小节](https://www.fda.gov/media/153632/download#page=26)核对接收方是否需要常规单位域 LC。FDA 2508.1 可在有 LB 但没有 LC 时提示 SD1485。LC 属自定义域，沿用 LB 的结构、检测与采样键，域前缀改为 LC，保留原始结果和单位。结果、数值上下限和单位都要同步转换，在 Define 中写明转换和舍入规则。
 
-本模拟例的血清葡萄糖从 `5 mmol/L` 转为 `90.1 mg/dL`。常规单位数值和字符结果分别为 `90.1` 和 `"90.1"`。若 LCSTRESC 沿用原结果的 3 字节长度，可能被截为 `90.`。在 SAS 的 SET 之前按转换后的全体值声明长度，并检查数值与字符结果一致。比较符结果须另走字符逻辑。
-
-
+本模拟例的血清葡萄糖从 `5 mmol/L` 转为 `90.1 mg/dL`。常规单位数值和字符结果分别为 `90.1` 和 `"90.1"`。若 LCSTRESC 沿用原结果的 3 字节长度，可能被截为 `90.`。按转换后的全体值确定列宽，并检查数值与字符结果一致。比较符结果须另走字符逻辑。
 
 ### 10.1 高频错误快速自查表
 
@@ -523,7 +419,7 @@ run;
 > [!question]- 题 5：v3.4 最终规范表中 `LBORREF`、`LBSTREFC`、`LBSTREFN` 这三个变量还在吗？
 > **都不在了。** Appendix E p.457 明确说明因无明确用例，三者已从最终规范表中彻底移除。 这说明默认列集的变化。项目另有适用场景时，按 §2.7 和 LB 假设 5 判断能否追加。
 
-> [!question]- 题 6：外部供应商直接计算并返回了两次 ALP 的算术平均值，与申办方自己用 SAS 算出的最大值相比，`LBCOLSRT` 和 `LBDRVFL` 怎么区分填写？
+> [!question]- 题 6：外部供应商直接计算并返回了两次 ALP 的算术平均值，与申办方自行算出的最大值相比，`LBCOLSRT` 和 `LBDRVFL` 怎么区分填写？
 > - 供应商上报的均值：**`LBCOLSRT = "MEAN, ARITHMETIC"`**，`LBDRVFL` **留空**。
 > - 申办方自行派生的最大值：**`LBDRVFL = "Y"`**，`LBCOLSRT` **留空**（IG Example 1 Rows 4–5）。
 

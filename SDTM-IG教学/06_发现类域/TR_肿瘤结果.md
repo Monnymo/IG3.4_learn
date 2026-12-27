@@ -26,7 +26,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 TR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TR 只装“**已经在 [[TU_肿瘤识别]] 里登记过的病灶，在各次评估时量出来多大 / 现在是什么状态**”。它**不装解剖位置**（在 TU），**不装综合疗效判断 CR/PR/SD/PD**（在 [[RS_疾病反应与临床分类]]）。
-> - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.12.2 & 6.3.12.3（PDF 第 350–358 页）** 的全部元数据、**32 个标准变量逐字规范**、**8 条 Assumptions**（含 **`TOO SMALL TO MEASURE` → `5 mm` 官方例外**、**禁止派生未采集汇总项**）、**RECIST 1.1 官方 Ex2 & Ex3（含 BICR 与 `RELREC`）**、**Spec/SAS 实战与 P21/cSDRG 指南**。
+> - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.12.2 & 6.3.12.3（PDF 第 350–358 页）** 的全部元数据、**32 个标准变量逐字规范**、**8 条 Assumptions**（含 **`TOO SMALL TO MEASURE` → `5 mm` 官方例外**、**禁止派生未采集汇总项**）、**RECIST 1.1 官方 Ex2 & Ex3（含 BICR 与 `RELREC`）**、**Spec 要点与 P21/cSDRG 指南**。
 > - 配套受控术语库：[[CT_肿瘤与疗效_TU_TR_RS]]（收录 `TRTESTCD`、`TRTEST`、`TRPROPRS`、`MEDEVAL` 等 NCI EVS 编码）。
 > - Excel 可直接导入的 Spec 模板：[TR_Variables_IG34.csv](../11_Spec模板库/TR_Variables_IG34.csv)（32 标准变量）｜ [TU_TR_RS_CodeLists_IG34.csv](../11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv)。
 
@@ -178,7 +178,7 @@ TR 属于 **Findings（发现类）** 域，承载对 TU 已识别肿瘤/病灶/
 
 ---
 
-## 6. Spec / SAS 实战示例
+## 6. Spec 示例
 
 ### 6.1 典型三剑客联动片段（`tr.xpt` 关键列，衔接 [[TU_肿瘤识别]] 与 [[RS_疾病反应与临床分类]]）
 
@@ -191,79 +191,6 @@ TR 属于 **Findings（发现类）** 域，承载对 TU 已识别肿瘤/病灶/
 | ABC-001-001 | 5 | TARGET | A2 | T02 | DIAMETER | Diameter | TOO SMALL TO MEASURE | mm | 5 | 5 | mm | CT SCAN | INVESTIGATOR | | 40 | WEEK 6 | 2024-04-12 | 43 |
 | ABC-001-001 | 6 | NON-TARGET | A2 | NT01 | TUMSTATE | Tumor State | ABSENT | | ABSENT | | | MRI | INVESTIGATOR | | 40 | WEEK 6 | 2024-04-12 | 43 |
 | ABC-001-001 | 7 | NEW | A3 | NEW01 | TUMSTATE | Tumor State | UNEQUIVOCAL | | UNEQUIVOCAL | | | CT SCAN | INVESTIGATOR | | 60 | WEEK 12 | 2024-05-24 | 85 |
-
-### 6.2 SAS 核心单位换算与 `TOO SMALL TO MEASURE` 处理骨架
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。使用 `tr_final`，输入含病灶链接、评估者及评估者编号，TRSEQ 事先固定。
-
-```sas
-/* 目的：处理定量单位换算（cm -> mm）、TSTM 例外及定性状态标准化 */
-data work.tr_map;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 TRGRPID TRLNKGRP TRLNKID $40
-           TRTESTCD $8 TRTEST $40 TRORRES TRSTRESC $200 TRORRESU TRSTRESU $20
-           TRSTAT $8 TRREASND $200 TRMETHOD TREVAL $40 TRLOBXFL $1 TRDTC $40;
-    set raw_tr;
-    %calc_sdtm_dy(dtc=trdtc,outdy=trdy)
-    drop rfstdtc;
-    /* 输入表须含 STUDYID，保留源研究编号。 */
-    DOMAIN  = "TR";
-
-    if upcase(strip(trtestcd)) in ("DIAMETER", "LDIAM", "LPERP") then do;
-        if upcase(strip(trorres)) = "TOO SMALL TO MEASURE" then do;
-            /* IG v3.4 Assumption 4 官方例外 */
-            trstresc = "5";
-            trstresn = 5;
-            trstresu = "mm";
-        end;
-        else if not missing(trorres) and missing(trstat) then do;
-            _val = input(trorres, ?? best32.);
-            if not missing(_val) then do;
-                if upcase(strip(trorresu)) = "CM" then do;
-                    trstresn = round(_val * 10, 0.01);
-                    trstresu = "mm";
-                end;
-                else do;
-                    trstresn = _val;
-                    trstresu = strip(trorresu); /* 保留标准大小写，勿盲目 lowcase()，正式工程按单位映射表转换 */
-                end;
-                trstresc = strip(put(trstresn, best32.));
-            end;
-            else do;
-                call missing(trstresn, trstresu);
-                trstresc = upcase(strip(trorres));
-            end;
-        end;
-    end;
-    else if upcase(strip(trtestcd)) = "TUMSTATE" then do;
-        trstresc = upcase(strip(trorres));
-        call missing(trorresu, trstresn, trstresu);
-    end;
-
-    /* 状态与结果互斥防御 */
-    if upcase(trstat) = "NOT DONE" then call missing(trorres, trorresu, trstresc, trstresn, trstresu);
-run;
-
-/* 时间顺序按可比较的时间戳判定。同刻先按方案确定优先级，
-   本例用已固定的序号处理并列。并列处理规则应写入元数据。 */
-data _tr_cand;
-    length trlobxfl $1;
-    set work.tr_map;
-    call missing(trlobxfl);
-    %ig_pre(trdtc,trstresc,_pre)
-run;
-proc sort data=_tr_cand;
-    by studyid usubjid trlnkid trtestcd treval trevalid _pre _obs_dt trseq;
-run;
-data work.tr_final;
-    set _tr_cand;
-    by studyid usubjid trlnkid trtestcd treval trevalid _pre;
-    if _pre=1 and last._pre then trlobxfl='Y';
-    drop _pre _obs_dt rfxstdtc;
-run;
-proc sort data=work.tr_final;
-    by studyid usubjid trseq;
-run;
-```
 
 ---
 

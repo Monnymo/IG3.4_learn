@@ -210,7 +210,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 TM Spec 的 5 张表必检清单
 
@@ -221,48 +221,6 @@ updated: 2026-12-20
 | **`Methods`** | 写明每种里程碑的方案来源、可判定阈值及与 `SM`/源域（如 `MH`/`CE`）的对应规则。 |
 | **`CodeLists`** | `DOMAIN` 固定 `TM`；`TMRPT` 绑定 `(NY)` `C66742` 并注明仅限 `Y`/`N`；`MIDSTYPE` 列明申办方自定义取值清单。 |
 | **`ValueLevel`** | 无。 |
-
-### 8.2 SAS 创建 `TM` 及与 `SM` 双向勾稽模板
-
-```sas
-data sdtm.tm;
-    length STUDYID $20 DOMAIN $2 MIDSTYPE $40 TMDEF $200 TMRPT $1;
-    STUDYID  = "ABC-001";
-    DOMAIN   = "TM";
-    MIDSTYPE = "DIAGNOSIS";
-    TMDEF    = "Initial diagnosis of type 2 diabetes mellitus by a physician.";
-    TMRPT    = "N";
-    output;
-
-    MIDSTYPE = "HYPOGLYCEMIC EVENT";
-    TMDEF    = "Documented glucose level below 3.9 mmol/L (70 mg/dL), with or without symptoms.";
-    TMRPT    = "Y";
-    output;
-run;
-
-proc sort data=sdtm.tm nodupkey;
-    by STUDYID MIDSTYPE;
-run;
-
-/* QC 必查 1：SM.MIDSTYPE 必须全部在 TM.MIDSTYPE 中存在 */
-proc sql;
-    title "QC1: SM 中存在但 TM 中未定义的 MIDSTYPE";
-    select distinct s.MIDSTYPE
-    from sdtm.sm as s
-    left join sdtm.tm as t
-      on s.MIDSTYPE = t.MIDSTYPE
-    where missing(t.MIDSTYPE);
-
-    /* QC 必查 2：TMRPT='N' 时同一受试者同类型不得超过 1 条 */
-    title "QC2: 违反 TMRPT='N' 单次约束的 SM 记录";
-    select s.USUBJID, s.MIDSTYPE, count(*) as n_cnt
-    from sdtm.sm as s
-    inner join sdtm.tm as t
-      on s.MIDSTYPE = t.MIDSTYPE and t.TMRPT = "N"
-    group by s.USUBJID, s.MIDSTYPE
-    having count(*) > 1;
-quit;
-```
 
 ---
 

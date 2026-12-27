@@ -279,7 +279,7 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 HO Spec 的 5 张表必检清单
 
@@ -291,73 +291,7 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 | **`CodeLists`** | 绑定 `(HODECOD)`（按项目 CT 版本核对）、`(NY)`、`(ND)`、`(EPOCH)`、`(STENRF)`（并注明 `--RTPT` 禁填 `DURING`/`DURING/AFTER`）。 |
 | **`ValueLevel`（`SUPPHO`）** | 逐一定义 `HOINDC`、`HOREAS`、`HONAM`（`IDVAR = HOSEQ`、Define-XML 2.1 下 `QORIG = Collected`，历史示例保留 `CRF`）。 |
 
-### 8.2 SAS 派生与 `SUPPHO` 联动模板
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`。输入按研究和受试者合入 DM.RFSTDTC。仅采集持续时长时，允许起点和研究日为空。SD0022、SD1149 须结合原始记录判读，不能反推日期。
-
-```sas
-/* 1. 主表 HO：注意区分接触发生日 HOSTDTC 与收集日 HODTC */
-data ho_pre;
-    length hoenrtpt $20 hoentpt $40 hodur $40;
-    set raw.hosp;
-    hoterm = upcase(strip(place_term)); /* 如 HOSPITAL / ICU / NURSING HOME */
-    hocat  = upcase(strip(enc_cat));    /* 如 INITIAL HOSPITALIZATION */
-    /* HOSTDTC / HOENDTC / HODTC 转为 ISO 8601；HODUR 仅在无起止日期且直接收集时赋值 */
-    /* 本例 raw_days 为直接采集的整数天数。小数天需按实际精度另作转换。 */
-    call missing(hodur);
-    if missing(hostdtc) and missing(hoendtc) and not missing(raw_days) then do;
-        if raw_days>=0 and raw_days=int(raw_days) then hodur=cats('P',put(raw_days,32.),'D');
-        else put 'WARNING: 接触天数异常或含小数。' usubjid= raw_days=;
-    end;
-    /* 持续中 */
-    if missing(hoendtc) and upcase(ongoing_fl) = 'Y' then do;
-        hoenrtpt = 'ONGOING';
-        hoentpt  = 'END OF STUDY';
-    end;
-    %calc_sdtm_dy(dtc=hostdtc,outdy=hostdy)
-    %calc_sdtm_dy(dtc=hoendtc,outdy=hoendy)
-    drop rfstdtc;
-run;
-
-/* 2. 排序生成中间集 ho_seq（含 hoseq 与 raw_*），供 suppho 读取 */
-proc sort data=ho_pre;
-    by studyid usubjid hostdtc hoendtc hoterm;
-run;
-data ho_seq;
-    set ho_pre;
-    by studyid usubjid;
-    if first.usubjid then hoseq = 0;
-    hoseq + 1;
-run;
-
-/* 正式父域 ho：严禁残留非标准 raw_* 变量列 */
-data ho;
-    set ho_seq;
-    drop raw_:;
-run;
-
-/* 3. 生成 SUPPHO（HOINDC / HOREAS / HONAM） */
-data suppho;
-    length studyid $20 rdomain $2 usubjid $40 idvar $8 idvarval $20
-           qnam $8 qlabel $40 qval $200 qorig $20 qeval $40;
-    set ho_seq;
-    rdomain  = 'HO';
-    idvar    = 'HOSEQ';
-    idvarval = strip(put(hoseq, best.));
-    qorig    = 'Collected'; /* 此例为 CRF 采集，按 Define-XML 2.1 映射 */
-    qeval    = '';
-    if not missing(raw_indc) then do;
-        qnam = 'HOINDC'; qlabel = 'Indication'; qval = upcase(strip(raw_indc)); output;
-    end;
-    if not missing(raw_reas) then do;
-        qnam = 'HOREAS'; qlabel = 'Reason'; qval = upcase(strip(raw_reas)); output;
-    end;
-    if not missing(raw_hospnam) then do;
-        qnam = 'HONAM'; qlabel = 'Provider Name'; qval = upcase(strip(raw_hospnam)); output;
-    end;
-    keep studyid rdomain usubjid idvar idvarval qnam qlabel qval qorig qeval;
-run;
-```
+> 仅采集持续时长时，允许起点和研究日为空。SD0022、SD1149 须结合原始记录判读，不能反推日期。
 
 ---
 

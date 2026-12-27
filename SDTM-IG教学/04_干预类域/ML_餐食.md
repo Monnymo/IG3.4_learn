@@ -30,7 +30,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 ML Spec 的单点参考手册（无需再翻 IG 3.4）
 > - ML 是干预类（Interventions）中的餐食**“兜底域”**，记录受试者**吃了什么食物/营养品、吃了多少、什么时候吃的**——既用于临床事件的诱因回溯（如低血糖前一餐、疑似 DILI 前一周食物排查），也用于**食物效应/PK 餐食设计**（与 `EX`/`PC` 时间对齐）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.4（PDF 第 121–124 页）** 及联动章节（`DM` / `EX.EXFAST` / `TM` / `SM` / `FA` / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要与 `SUPPML`/`FA` 营养补充建模**、**3 条官方 Assumptions**、**2 个官方案例**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.4（PDF 第 121–124 页）** 及联动章节（`DM` / `EX.EXFAST` / `TM` / `SM` / `FA` / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要与 `SUPPML`/`FA` 营养补充建模**、**3 条官方 Assumptions**、**2 个官方案例**、**Spec 要点与 P21/cSDRG 对照**。
 > - **关键避坑**：① **仅收集到开始时间时严禁将 `MLSTDTC` 复制到 `MLENDTC`**（Assumption 2b）；② **含咖啡因饮料进 [[SU_物质使用]]、治疗低血糖食物进 [[CM_合并用药]]、糖耐量葡萄糖进 [[AG_操作剂]]**；③ 标准表不含 `MLDOSFRQ`/`MLDOSRGM`，按需借用时 Role 须为 **`Record Qualifier`**（Appendix E 6.1）。
 > - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[ML_Variables_IG34.csv](../11_Spec模板库/ML_Variables_IG34.csv)（UTF-8 with BOM，37 标准变量 + 5 常用可借用变量）。
@@ -284,7 +284,7 @@ PK 食物效应研究经常收集标准高脂早餐的**总热量、脂肪含量
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 ML Spec 的必检清单
 
@@ -294,58 +294,6 @@ PK 食物效应研究经常收集标准高脂早餐的**总热量、脂肪含量
 | **`Variables`** | 按 37 个官方物理顺序排列；区分 9 个 `Num` 与 28 个 `Char`；若借用 `MLEVLINT`/`MLDOSFRQ`/`MLDOSRGM`/`MLDOSTOT`/`MLREASOC`，在 Spec 中备注来源并确保 **`MLDOSFRQ`/`MLDOSRGM` Role = `Record Qualifier`**。 |
 | **`Methods`** | 写明 **ML vs EC/EX/CM/AG/SU 分域规则**、**`MLSTDTC` 不复制到 `MLENDTC` 规则**、`MLDTC` 与 `MLSTDTC` 区分、预指定四件套逻辑、`MLDY`/`MLSTDY`/`MLENDY` 计算、与 `EX`/`PC` 时间对齐及 `MIDS` 匹配规则。 |
 | **`CodeLists`** | 绑定 `(NY)`/`(ND)`/`(UNIT)`/`(FRM)`/`(EPOCH)`；若有脂肪/热量等补充属性，定义 `SUPPML`（或 `FA`）元数据。 |
-
-### 8.2 SAS 编程核心派生模板
-
-```sas
-/* 1. ML 核心清洗与研究日计算（假定 raw_ml 已与 dm.RFSTDTC 合并） */
-data ml_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 MLTRT $200 MLCAT MLSCAT $60
-           MLPRESP MLOCCUR $1 MLSTAT $8 MLREASND $200
-           MLDOSTXT $40 MLDOSU $40 MLDOSFRM $60
-           MLDTC MLSTDTC MLENDTC $40 MIDS RELMIDS $40 MIDSDTC $40;
-    set raw_ml;
-
-    DOMAIN = 'ML';
-    MLTRT  = strip(upcase(raw_food_name));
-
-    /* 注意：若仅收集到 MLSTDTC 而 MLENDTC 缺失，严禁复制！ */
-    /* 预指定逻辑兜底 */
-    if MLPRESP ne 'Y' then call missing(MLOCCUR);
-    if MLSTAT = 'NOT DONE' then call missing(MLOCCUR);
-    else call missing(MLREASND);
-
-    /* 互斥保护：MLDOSE 与 MLDOSTXT 不得同时非空 */
-    if not missing(MLDOSE) and not missing(MLDOSTXT) then put "WAR" "NING: MLDOSE 与 MLDOSTXT 冲突 " USUBJID= MLTRT=;
-
-    /* 计算 MLDY / MLSTDY / MLENDY（无第 0 天；部分日期不计算） */
-    array _dtc[3] $ MLDTC MLSTDTC MLENDTC;
-    array _dy[3]      MLDY  MLSTDY  MLENDY;
-    if index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        do _i = 1 to 3;
-            _dy[_i] = .;
-            if index(strip(_dtc[_i]), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(_dtc[_i])) and not missing(_rfdt) then do;
-                _dt = input(substr(strip(_dtc[_i]), 1, 10), ?? yymmdd10.);
-                if not missing(_dt) then _dy[_i] = _dt - _rfdt + (_dt >= _rfdt);
-            end;
-        end;
-    end;
-    drop _i _dt _rfdt;
-run;
-
-/* 2. 排序并生成受试者内唯一 MLSEQ */
-proc sort data=ml_prep;
-    by STUDYID USUBJID MLSTDTC MLDTC MLGRPID MLTRT;
-run;
-
-data ml;
-    set ml_prep;
-    by STUDYID USUBJID;
-    if first.USUBJID then MLSEQ = 0;
-    MLSEQ + 1;
-run;
-```
 
 ---
 

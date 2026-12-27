@@ -28,7 +28,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 SM Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SM 是**受试者级“疾病大事记时间线”**（Special Purpose）：仅记录在 [[TM_试验疾病里程碑]] 中预先定义过的**疾病里程碑实例及其起止时间**，不重复存储病史/事件的全部详情。
-> - 本文档完整收录 **SDTMIG v3.4 Section 5.4（PDF 第 84–86 页）** 及联动章节（3.2.1 / 4.4 p.49–50 / 7.3.3 `TM` p.415 / Appendix E p.455）的全部元数据、**10 个标准变量逐字规范**、**受控与命名规则**、**3 条官方 Assumptions（含 2a/2b、3a–3d）**、**官方 Example 1（`SM + TM + MH + CE` 四表联动 + 原文排版勘误）**、**Spec/SAS 实战与 P21 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.4（PDF 第 84–86 页）** 及联动章节（3.2.1 / 4.4 p.49–50 / 7.3.3 `TM` p.415 / Appendix E p.455）的全部元数据、**10 个标准变量逐字规范**、**受控与命名规则**、**3 条官方 Assumptions（含 2a/2b、3a–3d）**、**官方 Example 1（`SM + TM + MH + CE` 四表联动 + 原文排版勘误）**、**Spec 要点与 P21 核查对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[SM_Variables_IG34.csv](../11_Spec模板库/SM_Variables_IG34.csv)（10 个标准变量，UTF-8 with BOM）。
 
 分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 试验层面定义域：[[TM_试验疾病里程碑]] ｜ 相关：[[MH_病史]]、[[CE_临床事件]]、[[DS_处置]]、[[DM_人口学]]
@@ -222,7 +222,7 @@ IG 3.4 的 `SM` 只有 **Example 1**，演示一项糖尿病研究：关注两�
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 SM Spec 的 5 张表必检清单
 
@@ -234,98 +234,7 @@ IG 3.4 的 `SM` 只有 **Example 1**，演示一项糖尿病研究：关注两�
 | **`CodeLists`** | `DOMAIN`（`C66734`，固定 `SM`）；`MIDSTYPE` 引用 `TM.MIDSTYPE`（注明不可自造）；`MIDS` 注明命名规则；`SMSTDTC`/`SMENDTC` 为 `ISO 8601 datetime or interval`。 |
 | **`ValueLevel` / 父域同步** | 在对应父域（`MH`/`CE` 等）的 Spec 中补加 `MIDS`（及关联发现域中的 `MIDS`/`RELMIDS`/`MIDSDTC`），确保两端口径统一。 |
 
-### 8.2 SAS 从 `TM` + `MH` + `CE` 派生 `SM` 实战模板
-
-> **实跑核查**　从 MH 和 CE 带入按里程碑起点核实的 EPOCH，未匹配或研究前事件保留空值。若适用，须按模型允许的附加列在导出及 Define 中同步声明。
-
-```sas
-/* 1. 从各父域抽取已确认的疾病里程碑记录（前提：父域已打好唯一一致的 MIDS 或在此同步生成） */
-data sm_raw;
-    length studyid $20 domain $2 usubjid $40 mids midtype_src $40 smstdtc smendtc $40;
-    set
-        mh(where=(mhevdtyp = 'DIAGNOSIS' and not missing(mids))
-           in=in_mh
-           keep=studyid usubjid epoch mids mhevdtyp mhstdtc mhendtc)
-        ce(where=(cecat = 'HYPOGLYCEMIC EVENT' and not missing(mids))
-           in=in_ce
-           keep=studyid usubjid epoch mids cecat cestdtc ceendtc)
-    ;
-    domain = 'SM';
-    if in_mh then do;
-        midtype_src = 'DIAGNOSIS';
-        smstdtc = strip(mhstdtc);
-        smendtc = strip(mhendtc);
-    end;
-    else if in_ce then do;
-        midtype_src = 'HYPOGLYCEMIC EVENT';
-        smstdtc = strip(cestdtc);
-        smendtc = strip(ceendtc);
-    end;
-    keep studyid domain usubjid mids midtype_src smstdtc smendtc epoch;
-run;
-
-/* 2. 与 TM 校验 MIDSTYPE 合法性 + 关联 DM.RFSTDTC 计算研究日 */
-proc sql;
-    create table sm_joined as
-    select a.studyid, a.domain, a.usubjid, a.mids,
-           b.midstype, b.tmrpt,
-           a.smstdtc, a.smendtc, a.epoch,
-           d.rfstdtc
-    from sm_raw as a
-    left join tm as b
-        on a.studyid = b.studyid and a.midtype_src = b.midstype
-    left join dm as d
-        on a.studyid = d.studyid and a.usubjid = d.usubjid
-    order by a.studyid, a.usubjid, a.smstdtc, a.mids;
-quit;
-
-/* 3. 按时间先后分配 SMSEQ，并严格处理部分日期研究日 */
-data sm_final;
-    retain studyid domain usubjid smseq mids midstype epoch smstdtc smendtc smstdy smendy;
-    set sm_joined;
-    by studyid usubjid;
-    call missing(smstdy, smendy); /* 防止 retain 列在部分日期/空结束日期行上继承上一行研究日 */
-
-    /* 校验 MIDSTYPE 必须存在于 TM */
-    if missing(midstype) then
-        put "ERR" "OR: MIDSTYPE 不存在于 TM 中 USUBJID=" usubjid " MIDS=" mids;
-
-    if first.usubjid then smseq = 0;
-    smseq + 1;
-
-    /* 计算 SMSTDY / SMENDY：仅当起止日期与 RFSTDTC 均为完整 YYYY-MM-DD（长度>=10）时计算，无第 0 天 */
-    if index(strip(smstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(smstdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _sdt = input(substr(strip(smstdtc), 1, 10), ?? yymmdd10.);
-        _rfd = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_sdt) and not missing(_rfd) then
-            smstdy = _sdt - _rfd + (_sdt >= _rfd);
-    end;
-    if index(strip(smendtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(smendtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _edt = input(substr(strip(smendtc), 1, 10), ?? yymmdd10.);
-        _rfd = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_edt) and not missing(_rfd) then
-            smendy = _edt - _rfd + (_edt >= _rfd);
-    end;
-
-    /* 提醒：部分日期 SMSTDTC 允许存在但不可强行补全；SMSTDTC 为空须告警 */
-    if missing(smstdtc) then
-        put "WAR" "NING: SMSTDTC 缺失（违反 Assumption 3a）USUBJID=" usubjid " MIDS=" mids;
-
-    label
-        studyid  = "Study Identifier"
-        domain   = "Domain Abbreviation"
-        usubjid  = "Unique Subject Identifier"
-        smseq    = "Sequence Number"
-        mids     = "Disease Milestone Instance Name"
-        midstype = "Disease Milestone Type"
-        smstdtc  = "Start Date/Time of Milestone"
-        smendtc  = "End Date/Time of Milestone"
-        smstdy   = "Study Day of Start of Milestone"
-        smendy   = "Study Day of End of Milestone"
-    ;
-    keep studyid domain usubjid smseq mids midstype epoch smstdtc smendtc smstdy smendy;
-run;
-```
+> 从 MH 和 CE 带入按里程碑起点核实的 EPOCH，未匹配或研究前事件保留空值。若适用，须按模型允许的附加列在导出及 Define 中同步声明。
 
 ---
 
@@ -338,7 +247,7 @@ run;
 | [[MH_病史]] / [[CE_临床事件]]（父域） | 通过 `(USUBJID, MIDS)` 与父域里程碑记录一一对应；`SM.SMSTDTC` = 父域 `--STDTC`（或 Findings 的 `--DTC`）；`SM.SMENDTC` = 父域 `--ENDTC`（如有）；父域里程碑本身不得填 `RELMIDS`/`MIDSDTC`。 |
 | 关联域（`FA`/`LB`/`CM` 等） | 若其他域填了 `MIDS`、`RELMIDS`、`MIDSDTC`，则 `(USUBJID, MIDS)` 必须在 `SM` 中存在，且 `MIDSDTC = SM.SMSTDTC`。 |
 | [[DS_处置]] | 无包含/替代关系；检查 `SM` 中未误混入随机/知情/完成/退出等研究处置节点。 |
-| [[CO_评论]] | 如对里程碑有自由文本备注，在 `CO` 中以 `RDOMAIN="SM"`、`IDVAR="SMSEQ"`、`IDVARVAL=strip(put(SMSEQ,best.))` 挂接。 |
+| [[CO_评论]] | 如对里程碑有自由文本备注，在 `CO` 中以 `RDOMAIN="SM"`、`IDVAR="SMSEQ"`、`IDVARVAL` 取 `SMSEQ` 的字符表示 挂接。 |
 
 ---
 

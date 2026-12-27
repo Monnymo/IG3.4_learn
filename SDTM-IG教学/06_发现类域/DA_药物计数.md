@@ -27,7 +27,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 DA Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DA 是研究产品的**“收发账本”**——记录产品从药房/中心移交给受试者及从受试者退回的数量核对（receipt、dispensing、return、packaging）；它回答“**产品去哪了**”，而不是“受试者实际摄入/接受了多少”。
 > - **v3.4 重大修订**：域全名由 *Drug Accountability* **正式更名为 `Product Accountability`**，适用范围扩展至药物、营养品等研究产品（**明确排除医疗器械**，器械流转归 SDTMIG-MD 的 `DT` 域）；并**新增 `DALNKID`、`DALNKGRP`** 两个跨域链接变量，用于与 [[EX_暴露]] / [[EC_按收集方式记录的暴露]] 联动。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.1（PDF 第 180–182 页）** 与 Appendix E（PDF 第 456 页）的全部元数据、**27 个标准变量逐字规范**、核心 CT 代码表摘要、**4 条 Assumptions**、**3 个官方案例**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.1（PDF 第 180–182 页）** 与 Appendix E（PDF 第 456 页）的全部元数据、**27 个标准变量逐字规范**、核心 CT 代码表摘要、**4 条 Assumptions**、**3 个官方案例**、**Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[DA_Variables_IG34.csv](../11_Spec模板库/DA_Variables_IG34.csv)（27 个标准变量，UTF-8 with BOM）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[EX_暴露]]、[[EC_按收集方式记录的暴露]]、[[CM_合并用药]]、[[DM_人口学]]、[[DV_方案偏离]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -242,7 +242,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 DA Spec 的 5 张表必检清单
 
@@ -254,61 +254,7 @@ updated: 2026-12-20
 | **`CodeLists`** | `DATESTCD`(`C78732`)、`DATEST`(`C78731`)、`UNIT`(`C71620`，保留混合大小写)、`ND`(`C66789`)、`EPOCH`(`C99079`)。 |
 | **`ValueLevel`** | 按 `DATESTCD` 定义各计项的数据类型、预期单位（如 `TABLET` / `mL`）及 Origin。 |
 
-### 8.2 SAS 派生核心模板（中文注释）
-
-```sas
-/* DA 产品计数核心派生示例：结果三件套、NOT DONE 互斥保护、研究日与排序编号 */
-data da_prep;
-    length studyid $20 domain $2 usubjid $40 dagrpid darefid daspid dalnkid dalnkgrp $40
-           datestcd $8 datest $40 dacat dascat $40
-           daorres dastresc $40 daorresu dastresu $20
-           dastat $8 dareasnd $200 epoch $40 dadtc $40;
-    set raw_da;
-
-    domain = 'DA';
-
-    /* 1. 处理未完成状态与结果三件套互斥规则 */
-    if upcase(strip(notdone_fl)) = 'Y' then do;
-        dastat   = 'NOT DONE';
-        dareasnd = strip(reasnd_raw);
-        call missing(daorres, daorresu, dastresc, dastresn, dastresu);
-    end;
-    else do;
-        call missing(dastat, dareasnd);
-        /* 保留有效 0 值，仅用 missing() 判断是否真正为空 */
-        if not missing(amt_raw) then daorres = strip(put(amt_raw, best32.));
-        daorresu = strip(unit_ct); /* 保持 CT 原始大小写，例如 mL、TABLET */
-        dastresc = daorres;
-        /* 仅当 DASTRESC 为纯合法数值时转为 DASTRESN */
-        if not missing(dastresc) and prxmatch('/^-?\d+(\.\d+)?$/', strip(dastresc)) then
-            dastresn = input(dastresc, best32.);
-        else call missing(dastresn); /* 源表可能已带同名旧值。原始字符结果保留。 */
-        dastresu = daorresu;
-    end;
-
-    /* 2. 计算研究日 DADY（无第 0 天；仅完整 YYYY-MM-DD 日期计算） */
-    if index(strip(dadtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(dadtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _dadt = input(substr(strip(dadtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_dadt) and not missing(_rfdt) then
-            dady = _dadt - _rfdt + (_dadt >= _rfdt);
-    end;
-run;
-
-/* 3. 固定排序后生成受试者内唯一 DASEQ */
-proc sort data=da_prep;
-    by studyid usubjid dadtc visitnum dagrpid datestcd daspid;
-run;
-
-data da;
-    set da_prep;
-    by studyid usubjid;
-    if first.usubjid then daseq = 0;
-    daseq + 1;
-run;
-```
-
-`amt_raw` 为数值来源。若输入含限定符结果，本例假设原文已存入 `DAORRES`。`DASTRESN` 仅由纯数字结果生成。提交前按研究阶段核对 `EPOCH`，并依据最终数据确定列宽。
+> 含比较符的结果在 `DAORRES` 保留原文，`DASTRESN` 仅填写可准确表示的数值。
 
 ---
 
@@ -332,8 +278,8 @@ run;
 | 典型问题 / P21 提示方向 | 常见触发原因 | 真错？ / 处理方案与 cSDRG 话术 |
 |---|---|---|
 | **Dataset Label 仍写 `Drug Accountability`** | 沿用 v3.3 旧模板 | **真错，必改**。v3.4 官方 Label 为 `Product Accountability`。 |
-| **`DAORRES` 存为数值型或 `0` 被误置空** | 直接映射原始数值或用 `if amt` 判断真假 | **真错，必改**。`DAORRES` 必须为 `Char`；计数为 0 须存 `"0"`。 |
-| **`UNIT` 大小写错误（如 `ML` 替代 `mL`、`TABLETS` 替代 `TABLET`）** | 统一 `upcase()` 了混合大小写 CT | **真错，必改**。`(UNIT)`（`C71620`）大小写敏感，保留 CT 原貌。 |
+| **`DAORRES` 存为数值型或 `0` 被误置空** | 直接映射原始数值或把零次当成缺失 | **真错，必改**。`DAORRES` 必须为 `Char`；计数为 0 须存 `"0"`。 |
+| **`UNIT` 大小写错误（如 `ML` 替代 `mL`、`TABLETS` 替代 `TABLET`）** | 将混合大小写的术语统一转为大写 | **真错，必改**。`(UNIT)`（`C71620`）大小写敏感，保留 CT 原貌。 |
 | **`DATESTCD` 使用非标 `DISAMT` 或超出 8 字符** | 沿用早期旧示例或自造缩写 | **真错，必改**。使用 `C78732` 官方 Submission Value（`DISPAMT`/`RETAMT` 等）。 |
 | **`DASTAT = "NOT DONE"` 同时有 `DAORRES` 或空 `DAREASND`** | 未做互斥清空处理 | **真错，必改**。`NOT DONE` 时清空结果/单位并填 `DAREASND`。 |
 | **`DALNKID`/`DALNKGRP` 与 `EX`/`EC` 失配，或误放容器号** | 把 `DAGRPID`/`DAREFID` 逻辑混用到 `DALNK*` | **真错，必改**。确认链接双方 `--LNKID`/`--LNKGRP` 精确一致并在 Define 说明语义。 |
@@ -381,7 +327,7 @@ run;
 > [!question]- 题 4：计算药物依从性百分比（如 `86.7%`）应该放在 `DA` 里吗？为什么？
 > **不应该。** `DA` 只存储移交与盘点的原始事实（如 `DISPAMT`、`RETAMT`），依从性百分比需结合实际/计划剂量计算，属于分析派生指标，应放在 **ADaM** 数据集（如 `ADEX`/`ADDA`）中。
 
-> [!question]- 题 5：在 DA Example 3 中，营养品体积单位写的是 `mL`。如果在 SAS 中把所有字符值都执行了 `upcase()` 会有什么后果？
+> [!question]- 题 5：在 DA Example 3 中，营养品体积单位写的是 `mL`。如果把所有字符值都转成大写 会有什么后果？
 > 会把 `mL` 错改成 `ML`。而 `(UNIT)`（`C71620`）是**严格大小写敏感**的代码表，`"ML"` 不匹配标准 Submission Value `"mL"`，将触发 P21 受控术语校验错误（甚至产生量纲歧义）。
 
 > [!question]- 题 6：为什么 `DA` 的 `STUDYID+USUBJID+DATESTCD+DADTC` 在实际项目中可能不是绝对唯一的？触发 P21 重复键警告怎么处理？

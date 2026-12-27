@@ -38,7 +38,7 @@ related:
 
 > [!summary] 定位：写 GF Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **GF（Genomics Findings）** 是 **SDTMIG v3.4（SDTM v2.0）全新引入** 的 Findings 域，**正式替代** 已废弃的 provisional `SDTMIG-PGx` 中的 **`PF`（Pharmacogenomics Findings）** 域。它用于存放宿主（受试者）与非宿主生物（病原体、病毒、寄生虫等）**核酸层面**的结构、功能、进化、定位与编辑相关发现，以及基于核酸推断或预测的蛋白/氨基酸变化。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.4（PDF 第 220–228 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**57 个标准变量逐字规范**、**7 组核心 CT 代码表摘要**、**9 条 Assumptions 精讲与原文勘误**、**5 个官方 Examples 全收录（含肿瘤 SNV+CNV、`DI` 测序面板、ABCG2 胚系基因型、转录组与 `GENESIG`、MSI、以及 `MB+GF+MS+RELREC` 四表联动流感耐药示例）**、**Spec/SAS 实战**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.4（PDF 第 220–228 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**57 个标准变量逐字规范**、**7 组核心 CT 代码表摘要**、**9 条 Assumptions 精讲与原文勘误**、**5 个官方 Examples 全收录（含肿瘤 SNV+CNV、`DI` 测序面板、ABCG2 胚系基因型、转录组与 `GENESIG`、MSI、以及 `MB+GF+MS+RELREC` 四表联动流感耐药示例）**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
 > - Excel 可直接复制粘贴的 Spec 模板：[GF_Variables_IG34.csv](../11_Spec模板库/GF_Variables_IG34.csv)（UTF-8 with BOM，57 个官方标准变量）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]、[[RELSPEC_相关样本_v3.4]]、[[CP_细胞表型发现]]、[[MB_微生物学样本]]、[[MS_微生物药敏]]、[[DI_器械标识]]、[[OI_非宿主生物标识]]、[[PB_药物基因组生物标志物标识]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -305,86 +305,7 @@ related:
 
 ---
 
-## 7. Spec 撰写与 SAS 实现实战要点
-
-```sas
-/*====================================================================
- * GF 基因组学发现核心派生模板（SDTMIG v3.4）
- * 重点：1) 严格区分湿实验 GFMETHOD 与干实验 GFANMETH
- *       2) GFSTRESN 仅对纯数值结果赋值，防止 NOTE: Invalid numeric data
- *       3) GFSTAT="NOT DONE" 与结果互斥
- *       4) 使用 GFREFID 对接 BE/BS/RELSPEC，NHOID 对接 OI
- *===================================================================*/
-data gf_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 SPDEVID $40 NHOID $40
-           GFGRPID $20 GFREFID $40 GFLNKID $40
-           GFTESTCD $8 GFTEST $40 GFTSTDTL $60 GFCAT $40 GFSCAT $40
-           GFORRES $200 GFORRESU $20 GFORREF $200
-           GFSTRESC $200 GFSTRESU $20 GFSTREFC $200
-           GFINHERT $40 GFGENREF $40 GFCHROM $20 GFSYM $40 GFSYMTYP $40
-           GFGENLOC $40 GFGENSR $40 GFSEQID $40 GFPVRID $40
-           GFSTAT $8 GFREASND $200 GFXFN $200 GFNAM $100
-           GFSPEC $20 GFMETHOD $60 GFRUNID $40 GFANMETH $60
-           GFBLFL $1 GFDRVFL $1 GFDTC $40 VISIT $40;
-    set raw_gf_mapped;
-
-    /* 输入表须含 STUDYID，保留源研究编号。 */
-    DOMAIN  = "GF";
-
-    /* 未做与结果互斥检查 */
-    if not missing(GFORRES) then do;
-        GFSTAT   = "";
-        GFREASND = "";
-        GFSTRESC = strip(GFORRES);
-        /* 仅纯数值字符串才转入 GFSTRESN（避免产生无效数值 NOTE） */
-        if prxmatch('/^[+-]?(\d+\.?\d*|\.\d+)$/', strip(GFSTRESC)) then do;
-            GFSTRESN = input(GFSTRESC, best32.);
-            GFSTRESU = GFORRESU;
-        end;
-        else do;
-            GFSTRESN = .;
-            GFSTRESU = GFORRESU; /* 带 </> 等符号的定量结果保留单位 */
-        end;
-    end;
-    else if GFSTAT = "NOT DONE" then do;
-        call missing(GFORRES, GFORRESU, GFSTRESC, GFSTRESN, GFSTRESU);
-    end;
-
-    /* 标准化参考结果（如 Example 2 的 G/G） */
-    call missing(gfstrefn);
-    if not missing(GFORREF) then do;
-        GFSTREFC = strip(GFORREF);
-        if prxmatch('/^[+-]?(\d+\.?\d*|\.\d+)$/', strip(GFSTREFC)) then
-            GFSTREFN = input(GFSTREFC, best32.);
-    end;
-
-    /* 研究日派生（无第 0 天；防护部分/无效日期） */
-    if index(strip(GFDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(GFDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _dt   = input(substr(strip(GFDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if not missing(_dt) and not missing(_rfdt) then do;
-            if _dt >= _rfdt then GFDY = _dt - _rfdt + 1;
-            else GFDY = _dt - _rfdt;
-        end;
-    end;
-    drop _dt _rfdt;
-run;
-
-proc sort data=gf_prep;
-    by USUBJID GFDTC GFSPEC GFTESTCD GFGRPID GFSYM GFGENLOC GFTSTDTL;
-run;
-
-data gf_final;
-    set gf_prep;
-    by USUBJID;
-    if first.USUBJID then GFSEQ = 0;
-    GFSEQ + 1;
-run;
-```
-
----
-
-## 8. 跨表一致性勾稽矩阵
+## 7. 跨表一致性勾稽矩阵
 
 | 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
@@ -403,11 +324,11 @@ run;
 
 ---
 
-## 9. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
+## 8. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
 > **SD1077**　如研究阶段可确定，先按项目选定的标本或观测时间与 SE 核对，再按允许的附加时间列导出 EPOCH。检查最终 XPT 和 Define，避免源表已有、投影时遗漏。
 
-### 9.1 高频错误快速自查表
+### 8.1 高频错误快速自查表
 
 | 类别 | 典型错误 | 正确做法 |
 |---|---|---|
@@ -422,7 +343,7 @@ run;
 | **时间** | 把测序/分析/报告日期填进 `GFDTC` | `GFDTC` 仅为**样本采集时间**，分析日期放 `SUPPGF` |
 | **数值** | 把 `D1853N`/`6 of 6`/`T/T` 塞进 `GFSTRESN` | 仅纯数值填 `GFSTRESN`（GF 中为 Perm） |
 
-### 9.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
+### 8.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
 
 | 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
@@ -434,7 +355,7 @@ run;
 
 ---
 
-## 10. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E p.453, 456）
+## 9. SDTMIG v3.4 vs v3.3 差异清单（含 Appendix E p.453, 456）
 
 | 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
 |---|---|---|---|
@@ -446,9 +367,9 @@ run;
 
 ---
 
-## 11. 原文页码速查与进阶自测题
+## 10. 原文页码速查与进阶自测题
 
-### 11.1 原文页码速查（`SDTMIG_v3.4.pdf`）
+### 10.1 原文页码速查（`SDTMIG_v3.4.pdf`）
 
 | 内容 | PDF 页码 |
 |---|---|
@@ -462,7 +383,7 @@ run;
 | Example 5（流感 H3N2：`MB` + `GF` + `MS` + `RELREC` 四表联动） | 227–228 |
 | Appendix E（v3.4 新增域清单与 6.3.5.4 替代 `PF` 说明） | 453, 456 |
 
-### 11.2 进阶自测题（8 题，点击展开答案）
+### 10.2 进阶自测题（8 题，点击展开答案）
 
 > [!question]- 题 1：GF 正式替代了哪个旧标准中的临时域？旧域的缩写是什么？
 > 替代了 **provisional `SDTMIG-PGx`**（2015-05-26 发布，随 SDTMIG v3.4 发布而废弃）中的 **`PF`（Pharmacogenomics Findings）** 域。

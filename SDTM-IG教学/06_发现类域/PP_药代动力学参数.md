@@ -26,7 +26,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 PP Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `PP` 是 PK 数据的**“成品库”**：存放由 [[PC_药代动力学浓度]] 浓度-时间曲线计算得到的**药代动力学参数**（如 `AUCLST`、`AUCIFO`、`CMAX`、`TMAX`、`LAMZHL`、`CLFO`、`VZFO` 等）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.2（PDF 第 271–275 页）** 及 **Section 6.3.5.9.3（PC–PP `RELREC` 关联，PDF 第 275–284 页）** 的全部元数据、**26 个标准变量逐字规范（v3.4 相对 v3.3 新增 `PPANMETH`、`PPTPTREF`）**、另附 3 个按需/Key 追加 Timing 变量（`VISITNUM`/`VISIT`/`VISITDY`）、**5 套单位子码表规则**、官方 3 个 PP Examples + 4 种 `RELREC` 关联模式、Spec/SAS 实战、P21/cSDRG 与 IG 原书勘误。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.2（PDF 第 271–275 页）** 及 **Section 6.3.5.9.3（PC–PP `RELREC` 关联，PDF 第 275–284 页）** 的全部元数据、**26 个标准变量逐字规范（v3.4 相对 v3.3 新增 `PPANMETH`、`PPTPTREF`）**、另附 3 个按需/Key 追加 Timing 变量（`VISITNUM`/`VISIT`/`VISITDY`）、**5 套单位子码表规则**、官方 3 个 PP Examples + 4 种 `RELREC` 关联模式、Spec 要点、P21/cSDRG 与 IG 原书勘误。
 > - Excel 可直接复制粘贴的 Spec 模板：[PP_Variables_IG34.csv](../11_Spec模板库/PP_Variables_IG34.csv)（26 标准变量 + 3 追加 Timing 变量）｜ [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)（含 **35 个高频 `PKPARMCD`/`PKPARM`** + 5 套 PK 单位码表 + `PKANMET` 等共 84 条数据）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 药代配对：[[PC_药代动力学浓度]] ｜ 相关：[[EX_暴露]]、[[DM_人口学]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
@@ -221,7 +221,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 PP Spec 的 5 项必检清单
 
@@ -231,77 +231,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 4. **明确 `PPSPEC` 留空条件与 `PPTPTREF`/`PPRFTDTC` 对齐**：明确哪些清除率是多样本综合参数。
 5. **规划 `RELREC` 策略与 `SUPPPP`**：记录剔除点规则（Method A–D 或数据集级），并在 `SUPPPP` 预留 `PKCOND` 等共用属性。
 
-### 8.2 SAS 关键派生参考代码（UTF-8 中文注释）
-
-> **实跑核查**　`nca_out` 含与 PC 按同一给药事件匹配的 PPTPTREF、PPRFTDTC。本项目将单侧缺失转入 `pp_ref_review` 待核，这条检查不改变 IG 的 Core。不能用统一的给药标签覆盖不同周期。
-
-```sas
-/* 假设 nca_out 为 Phoenix WinNonlin / PKNCA 导出的参数宽表转长表后数据 */
-/* 并已合并 pc_ref（唯一提取 USUBJID + PPCAT(=PCTEST) + PPTPTREF(=PCTPTREF) -> PPRFTDTC）及 dm(RFSTDTC) */
-data pp_step1 pp_ref_review;
-    length PPTESTCD $8 PPTEST PPCAT PPSCAT PPSPEC $40
-           PPANMETH $60 PPORRES PPSTRESC $200 PPORRESU PPSTRESU $40
-           PPSTAT $8 PPREASND $200 PPSTINT PPENINT $20;
-    set nca_out;
-    /* 两列同取自核实后的给药参照表，缺一时隔离核查，不从日期猜测名称。 */
-    if missing(pprftdtc) ne missing(pptptref) then do;
-        output pp_ref_review;
-        delete;
-    end;
-
-    /* 1. v3.4 新增字段赋值：算法须取自实际 NCA 软件设置（勿按参数名硬编码，亦勿混写 LIN-LOG 与 Linear-up log-down） */
-    if PPTESTCD in ('AUCALL', 'AUCLST', 'AUCIFO', 'AUCIFP', 'AUCINT', 'AUCTAU') then
-        PPANMETH = strip(nca_method_ct); /* 须严格映射至实际采用的 C172330 提交值（含 METHOD 后缀） */
-    else if PPTESTCD in ('RAAUC','RACMAX') and not missing(ratio_desc) then
-        PPANMETH = strip(ratio_desc);    /* 后协调表达：分子 TO 分母 */
-
-    /* 2. 多样本综合计算参数（如血浆+尿计算的肾清除率/总清除率）PPSPEC 置空 */
-    if PPTESTCD in ('CLO', 'CLR') and multi_spec_flag = 'Y' then call missing(PPSPEC);
-
-    /* 3. 分段参数 AUCINT 必填 PPSTINT / PPENINT；整曲线参数必须置空 */
-    if PPTESTCD ne 'AUCINT' then call missing(PPSTINT, PPENINT);
-
-    /* 4. 处理无法计算的参数（禁止填 0） */
-    /* nca_out.raw_status 为来源状态，只有明确未做且没有结果时才映射。 */
-    if upcase(strip(raw_status))='NOT DONE' and cmiss(raw_num,raw_char)<2 then do;
-        put 'ERROR: 未做状态与参数结果冲突。' usubjid= pptestcd=;
-        abort cancel;
-    end;
-    if upcase(strip(raw_status))='NOT DONE' then do;
-        PPSTAT   = 'NOT DONE';
-        PPREASND = strip(raw_reasnd);
-        call missing(PPORRES, PPORRESU, PPSTRESC, PPSTRESN, PPSTRESU);
-    end;
-    else if not missing(raw_num) then do;
-        call missing(PPSTAT, PPREASND);
-        PPORRES = strip(raw_char);
-        /* 仅在明确同单位或命中换算因子时才写 PPSTRESN/PPSTRESC，防止缺系数时写出字符 '.' */
-        if not missing(conv_factor) then do;
-            PPSTRESN = raw_num * conv_factor;
-            PPSTRESC = strip(put(PPSTRESN, best32.));
-        end;
-        else do;
-            call missing(PPSTRESN, PPSTRESC);
-            put "WARN" "ING: [PP_CONV] 缺少单位换算系数，待核查: " USUBJID= PPTESTCD= PPORRESU= PPSTRESU=;
-        end;
-    end;
-    else do;
-        call missing(PPSTAT,PPREASND,PPSTRESN);
-        PPORRES=strip(raw_char);
-        PPSTRESC='';
-        put 'WARNING: 参数结果或状态待核，保留原文供复核。' usubjid= pptestcd= raw_status= raw_reasnd=;
-    end;
-
-    /* 5. PPDY 基于参数计算日期 PPDTC 与 DM.RFSTDTC（无第 0 天） */
-    if index(strip(PPDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PPDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _ppdt = input(substr(strip(PPDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if nmiss(_ppdt, _rfdt) = 0 then
-            PPDY = (_ppdt - _rfdt) + (_ppdt >= _rfdt);
-    end;
-    output pp_step1;
-run;
-```
+> 参考时间与参照名称应对应 PC 中的同一次给药。分周期核对，不能用统一标签覆盖不同的给药事件。
 
 ---
 

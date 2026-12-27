@@ -29,7 +29,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 RELSPEC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RELSPEC` 是 **SDTMIG v3.4 新增**（自暂行版 **`SDTMIG-PGx` 2015-05-26** 并入）的“**样本谱系表**”——**每个样本一行**，`REFID` 标识样本自身，`PARENT` 指向父样本，`LEVEL`（`Num`）标出代数层级。
-> - 本文档完整收录 **SDTMIG v3.4 Section 8.8（PDF 第 439–440 页）**、**Section 3.2.1（p.20）** 及 **Appendix E（p.453, p.458–459）** 的全部元数据、**精确 6 个标准变量逐字规范**、**三套 `SPEC` CT**、**3 条 Assumptions**、**IG 官方案例 + `BE`/`BS`/`GF`/`LB`/`MB` 联动示范**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 8.8（PDF 第 439–440 页）**、**Section 3.2.1（p.20）** 及 **Appendix E（p.453, p.458–459）** 的全部元数据、**精确 6 个标准变量逐字规范**、**三套 `SPEC` CT**、**3 条 Assumptions**、**IG 官方案例 + `BE`/`BS`/`GF`/`LB`/`MB` 联动示范**、**Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[RELSPEC_Variables_IG34.csv](../11_Spec模板库/RELSPEC_Variables_IG34.csv)（UTF-8 with BOM，6 个标准变量，列头对齐 `DM_Variables_IG34.csv`）。
 
 分类：关系与补充结构 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[08_关系结构总览_SUPP_RELREC_POOLDEF]]、[[RELREC_记录关系]]、[[RELSUB_受试者关系]]、[[POOLDEF_池定义]]、[[BE_生物样本事件]]、[[BS_生物样本发现]]、[[GF_基因组学发现]]
@@ -179,7 +179,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 `RELSPEC` Spec 的 5 张表必检清单
 
@@ -190,101 +190,6 @@ updated: 2026-12-20
 | **`Methods`** | 写明 `REFID` 来源（对接哪些域的 `--REFID`）、`LEVEL=1` 判定及递归层级计算规则、多来源 pool 异常处理策略。 |
 | **`CodeLists`** | `SPEC` 明确所选用的 CT 包与 codelist（`C77529` / `C78734` / `C111114`）。 |
 | **`ValueLevel`** | 一般无需 VLM；如 `SPEC` 混用两套 codelist，可在 `cSDRG` 与 `Define-XML` 注释说明。 |
-
-### 8.2 SAS 迭代计算 `LEVEL` 与断链/成环校验模板
-
-```sas
-/* 假设 work.spec_raw 含 STUDYID, USUBJID, REFID, SPEC, PARENT（原始样本 PARENT 为空） */
-proc sort data=work.spec_raw out=work.s0 nodupkey dupout=work.spec_duplicates;
-    by STUDYID USUBJID REFID;
-run;
-data _null_;
-    if n_bad>0 then do;
-        put 'ERROR: REFID 重复，请比对原始样本、PARENT 和 SPEC。' n_bad=;
-        abort cancel;
-    end;
-    stop;
-    set work.spec_duplicates nobs=n_bad;
-run;
-
-/* 1. 初始化 LEVEL=1（原始采集样本） */
-data work.lvl_cur work.rem;
-    set work.s0;
-    if missing(PARENT) then do;
-        LEVEL = 1;
-        output work.lvl_cur;
-    end;
-    else output work.rem;
-run;
-
-/* 2. 逐代向下推导 LEVEL = 父样本 LEVEL + 1（防死循环上限 20 代） */
-%macro build_relspec_level(max_lvl=20);
-    %local l _n _orphan;
-    data work.relspec_done; set work.lvl_cur; run;
-    %do l = 2 %to &max_lvl.;
-        proc sql noprint;
-            create table work.next_lvl as
-            select a.STUDYID, a.USUBJID, a.REFID, a.SPEC, a.PARENT, &l. as LEVEL
-            from work.rem a
-            inner join work.lvl_cur b
-                on a.STUDYID = b.STUDYID
-               and a.USUBJID = b.USUBJID
-               and a.PARENT  = b.REFID;
-            select count(*) into :_n from work.next_lvl;
-            create table work.rem_new as
-            select a.* from work.rem a
-            left join work.next_lvl c
-                on a.STUDYID = c.STUDYID and a.USUBJID = c.USUBJID and a.REFID = c.REFID
-            where missing(c.REFID);
-        quit;
-        %if &_n. = 0 %then %goto done;
-        data work.relspec_done; set work.relspec_done work.next_lvl; run;
-        data work.lvl_cur; set work.next_lvl; run;
-        data work.rem; set work.rem_new; run;
-    %end;
-%done:
-    /* 剩余记录可能是孤立节点、环路或已超过代数上限。 */
-    proc sql noprint;
-        select count(*) into :_orphan trimmed from work.rem;
-    quit;
-    %if &_orphan>0 %then %do;
-        /* 对每个未解析样本回溯到根节点，区分缺失父项、环路和超过代数上限。
-           REFID 与 PARENT 在输入中均为等宽字符列，且 REFID 非空。 */
-        data work.spec_review(keep=studyid usubjid start_id refid reason);
-            length reason $16;
-            if _n_=1 then do;
-                declare hash links(dataset:'work.s0');
-                links.defineKey('studyid','usubjid','refid');
-                links.defineData('parent');
-                links.defineDone();
-                declare hash seen();
-                seen.defineKey('refid');
-                seen.defineData('refid');
-                seen.defineDone();
-            end;
-            set work.rem;
-            start_id=refid;
-            rc=seen.clear();
-            do while(1);
-                if seen.check()=0 then do; reason='CYCLE'; leave; end;
-                rc=seen.add();
-                if links.find() ne 0 then do; reason='MISSING_PARENT'; leave; end;
-                if missing(parent) then do; reason='DEPTH_LIMIT'; leave; end;
-                refid=parent;
-            end;
-        run;
-        %put ERROR: work.rem contains &_orphan unresolved specimens. See work.spec_review.;
-        %abort cancel;
-    %end;
-%mend;
-%build_relspec_level();
-
-/* 3. 排序输出最终 6 列 */
-proc sort data=work.relspec_done(keep=STUDYID USUBJID REFID SPEC PARENT LEVEL)
-          out=sdtm.relspec;
-    by STUDYID USUBJID LEVEL REFID;
-run;
-```
 
 ---
 

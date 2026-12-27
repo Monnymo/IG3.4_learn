@@ -32,7 +32,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 DS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DS 是受试者的“研究状态流水账”——知情同意、随机化、各阶段/各药物完成或退出、失访、死亡、揭盲，各占一行；它是 **[[DM_人口学]] 参考日期（`RFICDTC`/`RFPENDTC`/`DTHDTC`/`DTHFL`）的直接源头**。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.4（PDF 第 155–167 页）** 及 **Appendix E（p.455–456）** 的全部元数据、**16 个标准变量逐字规范**（突出 **v3.4 Core 修正：`DSDY` 改为 `Perm`、`DSSTDY` 改为 `Exp`**）、**`DS Codetable` 联动机制**、**6 条 Assumptions**（重点：**Assumption 5 多重退出原因是 Section 4.2.8.1 多值拆行的例外！**）、**11 个官方 Examples**、**Spec/SAS 实战与全链路勾稽矩阵**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.4（PDF 第 155–167 页）** 及 **Appendix E（p.455–456）** 的全部元数据、**16 个标准变量逐字规范**（突出 **v3.4 Core 修正：`DSDY` 改为 `Perm`、`DSSTDY` 改为 `Exp`**）、**`DS Codetable` 联动机制**、**6 条 Assumptions**（重点：**Assumption 5 多重退出原因是 Section 4.2.8.1 多值拆行的例外！**）、**11 个官方 Examples**、**Spec 要点与全链路勾稽矩阵**。
 > - 完整官方受控术语表见配套文档：[[CT_事件类_AE与DS受控术语]]（含 `DSCAT` `C74558`、`NCOMPLT` `C66727`、`PROTMLST` `C114118`、`OTHEVENT` `C150811`）。
 > - Excel 可直接复制粘贴的 Spec 模板：[DS_Variables_IG34.csv](../11_Spec模板库/DS_Variables_IG34.csv)（16 标准变量 + 1 示例借用变量 `TAETORD`）｜ [AE_DS_CodeLists_IG34.csv](../11_Spec模板库/AE_DS_CodeLists_IG34.csv)。
 
@@ -152,7 +152,7 @@ DS（Disposition，处置）通过 **`DSCAT`** 将受试者的时间点事件分
 
 ### 4.2 `SUPPDS` 常用 `QNAM` / `QLABEL` 清单（多重退出原因）
 
-`SUPPDS` 关联键：`RDOMAIN = "DS"`、`USUBJID`、`IDVAR = "DSSEQ"`、`IDVARVAL = strip(put(DSSEQ, best.))`。
+`SUPPDS` 关联键：`RDOMAIN = "DS"`、`USUBJID`、`IDVAR = "DSSEQ"`、`IDVARVAL` 取 `DSSEQ` 的字符表示。
 
 | `QNAM`（≤8 字符） | `QLABEL`（≤40 字符） | `QVAL` 示例（IG 3.4 Assumption 5） | `QORIG` |
 |---|---|---|---|
@@ -229,7 +229,7 @@ DS（Disposition，处置）通过 **`DSCAT`** 将受试者的时间点事件分
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 DS Spec 的 5 张表必检清单
 
@@ -240,35 +240,6 @@ DS（Disposition，处置）通过 **`DSCAT`** 将受试者的时间点事件分
 | **`Methods`** | 写明**哪些里程碑纳入提交**、**`DSSCAT` 单药/多药命名规则**、**多重退出原因的主次判定与 `SUPPDS` 规则**、**`EPOCH` 按 `DSSTDTC` 规则**、**`DSSTDY`/`DSDY` 公式**。 |
 | **`CodeLists`** | 绑定 `(DSCAT)`、`(NCOMPLT)`、`(PROTMLST)`、`(OTHEVENT)`、`(DSSCAT)`、`(EPOCH)`；对照官方 `DS Codetable`。 |
 | **`ValueLevel`（VLM）** | 对 `DSDECOD` 按 `DSCAT` 建 3 条 VLM 分别绑定 `(NCOMPLT)`/`(PROTMLST)`/`(OTHEVENT)`；如有 `SUPPDS`，定义 `DSTERM1`/`DSDECOD1`。 |
-
-### 8.2 SAS 核心派生与跨表核对模板
-
-```sas
-data ds_qc;
-    set ds_pre; /* 已按 STUDYID、USUBJID 合入唯一的 DM.RFSTDTC */
-    call missing(dsstdy,dsdy);
-/* 1. 计算 DSSTDY（v3.4 Exp）与 DSDY（v3.4 Perm），严格无第 0 天 */
-if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(dsstdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-    _sd = input(substr(strip(dsstdtc), 1, 10), ?? yymmdd10.);
-    _rd = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_sd) and not missing(_rd) then dsstdy = _sd - _rd + (_sd >= _rd);
-end;
-if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(dsdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-    _cd = input(substr(strip(dsdtc), 1, 10), ?? yymmdd10.);
-    _rd = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_cd) and not missing(_rd) then dsdy = _cd - _rd + (_cd >= _rd);
-end;
-
-/* 2. DSCAT 与 DSDECOD 联动防错 */
-if dscat = 'DISPOSITION EVENT' and missing(dsscat) then
-    put "WARN" "ING: [DS检查] DISPOSITION EVENT 缺少 DSSCAT: " usubjid= dsseq=;
-if dscat = 'PROTOCOL MILESTONE' and dsdecod = 'COMPLETED' then
-    put "ERR" "OR: [DS检查] DSCAT 与 DSDECOD 不匹配: " usubjid= dsseq=;
-if dscat = 'DISPOSITION EVENT' and dsdecod = 'RANDOMIZED' then
-    put "ERR" "OR: [DS检查] DSCAT 与 DSDECOD 不匹配: " usubjid= dsseq=;
-drop _sd _rd _cd;
-run;
-```
 
 ---
 

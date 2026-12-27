@@ -27,7 +27,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 VS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - VS 装的是**每次访视床旁量出的基本生理数字**（血压、脉搏、心率、体温、呼吸、血氧、身高、体重、BMI、BSA 等）：**纵向竖表，收缩压与舒张压必须拆成两行**，绝不能写成 `120/80`。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.13（PDF 第 358–361 页）** 全部元数据、**38 个标准变量逐字规范**（含 `VSTOX`/`VSTOXGR`/`VSCLSIG` 与 4 个允许追加变量）、**4 条 Assumptions**、**官方案例 Example 1（全 13 行）**、**Spec/SAS 派生实战与 P21/cSDRG 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.13（PDF 第 358–361 页）** 全部元数据、**38 个标准变量逐字规范**（含 `VSTOX`/`VSTOXGR`/`VSCLSIG` 与 4 个允许追加变量）、**4 条 Assumptions**、**官方案例 Example 1（全 13 行）**、**Spec 要点与 P21/cSDRG 核查对照**。
 > - 配套受控术语库：[[CT_VS_EG_PE_体征心电体格]]（`VSTESTCD`/`VSTEST`/`VSRESU`/`POSITION`/`LOC`/`LAT`）。
 > - Excel 可直接导入的 Spec 模板：[VS_Variables_IG34.csv](../11_Spec模板库/VS_Variables_IG34.csv)（38 标准变量 + 4 允许追加）｜ [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)。
 
@@ -186,7 +186,7 @@ VS 涉及的核心代码表已汇总至 [[CT_VS_EG_PE_体征心电体格]] 及 [
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战
+## 7. Spec 撰写要点
 
 ### 7.1 `VSLOBXFL` vs `VSBLFL` 对比
 
@@ -196,73 +196,6 @@ VS 涉及的核心代码表已汇总至 [[CT_VS_EG_PE_体征心电体格]] 及 [
 | 判定规则 | 严格机械规则：`VSDTC < RFXSTDTC`（或按项目时间比较至分钟）的**最后一条非缺失**记录标 `Y` | 申办方按方案自定义（可与 `VSLOBXFL` 不同） |
 | 权威分析基线？ | 否（仅作操作性暴露前定位） | **否**（权威统计基线在 **ADaM `ADVS.ABLFL`**） |
 | 分组粒度 | 至少按 `USUBJID + VSTESTCD`（卧立位血压须明确是否再按 `VSPOS` 区分并写入 Methods） | 必须与方案/SAP 保持一致 |
-
-### 7.2 SAS 单位换算、`VSLOBXFL` 与 `VSDY` 模板
-
-> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
-
-```sas
-data vs_pre;
-/* 1. 常用单位标准化换算（先显式声明长度防止首次赋 'C' 截断 kg/cm/mmHg，再清洗字符转数值） */
-length vsstresc $200 vsstresu $20;
-    set raw_vs; /* 已合入 DM.RFSTDTC、RFXSTDTC，含 VSSEQ */
-    call missing(vsstresc,vsstresn,vsstresu);
-    if upcase(strip(vsstat))='NOT DONE' then do;
-        if not missing(vsorres) then put 'WARNING: 未做但存在结果，核实原始记录。' usubjid= vsseq=;
-        call missing(vsorres,vsorresu);
-    end;
-    else do;
-_val = input(strip(vsorres), ?? best.);
-if not missing(_val) then do;
-    select (strip(vsorresu));
-        when ('F') do;
-            vsstresn = round((_val - 32) * 5 / 9, 0.1);
-            vsstresu = 'C';
-        end;
-        when ('LB') do;
-            vsstresn = round(_val * 0.453592, 0.1);
-            vsstresu = 'kg';
-        end;
-        when ('in') do;
-            vsstresn = round(_val * 2.54, 0.1);
-            vsstresu = 'cm';
-        end;
-        otherwise do;
-            vsstresn = _val;
-            vsstresu = vsorresu;
-        end;
-    end;
-    vsstresc = strip(put(vsstresn, best.));
-end;
-else if not missing(vsorres) then vsstresc = upcase(strip(vsorres)); /* 定性结果 */
-    end;
-
-/* 2. 研究日 VSDY（无第 0 天） */
-if index(strip(vsdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(vsdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-    _vsdt = input(substr(strip(vsdtc), 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_vsdt) and not missing(_rfdt) then
-        vsdy = _vsdt - _rfdt + (_vsdt >= _rfdt);
-end;
-run;
-
-/* 3. VSLOBXFL：按 USUBJID + VSTESTCD (+ VSPOS) 取暴露前最后一条非缺失 */
-data vs_candidates;
-    length vslobxfl $1;
-    set vs_pre;
-    call missing(vslobxfl);
-    %ig_pre(vsdtc,vsstresc,_pre_exp)
-run;
-proc sort data=vs_candidates;
-    by studyid usubjid vstestcd vspos _pre_exp _obs_dt vstptnum vsseq;
-run;
-data vs_final;
-    set vs_candidates;
-    by studyid usubjid vstestcd vspos _pre_exp;
-    if _pre_exp=1 and last._pre_exp then vslobxfl='Y';
-    drop _pre_exp _obs_dt;
-run;
-```
 
 > [!tip] 毒性分级与临床意义填写规范
 > - **`VSTOXGR`**：按 NCI CTCAE 等标准只填纯数字字符（如 `"1"`、`"2"`、`"3"`），**勿填 `"Grade 2"`**；并在 Define-XML 的 `ValueLevel` / `ExternalCodeList` 声明 CTCAE 版本。

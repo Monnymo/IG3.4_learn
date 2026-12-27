@@ -217,7 +217,7 @@ Arm A 在第 4 周访视，Arm B 在第 6 周访视；两臂均定义“疾病�
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 TV Spec 的 5 张表必检清单
 
@@ -228,56 +228,6 @@ Arm A 在第 4 周访视，Arm B 在第 6 周访视；两臂均定义“疾病�
 | **`Methods`** | 说明：① 是否按臂拆分（`ARMCD` 全空或全填的理由）；② `VISITDY` 基准（相对 `RFSTDTC`，无 Day 0）及哪些访视留空；③ `TVENRL` 留空语义；④ 条件访视与非计划访视的边界。 |
 | **`CodeLists`** | `DOMAIN` 固定 `TV`；`ARMCD`/`ARM` 声明源自 `TA`；无需为 `VISIT` 绑定官方 CT，但须说明全库一致性。 |
 | **`ValueLevel`** | 一般无需；`TV` 不在 IG §8.4 `SUPP--` 父域范围内，访视窗说明保留在方案或元数据文档中。 |
-
-### 8.2 SAS 创建与交叉校验模板
-
-```sas
-/* 从方案受控 Excel/CSV 元数据直接读入 TV，严禁用 SV 去重反推！ */
-data sdtm.tv;
-    length STUDYID $20 DOMAIN $2 VISITNUM 8 VISIT $40 VISITDY 8
-           ARMCD $20 ARM $200 TVSTRL $200 TVENRL $200;
-    set raw.tv_spec;
-    /* 方案表包含 STUDYID。仅在同一研究内核对臂和访视。 */
-    if missing(studyid) then do;
-        put 'ERROR: TV 缺少研究编号。';
-        abort cancel;
-    end;
-    DOMAIN  = "TV";
-    VISIT   = strip(VISIT);
-    ARMCD   = strip(ARMCD);
-    ARM     = strip(ARM);
-    TVSTRL  = strip(TVSTRL);
-    TVENRL  = strip(TVENRL);
-    keep STUDYID DOMAIN VISITNUM VISIT VISITDY ARMCD ARM TVSTRL TVENRL;
-run;
-
-proc sort data=sdtm.tv nodupkey dupout=dup_tv;
-    by STUDYID ARMCD VISITNUM;
-run;
-
-/* 关键 QC 检查：1) ARMCD 半空半满；2) VISITDY=0；3) TV 与 TA 臂一致性 */
-proc sql;
-    title "QC1: 检查 ARMCD 是否半空半满";
-    select STUDYID, count(*) as n_total,
-           sum(missing(ARMCD)) as n_miss,
-           sum(not missing(ARMCD)) as n_nonmiss
-    from sdtm.tv group by STUDYID;
-
-    title "QC2: 检查 VISITDY 是否误填 0 或 VISIT/TVSTRL 缺失";
-    select * from sdtm.tv
-    where VISITDY = 0 or missing(VISIT) or missing(TVSTRL);
-
-    title "QC3: 检查 TV.ARMCD/ARM 是否均存在于 TA";
-    create table qc_tv_arm as
-    select distinct t.STUDYID, t.ARMCD, t.ARM
-    from sdtm.tv as t
-    left join sdtm.ta as a
-      on t.STUDYID = a.STUDYID and t.ARMCD = a.ARMCD and t.ARM = a.ARM
-    where missing(t.ARMCD) ne missing(t.ARM)
-       or (not missing(t.ARMCD) and missing(a.ARMCD));
-quit;
-title;
-```
 
 ---
 

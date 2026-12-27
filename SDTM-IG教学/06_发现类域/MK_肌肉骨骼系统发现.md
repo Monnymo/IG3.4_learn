@@ -31,7 +31,7 @@ updated: 2026-12-20
 > - `MK` 是 **SDTMIG v3.4 Section 6.3.7.3（PDF p.290–294）** 定义的身体系统发现域，承载**肌肉、肌腱、韧带、骨、关节及相关组织**的**生理学与形态学发现**（如 68/66 关节压痛肿胀计数、X 线 Sharp/Genant 关节间隙狭窄/骨侵蚀评分、握力、活动度、骨密度）。
 > - **v3.4 两大要点**：① `MO` 域正式退役（p.285），非肿瘤性肌肉骨骼形态学 + 生理学发现统一归入 `MK`；② **Section 4.1.9（PDF p.26–28）** 专门用 `MK` 示范了 **Natural Key 演进与 `QNAM.MKHNDPOS` 补充限定词入键**的经典范式！
 > - **硬红线**：`MKLOC` 在本域为 **`Exp`**（`CV`/`NV` 为 `Perm`），且 **`MKLAT` 纳入官方 Keys**；**严禁将肿瘤骨病灶放入 `MK`**（须走 `TU`/`TR`/`RS`）。
-> - 本文完整收录 **42 个标准变量逐字规范（Req 6 / Exp 6 / Perm 30；Char 35 / Num 7）+ 1 个示例借用变量 `SPDEVID`**、CT 摘要、3 条 Assumptions、**2 个官方案例全量 32 行数据 + Sec 4.1.9 自然键案例**、Spec/SAS 实战、跨表勾稽、P21/cSDRG、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - 本文完整收录 **42 个标准变量逐字规范（Req 6 / Exp 6 / Perm 30；Char 35 / Num 7）+ 1 个示例借用变量 `SPDEVID`**、CT 摘要、3 条 Assumptions、**2 个官方案例全量 32 行数据 + Sec 4.1.9 自然键案例**、Spec 要点、跨表勾稽、P21/cSDRG、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[MK_Variables_IG34.csv](../11_Spec模板库/MK_Variables_IG34.csv)（42 标准 + 1 `Additional (Sec 4.1.9)`，UTF-8 BOM）。
 
 分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
@@ -274,57 +274,13 @@ IG 3.4 在通用规则第 4.1.9 节（《Assigning Natural Keys in the Metadata�
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 MK Spec 必检清单
 
 - **Datasets 表**：主键 `STUDYID, USUBJID, VISITNUM, MKTESTCD, MKLOC, MKLAT`；若混有 `X-RAY`/`MRI` 或多读片人/多设备/多手部体位，在 Define Natural Key 中补齐 `MKMETHOD`/`MKEVALID`/`SPDEVID`/`QNAM.MKHNDPOS`；
 - **Variables 表**：照搬 [MK_Variables_IG34.csv](../11_Spec模板库/MK_Variables_IG34.csv)，核对 `MKLOC = Exp`、`MKLOBXFL = Exp`、`MKDY = Perm`、`MKLNKGRP` Label 为 `Link Group ID`；
 - **Value-Level Metadata（VLM）**：文字评分（如 `SGJSNSCR`）→ 数值分值的完整映射表写入 Define VLM/Computational Method。
-
-### 7.2 SAS 核心派生逻辑示例
-
-> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。
-
-```sas
-data mk_pre;
-    length mkstresc $200;
-    set raw_mk; /* 已合入 DM.RFXSTDTC，含稳定的 MKSEQ */
-/* 1. 逐关节评分映射（以 Sharp/Genant JSN 为例，严禁漏掉 NORMAL=0；先统一短破折号 U+2013 为 '-'） */
-select (tranwrd(upcase(strip(mkorres)), '–', '-'));
-    when ('NORMAL')                                                        mkstresn = 0;
-    when ('QUESTIONABLE')                                                  mkstresn = 0.5;
-    when ('MILD-MODERATE; 26-50% LOSS OF JOINT SPACE')                     mkstresn = 1.5;
-    when ('MODERATE; 51-75% LOSS OF JOINT SPACE')                          mkstresn = 2;
-    when ('MODERATE-SEVERE; 76-95% LOSS OF JOINT SPACE')                   mkstresn = 2.5;
-    when ('SEVERE; COMPLETE LOSS OF JOINT SPACE, DISLOCATION WITH EROSION') mkstresn = 3;
-    when ('SEVERE; PARTIAL OR EQUIVOCAL ANKYLOSIS')                        mkstresn = 3.5;
-    otherwise mkstresn = .;
-end;
-if not missing(mkstresn) then mkstresc = strip(put(mkstresn, best32.));
-run;
-
-/* 2. 派生 MKLOBXFL（★ 分组键必须含 MKLOC + MKLAT + MKMETHOD [+ MKEVALID]） */
-data mk_candidates;
-    length mklobxfl $1;
-    set mk_pre;
-    %calc_sdtm_dy(dtc=mkdtc,outdy=mkdy)
-    drop rfstdtc;
-    call missing(mklobxfl);
-    %ig_pre(mkdtc,mkorres,_pre_exp)
-run;
-proc sort data=mk_candidates;
-    by studyid usubjid mktestcd mkloc mklat mkmethod mkevalid _pre_exp _obs_dt mkseq;
-run;
-data mk_final;
-    set mk_candidates;
-    by studyid usubjid mktestcd mkloc mklat mkmethod mkevalid _pre_exp;
-    if _pre_exp=1 and last._pre_exp then mklobxfl='Y';
-    drop _pre_exp _obs_dt;
-run;
-```
 
 ---
 
@@ -351,7 +307,7 @@ run;
 | `MK` 里出现 `TOTAL` 汇总行 | 把肿胀/压痛关节总数或 Sharp 总分塞回 `MK` | 删除汇总行，移至 ADaM 派生。 |
 | `MKLOC` 缺失或 `MKLAT` 缺失 | 忽略 `MKLOC=Exp` 或未填侧别导致 PK 冲突 | 补齐具体关节名与 `RIGHT`/`LEFT`/`BILATERAL`。 |
 | `CT2002`（可扩展码表术语检查：`MKTESTCD` 不在 `(MUSCTSCD)`；具体规则号与级别以目标 P21 规则库为准） | 自造 `TENDER`/`SWELLING`/`JSN` 或误搜不存在的 `(MKTESTCD)` | 使用 `(MUSCTSCD)` 标准代码：`TNDRIND`/`SWLLIND`/`SGJSNSCR`/`SGBESCR`。 |
-| `NORMAL` 的 `0` 被漏掉或当缺失 | SAS 用 `if mkstresn then` 判断非缺失 | 改用 `if not missing(mkstresn)`，`0` 保留且不计入 `NOT DONE`。 |
+| `NORMAL` 的 `0` 被漏掉或当缺失 | 把数值零视为缺失 | 保留数值 `0`，该记录不计入 `NOT DONE`。 |
 | `MKLOBXFL` 同一受试者同测项出现几十个 `Y` 或仅 1 个 `Y` | 按错粒度分组（漏 `MKLOC`/`MKLAT`） | 按 `USUBJID+MKTESTCD+MKLOC+MKLAT[+MKMETHOD+MKEVALID]` 分组。 |
 | `MKSTAT="NOT DONE"` 却有结果 / 漏建未评估关节 | 直接删掉漏查关节行 | 保留行、清空结果列、填 `MKSTAT="NOT DONE"`（`MKREASND` 有采集则填）。 |
 | `MKEVALID` 有值但 `MKEVAL` 空 | 多读片人漏填角色 | 两者成对出现；`MKEVALID` 参考 `(MEDEVAL)`。 |

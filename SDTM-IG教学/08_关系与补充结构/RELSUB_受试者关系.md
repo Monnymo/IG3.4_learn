@@ -25,7 +25,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 RELSUB Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RELSUB` 记录“**研究受试者与研究受试者之间**”收集到的亲属或关联关系；**每段关系必须双向成对写 2 行**（A→B 一行、B→A 一行，各自从自身视角填写 `SREL`）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 8.7（PDF 第 437–439 页）**、**Section 3.2.1（p.20）** 及 **Appendix E（p.453）** 的全部元数据、**精确 5 个标准变量逐字规范**、**8 条 Assumptions**、**官方案例 `HEM021` 6 行精编**、**SAS 实战校验模板** 与 **P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 8.7（PDF 第 437–439 页）**、**Section 3.2.1（p.20）** 及 **Appendix E（p.453）** 的全部元数据、**精确 5 个标准变量逐字规范**、**8 条 Assumptions**、**官方案例 `HEM021` 6 行精编**、**P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[RELSUB_Variables_IG34.csv](../11_Spec模板库/RELSUB_Variables_IG34.csv)（UTF-8 with BOM，5 个标准变量，列头对齐 `DM_Variables_IG34.csv`）。
 
 分类：关系与补充结构 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[08_关系结构总览_SUPP_RELREC_POOLDEF]]、[[RELREC_记录关系]]、[[POOLDEF_池定义]]、[[RELSPEC_相关样本_v3.4]]、[[DM_人口学]]
@@ -152,8 +152,8 @@ updated: 2026-12-20
 | --: | --- | --- |
 | 1 | 仅表示**双方均为研究受试者**之间的关系；非受试者关系禁止入 `RELSUB`，只能报告在 `APRELSUB`；是否收集由研究需求决定 | 建表前先做 `DM` 人员交集过滤，非受试者分流至 `SDTMIG-AP` |
 | 2 | `POOLID` 起源于非临床研究（动物组/笼），因人用临床试验确有必要时亦可使用而保留；**提交 `POOLID` 则必交 `POOLDEF`** | 人用试验若无受试者池，直接不用 `POOLID`；一旦使用则硬绑定 `POOLDEF` |
-| 3 | 若提交 `POOLID`，则在任何一行记录中，`USUBJID` 与 `POOLID` **有且仅有一个**有值 | 编程断言：`missing(USUBJID) + missing(POOLID) = 1` |
-| 4 | 若研究不使用 `POOLID`，则每行记录的 `USUBJID` 必须有值 | 编程断言：无池时 `not missing(USUBJID)` |
+| 3 | 若提交 `POOLID`，则在任何一行记录中，`USUBJID` 与 `POOLID` **有且仅有一个**有值 | 检查每行是否存在两项均空或均有值的情况 |
+| 4 | 若研究不使用 `POOLID`，则每行记录的 `USUBJID` 必须有值 | 逐行核对受试者标识 |
 | 5 | `RSUBJID` 必须是 `DM` 域中存在的 `USUBJID`，且每行必填 | 与 `DM` 做左连接校验（有池时联合 `POOLDEF.POOLID` 校验，见 3.2） |
 | 6 | `SREL` 尽量取自 CT codelist `RELSUB`；无合适词时可用其他词，但**不能比原始 verbatim 更笼统**（如 `"brother"` ≠ `"RELATIVE, FIRST DEGREE"`） | 映射表保留 1:1 语义精度，超 CT 词条写入 `Define-XML` 扩展项与 `cSDRG` |
 | 7 | 2 个受试者之间的每段关系必须用 **2 条方向相反的记录**表达，`SREL` 分别从各自视角描述同一关系 | 从单向源表生成 `relsub.xpt` 时，使用双向映射字典成对输出 |
@@ -233,99 +233,9 @@ updated: 2026-12-20
 
 ---
 
-## 7. SAS 实战生成与完整性校验模板
+## 7. 双向关系与池成员核对
 
-以下脚本演示如何从“单向原始关系采集表”**成对生成双向 `relsub.xpt`**，并执行全量勾稽自检（适用于无池常规人用研究；有池时扩展 `POOLDEF` 联合校验即可）：
-
-```sas
-/*====================================================================
- * 功能：由单向受试者关系源表生成双向 RELSUB 并完成核心 QC 校验
- * 适用：SDTMIG v3.4 Section 8.7（常规人用试验，无 POOLID）
- *====================================================================*/
-
-/* 1. 模拟原始单向关系表（仅记录了主体 A -> 对象 B 的一个方向） */
-data work.raw_rel;
-    length STUDYID $20 USUBJID $40 RSUBJID $40 SREL_FWD $40 SREL_REV $40;
-    infile datalines dlm='|' truncover;
-    input STUDYID $ USUBJID $ RSUBJID $ SREL_FWD :$40. SREL_REV :$40.;
-    datalines;
-HEM021|HEM021-001|HEM021-002|MOTHER, BIOLOGICAL|CHILD, BIOLOGICAL
-HEM021|HEM021-001|HEM021-003|MOTHER, BIOLOGICAL|CHILD, BIOLOGICAL
-HEM021|HEM021-002|HEM021-003|TWIN, DIZYGOTIC|TWIN, DIZYGOTIC
-;
-run;
-
-/* 2. 展开双向成对记录（每段关系输出 2 行，保留全部独立关系） */
-data work.relsub_pre;
-    set work.raw_rel;
-    length SREL $40 _tmp_id $40;
-
-    /* 方向 1：A -> B */
-    SREL = strip(SREL_FWD);
-    output;
-
-    /* 方向 2：B -> A（互换主体与相关对象，写入反向视角 SREL） */
-    _tmp_id = USUBJID;
-    USUBJID = RSUBJID;
-    RSUBJID = _tmp_id;
-    SREL    = strip(SREL_REV);
-    output;
-
-    keep STUDYID USUBJID RSUBJID SREL;
-run;
-
-/* 3. 按主键去重并排序输出（注意去重键含 SREL，避免误删多段关系） */
-proc sort data=work.relsub_pre
-          out=sdtm.relsub(label="Related Subjects")
-          nodupkey;
-    by STUDYID USUBJID RSUBJID SREL;
-run;
-
-/* 4. 核心 QC 校验 */
-/* 4.1 校验 USUBJID 与 RSUBJID 均存在于 DM，且排除自引用（A -> A） */
-proc sql;
-    title "QC-1: RELSUB 中不在 DM 或自引用的异常记录";
-    select a.*
-    from sdtm.relsub a
-    left join sdtm.dm b on a.STUDYID = b.STUDYID and a.USUBJID = b.USUBJID
-    left join sdtm.dm c on a.STUDYID = c.STUDYID and a.RSUBJID = c.USUBJID
-    where missing(b.USUBJID) or missing(c.USUBJID) or a.USUBJID = a.RSUBJID;
-
-/* 4.2 逐条比对原始关系的两个方向。每种关系分别用原始正向词和反向词匹配。 */
-    title "QC-2: 关系缺失或反向词不符";
-    select a.*
-    from work.raw_rel a
-    where missing(a.srel_fwd) or missing(a.srel_rev)
-       or not exists (select * from sdtm.relsub b
-          where b.studyid=a.studyid and b.usubjid=a.usubjid and b.rsubjid=a.rsubjid
-            and b.srel=a.srel_fwd)
-       or not exists (select * from sdtm.relsub b
-          where b.studyid=a.studyid and b.usubjid=a.rsubjid and b.rsubjid=a.usubjid
-            and b.srel=a.srel_rev);
-    /* 4.3 本例检查亲生父母及双胞胎，不推断社会关系。 */
-    create table relsub_birth as
-    select a.*,b.sex,b.brthdtc as birth_a,c.brthdtc as birth_b
-    from sdtm.relsub a
-    inner join sdtm.dm b on a.studyid=b.studyid and a.usubjid=b.usubjid
-    inner join sdtm.dm c on a.studyid=c.studyid and a.rsubjid=c.usubjid;
-quit;
-data relsub_conflict relsub_birth_review;
-    set relsub_birth;
-    if srel not in ('MOTHER, BIOLOGICAL','FATHER, BIOLOGICAL') and index(srel,'TWIN')=0 then delete;
-    if (srel='MOTHER, BIOLOGICAL' and sex='M') or
-       (srel='FATHER, BIOLOGICAL' and sex='F') then output relsub_conflict;
-    if prxmatch('/^\d{4}-\d{2}-\d{2}$/',strip(birth_a)) then da=input(birth_a,?? yymmdd10.);
-    if prxmatch('/^\d{4}-\d{2}-\d{2}$/',strip(birth_b)) then db=input(birth_b,?? yymmdd10.);
-    if n(da,db)<2 then output relsub_birth_review;
-    else if index(srel,'TWIN') then do;
-        if da ne db then output relsub_birth_review;
-    end;
-    else if da>=db then output relsub_conflict;
-run;
-title;
-```
-
-> 若研究使用了 `POOLID`，请在校验 4.1 中放宽 `USUBJID` 与 `POOLID` 的联合检查，并增加断言：`where (missing(USUBJID) + missing(POOLID)) ne 1;` 以确保行级互斥；同时校验所有非空 `POOLID`（及池型 `RSUBJID`）均存在于 `POOLDEF`。
+逐对检查关系是否有反向记录，反向术语是否符合实际亲属关系。同一对受试者有多种关系时应分别保留。若使用池标识，每条记录的 `USUBJID` 和 `POOLID` 恰有一项有值，涉及的池须能在 `POOLDEF` 中找到。
 
 ---
 
@@ -335,7 +245,7 @@ title;
 | --- | --- |
 | **主键唯一** | `STUDYID + USUBJID + RSUBJID + SREL` 唯一（有池时为 `STUDYID + POOLID + RSUBJID + SREL`）。 |
 | **双向成对** | 对任何两主体 `(A, B)`，正向记录条数必须等于反向记录条数（且 `SREL` 语义互逆）。 |
-| **无自引用** | `USUBJID ne RSUBJID`（且 `POOLID ne RSUBJID`）。 |
+| **无自引用** | `USUBJID ≠ RSUBJID`（且 `POOLID ≠ RSUBJID`）。 |
 | **受试者存在性** | 所有非空 `USUBJID` 及非池 `RSUBJID` 均须 ∈ `DM.USUBJID`。 |
 | **池依赖闭环** | 若出现 `POOLID`，每行 `USUBJID`/`POOLID` 必有且仅有一个非空；且 `POOLDEF` 必须提交并覆盖全部成员。 |
 | **人口学合理性** | `MOTHER`/`FATHER` 性别与 `DM.SEX` 相符、出生日期早于 `CHILD`；双胞胎 `BRTHDTC` 通常一致或相近（差异需解释）。 |
@@ -398,8 +308,8 @@ title;
 > [!question]- 题 3：一对双胞胎和他们的母亲都已入组（类似官方案例 `HEM021`），`relsub.xpt` 至少应有几行？为什么？
 > **6 行**。一共存在 3 段关系（母亲-长子、母亲-次子、长子-次子），根据 Assumption 7 每段关系须双向成对写 2 行，3 × 2 = 6 行。
 
-> [!question]- 题 4：如果两位受试者之间存在两段独立关系（例如既是姨妈又是乳母），该怎么表示？SAS 去重时应注意什么？
-> **每段关系各自成对写 2 行，共 4 行**（Assumption 8），不得合并成一条复合值。SAS 去重键必须包含 `SREL`（`STUDYID USUBJID RSUBJID SREL`），严禁只按 `(STUDYID, USUBJID, RSUBJID)` 去重。
+> [!question]- 题 4：如果两位受试者之间存在两段独立关系（例如既是姨妈又是乳母），该怎么表示？去重时应注意什么？
+> **每段关系各自成对写 2 行，共 4 行**（Assumption 8），不得合并成一条复合值。去重键必须包含 `SREL`（`STUDYID USUBJID RSUBJID SREL`），严禁只按 `(STUDYID, USUBJID, RSUBJID)` 去重。
 
 > [!question]- 题 5：CRF 收集到的亲属关系 verbatim 为 `"brother"`，若一时查不到具体词条，能否先写 `SREL = "RELATIVE, FIRST DEGREE"`？
 > **不能。** Assumption 6 明确禁止 `SREL` 比原始收集的 verbatim 更笼统，并以 `"brother"` → `"RELATIVE, FIRST DEGREE"` 作为反面示例。

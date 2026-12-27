@@ -175,65 +175,7 @@ flowchart LR
 
 ---
 
-## 7. SAS / SQL 参考派生骨架
-
-```sas
-/* 下列短码按 SDTM CT 2026-03-27 映射，保留上文 IG 原始案例供对照。 */
-/* 构建 OI 研究参考数据集示例（7 个 Req 变量，按 NHOID + 层级顺序生成 OISEQ） */
-data work.oi_raw;
-    length STUDYID $20 DOMAIN $2 NHOID $40 OIPARMCD $8 OIPARM $40 OIVAL $200 _lvl 8;
-    infile datalines dlm='|' truncover;
-    input NHOID $ _lvl OIPARMCD $ OIPARM $ OIVAL $;
-    STUDYID = "STUDY123";
-    DOMAIN  = "OI";
-datalines;
-HIV1MC|1|SPECIES|Species|HIV
-HIV1MC|2|TYPE|Type|1
-HIV1MC|3|GROUP|Group|M
-HIV1MC|4|SUBTYPE|Subtype|C
-HCV2C|1|SPECIES|Species|HCV
-HCV2C|2|GENOTYPE|Genotype|2
-HCV2C|3|SUBTYPE|Subtype|C
-;
-run;
-
-/* 按 NHOID 与层级由粗到细排序并派生连续 OISEQ，严格检查重复层级 */
-proc sort data=work.oi_raw out=work.oi_checked nodupkey dupout=work.oi_dup;
-    by STUDYID NHOID OIPARMCD;
-run;
-data _null_;
-    if n_bad>0 then do;
-        put 'ERROR: 同一研究、NHOID、OIPARMCD 重复，请核对 work.oi_dup 与原表。' n_bad=;
-        abort cancel;
-    end;
-    stop;
-    set work.oi_dup nobs=n_bad;
-run;
-
-proc sort data=work.oi_checked;
-    by STUDYID NHOID _lvl;
-run;
-
-data sdtm.oi(label="Non-host Organism Identifiers" keep=STUDYID DOMAIN NHOID OISEQ OIPARMCD OIPARM OIVAL);
-    set work.oi_checked;
-    by STUDYID NHOID;
-    if first.NHOID then OISEQ = 1;
-    else OISEQ + 1;
-    label
-        STUDYID  = "Study Identifier"
-        DOMAIN   = "Domain Abbreviation"
-        NHOID    = "Non-host Organism Identifier"
-        OISEQ    = "Sequence Number"
-        OIPARMCD = "Non-host Organism ID Element Short Name"
-        OIPARM   = "Non-host Organism ID Element Name"
-        OIVAL    = "Non-host Organism ID Element Value"
-    ;
-run;
-```
-
----
-
-## 8. 常见错误与 Pinnacle 21 核查清单
+## 7. 常见错误与 Pinnacle 21 核查清单
 
 > **SD1005**　本章独立示例使用 STUDY123。并入另一项演示研究时，要先用同一份研究主数据生成标识，并同步核对 NHOID 的引用。真实项目不得通过全表覆盖 STUDYID 合并不同研究。
 
@@ -252,14 +194,14 @@ run;
 
 ---
 
-## 9. Define-XML 与 cSDRG 声明要点
+## 8. Define-XML 与 cSDRG 声明要点
 
 - **Define-XML**：Dataset Class 设为 `Study Reference`，`IsReferenceData="Yes"`，`Repeating="Yes"`，主键顺序（`KeySequence`）标注为 **`NHOID` (1), `OISEQ` (2)**；`OIPARMCD`/`OIPARM` 绑定项目锁定版本的 CT codelist `(OIPRMCD)` / `(OIPRM)`；不要声明域级版本号。
 - **cSDRG**：简述 `NHOID` 的命名规则（实验室报告名 vs 数据库参考株名）、参考株与临床分离株区分策略、以及哪些下游域（如 `MS`/`GF`/`IS`）通过 `NHOID` 引用 `OI`。
 
 ---
 
-## 10. v3.4 与 v3.3 差异（对照）
+## 9. v3.4 与 v3.3 差异（对照）
 
 | 维度 | SDTMIG v3.3 | SDTMIG v3.4 | 升级影响与动作 |
 |---|---|---|---|
@@ -270,7 +212,7 @@ run;
 
 ---
 
-## 11. 常见 FAQ
+## 10. 常见 FAQ
 
 - **Q1：`OIPARMCD` 和 `OIPARM` 一定要照抄 `SPCIES`/`GROUP`/`GENTYP`/`SUBTYP` 吗？**
   不一定只限于这几个，但必须属于 `(OIPRMCD)`/`(OIPRM)` 受控术语或符合 CT 扩展规则，并仅限分类学命名（如结核研究里的 spoligotype）。
@@ -281,7 +223,7 @@ run;
 
 ---
 
-## 12. 折叠自测题（8 题，点击展开核对答案）
+## 11. 折叠自测题（8 题，点击展开核对答案）
 
 <details>
 <summary>1. SDTMIG v3.4 主 IG 第 9 章中，哪几个研究参考域提供了完整变量规范表？</summary>
@@ -328,7 +270,7 @@ run;
 <details>
 <summary>8. 官方 `OI` Example 1 中 Species 的 `OIPARMCD` 是 `SPECIES` 还是 `SPCIES`？`OISEQ` 排列顺序有什么硬要求？</summary>
 
-官方 Example 1 写的是 **`SPCIES`**（历史短码，本文 SAS 示例按 2026-03-27 版映射为 `SPECIES`）；`OISEQ` 必须按分类层级 **least specific → most specific（由粗到细）**递增排列。
+官方 Example 1 写的是 **`SPCIES`**（历史短码，按 2026-03-27 版示例映射为 `SPECIES`）；`OISEQ` 必须按分类层级 **least specific → most specific（由粗到细）**递增排列。
 </details>
 
 ---

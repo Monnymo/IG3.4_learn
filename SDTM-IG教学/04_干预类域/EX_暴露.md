@@ -31,7 +31,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 EX Spec 的单点参考手册（无需再翻 IG 3.4）
 > - EX 是**方案规定试验治疗（protocol-specified study treatment）**的“分析版暴露账本”：只记录**实际接受**的治疗、统一使用**方案规定单位**（如 `mg`、`mg/kg`、`mg/m2`）、按**恒定剂量区间**切分（一区间一行）。它是 `DM.RFXSTDTC`/`RFXENDTC` 的**唯一权威来源**。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.3.1（PDF 第 103–107 页）** 及 **§6.1.3.3 联动 Examples（第 111–120 页）**、**Appendix E（第 455 页）** 的全部元数据、**37 个标准变量逐字规范**、**Assumptions 1–6**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.3.1（PDF 第 103–107 页）** 及 **§6.1.3.3 联动 Examples（第 111–120 页）**、**Appendix E（第 455 页）** 的全部元数据、**37 个标准变量逐字规范**、**Assumptions 1–6**、**Spec 要点与 P21/cSDRG 对照**。
 > - **v3.4 核心要点**：① EX **只含实际接受的方案治疗**，故一般不用 `EXMOOD`；② **`EXDOSFRQ`、`EXDOSRGM`** Role 正式变更为 **`Record Qualifier`**（注：**`EXROUTE`** 在 v3.4 Final PDF 规范表 p.104 原印 `Variable Qualifier`，官方勘误后同为 **`Record Qualifier`**）；③ **漏服/未给药不进 EX**（表现为区间缺口），`EXDOSE = 0` 仅用于 **安慰剂**。
 > - 配套受控术语库：[[CT_干预类_给药途径频次剂型]]（`ROUTE`/`FREQ`/`FRM`/`UNIT` 高频子集/`EXADJ` 参考）｜ 共享基础 CT：[[CT_通用_基础受控术语]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[EX_Variables_IG34.csv](../11_Spec模板库/EX_Variables_IG34.csv)（37 标准变量 + 3 允许追加访视变量）｜ [EX_CM_CodeLists_IG34.csv](../11_Spec模板库/EX_CM_CodeLists_IG34.csv)（UTF-8 with BOM）。
@@ -214,7 +214,7 @@ CRF 直接按方案单位 `mg` 收集，若建 EC 则完全重复，故**只交 
 
 ---
 
-## 6. Spec 撰写与 SAS 编程派生实战手册
+## 6. Spec 撰写要点
 
 ### 6.1 编写 EX Spec 的 5 表必检清单
 
@@ -226,68 +226,7 @@ CRF 直接按方案单位 `mg` 收集，若建 EC 则完全重复，故**只交 
 | **`CodeLists`** | 绑定 `(UNIT)`、` (FRM)`、`(FREQ)`（⚠️ 注意 `EVERY WEEK`、`EVERY 2/3/4 WEEKS`！`QW`/`QS` 非官方 Submission Value）、`(ROUTE)`、`(EPOCH)`、`(LOC)`/`(LAT)`/`(DIR)`/`(NY)`；声明 `EXADJ` 词表（如项目受控）。 |
 | **`RELREC` / `SUPPEX`** | 如 EC→EX 可追溯，在 `RELREC` 写明 `ONE-ONE` 或 `MANY-ONE` 关系（如 Ex1/Ex2/Ex7）。 |
 
-### 6.2 EC → EX 聚合与区间切分标准 SAS 模板
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`。输入按研究和受试者合入 DM.RFSTDTC。示例行的研究日对应原给药起止日期。后续若合并区间，须用合并后的起止日期重新计算。
-
-```sas
-/* 1. 输入 work.ec_enriched 由 EC 按研究、受试者、ECSEQ 一对一关联揭盲和剂量映射表得到。
-   本例已启用 ECMOOD，且为预指定的每日给药。未启用时须先按来源确认实际给药。
-   _calc_dose 为按方案换算的数值剂量（mg/kg），_true_trt 为揭盲治疗名称，
-   _is_point_dose 为数值 1 或 0。缺失的映射须回查，不能默认给药。 */
-data work.ec_perf;
-    length extrt $200 exdosu $40 exdosfrm $60 exroute $60 exdosfrq $40 exstdtc exendtc $40;
-    set work.ec_enriched;
-    if upcase(ecmood) ne 'PERFORMED' or ecoccur ne 'Y' then delete;
-    if missing(_calc_dose) or missing(_true_trt) or _is_point_dose not in (0,1) then do;
-        put 'ERROR: EC 缺少实际治疗映射。' studyid= usubjid= ecseq=;
-        abort cancel;
-    end;
-    exdose   = _calc_dose;     /* 例：ecdose * ecpstrg / wt_kg */
-    exdosu   = 'mg/kg';        /* 方案规定单位 */
-    exdosfrm = 'SOLUTION';
-    exroute  = ecroute;
-    exdosfrq = ecdosfrq;
-    extrt    = _true_trt;      /* 安慰剂置为 'PLACEBO', exdose = 0 */
-    exstdtc  = ecstdtc;
-    /* Assumption 4b：仅在单时点给药且只收一个时间时复制；持续输注结束未知不得造出零时长！ */
-    if _is_point_dose = 1 and missing(ecendtc) then exendtc = ecstdtc;
-    else exendtc = ecendtc;
-    %calc_sdtm_dy(dtc=exstdtc,outdy=exstdy)
-    %calc_sdtm_dy(dtc=exendtc,outdy=exendy)
-    drop rfstdtc;
-run;
-
-/* 2. 本例只合并同剂量、相同属性且日历日连续的区间。
-   输注时刻、未知终点或重叠期间先单列核查。解决所有待核记录后再作正式汇总。 */
-proc sort data=work.ec_perf;
-    by studyid usubjid exstdtc ecseq;
-run;
-data work.ec_grouped work.interval_review;
-    set work.ec_perf;
-    by studyid usubjid;
-    retain _grp _prev_end;
-    if first.usubjid then call missing(_grp,_prev_end);
-    /* LAG 队列必须对每一行都执行 */
-    _trt=lag(extrt); _dose=lag(exdose); _u=lag(exdosu); _form=lag(exdosfrm);
-    _freq=lag(exdosfrq); _route=lag(exroute); _ep=lag(epoch);
-    call missing(_sdt,_edt);
-    if prxmatch('/^\d{4}-\d{2}-\d{2}$/',strip(exstdtc)) then _sdt=input(exstdtc,?? yymmdd10.);
-    if prxmatch('/^\d{4}-\d{2}-\d{2}$/',strip(exendtc)) then _edt=input(exendtc,?? yymmdd10.);
-    if n(_sdt,_edt)<2 or _edt<_sdt or (not missing(_prev_end) and _sdt<=_prev_end) then do;
-        output work.interval_review;
-        _prev_end=.;
-    end;
-    else do;
-        if missing(_prev_end) or _sdt ne _prev_end+1 or _trt ne extrt or _dose ne exdose
-           or _u ne exdosu or _form ne exdosfrm or _freq ne exdosfrq or _route ne exroute
-           or _ep ne epoch then _grp+1;
-        _prev_end=_edt;
-        output work.ec_grouped;
-    end;
-run;
-/* 按 STUDYID、USUBJID、_grp 汇总，保留 ECSEQ 来源映射。小时级方案须改用实际起止时刻与方案允许的间隔。 */
-```
+> 合并给药区间后，须以合并后的起止日期重新计算研究日。
 
 ---
 
@@ -295,7 +234,7 @@ run;
 
 | 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
-| [[DM_人口学]] | `DM.RFXSTDTC = MIN(EX.EXSTDTC)`；`DM.RFXENDTC = MAX(COALESCE(EX.EXENDTC, EX.EXSTDTC))`；`EXSTDY`/`EXENDY` 相对 `DM.RFSTDTC` 计算；若 EX 有给药记录，`DM.ACTARMCD` 或 `DM.ACTARMUD` 不得双空。 |
+| [[DM_人口学]] | `DM.RFXSTDTC` 与 `DM.RFXENDTC` 分别对应首次实际给药开始和末次实际给药结束；`EXSTDY`/`EXENDY` 相对 `DM.RFSTDTC` 计算；若 EX 有给药记录，`DM.ACTARMCD` 或 `DM.ACTARMUD` 不得双空。 |
 | [[SE_受试者元素]] | 首次/末次治疗元素 `SESTDTC`/`SEENDTC` 应与 EX 给药时间及 `EPOCH`、`TAETORD` 吻合。 |
 | [[EC_按收集方式记录的暴露]] | 所有 EX 数值必须可由 EC 结合规格/浓度/体重/随机化表**精确复算**；EC 中 `ECOCCUR="N"` 记录在 EX 中不得出现（表现为缺口）。 |
 | [[RELREC_记录关系]] | EC↔EX（一对一/多对一）及 EX↔VS（按体重计算剂量）关系应在 `RELREC` 中声明。 |

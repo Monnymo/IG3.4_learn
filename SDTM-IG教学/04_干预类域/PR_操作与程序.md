@@ -30,7 +30,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 PR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - PR 记录**对受试者实施的、具有诊断/预防/治疗/姑息目的的医疗操作或程序**（手术、内镜、活检、放疗、影像、Holter 监测等）——回答“医生对受试者**做了什么**”，而不是“查出什么结果”。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.5（PDF 第 125–128 页）** 及联动章节（Section 4.2.4 / 4.5.3.2 Ex3 / Appendix E 6.1.5）的全部元数据、**45 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要与 `SUPPPR.PRREAS` 说明**、**4 条官方 Assumptions**、**3 个官方案例（含 `PR + EG + RELREC` 联表）**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.5（PDF 第 125–128 页）** 及联动章节（Section 4.2.4 / 4.5.3.2 Ex3 / Appendix E 6.1.5）的全部元数据、**45 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要与 `SUPPPR.PRREAS` 说明**、**4 条官方 Assumptions**、**3 个官方案例（含 `PR + EG + RELREC` 联表）**、**Spec 要点与 P21/cSDRG 对照**。
 > - **v3.4 重大更新（Appendix E 6.1.5）**：① **`PRDECOD` 新增绑定 `(PROCEDUR)` 官方代码表**；② **`PRDOSFRQ`、`PRDOSRGM` Role 变更为 `Record Qualifier`**；③ **`PRSEQ` Notes 更新**为“确保受试者记录唯一，可为任意有效数字”；④ 明确 **`PRTRT` 视为长文本时可保留混合大小写**（Ex1 & Ex3）。
 > - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[PR_Variables_IG34.csv](../11_Spec模板库/PR_Variables_IG34.csv)（UTF-8 with BOM，45 标准变量 + 5 常用可借用变量）。
@@ -221,7 +221,7 @@ v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in exam
 在 IG Section 4.2.4（Text Case in Submitted Data）下：
 - 短编码/受控术语一般要求全大写（`UPPERCASE`）。
 - 但在 **Example 1**（`Wisdom Teeth Extraction`、`Reset Broken Arm`）和 **Example 3**（`External beam radiation therapy`、`Brachytherapy`、`Radiotherapy`）中，申办方选择**将 CRF 原始逐字文本 `PRTRT` 视为长文本（long text）而保留混合大小写**。
-- **工程建议**：同一研究内保持一致策略！若项目规则要求全大写（如大多数中国/国际提交项目为防 P21/跨表匹配问题采用 `upcase()`），则全表统一大写；若保留源数据混合大小写，必须在 **cSDRG / Define-XML** 中引用 Section 4.2.4 说明。
+- **工程建议**：同一研究内保持一致策略！若项目规则要求全大写，则全表统一大写；若保留源数据混合大小写，必须在 **cSDRG / Define-XML** 中引用 Section 4.2.4 说明。
 
 ### 6.2 放疗等“剂量型操作”的建模口径
 
@@ -285,7 +285,7 @@ v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in exam
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 PR Spec 的必检清单
 
@@ -295,53 +295,6 @@ v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in exam
 | **`Variables`** | 严格按 45 列官方物理顺序排列；**确认包含 `PRSTDTC`（唯一 Exp）**；**`PRDOSFRQ`/`PRDOSRGM`/`PRROUTE` Role 均为 `Record Qualifier`**（`PRROUTE` 已按 SDTMIG v3.4 官方勘误由原表 `Variable Qualifier` 更正，仍建议跑锁定 P21 核实）；**`PRDECOD` 绑定 `(PROCEDUR)` 或配置外部词典**。 |
 | **`Methods`** | 写明 **PR vs AG/MH/AE/Findings `--METHOD` 分域规则**、**`PRTRT` 大小写策略**（全大写或长文本混合）、**`PRINDC` vs `SUPPPR.PRREAS` 分工**、放疗总剂量 vs 分次剂量口径、`PRSTDY`/`PRENDY` 计算、`PRLNKID` 生成逻辑。 |
 | **`CodeLists`** | 绑定 **`(PROCEDUR)`**、`(NY)`、`(UNIT)`、`(FRM)`、`(FREQ)`、`(ROUTE)`、`(LOC)`、`(LAT)`、`(DIR)`、`(PORTOT)`、`(EPOCH)`、`(STENRF)`。 |
-
-### 8.2 SAS 编程核心派生模板
-
-```sas
-/* 1. PR 核心清洗与研究日计算（假定 raw_pr 已与 dm.RFSTDTC 合并） */
-data pr_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 PRTRT PRDECOD $200
-           PRCAT PRSCAT $60 PRPRESP PROCCUR $1 PRINDC $200
-           PRDOSTXT $40 PRDOSU $40 PRDOSFRM $60 PRDOSFRQ $40 PRDOSRGM $200
-           PRROUTE PRLOC $60 PRLAT PRDIR PRPORTOT $40
-           PRSTDTC PRENDTC $40 PRLNKID $40;
-    set raw_pr;
-
-    DOMAIN = 'PR';
-    /* 若研究采用全大写策略用 upcase()；若长文本保留原貌则在 cSDRG 说明 */
-    PRTRT  = strip(raw_pr_term);
-
-    /* 预指定逻辑兜底 */
-    if PRPRESP ne 'Y' then call missing(PROCCUR);
-
-    /* 研究日计算（无第 0 天；部分日期不计算） */
-    if index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if index(strip(PRSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PRSTDTC)) and not missing(_rfdt) then do;
-            _st = input(substr(strip(PRSTDTC), 1, 10), ?? yymmdd10.);
-            if not missing(_st) then PRSTDY = _st - _rfdt + (_st >= _rfdt);
-        end;
-        if index(strip(PRENDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PRENDTC)) and not missing(_rfdt) then do;
-            _en = input(substr(strip(PRENDTC), 1, 10), ?? yymmdd10.);
-            if not missing(_en) then PRENDY = _en - _rfdt + (_en >= _rfdt);
-        end;
-    end;
-    drop _rfdt _st _en;
-run;
-
-/* 2. 按时间递增排序并生成唯一 PRSEQ */
-proc sort data=pr_prep;
-    by STUDYID USUBJID PRSTDTC PRENDTC PRTRT;
-run;
-
-data pr;
-    set pr_prep;
-    by STUDYID USUBJID;
-    if first.USUBJID then PRSEQ = 0;
-    PRSEQ + 1;
-run;
-```
 
 ---
 

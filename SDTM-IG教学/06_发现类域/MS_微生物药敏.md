@@ -292,7 +292,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 MS Spec 5 张表必检清单
 
@@ -303,74 +303,6 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 | **`Methods`** | 写明 `NHOID` 构造/对齐规则（与 `OI` 一致）、定性/定量/基因型 `MSCONC` 清空规则、`MIC`+`MICROSUS` 成对 `MSGRPID` 规则、S/I/R 判读折点标准（CLSI/EUCAST 版本）、`MSLLOQ`/`MSULOQ` 处理。 |
 | **`CodeLists`** | `(MSTESTCD)`、`(MSTEST)`、`(UNIT)`、`(NRIND)`、`(MSRESCAT)`、`(METHOD)`、`(SPECTYPE)`、`(EVAL)`、`(MEDEVAL)`。 |
 | **`ValueLevel`** | 按 `MSTESTCD`（`MIC` vs `DIAZOINH` vs `MICROSUS`）区分数值/字符结果与单位。 |
-
-### 8.2 SAS 派生核心模板
-
-```sas
-data ms_pre;
-    length msorres msstresc $200 msorresu msstresu msconcu $40 msstat $8 msreasnd $200 msrescat $40;
-    set raw_ms;
-    call missing(msdy);
-    /* 1. 严格区分定性表型、定量 MIC/DIAZOINH 与基因型药敏 */
-    if mstst_type in ("QUANT_PHENOTYPIC", "GENOTYPIC_SR") then do;
-        call missing(msconc, msconcu); /* 定量与基因型必须清空预设药物浓度 */
-    end;
-
-    if not missing(msorres) then do;
-        msstat = "";
-        msreasnd = "";
-        msstresc = strip(upcase(msorres));
-        if mstestcd in ("MIC", "DIAZOINH") then do;
-            /* 仅纯数值写入 MSSTRESN；含 <= / < / > 的超限值留空并配合 MSLLOQ/MSULOQ */
-            if not missing(input(msstresc, ?? best.)) and indexc(msstresc, "<>=") = 0 then do;
-                msstresn = input(msstresc, best.);
-                msstresu = msorresu; /* 若需换算为标准单位，在此乘换算因子 */
-            end;
-            else do;
-                call missing(msstresn);
-                msstresu = msorresu; /* 带 <= / < / > 的超限定量值仍保留单位 */
-            end;
-        end;
-        else if mstestcd = "MICROSUS" then do;
-            /* 标准化 S/I/R 简写 */
-            if msstresc = "S" then msstresc = "SUSCEPTIBLE";
-            else if msstresc = "I" then msstresc = "INTERMEDIATE";
-            else if msstresc = "R" then msstresc = "RESISTANT";
-            call missing(msstresn, msstresu, msrescat); /* v3.3+ 不用 MSRESCAT 存 S/I/R */
-        end;
-    end;
-    else do;
-        /* 仅在有明确未做证据（上游已标 NOT DONE 或未做标志 _not_done=1）时写入 MSSTAT="NOT DONE"，
-           不因结果为空自动补建未做记录；已有明确原因才填 MSREASND */
-        if upcase(strip(msstat)) = "NOT DONE" or _not_done = 1 then do;
-            msstat = "NOT DONE";
-            call missing(msorresu, msstresc, msstresn, msstresu);
-        end;
-        else do;
-            call missing(msstat, msreasnd, msstresc, msstresn, msstresu);
-        end;
-    end;
-
-    /* 2. MSDY 与 MSSEQ */
-    if index(strip(msdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(msdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _msdt = input(substr(strip(msdtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_msdt) and not missing(_rfdt) then
-            msdy = _msdt - _rfdt + (_msdt >= _rfdt);
-    end;
-    drop _msdt _rfdt;
-run;
-
-proc sort data=ms_pre;
-    by studyid usubjid msdtc msrefid msgrpid mstestcd msagent msmethod msorres;
-run;
-data ms;
-    set ms_pre;
-    by studyid usubjid;
-    if first.usubjid then msseq=0;
-    msseq+1;
-run;
-```
 
 ---
 

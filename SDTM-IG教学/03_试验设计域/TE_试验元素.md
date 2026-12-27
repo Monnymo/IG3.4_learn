@@ -25,7 +25,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 TE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TE 是试验设计模型的**“元素字典”**（Element Dictionary）：`TA` 中出现过的所有**唯一元素**在 `TE` 中**各定义一次**，写清代码、名称、开始规则、结束规则及/或计划时长。
-> - 本文档完整收录 **SDTMIG v3.4 Section 7.2.2（PDF 第 402–407 页）** 及 **Appendix E（PDF p.453, 458）** 的全部规范、**7 个标准变量逐字定义**、**15 条 Assumptions**、**3 个官方 Examples**、**7.2.2.1 全部 3 大议题（粒度判断、三概念区分、3 步转换 + `special.xpt` 校验表）**、Spec/SAS 实战、P21/cSDRG 话术及自测题。
+> - 本文档完整收录 **SDTMIG v3.4 Section 7.2.2（PDF 第 402–407 页）** 及 **Appendix E（PDF p.453, 458）** 的全部规范、**7 个标准变量逐字定义**、**15 条 Assumptions**、**3 个官方 Examples**、**7.2.2.1 全部 3 大议题（粒度判断、三概念区分、3 步转换 + `special.xpt` 校验表）**、Spec 要点、P21/cSDRG 话术及自测题。
 > - 配套文档：[[TA_试验臂]]（元素如何拼成臂）｜ [[SE_受试者元素]]（受试者实际执行）｜ [[06_日期时间与ISO8601]]（`TEDUR` 格式）。
 > - Excel 可直接复制粘贴的 Spec 模板：[TE_Variables_IG34.csv](../11_Spec模板库/TE_Variables_IG34.csv)（UTF-8 with BOM，7 个标准变量）。
 
@@ -199,7 +199,7 @@ updated: 2026-12-20
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 TE Spec 必检清单
 
@@ -208,46 +208,6 @@ updated: 2026-12-20
 | **`Datasets`** | `TE` / `te.xpt` / `Trial Elements` / `TRIAL DESIGN` / `One record per planned Element` / Keys=`STUDYID, ETCD` / `IsReferenceData=Yes`。 |
 | **`Variables`** | 7 列全 `Char`；顺序严丝合缝；`ETCD` ≤8 字符且 Role=`Topic`；`TESTRL`/`TEENRL` Role=`Rule`；`TEDUR` 格式=`ISO 8601 duration`、Role=`Timing`。 |
 | **`Methods / Comments`** | 明确“至少填 `TEENRL` 或 `TEDUR`”约束、盲态措辞原则、以及 `TESTRL` 对应 CRF 的具体日期来源（如 `DS.DSSTDTC`、`EX.EXSTDTC`），便于编写 `SE` Spec。 |
-
-### 7.2 SAS 构建与校验参考模板
-
-```sas
-data te;
-    length STUDYID $20 DOMAIN $2 ETCD $8 ELEMENT $200
-           TESTRL $200 TEENRL $200 TEDUR $20;
-    label
-        STUDYID = "Study Identifier"
-        DOMAIN  = "Domain Abbreviation"
-        ETCD    = "Element Code"
-        ELEMENT = "Description of Element"
-        TESTRL  = "Rule for Start of Element"
-        TEENRL  = "Rule for End of Element"
-        TEDUR   = "Planned Duration of Element"
-    ;
-    STUDYID = "ABC-001";
-    DOMAIN  = "TE";
-
-    ETCD="SCRN"; ELEMENT="Screen";    TESTRL="Informed consent obtained"; TEENRL="All screening assessments complete, up to 14 days after start of Element"; TEDUR="";     output;
-    ETCD="TRTA"; ELEMENT="Drug A";    TESTRL="First dose of study drug in a treatment epoch, where study drug is Drug A"; TEENRL="12 weeks after start of Element"; TEDUR="P12W"; output;
-    ETCD="PBO";  ELEMENT="Placebo";   TESTRL="First dose of study drug in a treatment epoch, where study drug is Placebo"; TEENRL="12 weeks after start of Element"; TEDUR="P12W"; output;
-    ETCD="FU";   ELEMENT="Follow-up"; TESTRL="Last dose of study drug in preceding treatment epoch"; TEENRL="4 weeks after start of Element"; TEDUR="P4W";  output;
-run;
-
-/* 关键自检 1：主键唯一性 */
-proc sort data=te nodupkey dupout=dup_te;
-    by STUDYID ETCD;
-run;
-
-/* 关键自检 2：TEENRL/TEDUR 至少填一个 & TEDUR 为合规 ISO 8601 时长 */
-data chk_te;
-    set te;
-    if missing(TEENRL) and missing(TEDUR) then flag_end = "ERROR: 结束规则全空";
-    /* 示例只校验无符号整数分量。周单独使用，其他分量按次序且不可重复。 */
-    if not missing(TEDUR) and not prxmatch('/^P(?:\d+W|(?=\d|T)(?:\d+Y)?(?:\d+M)?(?:\d+D)?(?:T(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+S)?)?)$/',strip(TEDUR))
-        then flag_dur = "ERROR: 不符合示例时长格式";
-    if flag_end ne "" or flag_dur ne "";
-run;
-```
 
 ---
 

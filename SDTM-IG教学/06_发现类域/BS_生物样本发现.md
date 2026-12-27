@@ -32,7 +32,7 @@ related:
 
 > [!summary] 定位：写 BS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **BS（Biospecimen Findings）** 是 **SDTMIG v3.4 自临时规范 SDTMIG-PGx（2015-05-26 发布，即将退役）正式并入主 IG** 的 Findings 域，记录**生物样本本身的属性、质量、纯度、完整性与处理特征测量值**（如体积、细胞活率、溶血程度、A260/A280、A260/A230、28S/18S、RIN/DIN）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.2（PDF 第 196–199 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**35 个标准变量逐字规范**（含 Assumption 4 适配 SDTMIG 可添加的 4 个解剖位置变量）、**CT 摘要**、**5 条 Assumptions**、**官方案例 Example 1 + 实战扩展示例**、**Spec/SAS 实战**、**`BSREFID` 跨域联动**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照（含移除 Maycox 文献引用与 Row 5）** 与 **8 道折叠自测题**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.2（PDF 第 196–199 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**35 个标准变量逐字规范**（含 Assumption 4 适配 SDTMIG 可添加的 4 个解剖位置变量）、**CT 摘要**、**5 条 Assumptions**、**官方案例 Example 1 + 实战扩展示例**、**Spec 要点**、**`BSREFID` 跨域联动**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照（含移除 Maycox 文献引用与 Row 5）** 与 **8 道折叠自测题**。
 > - Excel 可直接复制粘贴的 Spec 模板：[BS_Variables_IG34.csv](../11_Spec模板库/BS_Variables_IG34.csv)（UTF-8 with BOM，35 标准变量 + 4 适配追加变量）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[BE_生物样本事件]]、[[RELSPEC_相关样本_v3.4]]、[[GF_基因组学发现]]、[[CP_细胞表型发现]]、[[DM_人口学]]、[[LB_实验室检查]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -230,7 +230,7 @@ related:
 
 ---
 
-## 6. Spec 撰写与 SAS 编程派生实战手册
+## 6. Spec 撰写要点
 
 ### 6.1 编写 BS Spec 的 5 张表必检清单
 
@@ -241,74 +241,6 @@ related:
 | **`Methods`** | 写清 `BSREFID` 统一编号规范（与 BE/RELSPEC/GF/CP 对齐）、单位换算规则、`BSDTC` 取样本采集日（非检测日）、重复测量时间点规则（`BSTPT*`）、`BSBLFL` 基线选取逻辑。 |
 | **`CodeLists`** | 明确 `BSSPEC` 采用 `SPECTYPE (C78734)` 还是 `GENSMP (C111114)`（或二者并存，分别说明适用范围）；绑定 `BSTESTCD`/`BSTEST`/`UNIT`/`ND`/`SPECCOND`/`METHOD`/`NY`。 |
 | **`ValueLevel`（`SUPPBS`）** | 收集到的非标字段（如检测日期 `BSQCDTC`、冻融次数 `FRZTHWN`、临床意义 `BSCLSIG`、`BSDRVFL`、`BSRUNID`）逐一定义 `QNAM`（≤8 字符）、`IDVAR='BSSEQ'`。 |
-
-### 6.2 核心派生逻辑与 SAS 收尾模板
-
-```sas
-data bs_raw;
-    length bsstresc $200 bsstresu $40 _op $2;
-    set raw_bs; /* 已合入 DM.RFSTDTC */
-/* 1. BS 核心结果三件套标准化与单位换算示例 */
-if bsstat = 'NOT DONE' then do;
-    call missing(bsorres, bsorresu, bsstresc, bsstresn, bsstresu);
-end;
-else do;
-    /* 示例：1 ng/uL = 1000 ug/L。原单位按项目扩展保留，标准单位选用 UNIT 中的 ug/L */
-    if bstestcd = 'CONC' and upcase(bsorresu) = 'NG/UL' then do;
-        _num = input(bsorres, ?? best32.);
-        if not missing(_num) then do;
-            bsstresn = _num * 1000;
-            bsstresc = strip(put(bsstresn, best32.));
-            bsstresu = 'ug/L';
-        end;
-        else do;
-            /* 处理带 </> 等比较符的结果：拆分符号并同步换算至 BSSTRESC，BSSTRESN 留空 */
-            call missing(bsstresn);
-            if prxmatch('/^(<=|>=|<|>)\s*[+-]?(\d+\.?\d*|\.\d+)$/', strip(bsorres)) then do;
-                _op = prxchange('s/^(<=|>=|<|>)\s*.*$/$1/', 1, strip(bsorres));
-                _nv = input(prxchange('s/^(<=|>=|<|>)\s*//', 1, strip(bsorres)), ?? best32.);
-                bsstresc = cats(_op, strip(put(_nv * 1000, best32.)));
-                bsstresu = 'ug/L';
-            end;
-            else do;
-                bsstresc = strip(bsorres);
-                bsstresu = strip(bsorresu);
-            end;
-        end;
-    end;
-    else do;
-        bsstresc = strip(bsorres);
-        bsstresu = strip(bsorresu);
-        /* 仅当为纯数值字符时转入 BSSTRESN，避免 <0.01 或 MILD 报错 */
-        if not missing(bsstresc) and prxmatch('/^[+-]?(\d+\.?\d*|\.\d+)$/', bsstresc) then
-            bsstresn = input(bsstresc, best.);
-        else
-            call missing(bsstresn);
-    end;
-end;
-
-/* 2. 研究日 BSDY 计算（无第 0 天；仅完整 YYYY-MM-DD 计算） */
-if index(strip(bsdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(bsdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-    _bsdt = input(substr(strip(bsdtc), 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_bsdt) and not missing(_rfdt) then
-        bsdy = _bsdt - _rfdt + (_bsdt >= _rfdt);
-end;
-drop _op _nv _num _bsdt _rfdt;
-run;
-
-/* 3. 按业务键排序后生成受试者内唯一 BSSEQ */
-proc sort data=bs_raw;
-    by studyid usubjid bsrefid bsdtc bstestcd bstptnum;
-run;
-
-data bs_final;
-    set bs_raw;
-    by studyid usubjid;
-    if first.usubjid then bsseq = 0;
-    bsseq + 1;
-run;
-```
 
 ---
 
@@ -322,7 +254,7 @@ run;
 | [[GF_基因组学发现]] | **`BS.BSREFID = GF.GFREFID`**；核酸浓度/A260A280/RIN/DIN 等 BS 质控结果用于解释 GF 检测成功、失败或排除原因。 |
 | [[CP_细胞表型发现]] | **`BS.BSREFID = CP.CPREFID`**；作为样本质量放行的细胞总数/活率放 BS，作为免疫表型 panel 读数的细胞状态结果放 CP，**避免同一数值两处重复提交**。 |
 | [[LB_实验室检查]] | 主题隔离：临床化验放 LB，样本载体 QC 放 BS；同一管血同时有 LB 与 BS 时，用 `LBREFID = BSREFID` 与采集时间对齐。 |
-| [[SUPP_补充限定]] | `SUPPBS` 关联键固定为 `RDOMAIN='BS'`、`IDVAR='BSSEQ'`、`IDVARVAL=strip(put(BSSEQ, best.))`。 |
+| [[SUPP_补充限定]] | `SUPPBS` 关联键固定为 `RDOMAIN='BS'`、`IDVAR='BSSEQ'`、`IDVARVAL` 取 `BSSEQ` 的字符表示。 |
 | [[RELREC_记录关系]] | 需要表达**记录—记录**关系（如某条 BS 失败直接关联某条 GF/CP 未做）且 `--REFID` 不足以表达时使用；不替代 RELSPEC 的样本家谱功能。 |
 
 ---

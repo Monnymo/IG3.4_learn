@@ -30,7 +30,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 MH Spec 的单点参考手册（无需再翻 IG 3.4）
 > - MH 记录受试者在**进入研究之前**的疾病、症状、过敏、主要诊断与预指定危险因素，**一个病史事件一行**；入组后新发或加重的事件归 **[[AE_不良事件]]**，不在 MH 重复。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.6（PDF 第 171–178 页）** 及 **Section 4.4.7（p.44）**、**Appendix E（p.456）** 的全部元数据、**27 个标准变量逐字规范**、**完整 MedDRA 12 个层级成对变量追加规范**、**7 条 Assumptions**（含官方勘误提示）、**全部 5 个官方 Examples（突出 v3.4 新增 Example 5 预指定病史分组 + `-P6M` 评估区间）**、**`MHENRF` vs `MHENRTPT`/`MHENTPT` 辨析、Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.6（PDF 第 171–178 页）** 及 **Section 4.4.7（p.44）**、**Appendix E（p.456）** 的全部元数据、**27 个标准变量逐字规范**、**完整 MedDRA 12 个层级成对变量追加规范**、**7 条 Assumptions**（含官方勘误提示）、**全部 5 个官方 Examples（突出 v3.4 新增 Example 5 预指定病史分组 + `-P6M` 评估区间）**、**`MHENRF` vs `MHENRTPT`/`MHENTPT` 辨析、Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[MH_Variables_IG34.csv](../11_Spec模板库/MH_Variables_IG34.csv)（27 标准变量 + 10 MedDRA 全层级变量 + `MHREASOC` + `MHEVLINT`）。
 
 分类：事件类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[AE_不良事件]]、[[CM_合并用药]]、[[PR_操作与程序]]、[[SC_受试者特征]]、[[DM_人口学]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -304,7 +304,7 @@ MH 27 个标准变量表只包含 **`MHDECOD`**（PT 文本）和 **`MHBODSYS`**
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 MH Spec 的 5 张表必检清单
 
@@ -315,59 +315,6 @@ MH 27 个标准变量表只包含 **`MHDECOD`**（PT 文本）和 **`MHBODSYS`**
 | **`Methods`** | 写明 `MH` vs `AE` 时间截断边界、`MHEVDTYP` 拆行规则、`MHENRF` 与 `MHENRTPT`/`MHENTPT` 选择口径、`MHDY` 无第 0 天公式、部分日期处理原则。 |
 | **`CodeLists`** | 绑定 `(MHEDTTYP)` `C124301`、`(NY)`、`(ND)`、`(EPOCH)`、`(STENRF)`；若使用 MedDRA，必须在 **ExternalCodeList** 中声明字典名与版本号。 |
 | **`ValueLevel`（`SUPPMH`）** | 若存在 `MHTERM` 超 200 字符或额外限定词（如 `MHTERM1`/`MHTERM2`），在 `SUPPMH` 定义（`IDVAR = MHSEQ`）。 |
-
-### 8.2 SAS 派生与逻辑自检模板
-
-```sas
-/* 1. 清洗与预指定逻辑处理 */
-data mh_pre;
-    length mhoccur $1 mhstat $8 mhreasnd $200 mhenrf $20; /* 首次赋值前显式声明长度，防止空字面量导致 'NOT DONE' 被截成 'N' */
-    set raw.mh;
-    mhterm = compbl(tranwrd(tranwrd(mhterm_raw, '0D'x, ' '), '0A'x, ' '));
-    /* 自发报告场景排除 "NO MEDICAL HISTORY" 占位行（Assumption 4e） */
-    if missing(mhpresp) and upcase(strip(mhterm)) in ('NO MEDICAL HISTORY', 'NONE') then delete;
-
-    /* 预指定三态校验 */
-    /* raw_asked 是源表的明确询问标志，N 表示确认未问。空白、未知及非法回答另核。 */
-    if upcase(strip(mhpresp))='Y' then do;
-        call missing(mhoccur,mhstat);
-        if upcase(raw_asked)='N' and missing(mhoccur_raw) then mhstat='NOT DONE';
-        else if upcase(raw_asked) ne 'N' and upcase(strip(mhoccur_raw)) in ('Y','N') then do;
-            mhoccur=upcase(strip(mhoccur_raw));
-            call missing(mhreasnd);
-        end;
-        else do;
-            call missing(mhreasnd);
-            put 'WARNING: 询问状态或病史回答待核。' usubjid= raw_asked= mhoccur_raw=;
-        end;
-    end;
-
-    /* 持续中相对参考期（示例：研究开始时是否持续） */
-    if missing(mhendtc) then do;
-        if upcase(strip(ongoing_at_start)) = 'Y' then mhenrf = 'DURING/AFTER';
-        else if upcase(strip(ongoing_at_start)) = 'N' then mhenrf = 'BEFORE';
-    end;
-
-    /* MHDY 计算（相对 DM.RFSTDTC，无第 0 天，部分日期不计算） */
-    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(mhdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-        _dt = input(substr(strip(mhdtc), 1, 10), ?? yymmdd10.);
-        _rf = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_dt) and not missing(_rf) then
-            mhdy = _dt - _rf + (_dt >= _rf);
-    end;
-run;
-
-/* 2. 排序生成唯一 MHSEQ */
-proc sort data=mh_pre;
-    by studyid usubjid mhcat mhterm mhstdtc mhevdtyp;
-run;
-data mh;
-    set mh_pre;
-    by studyid usubjid;
-    if first.usubjid then mhseq = 0;
-    mhseq + 1;
-run;
-```
 
 ---
 

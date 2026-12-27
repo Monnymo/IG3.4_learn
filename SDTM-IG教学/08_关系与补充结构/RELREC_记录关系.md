@@ -29,7 +29,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 RELREC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RELREC` 是一张“**关系登记表**”——**每一行只登记关系的一个端点**（单条记录、记录组或数据集），同一 `RELID` 的多行合起来才是一条完整的关系。
-> - 本文档完整收录 **SDTMIG v3.4 Section 8.2–8.3（PDF 第 429–431 页）** 及引用章节（3.2.1 / 4.1.3 / 4.1.7 Rule 8 / Appendix E）的全部元数据、**精确 7 个标准变量逐字规范**、**CT 摘要**、**记录级 vs 数据集级规则**、**IG 官方案例（含拆域 `FACM` 示范）**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 8.2–8.3（PDF 第 429–431 页）** 及引用章节（3.2.1 / 4.1.3 / 4.1.7 Rule 8 / Appendix E）的全部元数据、**精确 7 个标准变量逐字规范**、**CT 摘要**、**记录级 vs 数据集级规则**、**IG 官方案例（含拆域 `FACM` 示范）**、**Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[RELREC_Variables_IG34.csv](../11_Spec模板库/RELREC_Variables_IG34.csv)（UTF-8 with BOM，7 个标准变量，列头对齐 `DM_Variables_IG34.csv`）。
 
 分类：关系与补充结构 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[08_关系结构总览_SUPP_RELREC_POOLDEF]]、[[SUPP_补充限定]]、[[RELSUB_受试者关系]]、[[POOLDEF_池定义]]、[[RELSPEC_相关样本_v3.4]]
@@ -220,7 +220,7 @@ SDTMIG v3.4 第 8.2 节与第 8.3 节定义了它的两种用法（共用同一�
 
 ---
 
-## 8. Spec 撰写与 SAS 编程实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 `RELREC` Spec 的 5 张表必检清单
 
@@ -231,71 +231,6 @@ SDTMIG v3.4 第 8.2 节与第 8.3 节定义了它的两种用法（共用同一�
 | **`Methods`** | 写明每类 `RELID` 的业务含义（如 AE-CM 关联来源 CRF 页面）、数据集级关系 `IDVAR` 合并键及 `ONE`/`MANY` 依据。 |
 | **`CodeLists`** | `RDOMAIN` 绑定 `(DOMAIN)`（若用 `FACM` 需在 Define 中注明拆分扩展）；`RELTYPE` 绑定 `(RELTYPE)`（仅 `ONE`/`MANY`）。 |
 | **`ValueLevel`** | 一般无需 VLM；在 `cSDRG` 中说明每组关系的业务语义与合并方式。 |
-
-### 8.2 SAS 构建与校验模板
-
-```sas
-/* 构建记录级 RELREC 示例：AE 与治疗 AE 的 CM（假设已整理好带非空且分组正确 RELID 的映射表 ae_cm_map） */
-data work.relrec_rec;
-    length STUDYID $20 RDOMAIN $4 USUBJID $40 IDVAR $8 IDVARVAL $200 RELTYPE $4 RELID $20;
-    set work.ae_cm_map;
-    if missing(RELID) then put "ERR" "OR: [RELREC] 记录级 RELID 缺失: " USUBJID= aeseq= cmseq=;
-    /* 输出 AE 端点 */
-    RDOMAIN  = "AE";
-    IDVAR    = "AESEQ";
-    IDVARVAL = strip(put(aeseq, best12.)); /* 始终转为字符且无前导空格 */
-    RELTYPE  = "";                         /* 记录级 RELTYPE 必须留空 */
-    output;
-    /* 输出 CM 端点 */
-    RDOMAIN  = "CM";
-    IDVAR    = "CMSEQ";
-    IDVARVAL = strip(put(cmseq, best12.));
-    RELTYPE  = "";
-    output;
-    keep STUDYID RDOMAIN USUBJID IDVAR IDVARVAL RELTYPE RELID;
-run;
-
-/* 构建数据集级关系（TU-TR，保留专域病灶键 TULNKID/TRLNKID，USUBJID 与 IDVARVAL 留空） */
-data work.relrec_ds;
-    length STUDYID $20 RDOMAIN $4 USUBJID $40 IDVAR $8 IDVARVAL $200 RELTYPE $4 RELID $20;
-    STUDYID = "ABC-001"; USUBJID = ""; IDVARVAL = ""; RELID = "100";
-    RDOMAIN = "TU"; IDVAR = "TULNKID"; RELTYPE = "ONE";  output;
-    RDOMAIN = "TR"; IDVAR = "TRLNKID"; RELTYPE = "MANY"; output;
-run;
-
-/* 1. 显式拼接记录级与数据集级关系 */
-data work.relrec_all;
-    set work.relrec_rec work.relrec_ds;
-run;
-
-/* 2. 先核查重复键及 RELTYPE 冲突（留档诊断，严禁直接 nodupkey 掩盖冲突） */
-/* 将空值与非空的混用也列为冲突。同键全部空值可出现在记录级关联中。 */
-proc sql;
-    create table work.relrec_dup as
-    select studyid, rdomain, usubjid, idvar, idvarval, relid,
-           count(*) as n_rows, count(distinct reltype) as n_types,
-           sum(missing(reltype)) as n_blank
-    from work.relrec_all
-    group by studyid, rdomain, usubjid, idvar, idvarval, relid
-    having count(*)>1;
-quit;
-data work.relrec_conflict;
-    set work.relrec_dup;
-    if n_types>1 or (n_types=1 and n_blank>0);
-run;
-data _null_;
-    if n_bad>0 then do;
-        put 'ERROR: 请先核查 work.relrec_conflict。' n_bad=;
-        abort cancel;
-    end;
-    stop;
-    set work.relrec_conflict nobs=n_bad;
-run;
-proc sort data=work.relrec_all(keep=STUDYID RDOMAIN USUBJID IDVAR IDVARVAL RELTYPE RELID)
-          out=sdtm.relrec nodupkey dupout=work.relrec_exact_dups;
-    by STUDYID RDOMAIN USUBJID IDVAR IDVARVAL RELID RELTYPE;
-run;
-```
 
 ---
 
@@ -330,7 +265,7 @@ run;
 
 | 典型 P21 提示方向 | 常见触发原因 | 处理与 cSDRG 话术 |
 | --- | --- | --- |
-| `RELREC` 关系只有 1 行 / 无对应端点 | 过滤父域时漏删 `RELREC`，或 `IDVARVAL` 拼写/前导零不一致 | **真错，必改**。确保每次父域过滤后同步重算 `RELREC` 并核对 `strip(put(...))`。 |
+| `RELREC` 关系只有 1 行 / 无对应端点 | 过滤父域时漏删 `RELREC`，或 `IDVARVAL` 拼写/前导零不一致 | **真错，必改**。确保每次父域过滤后同步重算 `RELREC` 并核对 标识值的字符表示。 |
 | `IDVAR` 在 `RDOMAIN` 中不存在 | 指向未纳入提交的 `Perm` 列或误写 `DMSEQ` | **真错，必改**。核实父域变量表。 |
 | `RELTYPE` 在记录级有值 / 数据集级为空 | 混淆 Section 8.2 与 Section 8.3 规则 | **真错，必改**。严格二分：记录级留空，数据集级必填 `ONE`/`MANY`。 |
 | `RDOMAIN` 填入 4 字符 `FACM` 触发 `CT2002` | 数据集级关系指向拆分 `FA` 域 | **IG 允许（可解释）**。cSDRG 话术：*"Per SDTMIG v3.4 Section 4.1.7 Rule 8, 4-character dataset name 'FACM' is used in RELREC.RDOMAIN to identify the split Findings About dataset in the dataset-level relationship."* |

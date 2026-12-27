@@ -26,7 +26,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 TU Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TU 是肿瘤与病灶研究的“**病灶花名册 / 户口本**”：只回答“**这个受试者身上有哪些病灶或感兴趣部位、每个长在哪、用什么方法看到的、谁认定的、什么时候识别的**”。量出来多大在 [[TR_肿瘤结果]]，综合判成 CR/PR/SD/PD 在 [[RS_疾病反应与临床分类]]。
-> - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.12.1 & 6.3.12.3（PDF 第 344–349、353–358 页）** 的全部元数据、**31 个标准变量逐字规范**（外加 Assumption 9 示例出现的 `TUSTAT`）、**13 条 Assumptions**（含**指示题 `TIND`/`NTIND`/`METIND`、疾病复发相对位置 `DRCRLTLC`、感兴趣部位 `LOCATION OF INTEREST`**）、**3 个官方案例**、**Spec/SAS 实战与 P21/cSDRG 指南**。
+> - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.12.1 & 6.3.12.3（PDF 第 344–349、353–358 页）** 的全部元数据、**31 个标准变量逐字规范**（外加 Assumption 9 示例出现的 `TUSTAT`）、**13 条 Assumptions**（含**指示题 `TIND`/`NTIND`/`METIND`、疾病复发相对位置 `DRCRLTLC`、感兴趣部位 `LOCATION OF INTEREST`**）、**3 个官方案例**、**Spec 要点与 P21/cSDRG 指南**。
 > - 配套受控术语库：[[CT_肿瘤与疗效_TU_TR_RS]]（收录 `TUTESTCD`、`TUTEST`、`TUIDRS`、`MEDEVAL` 等 NCI EVS 编码）。
 > - Excel 可直接导入的 Spec 模板：[TU_Variables_IG34.csv](../11_Spec模板库/TU_Variables_IG34.csv)（31 标准变量 + `TUSTAT`）｜ [TU_TR_RS_CodeLists_IG34.csv](../11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv)。
 
@@ -182,9 +182,9 @@ TU 属于 **Findings（发现类）** 域，IG v3.4 Section 6.3.12.1 定义为�
 
 ---
 
-## 6. Spec / SAS 实战示例
+## 6. Spec 示例
 
-下面演示 RECIST 1.1 场景（含基线识别、第 6 周病灶分裂、第 12 周新病灶及 `TUPREVIR` 拆分），并附上规范的 `SAS` 生成骨架：
+下面演示 RECIST 1.1 场景（含基线识别、第 6 周病灶分裂、第 12 周新病灶及 `TUPREVIR` 拆分）。
 
 ### 6.1 典型数据集示例（`tu.xpt` 关键列）
 
@@ -196,80 +196,6 @@ TU 属于 **Findings（发现类）** 域，IG v3.4 Section 6.3.12.1 定义为�
 | ABC-001-001 | 4 | T02 | T02.1 | TUSPLIT | Tumor Split | TARGET | TARGET | LUNG | RIGHT | CT SCAN | INVESTIGATOR | | 40 | WEEK 6 | 2024-04-12 | 43 |
 | ABC-001-001 | 5 | T02 | T02.2 | TUSPLIT | Tumor Split | TARGET | TARGET | LUNG | RIGHT | CT SCAN | INVESTIGATOR | | 40 | WEEK 6 | 2024-04-12 | 43 |
 | ABC-001-001 | 6 | | NEW01 | TUMIDENT | Tumor Identification | NEW | NEW | BONE | | CT SCAN | INVESTIGATOR | | 60 | WEEK 12 | 2024-05-24 | 85 |
-
-### 6.2 SAS 核心映射代码骨架
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。保留已按访视和实际时间核实的 EPOCH。用病灶、检项和评估者区分末次结果。
-
-```sas
-/* 目的：从原始病灶识别表生成 SDTM TU 与 SUPPTU（简化示意，raw_tu 已按研究和受试者合入 DM.RFSTDTC，访视名按方案标准化） */
-proc sort data=raw_tu out=tu_sorted;
-    by usubjid tudtc tulnkid tutestcd;
-run;
-
-data work.tu_base(keep=STUDYID DOMAIN USUBJID TUGRPID TUREFID TULNKID TUTESTCD TUTEST
-                       TUORRES TUSTRESC TULOC TULAT TUMETHOD TUEVAL TUEVALID TUACPTFL
-                       VISITNUM VISIT EPOCH TUDTC TUDY TULOBXFL RFXSTDTC);
-    length STUDYID $20 DOMAIN $2 USUBJID $40 TUGRPID TULNKID $40
-           TUTESTCD $8 TUTEST $40 TUORRES TUSTRESC $200
-           TULOC $60 TULAT $20 TUMETHOD TUEVAL TUEVALID $40
-           TUACPTFL TULOBXFL $1 VISIT $40 TUDTC $40;
-    set tu_sorted;
-    by usubjid;
-    /* 输入表须含 STUDYID，保留源研究编号。 */
-    DOMAIN  = "TU";
-    /* 首次识别、新病灶、分裂或方案允许的重新基线。筛选与基线若指同一病灶，上游须先确认唯一识别行。 */
-    if upcase(strip(visit)) in ("SCREEN","SCREENING","BASELINE","RE-BASELINE","REBASELINE")
-       or upcase(strip(tu_type)) in ("NEW","SPLIT","RE-BASELINE","REBASELINE");
-    /* 2. 标准化结果映射（示例） */
-    if upcase(strip(tuorres)) in ("TARGET", "TARGET LESION") then tustresc = "TARGET";
-    else if upcase(strip(tuorres)) in ("NON-TARGET", "NON TARGET") then tustresc = "NON-TARGET";
-    else if upcase(strip(tuorres)) in ("NEW", "NEW LESION") then tustresc = "NEW";
-    else tustresc = upcase(strip(tuorres)); /* 兜底处理 BENIGN ABNORMALITY / LOCATION OF INTEREST / Y / N 等 */
-    /* 3. 计算研究日（无第 0 天，依赖 DM.RFSTDTC；加 ?? 防护部分/无效日期） */
-    if index(strip(tudtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(tudtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _d = input(substr(strip(tudtc), 1, 10), ?? yymmdd10.);
-        _r = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_d) and not missing(_r) then
-            tudy = (_d - _r) + (_d >= _r);
-    end;
-    /* 4. 暴露前最后非缺失记录标志需跨受试者+病灶+测试+评估者排序后判定 */
-    /* 注：TUACPTFL 严禁由申办方派生，仅透传独立评审源数据 */
-run;
-
-/* 按主键排序并生成唯一 TUSEQ */
-proc sort data=work.tu_base out=work.tu_seq;
-    by STUDYID USUBJID TULNKID TUTESTCD TUEVAL TUEVALID VISITNUM TUDTC;
-run;
-
-data work.tu_numbered;
-    set work.tu_seq;
-    by STUDYID USUBJID;
-    if first.USUBJID then TUSEQ = 1;
-    else TUSEQ + 1;
-run;
-
-/* 时间顺序按可比较的时间戳判定。同刻先按方案确定优先级，
-   本例用已固定的序号处理并列。并列处理规则应写入元数据。 */
-data _tu_cand;
-    length tulobxfl $1;
-    set work.tu_numbered;
-    call missing(tulobxfl);
-    %ig_pre(tudtc,tustresc,_pre)
-run;
-proc sort data=_tu_cand;
-    by studyid usubjid tulnkid tutestcd tueval tuevalid _pre _obs_dt tuseq;
-run;
-data sdtm.tu;
-    set _tu_cand;
-    by studyid usubjid tulnkid tutestcd tueval tuevalid _pre;
-    if _pre=1 and last._pre then tulobxfl='Y';
-    drop _pre _obs_dt rfxstdtc;
-run;
-proc sort data=sdtm.tu;
-    by studyid usubjid tuseq;
-run;
-```
 
 ---
 

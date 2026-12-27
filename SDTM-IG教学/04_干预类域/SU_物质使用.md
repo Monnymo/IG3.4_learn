@@ -28,7 +28,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 SU Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SU 记录受试者对**烟草、酒精、咖啡因**等非治疗目的物质的日常/慢性使用情况（种类、量、单位、频次、起止或相对时间），既可以是常规基线生活习惯信息，也可以是戒烟/戒酒等研究的核心疗效/安全性终点。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.6（PDF 第 129–133 页）** 及联动章节（Section 4.2.8.3 / 4.4.7 / 4.5.6 / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要**、**5 条官方 Assumptions**、**官方完整 Example 1（PDF p.133 原表）**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.6（PDF 第 129–133 页）** 及联动章节（Section 4.2.8.3 / 4.4.7 / 4.5.6 / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要**、**5 条官方 Assumptions**、**官方完整 Example 1（PDF p.133 原表）**、**Spec 要点与 P21/cSDRG 对照**。
 > - **关键避坑**　① **`SUDOSFRQ` 和 `SUROUTE` 的 Role 均为 `Record Qualifier`**。PDF p.130 原印 `Variable Qualifier`，两项均已由 [CDISC 官方勘误](https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-4) 更正。② **吸烟史 vs [[SC_受试者特征]]** 边界清晰划分；③ **包年数（Pack-Years）派生归 ADaM（如 `ADSL` / `ADSU`）**，一般不塞进 `SU` 标准列。
 > - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[SU_Variables_IG34.csv](../11_Spec模板库/SU_Variables_IG34.csv)（UTF-8 with BOM，37 标准变量 + 5 常用可借用变量）。
@@ -228,7 +228,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 SU Spec 的必检清单
 
@@ -238,76 +238,6 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | **`Variables`** | 按 37 个官方物理顺序排列；区分 6 个 `Num` 与 31 个 `Char`；多访视收集务必加 `VISITNUM`（Assumption 4b）；**按官方勘误将 `SUDOSFRQ` 和 `SUROUTE` 的 Role 均设为 `Record Qualifier`**。 |
 | **`Methods`** | 写明 **SU vs CM/ML/SC/QS 分域原则**、四态（当前/既往/从不/未答）映射逻辑、部分日期与研究日算法、`SUCAT`/`SUSCAT` 与 `SUDECOD` 非冗余说明、包年数归 `ADaM`（或 CRF 原值存 `SUPPSU`）。 |
 | **`CodeLists`** | 绑定 `(NY)`/`(ND)`/`(UNIT)`/`(FRM)`/`(FREQ)`/`(ROUTE)`/`(EPOCH)`/`(STENRF)`；若使用 WHO Drug 编码 `SUDECOD`/`SUCLAS`，配置 `ExternalCodeList`。 |
-
-### 8.2 SAS 编程核心派生模板（含当前/既往吸烟四态映射）
-
-```sas
-/* 1. SU 核心清洗、相对时点与研究日计算（假定 raw_su 已与 dm.RFSTDTC 合并） */
-data su_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 SUTRT $200 SUCAT SUSCAT $60
-           SUPRESP SUOCCUR $1 SUSTAT $8 SUREASND $200
-           SUDOSTXT $40 SUDOSU $40 SUDOSFRM $60 SUDOSFRQ $40 SUROUTE $60
-           SUSTDTC SUENDTC $40 SUSTRTPT SUENRTPT $20 SUSTTPT SUENTPT SUDUR $40;
-    set raw_su;
-
-    DOMAIN = 'SU';
-    SUTRT  = strip(upcase(raw_substance));
-
-    /* 吸烟四态映射示例 */
-    if raw_smk_status = 'CURRENT' then do;
-        if not missing(suendtc) then put 'WARNING: CURRENT 与结束日期冲突，需回查。' usubjid= suendtc=;
-        call missing(suendtc,suendy);
-        SUSTTPT  = strip(raw_assess_dtc);
-        SUSTRTPT = 'BEFORE';
-        SUENTPT  = strip(raw_assess_dtc);
-        SUENRTPT = 'ONGOING';
-    end;
-    else if raw_smk_status = 'FORMER' then do;
-        SUSTTPT  = strip(raw_assess_dtc);
-        SUSTRTPT = 'BEFORE';
-        /* SUENDTC 保留部分日期如 '2003'，不得填 SUENTPT/SUENRTPT */
-        call missing(SUENTPT, SUENRTPT);
-    end;
-    else if raw_smk_status = 'NOT DONE' then do;
-        SUSTAT = 'NOT DONE';
-        SUREASND = strip(raw_reason_nd);
-        /* 先保留源表供核查，只清理本例中属于实际使用的信息。 */
-        call missing(suoccur,sudose,sudosu,sudosfrq,sudostxt,sudosfrm,sudostot,
-                     suroute,sudur,sustdtc,suendtc,sustdy,suendy,susttpt,sustrtpt,suentpt,suenrtpt);
-    end;
-
-    /* 预指定逻辑兜底 */
-    if SUPRESP ne 'Y' then call missing(SUOCCUR);
-    if SUSTAT = 'NOT DONE' then call missing(SUOCCUR);
-    else call missing(SUREASND);
-
-    /* 研究日计算（无第 0 天；部分日期如 '2003' 不计算） */
-    if index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if index(strip(SUSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(SUSTDTC)) and not missing(_rfdt) then do;
-            _st = input(substr(strip(SUSTDTC), 1, 10), ?? yymmdd10.);
-            if not missing(_st) then SUSTDY = _st - _rfdt + (_st >= _rfdt);
-        end;
-        if index(strip(SUENDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(SUENDTC)) and not missing(_rfdt) then do;
-            _en = input(substr(strip(SUENDTC), 1, 10), ?? yymmdd10.);
-            if not missing(_en) then SUENDY = _en - _rfdt + (_en >= _rfdt);
-        end;
-    end;
-    drop _rfdt _st _en;
-run;
-
-/* 2. 排序并生成唯一 SUSEQ */
-proc sort data=su_prep;
-    by STUDYID USUBJID SUCAT SUSTDTC SUTRT;
-run;
-
-data su;
-    set su_prep;
-    by STUDYID USUBJID;
-    if first.USUBJID then SUSEQ = 0;
-    SUSEQ + 1;
-run;
-```
 
 ---
 

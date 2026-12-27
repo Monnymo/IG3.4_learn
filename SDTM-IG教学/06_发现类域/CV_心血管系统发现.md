@@ -31,7 +31,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 CV Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `CV` 是 **SDTMIG v3.4 Section 6.3.7.2（PDF p.286–289）** 定义的身体系统发现域，承载**心血管系统（心脏、血管与淋巴管）**的**生理学与形态学发现**。
 > - **v3.4 关键变化**：由于 `MO`（Morphology）域在 SDTMIG v3.4 正式退役（Section 6.3.6, p.285），**心血管形态学 + 生理学发现全部统一归入 `CV`**；且 v3.4 已取消各域独立的 `Domain Version` 编号（Appendix E, p.453）。
-> - 本文完整收录 Section 6.3.7.1 通用规范摘要、**42 个标准变量逐字规范（Req 6 / Exp 5 / Perm 31；Char 35 / Num 7）**、CT 摘要、2 条 Assumptions、**2 个官方案例全量数据**、Spec/SAS 实战、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - 本文完整收录 Section 6.3.7.1 通用规范摘要、**42 个标准变量逐字规范（Req 6 / Exp 5 / Perm 31；Char 35 / Num 7）**、CT 摘要、2 条 Assumptions、**2 个官方案例全量数据**、Spec 要点、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[CV_Variables_IG34.csv](../11_Spec模板库/CV_Variables_IG34.csv)（42 个标准变量，UTF-8 BOM）。
 
 分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
@@ -256,7 +256,7 @@ SDTMIG v3.4 新增了 Section 6.3.7.1（PDF p.285–286）通用形态学/生理
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 CV Spec 必检清单
 
@@ -265,51 +265,6 @@ SDTMIG v3.4 新增了 Section 6.3.7.1（PDF p.285–286）通用形态学/生理
 - **Value-Level Metadata（VLM）**：按 `CVTESTCD` 拆分定量（`CVSTRESN` + `CVSTRESU` 必填）与定性（仅 `CVSTRESC`）校验规则；
 - **CodeLists 表**：逐字对齐 `(CVTESTCD)`/`(CVTEST)`、`(LOC)`、`(METHOD)`、`(UNIT)`，特别核对大小写与标点（如 `Cross-sec.`）；
 - **SUPPCV 设计**：读片备注、图像质量受限细节、未入 CT 的设备参数放 `SUPPCV`（`RDOMAIN="CV"`, `IDVAR="CVSEQ"`）。
-
-### 7.2 SAS 核心派生逻辑示例
-
-> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
-
-```sas
-data cv_results;
-    length cvstresc $200 cvstresu $40;
-    set cv_pre; /* 已合入 DM 参考时间，含 CVSEQ */
-    call missing(cvstresc,cvstresn,cvstresu);
-/* 1. 派生研究日 CVDY（无第 0 天） */
-if index(strip(cvdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(cvdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-    _cvdt = input(substr(strip(cvdtc), 1, 10), ?? e8601da.);
-    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? e8601da.);
-    if n(_cvdt, _rfdt) = 2 then cvdy = _cvdt - _rfdt + (_cvdt >= _rfdt);
-end;
-
-/* 2. 先派生结果，再选暴露前末条。 */
-if not missing(cvorres) and missing(cvstat) then do;
-    if upcase(strip(cvorres)) in ('Y' 'YES') then cvstresc = 'Y';
-    else if upcase(strip(cvorres)) in ('N' 'NO') then cvstresc = 'N';
-    else if not missing(input(cvorres, ?? best32.)) then do;
-        cvstresn = input(cvorres, best32.);
-        cvstresu = strip(cvorresu); /* 此处保留原单位。若需标准化，数值和单位须同步换算。 */
-        cvstresc = strip(put(cvstresn, best32.));
-    end;
-    else cvstresc = upcase(strip(cvorres));
-end;
-run;
-data cv_candidates;
-    length cvlobxfl $1;
-    set cv_results;
-    call missing(cvlobxfl);
-    %ig_pre(cvdtc,cvstresc,_pre_exp)
-run;
-proc sort data=cv_candidates;
-    by studyid usubjid cvtestcd cvloc cvlat cvmethod _pre_exp _obs_dt cvtptnum cvseq;
-run;
-data cv_lobx;
-    set cv_candidates;
-    by studyid usubjid cvtestcd cvloc cvlat cvmethod _pre_exp;
-    if _pre_exp=1 and last._pre_exp then cvlobxfl='Y';
-    drop _pre_exp _obs_dt;
-run;
-```
 
 ---
 
@@ -395,7 +350,7 @@ run;
 > [!question]- 题 6：`CV` 有 `CVPOS` 还是 `FOCID`？`CVDTC` 和 `CVLNKGRP` 的官方英文 Variable Label 分别是什么？
 > `CV` 有 **`CVPOS`**（无 `FOCID`；`NV` 恰恰相反）。`CVDTC` 的 Label 是 **`Date/Time of Test`**（不是 `Collection`）；`CVLNKGRP` 的 Label 是 **`Link Group`**（无 `ID` 后缀）。
 
-> [!question]- 题 7：`CV` Example 2 中 `MNDIAMVS` 的 `CVTEST` 为什么和 `MNDIAEVS` 的写法略有不同？编写 SAS 映射时要注意什么？
+> [!question]- 题 7：`CV` Example 2 中 `MNDIAMVS` 的 `CVTEST` 为什么和 `MNDIAEVS` 的写法略有不同？制定映射规则时要注意什么？
 > IG 原文及官方 CT 中，`MNDIAEVS` 的 `CVTEST` 是 `Minor Axis Cross-sec Diameter, EVS`（**无句点**），而 `MNDIAMVS` 是 `Minor Axis Cross-sec. Diameter, MVS`（**`Cross-sec.` 带句点**）。映射时必须逐字以官方 CT 包为准，不可手工“统一格式”。
 
 ---

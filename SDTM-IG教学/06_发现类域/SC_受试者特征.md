@@ -29,7 +29,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 SC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SC 是 [[DM_人口学]] 的“**扩展补集**”，基于 **Findings（发现类）** 通用观察类构建，承载**其他域未收集的、与受试者本人相关的宽泛或社会经济特征**（如国籍来源、婚姻状况、教育程度、学生身份、估计胎龄、静息非变动的虹膜颜色等）。
 > - **v3.4 重大范围扩展**：**Section 1.3（PDF p.8）明列 SC 支持随时间多次收集！** 结构由 v3.3 的“每受试者每特征一行”正式变更为 **`One record per characteristic per visit per subject.`**，新增 **`VISITNUM`、`VISIT`、`VISITDY`** 三个 Timing 变量，Primary Keys 扩展为 **`STUDYID, USUBJID, SCTESTCD, VISITNUM`**，并新增 **Example 2（多次估计胎龄，追加 `SCMETHOD`）** 与 **Example 3（多年研究每年重复收集婚姻状况与学生身份）**。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.10（PDF 第 339–342 页）** 及引用章节（1.3 p.8 / 3.2.1 / 6.3.7.5 p.302）的全部元数据、**24 个标准变量逐字规范**（另说明官方 Example 2 借用的 `SCMETHOD`）、核心 CT 摘要、**3 条 Assumptions**、**3 个官方案例**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.10（PDF 第 339–342 页）** 及引用章节（1.3 p.8 / 3.2.1 / 6.3.7.5 p.302）的全部元数据、**24 个标准变量逐字规范**（另说明官方 Example 2 借用的 `SCMETHOD`）、核心 CT 摘要、**3 条 Assumptions**、**3 个官方案例**、**Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[SC_Variables_IG34.csv](../11_Spec模板库/SC_Variables_IG34.csv)（24 个标准变量 + 1 个官方示例追加变量 `SCMETHOD`，UTF-8 with BOM）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[SS_受试者状态]]、[[SU_物质使用]]、[[MH_病史]]、[[OE_眼科检查]]、[[SUPP_补充限定]]
@@ -227,85 +227,11 @@ IG 3.4 p.342 明确提醒：胎龄常以“**20 周 5 天**”这种混合单位
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 Spec 关键字段填写口径
 - **`Origin`**：`SCTESTCD`/`SCTEST` 通常为 `Assigned`（或 `CRF`）；`SCORRES`/`SCORRESU`/`SCSTAT`/`SCREASND`/`SCDTC` 为 `CRF`；`SCSTRESC`/`SCSTRESN`/`SCSTRESU`/`SCDY`/`EPOCH`/`SCSEQ` 为 `Derived`。
 - **`Define-XML` VLM（值级元数据）**：因不同 `SCTESTCD` 的结果数据类型不同（`MARISTAT` 为字符、`EGESTAGE` 为数值带单位），**强烈建议**对 `SCORRES`/`SCSTRESC` 基于 `SCTESTCD` 配置 **Value-Level Metadata（VLM）**，分别绑定各自的响应 codelist 与单位限制。
-
-### 8.2 SAS 纵向构造 `SC` 核心代码示例（含 `VISITNUM`、`NOT DONE` 与混合类型安全处理）
-
-```sas
-/* 假设 raw_sc 已完成纵向展开，每行一条原始特征记录；已关联 dm.rfstdtc */
-data sc_base;
-    length STUDYID $20 DOMAIN $2 USUBJID $40
-           SCTESTCD $8 SCTEST $40 SCCAT $40
-           SCORRES SCSTRESC $200 SCORRESU SCSTRESU $20
-           SCSTAT $8 SCREASND $200 VISIT $40 SCDTC $40;
-    merge raw_sc(in=a) dm(keep=USUBJID RFSTDTC);
-    by USUBJID;
-    if a;
-
-    DOMAIN = "SC";
-
-    /* 原始结果与标准化示例：仅保留原值，标准值独立映射 */
-    select (upcase(SCTESTCD));
-        when ("NATORIG") do;
-            SCTEST = "National Origin";
-            if upcase(SCORRES) = "UNITED STATES" then SCSTRESC = "USA";
-            else if upcase(SCORRES) = "CANADA" then SCSTRESC = "CAN";
-            else SCSTRESC = upcase(strip(SCORRES));
-        end;
-        when ("MARISTAT") do;
-            SCTEST = "Marital Status";
-            SCSTRESC = upcase(strip(SCORRES));
-        end;
-        when ("EGESTAGE") do;
-            SCTEST = "Estimated Gestational Age";
-            /* 假设已在 raw_sc 将周+天统一换算为天，避免混合单位 */
-            call missing(scstresn,scstresu);
-            SCSTRESC = strip(SCORRES);
-            if not missing(SCSTRESC) then do;
-                SCSTRESN = input(SCSTRESC, ?? best.);
-                if not missing(scstresn) then scstresu="DAYS";
-                else put 'WARNING: 孕龄未转换成天，请核实原结果。' usubjid= scorres=;
-            end;
-        end;
-        otherwise;
-    end;
-
-    /* NOT DONE 互斥保护 */
-    if upcase(SCSTAT) = "NOT DONE" then do;
-        call missing(SCORRES, SCORRESU, SCSTRESC, SCSTRESN, SCSTRESU);
-    end;
-    else do;
-        call missing(SCSTAT, SCREASND);
-    end;
-
-    /* SCDY 计算：完整日期且 RFSTDTC 存在时派生，无第 0 天 */
-    if index(strip(SCDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(SCDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _scdt = input(substr(strip(SCDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if n(_scdt, _rfdt) = 2 then SCDY = _scdt - _rfdt + (_scdt >= _rfdt);
-    end;
-    drop _scdt _rfdt RFSTDTC;
-run;
-
-/* 按主键排序并生成受试者内唯一 SCSEQ */
-proc sort data=sc_base;
-    by STUDYID USUBJID SCTESTCD VISITNUM SCDTC;
-run;
-
-data sdtm.sc(label="Subject Characteristics");
-    retain STUDYID DOMAIN USUBJID SCSEQ SCTESTCD SCTEST SCCAT
-           SCORRES SCORRESU SCSTRESC SCSTRESN SCSTRESU
-           SCSTAT SCREASND VISITNUM VISIT VISITDY SCDTC SCDY;
-    set sc_base;
-    by STUDYID USUBJID;
-    if first.USUBJID then SCSEQ = 0;
-    SCSEQ + 1;
-run;
-```
 
 ---
 

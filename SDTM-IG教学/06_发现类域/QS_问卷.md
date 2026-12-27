@@ -26,7 +26,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 QS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - QS 装的是“**有名称（named）、独立成套（stand-alone）、结构/格式/内容标准化、通常计分且有书面施测分析方法**”的问卷/量表——**一道题（或一个子分数/总分）一行**。
 > - 它归属 **QRS（Section 6.3.9）** 家族。**SDTMIG v3.4 关键变更**：**新增 `QSMETHOD`（绑定 `(QRSMTHOD)` `C158113`）与 `QSEVINTX`**、**移除 `QSEVAL`**（通用 QRS Assump 8 禁 `--EVAL`/`--EVALID`）、更新 **Section 4.1.7.1 拆域示例（`QSCG`/`QSPI`/`QSSW`）**、澄清 **Section 4.1.8.2 混合 Origin（VLM）** 与 **Section 4.5.1.2 两条 QRS 监管例外**。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.2（PDF 第 318、324–329 页）** 及引用章节（3.2.1 / 4.1.7.1 / 4.1.8.2 / 4.5.1.2 / Appendix E）的全部元数据、**35 个标准变量逐字规范**、**CT 摘要**、**10 条 QRS 共享 Assumptions**、**官方案例（SWLS + 拆域三表）**、**Spec/SAS 实战与 P21/cSDRG 指南**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.2（PDF 第 318、324–329 页）** 及引用章节（3.2.1 / 4.1.7.1 / 4.1.8.2 / 4.5.1.2 / Appendix E）的全部元数据、**35 个标准变量逐字规范**、**CT 摘要**、**10 条 QRS 共享 Assumptions**、**官方案例（SWLS + 拆域三表）**、**Spec 要点与 P21/cSDRG 指南**。
 > - Excel 可直接复制粘贴的 Spec 模板：[QS_Variables_IG34.csv](../11_Spec模板库/QS_Variables_IG34.csv)（35 标准变量，UTF-8 with BOM）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[FT_功能测试]]、[[RS_疾病反应与临床分类]]、[[LB_实验室检查]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -225,7 +225,7 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 
 ---
 
-## 6. Spec 撰写与 SAS 编程派生实战
+## 6. Spec 撰写要点
 
 ### 6.1 编写 QS Spec 的 5 张表必检清单（含 VLM 混合 Origin 示范！）
 
@@ -256,102 +256,6 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 | ABC-001-001 | 5 | DEMO0102 | DEMO01-Follow-up Item | DEMO | DETAIL | | | | | PAST 7 DAYS | | **NOT DONE** | **LOGICALLY SKIPPED** | 2 | 2024-03-05 | 5 |
 
 > *注：示例行 3 展示 `(QRSMTHOD)` 官方 Submission Value 形式，行 4 展示后台派生总分（`QSDRVFL='Y'`、`QSORRES` 空，VLM `Origin=Derived`），行 5 展示逻辑跳题（`QSSTAT='NOT DONE'` + `QSREASND='LOGICALLY SKIPPED'`）与 `QSEVINTX`（无法/未用 ISO duration 时的文字回顾窗）。*
-
-### 6.3 SAS 核心映射与拆域代码骨架
-
-```sas
-/* 先编译《06_日期时间与ISO8601》§13.2 中的 %calc_sdtm_dy、%ig_time 和 %ig_pre。 */
-/* 目的：构建符合 SDTMIG v3.4 的 QS，并示范按 QSCAT 拆域（严禁含 QSEVAL/QSEVALID） */
-/* RAW_QS 含 STUDYID 和稳定的源行顺序 SRCID。CALC_SCORE 是按量表手册
-   已核实的题目数值映射或派生分数，本例限无单位的数值评分题。
-   DM 每个研究、受试者一行。 */
-proc sort data=raw_qs out=_qs_in;
-    by studyid usubjid;
-run;
-proc sort data=dm(keep=studyid usubjid rfstdtc rfxstdtc) out=_qs_dm;
-    by studyid usubjid;
-run;
-
-data work.qs_all work.qs_review;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 QSGRPID QSSPID $40
-           QSTESTCD $8 QSTEST $40 QSCAT $60 QSSCAT $40
-           QSORRES QSSTRESC $200 QSORRESU QSSTRESU $20
-           QSSTAT $8 QSREASND $200 QSMETHOD $60
-           QSLOBXFL QSBLFL QSDRVFL $1 VISIT $40 QSDTC $40
-           QSEVLINT $40 QSEVINTX $100;
-    merge _qs_in(in=a) _qs_dm(in=b);
-    by studyid usubjid;
-    if a;
-    domain='QS';
-    if not b or missing(studyid) or missing(usubjid) or missing(qscat)
-       or missing(qstestcd) or missing(srcid) then do;
-        output work.qs_review;
-        delete;
-    end;
-
-    /* 未知、评分未提供或结果与跳题状态冲突时保留原行待核。 */
-    _skip=(skip_flag=1 or upcase(strip(raw_stat))='NOT DONE');
-    if (_skip and (not missing(raw_orres) or derived_score_fl=1 or not missing(calc_score)))
-       or (not _skip and (missing(calc_score) or
-           (derived_score_fl ne 1 and missing(raw_orres))))
-       or (derived_score_fl=1 and not missing(raw_orres)) then do;
-        output work.qs_review;
-        delete;
-    end;
-
-    call missing(qsorres,qsorresu,qsstresc,qsstresn,qsstresu,qsstat,
-                 qsreasnd,qsdrvfl,qslobxfl);
-    if _skip then do;
-        qsstat='NOT DONE';
-        qsreasnd=upcase(strip(raw_reasnd));
-        if skip_flag=1 and missing(qsreasnd) then qsreasnd='LOGICALLY SKIPPED';
-    end;
-    else do;
-        if derived_score_fl=1 then qsdrvfl='Y';
-        else qsorres=strip(raw_orres);
-        qsstresn=calc_score;
-        qsstresc=strip(put(qsstresn,best32.));
-    end;
-    %calc_sdtm_dy(dtc=qsdtc,outdy=qsdy)
-    %ig_pre(qsdtc,qsstresc,_pre)
-    output work.qs_all;
-run;
-
-/* 以量表、子类和题目分组。同刻次序按已核实的源行顺序。 */
-proc sort data=work.qs_all;
-    by studyid usubjid qscat qsscat qstestcd _pre _obs_dt srcid;
-run;
-data work.qs_flag;
-    set work.qs_all;
-    by studyid usubjid qscat qsscat qstestcd _pre;
-    if _pre and last._pre then qslobxfl='Y';
-    drop _pre _obs_dt _skip rfstdtc rfxstdtc;
-run;
-
-/* 3. §4.1.7 Rule 3：先在合并后的完整 QS 内按 USUBJID 统一编排 QSSEQ，再按 QSCAT 拆域（确保跨表唯一！） */
-proc sort data=work.qs_flag out=work.qs_seqed;
-    by studyid usubjid qscat qsscat qstestcd visitnum qstptnum qsdtc srcid;
-run;
-data work.qs_seqed;
-    set work.qs_seqed;
-    by studyid usubjid;
-    if first.usubjid then QSSEQ = 1;
-    else QSSEQ + 1;
-run;
-/* 拆分前按合并全集确定变量、顺序、标签和字符长度，拆分后沿用。
-   导出 XPT 时不要按每个子表各自缩短字段，否则可能触发 SD1116。
-   本例的 SWLS 只演示单题。已核实的 PHQ-9 总分可用 PHQ0111、
-   PHQ01-Total Score（C113887），不可把通用 TOTAL 套入任意量表。 */
-%macro split_qs(cat_val=, out_ds=);
-    data sdtm.&out_ds.(drop=raw_orres raw_stat raw_reasnd skip_flag derived_score_fl calc_score srcid);
-        set work.qs_seqed(where=(QSCAT="&cat_val."));
-    run;
-%mend;
-/* %split_qs(cat_val=CGI,  out_ds=qscg); */
-/* %split_qs(cat_val=PI,   out_ds=qspi); */
-/* %split_qs(cat_val=SWLS, out_ds=qssw); */
-/* %split_qs(cat_val=PHQ-9,out_ds=qsph); */
-```
 
 ---
 
@@ -445,8 +349,6 @@ run;
 > PDF p.325 `EPOCH` 的 Notes 误印为 `"Epoch associated with the observation date/time of the physical exam finding."`（复制自 PE 域忘记改词）；实际建模时按问卷 `QSDTC` 所属试验阶段理解即可。
 
 ---
-
-
 
 **拆分后复核**　先从全部量表确定公共字段长度，再分别导出。逐文件压缩 QSCAT、QSORRES、QSTEST、QSTESTCD、VISIT 可能触发 SD1116。合并校验时同时检查 QSSEQ 在同一主体的全部分表中唯一、各分表的访视对应 SV，以及派生总分所需的题目在同一主体同一访视内齐备。
 

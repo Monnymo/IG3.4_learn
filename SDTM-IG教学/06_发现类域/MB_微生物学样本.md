@@ -311,7 +311,7 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 MB Spec 5 张表必检清单
 
@@ -322,79 +322,6 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 | **`Methods`** | 写明目标/非目标 `MBTESTCD` 映射表、稀释倍数回算 `MBSTRESN` 规则、`MBGRPID` 编组键、与 `BE`/`MS` 的关联键（`MBREFID`、`MBLNKID`/`MBLNKGRP`）、`MBLOBXFL` 分组键、`MBDY` 公式。 |
 | **`CodeLists`** | 锁定 `(MBTESTCD)`、`(MBTEST)`、`(MBFTSDTL)`、`Microorganism (C85491)`、`(UNIT)`、`(SPECTYPE)`、`(METHOD)` 等版本；特别说明 `C85491` 用于非目标鉴定 `MBORRES`。 |
 | **`ValueLevel`** | 对 `MBTESTCD` / `MBTSTDTL` 分离定量（如 `COLONY COUNT`/`VIRAL LOAD`）与定性（`DETECTION`）的结果类型、单位和长度。 |
-
-### 8.2 SAS 派生核心模板
-
-```sas
-data mb_pre;
-    length mbstresc $200 mbstresu $40 mbstat $8 mbreasnd $200;
-    set raw_mb;
-    call missing(mbdy);
-    /* 1. MB 结果标准化：严格区分数值、带符号字符（<10）与定性结果 */
-    if not missing(mborres) then do;
-        mbstat = "";
-        mbreasnd = "";
-        mbstresc = strip(upcase(mborres));
-        /* 半定量/同义词标准化示例 */
-        if mbtestcd = "GMNCOC" and mbtstdtl = "CELL COUNT" then do;
-            if mbstresc in ("+3 MODERATE", "MOD", "MODERATE") then mbstresc = "MODERATE";
-            else if mbstresc in ("2+", "+2 FEW", "FEW") then mbstresc = "FEW";
-        end;
-        /* 稀释倍数回算示例（若存在稀释因子变量 dil_factor 如 0.01） */
-        if not missing(input(mbstresc, ?? best.)) and indexc(mbstresc, "<>=") = 0 then do;
-            if not missing(dil_factor) and dil_factor > 0 then do;
-                mbstresn = input(mbstresc, best.) / dil_factor;
-                mbstresc = strip(put(mbstresn, best.));
-                mbstresu = "CFU/mL";
-            end;
-            else do;
-                mbstresn = input(mbstresc, best.);
-                mbstresu = mborresu;
-            end;
-        end;
-        else if indexc(mbstresc, "<>=") > 0 then do;
-            /* 如 <10 CFU/mL：保留字符结果中的比较符和适用单位，不编造数值标准结果 */
-            call missing(mbstresn);
-            mbstresu = mborresu;
-        end;
-        else do;
-            call missing(mbstresn);
-            mbstresu = "";
-        end;
-    end;
-    else do;
-        /* 仅在有明确未做证据（上游已标 NOT DONE 或未做标志 _not_done=1）时写入 MBSTAT="NOT DONE"，
-           不因结果为空自动补建未做记录；已有明确原因才填 MBREASND */
-        if upcase(strip(mbstat)) = "NOT DONE" or _not_done = 1 then do;
-            mbstat = "NOT DONE";
-            call missing(mborresu, mbstresc, mbstresn, mbstresu);
-        end;
-        else do;
-            call missing(mbstat, mbreasnd, mbstresc, mbstresn, mbstresu);
-        end;
-    end;
-
-    /* 2. MBDY 计算（无第 0 天，部分日期留空） */
-    if index(strip(mbdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(mbdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _mbdt = input(substr(strip(mbdtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_mbdt) and not missing(_rfdt) then
-            mbdy = _mbdt - _rfdt + (_mbdt >= _rfdt);
-    end;
-    drop _mbdt _rfdt;
-run;
-
-/* 3. 排序与生成 MBSEQ（保证受试者内唯一） */
-proc sort data=mb_pre;
-    by studyid usubjid mbdtc mbrefid mbgrpid mbtestcd mbtstdtl mbmethod mborres;
-run;
-data mb;
-    set mb_pre;
-    by studyid usubjid;
-    if first.usubjid then mbseq = 0;
-    mbseq + 1;
-run;
-```
 
 ---
 

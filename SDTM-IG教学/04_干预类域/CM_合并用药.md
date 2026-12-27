@@ -29,7 +29,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 CM Spec 的单点参考手册（无需再翻 IG 3.4）
 > - CM 记录受试者在**入组前（既往）或研究期间（合并）使用的所有非方案试验治疗药物与疗法**——无论是为治疗伴随疾病、处理 AE，还是按需（PRN）服用。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.2（PDF 第 98–103 页）** 及关联章节（4.2.8.3 / 4.4.7 / 4.5.3.2 / 4.5.6 / 4.5.7 / Appendix E 6.1）的全部元数据、**41 个标准变量逐字规范**、**WHO Drug 编码细则（含 >200 字符按分号拆分）**、**5 条官方 Assumptions**、**5 个官方 Examples（含 v3.4 新增 Example 5 类风湿关节炎层级预指定）**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.1.2（PDF 第 98–103 页）** 及关联章节（4.2.8.3 / 4.4.7 / 4.5.3.2 / 4.5.6 / 4.5.7 / Appendix E 6.1）的全部元数据、**41 个标准变量逐字规范**、**WHO Drug 编码细则（含 >200 字符按分号拆分）**、**5 条官方 Assumptions**、**5 个官方 Examples（含 v3.4 新增 Example 5 类风湿关节炎层级预指定）**、**Spec 要点与 P21/cSDRG 对照**。
 > - **v3.4 核心变更**：① **`CMDOSFRQ` 与 `CMDOSRGM` 的 Role 由 `Variable Qualifier` 正式变更为 `Record Qualifier`**；② **新增 Example 5**（类别/亚类别层级预指定 + `CMDTC`/`CMDY`/`CMENRTPT`/`CMENTPT`）；③ 通用变量 **`--REASOC`**（`CMREASOC`）晋升标准变量。
 > - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[CM_Variables_IG34.csv](../11_Spec模板库/CM_Variables_IG34.csv)（UTF-8 with BOM，41 标准变量 + 6 常用/官方案例追加变量）。
@@ -301,7 +301,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 CM Spec 的必检清单
 
@@ -313,121 +313,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 | **`CodeLists`** | 配置 `(NY)`/`(ND)`/`(UNIT)`/`(FRM)`/`(FREQ)`/`(ROUTE)`/`(EPOCH)`/`(STENRF)`；`ExternalCodeList` 声明 **WHODrug 名称与版本**。 |
 | **`ValueLevel`** | 若使用 `SUPPCM`（如 `CMDECOD1` 拆长文本、`CMCLAS1..n` 多类别、`CMREAS` 非医学原因），逐项写明 `QNAM`/`QLABEL`/`QORIG`/`CodeList`。 |
 
-### 8.2 SAS 编程核心派生模板（含 >200 字符按分号拆分 & 研究日）
-
-```sas
-/* 1. 准备 CM 主体变量与安全互斥校验 */
-data cm_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 CMTRT CMMODIFY $200 CMDECOD $32767 /* 暂存宽长度供下游按分号拆分 */
-           CMCAT CMSCAT $60 CMPRESP CMOCCUR $1 CMSTAT $8 CMREASND CMINDC $200
-           CMCLAS $200 CMCLASCD $40 CMDOSTXT $40 CMDOSU $40 CMDOSFRM $60
-           CMDOSFRQ $40 CMDOSRGM $200 CMROUTE $60 CMADJ CMRSDISC $200
-           CMSTDTC CMENDTC $40 CMENRTPT $20 CMENTPT $40;
-    set raw_cm;
-
-    DOMAIN = 'CM';
-    CMTRT  = strip(upcase(raw_drug_name));
-
-    /* 官方明文互斥：CMDOSE 与 CMDOSTXT 不得同时有值 */
-    if not missing(CMDOSE) and not missing(CMDOSTXT) then do;
-        put 'ERROR: 剂量和剂量文本冲突，核查原值。' usubjid= cmdose= cmdostxt=;
-        abort cancel;
-    end;
-
-    /* 预指定四件套逻辑兜底 */
-    if CMPRESP ne 'Y' then call missing(CMOCCUR);
-    if CMSTAT = 'NOT DONE' then call missing(CMOCCUR);
-    else call missing(CMREASND);
-
-    /* 研究日计算（无第 0 天；部分日期不计算） */
-    if index(strip(CMSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(CMSTDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _stdt = input(substr(strip(CMSTDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if not missing(_stdt) and not missing(_rfdt) then
-            CMSTDY = _stdt - _rfdt + (_stdt >= _rfdt);
-    end;
-    if index(strip(CMENDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(CMENDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _endt = input(substr(strip(CMENDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if not missing(_endt) and not missing(_rfdt) then
-            CMENDY = _endt - _rfdt + (_endt >= _rfdt);
-    end;
-
-    /* 仍在用（无结束日期）且采集了评估日时设置 CMENRTPT/CMENTPT（参考 Ex5 / Assumption 4） */
-    if missing(CMENDTC) and upcase(raw_ongoing)='Y' then do;
-        if not missing(raw_assess_dtc) then do;
-            CMENRTPT='ONGOING';
-            CMENTPT=raw_assess_dtc;
-        end;
-        else do;
-            call missing(CMENRTPT,CMENTPT);
-            put 'WARNING: 持续用药缺评估时点。' usubjid=;
-        end;
-    end;
-    drop _stdt _endt _rfdt;
-run;
-
-/* 2. 先区分独立疗程（_course_id），再生成唯一 CMSEQ，并确保 CMRSDISC 仅保留在同一疗程最后一个剂量区间 */
-proc sort data=cm_prep;
-    by STUDYID USUBJID CMTRT _course_id CMSTDTC CMENDTC;
-run;
-
-data cm_base;
-    set cm_prep;
-    by STUDYID USUBJID CMTRT _course_id;
-    if first.USUBJID then CMSEQ = 0;
-    CMSEQ + 1;
-    /* 同药两次独立疗程各自保留停药原因，仅清掉同一疗程内的非末条区间 */
-    if not last._course_id then call missing(CMRSDISC);
-run;
-
-/* 3. 约定输入为单字节文本，词典成分以分号分隔。
-   只在分号边界切分，分号与后续空格保留在下一段开头。
-   为避免 XPT 去除尾空格，本例要求分号前无空格。 */
-data cm(drop=_raw_decod _rem _cut _idx _part _suffix _course_id rdomain idvar idvarval qnam qlabel qval qorig qeval)
-     supp_decod(keep=studyid rdomain usubjid idvar idvarval qnam qlabel qval qorig qeval);
-    length rdomain $2 idvar qnam $8 idvarval $40 qlabel $40 qval cmdecod _part $200
-           qorig qeval $40 _rem $32767 _suffix $8;
-    set cm_base(rename=(CMDECOD=_raw_decod));
-    _rem=strip(_raw_decod);
-    _idx=0;
-    do until (missing(_rem));
-        if lengthn(_rem)<=200 then do;
-            _part=_rem;
-            _rem='';
-        end;
-        else do;
-            /* 找前 201 字节的最后一个分号，留到下一段，保留分号后的空格。 */
-            _cut=findc(substr(_rem,1,201),';','b');
-            if _cut<=1 then do;
-                put 'ERROR: 无可用分号边界，请核对超长单项。' usubjid= cmseq=;
-                abort cancel;
-            end;
-            if substr(_rem,_cut-1,1)=' ' then do;
-                put 'ERROR: 分号前有空格，请先核实词典格式。' usubjid= cmseq=;
-                abort cancel;
-            end;
-            _part=substr(_rem,1,_cut-1);
-            _rem=substr(_rem,_cut);
-        end;
-        if _idx=0 then do;
-            CMDECOD=_part;
-            output cm;
-        end;
-        else do;
-            RDOMAIN='CM'; IDVAR='CMSEQ'; IDVARVAL=strip(put(cmseq,best32.));
-            _suffix=strip(put(_idx,8.));
-            QNAM=cats(substr('CMDECOD',1,8-lengthn(_suffix)),_suffix);
-            QLABEL='Standardized Medication Name';
-            QORIG='Derived'; QEVAL=''; QVAL=_part;
-            output supp_decod;
-        end;
-        _idx=_idx+1;
-    end;
-run;
-```
-
-*(注：拆分后可用还原测试比对按数字后缀顺序直接拼接的全文与原始 `CMDECOD`，并检查 `supp_decod` 前 6 列唯一。)*
+> 拆分后按数字后缀顺序还原全文，与原始 `CMDECOD` 比对，并核查补充记录键的唯一性。
 
 ---
 

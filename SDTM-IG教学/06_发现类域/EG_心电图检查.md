@@ -27,7 +27,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 EG Spec 的单点参考手册（无需再翻 IG 3.4）
 > - EG 装的是心电图的**“测量值 + 异常发现 + 整体解释”**，覆盖常规 10 秒 12 导联、连续记录重复提取片段（`EGREPNUM`）及 Holter 逐搏（`EGBEATNO`）三种粒度。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.3（PDF 第 185–192 页）** 全部元数据、**44 个标准变量逐字规范**（含 v3.4 新增 `EGCLSIG`、`EGBEATNO` Role 升级为 `Identifier`、`EGSTRESC` 三套代码表与 3 个允许追加变量）、**11 条 Assumptions**、**官方案例 Examples 1–4**、**Spec/SAS 派生实战与 P21/cSDRG 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.3（PDF 第 185–192 页）** 全部元数据、**44 个标准变量逐字规范**（含 v3.4 新增 `EGCLSIG`、`EGBEATNO` Role 升级为 `Identifier`、`EGSTRESC` 三套代码表与 3 个允许追加变量）、**11 条 Assumptions**、**官方案例 Examples 1–4**、**Spec 要点与 P21/cSDRG 核查对照**。
 > - 配套受控术语库：[[CT_VS_EG_PE_体征心电体格]]（`EGTESTCD`/`EGTEST`/`EGMETHOD`/`EGLEAD`/`EGSTRESC`/`NORMABNM`/Holter 套表）。
 > - Excel 可直接导入的 Spec 模板：[EG_Variables_IG34.csv](../11_Spec模板库/EG_Variables_IG34.csv)（44 标准变量 + 3 允许追加）｜ [VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)。
 
@@ -226,7 +226,7 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战
+## 7. Spec 撰写要点
 
 ### 7.1 单一心搏 vs 综合测量 & QTc 公式
 
@@ -237,83 +237,6 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 
 - **QTcB（Bazett）**：`QTcB = QT / sqrt(RR / 1000)`（假设 QT、RR 单位均为 `ms`）；
 - **QTcF（Fridericia）**：`QTcF = QT / ((RR / 1000) ** (1/3))`（单位均为 `ms`）。
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。合并后用 `eg_final` 选取提交列，须预先提供体位、导联、方法、评估者及稳定序号。
-
-```sas
-data work.eg_std;
-    length egstresu $20 egstresc $200;
-    set work.raw_eg;
-    call missing(egstresn,egstresc,egstresu);
-/* 1. 间期单位换算：s -> ms（两版参考 CT C71620 均用 s/ms；输入 0.15 s 应输出 150 ms） */
-_val = input(strip(egorres), ?? best.);
-if not missing(_val) then do;
-    if upcase(strip(egorresu)) in ('S', 'SEC') then do;
-        egstresn = round(_val * 1000, 1);
-        egstresu = 'ms';
-    end;
-    else if upcase(strip(egorresu)) = 'MSEC' then do;
-        egstresn = _val;
-        egstresu = 'ms';
-    end;
-    else do;
-        egstresn = _val;
-        egstresu = egorresu;
-    end;
-    egstresc = strip(put(egstresn, best32.));
-end;
-else if not missing(egorres) then do;
-    /* 定性异常或整体解释（如 ATRIAL FIBRILLATION / NORMAL / ABNORMAL）保留于 EGSTRESC */
-    egstresc = upcase(strip(egorres));
-    call missing(egstresn, egstresu);
-end;
-drop _val;
-run;
-
-/* 2. 申办方自行派生 QTcF 独立建行示例（仅当同次测量厂商未提供 QTcF 时执行，切勿覆盖原 QT/RR 行！） */
-/* 前提：另开独立 DATA 步读入同次配对的 qt_ms/rr_ms，且 has_vendor_qtcf = 0 */
-data work.eg_qtcf_drv;
-    length egtestcd $8 egtest $40 egorres egstresc $200 egorresu egstresu $20 egdrvfl $1;
-    set work.eg_paired_qt_rr;
-    where has_vendor_qtcf = 0 and not missing(qt_ms) and not missing(rr_ms) and rr_ms > 0;
-    egtestcd = 'QTCFAG';
-    egtest   = 'QTcF Interval, Aggregate';
-    egorres  = '';    /* 派生记录 EGORRES 留空 */
-    egorresu = '';
-    egdrvfl  = 'Y';   /* 明确标记派生 */
-    egstresn = round(qt_ms / ((rr_ms / 1000) ** (1/3)), 1);
-    egstresc = strip(put(egstresn, best32.));
-    egstresu = 'ms';
-    output;
-run;
-
-/* 输入两表均已合入 DM 参考日期及分组字段，EGSEQ 在合并后仍须唯一。 */
-data work.eg_all;
-    set work.eg_std work.eg_qtcf_drv;
-    %calc_sdtm_dy(dtc=egdtc,outdy=egdy)
-    drop rfstdtc;
-run;
-/* 时间顺序按可比较的时间戳判定。同刻先按方案确定优先级，
-   本例用已固定的序号处理并列。并列处理规则应写入元数据。 */
-data _eg_cand;
-    length eglobxfl $1;
-    set work.eg_all;
-    call missing(eglobxfl);
-    %ig_pre(egdtc,egstresc,_pre)
-run;
-proc sort data=_eg_cand;
-    by studyid usubjid egtestcd egpos eglead egmethod egeval _pre _obs_dt egseq;
-run;
-data work.eg_final;
-    set _eg_cand;
-    by studyid usubjid egtestcd egpos eglead egmethod egeval _pre;
-    if _pre=1 and last._pre then eglobxfl='Y';
-    drop _pre _obs_dt rfxstdtc;
-run;
-proc sort data=work.eg_final;
-    by studyid usubjid egseq;
-run;
-```
 
 > [!tip] 三次重复心电图（Triplicate ECG）与均值
 > 在临床安全性研究中，常在每个计划时点连续测 3 次心电图：`EGREPNUM = 1, 2, 3` 记录三次原始值；若需在 ADaM 统计均值，建议在 **ADaM `ADEG`** 中派生均值分析行（避免在 SDTM 混入过多衍生行）。如方案要求在 SDTM 提交均值，须标 **`EGDRVFL = "Y"`** 且 `EGORRES` 留空。

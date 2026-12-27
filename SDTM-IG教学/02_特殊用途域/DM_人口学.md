@@ -31,7 +31,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 DM Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DM 是每个受试者的**“户口本”**与全库**父域（Parent Domain）**：**一人一行**，其他所有域中出现的 `USUBJID` **都必须能在 DM 中找到**。
-> - 本文档完整收录 **SDTMIG v3.4 Section 5.2（PDF 第 62–79 页）** 及引用章节（4.1.4 / 4.2.7.1 / 4.2.8.3 / 5.3 Ex1–2 / Appendix E）的全部元数据、**32 个标准变量逐字规范**、**7 个代码表的 DM 常用值和示例**、**10 条 Assumptions**、**7 个官方案例 + 2 个 SE 联动案例**、**Spec/SAS 派生实战与 P21 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.2（PDF 第 62–79 页）** 及引用章节（4.1.4 / 4.2.7.1 / 4.2.8.3 / 5.3 Ex1–2 / Appendix E）的全部元数据、**32 个标准变量逐字规范**、**7 个代码表的 DM 常用值和示例**、**10 条 Assumptions**、**7 个官方案例 + 2 个 SE 联动案例**、**Spec 要点与 P21 核查对照**。
 > - 大体积外部/细分码表见配套链接文档：[[CT_DM_国家与细分种族民族]]（含 `COUNTRY` ISO 3166-1 Alpha-3、`(RACEC)` 细分种族、中国民族 `SUPPDM` 映射）。
 > - Excel 可直接复制粘贴的 Spec 模板：[DM_Variables_IG34.csv](../11_Spec模板库/DM_Variables_IG34.csv)（32 标准变量 + 4 允许追加变量）｜ [DM_CodeLists_IG34.csv](../11_Spec模板库/DM_CodeLists_IG34.csv)（7 个代码表的 DM 常用值和示例）。
 
@@ -525,7 +525,7 @@ CRF 勾选了几个种族大类？
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 DM Spec 的 5 张表必检清单
 
@@ -541,57 +541,16 @@ CRF 勾选了几个种族大类？
 
 | 变量 | 标准派生逻辑 / Spec Methods 写法 | 易踩工程坑 |
 |---|---|---|
-| `SUBJID` / `USUBJID` | `SUBJID` 字符读入并 `strip()`；首次分配常用 `USUBJID = catx('-', STUDYID, SITEID, SUBJID)`（或按申办方 SOP 确定）。**已知同一人参加多项试验时，应沿用既有 `USUBJID`**（§4.2.3 例：`ACME01` 受试者进入 `ACME14` 仍保留 `ACME01-05-001`）。 | `SUBJID` 若被 Excel/SAS 读成数值，`001` 变 `1`，导致失配；不同试验 `SUBJID` 相同不足以认定为同一人。 |
+| `SUBJID` / `USUBJID` | `SUBJID` 按字符读入并去除首尾空白；首次分配 `USUBJID` 时常用连字符依次连接 `STUDYID`、`SITEID`、`SUBJID`（或按申办方 SOP 确定）。**已知同一人参加多项试验时，应沿用既有 `USUBJID`**（§4.2.3 例：`ACME01` 受试者进入 `ACME14` 仍保留 `ACME01-05-001`）。 | `SUBJID` 若被 Excel/SAS 读成数值，`001` 变 `1`，导致失配；不同试验 `SUBJID` 相同不足以认定为同一人。 |
 | `RFSTDTC` / `RFENDTC` | 在 Spec 中**明确声明口径**（例如：首次/末次研究用药，或随机化日/出组日）。若选首次用药，注意随机未用药者为空。 | 未写清“随机未给药者 `RFSTDTC` 取随机日还是留空”，导致后续 `--DY` 核查口径混乱。 |
-| `RFXSTDTC` / `RFXENDTC` | 由 `EX`（排除未给药记录，如 `EXDOSE = 0` 且非安慰剂或 `EXOCCUR = 'N'` 的记录；仅保留实际暴露）：<br>• `RFXSTDTC = min(EXSTDTC)`（完整日期优先）；<br>• `RFXENDTC = max(coalescec(EXENDTC, EXSTDTC))`。 | **边界**：`EXENDTC` 缺失时必须回退用 `EXSTDTC`；注意比较日期时间字符串前确保为合法 ISO 8601 格式，且处理**部分日期**（如 `2024-03` 不能直接与 `2024-03-01` 盲目字典序比大小导致错误）。 |
-| `RFCSTDTC` / `RFCENDTC` | 仅激发试验添加。从 `AG` 筛选激发剂记录：`min(AGSTDTC)` 与 `max(coalescec(AGENDTC, AGSTDTC))`。 | 普通药物临床试验**不要加**这两列（Perm）。 |
+| `RFXSTDTC` / `RFXENDTC` | 根据 EX 的实际暴露确定首次给药开始时间和末次给药结束时间。 | 单次时点给药可按实际给药时刻记录起止。日期不完整时先核查顺序和精度。 |
+| `RFCSTDTC` / `RFCENDTC` | 仅激发试验添加。从 `AG` 筛选激发剂记录：分别确定首次激发开始时间和末次激发结束时间。 | 普通药物临床试验**不要加**这两列（Perm）。 |
 | `RFICDTC` | 优先取 `DS` 中 `DSDECOD = 'INFORMED CONSENT OBTAINED'`（或对应方案里程碑）的**最早** `DSSTDTC`；若多份知情（重签），取**首次签署日**。 | 误取重签知情日期覆盖了首次知情日，导致筛选期检查早于 `RFICDTC`。 |
 | `RFPENDTC` | 取该受试者在提交锁库范围内**所有真实受试者参与/接触事件的最晚日期**。<br>• **✅ 应纳入**：`DS` 完成/退出/失访/随访日、`SV` 实际访视日、`EX`/`CM`/`AE` 起止日、`LB`/`VS`/`EG`/`PE` 实际采集日、`DTHDTC`（若死亡）。<br>• **❌ 应排除**：数据录入/修改/锁库日、未发生访视（`SVOCCUR='N'`）、未做检查（`--STAT='NOT DONE'`）日期、死后出具的尸检/报告日期（除非确属参与记录并有说明）。 | 混入“数据录入日”或“计划访视日”，导致 `RFPENDTC` 晚于死亡日期 `DTHDTC` 或出现未来日期！ |
 | `DTHDTC` / `DTHFL` | 若 `DS`/`DD`/`AE` 任一确认死亡：`DTHFL = 'Y'`，`DTHDTC` 取临床确认死亡日期时间（ISO 8601）；未死亡两者均空。 | 死亡日期未知时漏填 `DTHFL = 'Y'`；或者给存活受试者误填 `DTHFL = 'N'`。 |
-| `AGE` / `AGEU` | 优先用 CRF 收集的年龄（提取数字 + 标准 `AGEU`）；若需派生且 `BRTHDTC` 与 `RFSTDTC` 均为**完整 `YYYY-MM-DD` 日期**，计算精确周岁（见下方 SAS 代码）。`AGE` 空则 `AGEU` **必须置空**。 | ⚠️ **`floor((rfstdt - brthdt)/365.25)` 在闰年或生日当天可能差 1 岁**！推荐用月日比较法或 SAS `intck('year', brthdt, rfstdt, 'c')`。 |
+| `AGE` / `AGEU` | 年龄直接采集时保留原值及对应单位。若按出生日期推算周岁，须明确参考日期，并根据当年生日是否已到计算。 | 直接用天数除以 365.25 可能相差一岁。年龄缺失时不填单位。 |
 | `ARM*` / `ACTARM*` / `ARMNRS` / `ACTARMUD` | ① `ARMCD`/`ARM` 取自随机化系统/CRF，并 `left join` `TA` 精确校验；<br>② `ACTARMCD`/`ACTARM` 按 `SE`/`EX` 实际经历的治疗元素比对 `TA` 得出；<br>③ 严格按 Assumption 4a-i~iv 赋值 `ARMNRS` 与 `ACTARMUD`。 | 在代码里手写 `ARM = "Drug A"` 而不是从 `TA` 表 lookup，导致大小写或空格与 `TA` 不一致触发 P21 Error。 |
-| `DMDY` | 仅当 `DMDTC` 与 `RFSTDTC` 均不含 `/` 区间、通过整串 ISO 8601 正则校验并加 `??` 修饰符读入合法日历日时计算：`dm_dt - rf_dt + (dm_dt >= rf_dt)`。 | `DMDY` 出现 `0`；部分日期/区间/`2025-02-29`/`2024-03-01XYZ` 未校验就直接 `input(..., yymmdd10.)` 报错。 |
-
-**SAS 精确周岁计算与 DM 收尾模板**：
-
-```sas
-/* 本例仅演示按出生日期推导年龄。若项目直接采集 AGE，另按采集规则处理。 */
-data work.dm_derived;
-    length ageu $20;
-    set work.dm_input;
-    call missing(age,ageu,dmdy);
-    /* 1. 按完整日历日计算周岁 */
-    /* 接受完整日历日期或含完整日期的时间戳，部分日期不补值。 */
-if index(strip(brthdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(brthdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-    _brthdt = input(substr(strip(brthdtc), 1, 10), ?? yymmdd10.);
-    _rfstdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_brthdt) and not missing(_rfstdt) then do;
-        if _rfstdt < _brthdt then
-            put 'WARNING: [DM_AGE] 出生日期晚于参考日期，年龄及单位留空待核。' usubjid=;
-        else do;
-            age = intck('year', _brthdt, _rfstdt, 'c');
-            ageu = 'YEARS';
-        end;
-    end;
-end;
-
-/* 2. 联动兜底：AGE 缺失则 AGEU 必须为空 */
-if missing(age) then call missing(ageu);
-
-/* 3. 研究日计算（无第 0 天） */
-if index(strip(dmdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(dmdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-    _dmdt = input(substr(strip(dmdtc), 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_dmdt) and not missing(_rfdt) then
-        dmdy = _dmdt - _rfdt + (_dmdt >= _rfdt);
-end;
-
-    drop _brthdt _rfstdt _dmdt _rfdt;
-run;
-
-/* 4. 此为中间表。最终输出按项目 Spec 显式 KEEP，按 IG 3.4 规定的顺序、类型和标签建表。 */
-/* 务必检查所有字符列无首尾空格、无非法制表符/换行符 */
-```
+| `DMDY` | 当 `DMDTC` 和 `RFSTDTC` 都能确定有效日历日时，按研究日规则计算。 | 参考日为第 1 天，前一天为第 −1 天。日期不完整时不补日。 |
 
 ---
 
@@ -602,8 +561,8 @@ run;
 | **所有受试者级域** | 所有域的 `USUBJID` 集合 ⊆ `DM.USUBJID`（无孤儿受试者）；`STUDYID` 全库一致。 |
 | [[TA_试验臂]] | 除多阶段截短例外外，`DM.ARMCD`/`ARM` 及 `DM.ACTARMCD`/`ACTARM` 必须精确存在于 `TA` 且一一对应。 |
 | [[SE_受试者元素]] | `SE` 的元素序列决定 `ACTARMCD`；`DM.RFXSTDTC = SE` 首个治疗元素的 `SESTDTC`；`DM.RFXENDTC` 通常等于 `SE` 末个治疗元素的 `SEENDTC`。 |
-| [[EX_暴露]] | `DM.RFXSTDTC = min(EX.EXSTDTC)`；`DM.RFXENDTC = max(coalescec(EX.EXENDTC, EX.EXSTDTC))`；若 `EX` 有用药记录，`ACTARMCD` 或 `ACTARMUD` 不得双空。 |
-| [[AG_操作剂]] | 激发试验中，`DM.RFCSTDTC = min(AG.AGSTDTC)`；`DM.RFCENDTC = max(coalescec(AG.AGENDTC, AG.AGSTDTC))`（限激发剂记录）。 |
+| [[EX_暴露]] | `DM.RFXSTDTC` 与 `DM.RFXENDTC` 分别对应首次实际给药开始和末次实际给药结束；若 `EX` 有用药记录，`ACTARMCD` 或 `ACTARMUD` 不得双空。 |
+| [[AG_操作剂]] | 激发试验中，`DM.RFCSTDTC` 与 `DM.RFCENDTC` 分别对应首次激发开始和末次激发结束（限激发剂记录）。 |
 | [[DS_处置]] | `DM.RFICDTC` 等于 `DS` 首次知情同意记录的 `DSSTDTC`；`SCREEN FAILURE` 等 `ARMNRS` 应与 `DS` 处置结果一致；死亡信息与 `DS` 一致。 |
 | [[DD_死亡详情]] / [[AE_不良事件]] | `DM.DTHFL = 'Y'` 时，死亡日期 `DM.DTHDTC` 应与 `DD` / 致死性 `AE`（`AEOUT='FATAL'`）一致；`DM.RFPENDTC ≥ DM.DTHDTC`（若有异常须核查原因）。 |
 | [[SV_受试者访视]] | `DM.RFPENDTC` 应 ≥ 该受试者所有**实际发生**访视的 `SVENDTC`/`SVSTDTC`。 |
@@ -618,8 +577,6 @@ run;
 
 **联合校验**　筛选失败和实际治疗偏离计划要分别判断。接受治疗但实际序列不属于任一计划臂时，记录 `ARMNRS=UNPLANNED TREATMENT`、实际用药描述 `ACTARMUD` 和真实首次、末次给药时间。FDA 2508.1 在这种情况下仍可能触发 SD1366、SD2237 和 SD1340。按随机、发药、EC、EX 和 SE 追溯，不能为消警删除暴露或清空随访事实。第 64–65 页 §5.2 假设 4a(iv) 要求在 ARMNRS 为 UNPLANNED TREATMENT 时描述实际用药。全体受试者都没有计划外治疗时，按第 23 页 §4.1.5 保留 ACTARMUD 预期空列，在 Define 中注明原因，并在 cSDRG 中回应 SD1149。筛选失败原因填在 ARMNRS。
 
-
-
 > **联合检查**　全库一致性复核需按 STUDYID、USUBJID 检查 DS 中知情同意及处置记录、DD 死亡详情和 SE 结束时间。SD1204 应先核实随访范围和 RFPENDTC。ACTARMUD、ARMNRS、DTHFL、DTHDTC 无适用记录时可出现整列为空提示，不能给未发生死亡的受试者补死亡日期。
 
 ### 10.1 高频错误快速自查表
@@ -628,7 +585,7 @@ run;
 |---|---|---|
 | **身份** | 同一 `USUBJID` 在 DM 出现 2 行（多因换中心） | DM 唯一键 `STUDYID+USUBJID`，换中心保留 1 行，原中心放 `SUPPDM` |
 | **身份** | 漏交筛选失败者，导致 AE/DS/SV 有孤儿 `USUBJID` | 所有提交了任意数据的受试者必须进 DM |
-| **身份** | `SUBJID` 读成数值丢前导零；`SITEID` 为空 | 全程字符 `strip()`；`SITEID` 为 Req 必填 |
+| **身份** | `SUBJID` 读成数值丢前导零；`SITEID` 为空 | 保留字符型及前导零，去除首尾空白；`SITEID` 为 Req 必填 |
 | **日期** | 用 `2024/03/01`、`01MAR2024` 或悬空 `T`；把部分日期硬补 `01` | 严格 ISO 8601；缺时间不拼 `T`；部分日期保持原样 |
 | **日期** | 已用药者 `RFSTDTC`/`RFXSTDTC` 为空；`DMDY` 出现 `0` | 核查 EX 关联；研究日无第 0 天 |
 | **日期** | `RFPENDTC` 混入数据录入日/计划访视日导致晚于死亡日 | 仅取实际参与/接触记录的最晚日期 |
@@ -716,7 +673,7 @@ run;
 > 填**锁库时该受试者在数据库中任意一条真实参与/接触记录的最晚日期**，而不是未来预计出组日（Assumption 10d）。
 
 > [!question]- 题 8：某项目没有收集 `AGE`，只收集了 `BRTHDTC` 和 `RFSTDTC`，且受试者出生日为 `1990-05-15`、`RFSTDTC` 为 `2024-05-15`。应该填 `AGE = 34` 吗？如果 `BRTHDTC = 1990-05`（部分日期）呢？
-> 完整日期且正好满 34 岁生日：`AGE = 34`、`AGEU = "YEARS"`（用周年精确计算 `intck('year', d1, d2, 'c')`）。若为部分日期 `1990-05`：**无法准确推算周岁，`AGE` 与 `AGEU` 均须留空**（不可硬补 `01` 计算）。
+> 完整日期且正好满 34 岁生日：`AGE = 34`、`AGEU = "YEARS"`（按完整周年计算）。若为部分日期 `1990-05`：**无法准确推算周岁，`AGE` 与 `AGEU` 均须留空**（不可硬补 `01` 计算）。
 
 > [!question]- 题 9：交叉试验 `IO` 臂受试者完成 `IV` 元素后提前退出，未进入 `ORAL` 元素。`ACTARMCD` 填 `I`、`IO` 还是留空？
 > **填 `IO`**（`ACTARM = "IV-ORAL"`，`ARMNRS` 留空），因为其实际经历的部分完全符合计划臂序列（IG Section 5.3 Example 1, Subject 791）。

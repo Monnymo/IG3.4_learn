@@ -32,7 +32,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 NV Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `NV` 是 **SDTMIG v3.4 Section 6.3.7.4（PDF p.294–298）** 定义的身体系统发现域，承载**神经系统（脑、脊髓、脑神经与脊神经、自主神经节及神经丛）**的**生理学与形态学发现**（如神经传导、EEG、EMG、VEP 诱发电位、脑部 PET/PET-CT 的 SUVR、脑部 MRI 形态学体积/厚度测量）。
 > - **v3.4 关键要点**：① `MO` 域正式退役（p.285），**脑/脊髓形态学测量 + 神经生理学发现全部统一归入 `NV`**；② **三大“专有细节”**——有 **`FOCID`** 而**无 `NVPOS`**；**`NVLOBXFL` 是 `Perm`**（`CV`/`MK` 为 `Exp`！）；**`NVLOC` 与 `NVTPTNUM` 纳入官方 Keys**！
-> - 本文完整收录 **42 个标准变量逐字规范（Req 6 / Exp 4 / Perm 32；Char 35 / Num 7）+ 4 个官方案例借用变量（`SPDEVID`、`NVORNRLO`、`NVORNRHI`、`NVNRIND`）**、CT 摘要、2 条 Assumptions、**2 个官方案例全量数据（含 `SUPPNV` + `RELREC` 联动！）**、Spec/SAS 实战、跨表勾稽、P21/cSDRG、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - 本文完整收录 **42 个标准变量逐字规范（Req 6 / Exp 4 / Perm 32；Char 35 / Num 7）+ 4 个官方案例借用变量（`SPDEVID`、`NVORNRLO`、`NVORNRHI`、`NVNRIND`）**、CT 摘要、2 条 Assumptions、**2 个官方案例全量数据（含 `SUPPNV` + `RELREC` 联动！）**、Spec 要点、跨表勾稽、P21/cSDRG、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[NV_Variables_IG34.csv](../11_Spec模板库/NV_Variables_IG34.csv)（42 标准 + 4 `Additional (Ex1/Ex2)`，UTF-8 BOM）。
 
 分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
@@ -261,7 +261,7 @@ updated: 2026-12-20
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 NV Spec 必检清单
 
@@ -269,39 +269,7 @@ updated: 2026-12-20
 - **Variables 表**：复制 [NV_Variables_IG34.csv](../11_Spec模板库/NV_Variables_IG34.csv)，按需保留 `SPDEVID` 及 VEP 类参考范围 3 列（`NVORNRLO`/`NVORNRHI`/`NVNRIND`），核对 **`NVLOBXFL=Perm`**、**`NVDY=Perm`**、无 `NVPOS`；
 - **RELREC 设计**：若同时提交 `PR`（扫描操作）与 `AG`（示踪剂），务必核查 `NVLNKID` 在 `PR`/`AG` 中的存在性与一对多基数。
 
-### 7.2 SAS 核心派生逻辑示例
-
 > IG 原例的 `INTP` / `Interpretation` 在本次验证的 SDTM CT 2026-03-27 中未列入 NVTESTCD / NVTEST。使用该历史示例会触发 CT2002，项目中应核对适用版本及可扩展性，并记录采用该配对的理由。
-
-```sas
-data nv_pre;
-    length nvstresc $200;
-    set raw_nv;
-    call missing(nvdy);
-    call missing(nvstresc, nvstresn);
-    /* 1. 派生研究日 NVDY（无第 0 天） */
-    if index(strip(nvdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(nvdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _nvdt = input(substr(strip(nvdtc), 1, 10), ?? e8601da.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? e8601da.);
-        if n(_nvdt, _rfdt) = 2 then nvdy = _nvdt - _rfdt + (_nvdt >= _rfdt);
-    end;
-
-    /* 2. 定量与定性分流（避免 INTP='ABNORMAL' 转数值报错） */
-    if not missing(nvorres) and missing(nvstat) then do;
-        if nvtestcd ne 'INTP' and not missing(input(nvorres, ?? best32.)) then do;
-            nvstresn = input(nvorres, best32.);
-            nvstresc = strip(put(nvstresn, best32.));
-        end;
-        else do;
-            nvstresc = upcase(strip(nvorres));
-            nvstresn = .;
-        end;
-    end;
-    drop _nvdt _rfdt;
-run;
-
-/* VEP 另按协议，在 NV_PRE 中按 USUBJID、VISITNUM、NVDTC、FOCID 编组。 */
-```
 
 ---
 

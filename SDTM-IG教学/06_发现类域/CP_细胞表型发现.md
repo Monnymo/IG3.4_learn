@@ -35,7 +35,7 @@ related:
 
 > [!summary] 定位：写 CP Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **CP（Cell Phenotype Findings）** 是 **SDTMIG v3.4 全新引入** 的 Findings 域，专门存放**游离组织样本（全血、体液、骨髓穿刺液）或单细胞/颗粒悬液**中，基于**标志物表达**对细胞表型、谱系、亚群、细胞状态与功能进行表征的检测结果（如流式细胞术免疫表型、单标志物定量表达 `MdFI`/`MESF`、细胞功能活化、靶点/受体占用率）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.3（PDF 第 199–220 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**62 个标准变量逐字规范**（含官方 Example 4/8 追加使用的 `CPREPNUM`）、**17 组 CT 摘要**、**10 条 Assumptions（含标记字符串 8 条格式铁律与原文勘误）**、**设门/亚群/受体占用专题剖析**、**9 个官方案例导览与精选实录**、**Spec/SAS 实战**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 与 **8 道折叠自测题**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.3（PDF 第 199–220 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**62 个标准变量逐字规范**（含官方 Example 4/8 追加使用的 `CPREPNUM`）、**17 组 CT 摘要**、**10 条 Assumptions（含标记字符串 8 条格式铁律与原文勘误）**、**设门/亚群/受体占用专题剖析**、**9 个官方案例导览与精选实录**、**Spec 要点**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 与 **8 道折叠自测题**。
 > - Excel 可直接复制粘贴的 Spec 模板：[CP_Variables_IG34.csv](../11_Spec模板库/CP_Variables_IG34.csv)（UTF-8 with BOM，62 标准变量 + `CPREPNUM` 扩展变量）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]、[[RELSPEC_相关样本_v3.4]]、[[GF_基因组学发现]]、[[IS_免疫原性样本评估]]、[[MI_显微镜发现]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -351,7 +351,7 @@ related:
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 CP Spec 的 5 张表必检清单
 
@@ -362,77 +362,6 @@ related:
 | **`Methods`** | 写明 `CPMRKSTR` 拼接标准（Assumption 8）、`CPGATE`/`CPGATDEF` 命名与 `\|` 分隔规则、`Sub` 后缀逻辑、`CPCELSTA`/`CPCSMRKS` 成对规则、供应商汇总值不标 `CPDRVFL`（Assumption 3）、`CPDY` 与 `CPBLFL` 定义。 |
 | **`CodeLists`** | 绑定 `C181171`–`C181175`、`C177908`、`C177910`、`C179588`、`UNIT (C71620)`、`SPECTYPE (C78734)`、`SPECCOND (C78733)`、`METHOD (C85492)`、`NRIND (C78736)`、`ND (C66789)`、`NY (C66742)`、`EPOCH (C99079)` 及外部 `LOINC`。 |
 | **`ValueLevel`（`SUPPCP`）** | 荧光通道/染料、补偿矩阵、门控软件/版本、FCS 文件索引、检测日期 `CPQCDTC` 等放入 `SUPPCP`，逐一定义 `QNAM`、`QLABEL`、`IDVAR='CPSEQ'`。 |
-
-### 8.2 核心派生逻辑与 SAS 收尾模板
-
-```sas
-/* raw_cp 已合入 RFSTDTC，并包含本例的分组和排序字段。 */
-data cp_raw;
-    length cpstresc $200 cporresu cpstresu $40;
-    set raw_cp;
-    call missing(cpdy);
-/* 1. CP 结果三件套标准化（CPSTRESN 为 Perm：纯数值才转数值） */
-if cpstat = 'NOT DONE' then do;
-    call missing(cporres, cporresu, cpstresc, cpstresn, cpstresu);
-end;
-else do;
-    cpstresc = strip(cporres);
-    cpstresu = strip(cporresu);
-    /* 示例：统一比例小数到百分比 */
-    call missing(cpstresn);
-    if cprestyp = 'NUMBER FRACTION' and upcase(strip(cporresu)) in ('1', 'FRACTION', 'FRACTION OF 1') then do;
-        /* 上游已确认分数以 1 为分母。保留原结果，单位按 UNIT 规范拼写。 */
-        cporresu = 'fraction of 1';
-        cpstresu = cporresu;
-        _num = input(cporres, ?? best32.);
-        if not missing(_num) then do;
-            cpstresn = _num * 100;
-            cpstresc = strip(put(cpstresn, best32.));
-            cpstresu = '%';
-        end;
-    end;
-    else if not missing(cpstresc) and prxmatch('/^[+-]?(\d+\.?\d*|\.\d+)$/', cpstresc) then
-        cpstresn = input(cpstresc, best32.);
-    else
-        call missing(cpstresn);
-end;
-
-/* 2. Assumption 4 & 5 强制核查日志提醒 */
-if (not missing(cpcelsta) and missing(cpcsmrks)) or
-   (missing(cpcelsta) and not missing(cpcsmrks)) then
-    put "WARNING: [CP Assump 4] CPCELSTA 与 CPCSMRKS 必须成对出现: " usubjid= cptestcd= cprefid=;
-
-if (not missing(cpsbmrks) or not missing(cpcelsta) or not missing(cpcsmrks))
-   and not prxmatch('/\bSub$/',strip(cptest)) then do;
-    if cptestcd in ('STIMDX','CD95X') then
-        put 'NOTE: 核对 IG pp.214–215 与适用 CT，禁止自动追加 Sub。' usubjid= cptest=;
-    else put 'WARNING: 检查假设 5 的 Sub 后缀。' usubjid= cptest=;
-end;
-
-/* 3. 研究日 CPDY 计算（无第 0 天） */
-if index(strip(cpdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(cpdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-    _cpdt = input(substr(strip(cpdtc), 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_cpdt) and not missing(_rfdt) then
-        cpdy = _cpdt - _rfdt + (_cpdt >= _rfdt);
-end;
-
-drop _num _cpdt _rfdt;
-run;
-
-/* 4. 按完整业务键排序后生成受试者内唯一 CPSEQ */
-proc sort data=cp_raw;
-    by studyid usubjid cpdtc cpspec cptstpnl cptptref cptptnum cptestcd
-       cpsbmrks cpcelsta cptstcnd cpabclid cprepnum cpcolsrt;
-run;
-
-data cp_final;
-    set cp_raw;
-    by studyid usubjid;
-    if first.usubjid then cpseq = 0;
-    cpseq + 1;
-run;
-```
 
 ---
 

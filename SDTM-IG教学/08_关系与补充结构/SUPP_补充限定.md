@@ -214,7 +214,7 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 
 ---
 
-## 8. Spec 撰写与 SAS 编程实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 `SUPP--` Spec 的 5 张表必检清单
 
@@ -226,116 +226,9 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 | **`Methods`** | 写明超 200 字符拆分规则、非 `DM` 2 字符域前缀规则及 `QVAL` 去空规则。 |
 | **`CodeLists`** | `RDOMAIN` 绑定 `(DOMAIN)`、`QEVAL` 绑定 `(EVAL)`；各 `QNAM` 对应的业务 CT 在 `ValueLevel` 挂接。 |
 
-### 8.2 SAS 安全生成 `SUPP--` 与超长拆分模板
+### 8.2 补充限定词的唯一性
 
-本例的 `out=` 使用独立的 WORK 表名（如 `work.suppce`），成员名最多 28 个字符，以便追加 `_all`、`_chk` 和 `_dup`。发生重键时停止本次提交，核对所有同键行后重跑。若同名输出已存在，仍是旧版本，不可当作本次结果。
-
-在本机 Pinnacle 21 的 FDA 2508.1 规则下，同一 SUPPCE 父记录重复使用同一 `QNAM` 会触发 `SD0086`（Warning）。本例为防止去重丢值，选择在生成输出前中止。
-
-```sas
-/* 1. 生成 SUPP-- 长文本拆分片段：
- *    - rdomain= 参数化父域两字符缩写（默认 AE，兼容跨任意 §8.4 支持域复用）；
- *    - qorig= 默认使用 Define-XML 2.1 对齐值 Collected；
- *    - _rem 按 max_rem_len 设置，默认 4000 字节。超出时停止；
- *    - 自动识别数值/字符型 IDVAR；
- *    - 提前预留后缀宽度并检查 QNAM 空名/非法字符/重名冲突（防止 ABCDEFG1 等后缀碰撞）。 */
-%macro add_supp_long(out=, src=, rdomain=AE, idvar=AESEQ, qnam=, qlabel=, valvar=, qorig=Collected, qeval=, max_rem_len=4000);
-%local dsid col kind rc _ndup;
-%let dsid=%sysfunc(open(&src,i));
-%if &dsid=0 %then %do;
-    %put ERROR: Cannot open &src..;
-    %return;
-%end;
-%let col=%sysfunc(varnum(&dsid,&idvar));
-%if &col>0 %then %let kind=%sysfunc(vartype(&dsid,&col));
-%let rc=%sysfunc(close(&dsid));
-%if &col=0 %then %do;
-    %put ERROR: IDVAR &idvar not found in &src..;
-    %return;
-%end;
-data &out._all;
-    length STUDYID $20 RDOMAIN $2 USUBJID $40 IDVAR $8 IDVARVAL $200
-           QNAM $8 QLABEL $40 QVAL $200 QORIG $20 QEVAL $40
-           _rem $&max_rem_len. _sfx $8 _qbase $8;
-    set &src.;
-    RDOMAIN = upcase("&rdomain.");
-    IDVAR   = upcase("&idvar.");
-    /* 按 IDVAR 真实类型安全字符化（避免字符分组键套用 best12.） */
-    %if &kind=N %then %do;
-        IDVARVAL=strip(put(&idvar,best32.));
-    %end;
-    %else %do;
-        if lengthn(strip(&idvar))>200 then do;
-            put 'ERROR: IDVARVAL 超长。' usubjid=;
-            abort cancel;
-        end;
-        IDVARVAL=strip(&idvar);
-    %end;
-
-    QLABEL = "&qlabel.";   /* 超长拆分时保持原 Label，严禁加数字后缀 */
-    QORIG  = "&qorig.";
-    QEVAL  = "&qeval.";
-
-    /* 检查源文本长度是否超过缓冲上限 */
-    _len=lengthn(strip(&valvar));
-    if _len>&max_rem_len then do;
-        put 'ERROR: [SUPP_LONG] 源文本超过缓冲上限。' USUBJID= IDVARVAL= _len= "max_rem_len=&max_rem_len";
-        abort cancel;
-    end;
-    _rem = strip(&valvar.);
-    if missing(_rem) then delete; /* 严禁保留空 QVAL */
-
-    _qbase = upcase(strip("&qnam."));
-    _i = 0;
-    do while (lengthn(_rem) > 0);
-        if _i = 0 then QNAM = _qbase;
-        else do;
-            _sfx = strip(put(_i, best12.));
-            /* 提前检查长度：若基名+后缀超过 8 字符，截断基名并在日志告警潜在碰撞风险 */
-            if lengthn(_qbase) + lengthn(_sfx) <= 8 then
-                QNAM = cats(_qbase, _sfx);
-            else do;
-                QNAM = cats(substr(_qbase, 1, 8 - lengthn(_sfx)), _sfx);
-                put "WARN" "ING: [SUPP_LONG] 基名过长已截尾生成 QNAM（请核查与首段或他段是否重名，如 ABCDEFG1）: " _qbase= _i= QNAM=;
-            end;
-        end;
-        if missing(QNAM) or not prxmatch('/^[A-Z_][A-Z0-9_]{0,7}$/', strip(QNAM)) then
-            put "ERR" "OR: [SUPP_LONG] 非法或为空的 QNAM: " USUBJID= IDVARVAL= QNAM=;
-
-        if lengthn(_rem) <= 200 then do;
-            QVAL = _rem;
-            _rem = "";
-        end;
-        else do;
-            /* 按空格边界断开，避免劈开单词 */
-            _pos = findc(reverse(substr(_rem, 1, 200)), " ");
-            if _pos > 0 and _pos < 200 then _cut = 200 - _pos;
-            else _cut = 200;
-            QVAL = strip(substr(_rem, 1, _cut));
-            _rem = strip(substr(_rem, _cut + 1));
-        end;
-        output;
-        _i + 1;
-    end;
-    keep STUDYID RDOMAIN USUBJID IDVAR IDVARVAL QNAM QLABEL QVAL QORIG QEVAL;
-run;
-
-/* 2. 使用独立的工作表检查六列键。_all 保留全部生成行，_dup 保留同键的第二行及以后各行。 */
-proc sort data=&out._all out=&out._chk nodupkey dupout=&out._dup;
-    by STUDYID RDOMAIN USUBJID IDVAR IDVARVAL QNAM;
-run;
-proc sql noprint;
-    select count(*) into :_ndup trimmed from &out._dup;
-quit;
-%if &_ndup > 0 %then %do;
-    %put ERROR: [SUPP_DUP] &_ndup duplicate rows. Review &out._all and &out._dup.;
-    %abort cancel;
-%end;
-data &out.;
-    set &out._chk;
-run;
-%mend;
-```
+在本机 Pinnacle 21 的 FDA 2508.1 规则下，同一 SUPPCE 父记录重复使用同一 `QNAM` 会触发 `SD0086`（Warning）。出现重复时应先核对原始记录与挂接键，避免直接去重造成信息丢失。
 
 ---
 
@@ -355,7 +248,7 @@ run;
 
 | 典型错误 / P21 提示方向 | 常见触发原因 | 处理与 cSDRG 话术 |
 | --- | --- | --- |
-| `QVAL` 缺失 / 为空 | 宽转长未过滤空值 | **真错，必改**。提交前删除所有 `missing(QVAL)` 行。 |
+| `QVAL` 缺失 / 为空 | 宽转长未过滤空值 | **真错，必改**。提交前删除所有 `QVAL` 为空的行。 |
 | 前 6 列重复 | 同一父记录同一 `QNAM` 多行（如两评价者同名） | **真错，必改**。拆分为唯一 `QNAM` 与唯一 `QLABEL`。 |
 | `QNAM` 超 8 位/数字开头/重名 | 命名不合规或缺少前缀规划 | **真错，必改**。遵循 ≤8 字符及 v3.4 2 字符域前缀。 |
 | `QLABEL` 超 40 位或拆分加了数字 | 未按 Section 4.5.3.1/4.5.3.2 执行 | **真错，必改**。超长文本拆分时 `QLABEL` 必须一致且不加数字。 |

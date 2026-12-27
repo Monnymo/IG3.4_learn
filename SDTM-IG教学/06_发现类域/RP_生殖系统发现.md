@@ -32,7 +32,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 RP Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RP` 是 **SDTMIG v3.4 Section 6.3.7.6（PDF p.305–307）** 定义的身体系统发现域，承载**男性与女性生殖系统**的**生理学与形态学发现**（生育潜能 `CHILDPOT`、研究期间是否妊娠 `PREGST`、孕产次/流产次、绝经状态/年龄、初潮年龄、避孕方式 `BCMETHOD`、Tanner 分期、末次月经日期 `LMPSTDTC` 等）。
 > - **v3.4 关键特点**：① `MO`（Morphology）正式退役（Section 6.3.6, p.285），生殖系统形态学与生理学发现统一归 `RP`；② `RP` 仅 **36 个标准变量**（身体系统域中最精简！），**不含 `RPLOC`/`RPLAT`/`RPMETHOD`/`RPSPEC`**，但**独有 `RPDUR`**（如 `BCMETHOD` 持续时长 `P3Y`）；③ **`RPLOBXFL` 与 `RPDY` 在专表中均为 `Perm`**（不同于通用表 6.3.7.1！）；④ **Assumption 2 明文划界**：避孕药与促排卵等生殖相关药物进 **`CM`**，血/尿 HCG 妊娠试验进 **`LB`**！
-> - 本文完整收录 Section 6.3.7.1 对比、**36 个标准变量逐字规范（Req 6 / Exp 4 / Perm 26；Char 29 / Num 7）**、CT 与 `RP Codetable` 摘要、4 条 Assumptions、**官方 Example 1 全量 21 行数据 + 勘误提示**、专项难点（`PGTEST` vs `LB` / `LMPSTDTC` 放结果列 / `WOCBP` / Tanner 分期）、Spec/SAS 实战、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - 本文完整收录 Section 6.3.7.1 对比、**36 个标准变量逐字规范（Req 6 / Exp 4 / Perm 26；Char 29 / Num 7）**、CT 与 `RP Codetable` 摘要、4 条 Assumptions、**官方 Example 1 全量 21 行数据 + 勘误提示**、专项难点（`PGTEST` vs `LB` / `LMPSTDTC` 放结果列 / `WOCBP` / Tanner 分期）、Spec 要点、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[RP_Variables_IG34.csv](../11_Spec模板库/RP_Variables_IG34.csv)（36 标准变量，UTF-8 BOM）。
 
 分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[UR_泌尿系统发现]]
@@ -229,7 +229,7 @@ updated: 2026-12-20
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 RP Spec 必检清单
 
@@ -237,41 +237,6 @@ updated: 2026-12-20
 - **Variables 表**：严格复制 [RP_Variables_IG34.csv](../11_Spec模板库/RP_Variables_IG34.csv)，核对 `RPLOBXFL=Perm`、`RPDY=Perm`、`RPLNKGRP` Label 带 `ID`、无 `RPLOC`/`RPLAT`/`RPMETHOD`/`RPSPEC`；
 - **CodeLists 表**：逐一核对项目锁定的 **RP Codetable**，确保每个 `RPTESTCD` 对应正确的响应码表与单位；
 - **性别逻辑约束**：在 Spec/QC 文档中明确哪些 `RPTESTCD` 仅适用于 `DM.SEX="F"`（如 `MENARAGE`/`MENOSTAT`/`MENOAGE`/`CHILDPOT`），哪些仅适用于 `M`（如男性生殖器 Tanner 分期）。
-
-### 7.2 SAS 核心派生逻辑示例
-
-```sas
-/* 先编译《06_日期时间与ISO8601》§13.2 中的 %calc_sdtm_dy。 */
-/* RAW_RP 已按研究和受试者合入 RFSTDTC，并带唯一 RPSEQ。
-   日期结果由上游核对并转为 ISO 8601，RPDTC 为本次评估时间。 */
-data rp;
-    length rpstresc $200 rpstresu $40;
-    set raw_rp;
-    call missing(rpstresc,rpstresn,rpstresu);
-    /* 1. 区分：定性结果 / 数值结果（含 0）/ 日期型结果（如末次月经 LMPSTDTC） */
-    if upcase(strip(rpstat))='NOT DONE' then do;
-        rpstat='NOT DONE';
-        call missing(rporres,rporresu);
-    end;
-    else if not missing(rporres) and missing(rpstat) then do;
-        if rptestcd in ('LMPSTDTC', 'EDLVRDTC', 'ADLVRDTC') then do;
-            /* 日期型结果放 RPORRES / RPSTRESC（ISO 8601），RPSTRESN 留空，RPDTC 仍为问诊日！ */
-            rpstresc = strip(rporres);
-            call missing(rpstresn, rpstresu);
-        end;
-        else if upcase(strip(rporres)) in ('Y' 'YES') then rpstresc = 'Y';
-        else if upcase(strip(rporres)) in ('N' 'NO')  then rpstresc = 'N';
-        else if not missing(input(rporres, ?? best32.)) then do;
-            rpstresn = input(rporres, best32.);  /* 注意：INABORTN=0 为有效值非缺失 */
-            rpstresc = strip(put(rpstresn, best32.));
-            rpstresu = rporresu;
-        end;
-        else rpstresc = upcase(strip(rporres));
-    end;
-    %calc_sdtm_dy(dtc=rpdtc,outdy=rpdy)
-    drop rfstdtc;
-run;
-```
 
 ---
 
@@ -299,7 +264,7 @@ run;
 | 硬加 `RPLOC`/`RPLAT`/`RPMETHOD`/`RPSPEC` | 误以为所有身体系统域都有相同列 | v3.4 `RP` 36 变量表不含这 4 列；优先用 `RPTESTCD`/`RPCAT` 或 `SUPPRP` 或分流 `LB`/`BS`。 |
 | `CT2002`（可扩展码表术语检查：`RPTESTCD`/响应不在 CT；具体规则号与级别以目标 P21 规则库为准） | 大小写不统一或未核对 RP Codetable | 逐字对齐项目锁定版 RP Codetable（修正 `Pre-Menopause` 等混写问题）。 |
 | 男性出现 `MENARAGE` / 女性出现男性 Tanner 分期 | 映射脚本未按 `DM.SEX` 过滤 | 增加 `DM.SEX` 跨表 QC 核查。 |
-| 把 `INABORTN=0` 当缺失跳过 | SAS 误写 `if val then` 忽略了 `0` | 必须用 `if not missing(val) then`，保证 `0` 正常写入 `RPSTRESN=0`。 |
+| 把 `INABORTN=0` 当缺失跳过 | 没有区分零次与未知次数 | 已确认次数为零时填写 `RPSTRESN=0`。 |
 | `RPDUR` 用日期差反推 | 违反 `RPDUR` 仅限 CRF 直接采集规则 | 仅在 CRF 直接采集持续时长时填写 `RPDUR`（ISO 8601 duration）。 |
 
 > **cSDRG 常用说明模板**：

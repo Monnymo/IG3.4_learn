@@ -242,7 +242,7 @@ Allred 总分 = 比例阳性分（0–5）+ 染色强度分（None=0, Weak=1, In
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 MI Spec 5 张表必检清单
 
@@ -253,68 +253,6 @@ Allred 总分 = 比例阳性分（0–5）+ 染色强度分（None=0, Weak=1, In
 | **`Methods`** | 写明 `MITESTCD`/`MITSTDTL` 映射、强度分值转换（如 `STRONG`→`3`）、Allred/H-Score 派生公式（并留空 `MIORRES`）、`MIGRPID` 编组规则、`MILOBXFL` 分组键、`MIDY` 算法。 |
 | **`CodeLists`** | `(MITSCD)`、`(MITS)`、`(MIFTSDTL)`、`(SPECTYPE)`、`(SPECCOND)`、`(LOC)`、`(LAT)`、`(DIR)`、`(METHOD)`、`(EVAL)`、`(UNIT)`。 |
 | **`ValueLevel`** | 按 `MITESTCD` + `MITSTDTL` 区分评分类型、单位（`%` vs 无单位）及 `MIRESCAT` 规则；`SUPPMI` 定义 `MISCELOC`。 |
-
-### 8.2 SAS 派生核心模板（Allred / H-Score / `MILOBXFL`）
-
-> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。
-
-```sas
-/* 1. H-Score 自动汇总派生（同一 usubjid + migrpid + mitestcd） */
-proc sql;
-    create table hscore_drv as
-    select studyid, domain, usubjid, migrpid, mirefid, mitestcd, mitest,
-           "H SCORE TOTAL SCORE" as mitstdtl length=60,
-           "" as miorres length=200,
-           sum(
-               case
-                   when r.mitstdtl = "H SCORE STAINING INTENSITY 0"  then 0 * mistresn
-                   when r.mitstdtl = "H SCORE STAINING INTENSITY 1+" then 1 * mistresn
-                   when r.mitstdtl = "H SCORE STAINING INTENSITY 2+" then 2 * mistresn
-                   when r.mitstdtl = "H SCORE STAINING INTENSITY 3+" then 3 * mistresn
-                   else 0
-               end
-           ) as _hscore,
-           mispec, mispccnd, miloc, milat, midir, mimethod,
-           visitnum, visit, midtc, midy
-    from mi_raw as r
-    where r.mitstdtl like "H SCORE STAINING INTENSITY %"
-    group by studyid, domain, usubjid, migrpid, mirefid, mitestcd, mitest,
-             mispec, mispccnd, miloc, milat, midir, mimethod, visitnum, visit, midtc, midy
-    having count(*)=4 and count(distinct r.mitstdtl)=4 and count(r.mistresn)=4
-       and sum(case when r.mitstdtl in ("H SCORE STAINING INTENSITY 0",
-            "H SCORE STAINING INTENSITY 1+","H SCORE STAINING INTENSITY 2+",
-            "H SCORE STAINING INTENSITY 3+") then 1 else 0 end)=4;
-quit;
-
-data hscore_drv;
-    length mistresc $200;
-    set hscore_drv(rename=(_hscore=mistresn));
-    mistresc = strip(put(mistresn, best.));
-    midrvfl  = "Y"; /* 本例保留总分的派生标识，原始强度分量不赋值。 */
-run;
-
-/* 2. MILOBXFL 派生（Core=Exp：RFXSTDTC 之前最后一次非缺失观测） */
-/* mi_all 含待评估行、合入的 DM.RFXSTDTC 及稳定顺序 mi_tmp_ord。 */
-data mi_lobx_pre;
-    length milobxfl $1;
-    set mi_all;
-    %calc_sdtm_dy(dtc=midtc,outdy=midy)
-    drop rfstdtc;
-    call missing(milobxfl);
-    %ig_pre(midtc,mistresc,_cand)
-run;
-proc sort data=mi_lobx_pre;
-    by studyid usubjid mitestcd mitstdtl mispec miloc milat _cand _obs_dt mi_tmp_ord;
-run;
-data mi_lobx;
-    set mi_lobx_pre;
-    by studyid usubjid mitestcd mitstdtl mispec miloc milat _cand;
-    if _cand=1 and last._cand then milobxfl='Y';
-    drop _cand _obs_dt mi_tmp_ord;
-run;
-```
 
 ---
 
@@ -335,8 +273,6 @@ run;
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 说明模板
 
 **评分的单位与派生标志**（§6.3.5.8，第 264–267 页）　在同一检项下，染色强度各分量用百分比，H-score 总分无单位。FDA 2508.1 可能在总分行提示 SD0029，不可把分量的百分号复制给总分。按 IG 示例选择附加 MIDRVFL 时，按 Findings 顺序放在标志组内，排在访视与时间变量之前。SD1075 提示需确认是否采用该变量，SD1079 则要另查列顺序。用 MITSTDTL 区分分量与总分，并在 Define 的算法中写清强度权重。
-
-
 
 ### 10.1 高频错误快速自查表
 

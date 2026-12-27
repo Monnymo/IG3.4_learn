@@ -31,7 +31,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 DV Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DV 专门记录研究过程中**实际收集到的**方案偏离/违背（Protocol Deviations & Violations），**一条偏离一行**；它**不是**分析阶段从数据推导出来的偏离，也**不是**筛选期入排失败记录。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.7（PDF 第 178–179 页）** 及 **Appendix E（p.456）** 的全部元数据、**16 个标准变量逐字规范**（突出 **v3.4 修正 `DVENDY` Label 为 `Study Day of End of Deviation Event`**）、**3 条 Assumptions**（修正引用 **Events qualifiers**）、**官方 Example 1**、**`DVTERM` vs `DVDECOD` 实务映射、Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.7（PDF 第 178–179 页）** 及 **Appendix E（p.456）** 的全部元数据、**16 个标准变量逐字规范**（突出 **v3.4 修正 `DVENDY` Label 为 `Study Day of End of Deviation Event`**）、**3 条 Assumptions**（修正引用 **Events qualifiers**）、**官方 Example 1**、**`DVTERM` vs `DVDECOD` 实务映射、Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[DV_Variables_IG34.csv](../11_Spec模板库/DV_Variables_IG34.csv)（16 标准变量 + 2 常见借用 Timing 变量 `DVDTC`/`DVDY`）。
 
 分类：事件类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DS_处置]]、[[IE_未满足入排标准]]、[[AE_不良事件]]、[[CM_合并用药]]、[[EX_暴露]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -244,7 +244,7 @@ ICH E3 要求在 CSR 中区分“重大方案偏离（Important / Major Protocol
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 DV Spec 的 5 张表必检清单
 
@@ -255,60 +255,6 @@ ICH E3 要求在 CSR 中区分“重大方案偏离（Important / Major Protocol
 | **`Methods`** | 写明数据来源渠道与去重逻辑、`DVSTDTC` 取“实际发生日”而非“发现日”、`DVDECOD`/`DVCAT`/`DVSCAT` 映射规则、`EPOCH`/`TAETORD` 关联 `SE` 口径、`DVSTDY`/`DVENDY` 公式、`DVSEQ` 排序规则。 |
 | **`CodeLists`** | 绑定 `(EPOCH)` `C99079`；为项目使用的 `DVDECOD`/`DVCAT`/`DVSCAT` 声明自定义码表（User-Defined Codelist）。 |
 | **`ValueLevel`（`SUPPDV`）** | 若生成 `SUPPDV`，逐一定义 `DVIMPFL`、`DVACTN` 等 `QNAM`/`QLABEL`（≤40 字符）/`QORIG`；`IDVAR = DVSEQ`。 |
-
-### 8.2 SAS 派生与自检模板
-
-```sas
-/* 1. 清洗原文与去重（确保 DVTERM 必填、无换行/制表符） */
-data dv_raw;
-    set raw.pd_log;
-    /* 保留实际发生的收集偏离，排除仅草稿/作废/未确认记录 */
-    if upcase(strip(status)) ne 'CONFIRMED' then delete;
-
-    dvterm=compbl(strip(translate(dvterm_raw,'   ','0D0A09'x)));
-    dvdecod = upcase(strip(dvdecod_raw));
-    dvcat   = upcase(strip(dvcat_raw));
-    dvscat  = upcase(strip(dvscat_raw));
-    /* DVSTDTC / DVENDTC 转为合法 ISO 8601（此处省略日期转换宏） */
-run;
-
-/* 2. 假设 DV 日期已标准化，EPOCH 已按 SE 匹配。DM 在研究、受试者层级唯一。 */
-proc sql;
-    create table dv_joined as
-    select a.*,b.rfstdtc from dv_raw a left join dm b
-    on a.studyid=b.studyid and a.usubjid=b.usubjid;
-quit;
-data dv_pre;
-    set dv_joined;
-    /* 3. 计算研究日 */
-if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(dvstdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-    _sdt = input(substr(strip(dvstdtc), 1, 10), ?? yymmdd10.);
-    _rf  = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_sdt) and not missing(_rf) then
-        dvstdy = _sdt - _rf + (_sdt >= _rf);
-end;
-if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(dvendtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-    _edt = input(substr(strip(dvendtc), 1, 10), ?? yymmdd10.);
-    _rf  = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_edt) and not missing(_rf) then
-        dvendy = _edt - _rf + (_edt >= _rf);
-end;
-
-    drop _sdt _edt _rf rfstdtc;
-run;
-
-/* 4. 稳定排序生成唯一 DVSEQ */
-proc sort data=dv_pre;
-    by studyid usubjid dvstdtc dvterm dvdecod;
-run;
-
-data dv;
-    set dv_pre;
-    by studyid usubjid;
-    if first.usubjid then dvseq = 0;
-    dvseq + 1;
-run;
-```
 
 ---
 
@@ -323,7 +269,7 @@ run;
 | [[EX_暴露]] | 给药剂量错误/漏服类 `DV` 应能在 `EX` 实际给药记录中得到印证（`EX` 记实给剂量，`DV` 记违规事实）。 |
 | [[CM_合并用药]] | 禁用合并用药类 `DV`（如 `PROHIBITED MEDS`）应在 `CM` 中存在对应的用药记录及重叠起止日期。 |
 | [[TA_试验臂]] / `SE` | `DV.EPOCH` 须存在于 `TA.EPOCH` 与 `(EPOCH)` 代码表，且 `DVSTDTC` 落入对应 `SE` 元素区间。 |
-| [[SUPP_补充限定]] | `SUPPDV` 中 `RDOMAIN = 'DV'`、`IDVAR = 'DVSEQ'`、`IDVARVAL = strip(put(DVSEQ, best.))`。 |
+| [[SUPP_补充限定]] | `SUPPDV` 中 `RDOMAIN = 'DV'`、`IDVAR = 'DVSEQ'`、`IDVARVAL` 取 `DVSEQ` 的字符表示。 |
 | [[RELREC_记录关系]] | `DV` 与 `DS`/`AE`/`CM`/`EX` 的记录级关联通过 `RELREC` 表达。 |
 
 ---

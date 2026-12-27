@@ -40,7 +40,7 @@ related:
 > [!summary] 定位：写 UR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `UR` 是 **SDTMIG v3.4 Section 6.3.7.8（PDF p.312–315）** 定义的身体系统发现域，承载**泌尿道（肾、输尿管、膀胱、尿道）**相关的**生理学与形态学发现**（如肾脏尺寸/体积、肾动脉/肾静脉数量、肾皮质血肿/手术损伤指示、PAH 清除率测肾血流、膀胱镜观察、尿流率/残余尿量等）。
 > - **v3.4 三大核对要点**：① `MO` 域正式退役（p.285），**泌尿系统非肿瘤形态学测量全部统一归入 `UR`**；② **标准 43 变量表中不含 `URSPEC`、`URSPCUFL`**（尿液标本常规检测应进 [[LB_实验室检查]]，切勿按旧表补列！）；③ **官方 Keys 包含 `URLOC`、`URLAT`、`URDIR`**（不含时间点变量！），而 **`URDY` 在专表中为 `Perm`**（Generic 表为 `Exp`）。
-> - 本文完整收录 **43 个标准变量逐字规范（Req 6 / Exp 5 / Perm 32；Char 36 / Num 7）**、CT 摘要（特别标注历史代码表名 `(URNSTSCD)`/`(URNSTS)`）、官方 Assumption、**2 个官方案例逐字全量数据**、Spec/SAS 实战、跨表勾稽、P21/cSDRG、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - 本文完整收录 **43 个标准变量逐字规范（Req 6 / Exp 5 / Perm 32；Char 36 / Num 7）**、CT 摘要（特别标注历史代码表名 `(URNSTSCD)`/`(URNSTS)`）、官方 Assumption、**2 个官方案例逐字全量数据**、Spec 要点、跨表勾稽、P21/cSDRG、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[UR_Variables_IG34.csv](../11_Spec模板库/UR_Variables_IG34.csv)（43 个标准变量，UTF-8 BOM）。
 
 分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]
@@ -273,7 +273,7 @@ related:
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 UR Spec 必检清单
 
@@ -283,91 +283,7 @@ related:
 4. **成对器官主键核验**：对肾脏、输尿管等成对结构，强制要求源端采集/映射 `URLAT`（`LEFT`/`RIGHT`/`BILATERAL`），避免官方 Keys 冲突。
 5. **未做记录与 `URLOBXFL`**：检查未执行时保留一行 `URSTAT="NOT DONE"` + `URREASND`；派生 `URLOBXFL` 时剔除 `URSTAT="NOT DONE"` 或空结果记录。
 
-### 7.2 核心 SAS 派生逻辑示例（示意片段）
-
-```sas
-/* 先编译《06_日期时间与ISO8601》§13.2 中的 %calc_sdtm_dy、%ig_time 和 %ig_pre。 */
-/* 步骤 1：清洗原始泌尿影像/功能数据并标准化单位（例：cm -> mm） */
-data work.ur_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40
-           URTESTCD $8 URTEST $40 URORRES $200 URORRESU $40
-           URSTRESC $200 URSTRESU $40 URSTAT $8 URREASND $200
-           URLOC $40 URLAT $20 URDIR $20 URMETHOD $40
-           URDTC $40 URLOBXFL $1;
-    set work.raw_ur;
-    _source_order=_n_; /* 同刻并列前先核实源行顺序 */
-
-    STUDYID = strip(study_id);
-    DOMAIN  = "UR";
-    USUBJID = catx("-", STUDYID, strip(site_id), strip(subj_id));
-
-    /* 标准化单位换算：仅针对数值型长度 cm -> mm */
-    if upcase(strip(URTESTCD)) = "LENGTH" and lowcase(strip(URORRESU)) = "cm"
-       and not missing(input(URORRES, ?? best32.)) then do;
-        URSTRESN = round(input(URORRES, best32.) * 10, 0.01);
-        URSTRESC = strip(put(URSTRESN, best32.));
-        URSTRESU = "mm";
-    end;
-    else if not missing(input(URORRES, ?? best32.)) then do;
-        URSTRESN = input(URORRES, best32.);
-        URSTRESC = strip(URORRES);
-        URSTRESU = strip(URORRESU);
-    end;
-    else do;
-        /* 定性结果（如 Y/N/NORMAL）仅存字符型 */
-        URSTRESN = .;
-        URSTRESC = upcase(strip(URORRES));
-        URSTRESU = "";
-    end;
-
-    /* 未执行记录清理结果字段 */
-    if upcase(strip(URSTAT)) = "NOT DONE" then do;
-        call missing(URORRES, URORRESU, URSTRESC, URSTRESN, URSTRESU);
-    end;
-run;
-
-/* 步骤 2：关联 DM 计算 URDY（无第 0 天）及暴露前末次标志 URLOBXFL */
-proc sql;
-    create table work.ur_dm as
-    select a.*, b.RFSTDTC, b.RFXSTDTC
-    from work.ur_prep as a
-    left join sdtm.dm as b
-      on a.STUDYID = b.STUDYID and a.USUBJID = b.USUBJID;
-quit;
-
-data work.ur_flag;
-    set work.ur_dm;
-    %calc_sdtm_dy(dtc=urdtc,outdy=urdy)
-    %ig_pre(urdtc,urstresc,_pre_exp)
-run;
-
-proc sort data=work.ur_flag;
-    by STUDYID USUBJID URTESTCD URLOC URLAT URDIR URMETHOD _pre_exp _obs_dt VISITNUM _source_order;
-run;
-
-data work.ur_lobx;
-    set work.ur_flag;
-    by STUDYID USUBJID URTESTCD URLOC URLAT URDIR URMETHOD _pre_exp;
-    if _pre_exp = 1 and last._pre_exp then URLOBXFL = "Y";
-    else URLOBXFL = "";
-run;
-
-/* 步骤 3：按官方 Keys 排序并生成受试者内唯一 URSEQ */
-proc sort data=work.ur_lobx;
-    by STUDYID USUBJID VISITNUM URTESTCD URLOC URLAT URDIR URMETHOD URDTC;
-run;
-
-data sdtm.ur(label="Urinary System Findings");
-    set work.ur_lobx;
-    by STUDYID USUBJID;
-    if first.USUBJID then URSEQ = 1;
-    else URSEQ + 1;
-    drop RFSTDTC RFXSTDTC _obs_dt _pre_exp _source_order study_id site_id subj_id;
-run;
-```
-
-> [!note] 提示
-> 上述 `URLOBXFL` 逻辑为示意骨架；实际项目须按 SAP/SDTMIG 4.4 处理“仅日期 vs 含时间部分日期”的暴露前比较规则。
+> 确定 `URLOBXFL` 前先核对观测和首次暴露的时间精度。同日缺少时刻时，须另有证据确认先后。
 
 ---
 

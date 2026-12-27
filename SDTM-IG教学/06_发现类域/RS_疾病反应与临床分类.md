@@ -29,7 +29,7 @@ updated: 2026-12-20
 > - RS 装的是“**判断 / 分类**”而不是“**原始测量**”：它归属 QRS（Section 6.3.9），在 SDTMIG v3.4 中**共享一套 46 变量规范表，但拆分为两个独立用例与假设子章节**：
 >   1. **6.3.9.3.1 Disease Response Use Case（疾病反应）**：如 RECIST 1.1、iRECIST、Lugano、RANO 等肿瘤疗效评价（输出 `CR`/`PR`/`SD`/`PD`/`NE`）。
 >   2. **6.3.9.3.2 Clinical Classifications Use Case（临床分类）**：如 ECOG、NYHA、Child-Pugh、GCS NINDS VERSION 等已发表临床分类工具（输出序数等级/分值）。
-> - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.3（PDF 第 318、329–339 页）** 的全部元数据、**46 个标准变量逐字规范**（含 **v3.4 新增 `RSMETHOD`**）、**两个用例的 Assumptions 核心差异（尤其 `RSEVAL`/`RSEVALID` 禁用边界！）**、**4 个官方案例**、**Spec/SAS 实战与 P21/cSDRG 指南**。
+> - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.3（PDF 第 318、329–339 页）** 的全部元数据、**46 个标准变量逐字规范**（含 **v3.4 新增 `RSMETHOD`**）、**两个用例的 Assumptions 核心差异（尤其 `RSEVAL`/`RSEVALID` 禁用边界！）**、**4 个官方案例**、**Spec 要点与 P21/cSDRG 指南**。
 > - 配套受控术语库：[[CT_肿瘤与疗效_TU_TR_RS]]（收录 `ONCRSCAT`、`ONCRTSCD`、`ONCRTS`、`ONCRSR`、`CCCAT`、`QRSMTHOD`、`MEDEVAL` 等 NCI EVS 编码）。
 > - Excel 可直接导入的 Spec 模板：[RS_Variables_IG34.csv](../11_Spec模板库/RS_Variables_IG34.csv)（46 标准变量）｜ [TU_TR_RS_CodeLists_IG34.csv](../11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv)。
 
@@ -206,7 +206,7 @@ updated: 2026-12-20
 
 ---
 
-## 6. Spec / SAS 实战示例
+## 6. Spec 示例
 
 ### 6.1 典型数据集示例（`rs.xpt`：RECIST 1.1 研究者 vs BICR + `RSMETHOD`）
 
@@ -218,40 +218,6 @@ updated: 2026-12-20
 | ABC-001-001 | 4 | A2_BICR | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PR | PR | ACE IMAGING | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y | 40 | WEEK 6 | 2024-04-12 | 43 |
 | ABC-001-001 | 5 | | NEWLPROG | New Lesion Progression | RECIST 1.1 | CT SCAN | UNEQUIVOCAL | UNEQUIVOCAL | | INVESTIGATOR | | | 60 | WEEK 12 | 2024-05-24 | 85 |
 | ABC-001-001 | 6 | A3 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PD | PD | | INVESTIGATOR | | | 60 | WEEK 12 | 2024-05-24 | 85 |
-
-### 6.2 SAS 核心映射代码骨架（兼顾两个用例与 `SYMPTDTR` 特例）
-
-> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`。输入按研究和受试者合入 DM.RFSTDTC。
-
-```sas
-/* 目的：合并肿瘤疗效与临床分类并执行关键边界控制 */
-data work.rs_onco;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 RSLNKGRP $40 RSTESTCD $8 RSTEST $40
-           RSCAT $60 RSMETHOD $40 RSORRES RSSTRESC $200 RSNAM $100
-           RSEVAL RSEVALID $40 RSACPTFL $1 VISIT $40 RSDTC $40 RSSTAT $8 RSORRESU RSSTRESU $40;
-    set raw_rs_onco;
-    %calc_sdtm_dy(dtc=rsdtc,outdy=rsdy)
-    drop rfstdtc; /* source 为原始评估来源，INV 表示研究者 */
-    /* 输入表须含 STUDYID，保留源研究编号。 */
-    DOMAIN  = "RS";
-    /* 1. 症状性恶化特例：保留症状文本，标准结果置 PD */
-    if upcase(strip(rsstat))='NOT DONE' then do;
-        if cmiss(rsorres,rsstresc,rsstresn)<3 then put 'WARNING: 未做与结果冲突。' usubjid= rstestcd=;
-        call missing(rsorres,rsorresu,rsstresc,rsstresn,rsstresu);
-    end;
-    else if upcase(rstestcd) = "SYMPTDTR" and not missing(rsorres) then do;
-        rscat    = "PROTOCOL DEFINED RESPONSE CRITERIA";
-        rsstresc = "PD";
-    end;
-    else do;
-        rsstresc = upcase(strip(rsorres));
-    end;
-    /* 2. 含独立评审数据时，研究者行 RSEVAL 必须显式填 INVESTIGATOR */
-    if missing(rseval) and upcase(source) = "INV" then rseval = "INVESTIGATOR";
-    /* 3. RSACPTFL 仅透传独立评审方值，严禁申办方自行派生 */
-    /* 4. 临床分类记录（另一数据流）严禁填充 RSEVAL / RSEVALID！ */
-run;
-```
 
 ---
 

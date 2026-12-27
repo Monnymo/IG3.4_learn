@@ -35,7 +35,7 @@ related:
 
 > [!summary] 定位：写 AE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - AE 记录“受试者接受药物/器械后发生的、不一定是治疗引起的任何不良医学事件”，是安全性分析地基，也是监管审阅者最先打开的域。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.1（PDF 第 133–142 页）** 及 **Appendix E（p.455）** 的全部元数据、**60 个标准变量逐字规范**（含完整 MedDRA 12 个层级成对变量 + **v3.4 新增 7 个器械/干预变量**）、**12 条 Assumptions**（删除旧 2e、新增 Assumption 6）、**6 个官方 Examples**（含新增 Ex5–6）、**Spec/SAS 派生实战与 P21 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.2.1（PDF 第 133–142 页）** 及 **Appendix E（p.455）** 的全部元数据、**60 个标准变量逐字规范**（含完整 MedDRA 12 个层级成对变量 + **v3.4 新增 7 个器械/干预变量**）、**12 条 Assumptions**（删除旧 2e、新增 Assumption 6）、**6 个官方 Examples**（含新增 Ex5–6）、**Spec 要点与 P21 核查对照**。
 > - 完整官方受控术语表见配套文档：[[CT_事件类_AE与DS受控术语]]（含 `AESEV` `C66769`、`OUT` `C66768`、`ACN` `C66767`、`DEACNDEV` `C111110`、`NY` `C66742` 子集等）。
 > - Excel 可直接复制粘贴的 Spec 模板：[AE_Variables_IG34.csv](../11_Spec模板库/AE_Variables_IG34.csv)（60 标准变量 + 3 常见借用/额外变量）｜ [AE_DS_CodeLists_IG34.csv](../11_Spec模板库/AE_DS_CodeLists_IG34.csv)。
 
@@ -210,7 +210,7 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 
 ### 4.2 `SUPPAE` 常用 `QNAM` / `QLABEL` 清单
 
-`SUPPAE` 关联键：`RDOMAIN = "AE"`、`USUBJID`、`IDVAR = "AESEQ"`、`IDVARVAL = strip(put(AESEQ, best.))`。
+`SUPPAE` 关联键：`RDOMAIN = "AE"`、`USUBJID`、`IDVAR = "AESEQ"`、`IDVARVAL` 取 `AESEQ` 的字符表示。
 
 | `QNAM`（≤8 字符） | `QLABEL`（≤40 字符） | `QVAL` 取值 / 说明 | `QORIG` | 依据与提示 |
 |---|---|---|---|---|
@@ -317,7 +317,7 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 AE Spec 的 5 张表必检清单
 
@@ -328,47 +328,6 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 | **`Methods`** | 写明**事件合并/拆分口径**、**MedDRA 名称与版本**、**`AEBODSYS` 是否取 Primary SOC**、**`AESER` 与各 `AES*` 派生关系**、**`EPOCH`/`TAETORD` 按开始日规则与同日假设**、**`AESTDY`/`AEENDY` 算法**。 |
 | **`CodeLists`** | 绑定 `(AESEV)`、`OUT`、`ACN`、`(DEACNDEV)`（如用器械）、`(NY)`、`(LOC)`、`(EPOCH)`、`(STENRF)` 及 external codelist（MedDRA、CTCAE）；明确 **`AEREL` 词表**。 |
 | **`ValueLevel`（`SUPPAE`）** | 如有 `AESOSP` 等补充限定词，逐项定义 `QNAM`、`QLABEL`、`QORIG` 及 `IDVAR = AESEQ`。 |
-
-### 8.2 SAS 核心派生与质控参考模板
-
-```sas
-/* raw_ae 已按研究和受试者合入 RFSTDTC。本例源表包含列出的严重性标志，按实际采集列调整数组。 */
-data ae_qc;
-set raw_ae;
-/* 1. 研究日计算（相对 DM.RFSTDTC，严格无第 0 天，部分日期留空） */
-call missing(aestdy,aeendy);
-if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(aestdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-    _s = input(substr(strip(aestdtc), 1, 10), ?? yymmdd10.);
-    _r = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_s) and not missing(_r) then aestdy = _s - _r + (_s >= _r);
-end;
-if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(aeendtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
-    _e = input(substr(strip(aeendtc), 1, 10), ?? yymmdd10.);
-    _r = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-    if not missing(_e) and not missing(_r) then aeendy = _e - _r + (_e >= _r);
-end;
-
-/* 2. SAE 与结局逻辑自检（提交前 QC 必跑） */
-array criteria[*] $ aesdth aeslife aeshosp aesdisab aescong aesmie aescan aesod aesintv;
-_has_y=0;
-do _j=1 to dim(criteria);
-    if criteria[_j]='Y' then _has_y=1;
-    else if criteria[_j] not in ('N',' ') then
-        put 'ERROR: 非法严重性标志。' usubjid= aeseq= criteria[_j]=;
-end;
-if aeser='Y' and not _has_y then put 'ERROR: SAE 缺肯定分项。' usubjid= aeseq=;
-if aeser='N' and (_has_y or aeunant='Y') then
-    put 'ERROR: 非严重事件与肯定分项或 AEUNANT 冲突。' usubjid= aeseq=;
-drop _j _has_y _s _e _r;
-/* 结局 FATAL 与 AESDTH 一致性 */
-if aeout = 'FATAL' and aesdth ne 'Y' then
-    put "WARN" "ING: [死亡检查] AEOUT=FATAL 但 AESDTH ne Y: " usubjid= aeseq=;
-
-/* 3. 持续中事件相对时间标记：AEENDTC 空时应有 AEENRF 或 AEENRTPT */
-if missing(aeendtc) and missing(aeenrf) and missing(aeenrtpt) then
-    put "WARN" "ING: [持续检查] AEENDTC/AEENRF/AEENRTPT 同时为空: " usubjid= aeseq=;
-run;
-```
 
 ---
 
@@ -406,7 +365,7 @@ run;
 | **日期** | 部分日期强行补 `01`；`AESTDY` 出现 `0`；持续中强填数据截止日 | 保持部分 ISO 8601；无第 0 天；持续中留空 `AEENDTC` + 填 `AEENRF='AFTER'` |
 | **CT** | `AEACN='DRUG STOPPED'`；`AEOUT='SEQUELLAE'`；`AEREL` 中英混用 | 改用 `DRUG WITHDRAWN`、`SEQUELAE`（单 L）、全研究统一 `AEREL` |
 | **动作分工** | 把器械操作或揭盲塞进 `AEACN`；或自造 `AEACT` | 试验药→`AEACN`；器械→`AEACNDEV`；其他→`AEACNOTH` |
-| **死亡** | `AEOUT='FATAL'` 但 `AESDTH ne 'Y'`，或死亡日期与 DS/DM 矛盾 | 三域对齐，并在 cSDRG 说明信息收集日 vs 发生日差异 |
+| **死亡** | `AEOUT='FATAL'` 但 `AESDTH ≠ 'Y'`，或死亡日期与 DS/DM 矛盾 | 三域对齐，并在 cSDRG 说明信息收集日 vs 发生日差异 |
 | **MedDRA** | 混同 `AEBODSYS` 与 `AESOC`；Define 漏写或写错 MedDRA 版本 | 核对主 SOC 与分析 SOC；external codelist 版本与数据一致 |
 | **器械** | 器械研究漏 `SPDEVID` 或 `DI` 中找不到对应值 | 两处 `SPDEVID` 严格一致 |
 

@@ -31,7 +31,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 SV Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **v3.4 重大扩展**：SV 在 SDTMIG v3.4 中**同时承载每个受试者的实际访视与计划访视（含未发生的计划访视）**，以及**方案中未正式命名为“访视”但收集了数据的受试者接触**（如电话/视频随访、临时安全性评估等）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 5.5（PDF 第 86–91 页）** 及 Appendix E（p.455）的全部元数据、**16 个标准变量逐字规范**、**3 个官方 CT 绑定与 `CNTMODE`（`C171445`）2026-09-25 版的 9 个预置值**、**16 条 Assumptions**、**官方 Example 1 全量三表（`TV` 8 行 + `DS` 6 行 + `SV` 15 行）**、**Spec/SAS 派生实战与 P21 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.5（PDF 第 86–91 页）** 及 Appendix E（p.455）的全部元数据、**16 个标准变量逐字规范**、**3 个官方 CT 绑定与 `CNTMODE`（`C171445`）2026-09-25 版的 9 个预置值**、**16 条 Assumptions**、**官方 Example 1 全量三表（`TV` 8 行 + `DS` 6 行 + `SV` 15 行）**、**Spec 要点与 P21 核查对照**。
 > - **v3.4 新增 5 变量**：`SVPRESP`、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI`；同时 `SVUPDES` Role 变为 **`Record Qualifier`**。
 > - Excel 可直接复制粘贴的 Spec 模板：[SV_Variables_IG34.csv](../11_Spec模板库/SV_Variables_IG34.csv)（16 标准变量 + 9 允许/谨慎追加变量）｜ [SV_CodeLists_IG34.csv](../11_Spec模板库/SV_CodeLists_IG34.csv)（`DOMAIN`、`NY`、`CNTMODE` 的 9 个预置值（2026-09-25 版）与 `SVREASOC` 示例约束）。
 
@@ -278,7 +278,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 SV Spec 的 5 张表必检清单
 
@@ -289,127 +289,6 @@ updated: 2026-12-20
 | **`Methods`** | 写明 `SVSTDTC`/`SVENDTC` 汇总源域清单与 **Screening 排除知情前日期**规则、计划行生成口径（退出前未发生 vs 退出后不建行）、计划外 `VISITNUM` 小数编号规则、多接触方式处理规则、以及 `SVEPCHGI` 判定标准。 |
 | **`CodeLists`** | `DOMAIN` 固定 `SV`；`NY`（`C66742`）在 `SVPRESP` 声明仅含 `Y` 子集；`SVCNTMOD` 绑定 `CNTMODE`（`C171445`，Extensible=Yes，用 `TELEPHONE CALL`）；`SVREASOC` 标自由文本。 |
 | **`ValueLevel`** | 若将多种接触方式或额外说明放入 `SUPPSV`，定义 `QNAM`/`QLABEL` 并设 `IDVAR = "VISITNUM"`。 |
-
-### 8.2 SAS 派生与边界校验模板
-
-> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
-
-```sas
-/* 1. all_visit_events 含 STUDYID、USUBJID、VISITNUM 和字符 evdt。
-   本例按本地日历日排除知情前记录。要求 DM 每个研究、受试者唯一。 */
-proc sql;
-    create table sv_events as
-    select a.studyid,a.usubjid,a.visitnum,a.evdt,b.rficdtc
-    from all_visit_events a left join dm(keep=studyid usubjid rficdtc) b
-    on a.studyid=b.studyid and a.usubjid=b.usubjid
-    where not missing(a.evdt);
-quit;
-data sv_ok sv_date_review;
-    set sv_events;
-    %ig_time(evdt,_ev)
-    %ig_time(rficdtc,_ic)
-    if missing(_ev_dt) or (visitnum=1 and missing(_ic_day)) then output sv_date_review;
-    else if visitnum ne 1 or _ev_day >= _ic_day then output sv_ok;
-run;
-/* 筛选访视在本例固定为 VISITNUM=1。待核记录可能影响极值，须先解决。 */
-data _null_;
-    if n_review>0 then do;
-        put 'ERROR: 请先复核 sv_date_review。' n_review=;
-        abort cancel;
-    end;
-    stop;
-    set sv_date_review nobs=n_review;
-run;
-proc sort data=sv_ok; by studyid usubjid visitnum _ev_dt; run;
-data sv_dates(keep=studyid usubjid visitnum _min_dt _max_dt);
-    length _min_dt _max_dt $40;
-    set sv_ok;
-    by studyid usubjid visitnum;
-    retain _min_dt _z _precision _mixed;
-    if first.visitnum then do;
-        _min_dt=evdt; _z=_ev_zone; _precision=_ev_step; _mixed=0;
-    end;
-    if _z ne _ev_zone or _precision ne _ev_step then _mixed=1;
-    if last.visitnum then do;
-        if _mixed then do;
-            put 'ERROR: 访视时间基准或精度混用，暂不汇总。' studyid= usubjid= visitnum=;
-            abort cancel;
-        end;
-        else do; _max_dt=evdt; output; end;
-    end;
-run;
-/* 先处理 sv_date_review 和混合时间错误，重新汇总。部分日期不作为知情前记录删除。 */
-proc sort data=dm out=work.sv_dm; by studyid usubjid; run;
-
-/* 2. 先按 STUDYID+USUBJID+VISITNUM 显式合入 sv_dates 与 dm，再依据发生证据判定 SVOCCUR */
-proc sort data=sv_base;  by studyid usubjid visitnum; run;
-proc sort data=sv_dates; by studyid usubjid visitnum; run;
-
-data sv_visit;
-    merge sv_base(in=a)
-          sv_dates(keep=studyid usubjid visitnum _min_dt _max_dt);
-    by studyid usubjid visitnum;
-    if a;
-run;
-
-data sv_final;
-    length svstdtc svendtc $40 _ev_occur $1 _rfp_dt _stdt _endt _rfdt 8;
-    merge sv_visit(in=a)
-          work.sv_dm(keep=studyid usubjid rfstdtc rfpendtc);
-    by studyid usubjid;
-    if a;
-
-    if _is_unplanned = 1 then do;
-        call missing(svpresp, svoccur, visitdy, svreasoc);
-        svstdtc = coalescec(svstdtc, _min_dt);
-        svendtc = coalescec(svendtc, _max_dt, svstdtc);
-    end;
-    else do;
-        svpresp = 'Y';
-        /* _ev_occur 来自采集到的访视发生状态/接触证据（而非单纯看 svstdtc 是否为空） */
-        if upcase(_ev_occur) = 'Y' then do;
-            svoccur = 'Y';
-            svstdtc = coalescec(svstdtc, _min_dt);
-            svendtc = coalescec(svendtc, _max_dt, svstdtc);
-            call missing(svreasoc, svupdes);
-            /* 已确认发生但暂缺日期的电话访视仍保持 SVOCCUR='Y'，日期留空待核查 */
-        end;
-        else if upcase(_ev_occur) = 'N' then do;
-            svoccur = 'N';
-            call missing(svstdtc, svendtc, svstdy, svendy, svupdes);
-            /* 退出/筛败/死亡之后的未来计划访视删除（Assumption 3 & 16） */
-            if not missing(visit_target_dt) and index(strip(rfpendtc), '/') = 0
-               and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfpendtc)) then do;
-                _rfp_dt = input(substr(strip(rfpendtc), 1, 10), ?? yymmdd10.);
-                if not missing(_rfp_dt) and visit_target_dt > _rfp_dt then delete;
-            end;
-        end;
-        else do;
-            /* 既无发生证据也无明确未发生证据：待数据澄清，严禁自动写成 'N' */
-            call missing(svoccur);
-        end;
-    end;
-
-    /* 派生实际研究日（无第 0 天；整串校验拒绝区间、脏字符、部分或非法日历日期） */
-    if index(strip(rfstdtc), '/') = 0
-       and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_rfdt) then do;
-            if index(strip(svstdtc), '/') = 0
-               and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(svstdtc)) then do;
-                _stdt = input(substr(strip(svstdtc), 1, 10), ?? yymmdd10.);
-                if not missing(_stdt) then svstdy = _stdt - _rfdt + (_stdt >= _rfdt);
-            end;
-            if index(strip(svendtc), '/') = 0
-               and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(svendtc)) then do;
-                _endt = input(substr(strip(svendtc), 1, 10), ?? yymmdd10.);
-                if not missing(_endt) then svendy = _endt - _rfdt + (_endt >= _rfdt);
-            end;
-        end;
-    end;
-    drop _is_unplanned _ev_occur _min_dt _max_dt _rfp_dt visit_target_dt _rfdt _stdt _endt;
-run;
-```
 
 ---
 
@@ -423,7 +302,7 @@ run;
 | **[[DS_处置]]** | 最终处置事件（筛败/退出/死亡）之后的计划访视**不得**出现于 SV；处置前的 `SVOCCUR = "N"` 原因（`SVREASOC`）与 `DS` 背景相符。 |
 | **[[LB_实验室检查]] / [[VS_生命体征]] / [[EG_心电图检查]] / [[PE_体格检查]] / [[QS_问卷]]** | 各域中出现的非空 `VISITNUM`（含计划外小数编号）都必须在 `SV` 中找到对应行（且 `SVOCCUR` 不得为 `N`），`VISIT` 名称保持一致。 |
 | **[[EX_暴露]]** | 给药常发生于特定访视，EX 记录暴露剂量明细，SV 记录访视时间与接触方式。 |
-| **[[CO_评论]] / [[SUPP_补充限定]]** | 均可用 `RDOMAIN = "SV"`、`IDVAR = "VISITNUM"`、`IDVARVAL = put(visitnum, best.)` 挂接。 |
+| **[[CO_评论]] / [[SUPP_补充限定]]** | 均可用 `RDOMAIN = "SV"`、`IDVAR = "VISITNUM"`、`IDVARVAL` 取 `VISITNUM` 的字符表示 挂接。 |
 | **[[RELREC_记录关系]]** | 一般不需要（通过 `VISITNUM` 即可关联）。 |
 
 ---

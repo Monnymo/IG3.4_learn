@@ -32,7 +32,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 OE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `OE` 是 **SDTMIG v3.4 Section 6.3.7.5（PDF p.298–305）** 定义的身体系统发现域，承载测量**眼部健康与视觉状态**的检查与发现（视力、眼压、裂隙灯、眼底、OCT、角膜/晶状体/虹膜/黄斑检查、眼部舒适度等）。
 > - **v3.4 关键变化**：① `MO`（Morphology）域在 SDTMIG v3.4 正式退役（Section 6.3.6, p.285），**眼部形态学 + 生理学发现统一归入 `OE`**；② **`--CLSIG` 已晋升为 Findings 通用标准变量**（Section 4.5.5, Appendix E p.454/456），因此 **`OECLSIG` 直接放在 `oe.xpt` 主表**（IG Ex1–Ex3），不再误放 `SUPPOE`；③ 移除各域独立 `Domain Version` 编号（Appendix E, p.453）。
-> - 本文完整收录 Section 6.3.7.1 通用规范对照、**52 个标准变量逐字规范（Req 6 / Exp 12 / Perm 34；Char 42 / Num 10）+ 1 个常用主表追加变量 `OECLSIG`**、CT 摘要、3 条 Assumptions、**4 个官方案例全量数据（含 `suppoe`/`pr`/`di`/`relrec`/`ae` 联表与原文笔误提示）**、Spec/SAS 实战、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - 本文完整收录 Section 6.3.7.1 通用规范对照、**52 个标准变量逐字规范（Req 6 / Exp 12 / Perm 34；Char 42 / Num 10）+ 1 个常用主表追加变量 `OECLSIG`**、CT 摘要、3 条 Assumptions、**4 个官方案例全量数据（含 `suppoe`/`pr`/`di`/`relrec`/`ae` 联表与原文笔误提示）**、Spec 要点、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[OE_Variables_IG34.csv](../11_Spec模板库/OE_Variables_IG34.csv)（52 标准变量 + 1 追加 `OECLSIG`，UTF-8 BOM）。
 
 分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[RE_呼吸系统发现]]、[[RP_生殖系统发现]]、[[UR_泌尿系统发现]]
@@ -358,7 +358,7 @@ updated: 2026-12-20
 
 ---
 
-## 7. Spec 撰写与 SAS 编程派生实战手册
+## 7. Spec 撰写要点
 
 ### 7.1 编写 OE Spec 必检清单
 
@@ -366,71 +366,6 @@ updated: 2026-12-20
 - **Variables 表**：严格复制 [OE_Variables_IG34.csv](../11_Spec模板库/OE_Variables_IG34.csv)，核对 12 个 `Exp` 变量（尤其是 `OEORRESU`、`OESTRESN`、`OESTRESU`、`OELOC`、`OELAT`、`OEMETHOD`、`OEDY`）与主表 `OECLSIG`；
 - **CodeLists 表**：`(OEFOCUS)` 设为封闭（仅 `OD`/`OS`/`OU`），逐字核对 `(OETESTCD)`/`(OETEST)`、`(LOC)`、`(LAT)`、`(DIR)`、`(METHOD)`、`(UNIT)`；
 - **VLM 设计**：按 `OETESTCD` 区分定量（如 `NUMLCOR`/`IOP`/`THICK`/`CUPDISC`，必填 `OESTRESN`/`OESTRESU`）与定性（如 `LENSSTAT`/`EDEMA`/`INTP`，`OESTRESN` 留空）。
-
-### 7.2 SAS 核心派生逻辑示例
-
-```sas
-/* 先编译《06_日期时间与ISO8601》§13.2 的 %ig_time 和 %ig_pre。
-   输入已合入 DM.RFXSTDTC，并已分配稳定的 OESEQ。请先完成结果标准化。 */
-data oe_pre;
-    length focid $40 oelat oedir $40 oelobxfl $1;
-    set raw_oe;
-    call missing(oedy);
-    /* 1. FOCID 与 OELAT 联动校验及标准化 */
-    select (upcase(strip(raw_eye)));
-        when ('OD', 'RIGHT', 'R', 'RE') do; focid = 'OD'; oelat = 'RIGHT';     end;
-        when ('OS', 'LEFT',  'L', 'LE') do; focid = 'OS'; oelat = 'LEFT';      end;
-        when ('OU', 'BOTH',  'BILATERAL') do; focid = 'OU'; oelat = 'BILATERAL'; end;
-        otherwise;
-    end;
-
-    /* 2. 多方位拆分（OEDIR='MULTIPLE' -> 写 SUPPOE OEDIR1/OEDIR2） */
-    if countw(raw_dir, ',') > 1 then do;
-        oedir = 'MULTIPLE';
-        /* 下方按最终 OESEQ 输出每个方位。 */
-    end;
-    else oedir = upcase(strip(raw_dir));
-
-    /* 3. 派生研究日 OEDY（OE 中为 Exp，无第 0 天） */
-    if index(strip(oedtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(oedtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _oedt = input(substr(strip(oedtc), 1, 10), ?? e8601da.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? e8601da.);
-        if n(_oedt, _rfdt) = 2 then oedy = _oedt - _rfdt + (_oedt >= _rfdt);
-    end;
-    call missing(oelobxfl);
-    %ig_pre(oedtc,oestresc,_pre)
-    drop _oedt _rfdt;
-run;
-
-/* 暴露前末次非缺失结果。保留所有行，按实际时间排序，同刻按预定顺序决胜。 */
-proc sort data=oe_pre;
-    by studyid usubjid focid oetestcd oetstdtl oeloc oelat oemethod oeeval _pre _obs_dt oetptnum oerepnum oeseq;
-run;
-data oe_final;
-    set oe_pre;
-    by studyid usubjid focid oetestcd oetstdtl oeloc oelat oemethod oeeval _pre;
-    if _pre=1 and last._pre then oelobxfl='Y';
-    drop _pre _obs_dt;
-run;
-
-/* 示例假定 raw_dir 是 CRF 采集的逗号分隔方位，单项已核对术语。 */
-data suppoe(keep=studyid rdomain usubjid idvar idvarval qnam qlabel qval qorig qeval);
-    length rdomain $2 idvar qnam $8 idvarval $20 qlabel qeval $40 qval $200 qorig $20;
-    set oe_final;
-    if oedir='MULTIPLE';
-    rdomain='OE';
-    idvar='OESEQ';
-    idvarval=strip(put(oeseq,best32.));
-    qorig='Collected';
-    qeval='';
-    do _i=1 to countw(raw_dir,',');
-        qval=upcase(strip(scan(raw_dir,_i,',')));
-        qnam=cats('OEDIR',_i);
-        qlabel=catx(' ','Directionality',_i);
-        if not missing(qval) then output;
-    end;
-run;
-```
 
 ---
 

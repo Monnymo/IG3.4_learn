@@ -30,7 +30,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 SE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SE 是**受试者级时间骨架**：按实际时间顺序记录每个受试者走过了哪些 Element（元素）以及每个 Element 的精确起止日期时间，把 [[TA_试验臂]]/[[TE_试验元素]] 定义的“计划路径”落到每个个体身上，并**直接决定 [[DM_人口学]] 的 `ACTARMCD`/`ACTARM`**。
-> - 本文档完整收录 **SDTMIG v3.4 Section 5.3（PDF 第 79–84 页）** 及 Appendix E（p.455）的全部元数据、**13 个标准变量逐字规范**、**11 条 Assumptions**、**官方 2 个跨表联动 Examples（SE + DM，含原文 `BIRTHDTC` 笔误修正）**、**Spec/SAS 派生实战与 P21 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.3（PDF 第 79–84 页）** 及 Appendix E（p.455）的全部元数据、**13 个标准变量逐字规范**、**11 条 Assumptions**、**官方 2 个跨表联动 Examples（SE + DM，含原文 `BIRTHDTC` 笔误修正）**、**Spec 要点与 P21 核查对照**。
 > - **v3.4 核心更新**：新增 **`SESTDY`** 与 **`SEENDY`** 两个研究日派生变量（Timing / Perm），可直接与全库 `--DY` 对齐比较。
 > - Excel 可直接复制粘贴的 Spec 模板：[SE_Variables_IG34.csv](../11_Spec模板库/SE_Variables_IG34.csv)（13 标准变量 + 3 允许追加 Identifier + 1 条件允许 `SEDUR`）｜ `EPOCH` 受控术语全表见 [[CT_通用_基础受控术语]]（`C99079`）。
 
@@ -278,7 +278,7 @@ SE 自身不引入专属复杂码表，仅依赖 2 个标准代码表及 [[TE_�
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 SE Spec 的 5 张表必检清单
 
@@ -300,75 +300,7 @@ SE 自身不引入专属复杂码表，仅依赖 2 个标准代码表及 [[TE_�
 | `TAETORD` / `EPOCH` | 与 `DM.ARMCD` + `ETCD`（按顺序）匹配 `TA`；若 `ETCD = "UNPLAN"` 或顺序/归属偏离计划臂，清空 `TAETORD`，`EPOCH` 按申办方规则赋值并记入 Define。 | 误把 `SESEQ` 当成 `TAETORD` 填给乱序或 `UNPLAN` 记录。 |
 | `SESTDY` / `SEENDY` | 与 `DM.RFSTDTC` 计算整数研究日（无第 0 天）；部分日期或 `RFSTDTC` 为空时留空。 | 忘掉 v3.4 新增了这两个变量，或参考日当天算成 `0`。 |
 
-**SAS 派生与无缝隙校验模板**：
-
-> **实跑核查**　本例 `se_raw` 要求预先核实 EPOCH。按实际阶段映射，不能以 ELEMENT 名称直接替代。终末 SEENDTC 超过 DM.RFPENDTC 时应回查双方数据，不得直接截短。
-
-```sas
-/* 1. 按受试者与实际开始日期时间排序，派生 SESEQ（严格时间顺序） */
-proc sort data=se_raw out=se_sorted;
-    by usubjid sestdtc _tie_order; /* _tie_order 用于解决同日同秒转换的先后 */
-run;
-
-/* 2. 使用反向排序滞后法，用下一行的 SESTDTC 回写当前行的 SEENDTC（保证无缝隙） */
-data se_nogap;
-    set se_sorted;
-    by usubjid;
-    if first.usubjid then seseq = 0;
-    seseq + 1;
-run;
-
-proc sort data=se_nogap out=se_rev;
-    by usubjid descending seseq;
-run;
-
-data se_linked;
-    length _next_sestdtc seendtc_chk $40;
-    set se_rev;
-    by usubjid;
-    retain _next_sestdtc;
-    if first.usubjid then do;
-        _next_sestdtc = '';
-        seendtc_chk = seendtc; /* 最后一行保留完成/退出/失访等结束时间 */
-    end;
-    else do;
-        seendtc_chk = _next_sestdtc; /* 强制无缝隙：SEENDTC = 下一行 SESTDTC */
-    end;
-    _next_sestdtc = sestdtc;
-    drop _next_sestdtc;
-run;
-
-/* 3. 恢复升序并派生 SESTDY / SEENDY（v3.4 新增，无第 0 天） */
-proc sort data=se_linked; by usubjid seseq; run;
-
-data se_final;
-    merge se_linked(in=a) dm(keep=usubjid rfstdtc);
-    by usubjid;
-    if a;
-    seendtc = seendtc_chk;
-
-    /* 计划外元素三条硬规则防御 */
-    if upcase(etcd) = 'UNPLAN' then do;
-        call missing(element, taetord);
-    end;
-
-    /* 计算研究日（仅完整 YYYY-MM-DD） */
-    if index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if index(strip(sestdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(sestdtc)) then do;
-            _stdt = input(substr(strip(sestdtc), 1, 10), ?? yymmdd10.);
-            if not missing(_stdt) and not missing(_rfdt) then
-                sestdy = _stdt - _rfdt + (_stdt >= _rfdt);
-        end;
-        if index(strip(seendtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(seendtc)) then do;
-            _endt = input(substr(strip(seendtc), 1, 10), ?? yymmdd10.);
-            if not missing(_endt) and not missing(_rfdt) then
-                seendy = _endt - _rfdt + (_endt >= _rfdt);
-        end;
-    end;
-    drop seendtc_chk _tie_order _rfdt _stdt _endt;
-run;
-```
+> 核对 `EPOCH` 时以实际研究阶段为准。末段 `SEENDTC` 晚于 `DM.RFPENDTC` 时应回查两个日期的来源。
 
 ---
 
@@ -424,7 +356,7 @@ run;
 | 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
 |---|---|---|---|
 | **新增变量** | 无 | 新增 **`SESTDY`**、`SEENDY`（Timing / Perm / Num） | Variables 表在 `SEENDTC` 后、`SEUPDES` 前补两列并派生 |
-| **标准变量总数** | 11 个 | **13 个**（Req 6 / Exp 1 / Perm 6） | 同步更新 Define-XML 与 SAS 保留列序 |
+| **标准变量总数** | 11 个 | **13 个**（Req 6 / Exp 1 / Perm 6） | 同步更新 Define-XML 与提交数据的列序 |
 | **ISO 8601 格式标注** | `ISO 8601` | **`ISO 8601 datetime or interval`** | 更新 Spec 格式描述列 |
 | **数据集结构 / Key / Assumptions** | One record per actual Element per subject；`STUDYID, USUBJID, ETCD, SESTDTC`；11 条 Assumptions | 完全一致 | 无需重构主键或 `UNPLAN` 规则 |
 | **CT 依赖** | `(EPOCH)` | `(EPOCH)`（`C99079`，可扩展） | 核对锁定 CT 版本 |

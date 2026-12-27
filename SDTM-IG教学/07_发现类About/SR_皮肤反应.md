@@ -29,7 +29,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 SR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SR 是 **Findings About 类的独立命名专域**（`DOMAIN = "SR"`，非 `"FA"`），专门用于提交**皮肤对抗原/激发物质的免疫反应读数**（如过敏原皮肤点刺/划痕/皮内试验、结核菌素 PPD 试验）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.4.5（PDF 第 375–381 页）** 及 Appendix E（p.458）的全部元数据：**39 个标准变量 + 4 个常用追加变量（含 v3.4 Example 1 新用 `FOCID` 与可追加 `SRCLSIG`/`SRLNKID`/`SRLNKGRP`）**、**Assumptions 1–4 与 16 个排除变量清单**、**3 个官方案例（含 `EX`/`AG` + `RELREC` 联动）**、**Spec/SAS 实战与 P21/cSDRG 对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.4.5（PDF 第 375–381 页）** 及 Appendix E（p.458）的全部元数据：**39 个标准变量 + 4 个常用追加变量（含 v3.4 Example 1 新用 `FOCID` 与可追加 `SRCLSIG`/`SRLNKID`/`SRLNKGRP`）**、**Assumptions 1–4 与 16 个排除变量清单**、**3 个官方案例（含 `EX`/`AG` + `RELREC` 联动）**、**Spec 要点与 P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[SR_Variables_IG34.csv](../11_Spec模板库/SR_Variables_IG34.csv)（39 标准变量 + 4 允许追加通用变量）。
 
 分类：发现类About ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[FA_发现类About总论]]、[[EX_暴露]]、[[AG_操作剂]]、[[AE_不良事件]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
@@ -216,7 +216,7 @@ SR 本质上是“穿了专属马甲的 FA”——当某一类 Findings About �
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 SR Spec 的 5 张表必检清单
 
@@ -227,62 +227,6 @@ SR 本质上是“穿了专属马甲的 FA”——当某一类 Findings About �
 | **`Methods`** | 写明 `SROBJ` 拼接含浓度规范、`REACTGR` 描述文本→分级映射表、直径单位统一换算 `mm`、`SRGRPID` 绑定规则、`SRELTM` ISO duration 格式及 `SRDY` 计算。 |
 | **`CodeLists`** | 绑定 `(SRTESTCD)`/`(SRTEST)`（使用最新 CDISC CT）、`(UNIT)`、`(ND)`、`(SPECTYPE)`、`(LOC)`、`(LAT)`、`(METHOD)`、`(NY)`、`(EVAL)`、`(EPOCH)`。 |
 | **`ValueLevel`** | 按 `SRTESTCD` 细分结果类型与单位（如 `FLRMDIAM`/`IDRLDIAM` 为数值 + `mm`；`REACTGR` 为分级字符；`BLISTIND` 为 `Y`/`N`；`INTP` 为 `POSITIVE`/`NEGATIVE`）。 |
-
-### 8.2 SAS 核心派生模板（含描述→分级映射与 `SRDY`）
-
-```sas
-data sr_out;
-    length srobj $200 srstr_raw $200 srstresc $200 srstresu $40 _op $2;
-    set raw_sr;
-
-    call missing(srstresc,srstresn,srstresu);
-    /* 1. 反应描述映射到标准分级（Ex2 逻辑） */
-    if srtestcd = 'REACTGR' then do;
-        srstr_raw = upcase(strip(srorres));
-        select (srstr_raw);
-            when ('NEGATIVE', 'NONE') srstresc = 'NEGATIVE';
-            when ('ERYTHEMA, INFILTRATION, POSSIBLY DISCRETE PAPULES') srstresc = '1+';
-            when ('ERYTHEMA, INFILTRATION, PAPULES, VESICLES') srstresc = '2+';
-            when ('ERYTHEMA, INFILTRATION, PAPULES, COALESCING VESICLES') srstresc = '3+';
-            otherwise srstresc = srstr_raw;
-        end;
-        call missing(srstresn, srorresu, srstresu);
-    end;
-    /* 2. 直径等数值型结果统一换算为 mm */
-    else if srtestcd in ('FLRMDIAM', 'IDRLDIAM') and not missing(srorres) then do;
-        if upcase(strip(srorresu)) in ('CM','MM') and
-           prxmatch('/^(<=|>=|<|>)?\s*[+-]?(\d+\.?\d*|\.\d+)$/',strip(srorres)) then do;
-            _op=compress(strip(srorres),'<>=','k');
-            _val=input(prxchange('s/^(<=|>=|<|>)\s*//',1,strip(srorres)),?? best32.);
-            if not missing(_val) then do;
-                if upcase(strip(srorresu))='CM' then _val=_val*10;
-                srstresc=cats(_op,put(_val,best32.));
-                if missing(_op) then srstresn=_val;
-                srstresu='mm';
-            end;
-            else put 'WARNING: 直径数值无法解析。' usubjid= srorres=;
-        end;
-        else do;
-            srstresc=strip(srorres);
-            srstresu=strip(srorresu);
-            put 'WARNING: 直径或单位待复核，暂保留原文。' usubjid= srorres= srorresu=;
-        end;
-    end;
-    else srstresc = strip(srorres);
-
-    /* 3. SRSTAT = NOT DONE 互斥保护 */
-    if srstat = 'NOT DONE' then call missing(srorres, srorresu, srstresc, srstresn, srstresu);
-
-    /* 4. SRDY 计算（无第 0 天） */
-    if index(strip(srdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(srdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
-        _srdt = input(substr(strip(srdtc), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
-        if not missing(_srdt) and not missing(_rfdt) then
-            srdy = _srdt - _rfdt + (_srdt >= _rfdt);
-    end;
-    drop _op _val srstr_raw _srdt _rfdt;
-run;
-```
 
 ---
 

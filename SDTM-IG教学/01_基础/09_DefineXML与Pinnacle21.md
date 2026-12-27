@@ -80,7 +80,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 | **无数据与非标准标记** | 空数据集或预期但无数据的变量无原生布尔标记，仅靠文字注释 | 新增 **`def:HasNoData="Yes"`**（可用在 `ItemGroupDef` 与 `ItemRef`）和 **`def:IsNonStandard="Yes"`**（标注自定义域/非标准变量） | 对收集了但全空的 `Exp`/`Perm` 变量或空表，配合 `def:CommentOID` 显式告知审阅者 |
 | **注释系统（`def:CommentDef`）** | 已有 `def:CommentDef` / `def:CommentOID` | 扩展挂载范围，可直接挂载到 `def:Standard`、`def:WhereClauseDef`、`ItemGroupDef`、`ItemRef`、`ItemDef`、`CodeList` | 解释 `Exp` 空列原因、CT 扩展/冲突背景、特殊衍生规则 |
 | **值级元数据（VLM）** | `def:ValueListDef` + `def:WhereClauseDef` | 延续并强化支持 `def:HasNoData`、`def:Origin` 的 `Type`/`Source` 细粒度声明；`WhereClauseDef` 支持 `EQ`、`IN`、`NE`、`LT`/`GT` 等比较器 | Findings 域（`--ORRES`/`--STRESC`/`--STRESN`/`--STRESU`）、`SUPP--.QVAL`、`TS.TSVAL` 及混合 Origin 变量必写 |
-| **派生方法（`MethodDef`）** | `MethodDef` + `Description` + `FormalExpression` | 与 2.0 结构一致，继续在 `ItemRef/@MethodOID` 引用；推荐写清 `Type="Computation"` 及精确逻辑与缺失值规则 | 须与 SAS 实际算法 100% 一致 |
+| **派生方法（`MethodDef`）** | `MethodDef` + `Description` + `FormalExpression` | 与 2.0 结构一致，继续在 `ItemRef/@MethodOID` 引用；推荐写清 `Type="Computation"` 及精确逻辑与缺失值规则 | 须与实际算法一致 |
 | **代码表（`CodeList`）** | 使用 `<Alias Context="nci:ExtCodeID" Name="..."/>`、`def:ExtendedValue="Yes"` | 新增 **`CodeList/@def:StandardOID`** 绑定具体 CT 标准版本；继续用 **`<Alias Context="nci:ExtCodeID"/>`** 关联 NCI C-Code、用 **`def:ExtendedValue="Yes"`** 标记可扩展词表中的申办方新增词条 | 不可扩展（`Extensible=No`）码表**严禁**出现 `def:ExtendedValue="Yes"`；见下文 2.2 的 `nciodm:CodeListOID` 兼容说明 |
 | **文件位置（`def:leaf`）** | `def:leaf` + `def:title` | 维持 `def:leaf`（`ID="LF.AE"`，`xlink:href="ae.xpt"`）与 `ItemGroupDef/@def:ArchiveLocationID` 关联 | 文件名须全小写且与实际 `.xpt` 大小写一致 |
 
@@ -436,7 +436,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 | 7 | 主键 / 排序键 | 物理排序键 | `ItemRef/@KeySequence` | Key 重复 / 未按 Key 排序 |
 | 8 | 受控术语 | 实际取值（Submission Value） | `CodeListRef` + `CodeList` | **`CT2001` / `CT2002` / `DD0024`** |
 | 9 | 数据来源 | 采集/派生/外部转移 | `def:Origin`（`@Type` + `@Source`） | 来源与 aCRF/方法矛盾 |
-| 10 | 派生逻辑 | SAS 实现代码 | `MethodDef` | 审阅不可复现 |
+| 10 | 派生逻辑 | 实际派生规则 | `MethodDef` | 审阅不可复现 |
 
 ---
 
@@ -478,7 +478,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 | **`SD0063`** | Warning | `Variable Label in dataset should match variable label described in SDTMIG` | **真错必改；定制/40字符限制可解释** | 官方标准变量务必恢复为 IG 3.4 精确 Label（含大小写与斜杠）。若因 40 字符限制、多语言历史约定或明确业务定制保留修改，需在 cSDRG 逐条说明（注：部分新引擎版本已调整严格度） |
 | **`SD0065`** | Warning | `USUBJID/VISIT/VISITNUM values do not match SV domain data` | **多为真错必改；日志/非计划场景可解释** | 核对观测域与 `SV` 的 `VISITNUM`/`VISIT` 命名及编码是否错位、是否漏写已发生访视。对于非计划远程/补测/电话追踪或日志类记录未纳入 `SV` 的项目约定，须在 cSDRG 清晰解释原因 |
 | **`SD0083`** | Error | `Duplicate USUBJID in Demographics (DM)` | **真错必改（红线）** | `DM` 严守受试者级 **1 行/人** 结构。立刻排查原始数据重复录入或 `merge` 笛卡尔积发散，绝不允许带此 Error 提交 |
-| **`SD1079`** | Warning | `Variable is in wrong order within domain` | **真错必改** | 检查是否把 `EPOCH` 或 `Perm` 变量直接拼在了数据集末尾。用 SAS `retain` 按 **Identifiers → Topic → Qualifier → Timing** 严格重排并重生成 Define（见 [[04_变量角色与Core属性]]） |
+| **`SD1079`** | Warning | `Variable is in wrong order within domain` | **真错必改** | 检查是否把 `EPOCH` 或 `Perm` 变量直接拼在了数据集末尾。按 **Identifiers → Topic → Qualifier → Timing** 严格重排并重生成 Define（见 [[04_变量角色与Core属性]]） |
 | **`SD1113`** | Error / Warning | `Missing Trial Elements (TE) dataset` | **真错必改** | 除豁免情况外，正式提交必须包含完整的试验设计域（`TA`/`TE`/`TV`/`TI`/`TS`）。补建 `TE` 并与 `SE`/`TA` 核对 `ETCD`/`ELEMENT` |
 | **`SD1226`** | Error / Warning | `Missing INDIC Trial Summary Parameter` | **真错必改** | 在 `ts.xpt` 中补齐 `TSPARMCD = "INDIC"`、`TSPARM = "Indication"`、`TSVAL = "<适应症>"`（如适用可配 `TSVALCD` / `TSVALNF`） |
 | **`DD0001`** | Error | `Define-XML schema/structure validation error` | **真错必改（红线）** | XML 非良构或违反 Define-XML 2.1 XSD（常见：未转义 `<`/`>`/`&`、标签未闭合、属性拼错、混入未声明 `nciodm:` 前缀、`def:leaf` 放错层级）。用 XML 编辑器按 XSD 验证修复后重跑 |
@@ -585,7 +585,7 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 1. **写明源变量全称**：用 `域.变量`（如 `DM.RFSTDTC`、`EX.EXSTDTC`），不要只写含糊的“首剂日期”。
 2. **写明边界与缺失处理**：部分日期、空值、跨期、等于边界（`>=` vs `>`）必须明确。
 3. **XML 内合法转义**：`>=`、`<=`、`&` 分别写成 `&gt;=`、`&lt;=`、`&amp;`。
-4. **与 SAS 实际代码一致**：QC 比对不仅比对值，还要抽查 `MethodDef` 与代码逻辑是否脱节。
+4. **与实际派生规则一致**：QC 比对不仅比对值，还要抽查 `MethodDef` 与实际算法是否一致。
 
 ---
 

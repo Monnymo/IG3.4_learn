@@ -28,7 +28,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 PC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `PC` 是 PK 数据的**“原料库”**：记录受试者在各采样时间点、从血液/尿液/组织等样本中测得的**药物/代谢物浓度**以及**尿液等样本特征**（体积、pH、比重）。由浓度算出的 AUC、Cmax、t1/2 等参数归 [[PP_药代动力学参数]]。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.1（PDF 第 267–271 页）** 及 **Section 6.3.5.9.3（PC–PP 关联，PDF 第 275–284 页）**、**Section 6.3.5.1 通用样本发现类（PDF 第 194–196 页）** 的全部元数据、**41 个标准变量逐字规范**（另附 3 个按需借用变量 `PCSPCUFL`/`PCLLOD`/`PCLOBXFL`）、受控术语摘要、Assumptions、官方案例、Spec/SAS 实战、跨表勾稽、P21/cSDRG 与 IG 原书勘误。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.1（PDF 第 267–271 页）** 及 **Section 6.3.5.9.3（PC–PP 关联，PDF 第 275–284 页）**、**Section 6.3.5.1 通用样本发现类（PDF 第 194–196 页）** 的全部元数据、**41 个标准变量逐字规范**（另附 3 个按需借用变量 `PCSPCUFL`/`PCLLOD`/`PCLOBXFL`）、受控术语摘要、Assumptions、官方案例、Spec 要点、跨表勾稽、P21/cSDRG 与 IG 原书勘误。
 > - Excel 可直接复制粘贴的 Spec 模板：[PC_Variables_IG34.csv](../11_Spec模板库/PC_Variables_IG34.csv)（41 标准变量 + 3 借用变量）｜ [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)（PC/PP 合并高频受控术语全表）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 药代配对：[[PP_药代动力学参数]] ｜ 相关：[[EX_暴露]]、[[LB_实验室检查]]、[[IS_免疫原性样本评估]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
@@ -244,7 +244,7 @@ updated: 2026-12-20
 
 ---
 
-## 8. Spec 撰写与 SAS 编程派生实战手册
+## 8. Spec 撰写要点
 
 ### 8.1 编写 PC Spec 的 5 项必检清单
 
@@ -253,85 +253,6 @@ updated: 2026-12-20
 3. **锁定单位换算因子**：实验室原始单位 `mg/L` 和 `ug/L` 在本例分别等量映射为 PKUNIT 的 `ug/mL` 与 `ng/mL`。若统一到 `ng/mL`，前者数值乘 1000，后者不变，确保 `PCSTRESN` 与 `PCLLOQ`/`PCULOQ` 同步换算。
 4. **对齐 `EX` 给出 `PCRFTDTC` 算法**：写清每个 `PCTPTREF` 对应的 `EX.EXSTDTC`（静脉输注研究明确是输注开始 EOI 还是结束时间作为零点）。
 5. **规划 `PCGRPID` 与 `RELREC`**：若本项目有 `PP`，提前与 PK 科学家确认是否有被剔除点，决定 `PCGRPID` 的颗粒度。
-
-### 8.2 SAS 关键派生参考代码（UTF-8 中文注释）
-
-```sas
-/* 假设 raw_pc 已读入生物分析传输文件并合并 ex_ref(PCRFTDTC) 与 dm(RFSTDTC) */
-/* raw_blq 为实验室传输的 Y/N 定量限判定，raw_unit_ct 是 raw_unit 预先映射的 PKUNIT。
-   相同量纲的别名先统一，结果和定量限一起换算。未知 BLQ 状态时保留原限定符。 */
-data pc_step1;
-    length PCTESTCD $8 PCTEST PCCAT PCSPEC PCMETHOD $40
-           PCORRES PCSTRESC $200 PCORRESU PCSTRESU $20
-           PCSTAT $8 PCREASND $200 PCELTM PCEVLINT $20;
-    set raw_pc;
-    _blq_flag=(upcase(strip(raw_blq))='Y');
-
-    /* 1. 统一决定“是否执行单位换算”：避免 PCCAT 为空时数值乘 1000 却仍贴原单位 ug/mL（误差 1000 倍）！ */
-    PCORRES  = strip(raw_res);
-    PCORRESU = strip(raw_unit_ct); /* 已映射至 PKUNIT 精确大小写 */
-    _conv_hit = 0;
-    conv_factor = 1;
-    if strip(PCORRESU)='ug/mL' then do; conv_factor=1000; _conv_hit=1; end;
-    else if strip(PCORRESU)='pg/mL' then do; conv_factor=0.001; _conv_hit=1; end;
-    else if strip(PCORRESU)='ng/mL' then _conv_hit=1;
-
-    /* 当 PCCAT 为空（Perm）时，只要不是样本属性且命中浓度换算规则就同步换算数值与单位 */
-    _do_conv = (upcase(strip(PCCAT)) ne 'SPECIMEN PROPERTY' and _conv_hit = 1);
-    if _do_conv then PCSTRESU = 'ng/mL';
-    else do;
-        conv_factor = 1; /* 未换算单位时系数必须强制归 1，杜绝 2 ug/mL -> 2000 ug/mL！ */
-        PCSTRESU = PCORRESU;
-    end;
-
-    /* 2. 处理结果三件套及低于/高于定量限（按项目约定选择 BLQ 或保留 <LLOQ） */
-    if missing(PCORRES) and upcase(strip(raw_stat)) = 'NOT DONE' then do;
-        PCSTAT   = 'NOT DONE';
-        PCREASND = strip(raw_reasnd);
-        call missing(PCSTRESC, PCSTRESN, PCSTRESU, PCLLOQ, PCULOQ);
-    end;
-    else if upcase(strip(PCORRES)) in ('BLQ','BQL')
-            or (substr(PCORRES, 1, 1) = '<' and _blq_flag = 1) then do;
-        PCSTRESC = 'BLQ';              /* 项目约定借鉴 SEND 口径时填 BLQ；否则保留原限定符表达式 */
-        PCSTRESN = .;                  /* 严禁填 0 或 LLOQ/2 */
-        PCLLOQ   = raw_lloq * conv_factor;
-        PCULOQ   = raw_uloq * conv_factor;
-    end;
-    else if prxmatch('/^(<=|>=|<|>)\s*-?\d+(\.\d+)?$/', strip(PCORRES)) then do;
-        /* 通用带比较符（<、<=、>、>=）定量限结果：拆分符号与数值，按同一 conv_factor 换算 */
-        _op = prxchange('s/^(<=|>=|<|>).*$/$1/', 1, strip(PCORRES));
-        _lim_val = input(strip(prxchange('s/^(<=|>=|<|>)\s*//', 1, strip(PCORRES))), ?? best32.);
-        if not missing(_lim_val) then
-            PCSTRESC = cats(_op, strip(put(_lim_val * conv_factor, best32.)));
-        else
-            PCSTRESC = strip(PCORRES);
-        PCSTRESN = .;
-        PCLLOQ   = raw_lloq * conv_factor;
-        PCULOQ   = raw_uloq * conv_factor;
-    end;
-    else do;
-        num_val = input(PCORRES, ?? best32.);
-        if not missing(num_val) then do;
-            PCSTRESN = num_val * conv_factor;
-            PCSTRESC = strip(put(PCSTRESN, best32.));
-            PCLLOQ   = raw_lloq * conv_factor;
-            PCULOQ   = raw_uloq * conv_factor;
-        end;
-        else do;
-            call missing(PCSTRESN);
-            PCSTRESC = strip(PCORRES);
-        end;
-    end;
-
-    /* 3. 计算研究日 PCDY（无第 0 天） */
-    if index(strip(PCDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PCDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
-        _pcdt = input(substr(strip(PCDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if nmiss(_pcdt, _rfdt) = 0 then
-            PCDY = (_pcdt - _rfdt) + (_pcdt >= _rfdt);
-    end;
-run;
-```
 
 ---
 
@@ -353,8 +274,6 @@ run;
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
 **个体与混合样本共同提交**　按主体或 POOLID、分析物、给药参照点、时点区分记录。混合样本的成员由 POOLDEF 指向 DM。个体 PP 的 CMAX 只从该人的定量浓度计算，排除池记录和带比较符的结果。ABC-001 的两人峰值为 5 和 3，池的同一时点结果为 4。用 RELREC 分别把每人的 PPSEQ 与其 PCSEQ 关联。
-
-
 
 > **池记录**　IG 3.4 第 267 页 PC 表将 USUBJID 列为 Req。第 16 页 §2.7 允许适用时使用 POOLID 并要求提交 POOLDEF，第 269 页 PC 假设 3 允许追加标识符。第 438 页关于 USUBJID 与 POOLID 的互斥说明属于 RELSUB，不能当作 PC 的明文豁免。PC.POOLID 有值且 USUBJID 为空时，FDA 2508.1 可同时报告 SD0002 和 SD1076。核对池定义、成员所在 DM 及模型适用性。在 Define 中说明 POOLID 及聚合粒度，不要把任一成员的 USUBJID 复制到池结果。
 

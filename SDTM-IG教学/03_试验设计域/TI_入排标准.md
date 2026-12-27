@@ -28,7 +28,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 TI Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TI 把方案中的**全部**入选标准与排除标准逐条结构化（**一条标准一行**），回答的是“这项研究原本允许什么人进来”，**不是**“某位受试者卡在哪一条”。
-> - 本文档完整收录 **SDTMIG v3.4 Section 7.4.1（PDF pp. 416–417）** 及引用章节（Section 4.5.3.1、Section 6.3.4 `IE`、Appendix E）的全部元数据、**8 个标准变量逐字规范**、**`(IECAT)`（`C66797`）受控术语**、**5 条 Assumptions**、**`TIRL` 拟移除说明**、**官方双版本 Example 1**、**与 `IE` 域的精确勾稽**、**SAS 实现示例及 P21 核查清单**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 7.4.1（PDF pp. 416–417）** 及引用章节（Section 4.5.3.1、Section 6.3.4 `IE`、Appendix E）的全部元数据、**8 个标准变量逐字规范**、**`(IECAT)`（`C66797`）受控术语**、**5 条 Assumptions**、**`TIRL` 拟移除说明**、**官方双版本 Example 1**、**与 `IE` 域的精确勾稽**、**P21 核查清单**。
 > - Excel 可直接复制粘贴的 Spec 模板：[TI_Variables_IG34.csv](../11_Spec模板库/TI_Variables_IG34.csv)（8 个标准变量，UTF-8 with BOM）。
 
 分类：试验设计域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[IE_未满足入排标准]]、[[TA_试验臂]]、[[TE_试验元素]]、[[TS_试验汇总]]、[[DM_人口学]]、[[DV_方案偏离]]
@@ -204,59 +204,10 @@ updated: 2026-12-20
 
 ---
 
-## 7. SAS 构造示例（中文注释）
-
-```sas
-/* 示例：按方案文本构建双版本 TI 数据集（严禁在 TI 中加入 USUBJID/IEORRES） */
-data work.ti_raw;
-    length STUDYID $20 DOMAIN $2 IETESTCD $8 _ietest_raw $32767
-           IECAT $9 IESCAT $40 TIVERS $20;
-    STUDYID = "ABC-001";
-    DOMAIN  = "TI";
-
-    /* 版本 1 完整标准 */
-    TIVERS = "1";
-    IETESTCD = "INCL01";  IECAT = "INCLUSION"; _ietest_raw = "Has disease under study"; output;
-    IETESTCD = "INCL02";  IECAT = "INCLUSION"; _ietest_raw = "Age 21 or greater";       output;
-    IETESTCD = "EXCL01";  IECAT = "EXCLUSION"; _ietest_raw = "Pregnant or lactating";   output;
-
-    /* 版本 2.2 完整标准：仅年龄条件变化，分配新代码 INCL02A */
-    TIVERS = "2.2";
-    IETESTCD = "INCL01";  IECAT = "INCLUSION"; _ietest_raw = "Has disease under study"; output;
-    IETESTCD = "INCL02A"; IECAT = "INCLUSION"; _ietest_raw = "Age 18 or greater";       output;
-    IETESTCD = "EXCL01";  IECAT = "EXCLUSION"; _ietest_raw = "Pregnant or lactating";   output;
-run;
-
-/* 先核查原始文本，再写入 200 字节目标列。超长时由医学团队提供有意义摘要，全文入研究元数据。 */
-data work.ti_checked(drop=_ietest_raw);
-    length STUDYID $20 DOMAIN $2 IETESTCD $8 IETEST $200 IECAT $9 IESCAT $40 TIVERS $20;
-    set work.ti_raw;
-    if not prxmatch('/^[A-Za-z_][A-Za-z0-9_]{0,7}$/',strip(ietestcd))
-       or missing(_ietest_raw) or lengthn(strip(_ietest_raw))>200 then do;
-        put 'ERROR: 核对标准代码或摘要后重跑。' tivers= ietestcd=;
-        abort cancel;
-    end;
-    ietest=strip(_ietest_raw);
-    label studyid="Study Identifier" domain="Domain Abbreviation"
-          ietestcd="Incl/Excl Criterion Short Name" ietest="Inclusion/Exclusion Criterion"
-          iecat="Inclusion/Exclusion Category" iescat="Inclusion/Exclusion Subcategory"
-          tivers="Protocol Criteria Versions";
-run;
-proc sort data=work.ti_checked;
-    by studyid tivers ietestcd;
-run;
-data sdtm.ti;
-    set work.ti_checked;
-    by studyid tivers ietestcd;
-    if not (first.ietestcd and last.ietestcd) then do;
-        put 'ERROR: TI 键重复。' studyid= tivers= ietestcd=;
-        abort cancel;
-    end;
-run;
-```
+## 7. 可选变量的提交条件
 
 > [!tip] 导出提示
-> 若 `IESCAT` 全空且未使用，可根据项目 Spec 决定保留或省略；`TIRL` 在 IG 3.4 已拟移除，通常不输出该列（若保留则须确保非自然语言抄写）。
+> 研究未涉及 `IESCAT` 对应内容时可省略该列。若已纳入采集但没有可用数据，应保留列并在 Define-XML 中说明。`TIRL` 在 IG 3.4 中已拟移除。
 
 ---
 
