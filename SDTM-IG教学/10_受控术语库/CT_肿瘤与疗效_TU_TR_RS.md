@@ -27,7 +27,7 @@ updated: 2026-12-20
 
 > [!summary] 使用说明
 > - 本文档是 [[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]] 三大肿瘤与疗效域的配套受控术语（CT）与代码表速查库，避免大体积码表挤占域主文档篇幅。
-> - **配套可导入模板**：[TU_TR_RS_CodeLists_IG34.csv](../11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv)（UTF-8 BOM，可直接复制粘贴进 Excel Spec 的 `CodeLists` 页签）。
+> - **配套可导入模板**：[TU_TR_RS_CodeLists_IG34.csv](../11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv)（UTF-8 BOM，可直接复制粘贴进 Excel Spec 的 `CodeLists` 页签）。 代码行的 Decode 提供配对长名，长名独立行仅为选摘。导入前按项目所选代码补齐配对名，包括 `PDIND` 对应的 `Progressive Disease Indicator`。
 > - **权威版本提醒**：具体项目**必须**以项目锁定的 **CDISC SDTM Controlled Terminology 发布版本**（NCI EVS: `https://www.cancer.gov/research/resources/terminology/cdisc`）以及配套 **Oncology Codetable / CT Rules for Oncology** 为准。肿瘤学 CT 每季度更新（尤其是 `ONCRSCAT`、`ONCRTSCD`、`ONCRSR`、`TRTESTCD` 与 `CCCAT`）。
 
 返回：[[TU_肿瘤识别]] ｜ [[TR_肿瘤结果]] ｜ [[RS_疾病反应与临床分类]] ｜ 总索引：[[00_SDTM教程总索引]] ｜ 基础：[[07_受控术语与编码]]
@@ -83,13 +83,13 @@ updated: 2026-12-20
 | `TARGET` | 靶病灶 | `TUMIDENT` / `TUSPLIT` | 勿填 `TARGET LESION`（应放 `TUORRES` 原文） |
 | `NON-TARGET` | 非靶病灶 | `TUMIDENT` / `TUSPLIT` | 注意连字符，勿写成 `NONTARGET` |
 | `NEW` | 新病灶 | `TUMIDENT` | 必须同时在 TR 中写至少一条 `TRTESTCD=TUMSTATE` |
-| `BENIGN ABNORMALITY` | 良性异常 | `TUMIDENT` | IG v3.4 规范表 `TUORRES` 举例 |
+| `BENIGN ABNORMALITY` | 良性异常 | `TUMIDENT` | IG 的原始结果示例。标准化为 TUIDRS 时先核对 `BENIGN`，原词未预置（2026-09-25 快照，采用扩展时须标注 `ExtendedValue="Yes"`）。 |
 | `LOCATION OF INTEREST` | 感兴趣部位 | `TUMIDENT` | Lugano、Kumar IMWG 2016 等按器官/部位评估（Assump 3） |
 | `LOCAL` | 局部复发 | `DRCRLTLC` | 如原发同侧乳腺复发 |
 | `REGIONAL` | 区域复发 | `DRCRLTLC` | 如区域淋巴结复发 |
 | `DISTANT` | 远处复发 | `DRCRLTLC` | 如肝、结肠等远处转移复发 |
 | `LOCOREGIONAL` | 局部区域复发 | `DRCRLTLC` | IG v3.4 Assump 10 文本提及 |
-| `CONTRALATERAL` | 对侧复发 | `DRCRLTLC` | 如对侧乳腺复发（IG v3.4 Assump 10 示例） |
+| `CONTRALATERAL` | 对侧复发 | `DRCRLTLC` | TUIDRS 未预置，结合 DRCRLTLC 评估（2026-09-25 快照，采用扩展时须标注 `ExtendedValue="Yes"`）。 |
 
 ---
 
@@ -141,7 +141,7 @@ updated: 2026-12-20
 | `iRECIST` | Modified RECIST for Immunotherapy（免疫治疗实体瘤） | 注意锁定 CT 版本的准确大小写（常见 `iRECIST`） |
 | `LUGANO CLASSIFICATION` | Lugano Classification（淋巴瘤） | `C126025`；淋巴瘤疗效评价常用标准 |
 | `RANO` | Response Assessment in Neuro-Oncology（脑肿瘤） | 神经肿瘤常用 |
-| `WHO` | World Health Organization Criteria（实体瘤双径） | 传统标准 |
+| `WHO` | World Health Organization Criteria（实体瘤双径） | ONCRSCAT 未预置该泛称，优先核对具体版本（2026-09-25 快照，采用扩展时须标注 `ExtendedValue="Yes"`）。 |
 | `PROTOCOL DEFINED RESPONSE CRITERIA` | 方案定义的疗效标准 | IG RS Ex1 用于症状性恶化 `SYMPTDTR` 及复发判断（Assump 9） |
 | `UNSPECIFIED` | 未指定 | IG RS Ex3：既往/后续治疗疗效标准未知或未采集时使用（Assump 6b） |
 
@@ -152,8 +152,8 @@ updated: 2026-12-20
 | `ECOG` | ECOG 体力状态评分 | 肿瘤基线/随访最常用；具体名称与专属 `RSTESTCD` 查最新 QRS supplement |
 | `CHILD-PUGH CLASSIFICATION` | Child-Pugh 肝功能分级 | IG RS 规范表举例 |
 | `GCS NINDS V1.0` | 格拉斯哥昏迷量表 NINDS 版 | `C124710`；IG RS Clinical Classifications Ex1（`GCS0101`–`GCS0105H`） |
-| `NYHA CLASS` | NYHA 心功能分级 | 心血管常见临床分类 |
-| `AJCC STAGING` | AJCC 肿瘤分期（示例） | 具体版次（如第 8 版）以锁定 CT 与 `RSGRPID`/Define 注释为准 |
+| `NYHA CLASS` | NYHA 心功能分级 | CCCAT 未预置该泛称，核查具体分类（2026-09-25 快照，采用扩展时须标注 `ExtendedValue="Yes"`）。 |
+| `AJCC STAGING` | AJCC 肿瘤分期（示例） | CCCAT 未预置该泛称，按项目核对分期版本（2026-09-25 快照，采用扩展时须标注 `ExtendedValue="Yes"`）。 |
 
 ### 3.3 `ONCRTSCD` (`C96782`) 与 `ONCRTS` (`C96781`) — 肿瘤应答测试项
 
@@ -167,7 +167,7 @@ updated: 2026-12-20
 | `BESTRESP` | `Best Overall Response` | 最佳总体疗效 | 仅评价者/BICR 直接给出时入 RS（`C94536`，IG RS Ex3） |
 | `SYMPTDTR` | `Symptomatic Deterioration` | 症状性恶化 | `PD`（⚠️ 特例：`RSORRES` 放症状文本！） |
 | `DRCRIND` | `Disease Recurrence Indicator` | 疾病复发指示题 | `Y`/`N`（IG RS Assump 9） |
-| `PDIND` | `Disease Progression Indicator` | 疾病进展指示题 | `Y`/`N`（`C225736`；替代非官方旧词 `PROGRES`） |
+| `PDIND` | `Progressive Disease Indicator` | 疾病进展指示题 | `Y`/`N`（`C225736`；2026-09-25 CT 核对为 `Progressive Disease Indicator`，2024-09-27 未命中；替代旧词 `PROGRES`） |
 
 ### 3.4 `ONCRSR` (`C96785`) — 肿瘤应答标准结果 `RS.RSSTRESC`
 
@@ -186,7 +186,7 @@ updated: 2026-12-20
 | `iCPD` | 免疫已确认疾病进展 | iRECIST | 后续 4–8 周确认进展后记 `iCPD` |
 | `EQUIVOCAL` | 可疑 / 不确定 | `NEWLPROG` | IG RS Ex2 Row 3 |
 | `UNEQUIVOCAL` | 明确 / 确切 | `NEWLPROG` | IG RS Ex2 Row 7 |
-| `NOT APPLICABLE` | 不适用 | 如无非靶病灶 | 避免误标 `RSSTAT=NOT DONE` |
+| `NOT APPLICABLE` | 不适用 | 如无非靶病灶 | ONCRSR 未预置，不等同 `RSSTAT=NOT DONE`（2026-09-25 快照，采用扩展时须标注 `ExtendedValue="Yes"`）。 |
 
 ---
 

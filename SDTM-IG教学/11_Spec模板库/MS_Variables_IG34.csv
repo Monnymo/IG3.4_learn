@@ -10,7 +10,7 @@
 9,MS,MSLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (1:1 or 1:many). 如 Ex3 RELREC 连接 BE.BELNKID；或连接 GF 耐药突变记录。
 10,MS,MSTESTCD,Short Name of Assessment,Char,8,(MSTESTCD),Topic,Req,Assigned / Vendor,Standard,"Short character value (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: MIC, MICROSUS, DIAZOINH."
 11,MS,MSTEST,Name of Assessment,Char,40,(MSTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Verbatim name of the test or examination (<=40 chars). Examples: Minimum Inhibitory Concentration, Microbial Susceptibility, Diameter of the Zone of Inhibition."
-12,MS,MSAGENT,Agent Name,Char,60,,Variable Qualifier,Exp,Vendor / Protocol,Standard,"Name of the agent for which resistance is tested (phenotypic or genotypic). Examples: Penicillin, Amoxicillin, Rifampicin, Sponsor Drug."
+12,MS,MSAGENT,Agent Name,Char,60,,Record Qualifier,Exp,Vendor / Protocol,Standard,"Name of the agent for which resistance is tested (phenotypic or genotypic). Examples: Penicillin, Amoxicillin, Rifampicin, Sponsor Drug.（注：SDTMIG v3.4 原排印版 PDF p.253 误印为 Variable Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。）"
 13,MS,MSCONC,Agent Concentration,Num,8,,Variable Qualifier,Perm,Vendor / Protocol,Standard,Numeric concentration of agent listed in MSAGENT. 仅定性表型药敏使用；定量药敏（MIC/DIAZOINH）及基因型 NAAT 药敏留空。
 14,MS,MSCONCU,Agent Concentration Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / Protocol,Standard,"Units for value of agent concentration listed in MSCONC (e.g., mg/L, ug/mL, ug/dL)."
 15,MS,MSTSTDTL,"Measurement, Test or Examination Detail",Char,40,,Variable Qualifier,Perm,Assigned / Vendor,Standard,Further description of MSTESTCD and MSTEST.
@@ -27,7 +27,7 @@
 26,MS,MSREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,Vendor / CRF,Standard,"Reason not done. Used in conjunction with MSSTAT=""NOT DONE""."
 27,MS,MSXFN,External File Path,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,Filename for an external file.
 28,MS,MSNAM,Laboratory/Vendor Name,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,"Name or identifier of the vendor (e.g., laboratory) that provided the test results."
-29,MS,MSLOINC,LOINC Code,Char,20,,Synonym Qualifier,Perm,Assigned / Vendor,Standard,LOINC code for the topic variable.
+29,MS,MSLOINC,LOINC Code,Char,20,,Record Qualifier,Perm,Assigned / Vendor,Standard,LOINC code for the topic variable.（注：SDTMIG v3.4 原排印版 PDF p.254 误印为 Synonym Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。）
 30,MS,MSSPEC,Specimen Material Type,Char,40,(SPECTYPE),Record Qualifier,Perm,CRF / Vendor,Standard,"Defines the type of specimen used for a measurement (e.g., SPUTUM, LAVAGE FLUID)."
 31,MS,MSSPCCND,Specimen Condition,Char,40,(SPECCOND),Record Qualifier,Perm,Vendor / CRF,Standard,"Defines the condition of the specimen (e.g., CLOUDY)."
 32,MS,MSLOC,Location Used for the Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF / Vendor,Standard,"Anatomical location of the subject relevant to the collection of the measurement (e.g., STOMACH)."
@@ -50,14 +50,14 @@
 49,MS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,TV / Derived,Standard,Planned study day of VISIT (integer).
 50,MS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Planned order of the element within the arm in which the specimen was collected.
 51,MS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,Epoch associated with the date/time at which the specimen was collected.
-52,MS,MSDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Standard,Collection date and time of specimen（注意 MS 规范表中 Core 为 Perm，不同于 MB.MBDTC 的 Exp！）。
+52,MS,MSDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Standard,Collection date and time of specimen（注意 MS 规范表中 Core 为 Perm，不同于 MB.MBDTC 的 Exp！）。
 53,MS,MSDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day of visit/collection/exam relative to DM.RFSTDTC（无第 0 天）。
 54,MS,MSDUR,Duration,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,"Collected duration of an event, intervention, or finding. Used only if collected on the CRF and not derived."
 55,MS,MSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,Text description of time when a measurement or observation should be taken.
 56,MS,MSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,Numeric version of planned time point used in sorting.
 57,MS,MSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,Planned elapsed time relative to MSTPTREF as ISO 8601 duration.
 58,MS,MSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of the fixed reference point referred to by MSELTM, MSTPTNUM, and MSTPT (e.g., PREVIOUS DOSE)."
-59,MS,MSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by MSTPTREF.
+59,MS,MSRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by MSTPTREF.
 60,MS,MSEVLINT,Evaluation Interval,Char,20,ISO 8601 duration or interval,Timing,Perm,CRF / Protocol,Standard,"Duration of interval associated with an observation (e.g., -P2M for past 2 months before assessment). SDTM v2.0 规范变量，v3.4 保留在表中。"
 61,MS,MSEVINTX,Evaluation Interval Text,Char,60,,Timing,Perm,CRF,Standard,"Evaluation interval text when not representable in ISO 8601 (e.g., LIFETIME, LAST NIGHT, RECENTLY, OVER THE LAST FEW WEEKS)."
 3.1,MS,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / CRF,Additional (Ex3),未列入 61 变量规范表，但在 Ex3 Rows 3-4 示范表中使用：指向 DI 域的 NAAT 检测设备/试剂盒标识（如 ABC765）。

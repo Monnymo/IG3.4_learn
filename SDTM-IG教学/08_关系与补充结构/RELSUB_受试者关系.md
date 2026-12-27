@@ -291,28 +291,37 @@ proc sql;
     left join sdtm.dm c on a.STUDYID = c.STUDYID and a.RSUBJID = c.USUBJID
     where missing(b.USUBJID) or missing(c.USUBJID) or a.USUBJID = a.RSUBJID;
 
-    /* 4.2 校验双向完整性：每条 (A -> B) 必须存在对应的 (B -> A) 记录 */
-    title "QC-2: 缺少反向配对记录的单向关系";
+/* 4.2 逐条比对原始关系的两个方向。每种关系分别用原始正向词和反向词匹配。 */
+    title "QC-2: 关系缺失或反向词不符";
     select a.*
+    from work.raw_rel a
+    where missing(a.srel_fwd) or missing(a.srel_rev)
+       or not exists (select * from sdtm.relsub b
+          where b.studyid=a.studyid and b.usubjid=a.usubjid and b.rsubjid=a.rsubjid
+            and b.srel=a.srel_fwd)
+       or not exists (select * from sdtm.relsub b
+          where b.studyid=a.studyid and b.usubjid=a.rsubjid and b.rsubjid=a.usubjid
+            and b.srel=a.srel_rev);
+    /* 4.3 本例检查亲生父母及双胞胎，不推断社会关系。 */
+    create table relsub_birth as
+    select a.*,b.sex,b.brthdtc as birth_a,c.brthdtc as birth_b
     from sdtm.relsub a
-    left join sdtm.relsub b
-        on a.STUDYID = b.STUDYID
-       and a.USUBJID = b.RSUBJID
-       and a.RSUBJID = b.USUBJID
-    where missing(b.USUBJID);
-
-    /* 4.3 校验母子/双胞胎与 DM 性别及出生日期逻辑一致性 */
-    title "QC-3: 与 DM.SEX 或 DM.BRTHDTC 可能矛盾的亲属关系";
-    select a.USUBJID, a.RSUBJID, a.SREL,
-           b.SEX as SUBJ_SEX, b.BRTHDTC as SUBJ_BRTH,
-           c.SEX as RSUBJ_SEX, c.BRTHDTC as RSUBJ_BRTH
-    from sdtm.relsub a
-    inner join sdtm.dm b on a.STUDYID = b.STUDYID and a.USUBJID = b.USUBJID
-    inner join sdtm.dm c on a.STUDYID = c.STUDYID and a.RSUBJID = c.USUBJID
-    where (index(upcase(a.SREL), 'MOTHER') > 0 and (b.SEX ne 'F' or (not missing(b.BRTHDTC) and not missing(c.BRTHDTC) and b.BRTHDTC >= c.BRTHDTC)))
-       or (index(upcase(a.SREL), 'FATHER') > 0 and (b.SEX ne 'M' or (not missing(b.BRTHDTC) and not missing(c.BRTHDTC) and b.BRTHDTC >= c.BRTHDTC)))
-       or (index(upcase(a.SREL), 'TWIN')   > 0 and not missing(b.BRTHDTC) and not missing(c.BRTHDTC) and b.BRTHDTC ne c.BRTHDTC);
+    inner join sdtm.dm b on a.studyid=b.studyid and a.usubjid=b.usubjid
+    inner join sdtm.dm c on a.studyid=c.studyid and a.rsubjid=c.usubjid;
 quit;
+data relsub_conflict relsub_birth_review;
+    set relsub_birth;
+    if srel not in ('MOTHER, BIOLOGICAL','FATHER, BIOLOGICAL') and index(srel,'TWIN')=0 then delete;
+    if (srel='MOTHER, BIOLOGICAL' and sex='M') or
+       (srel='FATHER, BIOLOGICAL' and sex='F') then output relsub_conflict;
+    if prxmatch('/^\d{4}-\d{2}-\d{2}$/',strip(birth_a)) then da=input(birth_a,?? yymmdd10.);
+    if prxmatch('/^\d{4}-\d{2}-\d{2}$/',strip(birth_b)) then db=input(birth_b,?? yymmdd10.);
+    if n(da,db)<2 then output relsub_birth_review;
+    else if index(srel,'TWIN') then do;
+        if da ne db then output relsub_birth_review;
+    end;
+    else if da>=db then output relsub_conflict;
+run;
 title;
 ```
 
@@ -334,6 +343,8 @@ title;
 ---
 
 ## 9. 常见错误清单 + Pinnacle 21 对照与 cSDRG 话术模板
+
+> **SD0064 与 SD1005**　HEM021 示例使用独立成员清单。合并验证要同时从同一项目的 DM 检查 USUBJID 与 RSUBJID。不能将其他研究中的同名或同尾号成员视为同一人。
 
 | 典型错误 / P21 提示方向 | 常见触发原因 | 处理方式 / cSDRG 话术 |
 | --- | --- | --- |

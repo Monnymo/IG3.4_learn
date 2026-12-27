@@ -151,7 +151,7 @@ v3.4 旨在与此前版本**向后兼容**，相对 v3.3 最重要的 13 项变�
 | 9 | `TU` / `TR` 假设更新 | 补充指示题（indicator questions）、疾病复发约定与感兴趣部位建模 |
 | 10 | `SC` 范围扩展 | 支持受试者特征**随时间多次收集**（不再仅限静态基线） |
 | 11 | `FA` 指南与示例更新 | 强化“何时用 FA”与 `--OBJ` 决策树 |
-| 12 | 5 个变量 Core 修正 | **`DSDY`、`DSSTDY`、`LBSTREFC`、`MILOBXFL`、`MIBLFL`** 的 Core 值被修正 |
+| 12 | 5 个变量 Core 修正 | **`DSDY`、`DSSTDY`、`LBSTREFC`、`MILOBXFL`、`MIBLFL`** 见 Appendix E 的修订记录。其中 `LBSTREFC` 最终未列入 LB 规范表（p.457） |
 | 13 | CT 更新 & 删 Appendix C1 | 全面更新 CT 引用；**移除旧 Appendix C1（Trial Summary Codes）**，改为统一查外部 NCI EVS CT |
 
 *(另：DM 新增 `RFCSTDTC`/`RFCENDTC`；SV 新增 `SVPRESP`/`SVOCCUR`/`SVREASOC`/`SVCNTMOD`/`SVEPCHGI`；SE 新增 `SESTDY`/`SEENDY`；AE 新增 7 个器械相关变量。)*

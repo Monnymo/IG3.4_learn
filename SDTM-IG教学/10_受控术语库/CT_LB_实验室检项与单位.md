@@ -27,7 +27,7 @@ updated: 2026-12-20
 # CT_LB 实验室检项与单位受控术语库
 
 > [!summary] 使用说明：写 LB Spec 的权威受控术语速查字典
-> - 本文档是 [[LB_实验室检查]] 的配套受控术语库，收录临床试验最常用的 **115 项唯一 `LB` 实验室检验项目**（`LBTESTCD` `C65047` / `LBTEST` `C67154`；另在下方表格中列出 1 项建议归入 `IS` 的 `RHFAC` 与 9 项建议归入 `MB` 的病毒学/血清学参考，及 6 项血/尿双样本重列展示，合计 131 行）、常用 SI 与传统单位换算系数（`UNIT` `C71620`）、`LBCAT`/`LBSCAT` 常用分类、`LBSPEC`（`C78734`）24 种样本类型、`LBSPCCND`（`C78733`）、`LBNRIND`（`C78736`）、`LBSTRESC` 常见定性结果（无单一独立强制 CT）、`LBMETHOD`（`C85492`），以及 **SDTMIG v3.4 新增变量的全部配套 CT 代码表**（`RSLSCLRS`/`RESTYPRS`/`COLSTYP`/`TESTCOND`/`TSTOPOBJ`/`TSTMTHSN`/`LBANMET`）。
+> - 本文档是 [[LB_实验室检查]] 的配套受控术语库，收录临床试验最常用的 **115 项唯一 `LB` 实验室检验项目**（`LBTESTCD` `C65047` / `LBTEST` `C67154`；按单纯抗体检测计，另列 6 项 `IS`、4 项 `MB` 参考，联合检测按检测对象判定。另有 6 项血/尿双样本重列展示，合计 131 行）、常用 SI 与传统单位换算系数（`UNIT` `C71620`）、`LBCAT`/`LBSCAT` 常用分类、`LBSPEC`（`C78734`）23 种样本类型、`LBSPCCND`（`C78733`）、`LBNRIND`（`C78736`）、`LBSTRESC` 常见定性结果（无单一独立强制 CT）、`LBMETHOD`（`C85492`），以及 **SDTMIG v3.4 新增变量的全部配套 CT 代码表**（`RSLSCLRS`/`RESTYPRS`/`COLSTYP`/`TESTCOND`/`TSTOPOBJ`/`TSTMTHSN`/`LBANMET`）。
 > - Excel 可直接复制粘贴的配套码表：[LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 > - **权威版本提醒**：CDISC 受控术语每季度由 NCI EVS 更新（`https://www.cancer.gov/research/resources/terminology/cdisc`）。具体申报项目**必须**以项目锁定的 **SDTM CT Excel** 以及 **LOINC to LB Mapping Codetable** 为最终准绳，本文标 `⚠️` 的条目尤其需要对照当期 CT 确认精确拼写与域归属（`LB` vs `MB`/`IS`）。
 
@@ -39,7 +39,7 @@ updated: 2026-12-20
 
 | 变量名 | Codelist Name | NCI Code | Extensible | 核心用途 / 避坑提醒 |
 |---|---|---|---|---|
-| `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定值 `LB`（即使拆分为 `lbchem.xpt` 也不变） |
+| `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定值 `LB`（即使按 `LBCAT` 拆分为 `lbch.xpt` 也不变；双字符域拆表名最长 4 字符） |
 | `LBTESTCD` | `LBTESTCD` | `C65047` | Yes | 检验项目短名，≤8 字符，全大写 |
 | `LBTEST` | `LBTEST` | `C67154` | Yes | 检验项目长名，≤40 字符，与 `LBTESTCD` 一一对应 |
 | `LBORRESU` / `LBSTRESU` | `UNIT` | `C71620` | Yes | 区分大小写；等价单位须用官方 Submission Value（如 `g/L` 而非 `mg/mL`） |
@@ -47,22 +47,22 @@ updated: 2026-12-20
 | `LBNRIND` | `NRIND` | `C78736` | Yes | 参考范围指示（`NORMAL`/`HIGH`/`LOW`/`ABNORMAL`），**非临床意义** |
 | `LBSPEC` | `SPECTYPE` | `C78734` | Yes | 样本类型（`SERUM`/`PLASMA`/`BLOOD`/`URINE` 等） |
 | `LBSPCCND` | `SPECCOND` | `C78733` | Yes | 样本状态（`HEMOLYZED`/`ICTERIC`/`LIPEMIC` 等） |
-| `LBMETHOD` | `METHOD` | `C85492` | Yes | 检测实验方法（`DIPSTICK`/`AUTOMATED COUNT` 等） |
+| `LBMETHOD` | `METHOD` | `C85492` | Yes | 检测实验方法（`DIPSTICK MEASUREMENT METHOD`/`AUTOMATED COUNT` 等） |
 | `LBSTAT` | `ND` | `C66789` | **No** | 仅允许 `NOT DONE` 或空 |
 | `LBLOBXFL` / `LBBLFL` / `LBDRVFL` / `LBFAST` / `LBCLSIG` / `LBPTFL` / `LBSPCUFL` | `NY` | `C66742` | **No** | 注意变量级硬约束：多数 Flag 仅 `Y`/空；**`LBSPCUFL` 仅 `N`/空** |
 | `EPOCH` | `EPOCH` | `C99079` | Yes | 研究时期（`SCREENING`/`TREATMENT`/`FOLLOW-UP` 等） |
 | `LBLOINC` | `LOINC`（外部词典） | — | 外部 | 在 Define-XML 声明外部词典名与版本 |
-| **`LBTSTCND`** *(v3.4)* | `TESTCOND` | `C181175` | Yes | 检测计划条件（如 `1D COLD INCUBATION`、`COLLAGEN INDUCED`） |
+| **`LBTSTCND`** *(v3.4)* | `TESTCOND` | `C181175` | Yes | 检测计划条件（如 `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`（IG 示例，2026-09-25 需按扩展处理）） |
 | **`LBTSTOPO`** *(v3.4)* | `TSTOPOBJ` | `C181170` | **No** | 操作目的（`SCREEN`/`CONFIRM`/`QUANTIFY`） |
 | **`LBRESSCL`** *(v3.4)* | `RSLSCLRS` | `C177910` | Yes | 结果量表（`QUANTITATIVE`/`ORDINAL`/`NOMINAL`/`NARRATIVE`） |
 | **`LBRESTYP`** *(v3.4)* | `RESTYPRS` | `C179588` | Yes | 结果属性类型（`MASS CONCENTRATION` 等） |
 | **`LBCOLSRT`** *(v3.4)* | `COLSTYP` | `C177908` | Yes | 收集汇总结果类型（`MEAN, ARITHMETIC` 等） |
 | **`LBTMTHSN`** *(v3.4)* | `TSTMTHSN` | `C179589` | Yes | 方法灵敏度（如 `HIGH SENSITIVITY`） |
-| **`LBANMETH`** *(v3.4)* | `LBANMET` | `C160922` | Yes | 二次分析/计算公式（如估算 eGFR 的 `CKD-EPI`/`MDRD`） |
+| **`LBANMETH`** *(v3.4)* | `LBANMET` | `C160922` | Yes | 二次分析/计算公式（如估算 eGFR 的 `CKD-EPI CREATININE FORMULA`/`MDRD 4 VARIABLE FORMULA`） |
 
 ---
 
-## 2. 临床高频 131 项实验室检验项目对照表（`LBTESTCD` / `LBTEST` + 单位换算）
+## 2. 临床高频 131 行检验项目与归属参考对照表（`LBTESTCD` / `LBTEST` + 单位换算）
 
 > [!tip] 单位换算黄金法则
 > - 本表给出的“换算系数参考”均为 **常见传统单位 → SI 标准单位** 的乘法系数（例如 `mg/dL → umol/L` 的肌酐系数为 `×88.4`）。
@@ -77,7 +77,7 @@ updated: 2026-12-20
 | `WBC` | `Leukocytes` | `HEMATOLOGY` | `BLOOD` | `10^9/L` | `10^3/uL` | ×1（数值相等） | 白细胞计数；勿写 `10*9/L` |
 | `RBC` | `Erythrocytes` | `HEMATOLOGY` | `BLOOD` | `10^12/L` | `10^6/uL` | ×1（数值相等） | 红细胞计数 |
 | `HGB` | `Hemoglobin` | `HEMATOLOGY` | `BLOOD` | `g/L` | `g/dL` | ×10 | 血红蛋白 |
-| `HCT` | `Hematocrit` | `HEMATOLOGY` | `BLOOD` | `L/L` | `%` | ×0.01（反向 `% → L/L` ×0.01，`L/L → %` ×100） | 红细胞压积（临床亦常用 `%` 作目标单位） |
+| `HCT` | `Hematocrit` | `HEMATOLOGY` | `BLOOD` | `L/L` | `%` | `% → L/L` ×0.01，反向 `L/L → %` ×100 | 红细胞压积（临床亦常用 `%` 作目标单位） |
 | `MCV` | `Ery. Mean Corpuscular Volume` | `HEMATOLOGY` | `BLOOD` | `fL` | `um^3` | ×1（数值相等） | 平均红细胞体积 ⚠️ |
 | `MCH` | `Ery. Mean Corpuscular Hemoglobin` | `HEMATOLOGY` | `BLOOD` | `fmol` | `pg` | ×0.06206（临床反向 `fmol → pg` ×16.11） | 平均红细胞血红蛋白量 ⚠️ |
 | `MCHC` | `Ery. Mean Corpuscular HGB Concentration` | `HEMATOLOGY` | `BLOOD` | `g/L` | `g/dL` | ×10 | 平均红细胞血红蛋白浓度 ⚠️ |
@@ -153,7 +153,7 @@ updated: 2026-12-20
 | `LBTESTCD` | `LBTEST` | `LBSCAT` | 常用 `LBSPEC` | SI 标准单位 | 传统单位 | 换算系数（传统 → SI） | 中文名 / 避坑 |
 |---|---|---|---|---|---|---|---|
 | `GLUC` | `Glucose` | `METABOLIC` | `SERUM` / `PLASMA` | `mmol/L` | `mg/dL` | ×0.0555 | 血糖（常配 `LBFAST`） |
-| `HBA1C` | `Hemoglobin A1C` | `METABOLIC` | `WHOLE BLOOD` | `mmol/mol` | `%` | `(x-2.152)×10.93`（反向 `mmol/mol → %`: `(x×0.09148)+2.152`） | 糖化血红蛋白（IFCC SI 为 `mmol/mol`，NGSP 常用 `%`） |
+| `HBA1C` | `Hemoglobin A1C` | `METABOLIC` | `BLOOD` | `mmol/mol` | `%` | `(x-2.152)×10.93`（反向 `mmol/mol → %`: `(x×0.09148)+2.152`） | 糖化血红蛋白（IFCC SI 为 `mmol/mol`，NGSP 常用 `%`） |
 | `INSULIN` | `Insulin` | `METABOLIC` | `SERUM` | `pmol/L` | `uIU/mL` | ×6.945 | 胰岛素 |
 | `FRUCT` | `Fructosamine` | `METABOLIC` | `SERUM` | `umol/L` | `umol/L` | ×1 | 果糖胺 |
 | `LDH` | `Lactate Dehydrogenase` | `ENZYMES` | `SERUM` | `U/L` | `IU/L` | ×1 | 乳酸脱氢酶 |
@@ -182,7 +182,7 @@ updated: 2026-12-20
 | `APTT` | `Activated Partial Thromboplastin Time` | `COAGULATION` | `PLASMA` | `s` | `s`（同义词 `sec`） | ×1 | 活化部分凝血活酶时间 |
 | `TT` | `Thrombin Time` | `COAGULATION` | `PLASMA` | `s` | `s`（同义词 `sec`） | ×1 | 凝血酶时间 |
 | `FIBRINO` | `Fibrinogen` | `COAGULATION` | `PLASMA` | `g/L` | `mg/dL` | ×0.01 | 纤维蛋白原 |
-| `DDIMER` | `D-Dimer` | `COAGULATION` | `PLASMA` | `mg/L` | `ug/mL` / `ng/mL` | `ug/mL → mg/L` ×1 | D-二聚体（⚠️ 区分 FEU 与 DDU） |
+| `DDIMER` | `D-Dimer` | `COAGULATION` | `PLASMA` | `mg/L` | `ug/mL` / `ng/mL` | `ug/mL → mg/L` ×1，`ng/mL → mg/L` ×0.001 | D-二聚体（⚠️ 区分 FEU 与 DDU） |
 | `ANTHRMA` | `Antithrombin Activity` | `COAGULATION` | `PLASMA` | `%` | `%` | ×1 | 抗凝血酶 III 活性（抗原测定见 `ANTHRMAG`） |
 | `FDP` | `Fibrin Degradation Products` | `COAGULATION` | `PLASMA` | `mg/L` | `ug/mL` | ×1 | 纤维蛋白降解产物 |
 
@@ -231,15 +231,15 @@ updated: 2026-12-20
 | **免疫** | `RHFAC` | `Rheumatoid Factor` | `SERUM` | `IU/mL` | `IU/mL` | ×1 | 类风湿因子（⚠️ 参考 `IS` `C120525 / C120526`） |
 | **免疫** | `C3` | `Complement C3` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 补体 C3 |
 | **免疫** | `C4` | `Complement C4` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 补体 C4 |
-| **血清学** | `HBSAG` | `Hepatitis B Virus Surface Antigen` | `SERUM` | 定性 / `IU/mL` | 定性 | — | 乙肝表面抗原 ⚠️ `LB` vs `MB` |
-| **血清学** | `HBSAB` | `Hepatitis B Virus Surface Antibody` | `SERUM` | 定性 / `IU/L` | `mIU/mL` | ×1 | 乙肝表面抗体 |
-| **血清学** | `HBCAB` | `Hepatitis B Virus Core Antibody` | `SERUM` | 定性 | 定性 | — | 乙肝核心抗体 |
-| **血清学** | `HBEAG` | `Hepatitis B Virus e Antigen` | `SERUM` | 定性 | 定性 | — | 乙肝 e 抗原 ⚠️ `LB` vs `MB` |
-| **血清学** | `HBEAB` | `Hepatitis B Virus e Antibody` | `SERUM` | 定性 | 定性 | — | 乙肝 e 抗体 ⚠️ `LB` vs `MB` |
-| **血清学** | `HCVAB` | `Hepatitis C Virus Antibody` | `SERUM` | 定性 | 定性 | — | 丙肝抗体 |
-| **血清学** | `HIVAB` | `HIV Antibody` | `SERUM` | 定性 | 定性 | — | HIV 抗体（亦见 `HIV12AB`） |
-| **病毒学** | `HBVDNA` | `Hepatitis B Virus DNA` | `PLASMA` / `SERUM` | `IU/mL` | `copies/mL` | 依试剂盒 | 乙肝 DNA ⚠️ 优先评估放 [[MB_微生物学样本]] |
-| **病毒学** | `HCVRNA` | `Hepatitis C Virus RNA` | `PLASMA` / `SERUM` | `IU/mL` | `IU/mL` | ×1 | 丙肝 RNA ⚠️ 优先评估放 [[MB_微生物学样本]] |
+| **血清学** | `HBSAG` | `Hepatitis B Virus Surface Antigen` | `SERUM` | 定性 / `IU/mL` | 定性 | — | 乙肝表面抗原 ⚠️ 2026-09-25 快照的 MBTESTCD / MBTEST（C120527 / C120528）有对应项，抗原检测按 [[MB_微生物学样本]] |
+| **血清学** | `HBSAB` | `Hepatitis B Virus Surface Antibody` | `SERUM` | 定性 / `IU/L` | `mIU/mL` | ×1 | 乙肝表面抗体 ⚠️ 宿主抗体反应按 §6.3.5.5 归 [[IS_免疫原性样本评估]] |
+| **血清学** | `HBCAB` | `Hepatitis B Virus Core Antibody` | `SERUM` | 定性 | 定性 | — | 乙肝核心抗体 ⚠️ 宿主抗体反应按 §6.3.5.5 归 [[IS_免疫原性样本评估]] |
+| **血清学** | `HBEAG` | `Hepatitis B Virus e Antigen` | `SERUM` | 定性 | 定性 | — | 乙肝 e 抗原 ⚠️ 2026-09-25 快照的 MBTESTCD / MBTEST（C120527 / C120528）有对应项，抗原检测按 [[MB_微生物学样本]] |
+| **血清学** | `HBEAB` | `Hepatitis B Virus e Antibody` | `SERUM` | 定性 | 定性 | — | 乙肝 e 抗体 ⚠️ 宿主抗体反应按 §6.3.5.5 归 [[IS_免疫原性样本评估]] |
+| **血清学** | `HCVAB` | `Hepatitis C Virus Antibody` | `SERUM` | 定性 | 定性 | — | 丙肝抗体 ⚠️ 宿主抗体反应按 §6.3.5.5 归 [[IS_免疫原性样本评估]] |
+| **血清学** | `HIVAB` | `HIV Antibody` | `SERUM` | 定性 | 定性 | — | HIV 抗体 ⚠️ 单纯抗体归 `IS`；第四代 Ag/Ab 联检按 §6.3.5.5 Assumption 5 归 `MB` |
+| **病毒学** | `HBVDNA` | `Hepatitis B Virus DNA` | `PLASMA` / `SERUM` | `IU/mL` | `copies/mL` | 依试剂盒 | 乙肝 DNA ⚠️ 病原体核酸按 [[MB_微生物学样本]] 评估 |
+| **病毒学** | `HCVRNA` | `Hepatitis C Virus RNA` | `PLASMA` / `SERUM` | `IU/mL` | `IU/mL` | ×1 | 丙肝 RNA ⚠️ 病原体核酸按 [[MB_微生物学样本]] 评估 |
 | **妊娠** | `HCG` | `Choriogonadotropin Beta` | `URINE` / `SERUM` | 定性 / `IU/L` | `mIU/mL` | ×1 | 妊娠试验（IG Ex3） |
 | **肿瘤标志物** | `AFP` | `Alpha Fetoprotein` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 甲胎蛋白 |
 | **肿瘤标志物** | `CEA` | `Carcinoembryonic Antigen` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 癌胚抗原 |
@@ -248,8 +248,12 @@ updated: 2026-12-20
 | **肿瘤标志物** | `CA15_3AG` | `Cancer Antigen 15-3` | `SERUM` | `U/mL` | `U/mL` | ×1 | 糖类抗原 15-3 |
 | **肿瘤标志物** | `PSA` | `Prostate Specific Antigen` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 前列腺特异性抗原（IG Ex1） |
 
-> [!warning] 感染学与病毒学域边界提醒
-> 依据 SDTMIG v3.4 第 6.3.5.6–6.3.5.7 节，**非宿主传染性病原体**（细菌培养、病毒核酸/抗原定量如 `HBVDNA`、`HCVRNA`、真菌、寄生虫）在标准规范中推荐归入 **[[MB_微生物学样本]]**（药敏归 [[MS_微生物药敏]]）。若一般安全筛选期仅做定性乙肝两对半/HIV/HCV 筛查，申办方须与统计/审评约定统一放 `LB` 还是 `MB`，切忌同一研究两域混放！
+> [!warning] 感染学与血清学域边界（§6.3.5.5 Assumptions 2–6，p.231–232）
+> **不能仅凭“筛查”或“血清”决定归域**，必须按**检测对象**判定：
+> - **感染诱导的宿主抗体反应**（如针对病原体的抗体滴度）→ **[[IS_免疫原性样本评估]]**；
+> - **微生物抗原/抗体联合检测**（如第四代 HIV Ag/Ab 联检）与**病原体核酸检测** → **[[MB_微生物学样本]]**（药敏归 [[MS_微生物药敏]]）；
+> - **细胞因子、趋化因子、补体蛋白** → **[[LB_实验室检查]]**；流式细胞术细胞表型 → **[[CP_细胞表型发现]]**。
+> 正式 `TESTCD` 须核对项目锁定的 CT 版本，勿将历史/参考字符串直接当作官方 `MBTESTCD` 或机械换域前缀。
 
 ---
 
@@ -270,7 +274,7 @@ updated: 2026-12-20
 
 ---
 
-## 4. `LBSPEC`（`SPECTYPE` `C78734`）高频 24 种样本类型
+## 4. `LBSPEC`（`SPECTYPE` `C78734`）高频 23 种样本类型
 
 Extensible = **Yes**。注意 `LBSPEC` 是 LB 域 **Primary Key** 之一！
 
@@ -278,26 +282,25 @@ Extensible = **Yes**。注意 `LBSPEC` 是 LB 域 **Primary Key** 之一！
 |---|---|---|---|
 | `SERUM` | Serum | 血清 | 绝大多数生化、甲状腺、肿瘤标志物、血清学 |
 | `PLASMA` | Plasma | 血浆 | 凝血、BNP、部分血糖与病毒定量 |
-| `BLOOD` | Blood | 血液 | 血常规（IG 3.4 Ex1 Rows 11–13 用 `BLOOD`） |
-| `WHOLE BLOOD` | Whole Blood | 全血 | HbA1c、血气/部分全血检测 |
+| `BLOOD` | Blood | 血液 | 血常规、HbA1c、血气等。原始描述 Whole Blood 对应 `BLOOD`。 |
 | `URINE` | Urine | 尿液 | 尿常规、24h 尿蛋白、尿妊娠试验 |
 | `URINE SEDIMENT` | Urine Sediment | 尿沉渣 | 显微镜下管型/结晶/细胞 |
 | `PLATELET RICH PLASMA` | Platelet Rich Plasma | 富血小板血浆 | 血小板聚集实验（IG 3.4 Ex1 Row 10） |
 | `PLATELET POOR PLASMA` | Platelet Poor Plasma | 贫血小板血浆 | 特殊凝血实验 |
-| `CSF` | Cerebrospinal Fluid | 脑脊液 | 神经系统疾病检查 |
+| `CEREBROSPINAL FLUID` | Cerebrospinal Fluid | 脑脊液 | 神经系统疾病检查 |
 | `SALIVA` | Saliva | 唾液 | 激素/皮质醇/部分快速筛查 |
 | `SPUTUM` | Sputum | 痰液 | 呼吸系统常规/细胞学 |
 | `STOOL` | Stool | 粪便 | 粪隐血/常规 |
 | `SYNOVIAL FLUID` | Synovial Fluid | 滑液 | 关节炎滑液检查 |
 | `PLEURAL FLUID` | Pleural Fluid | 胸腔积液 | 渗出/漏出液检查 |
-| `ASCITIC FLUID` | Ascitic Fluid | 腹水 | 肝硬化/肿瘤腹水检查 |
+| `PERITONEAL FLUID` | Peritoneal Fluid | 腹水 | 肝硬化/肿瘤腹水检查 |
 | `PERICARDIAL FLUID` | Pericardial Fluid | 心包积液 | 心包穿刺液检查 |
 | `SEMEN` | Semen | 精液 | 生殖毒性/精液分析 |
-| `SWEAT` | Sweat | 汗液 | 氯化物汗液试验 |
+| `PERSPIRATION` | Perspiration | 汗液 | 氯化物汗液试验 |
 | `AMNIOTIC FLUID` | Amniotic Fluid | 羊水 | 产前检查 |
 | `BONE MARROW` | Bone Marrow | 骨髓 | 血液肿瘤 |
-| `THROAT SWAB` | Throat Swab | 咽拭子 | 感染筛查 |
-| `NASOPHARYNGEAL SWAB` | Nasopharyngeal Swab | 鼻咽拭子 | 呼吸道病原筛查 |
+| `THROAT SWAB` | Throat Swab | 咽拭子 | 感染筛查。2026-09-25 为扩展示例 |
+| `NASOPHARYNGEAL SWAB` | Nasopharyngeal Swab | 鼻咽拭子 | 呼吸道病原筛查。2026-09-25 为扩展示例 |
 | `HAIR` | Hair | 毛发 | 毒理/微量元素 |
 | `NAIL` | Nail | 指甲 | 特殊毒理 |
 
@@ -362,9 +365,9 @@ Extensible = **Yes**。注意 `LBSPEC` 是 LB 域 **Primary Key** 之一！
 | `LBRESTYP` | `RESTYPRS` (`C179588`) | `MASS CONCENTRATION`、`SUBSTANCE CONCENTRATION`、`CATALYTIC CONCENTRATION`、`NUMBER CONCENTRATION`、`NUMBER FRACTION`、`RATIO`、`PRESENCE OR THRESHOLD`、`LOG SUBSTANCE CONCENTRATION` | 结果属性类型（配合 LOINC 映射） |
 | `LBCOLSRT` | `COLSTYP` (`C177908`) | `MEAN, ARITHMETIC`、`MEAN, GEOMETRIC`、`MEDIAN`、`MINIMUM`、`MAXIMUM`、`SUM` | 仅供应商上报的汇总值填此列 |
 | `LBTSTOPO` | `TSTOPOBJ` (`C181170`) | `SCREEN`、`CONFIRM`、`QUANTIFY` | IG Example 4 筛查→确认→定量 |
-| `LBTSTCND` | `TESTCOND` (`C181175`) | `1D COLD INCUBATION`、`COLLAGEN INDUCED`（及扩展条件） | IG Example 1 Rows 7 & 10 |
+| `LBTSTCND` | `TESTCOND` (`C181175`) | `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`（IG 示例，2026-09-25 需按扩展处理） | IG Example 1 Rows 7 & 10 |
 | `LBTMTHSN` | `TSTMTHSN` (`C179589`) | `HIGH SENSITIVITY` | IG Example 1 Row 6（hs-CRP） |
-| `LBANMETH` | `LBANMET` (`C160922`) | `CKD-EPI`、`MDRD`、`COCKCROFT-GAULT`（以锁定 CT 为准） | 计算公式/二次分析方法 |
+| `LBANMETH` | `LBANMET` (`C160922`) | `CKD-EPI CREATININE FORMULA`、`MDRD 4 VARIABLE FORMULA`、`COCKCROFT-GAULT FORMULA`（以锁定 CT 为准） | 计算公式/二次分析方法 |
 
 ---
 

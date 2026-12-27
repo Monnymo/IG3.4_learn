@@ -68,7 +68,7 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 
 **关于 TEAE（Treatment-Emergent Adverse Event）与 `AETRTEM`**：
 - `TEAE`（治疗中出现的不良事件）是**分析阶段概念**，**不是 SDTM 标准变量**，严禁在 AE 主表中自造 `AETEAE` 或 `AETRTEM` 列。
-- 标准做法是在 **ADaM `ADAE`** 中派生 `TRTEMFL`（基于 `AE.AESTDTC` 与 `ADSL.TRTSDT` 等比较）；若申办方 SOP 或监管沟通确需在 SDTM 层保留研究者收集的“是否治疗中出现”标志，也必须放入 **`SUPPAE`**（如 `QNAM = AETRTEM`），并在 Define-XML / cSDRG 中清晰说明来源与口径，避免与 `ADAE.TRTEMFL` 混淆。
+- 在 ADaM 中按分析计划派生 `ADAE.TRTEMFL`。FDA 2508.1 还会对缺少 SUPPAE 的提交提示 SD1321。本次模拟按预定窗口把首次给药至参与结束期间新发的事件标为 `AETRTEM=Y`，用 `IDVAR=AESEQ` 和对应序号关联 AE，`QORIG=Derived`。本例没有给药前事件恶化或部分日期。真实项目需另行规定这些情形，核对接收方要求，并在 Define 和 cSDRG 交代与分析标志的关系。
 
 ---
 
@@ -215,7 +215,7 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 | `QNAM`（≤8 字符） | `QLABEL`（≤40 字符） | `QVAL` 取值 / 说明 | `QORIG` | 依据与提示 |
 |---|---|---|---|---|
 | `AESOSP` | `Other Medically Important SAE` | 自由文本（`AESMIE = Y` 的具体说明） | CRF | **IG 3.4 官方标准 `QNAM`**（Assumption 7c & Appendix C1） |
-| `AETRTEM` | `Treatment Emergent Flag` | `Y`/`N`（仅限确需保留收集值或申办方 SOP 要求） | Derived / CRF | **非 IG 标准变量**：推荐优先放 ADaM `ADAE.TRTEMFL`；若放 `SUPPAE` 须在 cSDRG 说明 |
+| `AETRTEM` | `Treatment Emergent Flag` | `Y`/`N`（按适用的接收方和项目规则） | Derived / Collected | **非 IG 标准变量**：推荐优先放 ADaM `ADAE.TRTEMFL`；若放 `SUPPAE` 须在 cSDRG 说明 |
 | `AEREAS` / 自定义 | 按项目 Define-XML 命名 | 如多段词典补充属性 | CRF / Derived | 严禁自造超过 8 字符的 `QNAM` |
 
 ---
@@ -280,10 +280,12 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 
 ## 7. IG 3.4 官方 6 个 Examples 精编（PDF p.140–142）
 
-> [!warning] IG 3.4 原文 3 处著名笔误勘误（写 Spec / 做校验别照抄！）
+> [!warning] IG 3.4 原文 示例排印与一致性核查（写 Spec / 做校验别照抄！）
 > 1. **Example 5 Row 1（p.142）**：结束日误印为 `2014-04-26`，结合 `AESTDTC = 2018-04-21` 与 `AESTDY=5, AEENDY=10` 应为 **`2018-04-26`**。
 > 2. **Example 5 Row 2（p.142）**：`AEOUT` 误印为 `SEQUELLAE`（双 L），正确官方 `(OUT)` 值是 **`SEQUELAE`**（单 L）。
-> 3. **Example 6 Row 2（p.142）**：结束日误印为 `2014-11-27`，结合 `AESTDTC = 2018-10-24` 与 `AESTDY=78, AEENDY=113` 应为 **`2018-11-27`**。
+> 3. **Example 6 Row 2** 的结束日期印作 `2014-11-27`，早于开始日期。若年份应为 2018，则从 10 月 24 日到 11 月 27 日相差 34 天，按 `AESTDY=78` 推得 `AEENDY=112`，与原印 113 不一致。仅凭示例无法确定真实结束日期。
+> 4. **Example 5 Row 2** 从 2018-05-01 到 05-10 相差 9 天，按 `AESTDY=15` 推得 `AEENDY=24`，原印为 25。
+> 5. **Example 5 Row 1** 同时出现 `AESER=N` 和 `AEUNANT=Y`，与 p.136 仅适用于严重 AE 的说明冲突。应核查来源。
 
 ### Example 1：常规自由文本 AE + `AEMODIFY` + SAE + 持续中 `AEENRF`〔p.140–141〕
 
@@ -307,7 +309,7 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 ### Example 5 & 6（★ v3.4 新增）：器械相关 AE 7 变量实战〔p.142〕
 
 - **Example 5（人工髋关节置换研究）**：受试者 `002`，`SPDEVID = "HipX22"`，额外借用 `AELAT`：
-  - Row 1：`Twisted left ankle`（`SPRAIN`，`AELOC=ANKLE JOINT`，`AELAT=LEFT`），`AESER=N`，`AEACNDEV=NONE`，`AERLDEV=NOT RELATED`，`AEUNANT=Y`，**`AERLPRC=N`、`AERLPRT=Y`**（归因到方案鼓励术后步行这一非器械活动）。
+  - Row 1：`Twisted left ankle`（`SPRAIN`，`AELOC=ANKLE JOINT`，`AELAT=LEFT`），`AESER=N`，`AEACNDEV=NONE`，`AERLDEV=NOT RELATED`，`AEUNANT=Y`（原例冲突，见上方第 5 条），**`AERLPRC=N`、`AERLPRT=Y`**（归因到方案鼓励术后步行这一非器械活动）。
   - Row 2：`Osteomyelitis right hip`（`OSTEOMYELITIS`，`AELOC=HIP`，`AELAT=RIGHT`），`AESER=Y`，`AESHOSP=Y`，`AESDISAB=Y`，**`AESINTV=Y`、`AEUNANT=Y`**，`AEACNDEV=REMOVED`，`AERLDEV=PROBABLE`，`AEOUT=RECOVERED/RESOLVED WITH SEQUELAE`（已勘误原文双 L）。
 - **Example 6（心脏起搏器与皮肤传感器研究）**：`SPDEVID = "Sensor123"`，选用 ISO 14155 术语：
   - Row 1：`Skin redness`（`ERYTHEMA`），`AEACNDEV=SENSOR REPOSITIONED`，`AERLDEV=CAUSAL`，`AESINTV=N`。
@@ -330,23 +332,34 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 ### 8.2 SAS 核心派生与质控参考模板
 
 ```sas
+/* raw_ae 已按研究和受试者合入 RFSTDTC。本例源表包含列出的严重性标志，按实际采集列调整数组。 */
+data ae_qc;
+set raw_ae;
 /* 1. 研究日计算（相对 DM.RFSTDTC，严格无第 0 天，部分日期留空） */
-if lengthn(strip(aestdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _s = input(substr(aestdtc, 1, 10), yymmdd10.);
-    _r = input(substr(rfstdtc, 1, 10), yymmdd10.);
+call missing(aestdy,aeendy);
+if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(aestdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+    _s = input(substr(strip(aestdtc), 1, 10), ?? yymmdd10.);
+    _r = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_s) and not missing(_r) then aestdy = _s - _r + (_s >= _r);
 end;
-if lengthn(strip(aeendtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _e = input(substr(aeendtc, 1, 10), yymmdd10.);
-    _r = input(substr(rfstdtc, 1, 10), yymmdd10.);
+if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(aeendtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+    _e = input(substr(strip(aeendtc), 1, 10), ?? yymmdd10.);
+    _r = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_e) and not missing(_r) then aeendy = _e - _r + (_e >= _r);
 end;
 
 /* 2. SAE 与结局逻辑自检（提交前 QC 必跑） */
-/* 若 AESER='Y'，则至少一个严重性分项为 'Y' */
-if aeser = 'Y' and index(catx('|', aesdth, aeslife, aeshosp, aesdisab, aescong, aesmie,
-                                 aescan, aesod, aesintv), 'Y') = 0 then
-    put "ERR" "OR: [SAE检查] AESER=Y 但无任何分项为 Y: " usubjid= aeseq= aeterm=;
+array criteria[*] $ aesdth aeslife aeshosp aesdisab aescong aesmie aescan aesod aesintv;
+_has_y=0;
+do _j=1 to dim(criteria);
+    if criteria[_j]='Y' then _has_y=1;
+    else if criteria[_j] not in ('N',' ') then
+        put 'ERROR: 非法严重性标志。' usubjid= aeseq= criteria[_j]=;
+end;
+if aeser='Y' and not _has_y then put 'ERROR: SAE 缺肯定分项。' usubjid= aeseq=;
+if aeser='N' and (_has_y or aeunant='Y') then
+    put 'ERROR: 非严重事件与肯定分项或 AEUNANT 冲突。' usubjid= aeseq=;
+drop _j _has_y _s _e _r;
 /* 结局 FATAL 与 AESDTH 一致性 */
 if aeout = 'FATAL' and aesdth ne 'Y' then
     put "WARN" "ING: [死亡检查] AEOUT=FATAL 但 AESDTH ne Y: " usubjid= aeseq=;
@@ -354,6 +367,7 @@ if aeout = 'FATAL' and aesdth ne 'Y' then
 /* 3. 持续中事件相对时间标记：AEENDTC 空时应有 AEENRF 或 AEENRTPT */
 if missing(aeendtc) and missing(aeenrf) and missing(aeenrtpt) then
     put "WARN" "ING: [持续检查] AEENDTC/AEENRF/AEENRTPT 同时为空: " usubjid= aeseq=;
+run;
 ```
 
 ---
@@ -379,6 +393,8 @@ if missing(aeendtc) and missing(aeenrf) and missing(aeenrtpt) then
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
 
+> **SD1449、SD1461**　只填 PT 或系统器官分类名称不足以验证 MedDRA 编码。按项目授权版本的编码结果核对名称、编码和层级的一致性，区分主 SOC 与分析使用的分类。SD1321 另查治疗期间出现标志的项目要求和定义，不可把严重程度或因果关系当作该标志。
+
 ### 10.1 高频错误快速自查表
 
 | 类别 | 典型错误 | 正确做法 |
@@ -396,15 +412,15 @@ if missing(aeendtc) and missing(aeenrf) and missing(aeenrtpt) then
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0002` / `SD0059`（Req 缺失） | `AETERM` 或 `AEDECOD` 缺失 | **真错，必改**。补齐原文与编码。 |
-| `CT2001` / `CT2002`（CT 不合法） | `AESEV`/`AEOUT`/`AEACN` 拼写错误或自造值 | **真错，必改**。核对 [[CT_事件类_AE与DS受控术语]]；仅可扩展表 `DEACNDEV` 允许合理扩展并在 Define 标注。 |
-| `SD0011` / `SD0080`（日期/研究日错误） | `AEENDTC < AESTDTC` 或 `--DY` 出现 `0`/差一天 | **真错，必改**。核查原始录入与无第 0 天公式。 |
-| `SD1001` / `SD0009`（`AESER` 与分项逻辑冲突） | `AESER='Y'` 但无任何 `AES*='Y'`，或 `AESER='N'` 却有 `'Y'` | **真错，必改**。回查原始 SAE 报告表核实。 |
-| `SD1120`（`AEOUT='FATAL'` 与 `AESDTH`/`DM` 不一致） | 结局死亡但未勾选 `AESDTH='Y'` 或死亡日不同 | **真错或需澄清**。如确系不同来源日期口径差异，在 cSDRG 逐例说明。 |
-| `SD0063` / `DD0001`（变量顺序/Label 不一致） | `SPDEVID` 等列顺序或 Label 与 IG 3.4 不符 | **真错，必改**。对照本文第 3.2 节修正。 |
-| `SD0037`（`MedDRA` 字典版本或层级不一致） | `external codelist` 缺失/版本不匹配或 `AEHLT` 未取主 SOC | **真错，必改**。在 Define-XML 中明确申办方 MedDRA 版本。 |
+| 必填项缺失检查点（如 `Req` 变量为空；具体规则号以目标 P21 规则库为准） | `AETERM` 或 `AEDECOD` 缺失 | **真错，必改**。补齐原文与编码。 |
+| `CT2001`（不可扩展）/ `CT2002`（可扩展）术语不合法（具体规则号与级别以目标 P21 规则库为准） | `AESEV`/`AEOUT`/`AEACN` 拼写错误或自造值 | **真错，必改**。核对 [[CT_事件类_AE与DS受控术语]]；`AESEV`、`OUT`、`ACN` 为封闭表。`DEACNDEV`、`LOC`、`EPOCH` 等可扩展表如需扩展，须核实锁定版本并在 Define-XML 中标注。 |
+| 日期/研究日错误 | `AEENDTC < AESTDTC` 或 `--DY` 出现 `0`/差一天 | **真错，必改**。核查原始录入与无第 0 天公式。 |
+| `AESER` 与严重性分项双向核查 | `AESER='Y'` 但无任何 `AES*='Y'`，或 `AESER='N'` 却有 `'Y'` | **真错，必改**。回查原始 SAE 报告表核实。 |
+| `AEOUT='FATAL'` 与 `AESDTH`/`DM` 不一致 | 结局死亡但未勾选 `AESDTH='Y'` 或死亡日不同 | **真错或需澄清**。如确系不同来源日期口径差异，在 cSDRG 逐例说明。 |
+| 变量元数据检查点（变量顺序/Label 与 IG 3.4 / Define-XML 不一致；具体规则号以目标 P21 规则库为准） | `SPDEVID` 等列顺序或 Label 与 IG 3.4 不符 | **真错，必改**。对照本文第 3.2 节修正。 |
+| `MedDRA` 字典版本或层级不一致 | `external codelist` 缺失/版本不匹配或 `AEHLT` 未取主 SOC | **真错，必改**。在 Define-XML 中明确申办方 MedDRA 版本。 |
 
 ---
 

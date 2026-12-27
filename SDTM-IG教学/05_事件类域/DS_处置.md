@@ -244,15 +244,18 @@ DS（Disposition，处置）通过 **`DSCAT`** 将受试者的时间点事件分
 ### 8.2 SAS 核心派生与跨表核对模板
 
 ```sas
+data ds_qc;
+    set ds_pre; /* 已按 STUDYID、USUBJID 合入唯一的 DM.RFSTDTC */
+    call missing(dsstdy,dsdy);
 /* 1. 计算 DSSTDY（v3.4 Exp）与 DSDY（v3.4 Perm），严格无第 0 天 */
-if lengthn(strip(dsstdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _sd = input(substr(dsstdtc, 1, 10), yymmdd10.);
-    _rd = input(substr(rfstdtc, 1, 10), yymmdd10.);
+if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(dsstdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+    _sd = input(substr(strip(dsstdtc), 1, 10), ?? yymmdd10.);
+    _rd = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_sd) and not missing(_rd) then dsstdy = _sd - _rd + (_sd >= _rd);
 end;
-if lengthn(strip(dsdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _cd = input(substr(dsdtc, 1, 10), yymmdd10.);
-    _rd = input(substr(rfstdtc, 1, 10), yymmdd10.);
+if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(dsdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+    _cd = input(substr(strip(dsdtc), 1, 10), ?? yymmdd10.);
+    _rd = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_cd) and not missing(_rd) then dsdy = _cd - _rd + (_cd >= _rd);
 end;
 
@@ -263,6 +266,8 @@ if dscat = 'PROTOCOL MILESTONE' and dsdecod = 'COMPLETED' then
     put "ERR" "OR: [DS检查] DSCAT 与 DSDECOD 不匹配: " usubjid= dsseq=;
 if dscat = 'DISPOSITION EVENT' and dsdecod = 'RANDOMIZED' then
     put "ERR" "OR: [DS检查] DSCAT 与 DSDECOD 不匹配: " usubjid= dsseq=;
+drop _sd _rd _cd;
+run;
 ```
 
 ---
@@ -301,14 +306,14 @@ if dscat = 'DISPOSITION EVENT' and dsdecod = 'RANDOMIZED' then
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0002` / `SD0059`（Req/Exp 缺失） | `DSTERM`/`DSDECOD` 或 `DSCAT`/`DSSTDTC`/`DSSTDY` 缺失 | **真错，必改**。注意筛败者 `RFSTDTC` 空导致 `DSSTDY` 空属合法，在 cSDRG 说明。 |
-| `CT2001` / `CT2002`（CT 不匹配） | `DSDECOD` 用了错误 codelist 或拼写过时 | **真错，必改**。核对 [[CT_事件类_AE与DS受控术语]] 与 `DS Codetable`。 |
-| `SD1076` / `SD1082`（`DS` 与 `DM` 日期不一致） | `RFICDTC` / `DTHDTC` / `RFPENDTC` 与 DS 对不上 | **真错或口径未说明**。先核对重签知情/死亡日/随访定义，再在 cSDRG 说明规则。 |
-| `SD0011` / `SD0080`（`DSSTDY`/`DSDY` 错误） | 出现 `0` 或差 1 天，或部分日期强算 | **真错，必改**。修复无第 0 天公式。 |
-| `SD0063` / `DD0001`（变量顺序/Core/Label 不一致） | `DSDY`/`DSSTDY` Core 仍沿用 v3.3 | **真错，必改**。对照本文第 3.2 节与 v3.4 Define 修正。 |
-| `SD1094`（`DS` `EPOCH` 不在 `TA` 中） | 自造阶段名或与 `TA.EPOCH` 拼写不一 | **真错，必改**。统一取自 `TA.EPOCH`。 |
+| 必填/期望项缺失检查点（`Req`/`Exp` 缺失；具体规则号以目标 P21 规则库为准） | `DSTERM`/`DSDECOD` 或 `DSCAT`/`DSSTDTC`/`DSSTDY` 缺失 | **真错，必改**。注意筛败者 `RFSTDTC` 空导致 `DSSTDY` 空属合法，在 cSDRG 说明。 |
+| `CT2002`（可扩展）术语不匹配（具体规则号与级别以目标 P21 规则库为准） | `DSDECOD` 用了错误 codelist 或拼写过时 | **真错，必改**。核对 [[CT_事件类_AE与DS受控术语]] 与 `DS Codetable`。 |
+| `DS` 与 `DM` 日期不一致 | `RFICDTC` / `DTHDTC` / `RFPENDTC` 与 DS 对不上 | **真错或口径未说明**。先核对重签知情/死亡日/随访定义，再在 cSDRG 说明规则。 |
+| `DSSTDY`/`DSDY` 错误 | 出现 `0` 或差 1 天，或部分日期强算 | **真错，必改**。修复无第 0 天公式。 |
+| 变量元数据检查点（变量顺序/Core/Label 与 IG 3.4 / Define-XML 不一致；具体规则号以目标 P21 规则库为准） | `DSDY`/`DSSTDY` Core 仍沿用 v3.3 | **真错，必改**。对照本文第 3.2 节与 v3.4 Define 修正。 |
+| `DS` `EPOCH` 不在 `TA` 中 | 自造阶段名或与 `TA.EPOCH` 拼写不一 | **真错，必改**。统一取自 `TA.EPOCH`。 |
 
 ---
 

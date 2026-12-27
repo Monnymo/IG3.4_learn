@@ -182,9 +182,9 @@ updated: 2026-12-20
 | STUDYID | DOMAIN | USUBJID | SMSEQ | MIDS | MIDSTYPE | SMSTDTC | SMENDTC | SMSTDY | SMENDY |
 |---|---|---|---:|---|---|---|---|---:|---:|
 | XYZ | SM | 001 | 1 | `DIAG` | `DIAGNOSIS` | `2005-10` | | | |
-| XYZ | SM | 001 | 2 | `HYPO1` | `HYPOGLYCEMIC EVENT` | `2013-09-01T11:00` | | 25 | |
+| XYZ | SM | 001 | 2 | `HYPO1` | `HYPOGLYCEMIC EVENT` | `2013-09-01T11:00` | | 25\* | |
 | XYZ | SM | 001 | 3 | `HYPO2` | `HYPOGLYCEMIC EVENT` | `2013-09-24T08:48`\* | | 50 | |
-| XYZ | SM | 002 | 1 | `DIAG` | `DIAGNOSIS` | `2010-05-15` | | -1046 | |
+| XYZ | SM | 002 | 1 | `DIAG` | `DIAGNOSIS` | `2010-05-15` | | -1046\* | |
 
 ### 7.3 对应源域 `mh.xpt` 与 `ce.xpt`（官方 §5.4 Example 1，PDF pp. 85–86）
 
@@ -202,7 +202,7 @@ updated: 2026-12-20
 | 001 | 1 | HYPOGLYCEMIC EVENT | Hypoglycaemia | `HYPOGLYCEMIC EVENT` | Y | Y | `2013-09-01T11:00` | `2013-09-01T14:30`\* | **`HYPO1`** |
 | 001 | 2\* | HYPOGLYCEMIC EVENT | Hypoglycaemia | `HYPOGLYCEMIC EVENT` | Y | Y | `2013-09-24T08:48`\* | `2013-09-24T10:00` | **`HYPO2`** |
 
-> [!warning] IG 3.4 原文 `SM`/`CE` 示例中的 3 处微小笔误（\*标注）
+> [!warning] IG 3.4 原文 `SM`/`CE` 示例中的 4 项排印及复算提示（\*标注）
 > 1. `sm.xpt` Row 3（p.85）正文误写 `SMDY`（应为 `SMSTDY`），且时间印作 `8:48`（缺前导零，标准 ISO 8601 应为 `08:48`）。
 > 2. `ce.xpt` Row 2（p.86）`CESEQ` 误印为 `1`（主键冲突，应为 `2`）。
 > 3. `ce.xpt` Row 1（p.86）`CEENDTC` 印作 `2013-09-01T2:30`（缺前导零且早于开始时间 11:00，疑为 `14:30` 或次日 `02:30` 笔误）。
@@ -295,11 +295,11 @@ quit;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0063` / Define 元数据不一致 | `TMDEF` 的 Role 在 Define-XML 中仍写 `Rule` | **真错，必改**（v3.4 已变更为 `Variable Qualifier`，`Variable Qualified = MIDSTYPE`）。 |
-| `CT2002`（`TMRPT` 不在 `(NY)`） | 填了 `YES`/`NO`/`1`/`0` 或空值 | **真错，必改**。统一改为 `Y` 或 `N`。 |
-| `SD1205` / `SM.MIDSTYPE` 未在 `TM` 中定义 | 拼写/大小写不一致，或 SM 新增类型漏补 TM | **真错，必改**。统一字符串或补齐 TM 定义行。 |
+| Define 元数据不一致 | `TMDEF` 的 Role 在 Define-XML 中仍写 `Rule` | **真错，必改**（v3.4 已变更为 `Variable Qualifier`，`Variable Qualified = MIDSTYPE`）。 |
+| `CT2001`（非可扩展码表 `(NY)` 术语检查：`TMRPT` 非法值；具体规则号与级别以目标 P21 规则库为准） | 填了 `YES`/`NO`/`1`/`0` 或空值 | **真错，必改**。统一改为 `Y` 或 `N`。 |
+| `SM.MIDSTYPE` 未在 `TM` 中定义 | 拼写/大小写不一致，或 SM 新增类型漏补 TM | **真错，必改**。统一字符串或补齐 TM 定义行。 |
 | `TMRPT='N'` 但 SM 同受试者出现多条 | 重复判定错误或误将亚型混入同一 `MIDSTYPE` | **真错，必改**。核查方案后修正 `TMRPT` 或拆分子类型。 |
 | `TM` 已定义但 `SM` 无记录（可解释） | 方案定义了里程碑（如复发），但研究期间无人发生 | **合法**。在 cSDRG 说明：*"TM includes protocol-defined milestone types; zero records in SM for [TYPE] indicates no subjects experienced this milestone prior to cutoff."* |
 

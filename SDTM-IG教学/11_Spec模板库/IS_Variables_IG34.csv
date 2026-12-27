@@ -12,7 +12,7 @@
 11,IS,ISTSTCND,Test Condition,Char,60,(TESTCOND),Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。检测系统在执行时对样本施加的计划条件（C181175），如 ""WITH STIMULATING AGENT""、""WITHOUT STIMULATING AGENT""。"
 12,IS,ISCNDAGT,Test Condition Agent,Char,60,,Record Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。用于施加检测条件的试剂名称描述，如 IGRA 刺激抗原 ESAT-6/CFP-10/Mitogen 或 ""RSV-EPITOPE B""。"
 13,IS,ISBDAGNT,Binding Agent,Char,80,(MICROORG)(ISBDAGT),Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。与 ISTEST 实体存在结合关系的靶分子/抗原（Assumption 7：受 C85491/C181169 支持）。ADA 填药物名（Define 中作为 ISBDAGT 扩展值）；混合过敏原填 ""XXX, Multiple""（单组分放 SUPPIS）。"
-14,IS,ISTSTOPO,Test Operational Objective,Char,20,(TSTOPOBJ),Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。检测操作目标，受非可扩展代码表 C181170 控制（Assumption 8）：仅允许 ""SCREEN""、""CONFIRM""、""QUANTIFY""。"
+14,IS,ISTSTOPO,Test Operational Objective,Char,30,(TSTOPOBJ),Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。检测操作目标，绑定非可扩展代码表 C181170。IG 3.4 PDF p.232 Assumption 8 原列 ""SCREEN""、""CONFIRM""、""QUANTIFY"" 三值；两版参考 CT（2024-09-27 / 2026-09-25）另含 22 字符的 ""OVERALL SUBJECT STATUS""，故建议长度扩为 30（但是否允许第四项仍须按具体测试与项目锁定 CT 核对）。"
 15,IS,ISMSCBCE,Molecule Secreted by Cells,Char,60,,Variable Qualifier,Perm,Vendor / eDT,Standard,"v3.4 新增。ISTEST 表示分泌细胞时，填写被分泌的分子（如 ""IGG ANTIBODY""、""INFLUENZA H1-SPECIFIC IGG ANTIBODY""、""INTERFERON GAMMA""），避免预协调过度复杂的 ISTEST。"
 16,IS,ISTSTDTL,Test Detail,Char,60,,Variable Qualifier,Perm,Vendor / eDT,Standard,"对 ISTESTCD/ISTEST 的进一步说明，如 ""NEUTRALIZING TITER 50%""、""OPSONIZATION INDEX""、""STAINING PATTERN""、""RAST SCORE""。"
 17,IS,ISCAT,Category for Immunogenicity Test,Char,60,*,Grouping Qualifier,Perm,Assigned,Standard,检测大类（Grouping Qualifier）。疫苗研究推荐：STUDY VACCINE-RELATED IMMUNOGENICITY vs NON-STUDY-RELATED IMMUNOGENICITY（Assumption 9）；ADA 示例用 ANTIDRUG ANTIBODIES。
@@ -44,12 +44,12 @@
 43,IS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Protocol,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 44,IS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,臂内元素计划顺序号（对齐 TA.TAETORD）。
 45,IS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,观测所属研究阶段（对齐 SE.EPOCH）。
-46,IS,ISDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（ISO 8601）。
-47,IS,ISENDTC,End Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Standard,观测/采集结束日期时间（ISO 8601）。
+46,IS,ISDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（ISO 8601）。
+47,IS,ISENDTC,End Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Standard,观测/采集结束日期时间（ISO 8601）。
 48,IS,ISDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,相对 DM.RFSTDTC 的实际研究日（整数，无第 0 天）。
 49,IS,ISENDY,Study Day of End of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,结束日期相对 DM.RFSTDTC 的研究日（整数，无第 0 天）。
 50,IS,ISTPT,Planned Time Point Name,Char,40,,Timing,Perm,CRF / Protocol,Standard,"计划时间点名称，如 ""Start""、""5 min post""。"
 51,IS,ISTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,ISTPT 的数值版本，用于排序。
 52,IS,ISELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol / Derived,Standard,"相对 ISTPTREF 的计划经过时间（ISO 8601 duration），如 ""-PT15M""、""PT8H""。"
 53,IS,ISTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol / Assigned,Standard,"固定参考点名称，如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""。"
-54,IS,ISRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,ISTPTREF 所指参考点的实际日期时间。
+54,IS,ISRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,ISTPTREF 所指参考点的实际日期时间。

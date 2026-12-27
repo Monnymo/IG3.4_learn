@@ -32,13 +32,13 @@
 31,RS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 32,RS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,执行评估所属 Element 在 Arm 中的计划顺序号。
 33,RS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段。
-34,RS,RSDTC,Date/Time of Assessment,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT / Derived,Standard,评估日期时间（ISO 8601）。肿瘤应答基于多个不同日期的扫描/体检时，RSDTC 可以派生（Assumption 10）。
+34,RS,RSDTC,Date/Time of Assessment,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT / Derived,Standard,评估日期时间（ISO 8601）。肿瘤应答基于多个不同日期的扫描/体检时，RSDTC 可以派生（Assumption 10）。
 35,RS,RSDY,Study Day of Assessment,Num,8,,Timing,Perm,Derived,Standard,评估日期相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
 36,RS,RSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,方案定义的计划时间点文本描述。
 37,RS,RSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,计划时间点数值版，用于排序。
 38,RS,RSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol / Derived,Standard,相对 RSTPTREF 的计划经过时间（ISO 8601 duration，如 PT2H），非时刻。
 39,RS,RSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol / CRF,Standard,RSELTM/RSTPTNUM/RSTPT 所引用的固定参照点描述（如 PREVIOUS DOSE）。
-40,RS,RSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,RSTPTREF 参照点的实际日期时间（ISO 8601）。
+40,RS,RSRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,RSTPTREF 参照点的实际日期时间（ISO 8601）。
 41,RS,RSEVLINT,Evaluation Interval,Char,20,ISO 8601 duration or interval,Timing,Perm,Protocol / CRF,Standard,评估覆盖的回顾时间区间（ISO 8601 duration，如 -P2M 表示过去 2 个月）。
 42,RS,RSEVINTX,Evaluation Interval Text,Char,100,,Timing,Perm,CRF,Standard,无法用 ISO 8601 表达的评估时间区间文本（如 LIFETIME、LAST NIGHT、RECENTLY）。
 43,RS,RSSTRTPT,Start Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Assigned,Standard,观察起点相对 RSSTTPT 的时间关系（如 BEFORE、AFTER；见 SDTMIG 4.4.7）。

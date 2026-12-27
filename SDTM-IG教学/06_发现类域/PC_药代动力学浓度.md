@@ -46,7 +46,7 @@ updated: 2026-12-20
 | 低于定量限（`<LLOQ` / `BLQ`）或高于定量限（`>ULOQ`）的原始/标准结果及 `PCLLOQ`/`PCULOQ` | 常规临床化验（肝肾功能、血常规、尿常规）→ [[LB_实验室检查]]（即使分析物同名） |
 | 未采到/样本丢失/检测失败的计划采样点（`PCSTAT="NOT DONE"` + `PCREASND`） | 抗药抗体（ADA）、中和抗体（NAb）滴度 → [[IS_免疫原性样本评估]] |
 | 多次测定均值等派生浓度记录（`PCDRVFL="Y"`） | 样本采集/冻存/分装等事件与衍生关系 → [[BE_生物样本事件]]、[[BS_生物样本发现]]、[[RELSPEC_相关样本_v3.4]] |
-| | 汇总统计用的 BLQ 插补值（`PCCALCN`）、稀释倍数、离心条件 → [[SUPP_补充限定]]（`SUPPPC`） |
+| | 汇总统计用的 BLQ 插补值（如 `SUPPPC.PCCALCN`，注：FDA TCG §4.1.3 针对 SEND 非临床，人用临床按项目约定）、稀释倍数、离心条件 → [[SUPP_补充限定]]（`SUPPPC`） |
 
 > [!tip] 零基础心法：PC 是“原料”，PP 是“成品”
 > 采了 10 个时间点的血测出 10 个浓度 → 10 行 `PC`（`PCTESTCD` 是**分析物名**，如 `DRGA_PAR`）；
@@ -70,7 +70,7 @@ updated: 2026-12-20
 | IsReferenceData | `No` | 受试者级数据 |
 | Primary Keys | `STUDYID`, `USUBJID`, `PCTESTCD`, `VISITNUM`, `PCTPTREF`, `PCTPTNUM` | 源自 IG 3.4 Section 3.2.1.1（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)）；若同时间点含血浆+尿液，业务唯一键须再加 `PCSPEC` |
 | 是否有 `--SEQ` | **有**，`PCSEQ`（Req，Num） | 受试者内唯一 |
-| 配套数据集 | `SUPPPC`（`supppc.xpt`）、`RELREC`（`relrec.xpt`） | `SUPPPC` 常存 `PCCALCN` 等；`RELREC` 用于关联 `PP` |
+| 配套数据集 | `SUPPPC`（`supppc.xpt`）、`RELREC`（`relrec.xpt`） | `SUPPPC` 可按项目约定存统计插补值 `PCCALCN` 等；`RELREC` 用于关联 `PP` |
 | 标准变量总数 | **41 个** | **Req 6 / Exp 10 / Perm 25**；**Char 31 / Num 10**（含 1 个 Topic、3 个 `Result/Var` 核心数值列等） |
 | 典型排序顺序 | `STUDYID, USUBJID, PCTPTREF, PCTPTNUM, PCSPEC, PCTESTCD, PCSEQ` | `PCSEQ` 在最终排序后按受试者从 1 递增 |
 
@@ -113,8 +113,8 @@ updated: 2026-12-20
 | 10 | `PCCAT` | Test Category | Char | `*` | Grouping Qualifier | Perm | 常用 `ANALYTE`、`SPECIMEN PROPERTY` |
 | 11 | `PCSCAT` | Test Subcategory | Char | `*` | Grouping Qualifier | Perm | 对 `PCCAT` 的进一步细分 |
 | 12 | `PCORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | 实验室原始报告结果，如 `5.4`、`<0.1`、`<LLOQ` |
-| 13 | `PCORRESU` | Original Units | Char | `(PKUNIT)` | Variable Qualifier | Exp | 原始单位，如 `ng/mL`、`mg/L`、`mL` |
-| 14 | `PCSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | 标准格式字符结果；FDA TCG 要求 BLQ 填 `BLQ` |
+| 13 | `PCORRESU` | Original Units | Char | `(PKUNIT)` | Variable Qualifier | Exp | 原始单位，如 `ng/mL`、`ug/mL`、`mL` |
+| 14 | `PCSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | 标准格式字符结果；低于定量限可保留 `<LLOQ` 或按项目约定填 `BLQ`（见 6.1） |
 | 15 | `PCSTRESN` | Numeric Result/Finding in Standard Units | Num | — | Result Qualifier | **Exp** | **注意 Core 为 Exp**；`<LLOQ`/`BLQ` 必须留空 |
 | 16 | `PCSTRESU` | Standard Units | Char | `(PKUNIT)` | Variable Qualifier | Exp | 标准单位，须与 `PCLLOQ`/`PCULOQ` 一致 |
 | 17 | `PCSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未获结果填 `NOT DONE`；有结果必须为空 |
@@ -152,20 +152,20 @@ updated: 2026-12-20
 
 ## 4. 受控术语（CT）与代码表摘要（CodeLists Spec 直接抄）
 
-完整高频值已收录于 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)（共 89 行）。下表为 `PC` 直接绑定的官方代码表及关键注意点：
+完整高频值已收录于 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)（共 84 条数据）。下表为 `PC` 直接绑定的官方代码表及关键注意点：
 
 | 目标变量 | Codelist Name | NCI C-Code | 可扩展 | 高频 Submission Value 与注意事项 |
 |---|---|---|---|---|
 | `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定填 `PC` |
 | `PCTESTCD` / `PCTEST` | —（无官方 CT） | — | 自定义 | 项目在 Define-XML 自定义可扩展码表，如 `DRGA_PAR`/`Drug A Parent`、`VOLUME`/`Volume`、`PH`/`PH` |
-| `PCORRESU` / `PCSTRESU` | `PKUNIT` | `C85494` | Yes | `ng/mL`、`pg/mL`、`ug/mL`、`ug/L`、`mg/L`、`mL`（**大小写敏感**，尿 pH 无单位留空） |
+| `PCORRESU` / `PCSTRESU` | `PKUNIT` | `C85494` | Yes | `ng/mL`、`pg/mL`、`ug/mL`、`mL`（**大小写敏感**，尿 pH 无单位留空） |
 | `PCSTAT` | `ND` | `C66789` | No | `NOT DONE` 或空 |
-| `PCSPEC` | `SPECTYPE` | `C78734` | Yes | `PLASMA`、`SERUM`、`WHOLE BLOOD`、`URINE`、`TISSUE`、`CSF` |
+| `PCSPEC` | `SPECTYPE` | `C78734` | Yes | `PLASMA`、`SERUM`、`BLOOD`、`URINE`、`TISSUE`、`CEREBROSPINAL FLUID` |
 | `PCSPCCND` | `SPECCOND` | `C78733` | Yes | `HEMOLYZED`、`ICTERIC`、`LIPEMIC`、`CLOTTED` |
-| `PCMETHOD` | `METHOD` | `C85492` | Yes | `LC/MS/MS`、`HPLC/MS`、`ELISA`、`ECLIA` |
+| `PCMETHOD` | `METHOD` | `C85492` | Yes | `LC/MS/MS`、`HPLC/MS`、`ELISA`、`ELECTROCHEMILUMINESCENCE IMMUNOASSAY` |
 | `PCFAST` / `PCDRVFL` / `PCSPCUFL` | `NY` | `C66742` | No | `PCDRVFL`/`PCLOBXFL` 仅 `Y` 或空；`PCFAST` 可填 `Y`/`N`；**`PCSPCUFL` 不可用填 `"N"`、可用必须为空（严禁填 `"Y"`）** |
 | `EPOCH` | `EPOCH` | `C99079` | Yes | `SCREENING`、`TREATMENT`、`FOLLOW-UP`（须与 `SE.EPOCH` 一致） |
-| `PCSTRESC`（BLQ 规则） | FDA TCG 规范 | — | — | 非独立 CT 码表；**FDA 要求填 `BLQ`**（不是 `BQL`），详见 6.1 |
+| `PCSTRESC`（BLQ 规则） | FDA TCG §4.1.3（SEND）参考 | — | — | 非独立 CT 码表；**SEND 部分要求填 `BLQ`**（区别于生物分析报告 `BQL`），人用 SDTM 按项目约定并在 cSDRG 说明，详见 6.1 |
 
 ---
 
@@ -182,18 +182,19 @@ updated: 2026-12-20
 
 ## 6. 三大核心难点深度剖析
 
-### 6.1 难点一：`<LLOQ`、`BLQ` 与 `BQL` 监管处理规则（必考）
+### 6.1 难点一：`<LLOQ`、`BLQ` 与 `BQL` 适用范围（区分 SEND 与人用 SDTM）
 
-根据 **FDA Study Data Technical Conformance Guide (TCG)** 与 CDISC 规范，处理低于定量限结果的唯一标准口径如下：
+> [!warning] 适用范围纠正（FDA TCG §4.1.3 位于 SEND 非临床部分）
+> [FDA Study Data Technical Conformance Guide](https://www.fda.gov/media/153632/download#page=39) 中关于 `PCSTRESC = "BLQ"`（区分生物分析报告 `BQL`）以及在 `SUPPPC.PCCALCN` 中提交汇总统计插补值的条文位于 **Section 4.1.3（SEND 非临床毒理/药代部分）**，并非人用临床 SDTM IG 3.4 的强制规定。临床项目可经申办方与统计团队约定借鉴该口径，或在 cSDRG 中声明保留 `"<LLOQ"` 等标准写法：
 
-| 变量 | 源数据报 `"<0.1"` 或 `"<LLOQ"` 时的标准填法 | 常见错误 |
+| 变量 | 源数据报 `"<0.1"` 或 `"<LLOQ"` 时的常见参考填法 | 核心原则与避坑 |
 |---|---|---|
-| `PCORRES` | 原样保留源字符，如 `"<0.1"` 或 `"<LLOQ"` | 改成 `0` 或直接清空 |
-| `PCSTRESC` | **FDA TCG 要求填 `"BLQ"`**（Below Limit of Quantitation）；若非 FDA 项目按 IG 保留 `"<0.1"` 须在 cSDRG 说明 | 写成 `"BQL"`（FDA 生物分析指南常用词，但 TCG 明确要求 SDTM 用 `BLQ`） |
-| `PCSTRESN` | **必须留空（null）** | 填 `0`、`LLOQ` 或 `LLOQ/2` |
-| `PCSTRESU` | 仍须填入标准单位（如 `"ng/mL"`） | 因 `PCSTRESN` 为空就把单位清空 |
-| `PCLLOQ` | 填入数值型定量下限（如 `0.10`，单位同 `PCSTRESU`） | 仍用原始单位导致与 `PCSTRESU` 不一致 |
-| `SUPPPC` (`PCCALCN`) | 若汇总统计表/图对该 BLQ 使用了插补数值（如 `0` 或 `0.05`），则写入 **`QNAM="PCCALCN"`** 以保证可复算；直接剔除者无需生成 | 把插补值直接覆盖到 `PCSTRESN` |
+| `PCORRES` | 原样保留源字符，如 `"<0.1"` 或 `"<LLOQ"` | 严禁改成 `0` 或直接清空 |
+| `PCSTRESC` | 参考 SEND/行业常见做法填 `"BLQ"`，或按项目约定保留 `"<0.1"`（须在 cSDRG 写清口径） | 勿不加说明混用 `BLQ`/`BQL` |
+| `PCSTRESN` | **必须留空（null）** | 严禁填 `0`、`LLOQ` 或 `LLOQ/2` |
+| `PCSTRESU` | 仍须填入标准单位（如 `"ng/mL"`） | 勿因 `PCSTRESN` 为空就把单位清空 |
+| `PCLLOQ` | 填入数值型定量下限（如 `0.10`，单位同 `PCSTRESU`） | 必须与 `PCSTRESU` 同量纲 |
+| `SUPPPC` (`PCCALCN`) | 若临床项目约定需为统计复算保留 BLQ 插补值，可借鉴 SEND 做法写入 `QNAM="PCCALCN"`；若无约定或放 ADaM，则无需生成 | 严禁把插补值直接覆盖到 `PCSTRESN` |
 
 > [!warning] 别忘了 `>ULOQ`（超出定量上限）
 > 高于定量上限且无法再稀释复测时，`PCORRES` 保留 `">20"`（原文），`PCSTRESC` 标准化为 `">20"`（或 `"ALQ"`，视 CT 约定并在 cSDRG 说明），`PCSTRESN` **留空**，`PCULOQ` 填 `20`（数值型，单位同 `PCSTRESU`）。
@@ -239,7 +240,7 @@ updated: 2026-12-20
 > - Row 5（`VOLUME`）：`PCORRES = 3500 mL`，但原书误印 `PCSTRESC = 100`、`PCSTRESN = 100`（真实项目应同为 `3500`）。
 > - Row 11（`PCSTAT = NOT DONE`）：原书漏填 `PCREASND`，且错误保留了 `PCULOQ = 20`（未检测时定量上限通常也置空）。
 > - Row 9（未展示）：`PCELTM` 印成 `PT6H00M`，而 Row 10 印成 `PT6H`，同一时间点格式不一致（推荐统一简洁格式 `PT6H`）。
-> - 若申报 FDA，Row 1 与 Row 3 的 `PCSTRESC` 应由 `<0.1`/`<2` 映射为 `BLQ`（详见 6.1）。
+> - 若项目约定采用 SEND 式 `BLQ` 口径，Row 1 与 Row 3 的 `PCSTRESC` 可由 `<0.1`/`<2` 映射为 `BLQ`（须在 cSDRG 声明，详见 6.1）。
 
 ---
 
@@ -248,8 +249,8 @@ updated: 2026-12-20
 ### 8.1 编写 PC Spec 的 5 项必检清单
 
 1. **自定义 `PCTESTCD`/`PCTEST` 码表**：明确每个分析物（原型、各代谢物）与尿样特征的 8/40 字符命名、对应 `PCCAT` 与 `PCSPEC`。
-2. **明确 BLQ 处理口径**：在 Spec `Methods` 和 Define-XML 中写清 `PCORRES` 保留原值、`PCSTRESC="BLQ"`、`PCSTRESN` 置空、`PCLLOQ` 单位与 `PCSTRESU` 同步；若做统计汇总插补，写清 `SUPPPC.PCCALCN` 规则。
-3. **锁定单位换算因子**：如 `mg/L` → `ng/mL`（×1000）或 `ug/L` → `ng/mL`（×1），确保 `PCSTRESN` 与 `PCLLOQ`/`PCULOQ` 同步换算。
+2. **明确 BLQ 处理口径**：在 Spec `Methods` 和 Define-XML 中写清 `PCORRES` 保留原值、`PCSTRESC`（保留 `"<LLOQ"` 或按项目约定借鉴 SEND 写 `"BLQ"`）、`PCSTRESN` 置空、`PCLLOQ` 单位与 `PCSTRESU` 同步；若项目约定在 SDTM 存放统计插补值，再定义 `SUPPPC.PCCALCN`。
+3. **锁定单位换算因子**：实验室原始单位 `mg/L` 和 `ug/L` 在本例分别等量映射为 PKUNIT 的 `ug/mL` 与 `ng/mL`。若统一到 `ng/mL`，前者数值乘 1000，后者不变，确保 `PCSTRESN` 与 `PCLLOQ`/`PCULOQ` 同步换算。
 4. **对齐 `EX` 给出 `PCRFTDTC` 算法**：写清每个 `PCTPTREF` 对应的 `EX.EXSTDTC`（静脉输注研究明确是输注开始 EOI 还是结束时间作为零点）。
 5. **规划 `PCGRPID` 与 `RELREC`**：若本项目有 `PP`，提前与 PK 科学家确认是否有被剔除点，决定 `PCGRPID` 的颗粒度。
 
@@ -257,45 +258,51 @@ updated: 2026-12-20
 
 ```sas
 /* 假设 raw_pc 已读入生物分析传输文件并合并 ex_ref(PCRFTDTC) 与 dm(RFSTDTC) */
+/* raw_blq 为实验室传输的 Y/N 定量限判定，raw_unit_ct 是 raw_unit 预先映射的 PKUNIT。
+   相同量纲的别名先统一，结果和定量限一起换算。未知 BLQ 状态时保留原限定符。 */
 data pc_step1;
     length PCTESTCD $8 PCTEST PCCAT PCSPEC PCMETHOD $40
            PCORRES PCSTRESC $200 PCORRESU PCSTRESU $20
            PCSTAT $8 PCREASND $200 PCELTM PCEVLINT $20;
     set raw_pc;
+    _blq_flag=(upcase(strip(raw_blq))='Y');
 
-    /* 1. 处理标准单位换算示例：统一将浓度换算为 ng/mL（未命中换算分支的单位保留原值与原单位，勿强行改标 ng/mL） */
+    /* 1. 统一决定“是否执行单位换算”：避免 PCCAT 为空时数值乘 1000 却仍贴原单位 ug/mL（误差 1000 倍）！ */
     PCORRES  = strip(raw_res);
     PCORRESU = strip(raw_unit_ct); /* 已映射至 PKUNIT 精确大小写 */
-    _conv_hit = 1;
-    if upcase(strip(raw_unit)) = 'MG/L' then conv_factor = 1000;
-    else if upcase(strip(raw_unit)) = 'UG/ML' then conv_factor = 1000;
-    else if upcase(strip(raw_unit)) = 'PG/ML' then conv_factor = 0.001;
-    else if upcase(strip(raw_unit)) in ('UG/L', 'NG/ML') then conv_factor = 1;
+    _conv_hit = 0;
+    conv_factor = 1;
+    if strip(PCORRESU)='ug/mL' then do; conv_factor=1000; _conv_hit=1; end;
+    else if strip(PCORRESU)='pg/mL' then do; conv_factor=0.001; _conv_hit=1; end;
+    else if strip(PCORRESU)='ng/mL' then _conv_hit=1;
+
+    /* 当 PCCAT 为空（Perm）时，只要不是样本属性且命中浓度换算规则就同步换算数值与单位 */
+    _do_conv = (upcase(strip(PCCAT)) ne 'SPECIMEN PROPERTY' and _conv_hit = 1);
+    if _do_conv then PCSTRESU = 'ng/mL';
     else do;
-        conv_factor = 1;
-        _conv_hit = 0;
+        conv_factor = 1; /* 未换算单位时系数必须强制归 1，杜绝 2 ug/mL -> 2000 ug/mL！ */
+        PCSTRESU = PCORRESU;
     end;
 
-    /* 2. 处理结果三件套及 BLQ（遵循 FDA TCG 规范） */
-    PCSTRESU = ifc(PCCAT='ANALYTE' and _conv_hit=1, 'ng/mL', PCORRESU);
-
+    /* 2. 处理结果三件套及低于/高于定量限（按项目约定选择 BLQ 或保留 <LLOQ） */
     if missing(PCORRES) and upcase(strip(raw_stat)) = 'NOT DONE' then do;
         PCSTAT   = 'NOT DONE';
         PCREASND = strip(raw_reasnd);
         call missing(PCSTRESC, PCSTRESN, PCSTRESU, PCLLOQ, PCULOQ);
     end;
-    else if index(upcase(PCORRES), 'BLQ') > 0 or index(upcase(PCORRES), 'BQL') > 0
-            or substr(PCORRES, 1, 1) = '<' then do;
-        PCSTRESC = 'BLQ';              /* FDA TCG 强制要求 BLQ 而非 BQL */
+    else if upcase(strip(PCORRES)) in ('BLQ','BQL')
+            or (substr(PCORRES, 1, 1) = '<' and _blq_flag = 1) then do;
+        PCSTRESC = 'BLQ';              /* 项目约定借鉴 SEND 口径时填 BLQ；否则保留原限定符表达式 */
         PCSTRESN = .;                  /* 严禁填 0 或 LLOQ/2 */
         PCLLOQ   = raw_lloq * conv_factor;
         PCULOQ   = raw_uloq * conv_factor;
     end;
-    else if substr(PCORRES, 1, 1) = '>' then do;
-        /* 高于定量上限：拆分 > 与数值，按同一 conv_factor 换算后再拼回 PCSTRESC */
-        _gt_val = input(strip(substr(PCORRES, 2)), ?? best32.);
-        if not missing(_gt_val) then
-            PCSTRESC = cats('>', strip(put(_gt_val * conv_factor, best32.)));
+    else if prxmatch('/^(<=|>=|<|>)\s*-?\d+(\.\d+)?$/', strip(PCORRES)) then do;
+        /* 通用带比较符（<、<=、>、>=）定量限结果：拆分符号与数值，按同一 conv_factor 换算 */
+        _op = prxchange('s/^(<=|>=|<|>).*$/$1/', 1, strip(PCORRES));
+        _lim_val = input(strip(prxchange('s/^(<=|>=|<|>)\s*//', 1, strip(PCORRES))), ?? best32.);
+        if not missing(_lim_val) then
+            PCSTRESC = cats(_op, strip(put(_lim_val * conv_factor, best32.)));
         else
             PCSTRESC = strip(PCORRES);
         PCSTRESN = .;
@@ -303,19 +310,23 @@ data pc_step1;
         PCULOQ   = raw_uloq * conv_factor;
     end;
     else do;
-        num_val  = input(PCORRES, ?? best32.);
+        num_val = input(PCORRES, ?? best32.);
         if not missing(num_val) then do;
             PCSTRESN = num_val * conv_factor;
             PCSTRESC = strip(put(PCSTRESN, best32.));
             PCLLOQ   = raw_lloq * conv_factor;
             PCULOQ   = raw_uloq * conv_factor;
         end;
+        else do;
+            call missing(PCSTRESN);
+            PCSTRESC = strip(PCORRES);
+        end;
     end;
 
     /* 3. 计算研究日 PCDY（无第 0 天） */
-    if length(PCDTC) >= 10 and length(RFSTDTC) >= 10 then do;
-        _pcdt = input(substr(PCDTC, 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(PCDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PCDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _pcdt = input(substr(strip(PCDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         if nmiss(_pcdt, _rfdt) = 0 then
             PCDY = (_pcdt - _rfdt) + (_pcdt >= _rfdt);
     end;
@@ -334,19 +345,25 @@ run;
 | [[SV_受试者访视]] / [[TV_试验访视]] | `USUBJID`, `VISITNUM`, `VISIT` | 计划访视编号/名称须与 `TV`/`SV` 对齐 |
 | [[SE_受试者元素]] | `USUBJID`, `PCDTC` 落入 `[SESTDTC, SEENDTC]` | `EPOCH` 与 `TAETORD` 须与受试者实际所处 Element 一致 |
 | [[BE_生物样本事件]] / [[BS_生物样本发现]] / [[RELSPEC_相关样本_v3.4]] | `USUBJID`, `PCREFID` | 若研究使用生物样本追踪域，采血条码/分装母子样本 ID 须与 `PCREFID` 联动 |
-| [[SUPP_补充限定]]（`SUPPPC`） | `IDVAR="PCSEQ"`, `IDVARVAL` | 统计插补值 `PCCALCN`、稀释倍数、批号等放 `SUPPPC`，`IDVARVAL` 必须能在 `PC.PCSEQ` 中找到 |
+| [[SUPP_补充限定]]（`SUPPPC`） | `IDVAR="PCSEQ"`, `IDVARVAL` | 若项目约定在 SDTM 记录 BLQ 统计插补值（如 `PCCALCN`，注：FDA TCG §4.1.3 为 SEND 口径）、稀释倍数、批号等可放 `SUPPPC`，`IDVARVAL` 须能在 `PC.PCSEQ` 中找到 |
 | [[LB_实验室检查]] / [[IS_免疫原性样本评估]] | — | 数据边界互斥：常规临床化验放 `LB`、ADA/NAb 放 `IS`，不重复提交 |
 
 ---
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
+**个体与混合样本共同提交**　按主体或 POOLID、分析物、给药参照点、时点区分记录。混合样本的成员由 POOLDEF 指向 DM。个体 PP 的 CMAX 只从该人的定量浓度计算，排除池记录和带比较符的结果。ABC-001 的两人峰值为 5 和 3，池的同一时点结果为 4。用 RELREC 分别把每人的 PPSEQ 与其 PCSEQ 关联。
+
+
+
+> **池记录**　IG 3.4 第 267 页 PC 表将 USUBJID 列为 Req。第 16 页 §2.7 允许适用时使用 POOLID 并要求提交 POOLDEF，第 269 页 PC 假设 3 允许追加标识符。第 438 页关于 USUBJID 与 POOLID 的互斥说明属于 RELSUB，不能当作 PC 的明文豁免。PC.POOLID 有值且 USUBJID 为空时，FDA 2508.1 可同时报告 SD0002 和 SD1076。核对池定义、成员所在 DM 及模型适用性。在 Define 中说明 POOLID 及聚合粒度，不要把任一成员的 USUBJID 复制到池结果。
+
 ### 10.1 高频错误快速自查表
 
 | 编号 | 常见错误 | 正确做法 |
 |---|---|---|
 | 1 | 把 `AUC`/`CMAX`/`TMAX` 写进 `PC` | 移入 [[PP_药代动力学参数]] |
-| 2 | `PCSTRESC` 填 `BQL`，或把 `PCSTRESN` 填成 `0`/`LLOQ/2` | FDA TCG 要求 `PCSTRESC="BLQ"`、`PCSTRESN` 留空，插补值放 `SUPPPC.PCCALCN` |
+| 2 | `PCSTRESC` 与 `PCSTRESN` 口径混淆，或把 `PCSTRESN` 填成 `0`/`LLOQ/2` | `PCSTRESN` 留空；`PCSTRESC` 可保留 `"<LLOQ"` 或按项目约定借鉴 SEND 口径填 `"BLQ"`（需在 cSDRG 声明），插补值可按约定放 `SUPPPC.PCCALCN` 或 ADaM |
 | 3 | `PCLLOQ` 单位沿用 `PCORRESU` 而未同步换算成 `PCSTRESU` | `PCLLOQ`/`PCULOQ` 必须与 `PCSTRESU` 同一量纲 |
 | 4 | `PCTESTCD` 超 8 字符或含空格/连字符（如 `DRUG-A`） | 仅限大写字母、数字、下划线，≤8 字符且非数字开头 |
 | 5 | 多周期曲线共用同一个 `PCTPTREF` | Day 1 与 Day 11 用不同 `PCTPTREF`（如 `Day 1 Dose` vs `Day 11 Dose`） |
@@ -357,16 +374,16 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| P21 规则示例 | 触发原因 | cSDRG / 修复处理 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 触发原因 | cSDRG / 修复处理 |
 |---|---|---|
-| `SD0003` / `SD0026`（单位缺失） | `PCSTRESN` 有值但 `PCSTRESU` 为空 | 补齐标准单位（仅尿 `PH` 无量纲例外） |
-| `SD1001`（`PCNAM` / `PCLLOQ` 为空） | `Exp` 变量整列或部分为空 | 生物分析记录必填；`VOLUME`/`PH` 无定量限可在 cSDRG 注明“样本属性无 `PCLLOQ`” |
-| `SD0083`（主键重复） | 同一受试者同访视同 `PCTPTNUM` 存在血浆与尿液两条记录 | Primary Keys 未含 `PCSPEC` 属 IG 定义限制，确认业务键 `...+PCSPEC` 唯一并在 cSDRG 说明 |
+| 标准单位 `PCSTRESU` 缺失 | `PCSTRESN` 有值但 `PCSTRESU` 为空 | 先核对检项是否有单位及换算规则。原始单位 `PCORRESU` 单独检查。 |
+| `PCNAM` / `PCLLOQ` 为空 | `Exp` 变量整列或部分为空 | 生物分析记录必填；`VOLUME`/`PH` 无定量限可在 cSDRG 注明“样本属性无 `PCLLOQ`” |
+| 主键唯一性检查点（默认键重复；具体规则号以目标 P21 规则库为准） | 同一受试者同访视同 `PCTPTNUM` 存在血浆与尿液两条记录 | Primary Keys 未含 `PCSPEC` 属 IG 定义限制，确认业务键 `...+PCSPEC` 唯一并在 cSDRG 说明 |
 | `CT2002`（非 CT 值） | `PCORRESU`/`PCSTRESU`/`PCSPEC` 大小写或拼写不在锁定的 NCI CT 中 | 核对 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv) 精确大小写（如 `ng/mL` 而非 `NG/ML`） |
-| `SD1205`（`PCELTM` 格式） | 未使用 ISO 8601 duration | 修正为 `-PT15M`、`PT1H30M`、`PT6H` |
+| `PCELTM` 格式 | 未使用 ISO 8601 duration | 修正为 `-PT15M`、`PT1H30M`、`PT6H` |
 
-> [!note] cSDRG 关于 `BLQ` 的标准说明模板（直接改用）
-> *"Records with concentrations below the lower limit of quantitation (LLOQ) are retained with the original bioanalytical result in `PCORRES`, standardized as `'BLQ'` in `PCSTRESC`, left null in `PCSTRESN`, and accompanied by numeric `PCLLOQ` in `PCSTRESU` units, per the FDA Study Data Technical Conformance Guide. Imputed numeric values used solely for summary concentration statistics (0 for pre-dose BLQ and post-dose BLQ before Tmax, excluded thereafter) are provided in `SUPPPC` (`QNAM='PCCALCN'`)."*
+> [!note] cSDRG 关于 `BLQ` 的说明模板（按项目实际约定调整）
+> *"Records with concentrations below the lower limit of quantitation (LLOQ) are retained with the original bioanalytical result in `PCORRES`, standardized as `'BLQ'` in `PCSTRESC` (following study-specific convention; note that FDA TCG §4.1.3 addresses SEND), left null in `PCSTRESN`, and accompanied by numeric `PCLLOQ` in `PCSTRESU` units. If numeric values used solely for summary concentration statistics are submitted in `SUPPPC` (`QNAM='PCCALCN'`), document the imputation rule explicitly here."*
 
 ---
 
@@ -400,14 +417,14 @@ run;
 > [!question]- 1. `PC` 的 `PCSTRESN`、`PCNAM`、`PCLLOQ`、`PCULOQ` 四个变量的 Core 分别是什么？
 > **答案**：`PCSTRESN` = **Exp**、`PCNAM` = **Exp**、`PCLLOQ` = **Exp**、`PCULOQ` = **Perm**。前三者极易被其他 Findings 域的通用模板误标为 Perm，写 Define-XML 时务必核对。
 
-> [!question]- 2. 实验室报告某血浆样本浓度为 `"<0.5"`（单位 `ng/mL`），按 FDA TCG 规范，`PCORRES`、`PCSTRESC`、`PCSTRESN`、`PCSTRESU`、`PCLLOQ` 应该怎么填？若用于均值汇总按 `0` 插补，放哪里？
-> **答案**：`PCORRES="<0.5"`、`PCSTRESC="BLQ"`（不是 `BQL`）、`PCSTRESN` **留空**、`PCSTRESU="ng/mL"`、`PCLLOQ=0.5`（数值型）。汇总插补值 `0` 放在 `SUPPPC` 中（`QNAM="PCCALCN"`）。
+> [!question]- 2. 实验室报告某血浆样本浓度为 `"<0.5"`（单位 `ng/mL`），若项目约定按限定符保留原结果或借鉴 SEND 的 BLQ 表达，且已确认定量下限为 0.5 ng/mL，`PCORRES`、`PCSTRESC`、`PCSTRESN`、`PCSTRESU`、`PCLLOQ` 应该怎么填？若用于均值汇总按 `0` 插补，放哪里？
+> **答案**：`PCORRES="<0.5"`、`PCSTRESN` **留空**、`PCSTRESU="ng/mL"`、`PCLLOQ=0.5`（数值型）；`PCSTRESC` 可保留 `"<0.5"` 或按项目约定借鉴 SEND 口径填 `"BLQ"`（并在 cSDRG 说明）。注：FDA TCG §4.1.3 中关于 `BLQ`/`SUPPPC.PCCALCN` 的条款位于 SEND 非临床部分，临床项目仅在事先约定需要复算时才提交 `SUPPPC.PCCALCN`。
 
 > [!question]- 3. 为什么给药前 15 分钟采血的 `PCELTM` 必须写成 `-PT15M` 而不是 `07:45` 或 `15 min`？
 > **答案**：`PCELTM` 是相对 `PCTPTREF` 的**计划经过时长**，规范要求使用 **ISO 8601 duration** 格式，负号表示发生在参考零点之前；钟点时间不属于 duration。
 
 > [!question]- 4. 某受试者 Day 1 和 Day 11 都有 `0H`、`1H`、`6H`、`24H` 采样，如果不区分 `PCTPTREF` 会出现什么问题？
-> **答案**：同一 `STUDYID + USUBJID + PCTESTCD + PCSPEC` 下 `PCTPTNUM` 会冲突，且如果同一访视合并采集会直接触发主键重复（`SD0083`）；下游 `PP` 也无法区分这两条独立的药时曲线。
+> **答案**：同一 `STUDYID + USUBJID + PCTESTCD + PCSPEC` 下 `PCTPTNUM` 会冲突，且如果同一访视合并采集会直接触发主键重复（数据检查点，具体规则号以目标 P21 规则库为准）；下游 `PP` 也无法区分这两条独立的药时曲线。
 
 > [!question]- 5. 尿液收集的 0–6 h 区间样本（实际 `08:00` 到 `14:03`），`PCTPT` 标为 `6H`，请问 `PCELTM` 和 `PCEVLINT` 分别填什么？
 > **答案**：`PCELTM="PT6H"`（零点至收集区间**终点**的计划经过时间）；`PCEVLINT="-PT6H"`（相对 `PCTPT` 回溯的计划采集区间）。实际区间 6 h 3 min 由 `PCENDTC - PCDTC` 计算。

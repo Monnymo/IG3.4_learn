@@ -34,6 +34,6 @@
 33,MI,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,TV / Derived,Standard,Planned study day of the visit based upon DM.RFSTDTC.
 34,MI,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Planned order of the element within the arm for the element in which the assessment was made.
 35,MI,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,Epoch associated with the date/time at which the specimen was collected.
-36,MI,MIDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,"Date/time of specimen collection, in ISO 8601 format（非报告签发日期）。"
+36,MI,MIDTC,Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,"Date/time of specimen collection, in ISO 8601 format（非报告签发日期）。"
 37,MI,MIDY,Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,Study day of specimen collection in integer days relative to DM.RFSTDTC（无第 0 天）。
-27.1,MI,MIDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Additional (Ex2/Ex3),未列入 37 变量规范表（Assumption 3 提示 --DRVFL 一般不用），但在 Ex2（正确拼写 MIDRVFL）及 Ex3（表头误拼为 MIDRVL）中用于标记派生总分行（Allred/H-Score Total Score）。
+29.1,MI,MIDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Additional (Ex2/Ex3),未列入 37 变量规范表（Assumption 3 提示 --DRVFL 一般不用），但在 Ex2（正确拼写 MIDRVFL）及 Ex3（表头误拼为 MIDRVL）中用于标记派生总分行（Allred/H-Score Total Score）。

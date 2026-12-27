@@ -30,9 +30,9 @@ updated: 2026-12-20
 # RP 生殖系统发现（Reproductive System Findings）
 
 > [!summary] 定位：写 RP Spec 的单点参考手册（无需再翻 IG 3.4）
-> - `RP` 是 **SDTMIG v3.4 Section 6.3.7.6（PDF p.305–307）** 定义的身体系统发现域，承载**男性与女性生殖系统**的**生理学与形态学发现**（生育潜能 `CHILDPOT`、研究期间是否妊娠 `PREGST`、孕产次/流产次、绝经状态/年龄、初潮年龄、避孕方式 `BCMETHOD`、Tanner 分期、末次月经日期 `LMPDTC` 等）。
+> - `RP` 是 **SDTMIG v3.4 Section 6.3.7.6（PDF p.305–307）** 定义的身体系统发现域，承载**男性与女性生殖系统**的**生理学与形态学发现**（生育潜能 `CHILDPOT`、研究期间是否妊娠 `PREGST`、孕产次/流产次、绝经状态/年龄、初潮年龄、避孕方式 `BCMETHOD`、Tanner 分期、末次月经日期 `LMPSTDTC` 等）。
 > - **v3.4 关键特点**：① `MO`（Morphology）正式退役（Section 6.3.6, p.285），生殖系统形态学与生理学发现统一归 `RP`；② `RP` 仅 **36 个标准变量**（身体系统域中最精简！），**不含 `RPLOC`/`RPLAT`/`RPMETHOD`/`RPSPEC`**，但**独有 `RPDUR`**（如 `BCMETHOD` 持续时长 `P3Y`）；③ **`RPLOBXFL` 与 `RPDY` 在专表中均为 `Perm`**（不同于通用表 6.3.7.1！）；④ **Assumption 2 明文划界**：避孕药与促排卵等生殖相关药物进 **`CM`**，血/尿 HCG 妊娠试验进 **`LB`**！
-> - 本文完整收录 Section 6.3.7.1 对比、**36 个标准变量逐字规范（Req 6 / Exp 4 / Perm 26；Char 29 / Num 7）**、CT 与 `RP Codetable` 摘要、4 条 Assumptions、**官方 Example 1 全量 21 行数据 + 勘误提示**、专项难点（`PGTEST` vs `LB` / `LMPDTC` 放结果列 / `WOCBP` / Tanner 分期）、Spec/SAS 实战、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
+> - 本文完整收录 Section 6.3.7.1 对比、**36 个标准变量逐字规范（Req 6 / Exp 4 / Perm 26；Char 29 / Num 7）**、CT 与 `RP Codetable` 摘要、4 条 Assumptions、**官方 Example 1 全量 21 行数据 + 勘误提示**、专项难点（`PGTEST` vs `LB` / `LMPSTDTC` 放结果列 / `WOCBP` / Tanner 分期）、Spec/SAS 实战、跨表勾稽、P21/cSDRG 模板、v3.4 vs v3.3 差异、页码速查与 7 道自测题。
 > - Excel 可直接复制粘贴的 Spec 模板：[RP_Variables_IG34.csv](../11_Spec模板库/RP_Variables_IG34.csv)（36 标准变量，UTF-8 BOM）。
 
 分类：发现类域（身体系统形态/生理组 Section 6.3.7） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹域：[[CV_心血管系统发现]]、[[MK_肌肉骨骼系统发现]]、[[NV_神经系统发现]]、[[OE_眼科检查]]、[[RE_呼吸系统发现]]、[[UR_泌尿系统发现]]
@@ -52,13 +52,13 @@ updated: 2026-12-20
 | 研究期间是否妊娠：`PREGST`（Pregnant During the Study，IG Ex1） | **避孕药、激素替代、促排卵/生育治疗药物**（口服避孕药、黄体酮等） → [[CM_合并用药]]（Assumption 2, p.306） |
 | 生殖史：`PREGNN`、`BRTHLVN`、`SPABORTN`、`INABORTN`、`MENARAGE`、`MENOSTAT`、`MENOAGE` | 妇科检查、阴道镜、宫腔镜、超声的**操作过程** → [[PR_操作与程序]] |
 | 非药物避孕方式及持续时长：`BCMETHOD` + `RPDUR`（如 `DIAPHRAGM`、`FOAM OR OTHER SPERMICIDES`，`P3Y`） | 妊娠期并发症、阴道出血、睾丸疼痛、盆腔感染等事件 → [[AE_不良事件]] / [[CE_临床事件]] |
-| **日期型生殖结果**：末次月经日期（`LMPDTC`）、预产期等 → 作为结果放 **`RPORRES`/`RPSTRESC`** | 卵巢癌、宫颈癌、前列腺癌等肿瘤病灶识别与测量 → [[TU_肿瘤识别]] / [[TR_肿瘤结果]] |
+| **日期型生殖结果**：末次月经日期（`LMPSTDTC`）、预产期等 → 作为结果放 **`RPORRES`/`RPSTRESC`** | 卵巢癌、宫颈癌、前列腺癌等肿瘤病灶识别与测量 → [[TU_肿瘤识别]] / [[TR_肿瘤结果]] |
 | 青春期 Tanner 分期（女性乳房/阴毛、男性生殖器/阴毛分期） | 泌尿系统（肾、输尿管、膀胱、尿道）发现 → [[UR_泌尿系统发现]] |
 | 生殖系统形态学测量/检查发现（原 `MO` 迁移内容） | 一般体格检查常规项 → [[PE_体格检查]]；既往手术/不孕病史 → [[MH_病史]] |
 
 > [!tip] 3 个最容易搞混的 RP 专项场景
 > 1. **妊娠试验（`PGTEST` / `HCG`） vs `RP.PREGST`**：抽血或留尿做的**β-HCG 定性/定量检测**必须进 **[[LB_实验室检查]]**（`LBCAT="PREGNANCY"` / `LBTESTCD="HCG"`，`LBSPEC="URINE"` 或 `"SERUM"`）。`RP.PREGST`（`Pregnant During the Study`）记录的是**受试者层面综合评估/问诊得到的“研究期间是否妊娠”**（`Y`/`N`），两者来源和语义不同，**绝不要把 HCG 化验搬进 RP**！
-> 2. **末次月经日期（`LMPDTC`）放哪一列？**：这类“结果本身就是日期”的项，**ISO 8601 日期字符串放 `RPORRES` 与 `RPSTRESC`**（`RPSTRESN` 留空！），而 **`RPDTC`** 依然放“**本次询问/评估发生的日期**”。
+> 2. **末次月经日期（`LMPSTDTC`）放哪一列？**：这类“结果本身就是日期”的项，**ISO 8601 日期字符串放 `RPORRES` 与 `RPSTRESC`**（`RPSTRESN` 留空！），而 **`RPDTC`** 依然放“**本次询问/评估发生的日期**”。
 > 3. **育龄女性（`WOCBP`）与避孕药**：生育潜能判断（`CHILDPOT="Y"/"N"`）与非药物避孕方式（`BCMETHOD="DIAPHRAGM"` 等）放 **`RP`**；但具体服用了哪种**口服避孕药/生育治疗药**，按 Assumption 2（p.306）必须放 **[[CM_合并用药]]**！
 
 ---
@@ -121,7 +121,7 @@ updated: 2026-12-20
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 10 | `RPTESTCD` | Short Name of Reproductive Test | Char | `(RPTESTCD)` | Topic | **Req** | ≤8 字符；如 `CHILDPOT`、`BCMETHOD`、`MENARAGE`、`PREGST`、`LMPDTC`（须查 RP Codetable） |
+| 10 | `RPTESTCD` | Short Name of Reproductive Test | Char | `(RPTESTCD)` | Topic | **Req** | ≤8 字符；如 `CHILDPOT`、`BCMETHOD`、`MENARAGE`、`PREGST`、`LMPSTDTC`（须查 RP Codetable） |
 | 11 | `RPTEST` | Name of Reproductive Test | Char | `(RPTEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `RPTESTCD` 一一对应 |
 | 12 | `RPCAT` | Category for Reproductive Test | Char | | Grouping Qualifier | Perm | 规范表 CT 列为空（Notes 写暂无既往典型用例，项目可按生殖状态/历史/避孕/青春期自定义分组） |
 | 13 | `RPSCAT` | Subcategory for Reproductive Test | Char | | Grouping Qualifier | Perm | 进一步细分（如 `FEMALE`/`MALE`） |
@@ -176,7 +176,7 @@ updated: 2026-12-20
 | 变量 / 主题 | Codelist / 常见标准值（IG 3.4 & RP Codetable） | 备注 |
 |---|---|---|
 | `DOMAIN` | 固定值 `RP` | 非可扩展 |
-| **`(RPTESTCD)` / `(RPTEST)`** | `CHILDPOT` / `Childbearing Potential`<br>`PREGST` / `Pregnant During the Study`<br>`BCMETHOD` / `Birth Control Method`<br>`MENOSTAT` / `Menopause Status`<br>`MENARAGE` / `Menarche Age`、`MENOAGE` / `Menopause Age`<br>`PREGNN` / `Number of Pregnancies`<br>`BRTHLVN` / `Number of Live Births`<br>`SPABORTN` / `Number of Spontaneous Abortions`<br>`INABORTN` / `Number of Induced Abortions`<br>`LMPDTC` / 末次月经日期（查锁定版 RP Codetable 精确拼写）<br>Tanner 分期（女性乳房/阴毛、男性生殖器/阴毛，查锁定版 CT） | 可扩展；编程映射必查项目锁定 CT Excel，严禁凭记忆缩写 |
+| **`(RPTESTCD)` / `(RPTEST)`** | `CHILDPOT` / `Childbearing Potential`<br>`PREGST` / `Pregnant During the Study`<br>`BCMETHOD` / `Birth Control Method`<br>`MENOSTAT` / `Menopause Status`<br>`MENARAGE` / `Menarche Age`、`MENOAGE` / `Menopause Age`<br>`PREGNN` / `Number of Pregnancies`<br>`BRTHLVN` / `Number of Live Births`<br>`SPABORTN` / `Number of Spontaneous Abortions`<br>`INABORTN` / `Number of Induced Abortions`<br>`LMPSTDTC` / `Last Menstrual Period Start Date`（SDTM CT 2026-03-27）<br>Tanner 分期（女性乳房/阴毛、男性生殖器/阴毛，查锁定版 CT） | 可扩展；编程映射必查项目锁定 CT Excel，严禁凭记忆缩写 |
 | `RPORRESU` / `RPSTRESU` | `(UNIT)`：`YEARS`、`in`、`LB`、`kg/L`、`mol/L` | 计数项（`PREGNN`/`BRTHLVN`）及 Tanner 分期单位留空 |
 | `RPSTAT` | `(ND)`：`NOT DONE` 或空 | 非可扩展 |
 | `RPLOBXFL` / `RPBLFL` / `RPDRVFL` | `(NY)`：`Y` 或空 | 非可扩展（此处限 `Y` 或空） |
@@ -241,29 +241,36 @@ updated: 2026-12-20
 ### 7.2 SAS 核心派生逻辑示例
 
 ```sas
-/* 1. 区分：定性结果 / 数值结果（含 0）/ 日期型结果（如末次月经 LMPDTC） */
-if not missing(rporres) and missing(rpstat) then do;
-    if rptestcd in ('LMPDTC', 'EDLVRDTC') then do;
-        /* 日期型结果放 RPORRES / RPSTRESC（ISO 8601），RPSTRESN 留空，RPDTC 仍为问诊日！ */
-        rpstresc = strip(rporres);
-        call missing(rpstresn, rpstresu);
+/* 先编译《06_日期时间与ISO8601》§13.2 中的 %calc_sdtm_dy。 */
+/* RAW_RP 已按研究和受试者合入 RFSTDTC，并带唯一 RPSEQ。
+   日期结果由上游核对并转为 ISO 8601，RPDTC 为本次评估时间。 */
+data rp;
+    length rpstresc $200 rpstresu $40;
+    set raw_rp;
+    call missing(rpstresc,rpstresn,rpstresu);
+    /* 1. 区分：定性结果 / 数值结果（含 0）/ 日期型结果（如末次月经 LMPSTDTC） */
+    if upcase(strip(rpstat))='NOT DONE' then do;
+        rpstat='NOT DONE';
+        call missing(rporres,rporresu);
     end;
-    else if upcase(strip(rporres)) in ('Y' 'YES') then rpstresc = 'Y';
-    else if upcase(strip(rporres)) in ('N' 'NO')  then rpstresc = 'N';
-    else if not missing(input(rporres, ?? best32.)) then do;
-        rpstresn = input(rporres, best32.);  /* 注意：INABORTN=0 为有效值非缺失 */
-        rpstresc = strip(put(rpstresn, best32.));
-        rpstresu = rporresu;
+    else if not missing(rporres) and missing(rpstat) then do;
+        if rptestcd in ('LMPSTDTC', 'EDLVRDTC', 'ADLVRDTC') then do;
+            /* 日期型结果放 RPORRES / RPSTRESC（ISO 8601），RPSTRESN 留空，RPDTC 仍为问诊日！ */
+            rpstresc = strip(rporres);
+            call missing(rpstresn, rpstresu);
+        end;
+        else if upcase(strip(rporres)) in ('Y' 'YES') then rpstresc = 'Y';
+        else if upcase(strip(rporres)) in ('N' 'NO')  then rpstresc = 'N';
+        else if not missing(input(rporres, ?? best32.)) then do;
+            rpstresn = input(rporres, best32.);  /* 注意：INABORTN=0 为有效值非缺失 */
+            rpstresc = strip(put(rpstresn, best32.));
+            rpstresu = rporresu;
+        end;
+        else rpstresc = upcase(strip(rporres));
     end;
-    else rpstresc = upcase(strip(rporres));
-end;
-
-/* 2. 派生研究日 RPDY（Perm，无第 0 天） */
-if length(strip(rpdtc)) >= 10 and length(strip(rfstdtc)) >= 10 then do;
-    _rpdt = input(substr(rpdtc, 1, 10), e8601da.);
-    _rfdt = input(substr(rfstdtc, 1, 10), e8601da.);
-    if n(_rpdt, _rfdt) = 2 then rpdy = _rpdt - _rfdt + (_rpdt >= _rfdt);
-end;
+    %calc_sdtm_dy(dtc=rpdtc,outdy=rpdy)
+    drop rfstdtc;
+run;
 ```
 
 ---
@@ -290,7 +297,7 @@ end;
 | 把避孕药/促排卵药放进 `RP` | 忽略 Assumption 2 | 药物本身必须迁回 [[CM_合并用药]]；`RP.BCMETHOD` 只记避孕方法分类。 |
 | 把末次月经日期放进 `RPDTC` | 混淆“结果日期”与“评估日期” | 末次月经日期放 **`RPORRES`/`RPSTRESC`**（ISO 8601）；`RPDTC` 放本次问诊日。 |
 | 硬加 `RPLOC`/`RPLAT`/`RPMETHOD`/`RPSPEC` | 误以为所有身体系统域都有相同列 | v3.4 `RP` 36 变量表不含这 4 列；优先用 `RPTESTCD`/`RPCAT` 或 `SUPPRP` 或分流 `LB`/`BS`。 |
-| `CT2001` / `CT2002`（`RPTESTCD`/响应不在 CT） | 大小写不统一或未核对 RP Codetable | 逐字对齐项目锁定版 RP Codetable（修正 `Pre-Menopause` 等混写问题）。 |
+| `CT2002`（可扩展码表术语检查：`RPTESTCD`/响应不在 CT；具体规则号与级别以目标 P21 规则库为准） | 大小写不统一或未核对 RP Codetable | 逐字对齐项目锁定版 RP Codetable（修正 `Pre-Menopause` 等混写问题）。 |
 | 男性出现 `MENARAGE` / 女性出现男性 Tanner 分期 | 映射脚本未按 `DM.SEX` 过滤 | 增加 `DM.SEX` 跨表 QC 核查。 |
 | 把 `INABORTN=0` 当缺失跳过 | SAS 误写 `if val then` 忽略了 `0` | 必须用 `if not missing(val) then`，保证 `0` 正常写入 `RPSTRESN=0`。 |
 | `RPDUR` 用日期差反推 | 违反 `RPDUR` 仅限 CRF 直接采集规则 | 仅在 CRF 直接采集持续时长时填写 `RPDUR`（ISO 8601 duration）。 |

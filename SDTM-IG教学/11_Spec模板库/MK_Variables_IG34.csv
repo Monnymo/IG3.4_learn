@@ -34,11 +34,11 @@
 33,MK,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of VISIT. Should be an integer.
 34,MK,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
 35,MK,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
-36,MK,MKDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date and time of an observation.
+36,MK,MKDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date and time of an observation.
 37,MK,MKDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day in integer days relative to DM.RFSTDTC (无第 0 天). 注意：Generic 表标注 --DY 为 Exp，但 MK 专表为 Perm。
 38,MK,MKTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,Text description of time when measurement should be taken as defined in protocol.
 39,MK,MKTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numeric version of planned time point used in sorting.
 40,MK,MKELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to MKTPTREF (ISO 8601 duration, not a clock time)."
 41,MK,MKTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point referred to by MKELTM, MKTPTNUM, and MKTPT (e.g., PREVIOUS DOSE, PREVIOUS MEAL)."
-42,MK,MKRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by MKTPTREF.
+42,MK,MKRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by MKTPTREF.
 3.1,MK,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Additional (Sec 4.1.9),IG 3.4 Section 4.1.9 (p.27-28) 自然键示例使用：如 ACME3000 标识不同成像设备型号（与 DI/DU 关联，并配合 SUPPMK.QNAM='MKHNDPOS' 构成自然键）。

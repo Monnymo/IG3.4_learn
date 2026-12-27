@@ -173,8 +173,8 @@ SDTMIG v3.4 新增 `AEACNDEV` 绑定此代码表（来自 SDTMIG-MD 体系，**�
 | `PREGNANCY` | `C191656` | Pregnancy | 妊娠 | 受试者本人妊娠（核对锁定 CT 版本） |
 | `PARTNER PREGNANCY` | `C191340` | Partner Pregnancy | 伴侣妊娠 | 受试者伴侣妊娠（核对锁定 CT 版本） |
 | `TECHNICAL PROBLEMS` | —（历史常用项） | Technical Problems | 技术问题 | 新版 CT 请核对是否改为 `LOGISTICAL PROBLEM`（`C176343`）等 |
-| `OTHER` | —（CT 既有项） | Other | 其他 | 具体原文放 `DSTERM` |
-| `UNKNOWN` | —（CT 既有项） | Unknown | 未知 | 原因无法确定 |
+| `OTHER` | 版本相关 | Other | 其他 | 2024-09-27 有此项，2026-09-25 未列。按锁定版本核对，优先记录具体原因。 |
+| `UNKNOWN` | 扩展示例 | Unknown | 未知 | 2026-09-25 未列入 C66727。采用时核实依据并在 Define-XML 标注扩展。 |
 
 ### 3.3 `(PROTMLST)` — 方案里程碑（`C114118`，Extensible = **Yes**）
 
@@ -182,9 +182,9 @@ SDTMIG v3.4 新增 `AEACNDEV` 绑定此代码表（来自 SDTMIG-MD 体系，**�
 |---|---|---|---|
 | `INFORMED CONSENT OBTAINED` | Informed Consent Obtained | 已获得知情同意 | 多次签署（重签/子研究）可多条；`DM.RFICDTC` 取**最早一条** |
 | `RANDOMIZED` | Randomized | 已随机化 | 通常发生在首次治疗前，`EPOCH` 多为 `SCREENING` |
-| `ENROLLED` | Enrolled | 已入组 | 可扩展项，核对锁定 CT 版本 |
-| `SCREENED` | Screened | 已筛选 | 可扩展项，核对锁定 CT 版本 |
-| `ASSIGNED` | Assigned | 已分配 | 用于非随机分组设计，核对锁定 CT 版本 |
+| `ENROLLED` | Enrolled | 已入组 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `ExtendedValue="Yes"`。 |
+| `SCREENED` | Screened | 已筛选 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `ExtendedValue="Yes"`。 |
+| `ASSIGNED` | Assigned | 已分配 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `ExtendedValue="Yes"`。 |
 
 ### 3.4 `(OTHEVENT)` — 其他处置事件（`C150811`，Extensible = **Yes**）
 

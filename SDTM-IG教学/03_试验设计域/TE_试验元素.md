@@ -242,8 +242,9 @@ run;
 data chk_te;
     set te;
     if missing(TEENRL) and missing(TEDUR) then flag_end = "ERROR: 结束规则全空";
-    if not missing(TEDUR) and not prxmatch('/^P((\d+[YMWD])+(T(\d+[HMS])+)?|T(\d+[HMS])+)$/', strip(TEDUR))
-        then flag_dur = "ERROR: 非法 ISO 8601 duration";
+    /* 示例只校验无符号整数分量。周单独使用，其他分量按次序且不可重复。 */
+    if not missing(TEDUR) and not prxmatch('/^P(?:\d+W|(?=\d|T)(?:\d+Y)?(?:\d+M)?(?:\d+D)?(?:T(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+S)?)?)$/',strip(TEDUR))
+        then flag_dur = "ERROR: 不符合示例时长格式";
     if flag_end ne "" or flag_dur ne "";
 run;
 ```

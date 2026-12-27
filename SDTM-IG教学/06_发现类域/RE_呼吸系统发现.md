@@ -281,8 +281,10 @@ updated: 2026-12-20
 | Row | RESEQ | REGRPID | SPDEVID | RETESTCD | RETEST | REORRES | REORRESU | RESTRESN | RESTRESU | REDTC | RETPT | RETPTNUM | REELTM | RETPTREF | RERFTDTC |
 |---:|---|---|---|---|---|---|---|---:|---|---|---|---|---:|---|---|
 | 1 | 1 | RV1 | ABC001 | FEV1 | Forced Expiratory Volume in 1 Second | 2.43 | L | 2.43 | L | 2013-06-18T10:00 | PRE-BRONCHODILATOR ADMINISTRATION | 1 | -PT5M | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05 |
-| 2 | 2 | RV1 | ABC001 | FEV1 | Forced Expiratory Volume in 1 Second | 2.77 | L | 2.77 | L | 2013-06-18T10:00 | POST-BRONCHODILATOR ADMINISTRATION | 2 | PT20M | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05 |
+| 2 | 2 | RV1 | ABC001 | FEV1 | Forced Expiratory Volume in 1 Second | 2.77 | L | 2.77 | L | 2013-06-18T10:00（原例时间待核） | POST-BRONCHODILATOR ADMINISTRATION | 2 | PT20M | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05 |
 | 3 | 3 | RV1 | ABC001 | PTCREV | Percentage Reversibility | 13.99 | % | 13.99 | % | 2013-06-18T10:00 | | | | BRONCHODILATOR ADMINISTRATION | 2013-06-18T10:05 |
+
+> p.97 第 2 行标为给药后，但实测时间 10:00 早于给药参考点 10:05。`PT20M` 为计划间隔，不可据此改写实测时间。
 
 - **`relrec.xpt`**：通过 `RELID=1` 把 `AG.AGSPID="RV1"`、`RE.REGRPID="RV1"`、`CM.CMSPID="RV1"` 三域绑定！
 - **支气管激发试验（BAC）同理**：递增过敏原剂量放 **[[AG_操作剂]]**（如生理盐水 → `GRASS 250/1000/2000 SQ-u/mL`，见 `AG` Ex1 p.95–96），各剂量后测得的 `FEV1`/下降百分比放 **`RE`**，并通过 `RELREC` 联动；若激发剂诱发疾病（如哮喘模型），`DM.RFCSTDTC`/`RFCENDTC` 从 `AG` 派生。
@@ -301,36 +303,59 @@ updated: 2026-12-20
 ### 7.2 SAS 核心派生逻辑示例
 
 ```sas
-/* 1. 数值结果与预计值同步转换（FEV1PP/FVCPP 预计值置空） */
-if not missing(reorres) and missing(restat) then do;
-    if not missing(input(reorres, ?? best32.)) then do;
-        restresn = input(reorres, best32.);
-        restresc = strip(put(restresn, best32.));
-        restresu = reorresu; /* 若需 mL->L 换算，须同步按因子换算 REORREF! */
-    end;
-    else restresc = upcase(strip(reorres));
-end;
-
-if not missing(reorref) and retestcd not in ('FEV1PP', 'FVCPP') then do;
-    if not missing(input(reorref, ?? best32.)) then do;
-        restrefn = input(reorref, best32.);
-        restrefc = strip(put(restrefn, best32.));
-    end;
-    else restrefc = upcase(strip(reorref));
-end;
-
-/* 2. 派生研究日 REDY（Perm，无第 0 天） */
-if length(strip(redtc)) >= 10 and length(strip(rfstdtc)) >= 10 then do;
-    _redt = input(substr(redtc, 1, 10), e8601da.);
-    _rfdt = input(substr(rfstdtc, 1, 10), e8601da.);
-    if n(_redt, _rfdt) = 2 then redy = _redt - _rfdt + (_redt >= _rfdt);
-end;
-
-/* 3. 派生暴露前最后一次非缺失标志 RELOBXFL（注意区分给药前后 RETPTNUM） */
-proc sort data=re_pre;
-    by usubjid retestcd retptnum redtc rerepnum reseq;
+/* 先编译《06_日期时间与ISO8601》§13.2 的 %ig_time 和 %ig_pre。
+   输入已合入 DM.RFXSTDTC，并已分配稳定的 RESEQ。多次吹气先按方案选定最佳有效记录。 */
+/* 预计百分比行不再带预计值。先保留冲突输入，供核对来源。 */
+data re_review;
+    set raw_re;
+    if retestcd in ('FEV1PP','FVCPP') and not missing(reorref);
 run;
-/* 若收集多次吹气，应先按最佳有效记录规则确定后再标 RELOBXFL='Y' */
+
+data re_pre;
+    length restresc restrefc $200 restresu $40 relobxfl $1;
+    set raw_re;
+    call missing(redy);
+    call missing(restresc, restresn, restresu, restrefc, restrefn);
+    /* 1. 数值结果与预计值同步转换（FEV1PP/FVCPP 预计值置空） */
+    if not missing(reorres) and missing(restat) then do;
+        if not missing(input(reorres, ?? best32.)) then do;
+            restresn = input(reorres, best32.);
+            restresc = strip(put(restresn, best32.));
+            restresu = reorresu; /* 若需 mL->L 换算，须同步按因子换算 REORREF! */
+        end;
+        else restresc = upcase(strip(reorres));
+    end;
+
+    if retestcd in ('FEV1PP','FVCPP') then call missing(reorref);
+    else if not missing(reorref) then do;
+        if not missing(input(reorref, ?? best32.)) then do;
+            restrefn = input(reorref, best32.);
+            restrefc = strip(put(restrefn, best32.));
+        end;
+        else restrefc = upcase(strip(reorref));
+    end;
+
+    /* 2. 派生研究日 REDY（Perm，无第 0 天） */
+    if index(strip(redtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(redtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _redt = input(substr(strip(redtc), 1, 10), ?? e8601da.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? e8601da.);
+        if n(_redt, _rfdt) = 2 then redy = _redt - _rfdt + (_redt >= _rfdt);
+    end;
+    call missing(relobxfl);
+    %ig_pre(redtc,restresc,_pre)
+    drop _redt _rfdt;
+run;
+
+/* 暴露前末次非缺失结果。保留所有行，按实际时间排序，同刻按预定顺序决胜。 */
+proc sort data=re_pre;
+    by studyid usubjid retestcd retptnum _pre _obs_dt rerepnum reseq;
+run;
+data re_final;
+    set re_pre;
+    by studyid usubjid retestcd retptnum _pre;
+    if _pre=1 and last._pre then relobxfl='Y';
+    drop _pre _obs_dt;
+run;
 ```
 
 ---
@@ -352,16 +377,16 @@ run;
 
 ## 9. 常见错误清单、Pinnacle 21 提示与 cSDRG 模板
 
-| 高频错误 / P21 提示方向 | 典型原因 | 解决方式 / cSDRG 解释话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 典型原因 | 解决方式 / cSDRG 解释话术 |
 |---|---|---|
 | 把 `SpO2` / 呼吸频率放进 `RE` | 按“器官=肺”误归域 | 迁回 [[VS_生命体征]]；`RE` 仅装诊断性呼吸功能/形态检查。 |
-| `SD0003`（主键重复） | 多次吹气尝试漏填 **`REREPNUM`**，或舒张前后漏填 **`RETPTNUM`** | 补全 `REREPNUM=1,2,3...` 与 `RETPTNUM`，对齐 6 字段官方 Keys。 |
+| 主键重复 | 多次吹气尝试漏填 **`REREPNUM`**，或舒张前后漏填 **`RETPTNUM`** | 补全 `REREPNUM=1,2,3...` 与 `RETPTNUM`，对齐 6 字段官方 Keys。 |
 | 自造 `REORNRLO` / `REORNRHI` 存预计值 | 混淆“正常范围”与“肺功能预计值” | 预计值必须用 **`REORREF` / `RESTREFC` / `RESTREFN`**。 |
 | `FEV1PP` / `FVCPP` 行误填 `REORREF` | 逻辑混乱重复赋值 | 百分比预计值是独立 test，**`REORREF` 必须为空**。 |
 | 单位换算时只改 `REORRES` 忘了改 `REORREF` | 实测 `L`、预计值 `mL` 导致量纲不匹配 | `REORRESU` 是 `REORRES` 与 `REORREF` 的**共同单位**，换算必同步。 |
 | `SPDEVID` 在 `DI` 中找不到 | 孤儿设备号或漏交 `DI` | 提交 `di.xpt`（必要时附 `du.xpt`）并核对 ID 精确一致。 |
 | `SUPPRE` 的 `QNAM` 缺 `RE` 前缀 | 照抄 IG Ex2 正文笔误（`BRESFL`/`IRESFL`/`IREEA2`） | 统一使用 `REBRESFL`/`REIRESFL`/`REIRREA1`/`REIRREA2`。 |
-| `SD1092`（`RESTAT="NOT DONE"` 但有结果） | 未做与结果未互斥 | 清空结果列，填 `RESTAT="NOT DONE"` + `REREASND`。 |
+| `RESTAT="NOT DONE"` 但有结果 | 未做与结果未互斥 | 清空结果列，填 `RESTAT="NOT DONE"` + `REREASND`。 |
 
 > **cSDRG 常用说明模板**：
 > *"Per SDTMIG v3.4 Section 6.3.6 and 6.3.7.7, respiratory physiological and morphological findings are submitted in `RE` (the `MO` domain has been decommissioned). Predicted spirometry reference values are stored in `REORREF`/`RESTREFC`/`RESTREFN`, while percent predicted tests (`FEV1PP`, `FVCPP`) are submitted as standalone records with null `REORREF`. Spirometer and peak flow meter identifiers (`SPDEVID`) link to `DI` and `DU` (reference equations). Bronchodilator reversibility assessments link to `AG` and `CM` via `RELREC`."*

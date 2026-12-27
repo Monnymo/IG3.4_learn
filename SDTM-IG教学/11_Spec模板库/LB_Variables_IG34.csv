@@ -1,6 +1,6 @@
 ﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
 1,LB,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
-2,LB,DOMAIN,Domain Abbreviation,Char,2,LB,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""LB""（即使按 LBCAT 拆分为 lbchem.xpt 等文件，DOMAIN 仍为 ""LB""）。"
+2,LB,DOMAIN,Domain Abbreviation,Char,2,LB,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""LB""（§4.1.7 Rule 1–7：两字符域拆分数据集名最长 4 字符，如 lbch.xpt/lbhe.xpt/lbur.xpt，DOMAIN 仍为 ""LB""，且 LBSEQ 跨拆分文件仍须在 USUBJID 内全局唯一；配套 SUPP 如 SUPPLBCH 的 RDOMAIN 仍为 ""LB""）。"
 3,LB,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；必须存在于 DM.USUBJID 中。
 4,LB,LBSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,同一受试者在域内记录唯一的序号（可为任意有效数字，通常从 1 递增）。
 5,LB,LBGRPID,Group ID,Char,20,,Identifier,Perm,Assigned / Derived,Standard,将同一受试者域内一组相关记录关联起来（如同一次筛查-确认-定量链路，或派生均值与其原始记录）。
@@ -17,7 +17,7 @@
 16,LB,LBORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Exp,CRF / eDT,Standard,LBORRES 的原始单位，须取自 C71620 (UNIT) 的 Submission Value（如 g/L 而非数学等价的 mg/mL）。
 17,LB,LBRESSCL,Result Scale,Char,40,(RSLSCLRS),Record Qualifier,Perm,eDT / Assigned,Standard (v3.4 New),v3.4 新增。原始结果量表（C177910），如 QUANTITATIVE、ORDINAL、NOMINAL、NARRATIVE。注：IG Appendix E p.457 误印为 LBRSLSCL。
 18,LB,LBRESTYP,Result Type,Char,40,(RESTYPRS),Record Qualifier,Perm,eDT / Assigned,Standard (v3.4 New),v3.4 新增。原始结果属性类型（C179588），如 MASS CONCENTRATION、CATALYTIC CONCENTRATION、PRESENCE OR THRESHOLD。
-19,LB,LBCOLSRT,Collected Summary Result Type,Char,40,(COLSTYP),Record Qualifier,Perm,eDT / CRF,Standard (v3.4 New),"v3.4 新增。采集/供应商上报的汇总结果类型（C177908），如 MEAN, ARITHMETIC。申办方自行派生汇总值时改用 LBDRVFL=Y 且本列留空。"
+19,LB,LBCOLSRT,Collected Summary Result Type,Char,40,(COLSTYP),Variable Qualifier,Perm,eDT / CRF,Standard (v3.4 New),"v3.4 新增。采集/供应商上报的汇总结果类型（C177908），如 MEAN, ARITHMETIC。申办方自行派生汇总值时改用 LBDRVFL=Y 且本列留空。（注：SDTMIG v3.4 原排印版 PDF p.242 误印为 Record Qualifier，已按 CDISC 官方 Errata 更正为 Variable Qualifier。）"
 20,LB,LBORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Exp,CRF / eDT,Standard,原单位参考范围下限（字符型）；仅对连续数值型结果填写。
 21,LB,LBORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Exp,CRF / eDT,Standard,"原单位参考范围上限（字符型，允许带符号如 ""<200""）；仅对连续数值型结果填写。"
 22,LB,LBLLOD,Lower Limit of Detection,Char,40,,Variable Qualifier,Perm,eDT / CRF,Standard (v3.4 New),"v3.4 新增。检测方法可靠检出的最低限值（按原始收集形式记录，如 ""Detection limit <=0.01 ng/mL"" 或数值口径，须在 Define 说明）。"
@@ -31,7 +31,7 @@
 30,LB,LBSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / eDT,Standard,"仅在未检测/未出结果时填 ""NOT DONE""；LBORRES 有值时必须为空。"
 31,LB,LBREASND,Reason Test Not Done,Char,200,,Record Qualifier,Perm,CRF / eDT,Standard,"与 LBSTAT=""NOT DONE"" 配套使用，记录未检测原因（如 INSUFFICIENT SAMPLE、SPECIMEN LOST）。"
 32,LB,LBNAM,Vendor Name,Char,100,,Record Qualifier,Perm,eDT / Assigned,Standard,执行该项检测的实验室或供应商名称/标识。
-33,LB,LBLOINC,LOINC Code,Char,20,LOINC,Synonym Qualifier,Perm,eDT / Assigned,Standard,检验项目的 LOINC 编码；词典名和版本须在 Define-XML 外部代码表声明。
+33,LB,LBLOINC,LOINC Code,Char,20,LOINC,Record Qualifier,Perm,eDT / Assigned,Standard,检验项目的 LOINC 编码；词典名和版本须在 Define-XML 外部代码表声明。（注：SDTMIG v3.4 原排印版 PDF p.243 误印为 Synonym Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。）
 34,LB,LBSPEC,Specimen Type,Char,40,(SPECTYPE),Record Qualifier,Perm,CRF / eDT,Standard,样本类型（C78734），如 SERUM、PLASMA、BLOOD、URINE。也是 LB 主键之一。
 35,LB,LBSPCCND,Specimen Condition,Char,40,(SPECCOND),Record Qualifier,Perm,eDT / CRF,Standard,样本物理状态/质量（C78733），如 HEMOLYZED、ICTERIC、LIPEMIC、CLOTTED。
 36,LB,LBSPCUFL,Specimen Usability for the Test,Char,1,(NY),Record Qualifier,Perm,eDT / CRF,Standard (v3.4 Re-added),"v3.4 重新纳入规范表。样本不可用时填 ""N""，样本可用时必须为空（null）！严禁填 ""Y""。"
@@ -50,16 +50,16 @@
 49,LB,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,相对 DM.RFSTDTC 的计划访视研究日。
 50,LB,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Assigned / Derived,Standard,对应元素在试验臂（TA）内的计划顺序号。
 51,LB,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / Assigned,Standard,评估所属研究时期/阶段（C99079），如 SCREENING、TREATMENT、FOLLOW-UP。
-52,LB,LBDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,样本采集开始/时点日期时间（ISO 8601）。
-53,LB,LBENDTC,End Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / eDT,Standard,样本采集结束日期时间（ISO 8601），用于 24 小时尿等跨时段采集样本。
+52,LB,LBDTC,Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,样本采集开始/时点日期时间（ISO 8601）。
+53,LB,LBENDTC,End Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / eDT,Standard,样本采集结束日期时间（ISO 8601），用于 24 小时尿等跨时段采集样本。
 54,LB,LBDY,Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,样本采集研究日（相对 DM.RFSTDTC，整数，无第 0 天）。
 55,LB,LBENDY,Study Day of End of Observation,Num,8,,Timing,Perm,Derived,Standard,样本采集结束研究日（相对 DM.RFSTDTC，整数，无第 0 天）。
 56,LB,LBTPT,Planned Time Point Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,"计划时间点文本描述，如 ""Pre-dose""、""0-8 hours after dosing""。"
 57,LB,LBTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned,Standard,LBTPT 的数值版本，用于排序及主键。
 58,LB,LBELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned / CRF,Standard,"相对 LBTPTREF 的计划经过时间（ISO 8601 duration），如 ""-PT15M""、""PT8H""。"
 59,LB,LBTPTREF,Time Point Reference,Char,40,,Timing,Perm,Assigned / CRF,Standard,"固定参考点名称，如 ""Dosing""、""PREVIOUS DOSE""、""PREVIOUS MEAL""。主键之一。"
-60,LB,LBRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,Derived / CRF,Standard,LBTPTREF 所指参考时间点的实际日期时间（ISO 8601）。
+60,LB,LBRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,Derived / CRF,Standard,LBTPTREF 所指参考时间点的实际日期时间（ISO 8601）。
 61,LB,LBPTFL,Point in Time Flag,Char,1,(NY),Timing,Perm,Assigned / eDT,Standard (v3.4 New),"v3.4 新增。单时点采集标志（""Y"" 或空），辅助匹配 LOINC Time Aspect=""Pt""。当 LBPTFL=""Y"" 时 LBPDUR 必须为空！"
 62,LB,LBPDUR,Planned Duration,Char,20,ISO 8601 duration,Timing,Perm,Assigned / eDT,Standard (v3.4 New),"v3.4 新增。计划样本采集持续时长（ISO 8601 duration），如 24 小时尿填 ""PT24H""。与 LBPTFL=""Y"" 互斥。"
-62.1,LB,LBLLOQ,Lower Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT,Additional (Sec 6.3.5.1),可选借用自 Section 6.3.5.1 通用实验室发现域规范。检测定量下限（数值型，单位同 LBSTRESU）。
-62.2,LB,LBULOQ,Upper Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT,Additional (Sec 6.3.5.1),可选借用自 Section 6.3.5.1 通用实验室发现域规范。检测定量上限（数值型，单位同 LBSTRESU）。
+46.1,LB,LBLLOQ,Lower Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT,Additional (Sec 6.3.5.1),可选借用自 Section 6.3.5.1 通用实验室发现域规范。检测定量下限（数值型，单位同 LBSTRESU）。
+46.2,LB,LBULOQ,Upper Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT,Additional (Sec 6.3.5.1),可选借用自 Section 6.3.5.1 通用实验室发现域规范。检测定量上限（数值型，单位同 LBSTRESU）。

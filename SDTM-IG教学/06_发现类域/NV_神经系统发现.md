@@ -271,28 +271,36 @@ updated: 2026-12-20
 
 ### 7.2 SAS 核心派生逻辑示例
 
+> IG 原例的 `INTP` / `Interpretation` 在本次验证的 SDTM CT 2026-03-27 中未列入 NVTESTCD / NVTEST。使用该历史示例会触发 CT2002，项目中应核对适用版本及可扩展性，并记录采用该配对的理由。
+
 ```sas
-/* 1. 派生研究日 NVDY（无第 0 天） */
-if length(strip(nvdtc)) >= 10 and length(strip(rfstdtc)) >= 10 then do;
-    _nvdt = input(substr(nvdtc, 1, 10), e8601da.);
-    _rfdt = input(substr(rfstdtc, 1, 10), e8601da.);
-    if n(_nvdt, _rfdt) = 2 then nvdy = _nvdt - _rfdt + (_nvdt >= _rfdt);
-end;
-
-/* 2. 定量与定性分流（避免 INTP='ABNORMAL' 转数值报错） */
-if not missing(nvorres) and missing(nvstat) then do;
-    if nvtestcd ne 'INTP' and not missing(input(nvorres, ?? best32.)) then do;
-        nvstresn = input(nvorres, best32.);
-        nvstresc = strip(put(nvstresn, best32.));
+data nv_pre;
+    length nvstresc $200;
+    set raw_nv;
+    call missing(nvdy);
+    call missing(nvstresc, nvstresn);
+    /* 1. 派生研究日 NVDY（无第 0 天） */
+    if index(strip(nvdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(nvdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _nvdt = input(substr(strip(nvdtc), 1, 10), ?? e8601da.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? e8601da.);
+        if n(_nvdt, _rfdt) = 2 then nvdy = _nvdt - _rfdt + (_nvdt >= _rfdt);
     end;
-    else do;
-        nvstresc = upcase(strip(nvorres));
-        nvstresn = .;
-    end;
-end;
 
-/* 3. VEP 左右眼 NVGRPID 编组示例 */
-/* 按 USUBJID + VISITNUM + NVDTC + FOCID 赋予递增组号 */
+    /* 2. 定量与定性分流（避免 INTP='ABNORMAL' 转数值报错） */
+    if not missing(nvorres) and missing(nvstat) then do;
+        if nvtestcd ne 'INTP' and not missing(input(nvorres, ?? best32.)) then do;
+            nvstresn = input(nvorres, best32.);
+            nvstresc = strip(put(nvstresn, best32.));
+        end;
+        else do;
+            nvstresc = upcase(strip(nvorres));
+            nvstresn = .;
+        end;
+    end;
+    drop _nvdt _rfdt;
+run;
+
+/* VEP 另按协议，在 NV_PRE 中按 USUBJID、VISITNUM、NVDTC、FOCID 编组。 */
 ```
 
 ---
@@ -316,9 +324,9 @@ end;
 
 ## 9. 常见错误清单、Pinnacle 21 提示与 cSDRG 模板
 
-| 高频错误 / P21 提示方向 | 典型原因 | 解决方式 / cSDRG 说明 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 典型原因 | 解决方式 / cSDRG 说明 |
 |---|---|---|
-| `SD0003`（主键重复） | 成对器官（左右眼）或前后扣带回缺 `NVLAT`/`NVDIR`，与官方 Keys 冲突 | 补齐 `NVLAT`/`NVDIR` 并在 Define 声明细化 Natural Key。 |
+| 主键重复 | 成对器官（左右眼）或前后扣带回缺 `NVLAT`/`NVDIR`，与官方 Keys 冲突 | 补齐 `NVLAT`/`NVDIR` 并在 Define 声明细化 Natural Key。 |
 | EEG 与 ECG 放混域 | 把 EEG 放进 `EG` 或把 ECG 放进 `NV` | 脑电 → `NV`；心电 → `EG`。 |
 | 把 `VEP` 放进 `OE` 或未填 `NVMETHOD="EEG"` | 只看部位 `EYE` 忽略视觉通路电生理本质 | 按 IG Ex2 放 `NV` 且 `NVMETHOD="EEG"`、`NVCAT="VISUAL EVOKED POTENTIAL"`。 |
 | 把 `NVPOS` 放进 `NV` / 漏写 `FOCID` 语义 | 直接套用 `CV`/`MK` 变量表或给 `FOCID` 填 `1`/`2` | `NV` 无标准 `NVPOS`；`FOCID` 须填 `OD`/`OS` 等有语义值。 |

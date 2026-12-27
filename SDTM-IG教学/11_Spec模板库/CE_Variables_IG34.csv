@@ -19,9 +19,9 @@
 18,CE,CETOXGR,Standard Toxicity Grade,Char,20,*,Record Qualifier,Perm,CRF,Standard,"v3.4 新增。按标准毒性分级表（如 CTCAE）评定的毒性等级。须在元数据中声明量表名称与版本；若为数值量表，仅填数字（如 ""2""，不要填 ""Grade 2""）。"
 19,CE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,临床事件开始所在元素在试验臂中的计划顺序号。
 20,CE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,与临床事件开始日期时间关联的试验阶段（Epoch）。
-21,CE,CEDTC,Date/Time of Event Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件观测信息的收集日期时间（ISO 8601）。
-22,CE,CESTDTC,Start Date/Time of Clinical Event,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件开始日期时间（ISO 8601，允许部分日期）。
-23,CE,CEENDTC,End Date/Time of Clinical Event,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件结束日期时间（ISO 8601）。
+21,CE,CEDTC,Date/Time of Event Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件观测信息的收集日期时间（ISO 8601）。
+22,CE,CESTDTC,Start Date/Time of Clinical Event,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件开始日期时间（ISO 8601，允许部分日期）。
+23,CE,CEENDTC,End Date/Time of Clinical Event,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,临床事件结束日期时间（ISO 8601）。
 24,CE,CEDY,Study Day of Event Collection,Num,8,,Timing,Perm,Derived,Standard,收集日相对 DM.RFSTDTC 的整数研究日（无第 0 天）；全库公式须一致。
 25,CE,CESTDY,Study Day of Start of Event,Num,8,,Timing,Perm,Derived,Standard,事件开始相对 DM.RFSTDTC 的实际整数研究日（无第 0 天）。
 26,CE,CEENDY,Study Day of End of Event,Num,8,,Timing,Perm,Derived,Standard,事件结束相对 DM.RFSTDTC 的实际整数研究日（无第 0 天）。
@@ -31,7 +31,7 @@
 30,CE,CESTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"CESTRTPT 指向的参考时间点描述或 ISO 8601 日期时间（如 ""2003-12-15""、""VISIT 1""）。"
 31,CE,CEENRTPT,End Relative to Reference Time Point,Char,40,(STENRF),Timing,Perm,CRF / Derived,Standard,事件结束相对 CEENTPT 指定参考时间点的前后位置；见 Section 4.4.7。
 32,CE,CEENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"CEENRTPT 指向的参考时间点描述或 ISO 8601 日期时间（如 ""2003-12-25""、""VISIT 2""）。"
-32.1,CE,CELOC,Location of Event,Char,100,(LOC),Record Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 AE 规范表与 CE Example 3 骨折部位 HUMERUS/FIBULA）。
-32.2,CE,CELAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 CE Example 3 骨折侧别 LEFT/RIGHT）。
-32.3,CE,CECONTRT,Concomitant or Additional Trtmnt Given,Char,1,(NY),Record Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 AECONTRT 与 CE Example 3：是否接受治疗措施，使用 (NY)）。
-32.4,CE,CESER,Serious Event,Char,1,(NY),Record Qualifier,Perm,CRF,Additional (Assumption 1b),疫苗试验等将严重体征/症状纳入 CE 时必须添加，并配套添加 --SCAN/--SCONG/--SDTH/--SHOSP/--SDISAB/--SLIFE/--SOD/--SMIE。
+16.1,CE,CELOC,Location of Event,Char,100,(LOC),Record Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 AE 规范表与 CE Example 3 骨折部位 HUMERUS/FIBULA）。
+16.2,CE,CELAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 CE Example 3 骨折侧别 LEFT/RIGHT）。
+17.1,CE,CESER,Serious Event,Char,1,(NY),Record Qualifier,Perm,CRF,Additional (Assumption 1b),疫苗试验等将严重体征/症状纳入 CE 时必须添加，并配套添加 --SCAN/--SCONG/--SDTH/--SHOSP/--SDISAB/--SLIFE/--SOD/--SMIE。
+17.2,CE,CECONTRT,Concomitant or Additional Trtmnt Given,Char,1,(NY),Record Qualifier,Perm,CRF,Additional (Assumption 6),借自 Events 类（见 AECONTRT 与 CE Example 3：是否接受治疗措施，使用 (NY)）。

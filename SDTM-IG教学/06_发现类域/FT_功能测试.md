@@ -155,7 +155,7 @@ updated: 2026-12-20
 | 变量 | Codelist Name | NCI Code | Extensible | 代表性提交值与使用要点 |
 |---|---|---|---|---|
 | `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定填 `FT` |
-| `FTCAT` | `FTCAT`（Category of Functional Test） | `C115304` | Yes | 如 `25 FOOT WALK`、`SIX MINUTE WALK`、`4 STAIR ASCEND`；全研究写法必须唯一 |
+| `FTCAT` | `FTCAT`（Category of Functional Test） | `C115304` | Yes | 历史例见 `25 FOOT WALK`、`SIX MINUTE WALK`、`4 STAIR ASCEND`，实作见 §6.3；全研究写法必须唯一 |
 | `FTTESTCD` / `FTTEST` | 按测试**独立发布**的 codelist | — | — | 见 CDISC CT 网页；遵循 QRS Naming Rules（如 `W250101`/`W2501-25 Foot Walk Time`、`SIXMW101`/`SIXMW1-Distance at 1 Minute`） |
 | `FTMETHOD` | `QRSMTHOD`（QRS Method） | `C158113` | Yes | 可扩展，**切勿写成旧称 `(FTMETHOD)`**；提交值须对齐锁定版 CDISC CT（参见 [[CT_肿瘤与疗效_TU_TR_RS]] 中同表说明） |
 | `FTPOS` | `POSITION` | `C71148` | Yes | `SUPINE`、`STANDING`、`SITTING`（默认一般不用，见 Assump 10） |
@@ -189,7 +189,7 @@ updated: 2026-12-20
 | 7 | 超长文本处理 | `--TEST` >40 字符或 `--ORRES` >200 字符时，填入有意义的截短文本，全文写入 study metadata（及 aCRF 参照）。 |
 | 8 | **禁用 `--EVAL`/`--EVALID`** | **`--EVAL` 与 `--EVALID` 严禁用于 SDTM QRS 数据建模！**（历史 CRF 含义混杂妨碍解读与合并分析）。确需评价者信息时改用 `SUPPFT`。 |
 | 9 | 建模前必查 supplement | 所有标准 QRS supplement 由 CDISC SDS QRS Subteam 统筹发布（https://www.cdisc.org/standards/foundational/qrs），建模任何工具前必须先行核查。 |
-| 10 | 一般不使用的限定词 | 一般**不使用**以下 17 个 Findings 限定词：`--POS`、`--BODSYS`、`--ORNRLO`、`--ORNRHI`、`--STNRLO`、`--STNRHI`、`--STRNC`、`--NRIND`、`--XFN`、`--LOINC`、`--SPEC`、`--SPCCND`、`--LOC`、`--FAST`、`--TOX`、`--TOXGR`、`--SEV`。（注：`FT` 规范表仍列 `FTPOS`/`FTXFN`，启用前须以专属 supplement 为准。） |
+| 10 | 一般不使用的限定词 | 一般**不使用**以下 17 个 Findings 限定词：`--POS`、`--BODSYS`、`--ORNRLO`、`--ORNRHI`、`--STNRLO`、`--STNRHI`、`--STNRC`（p.323 原印 `--STRNC`）、`--NRIND`、`--XFN`、`--LOINC`、`--SPEC`、`--SPCCND`、`--LOC`、`--FAST`、`--TOX`、`--TOXGR`、`--SEV`。（注：`FT` 规范表仍列 `FTPOS`/`FTXFN`，启用前须以专属 supplement 为准。） |
 
 ### 5.3 v3.4 新增：Section 4.5.1.2 两条 QRS 监管例外（PDF p.52，Appendix E p.454）
 
@@ -230,7 +230,7 @@ updated: 2026-12-20
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | Dataset=`FT`、Label=`Functional Tests`、Class=`FINDINGS`、Structure=`One record per Functional Test finding per time point per visit per subject`、Keys 明确包含 `FTCAT`/`FTTESTCD`/`VISITNUM`/`FTTPTREF`/`FTTPTNUM`（及必要时的 `FTREPNUM`）。 |
-| **`Variables`** | 严格按 38 列物理顺序排列，**绝不包含 `FTEVAL`/`FTEVALID`**；`FTCAT`/`FTTESTCD`/`FTTEST` 为 Req，`FTORRES`/`FTSTRESC`/`FTLOBXFL`/`VISITNUM`/`FTDTC` 为 Exp；8 个 Num 变量类型正确。 |
+| **`Variables`** | 按 38 列规范表参考（`Req` 必有非空、`Exp` 必有、`Perm` 依研究是否包含该项决定，勿误解为固定 38 列），**绝不包含 `FTEVAL`/`FTEVALID`**；`FTCAT`/`FTTESTCD`/`FTTEST` 为 Req，`FTORRES`/`FTSTRESC`/`FTLOBXFL`/`VISITNUM`/`FTDTC` 为 Exp；8 个 Num 变量类型正确。 |
 | **`Methods`** | 写明 `FTCAT` 映射、`FTREPNUM` 编号规则、`FTORRES`→`FTSTRESC`/`FTSTRESN` 换算、`FTSTAT='NOT DONE'` 与逻辑跳题 `FTREASND` 填充策略、`FTLOBXFL`/`FTDY` 算法、以及 `SUPPFT` 中测试条件/辅助器具/评价者处理规则。 |
 | **`CodeLists`** | 绑定 `(FTCAT)` `C115304`、`(QRSMTHOD)` `C158113`、`(UNIT)`、`(ND)`、`(NY)`、`(EPOCH)` 以及各测试专属 `FTTESTCD`/`FTTEST` codelist（锁定 CT 版本）。 |
 | **`ValueLevel`** | 对 `FTCAT`（Comments 填测试版本与评分规则）、单位/类型混合的 `FTORRES`/`FTSTRESC`/`FTSTRESN`，以及**兼有采集项与派生总分时的 `Origin`**（Section 4.1.8.2）逐项定义 VLM。 |
@@ -252,31 +252,37 @@ updated: 2026-12-20
 
 ### 6.3 SAS 核心映射代码骨架
 
+> 上文 `25 FOOT WALK`、`W250101` 属于历史示例写法。在 SDTM CT 2026-03-27 下，若确认量表和题项为 Timed 25-Foot Walk 对应的计时项，先将 `raw_cat`、`raw_testcd`、`FTTEST` 分别映射为 `T25FW`、`T25FW101`、`T25FW1-Time to Complete 25-Foot Walk`（后两者均对应 C115817）。下方代码只统一大小写，不能代替量表版本核对。
+
+> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
+
 ```sas
 /* 目的：构建符合 SDTMIG v3.4 的 FT 数据集（严禁包含 FTEVAL/FTEVALID） */
+/* raw_ft 已带研究号、访视、重复号和计划时点。DM 在研究和受试者内唯一。 */
+proc sort data=raw_ft out=ft_sorted;
+    by studyid usubjid;
+run;
+proc sort data=dm(keep=studyid usubjid rfstdtc rfxstdtc) out=ft_dm;
+    by studyid usubjid;
+run;
 data work.ft_base;
     length STUDYID $20 DOMAIN $2 USUBJID $40 FTGRPID $40
            FTTESTCD $8 FTTEST $40 FTCAT $60 FTSCAT $40
            FTORRES FTSTRESC $200 FTORRESU FTSTRESU $20
            FTSTAT $8 FTREASND $200 FTMETHOD $40
-           FTLOBXFL FTDRVFL $1 VISIT $40 FTDTC $20;
-    merge raw_ft(in=a) dm(keep=usubjid rfstdtc rfxstdtc);
-    by usubjid;
+           FTLOBXFL FTDRVFL $1 VISIT $40 FTDTC $40;
+    merge ft_sorted(in=a) ft_dm;
+    by studyid usubjid;
     if a;
 
-    STUDYID = "ABC-001";
+    call missing(ftdy,ftstresu);
     DOMAIN  = "FT";
     FTCAT   = upcase(strip(raw_cat));      /* 映射至 (FTCAT) C115304 */
     FTTESTCD = upcase(strip(raw_testcd));  /* ≤8 字符，遵循 QRS CT */
 
-    /* 1. 未做/逻辑跳题防御：保留 CRF 全部条目（Section 4.5.1.2） */
-    if missing(raw_orres) then do;
-        FTSTAT = "NOT DONE";
-        if skip_flag = 1 and missing(raw_reasnd) then FTREASND = "LOGICALLY SKIPPED";
-        else FTREASND = upcase(strip(raw_reasnd));
-        call missing(FTORRES, FTORRESU, FTSTRESC, FTSTRESN, FTSTRESU);
-    end;
-    else do;
+    /* 1. 未做/逻辑跳题：仅在明确未答或跳题时填 NOT DONE；有值时清理旧状态；待传数据留空待核 */
+    if not missing(raw_orres) then do;
+        call missing(FTSTAT, FTREASND);
         FTORRES  = strip(raw_orres);
         FTORRESU = strip(raw_orresu);
         FTSTRESC = strip(raw_orres);
@@ -285,26 +291,40 @@ data work.ft_base;
             FTSTRESN = input(FTSTRESC, best32.);
             FTSTRESU = FTORRESU;
         end;
+        else call missing(FTSTRESN);
+    end;
+    else if skip_flag = 1 or upcase(strip(raw_stat)) = "NOT DONE" then do;
+        FTSTAT = "NOT DONE";
+        if skip_flag = 1 and missing(raw_reasnd) then FTREASND = "LOGICALLY SKIPPED";
+        else FTREASND = upcase(strip(raw_reasnd));
+        call missing(FTORRES, FTORRESU, FTSTRESC, FTSTRESN, FTSTRESU);
+    end;
+    else do;
+        call missing(FTORRES, FTORRESU, FTSTRESC, FTSTRESN, FTSTRESU, FTSTAT, FTREASND);
     end;
 
     /* 2. 研究日 FTDY（无第 0 天；部分日期留空） */
-    if lengthn(strip(FTDTC)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _ftdt = input(substr(FTDTC, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if index(strip(FTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(FTDTC)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _ftdt = input(substr(strip(FTDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_ftdt) and not missing(_rfdt) then
             FTDY = _ftdt - _rfdt + (_ftdt >= _rfdt);
     end;
 
     /* 3. FTLOBXFL 仅在暴露前非缺失记录上按分组排序后打标（此处先做筛选） */
-    _pre_exp = (not missing(FTSTRESC) and not missing(rfxstdtc)
-                and lengthn(strip(FTDTC)) >= 10 and FTDTC < rfxstdtc);
+    call missing(ftlobxfl);
+    %ig_pre(ftdtc,ftstresc,_pre_exp)
+    _src_ord=_n_;
 run;
-
-/* 按 USUBJID + FTCAT + FTTESTCD + FTREPNUM 取暴露前最后一条标 FTLOBXFL='Y' */
 proc sort data=work.ft_base;
-    by usubjid ftcat fttestcd ftrepnum ftdtc visitnum fttptnum;
+    by studyid usubjid ftcat fttestcd ftrepnum _pre_exp _obs_dt visitnum fttptnum _src_ord;
 run;
-/* 再按组取最后一个 _pre_exp=1 赋值 FTLOBXFL='Y'，并最终生成连续 FTSEQ */
+data work.ft_flag;
+    set work.ft_base;
+    by studyid usubjid ftcat fttestcd ftrepnum _pre_exp;
+    if _pre_exp and last._pre_exp then ftlobxfl='Y';
+    drop _pre_exp _obs_dt _src_ord _ftdt _rfdt;
+run;
 ```
 
 ---
@@ -336,7 +356,7 @@ run;
 6. **删除未做项或漏填逻辑跳题 `FTREASND`**：违反 Section 4.5.1.2 两条 QRS 监管例外。
 7. **`FTSTAT = "NOT DONE"` 与结果共存**：互斥错误；未做时 `FTORRES`/`FTSTRESC`/`FTSTRESN` 必须全空。
 8. **将测试条件硬加为自定义列**：辅助器具、协助情况、环境干扰须放 `SUPPFT`。
-9. **`FTLOBXFL` 出现多个 `Y`**：未按 `FTREPNUM` 或 `FTTPTNUM` 分组导致同组多条标 `Y`。
+9. **`FTLOBXFL` 同组出现多个 `Y`**。核对分组粒度、末条选择、旧标志清空和回并键。按 `FTREPNUM` 分组时各组可各有一个 `Y`。
 10. **`FTDY` 出现 `0` 或部分日期强算；`FTDTC` 非 ISO 8601**：严格遵循无第 0 天规则。
 11. **与 `QS`/`MK` 混淆**：把自评问卷放 FT，或未核查 QRS supplement 盲目归域。
 12. **cSDRG 必写要点**：说明每套功能测试的 `FTCAT` 名称与版本、是否采用 CDISC 官方 QRS supplement 及 CT 版本、CRF 全条目保留与逻辑跳题 `FTREASND` 规则、重复试验 `FTREPNUM` 约定、`SUPPFT` 中测试条件/辅助器具/评价者记录方式、以及 **Define-XML VLM 混合 `Origin`**（如存在采集项与操作派生总分并存）。

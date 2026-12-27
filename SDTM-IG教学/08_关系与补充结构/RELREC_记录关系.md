@@ -166,7 +166,7 @@ SDTMIG v3.4 第 8.2 节与第 8.3 节定义了它的两种用法（共用同一�
 - **与 [[POOLDEF_池定义]]**：`POOLDEF` 定义受试者池成员，不能用 `RELREC` 替代。
 - **与 [[RELSPEC_相关样本_v3.4]]**：v3.4 样本谱系（等分/衍生）用 `RELSPEC`，不再用 `RELREC` 变通；但样本事件/发现“记录”之间的业务关系仍可用 `RELREC`。
 - **与 [[AE_不良事件]] / [[CM_合并用药]] / [[LB_实验室检查]]**：最经典记录级一对多/多对多场景；因果判断强度仍存 `AEREL` 或 `SUPPAE`，`RELREC` 只表达“相关”。
-- **与 [[TU_肿瘤识别]] / [[TR_肿瘤结果]]**：最经典数据集级 `ONE`/`MANY` 场景（`TULNKID` / `TRLNKID`）。
+- **与 [[TU_肿瘤识别]] / [[TR_肿瘤结果]]**：最经典数据集级 `ONE`/`MANY` 场景（§8.3.1 历史示例 `TULNKID` / `TRLNKID`；注：CDISC §1.5 官方勘误将通用 `MANY` 端更正为 `--LNKGRP`，但肿瘤专域中 `TRLNKGRP` 已用于 `TR-RS` 链路，故 `TU-TR` 不得机械替换）。
 - **与 [[PC_药代动力学浓度]] / [[PP_药代动力学参数]]**：典型多对多场景（见 IG Section 6.3.5.9.3）。
 
 ---
@@ -199,12 +199,15 @@ SDTMIG v3.4 第 8.2 节与第 8.3 节定义了它的两种用法（共用同一�
 
 > 注：IG 8.2.2 原文描述写 `"COMBO 1"`（带空格），表格数据行写 `COMBO1`（无空格）；实战中必须与 `cm.xpt` 的 `CMGRPID` **逐字完全一致**。
 
-### 7.3 IG Section 8.3.1 Example 1：数据集级 `TU` 与 `TR`（p.431）
+### 7.3 IG Section 8.3.1 Example 1（历史示例）：数据集级 `TU` 与 `TR`（p.431）
 
 | Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
 | --: | --- | --- | --- | --- | --- | --- | --- |
 | 1 | EFC1234 | TU | | TULNKID | | ONE | 1 |
 | 2 | EFC1234 | TR | | TRLNKID | | MANY | 1 |
+
+> [!note] §1.5 官方勘误与肿瘤专域区别
+> CDISC 官方勘误已将 §1.5 通用说明中 `RELTYPE = MANY` 端更正为 `--LNKGRP`（而非 `--LNKID`），并说明 v3.4 部分历史示例未系统同步。但在肿瘤专域（TR Assumptions 1–2，p.352）中，`TULNKID` ↔ `TRLNKID` 用于关联同一病灶，而 `TRLNKGRP` 专门标识支撑 `RS.RSLNKGRP` 的测量组；教学与建模时须区分两类业务键，**不得**将 `TU-TR` 的 `TRLNKID` 机械改为 `TRLNKGRP`。
 
 ### 7.4 IG Section 4.1.7 Rule 8 Example：拆分 `FA` 域 `FACM` 数据集级关系（p.24）
 
@@ -232,10 +235,11 @@ SDTMIG v3.4 第 8.2 节与第 8.3 节定义了它的两种用法（共用同一�
 ### 8.2 SAS 构建与校验模板
 
 ```sas
-/* 构建记录级 RELREC 示例：AE 与治疗 AE 的 CM（假设已整理好映射表 ae_cm_map） */
+/* 构建记录级 RELREC 示例：AE 与治疗 AE 的 CM（假设已整理好带非空且分组正确 RELID 的映射表 ae_cm_map） */
 data work.relrec_rec;
     length STUDYID $20 RDOMAIN $4 USUBJID $40 IDVAR $8 IDVARVAL $200 RELTYPE $4 RELID $20;
     set work.ae_cm_map;
+    if missing(RELID) then put "ERR" "OR: [RELREC] 记录级 RELID 缺失: " USUBJID= aeseq= cmseq=;
     /* 输出 AE 端点 */
     RDOMAIN  = "AE";
     IDVAR    = "AESEQ";
@@ -251,7 +255,7 @@ data work.relrec_rec;
     keep STUDYID RDOMAIN USUBJID IDVAR IDVARVAL RELTYPE RELID;
 run;
 
-/* 合并数据集级关系（TU-TR），USUBJID 与 IDVARVAL 留空 */
+/* 构建数据集级关系（TU-TR，保留专域病灶键 TULNKID/TRLNKID，USUBJID 与 IDVARVAL 留空） */
 data work.relrec_ds;
     length STUDYID $20 RDOMAIN $4 USUBJID $40 IDVAR $8 IDVARVAL $200 RELTYPE $4 RELID $20;
     STUDYID = "ABC-001"; USUBJID = ""; IDVARVAL = ""; RELID = "100";
@@ -259,10 +263,37 @@ data work.relrec_ds;
     RDOMAIN = "TR"; IDVAR = "TRLNKID"; RELTYPE = "MANY"; output;
 run;
 
-/* 去重并按规范排序（按 Primary Key 去重检查） */
+/* 1. 显式拼接记录级与数据集级关系 */
+data work.relrec_all;
+    set work.relrec_rec work.relrec_ds;
+run;
+
+/* 2. 先核查重复键及 RELTYPE 冲突（留档诊断，严禁直接 nodupkey 掩盖冲突） */
+/* 将空值与非空的混用也列为冲突。同键全部空值可出现在记录级关联中。 */
+proc sql;
+    create table work.relrec_dup as
+    select studyid, rdomain, usubjid, idvar, idvarval, relid,
+           count(*) as n_rows, count(distinct reltype) as n_types,
+           sum(missing(reltype)) as n_blank
+    from work.relrec_all
+    group by studyid, rdomain, usubjid, idvar, idvarval, relid
+    having count(*)>1;
+quit;
+data work.relrec_conflict;
+    set work.relrec_dup;
+    if n_types>1 or (n_types=1 and n_blank>0);
+run;
+data _null_;
+    if n_bad>0 then do;
+        put 'ERROR: 请先核查 work.relrec_conflict。' n_bad=;
+        abort cancel;
+    end;
+    stop;
+    set work.relrec_conflict nobs=n_bad;
+run;
 proc sort data=work.relrec_all(keep=STUDYID RDOMAIN USUBJID IDVAR IDVARVAL RELTYPE RELID)
-          out=sdtm.relrec nodupkey;
-    by STUDYID RDOMAIN USUBJID IDVAR IDVARVAL RELID;
+          out=sdtm.relrec nodupkey dupout=work.relrec_exact_dups;
+    by STUDYID RDOMAIN USUBJID IDVAR IDVARVAL RELID RELTYPE;
 run;
 ```
 

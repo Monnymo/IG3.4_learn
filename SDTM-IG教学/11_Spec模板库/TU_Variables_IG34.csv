@@ -28,6 +28,6 @@
 27,TU,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 28,TU,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,执行该评估所属 Element 在对应 Arm 中的计划顺序号。
 29,TU,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段（如 SCREENING、TREATMENT、FOLLOW-UP）。
-30,TU,TUDTC,Date/Time of Tumor/Lesion Identification,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,扫描/影像/体检的实际执行日期时间。注意：不是读片日期，也不是访视日期。
+30,TU,TUDTC,Date/Time of Tumor/Lesion Identification,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,扫描/影像/体检的实际执行日期时间。注意：不是读片日期，也不是访视日期。
 31,TU,TUDY,Study Day of Tumor/Lesion Identification,Num,8,,Timing,Perm,Derived,Standard,扫描/影像/体检相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
-32,TU,TUSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / eDT,Additional (Assumption 9 Ex),按 Findings 通用规则可追加（IG v3.4 PDF p.349 METIND 示例使用），用于标记未完成评估（NOT DONE）。
+13.1,TU,TUSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / eDT,Additional (Assumption 9 Ex),按 Findings 通用规则可追加（IG v3.4 PDF p.349 METIND 示例使用），用于标记未完成评估（NOT DONE）。

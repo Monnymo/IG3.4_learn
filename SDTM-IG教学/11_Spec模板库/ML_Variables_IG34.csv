@@ -21,9 +21,9 @@
 20,ML,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 21,ML,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,进餐开始所在试验元素在 Arm 中的计划顺序号（对照 TA）。
 22,ML,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,进餐开始日期时间所属试验阶段。
-23,ML,MLDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,餐食信息收集日期时间（注意：回顾询问时不等同于实际进餐时间 MLSTDTC）。
-24,ML,MLSTDTC,Start Date/Time of Meal,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,进餐开始日期时间（ISO 8601）。
-25,ML,MLENDTC,End Date/Time of Meal,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,进餐结束日期时间（ISO 8601）。重要规则（Assumption 2b）：仅收集到开始时间时不得将 MLSTDTC 复制到 MLENDTC，应留空。
+23,ML,MLDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,餐食信息收集日期时间（注意：回顾询问时不等同于实际进餐时间 MLSTDTC）。
+24,ML,MLSTDTC,Start Date/Time of Meal,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,进餐开始日期时间（ISO 8601）。
+25,ML,MLENDTC,End Date/Time of Meal,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,进餐结束日期时间（ISO 8601）。重要规则（Assumption 2b）：仅收集到开始时间时不得将 MLSTDTC 复制到 MLENDTC，应留空。
 26,ML,MLDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,MLDTC 相对 DM.RFSTDTC 的实际研究日（整数，无第 0 天；部分日期不计算）。
 27,ML,MLSTDY,Study Day of Start of Meal,Num,8,,Timing,Perm,Derived,Standard,MLSTDTC 相对 DM.RFSTDTC 的实际研究日（整数，无第 0 天；部分日期不计算）。
 28,ML,MLENDY,Study Day of End of Meal,Num,8,,Timing,Perm,Derived,Standard,MLENDTC 相对 DM.RFSTDTC 的实际研究日（整数，无第 0 天；部分日期不计算）。
@@ -32,12 +32,12 @@
 31,ML,MLTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / CRF,Standard,MLTPT 的数值版本，用于排序。
 32,ML,MLELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned / CRF,Standard,相对计划参照点（MLTPTREF）的计划经过时间（ISO 8601 duration，非钟点时间）。
 33,ML,MLTPTREF,Time Point Reference,Char,60,,Timing,Perm,Assigned / CRF,Standard,MLELTM/MLTPTNUM/MLTPT 参照的固定时间点描述（如 PK 给药时间）。
-34,ML,MLRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,MLTPTREF 对应的具体参照日期时间（ISO 8601）。
+34,ML,MLRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,MLTPTREF 对应的具体参照日期时间（ISO 8601）。
 35,ML,MIDS,Disease Milestone Instance Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,疾病里程碑实例名（须对应 TM 的 MIDSTYPE，受试者内唯一），仅与 RELMIDS 和 MIDSDTC 配套使用。
 36,ML,RELMIDS,Temporal Relation to Milestone Instance,Char,40,,Timing,Perm,CRF / Assigned,Standard,"餐食相对里程碑实例 MIDS 的时间关系（如 ""IMMEDIATELY BEFORE""、""LAST MEAL PRIOR TO""、""AT TIME OF""、""AFTER""）。"
-37,ML,MIDSDTC,Disease Milestone Instance Date/Time,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,MIDS 对应疾病里程碑实例的开始日期时间（ISO 8601）。
-13.1,ML,MLREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定餐食 MLOCCUR=Y/N 时的原因。
+37,ML,MIDSDTC,Disease Milestone Instance Date/Time,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,MIDS 对应疾病里程碑实例的开始日期时间（ISO 8601）。
+11.1,ML,MLREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定餐食 MLOCCUR=Y/N 时的原因。
 17.1,ML,MLDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类；按 Appendix E 6.1 与 SDTM v2.0，Role 应为 Record Qualifier。
-17.2,ML,MLDOSRGM,Intended Dose Regimen,Char,200,,Record Qualifier,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类；按 Appendix E 6.1 与 SDTM v2.0，Role 应为 Record Qualifier。
-17.3,ML,MLDOSTOT,Total Daily Dose,Num,8,,Record Qualifier,Perm,CRF,Additional (Interventions / Notes),按需借自 Interventions 通用类（MLDOSU Notes 已提及）；单位同 MLDOSU。
+17.2,ML,MLDOSTOT,Total Daily Dose,Num,8,,Record Qualifier,Perm,CRF,Additional (Interventions / Notes),按需借自 Interventions 通用类（MLDOSU Notes 已提及）；单位同 MLDOSU。
+17.3,ML,MLDOSRGM,Intended Dose Regimen,Char,200,,Record Qualifier,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类；按 Appendix E 6.1 与 SDTM v2.0，Role 应为 Record Qualifier。
 34.1,ML,MLEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / CRF,Additional (Example 1),"IG Example 1 实际借用：评估时间窗（如 ""-P1W"" 表示过去一周是否摄入某食物）。"

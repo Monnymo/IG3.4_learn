@@ -1,0 +1,8 @@
+﻿原Details行,域,P21规则,变量,原值,原提示,IG章节,原文页码,结论,处理依据,复验Details行,cSDRG页码
+2,BE,SD1083,"VARIABLE, DATASET","BEDY, BE",Missing BEDY variable when BEDTC variable is present,§2.7、§4.1.5、§4.4.4、§6.2.2 假设 6,16、23、41–42、144–145,已消除,从 BEDTC 和 DM.RFSTDTC 独立派生 BEDY。基表外可追加适用的时间变量。两条采样日均为 1。,,2
+3,DM,SD1149,"Variable, Length","ACTARMUD, 0",Expected variable with missing value for all records,§4.1.5、§5.2 假设 4a(iv),23、64–65,保留,ACTARMUD 是预期变量。4 名实际治疗者均按计划给药，2 名筛选失败者无给药，故保留空列和 Define 空值说明。,2,3
+4,MI,SD0029,"MITESTCD, MITEST, MISTRESC, MISTRESN, MISTRESU","NKX2_1, NK2 Homeobox 1, 190, 190, null",Missing value for MISTRESU when MISTRESC is provided,§6.3.5.8 变量表、示例 3 第 5 行,264、267,保留,MISEQ 5 的 H-score 为 190，分量使用百分比，派生总分无单位。不能沿用百分号。,3,3
+5,MI,SD1075,VARIABLE,MIDRVFL,Variable not recommended for use,§4.1.5、§6.3.5.8 假设 3、示例 2–3,23、265–267,保留,通常不用并非禁止。仅对派生总分标 Y，原始结果为空。对照删除 MIDRVFL 后，该行改报 SD0047。,4,3
+6,PC,SD0002,USUBJID,null,Null value in USUBJID variable marked as Required,§2.7、§6.3.5.9.1 变量表、§8.7 适用范围,16、267、438,保留并说明冲突,PC 表将 USUBJID 列为 Req。第 7 行 P1 是两人混合样本，填任一成员都会造成归属错误。第 438 页写的是 RELSUB，不能当作 PC 的明文豁免。,5,4
+7,PC,SD1076,VARIABLE,POOLID,Model Permissible variable added into standard domain,§2.7、§4.1.5、§6.3.5.9.1 假设 3,16、23、269,保留,适用时可追加 POOLID，同时须有 POOLDEF。P1 关联 001 和 003，个体峰浓度计算排除该池。,6,4
+8,PP,SD1282,VARIABLE,"PPELTM,PPTPTNUM,PPTPT","PPTPTREF variable is present when PPELTM, PPTPTNUM, and PPTPT are missing",§4.4.10、§6.3.5.9.2 假设 5 和例表,46–48、272–274,保留,两条 CMAX 对应 0–4 小时区间。参照时间和名称与 PC 匹配，没有单独的 PP 计划采样时点。移除 PPTPTREF 改报 SD1245。,7,4

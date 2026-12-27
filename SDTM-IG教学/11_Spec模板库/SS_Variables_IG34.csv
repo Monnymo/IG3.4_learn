@@ -19,5 +19,5 @@
 18,SS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 19,SS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,所属 Element 在试验臂内的计划顺序号。
 20,SS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估开始日期所属试验阶段（C99079；常见 FOLLOW-UP）。
-21,SS,SSDTC,Date/Time of Assessment,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,状态评估日期时间（ISO 8601，v3.4 细化标注）；如电话随访日（注意：≠ DM.DTHDTC 实际死亡日期）。
+21,SS,SSDTC,Date/Time of Assessment,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,状态评估日期时间（ISO 8601，v3.4 细化标注）；如电话随访日（注意：≠ DM.DTHDTC 实际死亡日期）。
 22,SS,SSDY,Study Day of Assessment,Num,8,,Timing,Perm,Derived,Standard,评估日相对 DM.RFSTDTC 的研究日（整数，无第 0 天；部分日期不计算）。

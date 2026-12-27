@@ -303,7 +303,7 @@ data ml_prep;
     length STUDYID $20 DOMAIN $2 USUBJID $40 MLTRT $200 MLCAT MLSCAT $60
            MLPRESP MLOCCUR $1 MLSTAT $8 MLREASND $200
            MLDOSTXT $40 MLDOSU $40 MLDOSFRM $60
-           MLDTC MLSTDTC MLENDTC $20 MIDS RELMIDS $40 MIDSDTC $20;
+           MLDTC MLSTDTC MLENDTC $40 MIDS RELMIDS $40 MIDSDTC $40;
     set raw_ml;
 
     DOMAIN = 'ML';
@@ -319,14 +319,14 @@ data ml_prep;
     if not missing(MLDOSE) and not missing(MLDOSTXT) then put "WAR" "NING: MLDOSE 与 MLDOSTXT 冲突 " USUBJID= MLTRT=;
 
     /* 计算 MLDY / MLSTDY / MLENDY（无第 0 天；部分日期不计算） */
-    array _dtc[3] $20 MLDTC MLSTDTC MLENDTC;
+    array _dtc[3] $ MLDTC MLSTDTC MLENDTC;
     array _dy[3]      MLDY  MLSTDY  MLENDY;
-    if lengthn(strip(RFSTDTC)) >= 10 then do;
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         do _i = 1 to 3;
             _dy[_i] = .;
-            if lengthn(strip(_dtc[_i])) >= 10 and not missing(_rfdt) then do;
-                _dt = input(substr(_dtc[_i], 1, 10), ?? yymmdd10.);
+            if index(strip(_dtc[_i]), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(_dtc[_i])) and not missing(_rfdt) then do;
+                _dt = input(substr(strip(_dtc[_i]), 1, 10), ?? yymmdd10.);
                 if not missing(_dt) then _dy[_i] = _dt - _rfdt + (_dt >= _rfdt);
             end;
         end;
@@ -382,15 +382,15 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0002`（缺少 Req `MLTRT`） | `MLTRT` 为空 | **真错，必改**。 |
-| `SD0003`（`MLENDTC` 早于 `MLSTDTC`） | 录入错误或跨午夜日期错误 | **真错，必改**。核查源数据。 |
-| `SD0059` / `CT2001`（`MLDOSU`/`MLDOSFRM` 非 CT） | 自由文本未映射标准术语 | **真错，必改**；确需扩展（`Extensible=Yes`）须在 Define-XML 声明。 |
-| `SD1079` / `SD1115`（`MLSTAT="NOT DONE"` 逻辑冲突） | 同时填 `MLOCCUR` 或缺 `MLREASND` | **真错，必改**。未答时 `MLOCCUR` 必空并补 `MLREASND`。 |
-| `SD1120`（`MLDOSE` 与 `MLDOSTXT` 同时有值） | 数值与文本描述冲突 | **真错，必改**。 |
-| `SD0063` / `DD0001`（借用 `MLDOSFRQ`/`MLDOSRGM` Role 不符） | Role 误标为 `Variable Qualifier` | **真错，必改**。按 Appendix E 6.1 标为 **`Record Qualifier`**。 |
-| `SD0083`（`USUBJID` 不在 DM） | 孤儿受试者 | **真错，必改**。 |
+| 缺少 Req `MLTRT` | `MLTRT` 为空 | **真错，必改**。 |
+| `MLENDTC` 早于 `MLSTDTC` | 录入错误或跨午夜日期错误 | **真错，必改**。核查源数据。 |
+| `CT2002`（可扩展码表术语检查：`MLDOSU`/`MLDOSFRM` 非 CT；具体规则号与级别以目标 P21 规则库为准） | 自由文本未映射标准术语 | **真错，必改**；确需扩展（`Extensible=Yes`）须在 Define-XML 声明。 |
+| 状态与结果互斥检查点（`MLSTAT="NOT DONE"` 逻辑冲突；具体规则号以目标 P21 规则库为准） | 同时填 `MLOCCUR` 或明确未做且已采原因却缺 `MLREASND` | **真错，必改**。未答时 `MLOCCUR` 必空；有明确原因时补 `MLREASND`。 |
+| `MLDOSE` 与 `MLDOSTXT` 同时有值 | 数值与文本描述冲突 | **真错，必改**。 |
+| 变量元数据检查点（借用 `MLDOSFRQ`/`MLDOSRGM` Role 与 IG 3.4 勘误不符；具体规则号以目标 P21 规则库为准） | Role 误标为 `Variable Qualifier` | **真错，必改**。按 Appendix E 6.1 标为 **`Record Qualifier`**。 |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM`；具体规则号以目标 P21 规则库为准） | 孤儿受试者 | **真错，必改**。 |
 
 ---
 

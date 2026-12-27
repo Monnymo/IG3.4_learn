@@ -1,0 +1,51 @@
+﻿STUDYID,DOMAIN,TSSEQ,TSGRPID,TSPARMCD,TSPARM,TSVAL,TSVALNF,TSVALCD,TSVCDREF,TSVCDVER
+ABC-001,TS,1,,ACTSUB,Actual Number of Subjects,4,,,,
+ABC-001,TS,1,,ADAPT,Adaptive Design,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,ADDON,Added on to Existing Treatments,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,AGEMAX,Planned Maximum Age of Subjects,P75Y,,,,
+ABC-001,TS,1,,AGEMIN,Planned Minimum Age of Subjects,P18Y,,,,
+ABC-001,TS,1,CUT1,DCUTDESC,Data Cutoff Description,FINAL ANALYSIS,,,,
+ABC-001,TS,1,CUT1,DCUTDTC,Data Cutoff Date,2024-03-28,,,,
+ABC-001,TS,1,A,DOSE,Dose per Administration,250,,,,
+ABC-001,TS,1,A,DOSFRM,Dose Form,TABLET,,C42998,CDISC CT,2026-03-27
+ABC-001,TS,1,A,DOSFRQ,Dosing Frequency,QD,,C25473,CDISC CT,2026-03-27
+ABC-001,TS,1,A,DOSU,Dose Units,mg,,C28253,CDISC CT,2026-03-27
+ABC-001,TS,1,,EXTTIND,Extension Trial Indicator,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,FCNTRY,Planned Country of Investigational Sites,USA,,,ISO 3166,
+ABC-001,TS,1,,HLTSUBJI,Healthy Subject Indicator,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,INDIC,Trial Disease/Condition Indication,Malignant tumor of lung,,363358000,SNOMED,2024-03
+ABC-001,TS,1,,INTMODEL,Intervention Model,PARALLEL,,C82639,CDISC CT,2026-03-27
+ABC-001,TS,1,A,INTTYPE,Intervention Type,DRUG,,C1909,CDISC CT,2026-03-27
+ABC-001,TS,1,,LENGTH,Trial Length,P28D,,,,
+ABC-001,TS,1,,NARMS,Planned Number of Arms,2,,,,
+ABC-001,TS,1,,NCOHORT,Number of Groups/Cohorts,2,,,,
+ABC-001,TS,1,,OBJPRIM,Trial Primary Objective,Assess safety through day 29.,,,,
+ABC-001,TS,1,,OBJSEC,Trial Secondary Objective,Assess change in target lesion diameter at days 15 and 29.,,,,
+ABC-001,TS,1,,ONGOSIND,Ongoing Study Indicator,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,OUTMSPRI,Primary Outcome Measure,Number of participants with a treatment-emergent adverse event by day 29,,,,
+ABC-001,TS,1,A,PCLAS,Pharmacologic Class,Kinase Inhibitor,,N0000175605,MED-RT,2026-11-02
+ABC-001,TS,1,,PDPSTIND,Pediatric Postmarket Study Indicator,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,PDSTIND,Pediatric Study Indicator,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,PIPIND,Pediatric Investigation Plan Indicator,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,PLANSUB,Planned Number of Subjects,4,,,,
+ABC-001,TS,1,,RANDOM,Trial is Randomized,Y,,C49488,CDISC CT,2026-03-27
+ABC-001,TS,1,,RDIND,Rare Disease Indicator,N,,C49487,CDISC CT,2026-03-27
+ABC-001,TS,1,,REGID,Registry Identifier,,NA,,,
+ABC-001,TS,1,A,ROUTE,Route of Administration,ORAL,,C38288,CDISC CT,2026-03-27
+ABC-001,TS,1,,SDTIGVER,SDTM IG Version,3.4,,,,
+ABC-001,TS,1,,SDTMVER,SDTM Version,2.0,,,,
+ABC-001,TS,1,,SENDTC,Study End Date,2024-03-28,,,,
+ABC-001,TS,1,,SEXPOP,Sex of Participants,BOTH,,C49636,CDISC CT,2026-03-27
+ABC-001,TS,1,,SPONSOR,Clinical Study Sponsor,ABC Simulation Laboratory (Fictional),,,,
+ABC-001,TS,1,,SSTDTC,Study Start Date,2024-02-20,,,,
+ABC-001,TS,1,,STOPRULE,Study Stop Rules,Pause enrollment and dosing for review after any death during participation.,,,,
+ABC-001,TS,1,,STYPE,Study Type,INTERVENTIONAL,,C98388,CDISC CT,2026-03-27
+ABC-001,TS,1,,TBLIND,Trial Blinding Schema,DOUBLE BLIND,,C15228,CDISC CT,2026-03-27
+ABC-001,TS,1,,TCNTRL,Control Type,PLACEBO,,C49648,CDISC CT,2026-03-27
+ABC-001,TS,1,,TDIGRP,Diagnosis Group,Malignant tumor of lung,,363358000,SNOMED,2024-03
+ABC-001,TS,1,,THERAREA,Therapeutic Area,ONCOLOGY,,,,
+ABC-001,TS,1,,TINDTP,Trial Intent Type,TREATMENT,,C49656,CDISC CT,2026-03-27
+ABC-001,TS,1,,TITLE,Trial Title,ABC-001: A Simulated Randomized Trial of Drug A or Placebo in Adults with Lung Cancer,,,,
+ABC-001,TS,1,,TPHASE,Trial Phase Classification,PHASE II TRIAL,,C15601,CDISC CT,2026-03-27
+ABC-001,TS,1,A,TRT,Investigational Therapy or Treatment,GEFITINIB,,S65743JHBS,UNII,2026-08-04
+ABC-001,TS,1,,TTYPE,Trial Type,SAFETY,,C49667,CDISC CT,2026-03-27

@@ -27,7 +27,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 PP Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `PP` 是 PK 数据的**“成品库”**：存放由 [[PC_药代动力学浓度]] 浓度-时间曲线计算得到的**药代动力学参数**（如 `AUCLST`、`AUCIFO`、`CMAX`、`TMAX`、`LAMZHL`、`CLFO`、`VZFO` 等）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.2（PDF 第 271–275 页）** 及 **Section 6.3.5.9.3（PC–PP `RELREC` 关联，PDF 第 275–284 页）** 的全部元数据、**26 个标准变量逐字规范（v3.4 相对 v3.3 新增 `PPANMETH`、`PPTPTREF`）**、另附 3 个按需/Key 追加 Timing 变量（`VISITNUM`/`VISIT`/`VISITDY`）、**5 套单位子码表规则**、官方 3 个 PP Examples + 4 种 `RELREC` 关联模式、Spec/SAS 实战、P21/cSDRG 与 IG 原书勘误。
-> - Excel 可直接复制粘贴的 Spec 模板：[PP_Variables_IG34.csv](../11_Spec模板库/PP_Variables_IG34.csv)（26 标准变量 + 3 追加 Timing 变量）｜ [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)（含 **35 个高频 `PKPARMCD`/`PKPARM`** + 5 套 PK 单位码表 + `PKANMET` 等共 89 行）。
+> - Excel 可直接复制粘贴的 Spec 模板：[PP_Variables_IG34.csv](../11_Spec模板库/PP_Variables_IG34.csv)（26 标准变量 + 3 追加 Timing 变量）｜ [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)（含 **35 个高频 `PKPARMCD`/`PKPARM`** + 5 套 PK 单位码表 + `PKANMET` 等共 84 条数据）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 药代配对：[[PC_药代动力学浓度]] ｜ 相关：[[EX_暴露]]、[[DM_人口学]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
 
@@ -134,7 +134,7 @@ IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISIT
 | `PPTESTCD` | `PKPARMCD` | **`C85839`** | Yes | 参数短名，如 `AUCLST`、`AUCIFO`、`CMAX`、`TMAX`、`LAMZHL`、`CLFO`、`VZFO` |
 | `PPTEST` | `PKPARM` | **`C85493`** | Yes | 参数长名，与 `PKPARMCD` 严格一一对应 |
 | `PPANMETH` 🆕 | `PKANMET` | **`C172330`** | Yes | 官方值含 **`METHOD` 后缀**：`LINEAR TRAPEZOIDAL METHOD`、`LIN-LOG TRAPEZOIDAL METHOD`、`LINEAR UP LOG DOWN METHOD`、`LINEAR TRAPEZOIDAL - LOG INTERPOLATION METHOD` |
-| `PPSPEC` | `SPECTYPE` | `C78734` | Yes | `PLASMA`、`SERUM`、`WHOLE BLOOD`、`URINE`；多样本联合计算时留空 |
+| `PPSPEC` | `SPECTYPE` | `C78734` | Yes | `PLASMA`、`SERUM`、`BLOOD`、`URINE`；多样本联合计算时留空 |
 | `PPSTAT` | `ND` | `C66789` | No | `NOT DONE` 或空 |
 | `EPOCH` | `EPOCH` | `C99079` | Yes | `SCREENING`、`TREATMENT`、`FOLLOW-UP` |
 
@@ -149,7 +149,7 @@ IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISIT
 | 按剂量（**ug**）归一化 | `PKUDUG` | **`C128686`** | `day*ng/mL/ug`（`C112247`） |
 
 > [!important] 常见拼写陷阱：`MRTEVLST`/`MRTIBLST` vs `MRTLAST`、`H` vs `h`、`METHOD` 后缀
-> - 正式 NCI EVS `PKPARMCD` 中，平均滞留时间区分给药途径：`MRTEVLST`（血管外）与 `MRTIBLST`（静脉推注），旧资料常见的 `MRTLAST` 或非官方 `MRTIVLST` 易触发 CT 校验提示，需核对项目锁定版本。
+> - 正式 NCI EVS `PKPARMCD` 中，平均滞留时间区分给药途径：`MRTEVLST`（血管外）、`MRTIBLST`（静脉推注）与 `MRTICLST`（静脉输注），旧资料常见的 `MRTLAST` 或非官方 `MRTIVLST` 易触发 CT 校验提示，需核对项目锁定版本。
 > - 时间单位在 `PKUNIT` 中为**小写 `h`**（勿用大写 `H`，IG Example 1 Row 1/4 误印为 `H`）。
 > - `PPANMETH` 绑定 `C172330 (PKANMET)`，正式提交值为 `LINEAR TRAPEZOIDAL METHOD` / `LIN-LOG TRAPEZOIDAL METHOD`（含 `METHOD` 后缀，勿简写）。
 
@@ -176,7 +176,7 @@ IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISIT
 
 ### 6.2 难点二：`PPTPTREF` 与 `PPRFTDTC` 配对 + 多样本 `PPSPEC` 留空规则
 
-- **`PPTPTREF`（🆕 v3.4）** 与 **`PPRFTDTC`** 配对使用，直接对应 `PC.PCTPTREF` 与 `PC.PCRFTDTC`：前者是人类可读的参照点名（`DAY 1 DOSE`），后者是实际零点时间戳（`2001-02-01T08:00`）。
+- **`PPTPTREF`（Perm）** 与 **`PPRFTDTC`（Exp）** 在本例配对使用，直接对应 `PC.PCTPTREF` 与 `PC.PCRFTDTC`：前者是人类可读的参照点名（`DAY 1 DOSE`），后者是实际零点时间戳（`2001-02-01T08:00`）。
 - **`PPSPEC` 何时必须留空**：若某参数由**单一样本**计算（如仅血浆），填 `PLASMA`；若由**多种样本联合计算**（如同时使用血浆浓度和尿液排出量计算肾清除率 `CLR` 或总清除率 `CLO`），则 **`PPSPEC` 必须留空**（IG Example 1 Row 6/12/18/24）。
 
 ### 6.3 难点三：`PC` ↔ `PP` 在 `RELREC` 中的数据集级与 4 种记录级关联（Section 6.3.5.9.3, p.275–284）
@@ -233,20 +233,27 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 
 ### 8.2 SAS 关键派生参考代码（UTF-8 中文注释）
 
+> **实跑核查**　`nca_out` 含与 PC 按同一给药事件匹配的 PPTPTREF、PPRFTDTC。本项目将单侧缺失转入 `pp_ref_review` 待核，这条检查不改变 IG 的 Core。不能用统一的给药标签覆盖不同周期。
+
 ```sas
 /* 假设 nca_out 为 Phoenix WinNonlin / PKNCA 导出的参数宽表转长表后数据 */
 /* 并已合并 pc_ref（唯一提取 USUBJID + PPCAT(=PCTEST) + PPTPTREF(=PCTPTREF) -> PPRFTDTC）及 dm(RFSTDTC) */
-data pp_step1;
+data pp_step1 pp_ref_review;
     length PPTESTCD $8 PPTEST PPCAT PPSCAT PPSPEC $40
            PPANMETH $60 PPORRES PPSTRESC $200 PPORRESU PPSTRESU $40
            PPSTAT $8 PPREASND $200 PPSTINT PPENINT $20;
     set nca_out;
+    /* 两列同取自核实后的给药参照表，缺一时隔离核查，不从日期猜测名称。 */
+    if missing(pprftdtc) ne missing(pptptref) then do;
+        output pp_ref_review;
+        delete;
+    end;
 
-    /* 1. v3.4 新增字段赋值：算法与参照点名 */
+    /* 1. v3.4 新增字段赋值：算法须取自实际 NCA 软件设置（勿按参数名硬编码，亦勿混写 LIN-LOG 与 Linear-up log-down） */
     if PPTESTCD in ('AUCALL', 'AUCLST', 'AUCIFO', 'AUCIFP', 'AUCINT', 'AUCTAU') then
-        PPANMETH = 'LIN-LOG TRAPEZOIDAL METHOD'; /* 严格遵循 C172330 含 METHOD 后缀 */
-    else if PPTESTCD = 'RAAUC' then
-        PPANMETH = strip(ratio_desc);            /* 后协调表达：分子 TO 分母 */
+        PPANMETH = strip(nca_method_ct); /* 须严格映射至实际采用的 C172330 提交值（含 METHOD 后缀） */
+    else if PPTESTCD in ('RAAUC','RACMAX') and not missing(ratio_desc) then
+        PPANMETH = strip(ratio_desc);    /* 后协调表达：分子 TO 分母 */
 
     /* 2. 多样本综合计算参数（如血浆+尿计算的肾清除率/总清除率）PPSPEC 置空 */
     if PPTESTCD in ('CLO', 'CLR') and multi_spec_flag = 'Y' then call missing(PPSPEC);
@@ -255,31 +262,44 @@ data pp_step1;
     if PPTESTCD ne 'AUCINT' then call missing(PPSTINT, PPENINT);
 
     /* 4. 处理无法计算的参数（禁止填 0） */
-    if missing(raw_num) and not missing(raw_reasnd) then do;
+    /* nca_out.raw_status 为来源状态，只有明确未做且没有结果时才映射。 */
+    if upcase(strip(raw_status))='NOT DONE' and cmiss(raw_num,raw_char)<2 then do;
+        put 'ERROR: 未做状态与参数结果冲突。' usubjid= pptestcd=;
+        abort cancel;
+    end;
+    if upcase(strip(raw_status))='NOT DONE' then do;
         PPSTAT   = 'NOT DONE';
         PPREASND = strip(raw_reasnd);
         call missing(PPORRES, PPORRESU, PPSTRESC, PPSTRESN, PPSTRESU);
     end;
     else if not missing(raw_num) then do;
         call missing(PPSTAT, PPREASND);
-        PPSTRESN = raw_num * conv_factor;
-        PPSTRESC = strip(put(PPSTRESN, best32.));
-        PPORRES  = strip(raw_char);
-        /* 仅保留标准精度，避免反复四舍五入影响复算 */
+        PPORRES = strip(raw_char);
+        /* 仅在明确同单位或命中换算因子时才写 PPSTRESN/PPSTRESC，防止缺系数时写出字符 '.' */
+        if not missing(conv_factor) then do;
+            PPSTRESN = raw_num * conv_factor;
+            PPSTRESC = strip(put(PPSTRESN, best32.));
+        end;
+        else do;
+            call missing(PPSTRESN, PPSTRESC);
+            put "WARN" "ING: [PP_CONV] 缺少单位换算系数，待核查: " USUBJID= PPTESTCD= PPORRESU= PPSTRESU=;
+        end;
     end;
     else do;
-        /* 防止 raw_num 与 raw_reasnd 同时缺失时将 "." 写入 PPSTRESC */
-        PPSTAT = 'NOT DONE';
-        call missing(PPORRES, PPORRESU, PPSTRESC, PPSTRESN, PPSTRESU);
+        call missing(PPSTAT,PPREASND,PPSTRESN);
+        PPORRES=strip(raw_char);
+        PPSTRESC='';
+        put 'WARNING: 参数结果或状态待核，保留原文供复核。' usubjid= pptestcd= raw_status= raw_reasnd=;
     end;
 
     /* 5. PPDY 基于参数计算日期 PPDTC 与 DM.RFSTDTC（无第 0 天） */
-    if length(PPDTC) >= 10 and length(RFSTDTC) >= 10 then do;
-        _ppdt = input(substr(PPDTC, 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(PPDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PPDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _ppdt = input(substr(strip(PPDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         if nmiss(_ppdt, _rfdt) = 0 then
             PPDY = (_ppdt - _rfdt) + (_ppdt >= _rfdt);
     end;
+    output pp_step1;
 run;
 ```
 
@@ -299,6 +319,10 @@ run;
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
+> **区分 SD1245 与 SD1282**　IG 3.4 第 272 页区分给药参照名称、参照时间和计划评估区间。第 273–274 页示例没有逐一展示所有可选字段。假设 5 允许追加适用的时间变量。能否增加 PPTPT、PPTPTNUM 或 PPELTM，取决于方案是否给参数本身定义了独立时点。
+>
+> ABC-001 两条 CMAX 都基于首次给药后 0–4 小时，PPSTINT 与 PPENINT 为 PT0H 和 PT4H。1、2、4 小时是 PC 的采样时点，不能把观察到峰值的 2 小时写成 CMAX 的计划时点。FDA 2508.1 在保留 PPTPTREF 时提示 SD1282，移除名称但保留 PPRFTDTC 时改报 SD1245。本例保留与 PC 一致的参照点，在 cSDRG 中说明。
+
 ### 10.1 高频错误快速自查表
 
 | 编号 | 常见错误 | 正确做法 |
@@ -314,12 +338,12 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| P21 规则示例 | 触发原因 | cSDRG / 修复处理 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 触发原因 | cSDRG / 修复处理 |
 |---|---|---|
-| `SD0083`（主键重复） | 同一曲线下多条 `AUCINT`（不同 `PPSTINT`/`PPENINT`）或不同 `PPSCAT` | Primary Keys 未含区间变量属 IG 定义限制，在 cSDRG 说明完整自然键含 `PPSTINT`/`PPENINT`/`PPSCAT` |
-| `SD1001`（`PPSPEC` 为空） | 多样本联合计算参数（如 `CLO`/`CLR`） | IG 明确要求留空，在 cSDRG 列示受影响的 `PPTESTCD` 即可 |
+| 主键唯一性检查点（默认键重复；具体规则号以目标 P21 规则库为准） | 同一曲线下多条 `AUCINT`（不同 `PPSTINT`/`PPENINT`）或不同 `PPSCAT` | Primary Keys 未含区间变量属 IG 定义限制，在 cSDRG 说明完整自然键含 `PPSTINT`/`PPENINT`/`PPSCAT` |
+| `PPSPEC` 为空 | 多样本联合计算参数（如 `CLO`/`CLR`） | IG 明确要求留空，在 cSDRG 列示受影响的 `PPTESTCD` 即可 |
 | `CT2002`（`PKPARMCD`/`PKUNIT`/`PKANMET` 不匹配） | 使用旧版 `MRTLAST`、大写 `H` 或缺 `METHOD` 后缀 | 对照 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv) 逐项修正 |
-| `SD1078`（`VISITNUM` 不在 PP 规范表） | 追加了 `VISITNUM`/`VISIT` | 在 Define-XML 说明系按 Section 3.2.1.1 PP Primary Keys 及 IG Ex1/Ex3 追加 |
+| `VISITNUM` 不在 PP 规范表 | 追加了 `VISITNUM`/`VISIT` | 在 Define-XML 说明系按 Section 3.2.1.1 PP Primary Keys 及 IG Ex1/Ex3 追加 |
 
 > [!note] cSDRG 关于 `PC`–`PP` 关联与 `PPANMETH` 的标准说明模板
 > *"Pharmacokinetic parameters in `PP` were derived via non-compartmental analysis (NCA) from plasma/urine concentration data in `PC`. Linear-up log-down trapezoidal rule is documented in `PPANMETH` (`C172330`). Records in `PP` are linked to the contributing concentration records in `PC` via `RELREC` using `[dataset-level PCGRPID-to-PPGRPID / record-level Method A/D]`. Parameters involving multiple specimen matrices (e.g., `CLO`) intentionally leave `PPSPEC` null per IG 3.4."*

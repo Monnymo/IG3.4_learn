@@ -58,8 +58,8 @@ SDTM 把变量按“在一条观测里的作用”分为 5 类：
 |---|---|---|---|
 | **Grouping Qualifier** | 对一组观测进行分类 | `--CAT`、`--SCAT` | `LBCAT = "HEMATOLOGY"` |
 | **Result Qualifier** | Findings 域的**具体检验/评估结果** | `--ORRES`、`--STRESC`、`--STRESN` | `LBORRES = "13.5"` |
-| **Synonym Qualifier** | 某变量（常为 Topic）的**同义/编码/全称** | `--MODIFY`、`--DECOD`、`--TEST`、`--LOINC`、`ARM`、`ACTARM`、`INVNAM` | `LBTEST = "Hemoglobin"`；`AEDECOD = "Headache"` |
-| **Record Qualifier** | 描述**整条记录**的附加属性 | `--REASND`、`AESLIFE` 等 SAE 标志、DM 的 `AGE`/`SEX`/`RACE`/10 个日期、`--BLFL`、`--POS`、`--LOC`、`--SPEC`、`--NAM`、`--DOSFRQ`*(v3.4)*、`--DOSRGM`*(v3.4)* | `AESEV = "MILD"`；`DM.AGE = 57` |
+| **Synonym Qualifier** | 某变量（常为 Topic）的**同义/编码/全称** | `--MODIFY`、`--DECOD`、`--TEST`、`ARM`、`ACTARM`、`INVNAM` | `LBTEST = "Hemoglobin"`；`AEDECOD = "Headache"` |
+| **Record Qualifier** | 描述**整条记录**的附加属性 | `--REASND`、`AESLIFE` 等 SAE 标志、DM 的 `AGE`/`SEX`/`RACE`/10 个日期、`--BLFL`、`--POS`、`--LOC`、`--SPEC`、`--NAM`、`--LOINC`、`--DOSFRQ`*(v3.4)*、`--DOSRGM`*(v3.4)* | `AESEV = "MILD"`；`DM.AGE = 57` |
 | **Variable Qualifier** | 修饰**另一个特定变量**（脱离该变量无意义） | `--ORRESU`/`--ORNRLO`/`--ORNRHI`（修饰 `--ORRES`）；`--STRESU`/`--STNRLO`/`--STNRHI`（修饰 `--STRESN`）；`--DOSU`（修饰 `--DOSE`）；`AGEU`（修饰 `AGE`） | `LBORRESU = "g/dL"` 修饰 `LBORRES` |
 
 > [!warning] 易错 Role 辨析表（写 Variables Spec 高频翻车点！）
@@ -107,7 +107,7 @@ SDTM 把变量按“在一条观测里的作用”分为 5 类：
 |---|---|---|
 | `STUDYID` | 研究唯一编号 | 所有标准域（含 `OI`；`OI` 不含的是 `USUBJID`） |
 | `DOMAIN` | 2 字符域代码 | 所有受试者域、全部 7 个试验设计域及 `OI`（关系结构用 `RDOMAIN` 或无 `DOMAIN`） |
-| `USUBJID` | 跨所有研究全局唯一受试者号 | 所有受试者级域（字符型，保前导零） |
+| `USUBJID` | 同一产品相关试验中不同人不得共用；已知同一人参加多项试验必须沿用同一编号（§4.2.3） | 所有受试者级域（字符型，保前导零；拼接格式非强制） |
 | `--SEQ` | 受试者在该域内的唯一代理键序号 | 三大类域、`SE`/`SM`/`CO` 等（**`DM` 没有 `DMSEQ`**） |
 | `--GRPID` | 组 ID，关联同受试者同域内的多条记录 | 多数域（Perm，申办方自定义） |
 | `--REFID` | 外部/样本标识（如实验室条码、样本管号） | 多数域（Perm；`BE`/`BS`/`RELSPEC` 核心关联键） |
@@ -163,17 +163,18 @@ SDTM 把变量按“在一条观测里的作用”分为 5 类：
 
 ---
 
-## 5. 变量物理排序铁律（Section 4.1.4，PDF p.22）
+## 5. 变量物理排序规则（Section 4.1.4，PDF p.22）
 
-三大通用观察类（及特殊用途域）的数据集列顺序，**必须严格按以下 4 大段排序，且 `Define-XML` 顺序必须与 `.xpt` 物理顺序 100% 一致**：
+**三大通用观察类**（Interventions / Events / Findings）的数据集列顺序，**必须严格按以下 4 大段排序，组内按 SDTM §§3.1.1–3.1.5 排列，且 `Define-XML` 顺序必须与 `.xpt` 物理顺序 100% 一致**：
 
 ```text
-1. Identifiers（标识类：STUDYID → DOMAIN → USUBJID → --SEQ → 其他标识）
-2. Topic（主题类：如 --TESTCD / --TERM / --TRT / SUBJID）
-3. Qualifier（限定类：按 SDTM Model / IG 单域规范表顺序）
-4. Timing（时间类：VISITNUM → VISIT → VISITDY → EPOCH → --DTC/--STDTC/--ENDTC → --DY/...）
+1. Identifiers（标识类：STUDYID → DOMAIN → USUBJID → [SPDEVID / NHOID / FOCID 等适用项] → --SEQ → 其他标识）
+2. Topic（主题类：如 --TESTCD / --TERM / --TRT）
+3. Qualifier（限定类：按 SDTM §§3.1.1–3.1.3.1 及单域规范表顺序）
+4. Timing（时间类：按 SDTM §3.1.5 顺序，如 VISITNUM → VISIT → VISITDY → EPOCH → --DTC/--STDTC/--ENDTC → --DY/...）
 ```
 
+> **适用范围提醒**：**特殊用途域**（`DM`/`CO`/`SE`/`SM`/`SV`）与试验设计域、关系结构**不机械套用**上述通用类口诀，须直接遵循**专域规范表与域假设**（例如 `CO` 的 `RDOMAIN` 在 `USUBJID` 前，`SV` 的 `VISITNUM` 为 Topic，`SEUPDES`/`SVUPDES` 在若干 Timing 变量之后）。适用时 `SPDEVID`、`NHOID`、`FOCID` 排在 `--SEQ` **之前**，切勿背成“`USUBJID` 后一定是 `--SEQ`”。
 > 写 SAS 收尾时务必用 `retain` 或 `attrib` 显式锁定列顺序，切勿按字母顺序排列或随 `merge` 自然顺序输出！
 
 ---
@@ -182,14 +183,16 @@ SDTM 把变量按“在一条观测里的作用”分为 5 类：
 
 在 `Define-XML 2.1` 及 Spec `Variables` 页中，每个变量必须明确数据来源（`Origin`）：
 
-| Origin Type（Define 2.1） | 中文含义 | 典型示例 | 配套 Source / 说明 |
+| Origin Type（Define 2.1） | 中文含义 | SDTM `@Source` 要求（§4.3.2.1） | 典型示例与说明 |
 |---|---|---|---|
-| **`Collected`** | 原始采集（直接来自 CRF/供应商/仪器） | `AETERM`、`LBORRES`、`VSDTC` | 可细分 `Source`: `Subject` / `Investigator` / `Vendor`；CRF 采集须在 aCRF 标注页码 |
-| **`Derived`** | 程序计算/派生 | `AESTDY`、`--STRESN`、`DM.RFXSTDTC`、`--LOBXFL` | **必须**在 `Methods` 表写清精确算法 |
-| **`Assigned`** | 直接赋常量或申办方查表指定 | `DOMAIN`、`STUDYID`（或 Protocol）、编码映射规则 | 无需写复杂公式 |
-| **`Protocol`** | 源自研究方案（试验设计域常用） | `STUDYID`、`TA.ARM`、`TI.IETEST` | 来自方案正文 |
-| **`Predecessor`** | 前序标准数据集直接复制（ADaM 常用） | ADaM 中从 SDTM 复制的列 | SDTM 较少用 |
-| **`Not Available`** | 无数据可用（全空且无源头） | 未收集但必须保留的 `Exp` 空列 | 配 `Comment` 说明原因 |
+| **`Collected`** | 原始采集（CRF / ePRO / 供应商） | **必填**：`Subject` / `Investigator` / `Vendor` | `AETERM`（`Investigator`）、ePRO `QSORRES`（`Subject`）、中心实验室 `LBORRES`（`Vendor`）；仅源自表单页时须挂 aCRF 页码 |
+| **`Derived`** | 程序计算/派生 | **必填**：`Sponsor` 或 `Vendor` | `AESTDY`、`--STRESN`、`DM.RFXSTDTC`、`--LOBXFL`；**必须**在 `Methods` 表写清精确算法 |
+| **`Assigned`** | 直接赋常量或申办方/外部指定 | **必填**：`Sponsor` 或 `Vendor` | `DOMAIN`、编码映射规则、裁定委员会赋值 |
+| **`Protocol`** | 源自研究方案（试验设计域常用） | **必填**：`Sponsor` | `TA.ARM`、`TI.IETEST`、`TS` 方案参数 |
+| **`Predecessor`** | 前序标准数据集直接复制 | **不填 `@Source`**（唯一例外） | ADaM 中从 SDTM 复制的列（SDTM 极少用） |
+
+> [!note] Define-XML 2.1 中不适用于 SDTM 的 `Not Available`
+> 按 Define-XML v2.1 §4.3.2.1 组合规则，`Not Available` **不适用于标准 SDTM 数据集**（全空 `Exp` 或已收集但无数据的 `Perm` 变量应保留空列，在 `ItemRef` 上标记 `def:HasNoData="Yes"` 并在 `ItemDef` 挂接 `def:CommentOID` 说明原因）。另外在 XSD 语法层 `@Source` 属性本身为 optional，但 SDTM 提交规则要求除 `Predecessor` 外均填合法 `@Source`。
 
 > [!warning] 混合 Origin 必须使用 VLM！（Section 4.1.8.2）
 > - **`Origin = Derived`** 的含义是该列**所有行**均为派生；**`Origin = Collected`** 的含义是**所有行**均为采集。

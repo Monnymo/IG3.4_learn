@@ -325,10 +325,10 @@ data gf_prep;
            GFGENLOC $40 GFGENSR $40 GFSEQID $40 GFPVRID $40
            GFSTAT $8 GFREASND $200 GFXFN $200 GFNAM $100
            GFSPEC $20 GFMETHOD $60 GFRUNID $40 GFANMETH $60
-           GFBLFL $1 GFDRVFL $1 GFDTC $20 VISIT $40;
+           GFBLFL $1 GFDRVFL $1 GFDTC $40 VISIT $40;
     set raw_gf_mapped;
 
-    STUDYID = "ABC-123";
+    /* 输入表须含 STUDYID，保留源研究编号。 */
     DOMAIN  = "GF";
 
     /* 未做与结果互斥检查 */
@@ -337,8 +337,8 @@ data gf_prep;
         GFREASND = "";
         GFSTRESC = strip(GFORRES);
         /* 仅纯数值字符串才转入 GFSTRESN（避免产生无效数值 NOTE） */
-        if prxmatch('/^[+-]?\d+(\.\d+)?$/', strip(GFSTRESC)) then do;
-            GFSTRESN = input(GFSTRESC, best.);
+        if prxmatch('/^[+-]?(\d+\.?\d*|\.\d+)$/', strip(GFSTRESC)) then do;
+            GFSTRESN = input(GFSTRESC, best32.);
             GFSTRESU = GFORRESU;
         end;
         else do;
@@ -351,16 +351,17 @@ data gf_prep;
     end;
 
     /* 标准化参考结果（如 Example 2 的 G/G） */
+    call missing(gfstrefn);
     if not missing(GFORREF) then do;
         GFSTREFC = strip(GFORREF);
-        if prxmatch('/^[+-]?\d+(\.\d+)?$/', strip(GFSTREFC)) then
-            GFSTREFN = input(GFSTREFC, best.);
+        if prxmatch('/^[+-]?(\d+\.?\d*|\.\d+)$/', strip(GFSTREFC)) then
+            GFSTREFN = input(GFSTREFC, best32.);
     end;
 
     /* 研究日派生（无第 0 天；防护部分/无效日期） */
-    if lengthn(strip(GFDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
-        _dt   = input(substr(GFDTC, 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(GFDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(GFDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _dt   = input(substr(strip(GFDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         if not missing(_dt) and not missing(_rfdt) then do;
             if _dt >= _rfdt then GFDY = _dt - _rfdt + 1;
             else GFDY = _dt - _rfdt;
@@ -404,6 +405,8 @@ run;
 
 ## 9. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
+> **SD1077**　如研究阶段可确定，先按项目选定的标本或观测时间与 SE 核对，再按允许的附加时间列导出 EPOCH。检查最终 XPT 和 Define，避免源表已有、投影时遗漏。
+
 ### 9.1 高频错误快速自查表
 
 | 类别 | 典型错误 | 正确做法 |
@@ -421,13 +424,13 @@ run;
 
 ### 9.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
 
-| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0003` / `SD0004`（`GFREFID` / `GFMETHOD` / `GFSTRESC` 缺失） | 沿用旧模板忽略 GF 的 6 个 `Exp` 列 | **真错，必改**（`GFSTAT='NOT DONE'` 时结果列可空）。 |
-| `CT2001` / `CT2002`（`GFTESTCD`/`GFTSDTL`/`INHERTGF`/`SYMTYPGF`/`GENSMP`/`GFANMET`） | 自造短名、填错 `GFSPEC` 或 `GFINHERT` 少写 `VARIATION` | 核对 C181176–C181181 与 C111114；自定义扩充须在 Define-XML 与 cSDRG 登记。 |
-| `SD0011` / `SD0012`（默认 7 列 Key 重复） | 同一 DNA 样本检出多个变异/指标 | 业务上必然存在。cSDRG 解释：*"Multiple reportable findings from the same nucleic acid specimen share the default 7-column key and are uniquely identified by GFGRPID, GFSYM, GFGENLOC, GFTSTDTL, and GFSEQ."* |
-| `SD1014`（`GFXFN` 外部文件不存在或路径不合规） | 绝对路径或漏打包外部文件 | 改为相对路径并随提交包交付，在 cSDRG 列出外部文件清单。 |
-| `SD0083` / `SD0070`（`USUBJID` 不在 DM / `GFDY=0`） | 关联失配或研究日公式错误 | **真错，必改**。 |
+| `GFREFID` / `GFMETHOD` / `GFSTRESC` 缺失（`SD0057` 仅检查 Exp 缺列，行值另查） | 沿用旧模板忽略 GF 的 6 个 `Exp` 列 | **真错，必改**（`GFSTAT='NOT DONE'` 时结果列可空）。 |
+| `CT2002`（可扩展）术语检查（`GFTESTCD`/`GFTSDTL`/`INHERTGF`/`SYMTYPGF`/`GENSMP`/`GFANMET`；具体规则号与级别以目标 P21 规则库为准） | 自造短名、填错 `GFSPEC` 或 `GFINHERT` 少写 `VARIATION` | 核对 C181176–C181181 与 C111114；自定义扩充须在 Define-XML 与 cSDRG 登记。 |
+| 默认 7 列 Key 重复 | 同一 DNA 样本检出多个变异/指标 | 业务上必然存在。cSDRG 解释：*"Multiple reportable findings from the same nucleic acid specimen share the default 7-column key and are uniquely identified by GFGRPID, GFSYM, GFGENLOC, GFTSTDTL, and GFSEQ."* |
+| `GFXFN` 外部文件不存在或路径不合规 | 绝对路径或漏打包外部文件 | 改为相对路径并随提交包交付，在 cSDRG 列出外部文件清单。 |
+| 受试者引用完整性及研究日检查点（`USUBJID` 不在 DM / `GFDY=0`；具体规则号以目标 P21 规则库为准） | 关联失配或研究日公式错误 | **真错，必改**。 |
 
 ---
 

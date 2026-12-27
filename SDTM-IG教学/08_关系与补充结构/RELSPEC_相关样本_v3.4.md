@@ -195,8 +195,16 @@ updated: 2026-12-20
 
 ```sas
 /* 假设 work.spec_raw 含 STUDYID, USUBJID, REFID, SPEC, PARENT（原始样本 PARENT 为空） */
-proc sort data=work.spec_raw out=work.s0 nodupkey;
+proc sort data=work.spec_raw out=work.s0 nodupkey dupout=work.spec_duplicates;
     by STUDYID USUBJID REFID;
+run;
+data _null_;
+    if n_bad>0 then do;
+        put 'ERROR: REFID 重复，请比对原始样本、PARENT 和 SPEC。' n_bad=;
+        abort cancel;
+    end;
+    stop;
+    set work.spec_duplicates nobs=n_bad;
 run;
 
 /* 1. 初始化 LEVEL=1（原始采集样本） */
@@ -211,6 +219,7 @@ run;
 
 /* 2. 逐代向下推导 LEVEL = 父样本 LEVEL + 1（防死循环上限 20 代） */
 %macro build_relspec_level(max_lvl=20);
+    %local l _n _orphan;
     data work.relspec_done; set work.lvl_cur; run;
     %do l = 2 %to &max_lvl.;
         proc sql noprint;
@@ -234,11 +243,39 @@ run;
         data work.rem; set work.rem_new; run;
     %end;
 %done:
-    /* 若 work.rem 仍有残留记录，则必然存在“断链(PARENT 不存在)”或“循环引用(A->B->A)”！ */
+    /* 剩余记录可能是孤立节点、环路或已超过代数上限。 */
     proc sql noprint;
-        select count(*) into :_orphan from work.rem;
+        select count(*) into :_orphan trimmed from work.rem;
     quit;
-    %put NOTE: RELSPEC 孤立/成环样本数 = &_orphan.;
+    %if &_orphan>0 %then %do;
+        /* 对每个未解析样本回溯到根节点，区分缺失父项、环路和超过代数上限。
+           REFID 与 PARENT 在输入中均为等宽字符列，且 REFID 非空。 */
+        data work.spec_review(keep=studyid usubjid start_id refid reason);
+            length reason $16;
+            if _n_=1 then do;
+                declare hash links(dataset:'work.s0');
+                links.defineKey('studyid','usubjid','refid');
+                links.defineData('parent');
+                links.defineDone();
+                declare hash seen();
+                seen.defineKey('refid');
+                seen.defineData('refid');
+                seen.defineDone();
+            end;
+            set work.rem;
+            start_id=refid;
+            rc=seen.clear();
+            do while(1);
+                if seen.check()=0 then do; reason='CYCLE'; leave; end;
+                rc=seen.add();
+                if links.find() ne 0 then do; reason='MISSING_PARENT'; leave; end;
+                if missing(parent) then do; reason='DEPTH_LIMIT'; leave; end;
+                refid=parent;
+            end;
+        run;
+        %put ERROR: work.rem contains &_orphan unresolved specimens. See work.spec_review.;
+        %abort cancel;
+    %end;
 %mend;
 %build_relspec_level();
 

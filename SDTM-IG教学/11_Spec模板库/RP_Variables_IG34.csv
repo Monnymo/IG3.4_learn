@@ -12,7 +12,7 @@
 11,RP,RPTEST,Name of Reproductive Test,Char,40,(RPTEST),Synonym Qualifier,Req,Assigned / CRF,Standard,"Long name for RPTESTCD (<=40 chars). Examples: Childbearing Potential, Birth Control Method, Menarche Age."
 12,RP,RPCAT,Category for Reproductive Test,Char,40,,Grouping Qualifier,Perm,Assigned / CRF,Standard,Used to define a category of topic-variable values. 注意 IG 3.4 规范表 CT 列为空（Notes 写无既往典型用例，项目可按生殖状态/生殖史/避孕/青春期分组）。
 13,RP,RPSCAT,Subcategory for Reproductive Test,Char,40,,Grouping Qualifier,Perm,Assigned / CRF,Standard,Used to define a further categorization of RPCAT values.
-14,RP,RPORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF,Standard,"Result of the measurement or finding as originally received or collected (e.g., 120, <1, POS, Y, N, Pre-Menopause). 日期型结果（如末次月经 LMPDTC）也以 ISO 8601 放此列。"
+14,RP,RPORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF,Standard,"Result of the measurement or finding as originally received or collected (e.g., 120, <1, POS, Y, N, Pre-Menopause). 日期型结果（如末次月经 LMPSTDTC）也以 ISO 8601 放此列。"
 15,RP,RPORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF,Standard,"Unit for RPORRES (e.g., YEARS, in, LB, kg/L). 定性结果或计数/分期留空。"
 16,RP,RPSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,Contains the result value for all findings copied or derived from RPORRES in standard format/units. 数值结果同时存入 RPSTRESN。
 17,RP,RPSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Continuous or numeric results in standard format; copied from RPSTRESC. 定性/日期型结果留空。
@@ -27,11 +27,11 @@
 26,RP,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of VISIT. Should be an integer.
 27,RP,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
 28,RP,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
-29,RP,RPDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,Collection date and time of an observation (ISO 8601). 放本次评估/问诊日期，勿放结果日期（如末次月经日期应放 RPORRES/RPSTRESC）。
+29,RP,RPDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,Collection date and time of an observation (ISO 8601). 放本次评估/问诊日期，勿放结果日期（如末次月经日期应放 RPORRES/RPSTRESC）。
 30,RP,RPDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day in integer days relative to DM.RFSTDTC (无第 0 天). ★ 注意：RP 专表为 Perm（不同于 Generic 表 6.3.7.1 的 Exp）。
 31,RP,RPDUR,Duration,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,"Collected duration in ISO 8601 format (used only if collected on CRF, not derived). ★ RP 独有于身体系统域专表；IG Ex1 用于 BCMETHOD 持续时长（如 P3Y）。"
 32,RP,RPTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,Text description of time when measurement or observation should be taken as defined in protocol.
 33,RP,RPTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numeric version of planned time point used in sorting.
 34,RP,RPELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to RPTPTREF (ISO 8601 duration, not clock time)."
 35,RP,RPTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point (e.g., PREVIOUS DOSE, PREVIOUS MEAL)."
-36,RP,RPRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by RPTPTREF.
+36,RP,RPRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by RPTPTREF.

@@ -121,13 +121,15 @@ DV 规范表不含收集/发现日期，但 Assumption 3 允许按需添加任�
 
 > 写 Excel Spec 想整列复制粘贴？直接打开：[DV_Variables_IG34.csv](../11_Spec模板库/DV_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
+> 表中 Origin 为可能的数据来源或处理方式。按实际采集与派生流程选择。Define-XML 2.1 分开记录 Type 和适用的 Source，例如供应商采集的数据用 `Type="Collected"`、`Source="Vendor"`，不直接照抄含斜杠的简写。
+
 |   # | Variable Name | 官方 Variable Label                       | Type    | CT / Codelist / Format¹         | Role               | Core    | Spec 常用 Origin      | 中文释义与 CDISC Notes 完整细则                                                                                                                                            |
 | --: | ------------- | --------------------------------------- | ------- | ------------------------------- | ------------------ | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |   1 | `STUDYID`     | Study Identifier                        | Char    | —                               | Identifier         | **Req** | Protocol            | 研究唯一编号；全库一致。                                                                                                                                                      |
 |   2 | `DOMAIN`      | Domain Abbreviation                     | Char    | `DV`                            | Identifier         | **Req** | Assigned            | 域两字符缩写，固定填 `"DV"`。                                                                                                                                                |
 |   3 | `USUBJID`     | Unique Subject Identifier               | Char    | —                               | Identifier         | **Req** | Derived             | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM.USUBJID`。                                                                                                                          |
 |   4 | `DVSEQ`       | Sequence Number                         | **Num** | —                               | Identifier         | **Req** | Derived             | 受试者内唯一序号，可为任意有效数字；常用于 `SUPPDV`/`RELREC` 的 `IDVAR`。                                                                                                                  |
-|   5 | `DVREFID`     | Reference ID                            | Char    | —                               | Identifier         | Perm    | CRF / External      | 内部或外部参考编号（如监查报告或偏离管理系统编号）。                                                                                                                                        |
+|   5 | `DVREFID`     | Reference ID                            | Char    | —                               | Identifier         | Perm    | CRF / Assigned | 内部或外部参考编号（如监查报告或偏离管理系统编号）。                                                                                                                                        |
 |   6 | `DVSPID`      | Sponsor-Defined Identifier              | Char    | —                               | Identifier         | Perm    | CRF                 | 申办方自定义标识，如 CRF 页面预印行号或运营数据库编号。                                                                                                                                   |
 |   7 | `DVTERM`      | Protocol Deviation Term                 | Char    | —                               | **Topic**          | **Req** | CRF / External      | 方案偏离标准的报告原文（Verbatim）。例：`"IVRS PROCESS DEVIATION - NO DOSE CALL PERFORMED"`。`DVTERM` 值映射到 `DVDECOD` 受控术语。                                                         |
 |   8 | `DVDECOD`     | Protocol Deviation Coded Term           | Char    | `*`                             | Synonym Qualifier  | Perm    | Derived / CRF       | 方案偏离名称的受控术语。IG 示例：`"SUBJECT NOT WITHDRAWN AS PER PROTOCOL"`、`"SELECTION CRITERIA NOT MET"`、`"EXCLUDED CONCOMITANT MEDICATION"`、`"TREATMENT DEVIATION"`。             |
@@ -161,10 +163,12 @@ ICH E3 要求在 CSR 中区分“重大方案偏离（Important / Major Protocol
 
 | `QNAM`（≤8 字符） | `QLABEL`（≤40 字符） | 典型 `QVAL` | `QORIG` | 适用场景 |
 |---|---|---|---|---|
-| `DVIMPFL` / `DVMAJFL` | `Important Deviation Flag` / `Major` | `Y` / `N`（或 `Y`/空） | `CRF` / `Assigned` | 临床/监查/统计共同裁定的是否重大/重要偏离标志 |
-| `DVACTN` | `Corrective Action Taken` | 自由文本 | `CRF` | 针对该偏离采取的纠正或预防措施（CAPA） |
-| `DVDET` | `Deviation Details` | 自由文本 | `CRF` | `DVTERM` 超过 200 字符的溢出文本或补充说明（也可按 `DVTERM1` 拆分，见 IG Section 4.1.5） |
-| `DVSRCDTC` / `DVDSCDTC` | `Date Deviation Discovered` | ISO 8601 | `External` | 若未借用 `DVDTC` 时保留监查发现日期 |
+| `DVIMPFL` / `DVMAJFL` | `Important Deviation Flag` / `Major` | `Y` / `N`（或 `Y`/空） | `Collected` 或 `Assigned` | 临床/监查/统计共同裁定的是否重大/重要偏离标志 |
+| `DVACTN` | `Corrective Action Taken` | 自由文本 | `Collected` | 针对该偏离采取的纠正或预防措施（CAPA） |
+| `DVDET` | `Deviation Details` | 自由文本 | `Collected` | `DVTERM` 超过 200 字符的溢出文本或补充说明（也可按 `DVTERM1` 拆分，见 IG Section 4.1.5） |
+| `DVSRCDTC` / `DVDSCDTC` | `Date Deviation Discovered` | ISO 8601 | `Collected` | 若未借用 `DVDTC` 时保留监查发现日期 |
+
+> 按 CDISC 的 QORIG 已知问题说明，使用与 Define-XML Origin Type 一致的值。此例假设发现日期由外部系统直接采集，具体来源另记。人工裁定的标志可为 `Assigned`。
 
 > [!warning] “重大偏离”不是医学严重程度！
 > 不要将 Major/Important 理解成 AE 的 Severe/Serious。一个受试者漏签重签知情同意书构成重大偏离，但完全没有不良事件；反之，发生严重不良事件（SAE）也不一定存在方案偏离。是否重大应由临床/监查/统计团队裁定，**编程不应自行推导**。
@@ -261,27 +265,37 @@ data dv_raw;
     /* 保留实际发生的收集偏离，排除仅草稿/作废/未确认记录 */
     if upcase(strip(status)) ne 'CONFIRMED' then delete;
 
-    dvterm  = compbl(tranwrd(tranwrd(dvterm_raw, '0D'x, ' '), '0A'x, ' '));
+    dvterm=compbl(strip(translate(dvterm_raw,'   ','0D0A09'x)));
     dvdecod = upcase(strip(dvdecod_raw));
     dvcat   = upcase(strip(dvcat_raw));
     dvscat  = upcase(strip(dvscat_raw));
     /* DVSTDTC / DVENDTC 转为合法 ISO 8601（此处省略日期转换宏） */
 run;
 
-/* 2. 关联 DM.RFSTDTC 与 SE 计算研究日与 EPOCH（按 DVSTDTC） */
-/* 3. 计算研究日（无第 0 天，部分日期不计算） */
-if lengthn(strip(dvstdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _sdt = input(substr(dvstdtc, 1, 10), yymmdd10.);
-    _rf  = input(substr(rfstdtc, 1, 10), yymmdd10.);
+/* 2. 假设 DV 日期已标准化，EPOCH 已按 SE 匹配。DM 在研究、受试者层级唯一。 */
+proc sql;
+    create table dv_joined as
+    select a.*,b.rfstdtc from dv_raw a left join dm b
+    on a.studyid=b.studyid and a.usubjid=b.usubjid;
+quit;
+data dv_pre;
+    set dv_joined;
+    /* 3. 计算研究日 */
+if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(dvstdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+    _sdt = input(substr(strip(dvstdtc), 1, 10), ?? yymmdd10.);
+    _rf  = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_sdt) and not missing(_rf) then
         dvstdy = _sdt - _rf + (_sdt >= _rf);
 end;
-if lengthn(strip(dvendtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _edt = input(substr(dvendtc, 1, 10), yymmdd10.);
-    _rf  = input(substr(rfstdtc, 1, 10), yymmdd10.);
+if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(dvendtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+    _edt = input(substr(strip(dvendtc), 1, 10), ?? yymmdd10.);
+    _rf  = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_edt) and not missing(_rf) then
         dvendy = _edt - _rf + (_edt >= _rf);
 end;
+
+    drop _sdt _edt _rf rfstdtc;
+run;
 
 /* 4. 稳定排序生成唯一 DVSEQ */
 proc sort data=dv_pre;
@@ -333,16 +347,16 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0063` / `DD0001`（变量 Label 不一致） | `DVENDY` Label 误用 v3.3 的 `Study Day of End of Observation` | **真错，必改**。逐字改为 `Study Day of End of Deviation Event`。 |
-| `SD0003`（`DVTERM` 为空） | 只填了编码 `DVDECOD`，漏填原文 `DVTERM` | **真错，必改**。`DVTERM` 为 Req 必填。 |
-| `SD0083`（`USUBJID` 不在 `DM` 中） | 包含未提交 `DM` 的受试者 | **真错，必改**。核查过滤条件与 `DM` 全集。 |
-| `SD1076` / `SD0018`（`DVENDTC < DVSTDTC`） | 持续偏离日期录入反转 | **真错，必改**。回溯 EDC/监查日志修正。 |
-| `SD0070` / `SD0071`（`--DY` 计算不一致） | `DVSTDY`/`DVENDY` 出现 `0` 或与 `RFSTDTC` 计算差 1 天 | **真错，必改**。复核无第 0 天公式。 |
-| `SD0006` / `SD0061`（出现非标变量如 `DVSEV`） | 自行在 `DV` 增加严重性/严重程度列 | **真错，必改**。移出 `DV`，重大标志放 `SUPPDV` 或 `DVCAT`。 |
-| `CT2001` / `CT2002`（`EPOCH` 不在码表） | `EPOCH` 拼写与 `C99079` 或 `TA.EPOCH` 不一致 | **真错，必改**。对齐 `TA.EPOCH`。 |
-| `SD0057` / 空数据集提醒 | 研究无任何方案偏离记录 | 若确无偏离，遵循 Define-XML v2.1 / MSG v2.0（`Has No Data` / 不提交空 xpt，并在 cSDRG 说明）。 |
+| 变量元数据检查点（变量 Label 与 IG 3.4 / Define-XML 不一致；具体规则号以目标 P21 规则库为准） | `DVENDY` Label 误用 v3.3 的 `Study Day of End of Observation` | **真错，必改**。逐字改为 `Study Day of End of Deviation Event`。 |
+| `DVTERM` 为空 | 只填了编码 `DVDECOD`，漏填原文 `DVTERM` | **真错，必改**。`DVTERM` 为 Req 必填。 |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | 包含未提交 `DM` 的受试者 | **真错，必改**。核查过滤条件与 `DM` 全集。 |
+| `DVENDTC < DVSTDTC` | 持续偏离日期录入反转 | **真错，必改**。回溯 EDC/监查日志修正。 |
+| `--DY` 计算不一致 | `DVSTDY`/`DVENDY` 出现 `0` 或与 `RFSTDTC` 计算差 1 天 | **真错，必改**。复核无第 0 天公式。 |
+| 出现非标变量如 `DVSEV` | 自行在 `DV` 增加严重性/严重程度列 | **真错，必改**。移出 `DV`，重大标志放 `SUPPDV` 或 `DVCAT`。 |
+| `CT2002`（可扩展）术语检查（`EPOCH` 须对齐 `C99079` 与 `TA.EPOCH`；具体规则号与级别以目标 P21 规则库为准） | `EPOCH` 拼写与 `C99079` 或 `TA.EPOCH` 不一致 | **真错，必改**。对齐 `TA.EPOCH`。 |
+| 空数据集提醒 | 研究无任何方案偏离记录 | 若确无偏离，遵循 Define-XML v2.1 / MSG v2.0（`Has No Data` / 不提交空 xpt，并在 cSDRG 说明）。 |
 
 ---
 

@@ -1,0 +1,18 @@
+﻿源文件,源行,变量,原Role,勘误Role,对应教程,同名且含Role或Qualifier的候选行
+AG_Variables_IG34.csv,26,AGROUTE,Variable Qualifier,Record Qualifier,AG_操作剂.md,138、308、431、464、465
+BE_Variables_IG34.csv,17,BEPRTYID,Record Qualifier,Variable Qualifier,BE_生物样本事件.md,100、121、122
+CO_Variables_IG34.csv,12,COEVALID,Record Qualifier,Variable Qualifier,CO_评论.md,126
+CP_Variables_IG34.csv,18,CPBDAGNT,Record Qualifier,Variable Qualifier,CP_细胞表型发现.md,140、141
+CP_Variables_IG34.csv,31,CPCOLSRT,Record Qualifier,Variable Qualifier,CP_细胞表型发现.md,153
+CP_Variables_IG34.csv,43,CPLOINC,Synonym Qualifier,Record Qualifier,CP_细胞表型发现.md,165
+EC_Variables_IG34.csv,25,ECROUTE,Variable Qualifier,Record Qualifier,EC_按收集方式记录的暴露.md,35、136、278、343
+EX_Variables_IG34.csv,20,EXROUTE,Variable Qualifier,Record Qualifier,EX_暴露.md,35、138、224、308、332、333
+LB_Variables_IG34.csv,20,LBCOLSRT,Record Qualifier,Variable Qualifier,LB_实验室检查.md,133
+LB_Variables_IG34.csv,34,LBLOINC,Synonym Qualifier,Record Qualifier,LB_实验室检查.md,104、147
+MB_Variables_IG34.csv,26,MBLOINC,Synonym Qualifier,Record Qualifier,MB_微生物学样本.md,135
+MS_Variables_IG34.csv,13,MSAGENT,Variable Qualifier,Record Qualifier,MS_微生物药敏.md,117、118
+MS_Variables_IG34.csv,30,MSLOINC,Synonym Qualifier,Record Qualifier,MS_微生物药敏.md,134
+PR_Variables_IG34.csv,23,PRROUTE,Variable Qualifier,Record Qualifier,PR_操作与程序.md,145、295、398
+SU_Variables_IG34.csv,23,SUDOSFRQ,Variable Qualifier,Record Qualifier,SU_物质使用.md,32、136、153、183、238、343、356、377
+SU_Variables_IG34.csv,25,SUROUTE,Variable Qualifier,Record Qualifier,SU_物质使用.md,138、357
+VS_Variables_IG34.csv,21,VSLAT,Result Qualifier,Record Qualifier,VS_生命体征.md,104、292、317、318

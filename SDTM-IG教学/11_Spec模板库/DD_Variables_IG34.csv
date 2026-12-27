@@ -9,5 +9,5 @@
 8,DD,DDSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / CRF,Standard,"标准格式字符结果（由 DDORRES 复制或标准化，如 ""CHF"" → ""CONGESTIVE HEART FAILURE""、""MEMORIAL HOSPITAL"" → ""HOSPITAL""）。"
 9,DD,DDRESCAT,Result Category,Char,40,*,Variable Qualifier,Perm,CRF / Assigned,Standard,"结果分类；官方示例：""TREATMENT RELATED""、""NONTREATMENT RELATED""、""UNDETERMINED""、""ACCIDENTAL""。"
 10,DD,DDEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Assigned,Standard,"提供评估的人员/委员会角色（C78735，Extensible=Yes；如 ""INVESTIGATOR""、""ADJUDICATION COMMITTEE""）。"
-11,DD,DDDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,死亡诊断或死亡详情评估数据的收集日期时间（ISO 8601）。注意：不一定是死亡日期（死亡日期存 DM.DTHDTC）。
+11,DD,DDDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,死亡诊断或死亡详情评估数据的收集日期时间（ISO 8601）。注意：不一定是死亡日期（死亡日期存 DM.DTHDTC）。
 12,DD,DDDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,基于 DDDTC 与 DM.RFSTDTC 计算的收集研究日（整数，无第 0 天；部分日期不计算）。

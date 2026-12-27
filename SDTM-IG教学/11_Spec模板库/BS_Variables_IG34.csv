@@ -27,14 +27,14 @@
 26,BS,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,临床访视数值编号，用于排序（BS 中为 Exp）。
 27,BS,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,方案定义的临床访视名称。
 28,BS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,计划访视研究日（整数）。
-29,BS,BSDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期/时间（非 QC 检测日期！），用于与 BE/GF/LB 对齐。
+29,BS,BSDTC,Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期/时间（非 QC 检测日期！），用于与 BE/GF/LB 对齐。
 30,BS,BSDY,Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,样本采集日相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
 31,BS,BSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,方案规定的计划时间点文本描述（如 PRE-FREEZE、POST-THAW）。
 32,BS,BSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,BSTPT 的数值排序版本。
 33,BS,BSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,相对 BSTPTREF 的计划经过时间（ISO 8601 duration，如 -PT15M、PT24H）。
 34,BS,BSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,BSELTM/BSTPTNUM/BSTPT 所参照的固定时间点名称（如 PREVIOUS DOSE、PREVIOUS MEAL）。
-35,BS,BSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,BSTPTREF 对应固定参考时间点的实际日期/时间。
-22.1,BS,BSLOC,Location Used for the Measurement,Char,60,(LOC),Record Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：取代 BSANTREG 的标准位置变量（同时 BSSPEC 改用 SPECTYPE C78734）。原区域细节可放 SUPPBS 修饰 BSLOC。
-22.2,BS,BSLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：侧别（修饰 BSLOC）。
-22.3,BS,BSDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：方向（修饰 BSLOC）。
-22.4,BS,BSPORTOT,Portion or Totality,Char,40,(PORTOT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：部分/整体（修饰 BSLOC）。
+35,BS,BSRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,BSTPTREF 对应固定参考时间点的实际日期/时间。
+23.1,BS,BSLOC,Location Used for the Measurement,Char,60,(LOC),Record Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：取代 BSANTREG 的标准位置变量（同时 BSSPEC 改用 SPECTYPE C78734）。原区域细节可放 SUPPBS 修饰 BSLOC。
+23.2,BS,BSLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：侧别（修饰 BSLOC）。
+23.3,BS,BSDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：方向（修饰 BSLOC）。
+23.4,BS,BSPORTOT,Portion or Totality,Char,40,(PORTOT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：部分/整体（修饰 BSLOC）。

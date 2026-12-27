@@ -116,13 +116,15 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 
 > 写 Excel Spec 想整列复制粘贴？直接打开：[HO_Variables_IG34.csv](../11_Spec模板库/HO_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
+> 表中 Origin 为可能的数据来源或处理方式。按实际采集与派生流程选择。Define-XML 2.1 分开记录 Type 和适用的 Source，例如供应商采集的数据用 `Type="Collected"`、`Source="Vendor"`，不直接照抄含斜杠的简写。
+
 |   # | Variable Name | 官方 Variable Label                       | Type    | CT / Codelist / Format¹         | Role               | Core    | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则                                                                                                            |
 | --: | ------------- | --------------------------------------- | ------- | ------------------------------- | ------------------ | ------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 |   1 | `STUDYID`     | Study Identifier                        | Char    | —                               | Identifier         | **Req** | Protocol       | 研究唯一编号；全库一致。                                                                                                                     |
 |   2 | `DOMAIN`      | Domain Abbreviation                     | Char    | `HO`                            | Identifier         | **Req** | Assigned       | 域两字符缩写，固定填 `"HO"`。                                                                                                               |
 |   3 | `USUBJID`     | Unique Subject Identifier               | Char    | —                               | Identifier         | **Req** | Derived        | 全局唯一受试者编号；须存在于 `DM.USUBJID`。                                                                                                     |
 |   4 | `HOSEQ`       | Sequence Number                         | **Num** | —                               | Identifier         | **Req** | Derived        | 受试者内唯一记录序号，可为任意有效数字；常用于 `SUPPHO`/`RELREC`。                                                                                  |
-|   5 | `HOGRPID`     | Group ID                                | Char    | —                               | Identifier         | Perm    | Derived        | 将同一受试者下相关接触记录串联成一组（如同次住院转科）。                                                                                                     |
+|   5 | `HOGRPID`     | Group ID                                | Char    | —                               | Identifier         | Perm    | Derived / Assigned | 将同一受试者下相关接触记录串联成一组（如同次住院转科）。                                                                                                     |
 |   6 | `HOREFID`     | Reference ID                            | Char    | —                               | Identifier         | Perm    | CRF / External | 内部或外部医疗接触标识（如住院病历号）。                                                                                                             |
 |   7 | `HOSPID`      | Sponsor-Defined Identifier              | Char    | —                               | Identifier         | Perm    | CRF            | 申办方自定义标识（如 Healthcare Encounters CRF 页面行号）。                                                                                      |
 |   8 | `HOTERM`      | Healthcare Encounter Term               | Char    | —                               | **Topic**          | **Req** | CRF            | 医疗接触原文或预印术语。Assumption 2：通常描述地点/场所（如 `"HOSPITAL"` 而非 `"HOSPITALIZATION"`）。                                                    |
@@ -287,24 +289,34 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 | **`Variables`** | 28 列物理顺序逐字对齐；`HOSTDTC` 为唯一 **`Exp`**；`HOSEQ`/`TAETORD`/`HODY`/`HOSTDY`/`HOENDY` 为 `Num`，其余全 `Char`。 |
 | **`Methods`** | 明确 `HOTERM` 仅写地点/场所、转科拆分规则（是否保留总住院行）、`HODUR` 仅在直接收集时填充、`HOSTDY`/`HOENDY`/`HODY` 公式、与 `AE.AESHOSP='Y'` 的关联口径。 |
 | **`CodeLists`** | 绑定 `(HODECOD)`（按项目 CT 版本核对）、`(NY)`、`(ND)`、`(EPOCH)`、`(STENRF)`（并注明 `--RTPT` 禁填 `DURING`/`DURING/AFTER`）。 |
-| **`ValueLevel`（`SUPPHO`）** | 逐一定义 `HOINDC`、`HOREAS`、`HONAM`（`IDVAR = HOSEQ`、`QORIG = CRF`）。 |
+| **`ValueLevel`（`SUPPHO`）** | 逐一定义 `HOINDC`、`HOREAS`、`HONAM`（`IDVAR = HOSEQ`、Define-XML 2.1 下 `QORIG = Collected`，历史示例保留 `CRF`）。 |
 
 ### 8.2 SAS 派生与 `SUPPHO` 联动模板
+
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`。输入按研究和受试者合入 DM.RFSTDTC。仅采集持续时长时，允许起点和研究日为空。SD0022、SD1149 须结合原始记录判读，不能反推日期。
 
 ```sas
 /* 1. 主表 HO：注意区分接触发生日 HOSTDTC 与收集日 HODTC */
 data ho_pre;
+    length hoenrtpt $20 hoentpt $40 hodur $40;
     set raw.hosp;
     hoterm = upcase(strip(place_term)); /* 如 HOSPITAL / ICU / NURSING HOME */
     hocat  = upcase(strip(enc_cat));    /* 如 INITIAL HOSPITALIZATION */
     /* HOSTDTC / HOENDTC / HODTC 转为 ISO 8601；HODUR 仅在无起止日期且直接收集时赋值 */
-    if missing(hostdtc) and missing(hoendtc) and not missing(raw_days) then
-        hodur = cats('P', raw_days, 'D');
+    /* 本例 raw_days 为直接采集的整数天数。小数天需按实际精度另作转换。 */
+    call missing(hodur);
+    if missing(hostdtc) and missing(hoendtc) and not missing(raw_days) then do;
+        if raw_days>=0 and raw_days=int(raw_days) then hodur=cats('P',put(raw_days,32.),'D');
+        else put 'WARNING: 接触天数异常或含小数。' usubjid= raw_days=;
+    end;
     /* 持续中 */
     if missing(hoendtc) and upcase(ongoing_fl) = 'Y' then do;
         hoenrtpt = 'ONGOING';
         hoentpt  = 'END OF STUDY';
     end;
+    %calc_sdtm_dy(dtc=hostdtc,outdy=hostdy)
+    %calc_sdtm_dy(dtc=hoendtc,outdy=hoendy)
+    drop rfstdtc;
 run;
 
 /* 2. 排序生成中间集 ho_seq（含 hoseq 与 raw_*），供 suppho 读取 */
@@ -332,7 +344,7 @@ data suppho;
     rdomain  = 'HO';
     idvar    = 'HOSEQ';
     idvarval = strip(put(hoseq, best.));
-    qorig    = 'CRF';
+    qorig    = 'Collected'; /* 此例为 CRF 采集，按 Define-XML 2.1 映射 */
     qeval    = '';
     if not missing(raw_indc) then do;
         qnam = 'HOINDC'; qlabel = 'Indication'; qval = upcase(strip(raw_indc)); output;
@@ -381,14 +393,14 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0006` / `SD0061`（出现非标变量如 `HOINDC`/`HONAM`） | 直接在 `HO` 加了 `--INDC`/`--NAM` | **真错，必改**。移至 `SUPPHO`（Assumption 3 & 4）。 |
-| `SD0080` / `SD0002`（`Exp` 变量 `HOSTDTC` 为空） | 仅收集了 `HODUR`（类似 IG Example 1 Row 2）或缺失入院日 | 确系 CRF 未收集起止日仅收集持续时间时为**合法例外**，在 cSDRG 引用 Section 6.2.5 Example 1 Row 2 说明。 |
-| `SD0018` / `SD1076`（`HOENDTC < HOSTDTC`） | 出院日早于入院日或时分颠倒 | **真错，必改**。回溯源数据核实。 |
-| `CT2001` / `CT2002`（`HOENRTPT` 值违规） | 填了 `DURING/AFTER` 或拼写错误 | **真错，必改**。改为 `ONGOING` + `HOENTPT`。 |
-| `SD0070` / `SD0071`（`HOSTDY`/`HOENDY` 不一致） | 出现 `0` 或跨月/闰年算错 | **真错，必改**。复核研究日公式。 |
-| `SD1205` 方向（`AE.AESHOSP='Y'` 但无对应 `HO`） | 方案仅对部分中心或特定时期收集 `HO`，或漏做映射 | 核查数据完整性；若因设计未收集须在 cSDRG 明确解释。 |
+| 出现非标变量如 `HOINDC`/`HONAM` | 直接在 `HO` 加了 `--INDC`/`--NAM` | **真错，必改**。移至 `SUPPHO`（Assumption 3 & 4）。 |
+| `Exp` 变量 `HOSTDTC` 为空 | 仅收集了 `HODUR`（类似 IG Example 1 Row 2）或缺失入院日 | 确系 CRF 未收集起止日仅收集持续时间时为**合法例外**，在 cSDRG 引用 Section 6.2.5 Example 1 Row 2 说明。 |
+| `HOENDTC < HOSTDTC` | 出院日早于入院日或时分颠倒 | **真错，必改**。回溯源数据核实。 |
+| `CT2001`（非可扩展码表术语检查：`HOENRTPT` 值违规；具体规则号与级别以目标 P21 规则库为准） | 填了 `DURING/AFTER` 或拼写错误 | **真错，必改**。改为 `ONGOING` + `HOENTPT`。 |
+| `HOSTDY`/`HOENDY` 不一致 | 出现 `0` 或跨月/闰年算错 | **真错，必改**。复核研究日公式。 |
+| `AE.AESHOSP='Y'` 但无对应 `HO` | 方案仅对部分中心或特定时期收集 `HO`，或漏做映射 | 核查数据完整性；若因设计未收集须在 cSDRG 明确解释。 |
 
 ---
 

@@ -76,7 +76,7 @@ updated: 2026-12-20
 | IsReferenceData | `No` | 受试者级数据 |
 | **Official Keys（IG 3.2.1）** | `STUDYID, USUBJID, IDVAR, COREF, CODTC` | PDF p.17 官方 Dataset-level Metadata 表定义 |
 | 实操唯一排序键（推荐） | `STUDYID, USUBJID, COSEQ`（或含 `RDOMAIN`） | 当同受试者多条评论的 `IDVAR`/`COREF`/`CODTC` 均空或相同时，官方自然键可能无法区分物理行，`COSEQ` 保证绝对唯一 |
-| 配套数据集 | 无（通常不建 `SUPPCO`） | 评论本身的说明性字段应尽量用标准列或 `COREF` 表达 |
+| 配套数据集 | **不适用**（`CO` 不在 §8.4 `SUPP--` 父域范围内） | 评论正文超 200 字符按 `COVAL1..n` 续列处理；说明性字段尽量用标准列或 `COREF` 表达 |
 | 标准变量总数 | **13 个** | **Req 5 / Exp 0 / Perm 8**；**Char 11 / Num 2**（仅 `COSEQ`、`CODY` 为 Num） |
 
 ### 2.2 动态续写列与允许追加变量（Assumption 4 & 6 + Section 4.5.3 / 8.5）
@@ -123,7 +123,7 @@ updated: 2026-12-20
 | 8 | `COREF` | Comment Reference | Char | — | Record Qualifier | Perm | CRF / Assigned | Sponsor-defined reference associated with the comment. May be the CRF page number (e.g., `650`), or a module name (e.g., `DEMOG`), or a combination of information that identifies the reference (e.g. `650-VITALS-VISIT 2`). 仅作来源参考说明，非 join 键。 |
 | 9 | `COVAL` | Comment | Char | — | **Topic** | **Req** | CRF | The text of the comment. Text over 200 characters can be added to additional columns `COVAL1`-`COVALn`. *（原文笔误写 See Assumption 3，实际见 Assumption 4。）* |
 | 10 | `COEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | Role of the person who provided the evaluation. Used only for results that are subjective (e.g., assigned by a person or a group). Example: `"INVESTIGATOR"`. |
-| 11 | `COEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Record Qualifier | Perm | CRF / Assigned | Used to distinguish multiple evaluators with the same role recorded in `--EVAL`. Examples: `"RADIOLOGIST"`, `"RADIOLOGIST 1"`, `"RADIOLOGIST 2"`. |
+| 11 | `COEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | **Variable Qualifier** | Perm | CRF / Assigned | Used to distinguish multiple evaluators with the same role recorded in `--EVAL`. Examples: `"RADIOLOGIST"`, `"RADIOLOGIST 1"`, `"RADIOLOGIST 2"`. *（PDF p.60 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* |
 | 12 | `CODTC` | Date/Time of Comment | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | Date/time of comment on dedicated comment form. Should be null if this is a child record of another domain or if comment date was not collected. |
 | 13 | `CODY` | Study Day of Comment | **Num** | — | **Timing** | Perm | Derived | Study day of the comment, in integer days. The algorithm for calculations must be relative to the sponsor-defined `RFSTDTC` variable in the Demographics (`DM`) domain. |
 
@@ -268,16 +268,22 @@ IG 3.4 的 `CO` 只有 **Example 1**，共 8 行，一次性覆盖了受试者�
 ### 8.2 SAS 单词边界拆分 `COVAL` 与挂接标准化模板
 
 ```sas
-/* 1. 按单词边界将任意长评论文本拆分为 COVAL / COVAL1 / COVAL2...（每段 <= 200 字符） */
-%let max_n = 3; /* 按项目实际最大评论长度设定：200 * max_n */
-
+/* max_n 包括首列。示例按单字节提交文本拆分，先转换并检查字符编码。 */
+%macro split_co(max_n=3);
+%local j;
+%if &max_n < 1 %then %do;
+    %put ERROR: max_n must be positive.;
+    %return;
+%end;
 data co_split;
+    length _rem $32767 _chunk $200;
+    array cvals[&max_n] $200 coval
+        %do j=1 %to %eval(&max_n-1); %str( )coval&j %end; ;
     set raw_co;
-    length _rem $1000 coval coval1 coval2 $200 _chunk $200;
-    array cvals{&max_n.} $200 coval coval1 coval2;
+    call missing(of cvals[*]);
 
     /* 清理首尾空白与非法换行/制表符（压缩多余空白为单空格） */
-    _rem = compbl(translate(strip(raw_comment), '  ', '0D0A'x));
+    _rem = compbl(translate(strip(raw_comment), '   ', '0D0A09'x));
     _rem = strip(_rem);
 
     do _i = 1 to &max_n.;
@@ -300,8 +306,10 @@ data co_split;
         end;
     end;
 
-    /* 若 _rem 仍非空，说明超过 max_n * 200，需日志告警并调大 max_n */
-    if not missing(_rem) then put "WAR" "NING: 评论超长被截断 USUBJID=" usubjid;
+    if not missing(_rem) then do;
+        put 'ERROR: 评论未拆完，请增加 max_n 后重跑。' usubjid=;
+        abort cancel;
+    end;
 
     /* 2. 标准化 IDVARVAL（防止数值转字符带前导空格或小数点） */
     if not missing(idvar) then do;
@@ -312,21 +320,20 @@ data co_split;
 
     /* 3. 记录级评论（IDVAR 非空）强制清空 CODTC 与 CODY（Assumption 3c） */
     if not missing(idvar) then call missing(codtc, cody);
-    else if lengthn(strip(codtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _codt = input(substr(codtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    else if index(strip(codtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(codtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _codt = input(substr(strip(codtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_codt) and not missing(_rfdt) then
             cody = _codt - _rfdt + (_codt >= _rfdt);
     end;
 
     /* 4. 按 IG 3.4 规则固定续写列 Label 为 "Comment" */
-    label
-        coval  = "Comment"
-        coval1 = "Comment"
-        coval2 = "Comment"
-    ;
+    label coval="Comment"
+        %do j=1 %to %eval(&max_n-1); %str( )coval&j="Comment" %end; ;
     drop _rem _chunk _i _cut _pos _codt _rfdt;
 run;
+%mend;
+%split_co(max_n=3);
 ```
 
 > [!tip] 数值键转字符防坑
@@ -370,12 +377,12 @@ run;
 
 | 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 | --- | --- | --- |
-| `SD0083`（`USUBJID` 不在 `DM` 中） | 包含未入 DM 的受试者评论 | **真错，必改**。补齐 DM 或检查筛选过滤。 |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | 包含未入 DM 的受试者评论 | **真错，必改**。补齐 DM 或检查筛选过滤。 |
 | `SD0077` / `SD1014`（`RDOMAIN`/`IDVAR`/`IDVARVAL` 无效或找不到父记录） | `IDVAR` 拼错、`IDVARVAL` 补零/带小数、父域未提交或受试者下无该父记录 | **真错，必改**。逐条做关联审计，确保 100% 命中父记录。 |
 | `SD0078`（`RDOMAIN`、`IDVAR`、`IDVARVAL` 不完整） | 只填了 `IDVAR` 没填 `IDVARVAL`，或 `RDOMAIN` 空却填了 `IDVAR` | **真错，必改**。严格对齐 Assumption 3 三种组合。 |
-| `SD0063` / `DD0001`（变量顺序或 Label 不符） | `RDOMAIN` 位置错误，或 `COVAL1..n` Label 未固定为 `"Comment"` | **真错，必改**。对照本文第 2.2 与 3.2 节逐字修正。 |
+| 变量元数据检查点（变量顺序或 Label 与 IG 3.4 / Define-XML 不符；具体规则号以目标 P21 规则库为准） | `RDOMAIN` 位置错误，或 `COVAL1..n` Label 未固定为 `"Comment"` | **真错，必改**。对照本文第 2.2 与 3.2 节逐字修正。 |
 | `SD0061` / `SD1090`（重复 Key 记录） | 同一受试者多条评论的 `IDVAR`/`COREF`/`CODTC` 相同或均空（撞 IG 3.2.1 自然键） | **常见 Warning**：确认确为多条独立评论且 `COSEQ` 唯一后，在 cSDRG 说明：*"Multiple independent comments exist for the same subject with identical/null IDVAR, COREF, and CODTC; COSEQ ensures unique record identification."* |
-| `CT2001` / `CT2003`（`COEVAL` / `COEVALID` 不在 CT 中） | 使用了旧版或自造评价者名称（如 `PI` 而非 `INVESTIGATOR`） | 若为拼写/简称：**真错，改为标准 Submission Value**；若确属可扩展码表新角色，确认 CT 版本并注明。 |
+| `CT2002`（可扩展码表术语检查：`COEVAL` / `COEVALID` 不在 CT 中；具体规则号与级别以目标 P21 规则库为准） | 使用了旧版或自造评价者名称（如 `PI` 而非 `INVESTIGATOR`） | 若为拼写/简称：**真错，改为标准 Submission Value**；若确属可扩展码表新角色，确认 CT 版本并注明。 |
 | `SD1042` / 长度提示（`COVAL` 超 200 字符） | SAS 导出 `COVAL` 长度 >200 而未拆分 | **真错，必改**。按 Assumption 4 拆分为 `COVAL` + `COVAL1..n`（每列 ≤200）。 |
 
 ---

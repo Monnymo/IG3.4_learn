@@ -118,7 +118,7 @@ updated: 2026-12-20
    - **按 least specific → most specific 顺序排列，且 `OISEQ` 递增**。
 6. **禁止扩展变量（Assumption 5）**：规范表未列出的 7 个变量以外的字段，不应出现在 `oi.xpt` 中。
 7. **全 `Req` 无空值**：只为“实际已知/实际鉴定到”的层级建行；未鉴定到的层级直接不建行，禁止造 `OIVAL = ""` 或 `"UNKNOWN"` 凑行数。
-8. **官方短名 `SPCIES` 勿擅改**：IG 3.4 官方 Example 1 中 Species 的短名为 **`SPCIES`**（7 字符，非 `SPECIES`）。请严格按项目所用 `(OIPRMCD)` CT 执行，勿凭拼写习惯私自改动。
+8. **区分原例与目标术语版本**。IG 3.4 Example 1 保留 `SPCIES`（6 个字符）、`GENTYP` 和 `SUBTYP`。本例使用的 SDTM CT 2026-03-27 和 2026-09-25 中，`Species`、`Genotype`、`Subtype` 对应 `SPECIES`、`GENOTYPE`、`SUBTYPE`。提交前按目标版本核对短码和名称的配对。
 
 ---
 
@@ -178,6 +178,7 @@ flowchart LR
 ## 7. SAS / SQL 参考派生骨架
 
 ```sas
+/* 下列短码按 SDTM CT 2026-03-27 映射，保留上文 IG 原始案例供对照。 */
 /* 构建 OI 研究参考数据集示例（7 个 Req 变量，按 NHOID + 层级顺序生成 OISEQ） */
 data work.oi_raw;
     length STUDYID $20 DOMAIN $2 NHOID $40 OIPARMCD $8 OIPARM $40 OIVAL $200 _lvl 8;
@@ -186,28 +187,36 @@ data work.oi_raw;
     STUDYID = "STUDY123";
     DOMAIN  = "OI";
 datalines;
-HIV1MC|1|SPCIES|Species|HIV
+HIV1MC|1|SPECIES|Species|HIV
 HIV1MC|2|TYPE|Type|1
 HIV1MC|3|GROUP|Group|M
-HIV1MC|4|SUBTYP|Subtype|C
-HCV2C|1|SPCIES|Species|HCV
-HCV2C|2|GENTYP|Genotype|2
-HCV2C|3|SUBTYP|Subtype|C
+HIV1MC|4|SUBTYPE|Subtype|C
+HCV2C|1|SPECIES|Species|HCV
+HCV2C|2|GENOTYPE|Genotype|2
+HCV2C|3|SUBTYPE|Subtype|C
 ;
 run;
 
 /* 按 NHOID 与层级由粗到细排序并派生连续 OISEQ，严格检查重复层级 */
-proc sort data=work.oi_raw nodupkey dupout=work.oi_dup;
-    by NHOID OIPARMCD;
+proc sort data=work.oi_raw out=work.oi_checked nodupkey dupout=work.oi_dup;
+    by STUDYID NHOID OIPARMCD;
+run;
+data _null_;
+    if n_bad>0 then do;
+        put 'ERROR: 同一研究、NHOID、OIPARMCD 重复，请核对 work.oi_dup 与原表。' n_bad=;
+        abort cancel;
+    end;
+    stop;
+    set work.oi_dup nobs=n_bad;
 run;
 
-proc sort data=work.oi_raw;
-    by NHOID _lvl;
+proc sort data=work.oi_checked;
+    by STUDYID NHOID _lvl;
 run;
 
 data sdtm.oi(label="Non-host Organism Identifiers" keep=STUDYID DOMAIN NHOID OISEQ OIPARMCD OIPARM OIVAL);
-    set work.oi_raw;
-    by NHOID;
+    set work.oi_checked;
+    by STUDYID NHOID;
     if first.NHOID then OISEQ = 1;
     else OISEQ + 1;
     label
@@ -226,6 +235,8 @@ run;
 
 ## 8. 常见错误与 Pinnacle 21 核查清单
 
+> **SD1005**　本章独立示例使用 STUDY123。并入另一项演示研究时，要先用同一份研究主数据生成标识，并同步核对 NHOID 的引用。真实项目不得通过全表覆盖 STUDYID 合并不同研究。
+
 | # | 常见错误 | 典型 P21 / 审阅问题 | 正确处理 |
 |---:|---|---|---|
 | 1 | 在 `OI` 里添加 `USUBJID`、`VISIT`、`OIDTC`、`OISPEC` 等列 | 违反 Assumption 5 / 非法变量 | 仅保留官方 7 个变量；新增分类层级改用加行 |
@@ -235,7 +246,7 @@ run;
 | 5 | 把药敏（S/I/R、MIC）或宿主动物（Mouse/Monkey）放进 `OI` | 违反 Assumption 1 | 药敏进 `MS`；`OI` 严禁宿主物种 |
 | 6 | 主键写成 `USUBJID` 或误把 `OISEQ` 留空/重复 | 违反 Section 3.2.1 主键 `NHOID, OISEQ` | 确认 `NHOID, OISEQ` 唯一且非空 |
 | 7 | `OIVAL` 留空或填 `UNKNOWN` 凑满层级 | 7 变量全 `Req`，不得空值 | 未鉴定层级直接不建记录 |
-| 8 | 将 `SPCIES` 擅自拼成 `SPECIES` 或 `OIPARMCD`/`OIPARM` 错配 | CT 不一致 / 语义矛盾 | 严格对照 `(OIPRMCD)` / `(OIPRM)` CT 并保持成对 |
+| 8 | 忽略历史示例与目标 CT 的差别或 `OIPARMCD`/`OIPARM` 错配 | CT 不一致 / 语义矛盾 | 严格对照 `(OIPRMCD)` / `(OIPRM)` CT 并保持成对 |
 | 9 | 项目无非宿主生物分类需求却提交空 `oi.xpt` | 不必要的空数据集 | 按需提交，无数据则不提交 |
 | 10 | 跨表 `NHOID` 大小写或空格不一致 | `MS`/`GF`/`IS` 关联孤儿值 | 统一构造规则并在 `Define-XML` 注明 |
 
@@ -317,7 +328,7 @@ run;
 <details>
 <summary>8. 官方 `OI` Example 1 中 Species 的 `OIPARMCD` 是 `SPECIES` 还是 `SPCIES`？`OISEQ` 排列顺序有什么硬要求？</summary>
 
-官方 Example 1 写的是 **`SPCIES`**（注意少一个 E，须以项目 `(OIPRMCD)` CT 为准）；`OISEQ` 必须按分类层级 **least specific → most specific（由粗到细）**递增排列。
+官方 Example 1 写的是 **`SPCIES`**（历史短码，本文 SAS 示例按 2026-03-27 版映射为 `SPECIES`）；`OISEQ` 必须按分类层级 **least specific → most specific（由粗到细）**递增排列。
 </details>
 
 ---

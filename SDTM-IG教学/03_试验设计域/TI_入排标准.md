@@ -172,7 +172,7 @@ updated: 2026-12-20
 - **与 [[TA_试验臂]]、[[TE_试验元素]]**：`TI` 定义入组门槛，`TA`/`TE` 定义入组后的治疗路径。
 - **与 [[DV_方案偏离]]**：入组前/入组时资格不符记入 `IE`；随机化后违反方案规定记入 `DV`。
 - **与 [[SV_受试者访视]]**：筛选访视日期应覆盖 `IE.IEDTC` 评估日期。
-- **与 [[SUPP_补充限定]] / [[RELREC_记录关系]]**：通常无需 `SUPPTI`（若有方案章节号映射等非标元数据需求，可放 `SUPPTI`）；`TI` 与 `IE` 通过 `IETESTCD` 自然关联，无需 `RELREC`。
+- **与 [[SUPP_补充限定]] / [[RELREC_记录关系]]**：**`TI` 不在 IG §8.4 `SUPP--` 父域范围内**，不得虚构 `USUBJID` 强建 `SUPPTI`（方案章节号映射等非标元数据保留在方案或元数据文档中）；`TI` 与 `IE` 通过 `IETESTCD` 自然关联，无需 `RELREC`。
 
 ---
 
@@ -209,40 +209,49 @@ updated: 2026-12-20
 ```sas
 /* 示例：按方案文本构建双版本 TI 数据集（严禁在 TI 中加入 USUBJID/IEORRES） */
 data work.ti_raw;
-    length STUDYID $20 DOMAIN $2 IETESTCD $8 _ietest_raw $1000 IETEST $200
+    length STUDYID $20 DOMAIN $2 IETESTCD $8 _ietest_raw $32767
            IECAT $9 IESCAT $40 TIVERS $20;
     STUDYID = "ABC-001";
     DOMAIN  = "TI";
 
     /* 版本 1 完整标准 */
     TIVERS = "1";
-    IETESTCD = "INCL01";  IECAT = "INCLUSION"; IETEST = "Has disease under study"; output;
-    IETESTCD = "INCL02";  IECAT = "INCLUSION"; IETEST = "Age 21 or greater";       output;
-    IETESTCD = "EXCL01";  IECAT = "EXCLUSION"; IETEST = "Pregnant or lactating";   output;
+    IETESTCD = "INCL01";  IECAT = "INCLUSION"; _ietest_raw = "Has disease under study"; output;
+    IETESTCD = "INCL02";  IECAT = "INCLUSION"; _ietest_raw = "Age 21 or greater";       output;
+    IETESTCD = "EXCL01";  IECAT = "EXCLUSION"; _ietest_raw = "Pregnant or lactating";   output;
 
     /* 版本 2.2 完整标准：仅年龄条件变化，分配新代码 INCL02A */
     TIVERS = "2.2";
-    IETESTCD = "INCL01";  IECAT = "INCLUSION"; IETEST = "Has disease under study"; output;
-    IETESTCD = "INCL02A"; IECAT = "INCLUSION"; IETEST = "Age 18 or greater";       output;
-    IETESTCD = "EXCL01";  IECAT = "EXCLUSION"; IETEST = "Pregnant or lactating";   output;
+    IETESTCD = "INCL01";  IECAT = "INCLUSION"; _ietest_raw = "Has disease under study"; output;
+    IETESTCD = "INCL02A"; IECAT = "INCLUSION"; _ietest_raw = "Age 18 or greater";       output;
+    IETESTCD = "EXCL01";  IECAT = "EXCLUSION"; _ietest_raw = "Pregnant or lactating";   output;
 run;
 
-/* 排序、判重并赋予正式变量标签（与 Define-XML 严格一致） */
-proc sort data=work.ti_raw out=sdtm.ti nodupkey dupout=dup_ti;
-    by STUDYID TIVERS descending IECAT IETESTCD; /* INCLUSION 在 EXCLUSION 之前 */
-run;
-
-/* 校验：确保同一 STUDYID+TIVERS+IETESTCD 唯一，且 IETESTCD 符合命名正则 */
-proc sort data=sdtm.ti nodupkey dupout=dup_ti_key;
-    by STUDYID TIVERS IETESTCD;
-run;
-
-data _null_;
+/* 先核查原始文本，再写入 200 字节目标列。超长时由医学团队提供有意义摘要，全文入研究元数据。 */
+data work.ti_checked(drop=_ietest_raw);
+    length STUDYID $20 DOMAIN $2 IETESTCD $8 IETEST $200 IECAT $9 IESCAT $40 TIVERS $20;
     set work.ti_raw;
-    if not prxmatch('/^[A-Za-z_][A-Za-z0-9_]{0,7}$/', strip(IETESTCD)) then
-        put "ERR" "OR: IETESTCD 命名违规 -> " IETESTCD=;
-    if lengthn(strip(_ietest_raw)) > 200 then
-        put "WARN" "ING: 原始 IETEST 超 200 字符 -> " IETESTCD=;
+    if not prxmatch('/^[A-Za-z_][A-Za-z0-9_]{0,7}$/',strip(ietestcd))
+       or missing(_ietest_raw) or lengthn(strip(_ietest_raw))>200 then do;
+        put 'ERROR: 核对标准代码或摘要后重跑。' tivers= ietestcd=;
+        abort cancel;
+    end;
+    ietest=strip(_ietest_raw);
+    label studyid="Study Identifier" domain="Domain Abbreviation"
+          ietestcd="Incl/Excl Criterion Short Name" ietest="Inclusion/Exclusion Criterion"
+          iecat="Inclusion/Exclusion Category" iescat="Inclusion/Exclusion Subcategory"
+          tivers="Protocol Criteria Versions";
+run;
+proc sort data=work.ti_checked;
+    by studyid tivers ietestcd;
+run;
+data sdtm.ti;
+    set work.ti_checked;
+    by studyid tivers ietestcd;
+    if not (first.ietestcd and last.ietestcd) then do;
+        put 'ERROR: TI 键重复。' studyid= tivers= ietestcd=;
+        abort cancel;
+    end;
 run;
 ```
 
@@ -259,7 +268,7 @@ run;
 | 2 | 改版后只放改动条目 | 某版本标准清单不完整 | 整版复制上一版全部条目，只改变动项的代码与文字 |
 | 3 | 修改了标准文字却沿用旧 `IETESTCD` | 同一 `IETESTCD` 对应多段不同 `IETEST` | 视为新标准，追加后缀（如 `INCL02A`） |
 | 4 | `IETESTCD` 在 `TI` 与 `IE` 对不上 | `IE.IETESTCD` value not found in `TI` | 统一编码字典，发布前做 `IE` 左连接 `TI` 零孤儿核对 |
-| 5 | `IECAT` 值不在 `(IECAT)` | CT2001/CT2002（值不在 `C66797`） | 只能填全大写 `INCLUSION` 或 `EXCLUSION` |
+| 5 | `IECAT` 值不在 `(IECAT)` | `CT2001`（非可扩展码表 `C66797`，具体规则号与级别以目标 P21 规则库为准） | 只能填全大写 `INCLUSION` 或 `EXCLUSION` |
 | 6 | `IETEST` 超 200 字符被截断丢失语义 | 超过 SAS XPT 长度限制或含义残缺 | 写独立可理解摘要，完整全文放 Define-XML / cSDRG |
 | 7 | `TIRL` 抄写自然语言 | 滥用拟移除规则变量 | IG 3.4 已拟移除 `TIRL`，无真实可执行规则则留空/省略 |
 | 8 | 把 `IEORRES`/`IESTRESC`/`USUBJID` 放入 `TI` | 出现非法非标变量 | `TI` 是研究级参考表，结果与 `USUBJID` 均属 `IE` |

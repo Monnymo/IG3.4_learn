@@ -15,7 +15,7 @@
 14,CP,CPCSMRKS,Cell State Marker String,Char,200,,Variable Qualifier,Perm,Vendor / Assigned,Standard,判定 CPCELSTA 所用标记字符串（如 Ki67+ 对应 PROLIFERATING，7AAD-ANXV+ 对应 VIABLE; APOPTOTIC）。与 CPCELSTA 严格成对出现。
 15,CP,CPTSTCND,Test Condition,Char,60,(TESTCOND),Variable Qualifier,Perm,Vendor / CRF,Standard,检测时施加的可变实验条件（如 WITH STIMULATING AGENT、WITHOUT STIMULATING AGENT、SATURATED CONDITION WITH BINDING AGENT）。绑定 C181175。
 16,CP,CPCNDAGT,Test Condition Agent,Char,100,,Record Qualifier,Perm,Vendor / CRF,Standard,施加 CPTSTCND 条件所用具体试剂（如 PMA、IONOMYCIN、MACROPHAGE INFLAMMATORY PROTEIN 1BETA）。
-17,CP,CPBDAGNT,Binding Agent,Char,100,,Record Qualifier,Perm,Vendor / CRF,Standard,与 CPTEST 目标结合的物质（如治疗性抗体、探针抗体、同型对照 IGG1 ISOTYPE、CDxx 结合分子）。注意规范表拼写为 CPBDAGNT（无 N）。
+17,CP,CPBDAGNT,Binding Agent,Char,100,,Variable Qualifier,Perm,Vendor / CRF,Standard,与 CPTEST 目标结合的物质（如治疗性抗体、探针抗体、同型对照 IGG1 ISOTYPE、CDxx 结合分子）。注意规范表拼写为 CPBDAGNT（无 N）。（注：SDTMIG v3.4 原排印版 PDF p.201 误印为 Record Qualifier，已按 CDISC 官方 Errata 更正为 Variable Qualifier。）
 18,CP,CPABCLID,Antibody Clone Identifier,Char,60,,Record Qualifier,Perm,Vendor / CRF,Standard,赋予 CPBDAGNT 特异性的抗体克隆号（如 HA5、2D4、UCHT1）。
 19,CP,CPMRKSTR,Marker String,Char,200,,Record Qualifier,Exp,Vendor / Assigned,Standard,"CP 唯一新增的 Exp 变量！完整记录实验室用于操作定义该检测的全部标志物组合（包含 CPSBMRKS/CPCSMRKS 及活率标志物）。比例用 ""/"" 分隔分子与分母；单标志物定量用 ""<marker> <unit> <pop>"" 格式。遵循 Assumption 8。"
 20,CP,CPGATE,Gate,Char,100,,Record Qualifier,Perm,Vendor / Assigned,Standard,申办方/实验室为设门指定的名称（如 LEUK、LYM、BLym Naive、MONOCYTES）。
@@ -28,7 +28,7 @@
 27,CP,CPORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,CPORRES 的原始单位（如 10^6/L、%、MESF、MdFI、Events）。绑定 C71620。
 28,CP,CPRESSCL,Result Scale,Char,40,(RSLSCLRS),Record Qualifier,Perm,Assigned / Vendor,Standard,原始结果的测量尺度（QUANTITATIVE、ORDINAL、NOMINAL、NARRATIVE 等）。绑定 C177910。
 29,CP,CPRESTYP,Result Type,Char,60,(RESTYPRS),Record Qualifier,Perm,Assigned / Vendor,Standard,原始结果物理量类型（如 NUMBER CONCENTRATION、NUMBER FRACTION、RATIO、FLUORESCENCE INTENSITY、NUMBER）。绑定 C179588。
-30,CP,CPCOLSRT,Collected Summary Result Type,Char,40,(COLSTYP),Record Qualifier,Perm,Vendor / CRF,Standard,供应商/CRF 直接提供的汇总结果类型（如 MEAN、MEDIAN）。若为申办方自算汇总应放 ADaM。绑定 C177908。
+30,CP,CPCOLSRT,Collected Summary Result Type,Char,40,(COLSTYP),Variable Qualifier,Perm,Vendor / CRF,Standard,供应商/CRF 直接提供的汇总结果类型（如 MEAN、MEDIAN）。若为申办方自算汇总应放 ADaM。绑定 C177908。（注：SDTMIG v3.4 原排印版 PDF p.202 误印为 Record Qualifier，已按 CDISC 官方 Errata 更正为 Variable Qualifier。）
 31,CP,CPORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Standard,原单位参考范围下限（仅连续型结果填写）。
 32,CP,CPORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Standard,原单位参考范围上限（仅连续型结果填写）。
 33,CP,CPSTRESC,Result or Finding in Standard Format,Char,200,,Result Qualifier,Exp,Derived,Standard,标准化格式或单位下的字符结果；所有结果均须存放，数值同时存 CPSTRESN。
@@ -40,7 +40,7 @@
 39,CP,CPSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,"未完成状态：仅允许空值或 ""NOT DONE""（与结果互斥）。绑定 C66789。"
 40,CP,CPREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,"未做原因（如 BROKEN EQUIPMENT、SUBJECT REFUSED、SPECIMEN LOST），仅在 CPSTAT = ""NOT DONE"" 时填写。"
 41,CP,CPNAM,Vendor Name,Char,100,,Record Qualifier,Perm,Assigned / Vendor,Standard,执行检测的实验室名称或标识（原文 CT 列为空）。
-42,CP,CPLOINC,LOINC Code,Char,40,LOINC,Synonym Qualifier,Perm,Assigned / Vendor,Standard,LOINC 编码；词典名称与版本须在 Define-XML 外部 codelist 声明。
+42,CP,CPLOINC,LOINC Code,Char,40,LOINC,Record Qualifier,Perm,Assigned / Vendor,Standard,LOINC 编码；词典名称与版本须在 Define-XML 外部 codelist 声明。（注：SDTMIG v3.4 原排印版 PDF p.203 误印为 Synonym Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。）
 43,CP,CPSPEC,Specimen Type,Char,60,(SPECTYPE),Record Qualifier,Perm,CRF / Vendor,Standard,检测样本类型（如 BLOOD、BONE MARROW）。绑定 C78734。
 44,CP,CPSPCCND,Specimen Condition,Char,60,(SPECCOND),Record Qualifier,Perm,Vendor / CRF,Standard,样本物理状态/质量（如 CLOTTED、HEMOLYZED）。绑定 C78733。
 45,CP,CPMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Perm,Vendor / CRF,Standard,检测方法（如 FLOW CYTOMETRY、CALCULATION）。绑定 C85492。
@@ -54,11 +54,11 @@
 53,CP,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 54,CP,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,该评估所属元素在臂内的计划顺序。
 55,CP,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,研究阶段（如 SCREENING、TREATMENT、FOLLOW-UP）。绑定 C99079。
-56,CP,CPDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（ISO 8601；CP 中为 Exp）。
+56,CP,CPDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（ISO 8601；CP 中为 Exp）。
 57,CP,CPDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,采集日相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
 58,CP,CPTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"计划时间点文本描述（如 ""1 hour post""、""PREDOSE""）。"
 59,CP,CPTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,CPTPT 的数值排序版本（相对 CPTPTREF 升序编号）。
 60,CP,CPELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,相对 CPTPTREF 的计划经过时间（ISO 8601 duration，如 -PT15M；注：原文 p.204 举的 T8H 缺前缀 P，正确应写 PT8H）。
 61,CP,CPTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,CPTPT/CPTPTNUM/CPELTM 所参照的固定参考点名称（如 PREVIOUS DOSE、PREVIOUS MEAL）。
-62,CP,CPRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,CPTPTREF 对应固定参考点的实际日期时间。
-9.1,CP,CPREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,Vendor,Additional (Example 4 & 8),SDTM v2.0 通用 Findings 变量（--REPNUM），出现在官方 Example 4 与 Example 8 表头中，用于区分重复孔/复测（如 1、2），但未列入 CP 62 变量规范表；实务归属 Record Qualifier 区。
+62,CP,CPRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,CPTPTREF 对应固定参考点的实际日期时间。
+50.1,CP,CPREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,Vendor,Additional (Example 4 & 8),SDTM v2.0 通用 Findings 变量（--REPNUM），出现在官方 Example 4 与 Example 8 表头中，用于区分重复孔/复测（如 1、2），但未列入 CP 62 变量规范表；实务归属 Record Qualifier 区。

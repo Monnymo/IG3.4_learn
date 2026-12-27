@@ -27,5 +27,5 @@
 26,PE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,计划访视研究日（整数）。
 27,PE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所属元素在臂内的计划顺序。
 28,PE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段（C99079）。
-29,PE,PEDTC,Date/Time of Examination,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,体格检查实际日期时间（ISO 8601）；只有日期时不补 T00:00。
+29,PE,PEDTC,Date/Time of Examination,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,体格检查实际日期时间（ISO 8601）；只有日期时不补 T00:00。
 30,PE,PEDY,Study Day of Examination,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的研究日（整数，无第 0 天）。

@@ -18,7 +18,7 @@
 17,VS,VSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"表示未测量；仅填 ""NOT DONE"" 或空。VSORRES 有值时必须为空。"
 18,VS,VSREASND,Reason Not Performed,Char,200,,Record Qualifier,Perm,CRF,Standard,未测量原因；与 VSSTAT='NOT DONE' 配套。如 SUBJECT REFUSED、BROKEN EQUIPMENT。
 19,VS,VSLOC,Location of Vital Signs Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF,Standard,测量部位（C74456）；如血压填 ARM，口腔体温填 SUBLINGUAL REGION/ORAL CAVITY。
-20,VS,VSLAT,Laterality,Char,20,(LAT),Result Qualifier,Perm,CRF,Standard,偏侧性（C99073）：LEFT、RIGHT、BILATERAL。⚠️ IG 3.4 中 VS 的 VSLAT Role 为 Result Qualifier。
+20,VS,VSLAT,Laterality,Char,20,(LAT),Record Qualifier,Perm,CRF,Standard,偏侧性（C99073）：LEFT、RIGHT、BILATERAL。注：SDTMIG v3.4 原排印版 PDF p.359 误印为 Result Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier（与 PE.PELAT 仍为 Variable Qualifier 不同，切勿混改）。
 21,VS,VSLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"RFXSTDTC 之前最后一条非缺失结果标 ""Y""，其余为空。"
 22,VS,VSBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"仅向后兼容保留（""Y"" 或空）；统计权威基线在 ADaM（ADVS.ABLFL）。"
 23,VS,VSDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标 ""Y""（如均值、BMI/BSA）。此时 VSORRES 可空，派生值放 VSSTRESC/VSSTRESN。"
@@ -30,14 +30,14 @@
 29,VS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 30,VS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所属元素在臂内的计划顺序（对应 TA.TAETORD）。
 31,VS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估开始日期时间所属的试验阶段（C99079）。
-32,VS,VSDTC,Date/Time of Measurements,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,生命体征实际测量日期时间（ISO 8601 字符型）；仅有日期时不补 T00:00。
+32,VS,VSDTC,Date/Time of Measurements,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,生命体征实际测量日期时间（ISO 8601 字符型）；仅有日期时不补 T00:00。
 33,VS,VSDY,Study Day of Vital Signs,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的研究日（整数，无第 0 天）。
 34,VS,VSTPT,Planned Time Point Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,"计划测量时点名称，如 ""START""、""5 MIN POST""。重复测量时区分次序。"
 35,VS,VSTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned,Standard,VSTPT 的数值版本，用于排序。
 36,VS,VSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned,Standard,"相对 VSTPTREF 的计划经过时长（ISO 8601 Duration，如 ""-PT15M""、""PT8H""）；不是钟表时刻。"
 37,VS,VSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Assigned,Standard,"VSELTM/VSTPTNUM/VSTPT 所指固定参考点名称，如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""。"
-38,VS,VSRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,参考时点 VSTPTREF 的实际日期时间（ISO 8601）。
-16.1,VS,VSORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围下限。插入位置：VSSTRESU 之后、VSSTAT 之前。
-16.2,VS,VSORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围上限。插入位置：VSORNRLO 之后。
+38,VS,VSRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,参考时点 VSTPTREF 的实际日期时间（ISO 8601）。
+13.1,VS,VSORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围下限。插入位置：VSORRESU 之后、VSORNRHI/VSSTRESC 之前。
+13.2,VS,VSORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围上限。插入位置：VSORNRLO 之后。
 16.3,VS,VSNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Derived / CRF,Additional (Assumption 2),允许追加变量：相对参考范围的高低指示（如 HIGH、LOW、NORMAL）。
-8.1,VS,VSLOINC,LOINC Code,Char,20,LOINC,Synonym Qualifier,Perm,Assigned,Additional (Assumption 1),允许追加变量：使用 LOINC 映射生命体征项时添加；须在 Define-XML 声明外部词典名称与版本。
+18.1,VS,VSLOINC,LOINC Code,Char,20,LOINC,Record Qualifier,Perm,Assigned,Additional (Assumption 1),允许追加变量：使用 LOINC 映射生命体征项时添加；须在 Define-XML 声明外部词典名称与版本。按 SDTM v2.0 根变量 --LOINC，Role 为 Record Qualifier；若同时启用建议置于 VSREASND 之后、VSLOC 之前。

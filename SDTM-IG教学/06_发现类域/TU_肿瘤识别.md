@@ -199,34 +199,37 @@ TU 属于 **Findings（发现类）** 域，IG v3.4 Section 6.3.12.1 定义为�
 
 ### 6.2 SAS 核心映射代码骨架
 
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。保留已按访视和实际时间核实的 EPOCH。用病灶、检项和评估者区分末次结果。
+
 ```sas
-/* 目的：从原始病灶识别表生成 SDTM TU 与 SUPPTU（简化示意，按项目 Spec 调整） */
+/* 目的：从原始病灶识别表生成 SDTM TU 与 SUPPTU（简化示意，raw_tu 已按研究和受试者合入 DM.RFSTDTC，访视名按方案标准化） */
 proc sort data=raw_tu out=tu_sorted;
     by usubjid tudtc tulnkid tutestcd;
 run;
 
 data work.tu_base(keep=STUDYID DOMAIN USUBJID TUGRPID TUREFID TULNKID TUTESTCD TUTEST
                        TUORRES TUSTRESC TULOC TULAT TUMETHOD TUEVAL TUEVALID TUACPTFL
-                       VISITNUM VISIT TUDTC TUDY TULOBXFL);
+                       VISITNUM VISIT EPOCH TUDTC TUDY TULOBXFL RFXSTDTC);
     length STUDYID $20 DOMAIN $2 USUBJID $40 TUGRPID TULNKID $40
            TUTESTCD $8 TUTEST $40 TUORRES TUSTRESC $200
            TULOC $60 TULAT $20 TUMETHOD TUEVAL TUEVALID $40
-           TUACPTFL TULOBXFL $1 VISIT $40 TUDTC $20;
+           TUACPTFL TULOBXFL $1 VISIT $40 TUDTC $40;
     set tu_sorted;
     by usubjid;
-    STUDYID = "ABC-001";
+    /* 输入表须含 STUDYID，保留源研究编号。 */
     DOMAIN  = "TU";
-    /* 1. 仅保留基线识别、新病灶及分裂病灶（禁止随访期重复输出已有病灶） */
-    if upcase(visit) = "SCREEN" or upcase(tu_type) in ("NEW", "SPLIT");
+    /* 首次识别、新病灶、分裂或方案允许的重新基线。筛选与基线若指同一病灶，上游须先确认唯一识别行。 */
+    if upcase(strip(visit)) in ("SCREEN","SCREENING","BASELINE","RE-BASELINE","REBASELINE")
+       or upcase(strip(tu_type)) in ("NEW","SPLIT","RE-BASELINE","REBASELINE");
     /* 2. 标准化结果映射（示例） */
     if upcase(strip(tuorres)) in ("TARGET", "TARGET LESION") then tustresc = "TARGET";
     else if upcase(strip(tuorres)) in ("NON-TARGET", "NON TARGET") then tustresc = "NON-TARGET";
     else if upcase(strip(tuorres)) in ("NEW", "NEW LESION") then tustresc = "NEW";
     else tustresc = upcase(strip(tuorres)); /* 兜底处理 BENIGN ABNORMALITY / LOCATION OF INTEREST / Y / N 等 */
     /* 3. 计算研究日（无第 0 天，依赖 DM.RFSTDTC；加 ?? 防护部分/无效日期） */
-    if lengthn(strip(tudtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _d = input(substr(tudtc, 1, 10), ?? yymmdd10.);
-        _r = input(substr(rfstdtc, 1, 10), ?? yymmdd10.);
+    if index(strip(tudtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(tudtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _d = input(substr(strip(tudtc), 1, 10), ?? yymmdd10.);
+        _r = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_d) and not missing(_r) then
             tudy = (_d - _r) + (_d >= _r);
     end;
@@ -239,11 +242,32 @@ proc sort data=work.tu_base out=work.tu_seq;
     by STUDYID USUBJID TULNKID TUTESTCD TUEVAL TUEVALID VISITNUM TUDTC;
 run;
 
-data sdtm.tu;
+data work.tu_numbered;
     set work.tu_seq;
     by STUDYID USUBJID;
     if first.USUBJID then TUSEQ = 1;
     else TUSEQ + 1;
+run;
+
+/* 时间顺序按可比较的时间戳判定。同刻先按方案确定优先级，
+   本例用已固定的序号处理并列。并列处理规则应写入元数据。 */
+data _tu_cand;
+    length tulobxfl $1;
+    set work.tu_numbered;
+    call missing(tulobxfl);
+    %ig_pre(tudtc,tustresc,_pre)
+run;
+proc sort data=_tu_cand;
+    by studyid usubjid tulnkid tutestcd tueval tuevalid _pre _obs_dt tuseq;
+run;
+data sdtm.tu;
+    set _tu_cand;
+    by studyid usubjid tulnkid tutestcd tueval tuevalid _pre;
+    if _pre=1 and last._pre then tulobxfl='Y';
+    drop _pre _obs_dt rfxstdtc;
+run;
+proc sort data=sdtm.tu;
+    by studyid usubjid tuseq;
 run;
 ```
 

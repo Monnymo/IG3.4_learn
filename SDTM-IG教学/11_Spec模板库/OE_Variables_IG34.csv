@@ -44,11 +44,11 @@
 43,OE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of visit based upon DM.RFSTDTC.
 44,OE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
 45,OE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
-46,OE,OEDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date/time of the observation (ISO 8601). 已纳入 OE 官方 Keys（p.19）。
+46,OE,OEDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date/time of the observation (ISO 8601). 已纳入 OE 官方 Keys（p.19）。
 47,OE,OEDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Exp,Derived,Standard,Actual study day in integer days relative to DM.RFSTDTC (无第 0 天). ★ Core 为 Exp（CV/MK/NV/RE/RP 均为 Perm）。
 48,OE,OETPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of time when measurement should be taken (e.g., UPON INSTILLATION, 1 MINUTE POST-INSTILLATION)."
 49,OE,OETPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numeric version of planned time point used in sorting. 已纳入 OE 官方 Keys（p.19）。
 50,OE,OEELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to OETPTREF (ISO 8601 duration, not clock time)."
 51,OE,OETPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point referred to by OETPT, OETPTNUM, and OEELTM. 已纳入 OE 官方 Keys（p.19）。"
-52,OE,OERFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time of the reference time point OETPTREF.
+52,OE,OERFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time of the reference time point OETPTREF.
 39.1,OE,OECLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF / Investigator,Additional (Sec 4.5.5 / Ex1-3),SDTMIG v3.4 已将 --CLSIG 晋升为 Findings 通用标准变量（Appendix E p.454/456）；OE Ex1–Ex3（p.302–303）均直接放在 oe.xpt 主表中（勿再误放 SUPPOE）。

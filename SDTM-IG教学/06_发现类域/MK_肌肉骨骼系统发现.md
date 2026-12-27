@@ -284,7 +284,14 @@ IG 3.4 在通用规则第 4.1.9 节（《Assigning Natural Keys in the Metadata�
 
 ### 7.2 SAS 核心派生逻辑示例
 
+> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
+
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。
+
 ```sas
+data mk_pre;
+    length mkstresc $200;
+    set raw_mk; /* 已合入 DM.RFXSTDTC，含稳定的 MKSEQ */
 /* 1. 逐关节评分映射（以 Sharp/Genant JSN 为例，严禁漏掉 NORMAL=0；先统一短破折号 U+2013 为 '-'） */
 select (tranwrd(upcase(strip(mkorres)), '–', '-'));
     when ('NORMAL')                                                        mkstresn = 0;
@@ -297,18 +304,25 @@ select (tranwrd(upcase(strip(mkorres)), '–', '-'));
     otherwise mkstresn = .;
 end;
 if not missing(mkstresn) then mkstresc = strip(put(mkstresn, best32.));
+run;
 
 /* 2. 派生 MKLOBXFL（★ 分组键必须含 MKLOC + MKLAT + MKMETHOD [+ MKEVALID]） */
-proc sort data=mk_pre(where=(not missing(mkorres) and length(strip(mkdtc))>=10
-                             and mkdtc < rfxstdtc)) out=mk_pre_fl;
-    by usubjid mktestcd mkloc mklat mkmethod mkevalid mkdtc mkseq;
+data mk_candidates;
+    length mklobxfl $1;
+    set mk_pre;
+    %calc_sdtm_dy(dtc=mkdtc,outdy=mkdy)
+    drop rfstdtc;
+    call missing(mklobxfl);
+    %ig_pre(mkdtc,mkorres,_pre_exp)
 run;
-data mk_lobx_keys;
-    set mk_pre_fl;
-    by usubjid mktestcd mkloc mklat mkmethod mkevalid;
-    if last.mkevalid;
-    mklobxfl = 'Y';
-    keep usubjid mkseq mklobxfl;
+proc sort data=mk_candidates;
+    by studyid usubjid mktestcd mkloc mklat mkmethod mkevalid _pre_exp _obs_dt mkseq;
+run;
+data mk_final;
+    set mk_candidates;
+    by studyid usubjid mktestcd mkloc mklat mkmethod mkevalid _pre_exp;
+    if _pre_exp=1 and last._pre_exp then mklobxfl='Y';
+    drop _pre_exp _obs_dt;
 run;
 ```
 
@@ -336,7 +350,7 @@ run;
 | 把肿瘤骨病灶放进 `MK` | 未遵循 Assumption 1 | 移至 `TU`/`TR`/`RS`。 |
 | `MK` 里出现 `TOTAL` 汇总行 | 把肿胀/压痛关节总数或 Sharp 总分塞回 `MK` | 删除汇总行，移至 ADaM 派生。 |
 | `MKLOC` 缺失或 `MKLAT` 缺失 | 忽略 `MKLOC=Exp` 或未填侧别导致 PK 冲突 | 补齐具体关节名与 `RIGHT`/`LEFT`/`BILATERAL`。 |
-| `CT2001` / `CT2002`（`MKTESTCD` 不在 `(MUSCTSCD)`） | 自造 `TENDER`/`SWELLING`/`JSN` 或误搜不存在的 `(MKTESTCD)` | 使用 `(MUSCTSCD)` 标准代码：`TNDRIND`/`SWLLIND`/`SGJSNSCR`/`SGBESCR`。 |
+| `CT2002`（可扩展码表术语检查：`MKTESTCD` 不在 `(MUSCTSCD)`；具体规则号与级别以目标 P21 规则库为准） | 自造 `TENDER`/`SWELLING`/`JSN` 或误搜不存在的 `(MKTESTCD)` | 使用 `(MUSCTSCD)` 标准代码：`TNDRIND`/`SWLLIND`/`SGJSNSCR`/`SGBESCR`。 |
 | `NORMAL` 的 `0` 被漏掉或当缺失 | SAS 用 `if mkstresn then` 判断非缺失 | 改用 `if not missing(mkstresn)`，`0` 保留且不计入 `NOT DONE`。 |
 | `MKLOBXFL` 同一受试者同测项出现几十个 `Y` 或仅 1 个 `Y` | 按错粒度分组（漏 `MKLOC`/`MKLAT`） | 按 `USUBJID+MKTESTCD+MKLOC+MKLAT[+MKMETHOD+MKEVALID]` 分组。 |
 | `MKSTAT="NOT DONE"` 却有结果 / 漏建未评估关节 | 直接删掉漏查关节行 | 保留行、清空结果列、填 `MKSTAT="NOT DONE"`（`MKREASND` 有采集则填）。 |

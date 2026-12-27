@@ -1,0 +1,365 @@
+﻿07:37:05,449 |-INFO in ch.qos.logback.classic.LoggerContext[default] - This is logback-classic version 1.0.9
+07:37:05,449 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - No custom configurators were discovered as a service.
+07:37:05,449 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - Trying to configure with ch.qos.logback.classic.joran.SerializedModelConfigurator
+07:37:05,450 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - Constructed configurator of type class ch.qos.logback.classic.joran.SerializedModelConfigurator
+07:37:05,450 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.scmo]
+07:37:05,450 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.scmo]
+07:37:05,452 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - ch.qos.logback.classic.joran.SerializedModelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+07:37:05,452 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+07:37:05,452 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+07:37:05,452 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+07:37:05,452 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:file:/D:/Program%20Files%20(x86)/Pinnacle%2021%20Community/resources/app.asar.unpacked/components/lib/p21-client-1.0.9.jar!/logback.xml]
+07:37:05,456 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@309e345f - URL [jar:file:/D:/Program%20Files%20(x86)/Pinnacle%2021%20Community/resources/app.asar.unpacked/components/lib/p21-client-1.0.9.jar!/logback.xml] is not of type file
+07:37:05,649 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - About to instantiate property definer of type [net.pinnacle21.oce.logging.JarNameDefiner]
+07:37:05,699 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - Setting property jarName=D:\Program Files (x86)\Pinnacle 21 Community\resources\app.asar.unpacked\components\lib\p21-client-1.0.9.log in scope LOCAL
+07:37:05,699 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - About to instantiate property definer of type [net.pinnacle21.oce.logging.LogLevelDefiner]
+07:37:05,701 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - Setting property logLevel=info in scope LOCAL
+07:37:05,701 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - About to instantiate property definer of type [net.pinnacle21.oce.logging.LogAppendFlagDefiner]
+07:37:05,701 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - Setting property appendFlag=false in scope LOCAL
+07:37:05,705 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [CLI-APPENDER]
+07:37:05,705 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.FileAppender]
+07:37:05,713 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+07:37:05,751 |-INFO in ch.qos.logback.core.FileAppender[CLI-APPENDER] - File property is set to [D:\Program Files (x86)\Pinnacle 21 Community\resources\app.asar.unpacked\components\lib\p21-client-1.0.9.log]
+07:37:05,752 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [REMOTE]
+07:37:05,752 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [net.pinnacle21.oce.services.RemoteAppender]
+07:37:05,794 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [STDOUT]
+07:37:05,794 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+07:37:05,797 |-WARN in ch.qos.logback.core.ConsoleAppender[STDOUT] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+07:37:05,797 |-WARN in ch.qos.logback.core.ConsoleAppender[STDOUT] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+07:37:05,797 |-WARN in ch.qos.logback.core.ConsoleAppender[STDOUT] - See also http://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+07:37:05,797 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+07:37:05,797 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [REMOTE] to Logger[ROOT]
+07:37:05,798 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CLI-APPENDER] to Logger[ROOT]
+07:37:05,798 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [STDOUT] to Logger[ROOT]
+07:37:05,798 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [net.pinnacle21.validator.data.SourceProvider] to OFF
+07:37:05,798 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@56a6d5a6 - End of configuration.
+07:37:05,799 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@18ce0030 - Registering current configuration as safe fallback point
+07:37:05,799 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 347 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+2026-12-27 07:37:05 [main] WARN  n.pinnacle21.oce.utils.DataSources - 'logs' folder or file is not found.
+2026-12-27 07:37:06 [main] INFO  n.pinnacle21.oce.model.input.Input - Use default value 3
+2026-12-27 07:37:07 [RxIoScheduler-3] INFO  net.bootstrap.core.AbstractCommand - command='cmd-aws-healthCheck', runTime=471
+2026-12-27 07:37:07 [RxIoScheduler-3] INFO  net.bootstrap.utils.S3Loader - Services are healthy
+2026-12-27 07:37:09 [main] INFO  n.p.oce.model.input.ParseResults - Loaded parameters |Command line: --standard=SDTM --standard.version=3.4 --engine.version=2508.1 --engine.folder=C:\Users\14374\Documents\Pinnacle 21 Community\configs\lib --config=C:\Users\14374\Documents\Pinnacle 21 Community\configs\2508.1\SDTM-IG 3.4 (FDA).xml --source.define=C:\Users\14374\AppData\Local\Temp\ig34-e1f29972adf7454c94dd87e378fc5515\sim135\ABC001\define.xml --report=C:\Users\14374\AppData\Local\Temp\ig34-e1f29972adf7454c94dd87e378fc5515\sim135\ABC001SDTMfinal.xlsx --cdisc.ct.sdtm.version=2026-03-27 --download.config=false --source.sdtm=C:\Users\14374\AppData\Local\Temp\ig34-e1f29972adf7454c94dd87e378fc5515\sim135\ABC001 --source.format=XPORT|
+2026-12-27 07:37:09 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Source format is provided as 'xport'
+2026-12-27 07:37:09 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Determine filter 2508.1 from engine 2508.1
+2026-12-27 07:37:09 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Determined engine version 2508.1
+2026-12-27 07:37:09 [main] INFO  n.p.o.m.r.ValidatorRequestBuilder - Build validator request
+2026-12-27 07:37:09 [main] INFO  net.pinnacle21.oce.model.FormatType - Cannot determine output format type. Set to default 'excel'
+2026-12-27 07:37:09 [main] INFO  net.pinnacle21.oce.model.FormatType - Failed to find format type for file 'ABC001SDTMfinal' and extension 'xlsx'. Trying default 'excel'
+2026-12-27 07:37:09 [main] INFO  net.pinnacle21.oce.model.FormatType - Output format type is determined as 'excel'
+2026-12-27 07:37:09 [main] INFO  net.pinnacle21.oce.model.FormatType - Failed to find format type for file 'ABC001SDTMfinal' and extension 'xlsx'. Trying default 'excel'
+2026-12-27 07:37:09 [main] INFO  net.pinnacle21.oce.model.FormatType - Output format type is default as 'excel'
+2026-12-27 07:37:09 [main] INFO  n.pinnacle21.oce.model.input.Input - Use default value 1000
+2026-12-27 07:37:09 [main] INFO  n.p.o.m.r.ValidatorRequestBuilder - No output provided. Report URL will be written to standard output
+2026-12-27 07:37:09 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Source format is provided as 'xport'
+2026-12-27 07:37:09 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Determine filter 2508.1 from engine 2508.1
+2026-12-27 07:37:09 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Determined engine version 2508.1
+2026-12-27 07:37:09 [main] INFO  n.pinnacle21.oce.utils.ResourceUtils - Found latest version 'C:\Users\14374\Documents\Pinnacle 21 Community\configs\data\CDISC\Define-XML\latest
+Validate multi://sources
+2026-12-27 07:37:09 [main] INFO  n.p.oce.clients.BootstrapCli - Engine Version: 2508.1
+2026-12-27 07:37:14 [main] INFO  n.p.oce.services.ValidationService - Engine folder: C:\Users\14374\Documents\Pinnacle 21 Community\configs\lib
+The ItemDef IT.APDM.ETHNIC contains a reference to the unknown codelist CL.ETHNIC
+The ItemDef IT.DM.ETHNIC contains a reference to the unknown codelist CL.ETHNIC
+The ItemDef IT.APDM.RACE contains a reference to the unknown codelist CL.RACE
+The ItemDef IT.DM.RACE contains a reference to the unknown codelist CL.RACE
+The ItemDef IT.QS.QSTESTCD.QSCAT.EQ.CRQ-SAS FIRST ADMINISTRATION VERSION contains a reference to the unknown codelist CL.CRQ01T
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.CONROLE contains a reference to the unknown codelist CL.CONROL.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.CTAUG contains a reference to the unknown codelist CL.CTAUGRS.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.DOSFRM contains a reference to the unknown codelist CL.FRM.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.EGLEADPR contains a reference to the unknown codelist CL.EGLEAD.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.FDATCHSP contains a reference to the unknown codelist CL.FDATSRS.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.OBSMODEL contains a reference to the unknown codelist CL.OBSSMO.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.OBSTIMP contains a reference to the unknown codelist CL.OBSSTP.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.OBSTSMM contains a reference to the unknown codelist CL.OBSSSM.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.PROTRSK contains a reference to the unknown codelist CL.RSKASMT.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.SDTIGVER contains a reference to the unknown codelist CL.SDTMIGRS.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.SDTMDVER contains a reference to the unknown codelist CL.SDTMDVRS.CD
+The ItemDef IT.TS.TSVALCD.TSPARMCD.EQ.SDTMVER contains a reference to the unknown codelist CL.SDTMVRS.CD
+2026-12-27 07:37:18 [ForkJoinPool.commonPool-worker-9] WARN  n.p.validator.settings.Template - Refusing to register rule DD0101 because rule type Define is invalid
+2026-12-27 07:37:23 [ForkJoinPool.commonPool-worker-9] INFO  n.p.validator.engine.BlockValidator - Beginning validation tasks
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [.         ]Subprocessing [..        ]Subprocessing [..        ]2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [..        ]Subprocessing->CP (1) [..        ]Subprocessing [..        ]Subprocessing->CP (1) [..        ]Subprocessing [..        ]Subprocessing->CP (1) [..        ]Subprocessing [..        ]Subprocessing->CP (1) [..        ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+Subprocessing [..        ]2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [..        ]Subprocessing [..        ]Subprocessing [..        ]2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [..        ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->EC (10) [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->EC (20) [...       ]Subprocessing [...       ]Subprocessing->EC (20) [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->EC (20) [...       ]Subprocessing [...       ]Subprocessing->EC (20) [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->EC (20), EG (8) [...       ]Subprocessing [...       ]Subprocessing->EC (20), EG (8) [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->EC (20), EG (8) [...       ]Subprocessing [...       ]Subprocessing->CP (1) [...       ]Subprocessing [...       ]2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+Subprocessing->CP (1) [...       ]Subprocessing->EC (20), EG (8) [...       ]Subprocessing [...       ]Subprocessing [...       ]2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->EC (10) [...       ]Subprocessing [...       ]Subprocessing->EC (10) [...       ]Subprocessing [...       ]Subprocessing->EC (30) [...       ]Subprocessing [...       ]Subprocessing->EC (30) [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->DS (16) [...       ]Subprocessing [...       ]Subprocessing->EC (30) [...       ]Subprocessing [...       ]Subprocessing->EC (30) [...       ]Subprocessing [...       ]Subprocessing->EC (30) [...       ]Subprocessing [...       ]Subprocessing->EC (40) [...       ]Subprocessing [...       ]Subprocessing->EC (40) [...       ]Subprocessing [...       ]Subprocessing->EC (30) [...       ]Subprocessing->EC (20), EG (8) [...       ]Subprocessing [...       ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+Subprocessing->DM (6), EC (40) [...2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+       ]Subprocessing [...       ]Subprocessing->EC (30) [...       ]Subprocessing->EC (10) [...       ]Subprocessing->EC (10) [...       ]Subprocessing->EC (20) [...       ]Subprocessing->EC (20) [...       ]Subprocessing->EC (20) [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->EC (50) [...       ]Subprocessing [...       ]Subprocessing->EC (10) [...       ]Subprocessing [...       ]Subprocessing [...       ]Subprocessing->EC (50) [...       ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+Subprocessing [...       ]2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [...       ]Subprocessing->EC (30) [...       ]Subprocessing [...       ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing->EC (50) [...       ]Subprocessing->EC (50) [...       ]Subprocessing->EC (50) [...       ]Subprocessing [...       ]Subprocessing->EX (10) [...       ]Subprocessing [...       ]Subprocessing->EX (10) [...       ]Subprocessing->EC (50) [...       ]Subprocessing [...       ]Subprocessing->EX (10) [...       ]Subprocessing->EC (30) [...       ]Subprocessing [...       ]Subprocessing->EX (10) [...       ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [....      ]Subprocessing->EX (10) [....      ]2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [....      ]Subprocessing->EX (20) [....      ]Subprocessing [....      ]Subprocessing->EX (20) [....      ]Subprocessing [....      ]Subprocessing->EX (20) [....      ]Subprocessing [....      ]Subprocessing->EX (30) [....      ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [....      ]Subprocessing [....      ]Subprocessing [....      ]Subprocessing->EX (30) [....      ]Subprocessing [....      ]Subprocessing [....      ]Subprocessing->EX (30) [....      ]Subprocessing->EX (30) [....      ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [.....     ]Subprocessing->EX (40), LC (10) [.....     ]Subprocessing [.....     ]Subprocessing->EX (50), LC (10), MK (1) [.....     ]Subprocessing [.....     ]Subprocessing->EX (50), LC (19) [.....     ]Subprocessing [.....     ]Subprocessing->EX (50) [.....     ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [.....     ]Subprocessing [.....     ]Subprocessing [.....     ]Subprocessing->EX (56) [.....     ]2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [.....     ]Subprocessing->MS (1) [.....     ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing->EX (40), LC (10) [.....     ]2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing->EX (30) [.....     ]Subprocessing [......    ]Subprocessing->PP (2), PR (1) [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing->PR (1) [......    ]Subprocessing [......    ]Subprocessing->PR (1) [......    ]Subprocessing->PR (1) [......    ]Subprocessing [......    ]Subprocessing->PR (1) [......    ]Subprocessing->EX (56) [......    ]Subprocessing [......    ]Subprocessing->PP (2) [......    ]Subprocessing->EX (50) [......    ]Subprocessing [......    ]Subprocessing->PP (2) [......    ]2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [......    ]Subprocessing->EX (50), LC (19) [......    ]Subprocessing [......    ]Subprocessing [......    ]2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing [......    ]Subprocessing->PP (2), PR (1) [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing->PP (2), PR (1) [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing->PP (2), PR (1) [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing->PR (1) [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing [......    ]Subprocessing->QS (11) [......    ]Subprocessing [......    ]Subprocessing->QS (11) [......    ]Subprocessing [......    ]Subprocessing->QS (11) [......    ]Subprocessing [......    ]Subprocessing->QS (11) [......    ]Subprocessing [......    ]Subprocessing->QS (11) [......    ]Subprocessing->PR (1) [......    ]Subprocessing->PR (1) [......    ]Subprocessing [......    ]Subprocessing->QS (21) [......    ]Subprocessing [......    ]Subprocessing->QS (21) [......    ]Subprocessing [......    ]2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+Subprocessing->QS (21) [......    ]Subprocessing [........  ]Subprocessing [.....2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+...  ]Subprocessing [........  ]Subprocessing->SUPPCE (1) [........  ]Subprocessing [........  ]Subprocessing [........  ]Subprocessing [........  ]Subprocessing [........  ]Subprocessing [........  ]2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Beginning validation of dataset
+2026-12-27 07:37:23 [pool-2-thread-1] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+Subprocessing [...........]Subprocessing->TS (10) [...........]2026-12-27 07:37:23 [pool-2-thread-2] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (10) [...........]Subprocessing [...........]Subprocessing->TS (10) [...........]Subprocessing [...........]Subprocessing->TS (10) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (20) [...........]Subprocessing [...........]Subprocessing->TS (20) [...........]Subprocessing [...........]Subprocessing->TS (20) [...........]Subprocessing [...........]Subprocessing->TS (20) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (20) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (20) [...........]Subprocessing [...........]Subprocessing->TS (20) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (30) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->QS (21) [...........]Subprocessing->QS (21) [...........]Subprocessing [...........]Subprocessing->QS (11) [...........]Subprocessing [...........]Subprocessing->TS (30) [...........]Subprocessing [...........]Subprocessing->TS (30) [...........]Subprocessing [...........]Subprocessing->TS (30) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (30) [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [........2026-12-27 07:37:23 [pool-2-thread-3] INFO  n.p.validator.engine.BlockValidator - Finished validation of dataset
+...]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (20) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing [...........]2026-12-27 07:37:23 [ForkJoinPool.commonPool-worker-9] INFO  n.p.validator.engine.BlockValidator - Finished validation tasks
+Subprocessing->PP (2), PR (1) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (50) [...........]Subprocessing->TS (30) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing [...........]Subprocessing [...........]Subprocessing->TS (40) [...........]Subprocessing->TS (40) [...........]Subprocessing->TS (40) [...........]Generating Report->ABC001SDTMfinal.xlsx [...........]2026-12-27 07:37:26 [main] INFO  net.bootstrap.api.iq.data.IQData - Start IQ check ...
+2026-12-27 07:37:31 [main] INFO  n.p.oce.services.ExcelService - Open report 'C:\Users\14374\AppData\Local\Temp\ig34-e1f29972adf7454c94dd87e378fc5515\sim135\ABC001SDTMfinal.xlsx' for read and analysis
+2026-12-27 07:37:31 [main] INFO  n.p.oce.events.CommandLineReporter - Validation: Process completed.
+SLF4J: A number (1) of logging calls during the initialization phase have been intercepted and are
+SLF4J: now being replayed. These are subject to the filtering rules of the underlying logging system.
+SLF4J: See also https://www.slf4j.org/codes.html#replay

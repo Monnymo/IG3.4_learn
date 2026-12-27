@@ -17,7 +17,7 @@
 16,EX,EXDOSFRM,Dose Form,Char,60,(FRM),Variable Qualifier,Exp,Protocol / CRF,Standard,"剂型（如 ""TABLET""、""LOTION""、""TABLET, EXTENDED RELEASE""、""SOLUTION""）。"
 17,EX,EXDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,Protocol / CRF,Standard,"给药频次（如 ""Q2H""、""QD""、""BID""、""ONCE""、""CONTINUOUS""）。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。"
 18,EX,EXDOSRGM,Intended Dose Regimen,Char,200,,Record Qualifier,Perm,Protocol / CRF,Standard,"计划给药方案文本描述（如 ""TWO WEEKS ON, TWO WEEKS OFF""）。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。"
-19,EX,EXROUTE,Route of Administration,Char,60,(ROUTE),Variable Qualifier,Perm,Protocol / CRF,Standard,"给药途径（如 ""ORAL""、""INTRAVENOUS""、""SUBCUTANEOUS""）。SDTMIG v3.4 Final PDF p.104 规范表标为 Variable Qualifier。"
+19,EX,EXROUTE,Route of Administration,Char,60,(ROUTE),Record Qualifier,Perm,Protocol / CRF,Standard,"给药途径（如 ""ORAL""、""INTRAVENOUS""、""SUBCUTANEOUS""）。注：SDTMIG v3.4 原排印版 PDF p.104 误印为 Variable Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。"
 20,EX,EXLOT,Lot Number,Char,40,,Record Qualifier,Perm,CRF / Assigned,Standard,干预产品批号。
 21,EX,EXLOC,Location of Dose Administration,Char,60,(LOC),Record Qualifier,Perm,CRF,Standard,"给药解剖部位（如 ""ARM""、""LIP""、""ABDOMEN""）。"
 22,EX,EXLAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Standard,"解剖部位侧别限定（如 ""LEFT""、""RIGHT""）。多部位注射见 IG §4.2.8.3。"
@@ -26,8 +26,8 @@
 25,EX,EXADJ,Reason for Dose Adjustment,Char,200,*,Record Qualifier,Perm,CRF,Standard,"剂量调整原因（注意 EX 原表 CT 列为 *，而 ECADJ 列为空）。如 ""Reduced due to toxicity""、""Injection site reaction""。"
 26,EX,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,暴露开始所在 Element 在 Arm 中的计划顺序（整数）。
 27,EX,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"暴露记录所属试验阶段（如 ""RUN-IN""、""TREATMENT""），须与 TA/SE 一致。"
-28,EX,EXSTDTC,Start Date/Time of Treatment,Char,20,ISO 8601 datetime or interval,Timing,Exp,Derived / CRF,Standard,EXTRT 与 EXDOSE 给药开始日期时间；DM.RFXSTDTC 固定取 MIN(EXSTDTC)。
-29,EX,EXENDTC,End Date/Time of Treatment,Char,20,ISO 8601 datetime or interval,Timing,Exp,Derived / CRF,Standard,给药结束日期时间。时点给药（口服片、预充注射器）仅收集一个时间时，必须将 EXSTDTC 复制至 EXENDTC（Assumption 4b）。
+28,EX,EXSTDTC,Start Date/Time of Treatment,Char,40,ISO 8601 datetime or interval,Timing,Exp,Derived / CRF,Standard,EXTRT 与 EXDOSE 给药开始日期时间；DM.RFXSTDTC 固定取 MIN(EXSTDTC)。
+29,EX,EXENDTC,End Date/Time of Treatment,Char,40,ISO 8601 datetime or interval,Timing,Exp,Derived / CRF,Standard,给药结束日期时间。时点给药（口服片、预充注射器）仅收集一个时间时，必须将 EXSTDTC 复制至 EXENDTC（Assumption 4b）。
 30,EX,EXSTDY,Study Day of Start of Treatment,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的开始研究日（无第 0 天；部分日期不计算）。
 31,EX,EXENDY,Study Day of End of Treatment,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的结束研究日（无第 0 天；部分日期不计算）。
 32,EX,EXDUR,Duration of Treatment,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,仅当 CRF 直接收集持续时间时填入；不得由 EXSTDTC/EXENDTC 推算。
@@ -35,7 +35,7 @@
 34,EX,EXTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,EXTPT 的数值排序版。
 35,EX,EXELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"相对参照时点 EXTPTREF 的计划经过时间（非钟点时间，如 ""-PT30M""）。"
 36,EX,EXTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"参照时点名称（如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""、""STD BREAKFAST""）。"
-37,EX,EXRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,EXTPTREF 对应的具体参照日期时间。
+37,EX,EXRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,EXTPTREF 对应的具体参照日期时间。
 25.1,EX,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Assigned,Additional (Assumption 4a),仅当整个恒定剂量区间完全落在一次临床访视内（如院内注射）时允许追加；在家服药严禁使用。插入于 EXADJ 后、EPOCH 前。
 25.2,EX,VISIT,Visit Name,Char,40,*,Timing,Perm,CRF / Assigned,Additional (Assumption 4a),临床访视名称；使用条件同 VISITNUM。
 25.3,EX,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Additional (Assumption 4a),计划访视研究日；使用条件同 VISITNUM。

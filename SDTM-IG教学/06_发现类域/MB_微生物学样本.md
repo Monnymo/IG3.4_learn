@@ -132,7 +132,7 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 | 22 | `MBSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | 未做或无结果时填 `"NOT DONE"`；有结果必须为空。 |
 | 23 | `MBREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MBSTAT="NOT DONE"` 配套。例：`BROKEN EQUIPMENT`、`SUBJECT REFUSED`。 |
 | 24 | `MBNAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 出结果的实验室/供应商名称或编号。 |
-| 25 | `MBLOINC` | LOINC Code | Char | — | Synonym Qualifier | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。 |
+| 25 | `MBLOINC` | LOINC Code | Char | — | **Record Qualifier** | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Synonym Qualifier` 更正为 **`Record Qualifier`**。） |
 | 26 | `MBSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型。例：`SPUTUM`、`BLOOD`、`PUS`、`FLUID`。 |
 | 27 | `MBSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本状态（自由或标准文本）。例：`CONTAMINATED`、`CONCENTRATED`。 |
 | 28 | `MBLOC` | Specimen Collection Location | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 采样解剖部位。例：`LUNG`、`SKIN`、`STOMACH`。 |
@@ -161,7 +161,7 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 | Variable Name | 官方 Variable Label | Type | CT / Format | Role | Core | 出现案例与用途 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `SPDEVID` | Sponsor Device Identifier | Char | — | Identifier | Perm | **Ex3 Row 3**：关联 [[DI_器械标识]] 域（`ABC765` = `HAIN GENOTYPE MTBDRplus`）。 |
-| `MBRSLSCL` | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | **Ex2/Ex3/Ex4**：标注结果量表（例示值 `Ord`、`Nom`、`Qn`；写正式数据时须核对当期 `(RSLSCLRS)` 提交值）。 |
+| `MBRSLSCL`（原例表头历史拼法；实施推荐 **`MBRESSCL`**） | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | **Ex2/Ex3/Ex4**：标注结果量表（例示值 `Ord`、`Nom`、`Qn`；写正式数据时须核对当期 `(RSLSCLRS)` 提交值）。IG 3.4 原例表头印作 `MBRSLSCL`，按 SDTM v2.0 词干 `--RESSCL` 编写实施示例时请使用 **`MBRESSCL`**（交叉模型判断，非官方已公布勘误）。 |
 | `MBENDTC` | End Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | **Ex4**：表示 8 小时过夜混合痰等时段性样本的**采集结束时间**（`MBDTC` 为采集开始时间）。 |
 
 > ¹ 表注说明：`*` 表示可能受控术语约束；`(CODELIST)` 为 CDISC/NCI 官方代码表；`ISO 8601 ...` 为日期时间/时段格式。
@@ -261,9 +261,11 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 
 受试者 `ABC-001-001` 在 3 次访视留痰（`SP01`–`SP03`，采集事件见 `BE`），演示革兰染色检测+半定量与培养菌株随访清除（至 `NO GROWTH`）。
 
+> **样本关联核查**　原例 pp.258–259 中，`SP03` 在 MB 培养为 `NO GROWTH`，MS 第 9–10 行却列有该样本的肺炎克雷伯菌药敏。保留原例供对照，实际建库须复核样本号和菌株来源。
+
 **`mb.xpt`**（关键列，均 `MBLOC=LUNG`）：
 
-| MBSEQ | MBREFID | MBTESTCD | MBTEST | MBTSTDTL | MBORRES | MBRSLSCL | MBSTRESC | MBMETHOD | VISITNUM | MBDTC |
+| MBSEQ | MBREFID | MBTESTCD | MBTEST | MBTSTDTL | MBORRES | MBRSLSCL¹ | MBSTRESC | MBMETHOD | VISITNUM | MBDTC |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- |
 | 1 | `SP01` | `GMNCOC` | Gram Negative Cocci | `DETECTION` | `PRESENT` | `Ord` | `PRESENT` | `GRAM STAIN` | 1 | `2005-06-19T08:00` |
 | 2 | `SP01` | `GMNCOC` | Gram Negative Cocci | `CELL COUNT` | `2+` | `Ord` | `FEW` | `GRAM STAIN` | 1 | `2005-06-19T08:00` |
@@ -274,6 +276,8 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 | 7 | `SP02` | `MCORGIDN` | Microbial Organism Identification | | `KLEBSIELLA PNEUMONIAE` | `Nom` | `KLEBSIELLA PNEUMONIAE` | `MICROBIAL CULTURE, SOLID` | 2 | `2005-06-26T08:00` |
 | 8 | `SP03` | `MCORGIDN` | Microbial Organism Identification | | `NO GROWTH` | `Nom` | `NO GROWTH` | `MICROBIAL CULTURE, SOLID` | 3 | `2005-07-06T08:00` |
 
+*¹ 例表注：Ex2–Ex4 原文表头印作 `MBRSLSCL`（历史拼法），实施示例推荐按 SDTM v2.0 词干 `--RESSCL` 命名为 `MBRESSCL`（Role = `Record Qualifier`，词表 `(RSLSCLRS)`）。*
+
 *要点*：`2+` 在 `MBSTRESC` 标准化解码为 `FEW`，所用量表记录在 `SUPPMB`（`QNAM=MBQSCAL`）。配套 MS 药敏见 [[MS_微生物药敏]] Example 2。
 
 ### Example 3：结核全链路（`BE` + `BS` + `RELSPEC` + `MB` + `MS` + `DI` + `RELREC`）〔p.259–263〕
@@ -282,7 +286,7 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 
 **`mb.xpt`**（受试者 `ABC-01-101`，`MBLOC=STOMACH`，`VISITNUM=1`，`MBDTC=2011-01-17T06:00`）：
 
-| MBSEQ | SPDEVID | MBGRPID | MBLNKGRP | MBREFID | MBTESTCD | MBTSTDTL | MBORRES | MBORRESU | MBRSLSCL | MBSTRESC | MBSTRESN | MBSTRESU | MBSPCCND | MBMETHOD |
+| MBSEQ | SPDEVID | MBGRPID | MBLNKGRP | MBREFID | MBTESTCD | MBTSTDTL | MBORRES | MBORRESU | MBRSLSCL¹ | MBSTRESC | MBSTRESN | MBSTRESU | MBSPCCND | MBMETHOD |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- |
 | 1 | | `1` | | `100.1` | `AFB` | `DETECTION` | `PRESENT` | | `Ord` | `PRESENT` | | | `CONCENTRATED` | `ZIEHL NEELSEN ACID FAST STAIN` |
 | 2 | | `1` | | `100.1` | `AFB` | `CELL COUNT` | `3+` | | `Ord` | `3+` | | | `CONCENTRATED` | `ZIEHL NEELSEN ACID FAST STAIN` |
@@ -300,7 +304,7 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 
 演示两个特殊场景：① 培养受污染但申办方决定仍上报时，用 `SUPPMB.MBCNMIND = Y` 标注；② 过夜 8 小时混合痰用 `MBDTC`（开始）+ `MBENDTC`（结束）（注：已修正原文表头 `MBGPRID`/`MBTRESN` 笔误）。
 
-| MBSEQ | MBREFID | MBGRPID | MBTESTCD | MBTSTDTL | MBORRES | MBORRESU | MBRSLSCL | MBSTRESC | MBSTRESN | MBSTRESU | MBSPEC | MBLOC | MBDTC | MBENDTC |
+| MBSEQ | MBREFID | MBGRPID | MBTESTCD | MBTSTDTL | MBORRES | MBORRESU | MBRSLSCL¹ | MBSTRESC | MBSTRESN | MBSTRESU | MBSPEC | MBLOC | MBDTC | MBENDTC |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- | --- |
 | 1 | `600` | `1` | `MTB` | `DETECTION` | `PRESENT` | | `Ord` | `PRESENT` | | | `SPUTUM` | `LUNG` | `2011-03-01T22:00` | `2011-03-02T06:00` |
 | 2 | `600` | `1` | `MTB` | `COLONY COUNT` | `87` | `CFU/mL` | `Qn` | `87` | 87 | `CFU/mL` | `SPUTUM` | `LUNG` | `2011-03-01T22:00` | `2011-03-02T06:00` |
@@ -314,7 +318,7 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 | 工作表 | 必检项 |
 | --- | --- |
 | **`Datasets`** | `MB` / `Microbiology Specimen` / `FINDINGS` / `Tabulation` / 结构与 Key 对齐 Section 6.3.5.7.1。 |
-| **`Variables`** | 严格按 47 列顺序（`MBTSTDTL` Role = `Variable Qualifier`，CT = `(MBFTSDTL)`；`MBMETHOD` 与 `MBDTC` 为 `Exp`；**严禁出现 `NHOID`**）。按需追加 `SPDEVID`/`MBRSLSCL`/`MBENDTC`。 |
+| **`Variables`** | 严格按 47 列顺序（`MBTSTDTL` Role = `Variable Qualifier`，CT = `(MBFTSDTL)`；`MBMETHOD` 与 `MBDTC` 为 `Exp`；`MBLOINC` Role = `Record Qualifier`（勘误）；**严禁出现 `NHOID`**，而 `--MODIFY`/`--FAST` 等属于“通常不用”而非禁止）。研究未包含 `Exp` 项时保留空列并说明，`Perm` 依研究包含情况决定；按需追加 `SPDEVID`/`MBRESSCL`（原例表头印作 `MBRSLSCL`）/`MBENDTC`（须服从域假设）。 |
 | **`Methods`** | 写明目标/非目标 `MBTESTCD` 映射表、稀释倍数回算 `MBSTRESN` 规则、`MBGRPID` 编组键、与 `BE`/`MS` 的关联键（`MBREFID`、`MBLNKID`/`MBLNKGRP`）、`MBLOBXFL` 分组键、`MBDY` 公式。 |
 | **`CodeLists`** | 锁定 `(MBTESTCD)`、`(MBTEST)`、`(MBFTSDTL)`、`Microorganism (C85491)`、`(UNIT)`、`(SPECTYPE)`、`(METHOD)` 等版本；特别说明 `C85491` 用于非目标鉴定 `MBORRES`。 |
 | **`ValueLevel`** | 对 `MBTESTCD` / `MBTSTDTL` 分离定量（如 `COLONY COUNT`/`VIRAL LOAD`）与定性（`DETECTION`）的结果类型、单位和长度。 |
@@ -322,46 +326,63 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 ### 8.2 SAS 派生核心模板
 
 ```sas
-/* 1. MB 结果标准化：严格区分数值、带符号字符（<10）与定性结果 */
-length mbstresc $200 mbstresu $40 mbstat $8;
-if not missing(mborres) then do;
-    mbstat = "";
-    mbstresc = strip(upcase(mborres));
-    /* 半定量/同义词标准化示例 */
-    if mbtestcd = "GMNCOC" and mbtstdtl = "CELL COUNT" then do;
-        if mbstresc in ("+3 MODERATE", "MOD", "MODERATE") then mbstresc = "MODERATE";
-        else if mbstresc in ("2+", "+2 FEW", "FEW") then mbstresc = "FEW";
-    end;
-    /* 稀释倍数回算示例（若存在稀释因子变量 dil_factor 如 0.01） */
-    if not missing(input(mbstresc, ?? best.)) and indexc(mbstresc, "<>=") = 0 then do;
-        if not missing(dil_factor) and dil_factor > 0 then do;
-            mbstresn = input(mbstresc, best.) / dil_factor;
-            mbstresc = strip(put(mbstresn, best.));
-            mbstresu = "CFU/mL";
+data mb_pre;
+    length mbstresc $200 mbstresu $40 mbstat $8 mbreasnd $200;
+    set raw_mb;
+    call missing(mbdy);
+    /* 1. MB 结果标准化：严格区分数值、带符号字符（<10）与定性结果 */
+    if not missing(mborres) then do;
+        mbstat = "";
+        mbreasnd = "";
+        mbstresc = strip(upcase(mborres));
+        /* 半定量/同义词标准化示例 */
+        if mbtestcd = "GMNCOC" and mbtstdtl = "CELL COUNT" then do;
+            if mbstresc in ("+3 MODERATE", "MOD", "MODERATE") then mbstresc = "MODERATE";
+            else if mbstresc in ("2+", "+2 FEW", "FEW") then mbstresc = "FEW";
+        end;
+        /* 稀释倍数回算示例（若存在稀释因子变量 dil_factor 如 0.01） */
+        if not missing(input(mbstresc, ?? best.)) and indexc(mbstresc, "<>=") = 0 then do;
+            if not missing(dil_factor) and dil_factor > 0 then do;
+                mbstresn = input(mbstresc, best.) / dil_factor;
+                mbstresc = strip(put(mbstresn, best.));
+                mbstresu = "CFU/mL";
+            end;
+            else do;
+                mbstresn = input(mbstresc, best.);
+                mbstresu = mborresu;
+            end;
+        end;
+        else if indexc(mbstresc, "<>=") > 0 then do;
+            /* 如 <10 CFU/mL：保留字符结果中的比较符和适用单位，不编造数值标准结果 */
+            call missing(mbstresn);
+            mbstresu = mborresu;
         end;
         else do;
-            mbstresn = input(mbstresc, best.);
-            mbstresu = mborresu;
+            call missing(mbstresn);
+            mbstresu = "";
         end;
     end;
     else do;
-        call missing(mbstresn);
-        mbstresu = "";
+        /* 仅在有明确未做证据（上游已标 NOT DONE 或未做标志 _not_done=1）时写入 MBSTAT="NOT DONE"，
+           不因结果为空自动补建未做记录；已有明确原因才填 MBREASND */
+        if upcase(strip(mbstat)) = "NOT DONE" or _not_done = 1 then do;
+            mbstat = "NOT DONE";
+            call missing(mborresu, mbstresc, mbstresn, mbstresu);
+        end;
+        else do;
+            call missing(mbstat, mbreasnd, mbstresc, mbstresn, mbstresu);
+        end;
     end;
-end;
-else do;
-    /* 未做/无结果时必须与 MBSTAT/MBREASND 配套 */
-    if missing(mbstat) then mbstat = "NOT DONE";
-    call missing(mborresu, mbstresc, mbstresn, mbstresu);
-end;
 
-/* 2. MBDY 计算（无第 0 天，部分日期留空） */
-if lengthn(strip(mbdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _mbdt = input(substr(mbdtc, 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(rfstdtc, 1, 10), ?? yymmdd10.);
-    if not missing(_mbdt) and not missing(_rfdt) then
-        mbdy = _mbdt - _rfdt + (_mbdt >= _rfdt);
-end;
+    /* 2. MBDY 计算（无第 0 天，部分日期留空） */
+    if index(strip(mbdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(mbdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _mbdt = input(substr(strip(mbdtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+        if not missing(_mbdt) and not missing(_rfdt) then
+            mbdy = _mbdt - _rfdt + (_mbdt >= _rfdt);
+    end;
+    drop _mbdt _rfdt;
+run;
 
 /* 3. 排序与生成 MBSEQ（保证受试者内唯一） */
 proc sort data=mb_pre;
@@ -413,11 +434,11 @@ run;
 
 | P21 提示方向（参考 ID） | 常见原因 | 处理与 cSDRG 说明模板 |
 | --- | --- | --- |
-| `SD0002` / `SD0057`（不在规范表中的变量） | 添加了 `NHOID`（真错）；或添加了 `SPDEVID`/`MBRSLSCL`/`MBENDTC`（合法追加） | `NHOID` **必删**；若使用 Ex2–Ex4 示范的 SDTM v2.0 合法变量（如 `MBRSLSCL`、`SPDEVID`、`MBENDTC`），在 cSDRG 说明：*"Per SDTMIG v3.4 Section 6.3.5.7.3 Examples, [SPDEVID/MBRSLSCL/MBENDTC] was included from the SDTM v2.0 Findings class."* |
+| `SD0002` / `SD0057`（不在规范表中的变量） | 添加了 `NHOID`（真错）；或添加了 `SPDEVID`/`MBRESSCL`（原例表头印作 `MBRSLSCL`）/`MBENDTC`（合法追加） | `NHOID` **必删**；若使用 Ex2–Ex4 示范的 Findings 类变量（如 `MBRESSCL`、`SPDEVID`、`MBENDTC`），在 cSDRG 说明：*"Per SDTMIG v3.4 Section 6.3.5.7.3 Examples and SDTM v2.0 Findings class, [SPDEVID/MBRESSCL/MBENDTC] was included."*（注：原例表头印作 `MBRSLSCL`，实施推荐 `MBRESSCL`。） |
 | `SD0063`（Role/Label/Core 不符） | `MBTSTDTL` Role 错写或 `MBMETHOD` Core 错写 | 对照第 3.2 节逐字修正 |
-| `CT2001` / `CT2002`（术语不在代码表） | `MBORRES` 非目标鉴定菌名不在 `C85491`，或 `(MBFTSDTL)` 拼写偏差 | 优先映射到 `C85491` / `(MBFTSDTL)`；若为可扩展词表新增合理微生物名，核查 CT 版本并在 cSDRG 说明 |
+| `CT2002`（可扩展码表术语检查：`C85491`/`(MBFTSDTL)`；具体规则号与级别以目标 P21 规则库为准） | `MBORRES` 非目标鉴定菌名不在 `C85491`，或 `(MBFTSDTL)` 拼写偏差 | 优先映射到 `C85491` / `(MBFTSDTL)`；若为可扩展词表新增合理微生物名，核查 CT 版本并在 cSDRG 说明 |
 | `SD1077`（`MBSTAT` 与结果矛盾） | `NOT DONE` 记录存在非空结果 | **真错，必改** |
-| `SD0083` / `RELREC` 悬空引用 | `MBLNKID`/`MBREFID` 在目标域找不到 | 核查 `MB`/`MS`/`BE`/`RELREC` 键一致性 |
+| `RELREC` 引用完整性检查点（悬空引用；具体规则号以目标 P21 规则库为准） | `MBLNKID`/`MBREFID` 在目标域找不到 | 核查 `MB`/`MS`/`BE`/`RELREC` 键一致性 |
 
 ---
 
@@ -475,7 +496,7 @@ run;
 > `MBGRPID`（Perm）只用于**本域内**把同一菌的鉴定记录与菌落/定量特征记录编成一组（Assumption 1.c.iii）。自 SDTMIG v3.3 起不再用 `--GRPID` 跨域关联；跨表连 `MS` 应使用 `--REFID` 或 `MBLNKID`/`MSLNKGRP` 配合 [[RELREC_记录关系]]。
 
 > [!question]- 题 7：官方案例 Ex4 中出现的 `MBENDTC` 表示培养结束日期吗？它是否在 47 变量规范表中？
-> **不是培养结束日期**，而是过夜 8 小时混合痰等**时段性样本的采集结束时间**（`MBDTC` 为采集开始时间）。`MBENDTC` **不在** MB 47 变量规范表中，属于来自 SDTM v2.0 Findings 类的可选追加变量（类似还有 `SPDEVID` 与 `MBRSLSCL`）。
+> **不是培养结束日期**，而是过夜 8 小时混合痰等**时段性样本的采集结束时间**（`MBDTC` 为采集开始时间）。`MBENDTC` **不在** MB 47 变量规范表中，属于来自 SDTM v2.0 Findings 类的可选追加变量（类似还有 `SPDEVID` 与模型变量 `MBRESSCL`；原例表头印作 `MBRSLSCL`）。
 
 ---
 

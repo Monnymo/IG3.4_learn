@@ -66,7 +66,7 @@ SDTM 通用观察类的标准变量无法覆盖临床试验收集的所有信息
 
 所有关系结构都基于标准标识键 `STUDYID`、`DOMAIN`/`RDOMAIN`、`USUBJID`，记录级定位依赖 `IDVAR` 与 `IDVARVAL`。常见用作 `IDVAR` 的变量有：
 
-- **`--SEQ`**：同一 `USUBJID` 在某域内的唯一记录序号（除 `DM` 外所有域均为 Required）。**仅适用于记录级关联，不可用于 Section 8.3 数据集级关系。**
+- **`--SEQ`**：同一 `USUBJID` 在某域内的唯一记录序号（**注意专域例外**：`DM` 无 `DMSEQ`；`SV` 标准规范表无 `SVSEQ`、§5.5 假设 14 允许按需追加；`TSSEQ` 仅保证同一 `TSPARMCD` 内唯一；`RELREC` 无通用 `--SEQ`）。**仅适用于记录级关联，不可用于 Section 8.3 数据集级关系。**
 - **`--REFID`**：申办方定义或外部系统标识（如实验室样本条码、ECG 编号），在所有通用观察类域均为 Permissible。
 - **`--GRPID`**：同一 `USUBJID` 在某域内的分组标识（详见第 2 节）。
 
@@ -127,12 +127,15 @@ SDTM 通用观察类的标准变量无法覆盖临床试验收集的所有信息
   2. **`ONE` 与 `MANY`**：父子层级关系（最常用）。
   3. **`MANY` 与 `MANY`**：罕见且难于合并，常提示并非用于标准 merge/join（如 `PP` 与 `PC`）。
 
-**IG 示例：`TU`（`ONE`）→ `TR`（`MANY`）（PDF p.431）**：
+**IG §8.3.1 历史示例：`TU`（`ONE`）→ `TR`（`MANY`）（PDF p.431）**：
 
 | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | RELTYPE | RELID |
 |---|---|---|---|---|---|---|
 | EFC1234 | TU | | `TULNKID` | | `ONE` | 1 |
 | EFC1234 | TR | | `TRLNKID` | | `MANY` | 1 |
+
+> [!note] §1.5 勘误与肿瘤专域说明
+> CDISC 官方勘误已将 §1.5 通用说明中 `RELTYPE = MANY` 侧更正为 `--LNKGRP`（而非 `--LNKID`），并说明 v3.4 部分历史示例尚未系统同步。但在肿瘤专域（TR Assumptions 1–2，p.352）中，`TULNKID` ↔ `TRLNKID` 用于标识同一病灶，而 `TRLNKGRP` 专门用于将测量组链接到 `RS.RSLNKGRP`；因此**切勿**将 `TU-TR` 的 `TRLNKID` 机械替换为 `TRLNKGRP`。
 
 详见 [[RELREC_记录关系]]。
 
@@ -160,7 +163,7 @@ SDTM **禁止在标准域中私自新增列**。所有非标准变量（NSV）�
 | 6 | `QNAM` | Qualifier Variable Name | Char | `*` | **Topic** | **Req** | 补充变量短名：**≤8 字符**，不能数字开头，仅限字母/数字/下划线 |
 | 7 | `QLABEL` | Qualifier Variable Label | Char | — | **Synonym Qualifier** | **Req** | 补充变量标签：**≤40 字符** |
 | 8 | `QVAL` | Data Value | Char | — | **Result Qualifier** | **Req** | 取值；**严禁为空**（转置产生的空值行必须在提交前删除） |
-| 9 | `QORIG` | Origin | Char | — | **Record Qualifier** | **Req** | 来源，如 `CRF`、`Assigned`、`Derived`（见 IG 4.1.8） |
+| 9 | `QORIG` | Origin | Char | — | **Record Qualifier** | **Req** | 来源。配合 Define-XML 2.1 时对齐 Origin Type（`Collected`、`Derived`、`Assigned`、`Protocol`）；旧例 `CRF`/`eDT` 采集值应解释为 `Collected` |
 | 10 | `QEVAL` | Evaluator | Char | `(EVAL)` | **Record Qualifier** | **Exp** | 评价者角色；**客观采集/派生数据必须为空**，仅主观归因填写（如 `SPONSOR`、`ADJUDICATION COMMITTEE`） |
 
 ### 4.2 关键建模规则与示例
@@ -176,7 +179,9 @@ SDTM **禁止在标准域中私自新增列**。所有非标准变量（NSV）�
 | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG | QEVAL |
 |---|---|---|---|---|---|---|---|---|---|
 | 1996001 | AE | 99-401 | `AESEQ` | `1` | `AESOSP` | Other Medically Important SAE | Spontaneous Abortion | CRF | |
-| 1996001 | AE | 99-401 | `AESEQ` | `1` | `AETRTEM` | Treatment Emergent Flag | N | Derived | SPONSOR |
+| 1996001 | AE | 99-401 | `AESEQ` | `1` | `AETRTEM` | Treatment Emergent Flag | N | Derived | |
+
+> 注：Row 1 保留 PDF 原示例历史写法（配合 Define-XML 2.1 时 `CRF` 对应 `Collected`）；Row 2 的 `QEVAL` 在原排印版中曾印为 `SPONSOR`，**已按 CDISC SDTMIG v3.4 Official Errata 更正为空（null）**。
 
 **IG 示例 2：`SUPPQS`（`IDVAR = QSCAT`，PDF p.434）**
 
@@ -208,7 +213,7 @@ SDTM **禁止在标准域中私自新增列**。所有非标准变量（NSV）�
 | 关联层级 | 典型来源 | `RDOMAIN` | `IDVAR` | `IDVARVAL` |
 |---|---|---|---|---|
 | 1. 仅关联受试者整体 | 独立的通用评论日志页（Log-style CRF） | 空 | 空 | 空 |
-| 2. 关联受试者某整个域 | “AE 页面总体备注” | 父域 2 字符缩写（拆分域的 `SUPP--` 仍必须填 2 字符域代码，如 `QS`、`FA`，见 IG 4.1.7 Rule 7） | 空 | 空 |
+| 2. 关联受试者某整个域 | “AE 页面总体备注” | `CO.RDOMAIN` 填被评论域的两字符代码，如 `AE`。若数据集拆分，仍填域代码，如 `QS` | 空 | 空 |
 | 3. 关联特定记录或记录组 | 某条 AE 或某组联合用药的备注 | 父域代码（如 `CM`） | 如 `AESEQ` / `CMGRPID` | 如 `5` / `COMBO1` |
 
 - **补充定位手段**：无法仅靠上述键表达时，可用 `COREF` 填写 CRF 页码或模块名，并可按 Section 5.1 Assumption 5 添加 Timing 变量（如 `VISITNUM`、`VISIT`）。
@@ -265,7 +270,7 @@ SDTM **禁止在标准域中私自新增列**。所有非标准变量（NSV）�
 | 2 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Exp** | 与 `POOLID` **二选一互斥**；若研究不用 `POOLID` 则每行必填 |
 | 3 | `POOLID` | Pool Identifier | Char | — | Identifier | **Perm** | 池标识；填写则 `USUBJID` 必须为空且必须提交 `POOLDEF` |
 | 4 | `RSUBJID` | Related Subject or Pool Identifier | Char | — | Identifier | **Req** | 关联受试者的 `USUBJID`（须在 `DM` 中存在）或池的 `POOLID` |
-| 5 | `SREL` | Subject Relationship | Char | `(RELSUB)` | Record Qualifier | **Req** | 从 `USUBJID`/`POOLID` **视角**看 `RSUBJID` 的关系 |
+| 5 | `SREL` | Subject Relationship | Char | `(RELSUB)` | Record Qualifier | **Req** | `USUBJID`/`POOLID` 相对于 `RSUBJID` 的身份。母亲在左、孩子在右时填 `MOTHER, BIOLOGICAL` |
 
 ### 7.2 关键 Assumptions 与双向成对铁律（PDF p.438–439）
 

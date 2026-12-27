@@ -5,7 +5,7 @@
 4,EG,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,申办方定义的设备标识。
 5,EG,EGSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号，可为任意有效数字。
 6,EG,EGGRPID,Group ID,Char,20,,Identifier,Perm,Derived / Assigned,Standard,用于将同一份心电图/同一组相关记录串起来（如 Ex2 双评阅者对比）。
-7,EG,EGREFID,ECG Reference ID,Char,40,,Identifier,Perm,Vendor / Assigned,Standard,"心电图唯一追踪标识（如 UUID、""334PT89""）；聚合结果推荐必填以关联仓库波形。逐搏结果可空。"
+7,EG,EGREFID,ECG Reference ID,Char,40,,Identifier,Perm,Vendor / Assigned,Standard,"心电图唯一追踪标识（如 UUID、""334PT89""）；Core 为 Perm。按 EG 假设 3，非逐搏及聚合结果预期为每份独立心电图提供标识以关联仓库波形。逐搏结果可空。"
 8,EG,EGSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义参考号，如 CRF 心电图页行号。
 9,EG,EGBEATNO,ECG Beat Number,Num,8,,Identifier,Perm,Vendor / Assigned,Standard,v3.4 Role 升级：由 Variable Qualifier 改为 Identifier（对齐 SDTM v2.0）。逐搏数据标识第几个心搏。
 10,EG,EGTESTCD,ECG Test or Examination Short Name,Char,8,(EGTESTCD)(HETESTCD),Topic,Req,Vendor / CRF,Standard,心电图项目短名（≤8 字符）。两套代码表：常规 10 秒用 (EGTESTCD) C71153，Holter 用 (HETESTCD) C120523。
@@ -14,10 +14,10 @@
 13,EG,EGSCAT,Subcategory for ECG,Char,40,*,Grouping Qualifier,Perm,Assigned / Vendor,Standard,对 EGCAT 的进一步细分。
 14,EG,EGPOS,ECG Position of Subject,Char,40,(POSITION),Record Qualifier,Perm,CRF / Vendor,Standard,"检查时体位（C71148）；常见 ""SUPINE""、""STANDING""、""SITTING""。"
 15,EG,EGORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / CRF,Standard,"原始结果（字符型），如 ""62""、""0.151"" 或 ""ATRIAL FIBRILLATION""。申办方派生记录可空。"
-16,EG,EGORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,"EGORRES 的原始单位（C71620）；如 ""sec""、""msec""、""beats/min""。注意 EG 中 Core 为 Perm。"
+16,EG,EGORRESU,Original Units,Char,20,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,"EGORRES 的原始单位（C71620）；按两版参考 CT 应使用 ""s""、""ms""、""beats/min""（原 PDF 部分历史示例曾印 ""sec""/""msec""）。注意 EG 中 Core 为 Perm。"
 17,EG,EGSTRESC,Character Result/Finding in Std Format,Char,200,(EGSTRESC)(HESTRESC)(NORMABNM),Result Qualifier,Exp,Derived / Vendor,Standard,标准化字符结果。三套代码表：常规异常 (EGSTRESC) C71150、Holter 异常 (HESTRESC) C120522、通用/整体解释 (NORMABNM) C101834。
 18,EG,EGSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,数值型结果的标准单位数值版（从 EGSTRESC 转换）。注意 EG 中 Core 为 Perm。
-19,EG,EGSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,"标准单位（C71620），如间期统一为 ""msec""。注意 EG 中 Core 为 Perm。"
+19,EG,EGSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,"标准单位（C71620），如间期统一为 ""ms""（原 PDF 部分历史示例曾印 ""msec""，0.15 s 换算为 150 ms）。注意 EG 中 Core 为 Perm。"
 20,EG,EGSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,"表示未做或某项未测得；仅填 ""NOT DONE"" 或空。EGORRES 有值时必须为空。"
 21,EG,EGREASND,Reason ECG Not Done,Char,200,,Record Qualifier,Perm,CRF / Vendor,Standard,未做原因；与 EGSTAT='NOT DONE' 配套，如 BROKEN EQUIPMENT、SUBJECT REFUSED。
 22,EG,EGXFN,ECG External File Path,Char,200,,Record Qualifier,Perm,Vendor / Assigned,Standard,外部心电波形文件的文件名与路径（如 XML/SCP-ECG 波形文件）。
@@ -36,13 +36,13 @@
 35,EG,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 36,EG,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所属元素在臂内的计划顺序。
 37,EG,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段（C99079）。
-38,EG,EGDTC,Date/Time of ECG,Char,25,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,心电图检查日期时间（ISO 8601）；逐搏数据可精确到小数秒（如 2014-02-11T14:32:12.3）。
+38,EG,EGDTC,Date/Time of ECG,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,心电图检查日期时间（ISO 8601）；逐搏数据可精确到小数秒（如 2014-02-11T14:32:12.3）。
 39,EG,EGDY,Study Day of ECG,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的研究日（整数，无第 0 天）。
 40,EG,EGTPT,Planned Time Point Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,"计划测量时点名称，如 ""Start""、""5 min post""、""1 HR""。"
 41,EG,EGTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned,Standard,EGTPT 的数值版本，用于排序。
 42,EG,EGELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned,Standard,"相对 EGTPTREF 的计划经过时长（ISO 8601 Duration，如 ""-PT15M""、""PT8H""）。"
 43,EG,EGTPTREF,Time Point Reference,Char,40,,Timing,Perm,Assigned,Standard,"固定参考点名称，如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""。"
-44,EG,EGRFTDTC,Date/Time of Reference Time Point,Char,25,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Standard,参考时点 EGTPTREF 的实际日期时间（ISO 8601）。
-19.1,EG,EGORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor / Assigned,Additional (Assumption 8),允许追加变量：原始单位参考范围下限。插入位置：EGSTRESU 之后、EGSTAT 之前。
-19.2,EG,EGORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor / Assigned,Additional (Assumption 8),允许追加变量：原始单位参考范围上限。
+44,EG,EGRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Standard,参考时点 EGTPTREF 的实际日期时间（ISO 8601）。
+16.1,EG,EGORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor / Assigned,Additional (Assumption 8),允许追加变量：原始单位参考范围下限。插入位置：EGORRESU 之后、EGORNRHI/EGSTRESC 之前。
+16.2,EG,EGORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor / Assigned,Additional (Assumption 8),允许追加变量：原始单位参考范围上限。
 19.3,EG,EGNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Derived / Vendor,Additional (Assumption 8),允许追加变量：相对参考范围的高低指示（如 HIGH、LOW）。

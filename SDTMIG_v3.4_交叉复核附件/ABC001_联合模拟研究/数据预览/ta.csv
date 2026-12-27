@@ -1,0 +1,7 @@
+﻿STUDYID,DOMAIN,ARMCD,ARM,TAETORD,ETCD,ELEMENT,TABRANCH,TATRANS,EPOCH
+ABC-001,TA,A,Drug A,1,SCRN,Screen,Randomized to Drug A,,SCREENING
+ABC-001,TA,A,Drug A,2,TRTA,Drug A,,Proceed to follow-up after 14 days or upon early treatment discontinuation,TREATMENT
+ABC-001,TA,A,Drug A,3,FU,Follow-up,,,FOLLOW-UP
+ABC-001,TA,B,Placebo,1,SCRN,Screen,Randomized to Placebo,,SCREENING
+ABC-001,TA,B,Placebo,2,PBO,Placebo,,Proceed to follow-up after 14 days or upon early treatment discontinuation,TREATMENT
+ABC-001,TA,B,Placebo,3,FU,Follow-up,,,FOLLOW-UP

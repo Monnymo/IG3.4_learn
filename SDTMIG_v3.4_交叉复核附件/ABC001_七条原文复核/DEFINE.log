@@ -1,0 +1,201 @@
+﻿07:50:20,504 |-INFO in ch.qos.logback.classic.LoggerContext[default] - This is logback-classic version 1.0.9
+07:50:20,504 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - No custom configurators were discovered as a service.
+07:50:20,505 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - Trying to configure with ch.qos.logback.classic.joran.SerializedModelConfigurator
+07:50:20,506 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - Constructed configurator of type class ch.qos.logback.classic.joran.SerializedModelConfigurator
+07:50:20,506 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.scmo]
+07:50:20,506 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.scmo]
+07:50:20,506 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - ch.qos.logback.classic.joran.SerializedModelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+07:50:20,506 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+07:50:20,507 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+07:50:20,507 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+07:50:20,507 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:file:/D:/Program%20Files%20(x86)/Pinnacle%2021%20Community/resources/app.asar.unpacked/components/lib/p21-client-1.0.9.jar!/logback.xml]
+07:50:20,511 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@309e345f - URL [jar:file:/D:/Program%20Files%20(x86)/Pinnacle%2021%20Community/resources/app.asar.unpacked/components/lib/p21-client-1.0.9.jar!/logback.xml] is not of type file
+07:50:20,688 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - About to instantiate property definer of type [net.pinnacle21.oce.logging.JarNameDefiner]
+07:50:20,727 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - Setting property jarName=D:\Program Files (x86)\Pinnacle 21 Community\resources\app.asar.unpacked\components\lib\p21-client-1.0.9.log in scope LOCAL
+07:50:20,727 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - About to instantiate property definer of type [net.pinnacle21.oce.logging.LogLevelDefiner]
+07:50:20,729 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - Setting property logLevel=info in scope LOCAL
+07:50:20,729 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - About to instantiate property definer of type [net.pinnacle21.oce.logging.LogAppendFlagDefiner]
+07:50:20,730 |-INFO in ch.qos.logback.core.model.processor.DefineModelHandler - Setting property appendFlag=false in scope LOCAL
+07:50:20,732 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [CLI-APPENDER]
+07:50:20,732 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.FileAppender]
+07:50:20,739 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+07:50:20,770 |-INFO in ch.qos.logback.core.FileAppender[CLI-APPENDER] - File property is set to [D:\Program Files (x86)\Pinnacle 21 Community\resources\app.asar.unpacked\components\lib\p21-client-1.0.9.log]
+07:50:20,771 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [REMOTE]
+07:50:20,771 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [net.pinnacle21.oce.services.RemoteAppender]
+07:50:20,804 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [STDOUT]
+07:50:20,804 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+07:50:20,806 |-WARN in ch.qos.logback.core.ConsoleAppender[STDOUT] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+07:50:20,806 |-WARN in ch.qos.logback.core.ConsoleAppender[STDOUT] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+07:50:20,806 |-WARN in ch.qos.logback.core.ConsoleAppender[STDOUT] - See also http://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+07:50:20,806 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+07:50:20,806 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [REMOTE] to Logger[ROOT]
+07:50:20,806 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CLI-APPENDER] to Logger[ROOT]
+07:50:20,806 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [STDOUT] to Logger[ROOT]
+07:50:20,807 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [net.pinnacle21.validator.data.SourceProvider] to OFF
+07:50:20,807 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@56a6d5a6 - End of configuration.
+07:50:20,807 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@18ce0030 - Registering current configuration as safe fallback point
+07:50:20,807 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7a4ccb53 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 300 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+2026-12-27 07:50:20 [main] WARN  n.pinnacle21.oce.utils.DataSources - 'logs' folder or file is not found.
+2026-12-27 07:50:21 [main] INFO  n.pinnacle21.oce.model.input.Input - Use default value 3
+2026-12-27 07:50:22 [RxIoScheduler-3] INFO  net.bootstrap.core.AbstractCommand - command='cmd-aws-healthCheck', runTime=447
+2026-12-27 07:50:22 [RxIoScheduler-3] INFO  net.bootstrap.utils.S3Loader - Services are healthy
+2026-12-27 07:50:24 [main] INFO  n.p.oce.model.input.ParseResults - Loaded parameters |Command line: --standard=DEFINE --standard.version=2.1 --engine.version=2508.1 --engine.folder=C:\Users\14374\Documents\Pinnacle 21 Community\configs\lib --config=C:\Users\14374\Documents\Pinnacle 21 Community\configs\2508.1\Define-XML 2.1 (FDA).xml --source.define=@RUN@\release\ABC001\define.xml --report=@RUN@\ABC001DEFINEverified.xlsx --cdisc.ct.sdtm.version=2026-03-27 --download.config=false|
+2026-12-27 07:50:24 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Source format is determined as 'define-xml'
+2026-12-27 07:50:24 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Determine filter 2508.1 from engine 2508.1
+2026-12-27 07:50:24 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Determined engine version 2508.1
+2026-12-27 07:50:24 [main] INFO  n.p.o.m.r.ValidatorRequestBuilder - Build validator request
+2026-12-27 07:50:24 [main] INFO  net.pinnacle21.oce.model.FormatType - Cannot determine output format type. Set to default 'excel'
+2026-12-27 07:50:24 [main] INFO  net.pinnacle21.oce.model.FormatType - Output format type is determined as 'define-excel'
+2026-12-27 07:50:24 [main] INFO  net.pinnacle21.oce.model.FormatType - Output format type is determined as 'define-excel'
+2026-12-27 07:50:24 [main] INFO  n.pinnacle21.oce.model.input.Input - Use default value 1000
+2026-12-27 07:50:24 [main] INFO  n.p.o.m.r.ValidatorRequestBuilder - No output provided. Report URL will be written to standard output
+2026-12-27 07:50:24 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Source format is determined as 'define-xml'
+2026-12-27 07:50:24 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Determine filter 2508.1 from engine 2508.1
+2026-12-27 07:50:24 [main] INFO  n.p.o.m.r.StandardRequestBuilder - Determined engine version 2508.1
+2026-12-27 07:50:24 [main] INFO  n.pinnacle21.oce.model.StandardType - Adding new custom standard type Define-XML
+2026-12-27 07:50:24 [main] INFO  n.pinnacle21.oce.utils.ResourceUtils - Found latest version 'C:\Users\14374\Documents\Pinnacle 21 Community\configs\data\CDISC\Define-XML\latest
+Validate @RUN@\release\ABC001\define.xml
+2026-12-27 07:50:24 [main] INFO  n.p.oce.clients.BootstrapCli - Engine Version: 2508.1
+2026-12-27 07:50:29 [main] INFO  n.pinnacle21.oce.utils.ResourceUtils - Found latest version 'C:\Users\14374\Documents\Pinnacle 21 Community\configs\data\CDISC\Define-XML\latest
+2026-12-27 07:50:29 [main] INFO  n.p.oce.services.ValidationService - Engine folder: C:\Users\14374\Documents\Pinnacle 21 Community\configs\lib
+2026-12-27 07:50:30 [main] ERROR n.b.a.m.metrics.MetricsCollector - Failed to collect metrics
+java.lang.NullPointerException: null
+	at net.bootstrap.api.monitor.segment.DefineValidationSegment.getDefineStandardName(DefineValidationSegment.java:98)
+	at net.bootstrap.api.validator.ValidatorUtils.validate_aroundBody1$advice(ValidatorUtils.java:305)
+	at net.bootstrap.api.validator.ValidatorUtils.validate_aroundBody2(ValidatorUtils.java:1)
+	at net.bootstrap.api.validator.ValidatorUtils$AjcClosure3.run(ValidatorUtils.java:1)
+	at org.aspectj.runtime.reflect.JoinPointImpl.proceed(JoinPointImpl.java:257)
+	at net.bootstrap.api.monitor.segment.ValidatorSegment.postSegment(ValidatorSegment.java:46)
+	at net.bootstrap.api.validator.ValidatorUtils.validate(ValidatorUtils.java:181)
+	at net.pinnacle21.oce.services.ValidationService.submit(ValidationService.java:263)
+	at net.pinnacle21.oce.clients.BootstrapCli.lambda$validate$9(BootstrapCli.java:217)
+	at java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:193)
+	at java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1384)
+	at java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:482)
+	at java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:472)
+	at java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:708)
+	at java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:566)
+	at net.pinnacle21.oce.clients.BootstrapCli.validate(BootstrapCli.java:218)
+	at net.pinnacle21.oce.starters.validator.ValidatorStarter.start(ValidatorStarter.java:64)
+	at net.pinnacle21.oce.utils.ProcessUtils.start(ProcessUtils.java:187)
+	at net.pinnacle21.oce.utils.ProcessUtils.lambda$start$0(ProcessUtils.java:160)
+	at rx.internal.util.ScalarSynchronousObservable$3.call(ScalarSynchronousObservable.java:231)
+	at rx.internal.util.ScalarSynchronousObservable$3.call(ScalarSynchronousObservable.java:228)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:48)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:33)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.DeferredScalarSubscriber.subscribeTo(DeferredScalarSubscriber.java:153)
+	at rx.internal.operators.OnSubscribeReduceSeed.call(OnSubscribeReduceSeed.java:40)
+	at rx.internal.operators.OnSubscribeReduceSeed.call(OnSubscribeReduceSeed.java:24)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.Observable.subscribe(Observable.java:10352)
+	at rx.Observable.subscribe(Observable.java:10319)
+	at rx.observables.BlockingObservable.blockForSingle(BlockingObservable.java:443)
+	at rx.observables.BlockingObservable.single(BlockingObservable.java:340)
+	at net.pinnacle21.oce.utils.ProcessUtils.startFromCommandLine(ProcessUtils.java:125)
+	at net.pinnacle21.oce.Main.main(Main.java:16)
+2026-12-27 07:50:36 [main] ERROR n.b.api.monitor.segment.Segments - Segments failed
+java.lang.NullPointerException: null
+	at net.bootstrap.api.monitor.segment.DefineValidationSegment.getDefineStandardName(DefineValidationSegment.java:98)
+	at net.bootstrap.api.monitor.segment.DefineValidationSegment.toMessageBuilder(DefineValidationSegment.java:78)
+	at net.bootstrap.api.monitor.segment.DefineValidationSegment.access$0(DefineValidationSegment.java:56)
+	at net.bootstrap.api.monitor.segment.DefineValidationSegment$AnalyticsEnqueue.call(DefineValidationSegment.java:167)
+	at net.bootstrap.api.monitor.segment.DefineValidationSegment$AnalyticsEnqueue.call(DefineValidationSegment.java:1)
+	at rx.internal.operators.OnSubscribeDefer.call(OnSubscribeDefer.java:46)
+	at rx.internal.operators.OnSubscribeDefer.call(OnSubscribeDefer.java:35)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:48)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:33)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.Observable.subscribe(Observable.java:10352)
+	at rx.Observable.subscribe(Observable.java:10319)
+	at rx.observables.BlockingObservable.blockForSingle(BlockingObservable.java:443)
+	at rx.observables.BlockingObservable.single(BlockingObservable.java:340)
+	at net.bootstrap.api.monitor.segment.DefineValidationSegment.lambda$0(DefineValidationSegment.java:44)
+	at rx.internal.util.ActionObserver.onNext(ActionObserver.java:39)
+	at rx.internal.operators.OnSubscribeDoOnEach$DoOnEachSubscriber.onNext(OnSubscribeDoOnEach.java:96)
+	at rx.observers.Subscribers$5.onNext(Subscribers.java:235)
+	at rx.internal.util.ScalarSynchronousObservable$WeakSingleProducer.request(ScalarSynchronousObservable.java:276)
+	at rx.Subscriber.setProducer(Subscriber.java:211)
+	at rx.internal.operators.OnSubscribeMap$MapSubscriber.setProducer(OnSubscribeMap.java:102)
+	at rx.Subscriber.setProducer(Subscriber.java:205)
+	at rx.Subscriber.setProducer(Subscriber.java:205)
+	at rx.Subscriber.setProducer(Subscriber.java:205)
+	at rx.internal.util.ScalarSynchronousObservable$JustOnSubscribe.call(ScalarSynchronousObservable.java:138)
+	at rx.internal.util.ScalarSynchronousObservable$JustOnSubscribe.call(ScalarSynchronousObservable.java:129)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeDefer.call(OnSubscribeDefer.java:51)
+	at rx.internal.operators.OnSubscribeDefer.call(OnSubscribeDefer.java:35)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeDoOnEach.call(OnSubscribeDoOnEach.java:41)
+	at rx.internal.operators.OnSubscribeDoOnEach.call(OnSubscribeDoOnEach.java:30)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeDoOnEach.call(OnSubscribeDoOnEach.java:41)
+	at rx.internal.operators.OnSubscribeDoOnEach.call(OnSubscribeDoOnEach.java:30)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:48)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:33)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OperatorZip$Zip.start(OperatorZip.java:202)
+	at rx.internal.operators.OperatorZip$ZipSubscriber.onNext(OperatorZip.java:143)
+	at rx.internal.operators.OperatorZip$ZipSubscriber.onNext(OperatorZip.java:109)
+	at rx.internal.util.ScalarSynchronousObservable$WeakSingleProducer.request(ScalarSynchronousObservable.java:276)
+	at rx.Subscriber.setProducer(Subscriber.java:209)
+	at rx.internal.util.ScalarSynchronousObservable$JustOnSubscribe.call(ScalarSynchronousObservable.java:138)
+	at rx.internal.util.ScalarSynchronousObservable$JustOnSubscribe.call(ScalarSynchronousObservable.java:129)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeDoOnEach.call(OnSubscribeDoOnEach.java:41)
+	at rx.internal.operators.OnSubscribeDoOnEach.call(OnSubscribeDoOnEach.java:30)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeDoOnEach.call(OnSubscribeDoOnEach.java:41)
+	at rx.internal.operators.OnSubscribeDoOnEach.call(OnSubscribeDoOnEach.java:30)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:48)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:33)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.util.ScalarSynchronousObservable$3.call(ScalarSynchronousObservable.java:235)
+	at rx.internal.util.ScalarSynchronousObservable$3.call(ScalarSynchronousObservable.java:228)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:48)
+	at rx.internal.operators.OnSubscribeMap.call(OnSubscribeMap.java:33)
+	at rx.Observable.unsafeSubscribe(Observable.java:10256)
+	at rx.internal.operators.DeferredScalarSubscriber.subscribeTo(DeferredScalarSubscriber.java:153)
+	at rx.internal.operators.OnSubscribeReduceSeed.call(OnSubscribeReduceSeed.java:40)
+	at rx.internal.operators.OnSubscribeReduceSeed.call(OnSubscribeReduceSeed.java:24)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:48)
+	at rx.internal.operators.OnSubscribeLift.call(OnSubscribeLift.java:30)
+	at rx.Observable.subscribe(Observable.java:10352)
+	at rx.Observable.subscribe(Observable.java:10319)
+	at rx.observables.BlockingObservable.blockForSingle(BlockingObservable.java:443)
+	at rx.observables.BlockingObservable.single(BlockingObservable.java:340)
+	at net.pinnacle21.oce.utils.ProcessUtils.startFromCommandLine(ProcessUtils.java:125)
+	at net.pinnacle21.oce.Main.main(Main.java:16)
+2026-12-27 07:50:38 [main] INFO  net.bootstrap.api.iq.data.IQData - Start IQ check ...
+2026-12-27 07:50:39 [main] INFO  n.p.oce.services.ExcelService - Open report '@RUN@\ABC001DEFINEverified.xlsx' for read and analysis
+2026-12-27 07:50:39 [main] INFO  n.p.oce.events.CommandLineReporter - Validation: Process completed.
+SLF4J: A number (1) of logging calls during the initialization phase have been intercepted and are
+SLF4J: now being replayed. These are subject to the filtering rules of the underlying logging system.
+SLF4J: See also https://www.slf4j.org/codes.html#replay

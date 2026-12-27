@@ -256,6 +256,10 @@ Allred 总分 = 比例阳性分（0–5）+ 染色强度分（None=0, Weak=1, In
 
 ### 8.2 SAS 派生核心模板（Allred / H-Score / `MILOBXFL`）
 
+> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
+
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。
+
 ```sas
 /* 1. H-Score 自动汇总派生（同一 usubjid + migrpid + mitestcd） */
 proc sql;
@@ -265,48 +269,50 @@ proc sql;
            "" as miorres length=200,
            sum(
                case
-                   when mitstdtl = "H SCORE STAINING INTENSITY 0"  then 0 * mistresn
-                   when mitstdtl = "H SCORE STAINING INTENSITY 1+" then 1 * mistresn
-                   when mitstdtl = "H SCORE STAINING INTENSITY 2+" then 2 * mistresn
-                   when mitstdtl = "H SCORE STAINING INTENSITY 3+" then 3 * mistresn
+                   when r.mitstdtl = "H SCORE STAINING INTENSITY 0"  then 0 * mistresn
+                   when r.mitstdtl = "H SCORE STAINING INTENSITY 1+" then 1 * mistresn
+                   when r.mitstdtl = "H SCORE STAINING INTENSITY 2+" then 2 * mistresn
+                   when r.mitstdtl = "H SCORE STAINING INTENSITY 3+" then 3 * mistresn
                    else 0
                end
-           ) as mistresn,
+           ) as _hscore,
            mispec, mispccnd, miloc, milat, midir, mimethod,
            visitnum, visit, midtc, midy
-    from mi_raw
-    where mitstdtl like "H SCORE STAINING INTENSITY %"
+    from mi_raw as r
+    where r.mitstdtl like "H SCORE STAINING INTENSITY %"
     group by studyid, domain, usubjid, migrpid, mirefid, mitestcd, mitest,
              mispec, mispccnd, miloc, milat, midir, mimethod, visitnum, visit, midtc, midy
-    having count(distinct mitstdtl) = 4; /* 4 个强度齐全才派生 */
+    having count(*)=4 and count(distinct r.mitstdtl)=4 and count(r.mistresn)=4
+       and sum(case when r.mitstdtl in ("H SCORE STAINING INTENSITY 0",
+            "H SCORE STAINING INTENSITY 1+","H SCORE STAINING INTENSITY 2+",
+            "H SCORE STAINING INTENSITY 3+") then 1 else 0 end)=4;
 quit;
 
 data hscore_drv;
-    set hscore_drv;
+    length mistresc $200;
+    set hscore_drv(rename=(_hscore=mistresn));
     mistresc = strip(put(mistresn, best.));
-    midrvfl  = "Y"; /* 若项目决定包含 MIDRVFL；否则删除此行并在 Define/cSDRG 说明 */
+    midrvfl  = "Y"; /* 本例保留总分的派生标识，原始强度分量不赋值。 */
 run;
 
 /* 2. MILOBXFL 派生（Core=Exp：RFXSTDTC 之前最后一次非缺失观测） */
-proc sort data=mi_all;
-    by usubjid mitestcd mitstdtl mispec miloc milat midtc mi_tmp_ord;
-run;
+/* mi_all 含待评估行、合入的 DM.RFXSTDTC 及稳定顺序 mi_tmp_ord。 */
 data mi_lobx_pre;
-    set mi_all;
     length milobxfl $1;
-    /* 比较完整 ISO 日期时间（含给药当天给药前）；参照变量为 RFXSTDTC */
-    if not missing(mistresc) and not missing(midtc) and not missing(rfxstdtc)
-       and midtc <= rfxstdtc then _cand = 1;
-    else _cand = 0;
+    set mi_all;
+    %calc_sdtm_dy(dtc=midtc,outdy=midy)
+    drop rfstdtc;
+    call missing(milobxfl);
+    %ig_pre(midtc,mistresc,_cand)
 run;
 proc sort data=mi_lobx_pre;
-    by usubjid mitestcd mitstdtl mispec miloc milat _cand midtc mi_tmp_ord;
+    by studyid usubjid mitestcd mitstdtl mispec miloc milat _cand _obs_dt mi_tmp_ord;
 run;
 data mi_lobx;
     set mi_lobx_pre;
-    by usubjid mitestcd mitstdtl mispec miloc milat _cand midtc mi_tmp_ord;
-    if _cand = 1 and last._cand then milobxfl = 'Y';
-    drop _cand;
+    by studyid usubjid mitestcd mitstdtl mispec miloc milat _cand;
+    if _cand=1 and last._cand then milobxfl='Y';
+    drop _cand _obs_dt mi_tmp_ord;
 run;
 ```
 
@@ -328,6 +334,10 @@ run;
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 说明模板
 
+**评分的单位与派生标志**（§6.3.5.8，第 264–267 页）　在同一检项下，染色强度各分量用百分比，H-score 总分无单位。FDA 2508.1 可能在总分行提示 SD0029，不可把分量的百分号复制给总分。按 IG 示例选择附加 MIDRVFL 时，按 Findings 顺序放在标志组内，排在访视与时间变量之前。SD1075 提示需确认是否采用该变量，SD1079 则要另查列顺序。用 MITSTDTL 区分分量与总分，并在 Define 的算法中写清强度权重。
+
+
+
 ### 10.1 高频错误快速自查表
 
 | 类别 | 典型错误 | 正确做法 |
@@ -347,7 +357,7 @@ run;
 | --- | --- | --- |
 | `SD0002`（`MISPEC` 缺失） | 从 LB 习惯漏填样本类型 | **真错，必改**（`MISPEC` 为 `Req`） |
 | `SD0063`（Role / Core 不一致） | `MITSTDTL` Role 错写、`MILOBXFL`/`MIBLFL` Core 颠倒 | 对照第 3.2 节逐字修正 |
-| `SD0057`（`MIDRVFL` 不在 MI 规范表） | 按 Ex2/Ex3 加入了 `MIDRVFL` | 合法追加；cSDRG 说明：*"Per SDTMIG v3.4 Section 6.3.5.8 Examples 2 and 3, MIDRVFL was added from the SDTM v2.0 Findings general observation class to flag derived total scores."* |
+| `SD1075`（FDA 2508.1） | §6.3.5.8 假设 3 将 `--DRVFL` 列为通常不用 | §4.1.5 允许有依据的使用。第 266–267 页示例区分派生总分和原始分量。ABC-001 删除标志后总分行改报 SD0047，故本例只给派生总分赋 `Y`，在 Define 和 cSDRG 中解释。 |
 | `SD1076`（`MILOBXFL` 缺失） | `MILOBXFL` 为 `Exp` 但未生成或未解释 | 按 `RFXSTDTC` 派生；若全研究无暴露前组织样本，在 cSDRG 说明原因 |
 | `SD1077`（`MISTAT` 与结果矛盾） | `NOT DONE` 与 `MIORRES` 并存 | **真错，必改** |
 

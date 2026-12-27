@@ -88,7 +88,7 @@ QRS 数据集在实务和审评中**常规按单个工具（单个 `QSCAT`）拆
 |---|---|---|---|---|
 | `QSCG` | `qscg.xpt` | `CGI`（Clinical Global Impressions） | `suppqscg.xpt` | `DOMAIN` 列仍填 **`QS`**；`SUPP` 的 `RDOMAIN` 仍填 **`QS`** |
 | `QSPI` | `qspi.xpt` | `PI`（Pain Intensity） | `suppqspi.xpt` | 同上；示范了 `QSLOC = BACK`、`QSMETHOD`、`QSEVLINT` 及锚点 `SUPPQSPI` |
-| `QSSW` | `qssw.xpt` | `SWLS`（Satisfaction With Life Scale） | `suppqssw.xpt` | 同上；`QSSEQ` 在该物理数据集内受试者内唯一 |
+| `QSSW` | `qssw.xpt` | `SWLS`（Satisfaction With Life Scale） | `suppqssw.xpt` | 同上；**`QSSEQ` 在该受试者合并全部拆分文件（`QSCG`+`QSPI`+`QSSW`）后仍须唯一**（§4.1.7 Rule 3） |
 
 > [!important] 拆域 4 条铁律（切勿踩坑！）
 > 1. **物理名最多 4 字符**（如 `QSCG`/`QSPI`/`QSSW`），必须以 `QS` 开头；
@@ -118,7 +118,7 @@ QRS 数据集在实务和审评中**常规按单个工具（单个 `QSCAT`）拆
 | 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；全库一致。 |
 | 2 | `DOMAIN` | Domain Abbreviation | Char | `QS` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `QS`（拆域也不变）。 |
 | 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报全局唯一的受试者编号；须与 [[DM_人口学]] 一致。 |
-| 4 | `QSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内确保记录唯一的序号（拆域时在该物理数据集内唯一），可为任意有效数字。 |
+| 4 | `QSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内确保记录唯一的序号（§4.1.7 Rule 3：拆域后在 `USUBJID` 内跨所有拆分文件合并后仍须唯一），可为任意有效数字。 |
 | 5 | `QSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 串联同受试者内一组相关记录（若 `QSCAT` 未含版本，可暂用于标识量表版本号）。 |
 | 6 | `QSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / eDT | 申办方参考编号，原文举例为问卷上的题号。 |
 | 7 | `QSTESTCD` | Question Short Name | Char | `*` | **Topic** | **Req** | CRF / eDT | 题目短名（≤8 字符，字母/数字/下划线，不能以数字开头）；按各问卷**独立发布的 codelist** 取值。举例：`ADCCMD01`、`BPR0103`。 |
@@ -221,7 +221,7 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 > **拆域配套亮点（Section 4.1.7.1，PDF p.24–26）**：
 > - `qscg.xpt`（`QSCAT = CGI`）：`suppqscg.xpt` 用 `RDOMAIN = QS`、`IDVAR = QSCAT`、`IDVARVAL = CGI` 挂接问卷语言 **`QSLANG = GERMAN/FRENCH`**；
 > - `qspi.xpt`（`QSCAT = PI`）：示范 **`QSMETHOD = "VISUAL ANALOG SCALE (100 MM)"`**、`QSEVLINT = "-PT24H"`、`QSLOC = "BACK"`；`suppqspi.xpt` 用 `QNAM = QSANTXLO`/`QSANTXHI`/`QSANVLLO`/`QSANVLHI` 记录疼痛刻度两端锚点文字与数值（`NO PAIN`/`WORST PAIN IMAGINABLE`、`0`/`100`）；
-> - `qssw.xpt`（`QSCAT = SWLS`）：结构同上 `SWLS` 案例，`QSSEQ` 在该文件内唯一。
+> - `qssw.xpt`（`QSCAT = SWLS`）：结构同上 `SWLS` 案例，`QSSEQ` 在 `USUBJID` 内跨 `QSCG`/`QSPI`/`QSSW` 全局唯一。
 
 ---
 
@@ -232,7 +232,7 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | 拆域时分别登记 `QSCG`/`QSPI`/`QSSW`（标注 `DOMAIN=QS`），Label ≤40 字符，Structure 与 Keys 精确对齐。 |
-| **`Variables`** | 严格 35 列物理顺序；**绝不包含 `QSEVAL`/`QSEVALID`**；**必须核对新增 `QSMETHOD`/`QSEVINTX`** 以及 **`QSLOBXFL` 的 Core 为 `Exp`**；7 个 Num 变量类型正确。 |
+| **`Variables`** | 按 35 列规范表参考（`Req` 必有非空、`Exp` 必有、`Perm` 依研究是否包含该项决定，勿误解为固定 35 列）；**绝不包含 `QSEVAL`/`QSEVALID`**；**必须核对新增 `QSMETHOD`/`QSEVINTX`** 以及 **`QSLOBXFL` 的 Core 为 `Exp`**；7 个 Num 变量类型正确。 |
 | **`Methods`** | 写明 `QSCAT`/`QSTESTCD` 映射、反向计分规则、单题 vs 总分 `QSDRVFL` 判定、逻辑跳题 `QSREASND` 填充、拆域策略及 `QSDY`/`QSLOBXFL` 算法。 |
 | **`CodeLists`** | 绑定 `(QSCAT)`、`(QRSMTHOD)` `C158113`、`(UNIT)`、`(ND)`、`(NY)`、`(EPOCH)` 及各量表专属 `QSTESTCD`/`QSTEST` codelist（锁定 CT 版本）。 |
 | **`ValueLevel`** | **重点**：① 为每个 `QSCAT` Comments 写明**版本号与评分规则**；② 同一变量同时含采集项与派生总分时，必须按 `QSTESTCD` 逐项拆开声明 **`Origin`**！ |
@@ -260,64 +260,97 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 ### 6.3 SAS 核心映射与拆域代码骨架
 
 ```sas
+/* 先编译《06_日期时间与ISO8601》§13.2 中的 %calc_sdtm_dy、%ig_time 和 %ig_pre。 */
 /* 目的：构建符合 SDTMIG v3.4 的 QS，并示范按 QSCAT 拆域（严禁含 QSEVAL/QSEVALID） */
-data work.qs_all;
+/* RAW_QS 含 STUDYID 和稳定的源行顺序 SRCID。CALC_SCORE 是按量表手册
+   已核实的题目数值映射或派生分数，本例限无单位的数值评分题。
+   DM 每个研究、受试者一行。 */
+proc sort data=raw_qs out=_qs_in;
+    by studyid usubjid;
+run;
+proc sort data=dm(keep=studyid usubjid rfstdtc rfxstdtc) out=_qs_dm;
+    by studyid usubjid;
+run;
+
+data work.qs_all work.qs_review;
     length STUDYID $20 DOMAIN $2 USUBJID $40 QSGRPID QSSPID $40
            QSTESTCD $8 QSTEST $40 QSCAT $60 QSSCAT $40
            QSORRES QSSTRESC $200 QSORRESU QSSTRESU $20
            QSSTAT $8 QSREASND $200 QSMETHOD $60
-           QSLOBXFL QSBLFL QSDRVFL $1 VISIT $40 QSDTC $20
+           QSLOBXFL QSBLFL QSDRVFL $1 VISIT $40 QSDTC $40
            QSEVLINT $40 QSEVINTX $100;
-    merge raw_qs(in=a) dm(keep=usubjid rfstdtc rfxstdtc);
-    by usubjid;
+    merge _qs_in(in=a) _qs_dm(in=b);
+    by studyid usubjid;
     if a;
-
-    STUDYID = "ABC-001";
-    DOMAIN  = "QS";  /* 拆域后每个物理表仍固定为 QS */
-
-    /* 1. 保留原始文字；数值评分（含反向计分）单独写入 QSSTRESC/QSSTRESN */
-    if derived_score_fl = 1 then do;
-        QSDRVFL = "Y";
-        call missing(QSORRES);
-        QSSTRESC = strip(put(calc_score, best32.));
-        QSSTRESN = calc_score;
+    domain='QS';
+    if not b or missing(studyid) or missing(usubjid) or missing(qscat)
+       or missing(qstestcd) or missing(srcid) then do;
+        output work.qs_review;
+        delete;
     end;
-    else if missing(raw_orres) then do;
-        /* Section 4.5.1.2：保留全部条目；逻辑跳题填 QSREASND */
-        QSSTAT = "NOT DONE";
-        QSREASND = ifc(skip_flag = 1 and missing(raw_reasnd),
-                       "LOGICALLY SKIPPED", upcase(strip(raw_reasnd)));
-        call missing(QSORRES, QSSTRESC, QSSTRESN);
+
+    /* 未知、评分未提供或结果与跳题状态冲突时保留原行待核。 */
+    _skip=(skip_flag=1 or upcase(strip(raw_stat))='NOT DONE');
+    if (_skip and (not missing(raw_orres) or derived_score_fl=1 or not missing(calc_score)))
+       or (not _skip and (missing(calc_score) or
+           (derived_score_fl ne 1 and missing(raw_orres))))
+       or (derived_score_fl=1 and not missing(raw_orres)) then do;
+        output work.qs_review;
+        delete;
+    end;
+
+    call missing(qsorres,qsorresu,qsstresc,qsstresn,qsstresu,qsstat,
+                 qsreasnd,qsdrvfl,qslobxfl);
+    if _skip then do;
+        qsstat='NOT DONE';
+        qsreasnd=upcase(strip(raw_reasnd));
+        if skip_flag=1 and missing(qsreasnd) then qsreasnd='LOGICALLY SKIPPED';
     end;
     else do;
-        QSORRES = strip(raw_orres);
-        /* 按量表评分手册映射 QSSTRESC / QSSTRESN（注意逐题核对反向计分！） */
+        if derived_score_fl=1 then qsdrvfl='Y';
+        else qsorres=strip(raw_orres);
+        qsstresn=calc_score;
+        qsstresc=strip(put(qsstresn,best32.));
     end;
-
-    /* 2. 研究日 QSDY（无第 0 天；部分日期留空） */
-    if lengthn(strip(QSDTC)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _qsdt = input(substr(QSDTC, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
-        if not missing(_qsdt) and not missing(_rfdt) then
-            QSDY = _qsdt - _rfdt + (_qsdt >= _rfdt);
-    end;
+    %calc_sdtm_dy(dtc=qsdtc,outdy=qsdy)
+    %ig_pre(qsdtc,qsstresc,_pre)
+    output work.qs_all;
 run;
 
-/* 3. 按 QSCAT 拆域（如 QSCG/QSPI/QSSW）并在各物理数据集内独立重排 QSSEQ */
+/* 以量表、子类和题目分组。同刻次序按已核实的源行顺序。 */
+proc sort data=work.qs_all;
+    by studyid usubjid qscat qsscat qstestcd _pre _obs_dt srcid;
+run;
+data work.qs_flag;
+    set work.qs_all;
+    by studyid usubjid qscat qsscat qstestcd _pre;
+    if _pre and last._pre then qslobxfl='Y';
+    drop _pre _obs_dt _skip rfstdtc rfxstdtc;
+run;
+
+/* 3. §4.1.7 Rule 3：先在合并后的完整 QS 内按 USUBJID 统一编排 QSSEQ，再按 QSCAT 拆域（确保跨表唯一！） */
+proc sort data=work.qs_flag out=work.qs_seqed;
+    by studyid usubjid qscat qsscat qstestcd visitnum qstptnum qsdtc srcid;
+run;
+data work.qs_seqed;
+    set work.qs_seqed;
+    by studyid usubjid;
+    if first.usubjid then QSSEQ = 1;
+    else QSSEQ + 1;
+run;
+/* 拆分前按合并全集确定变量、顺序、标签和字符长度，拆分后沿用。
+   导出 XPT 时不要按每个子表各自缩短字段，否则可能触发 SD1116。
+   本例的 SWLS 只演示单题。已核实的 PHQ-9 总分可用 PHQ0111、
+   PHQ01-Total Score（C113887），不可把通用 TOTAL 套入任意量表。 */
 %macro split_qs(cat_val=, out_ds=);
-    proc sort data=work.qs_all(where=(QSCAT="&cat_val.")) out=sdtm.&out_ds.;
-        by usubjid qscat qstestcd visitnum qstptnum qsdtc;
-    run;
-    data sdtm.&out_ds.;
-        set sdtm.&out_ds.;
-        by usubjid;
-        if first.usubjid then QSSEQ = 1;
-        else QSSEQ + 1;
+    data sdtm.&out_ds.(drop=raw_orres raw_stat raw_reasnd skip_flag derived_score_fl calc_score srcid);
+        set work.qs_seqed(where=(QSCAT="&cat_val."));
     run;
 %mend;
 /* %split_qs(cat_val=CGI,  out_ds=qscg); */
 /* %split_qs(cat_val=PI,   out_ds=qspi); */
 /* %split_qs(cat_val=SWLS, out_ds=qssw); */
+/* %split_qs(cat_val=PHQ-9,out_ds=qsph); */
 ```
 
 ---
@@ -343,7 +376,7 @@ run;
 3. **`QSORRES` 直接存数字分值丢掉原始文字**：如李克特量表直接放 `5` 而不放 `Slightly agree`，无法核对转录与反向计分。
 4. **混合 `Origin` 未在 Define-XML 做 VLM 拆分**：单题为 `Collected`、总分为 `Derived`（`QSDRVFL = "Y"`），整列笼统填 `Collected` 会引发溯源质疑。
 5. **把未答/逻辑跳题填成 `0` 分或直接删行**：`0` 是最低有效分而非缺失；违反 Section 4.5.1.2 两条 QRS 监管例外。
-6. **`QSSTAT = "NOT DONE"` 却有结果，或未填 `QSREASND`**（含逻辑跳题漏填原因）。
+6. **`QSSTAT = "NOT DONE"` 却同时有结果，或 QRS 逻辑跳题漏填 `QSREASND`**（注：一般确认未做但未收集原因时通常留空 `QSREASND`，不可自造原因）。
 7. **把 `QSCAT` 留空或写法不统一**：Req 变量空值触发 Error；混用 `EQ5D`/`EQ-5D-5L`。
 8. **`QSTESTCD` 超 8 字符/不在专属 codelist；`QSTEST` 超 40 字符未截短**。
 9. **`QSMETHOD` 使用非 `(QRSMTHOD)` 受控词或误填评分方法**。
@@ -391,7 +424,7 @@ run;
 > 变量数从 34 增至 **35 个**：**新增 `QSMETHOD`**（Record Qualifier，Perm，`(QRSMTHOD)` `C158113`）和 **`QSEVINTX`**（Timing，Perm）；**移除 `QSEVAL`**（QRS Assump 8 严禁使用 `--EVAL`/`--EVALID`）；`QSLOBXFL` 的 Core 为 **`Exp`**。
 
 > [!question]- 题 2：按 IG Section 4.1.7.1 把 `QS` 拆分为 `QSCG`、`QSPI`、`QSSW` 后，`DOMAIN`、`QSSEQ` 和 `SUPPQSCG.RDOMAIN` 分别怎么填？
-> 三个物理数据集内的 **`DOMAIN` 都必须仍填 `"QS"`**；`QSSEQ` 在各自物理数据集内受试者内唯一；`suppqscg.xpt` 的 **`RDOMAIN` 仍必须填 `"QS"`**（不是 `"QSCG"`）。
+> 三个物理数据集内的 **`DOMAIN` 都必须仍填 `"QS"`**；**`QSSEQ` 在同一研究同一受试者的全部拆分文件（`QSCG`+`QSPI`+`QSSW`）合并后仍须唯一**（如 `QSCG` 已用 `1`、`2`，`QSPI` 可用 `3` 或 `10`，不能再用 `1`）；`suppqscg.xpt` 的 **`RDOMAIN` 仍必须填 `"QS"`**（不是 `"QSCG"`）。
 
 > [!question]- 题 3：同一列 `QSSTRESC`/`QSSTRESN` 里既有 CRF 收集的单题回答，又有申办方后台计算的总分（`QSDRVFL = "Y"`），Define-XML 怎么标注 `Origin`？
 > 遵循 **Section 4.1.8.2**：不能在变量级笼统写死 `Collected` 或 `Derived`，必须在 Define-XML 的 **Value-Level Metadata（VLM）** 中按 `QSTESTCD` 逐项拆分，分别标注 `Collected` 与 `Derived`。
@@ -412,6 +445,10 @@ run;
 > PDF p.325 `EPOCH` 的 Notes 误印为 `"Epoch associated with the observation date/time of the physical exam finding."`（复制自 PE 域忘记改词）；实际建模时按问卷 `QSDTC` 所属试验阶段理解即可。
 
 ---
+
+
+
+**拆分后复核**　先从全部量表确定公共字段长度，再分别导出。逐文件压缩 QSCAT、QSORRES、QSTEST、QSTESTCD、VISIT 可能触发 SD1116。合并校验时同时检查 QSSEQ 在同一主体的全部分表中唯一、各分表的访视对应 SV，以及派生总分所需的题目在同一主体同一访视内齐备。
 
 ## 相关笔记
 

@@ -24,5 +24,5 @@
 23,DA,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 24,DA,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所在 Element 在试验臂内的计划顺序（整数，见 IG §7.2.1 TA）。
 25,DA,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,与采集日期时间对应的研究阶段（C99079，Extensible=Yes）；须与 TA/SE 一致。
-26,DA,DADTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,产品计数评估日期时间（ISO 8601 字符格式）。部分日期保持原样，不得补全。
+26,DA,DADTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,产品计数评估日期时间（ISO 8601 字符格式）。部分日期保持原样，不得补全。
 27,DA,DADY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的评估研究日（整数，无第 0 天；部分日期不计算）。

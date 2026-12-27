@@ -30,10 +30,10 @@
 29,FT,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 30,FT,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Protocol / Derived,Standard,评估所属 Element 在 Arm 中的计划顺序。
 31,FT,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属试验阶段。
-32,FT,FTDTC,Date/Time of Test,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,功能测试采集日期时间（ISO 8601）。
+32,FT,FTDTC,Date/Time of Test,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,功能测试采集日期时间（ISO 8601）。
 33,FT,FTDY,Study Day of Test,Num,8,,Timing,Perm,Derived,Standard,相对 DM.RFSTDTC 的实际研究日（整数，无第 0 天）。
 34,FT,FTTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,方案定义的计划时间点名称（如相对末次给药）。
 35,FT,FTTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,计划时间点数值版，用于排序。
 36,FT,FTELTM,Planned Elapsed Time from Time Point Ref,Char,40,ISO 8601 duration,Timing,Perm,Protocol / Assigned,Standard,相对 FTTPTREF 的计划经过时长（ISO 8601 duration，如 PT2H，非时刻）。
 37,FT,FTTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol / Assigned,Standard,FTELTM/FTTPTNUM/FTTPT 参照的固定时间点，如 PREVIOUS DOSE、PREVIOUS MEAL。
-38,FT,FTRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,固定参照点 FTTPTREF 的实际日期时间。
+38,FT,FTRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,固定参照点 FTTPTREF 的实际日期时间。

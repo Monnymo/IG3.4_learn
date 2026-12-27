@@ -97,10 +97,12 @@ updated: 2026-12-20
 | ① 标识类（Identifier） | 哪项研究、哪位受试者、哪台设备、哪件样本？ | `STUDYID`、`DOMAIN`、`USUBJID`、`SPDEVID`、`BESEQ`、`BEGRPID`、`BEREFID`、`BESPID` | 8 |
 | ② 主题与同义（Topic / Synonym） | 样本经历了什么动作？标准术语是什么？ | `BETERM`、`BEMODIFY`、`BEDECOD` | 3 |
 | ③ 分组类（Grouping） | 属于生命周期哪个阶段？ | `BECAT`、`BESCAT` | 2 |
-| ④ 记录限定（Record Qualifier） | 解剖部位？哪一方负责保管？ | `BELOC`、`BEPARTY`、`BEPRTYID` | 3 |
+| ④ 记录/变量限定（Record / Variable Qualifier） | 解剖部位？哪一方负责保管？保管方标识（Variable Qualifier）？ | `BELOC`、`BEPARTY`、`BEPRTYID` | 3 |
 | ⑤ 时间类（Timing） | 哪个采集访视？何时采的样？何时做的处理？持续多久？ | `VISITNUM`、`VISIT`、`VISITDY`、`BEDTC`、`BESTDTC`、`BEENDTC`、`BESTDY`、`BEENDY`、`BEDUR` | 9 |
 
 ### 3.2 官方物理顺序 25 变量逐字规范表
+
+> 表中 Origin 为可能的数据来源或处理方式。按实际采集与派生流程选择。Define-XML 2.1 分开记录 Type 和适用的 Source，例如供应商采集的数据用 `Type="Collected"`、`Source="Vendor"`，不直接照抄含斜杠的简写。
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
@@ -119,7 +121,7 @@ updated: 2026-12-20
 | 13 | `BESCAT` | Subcategory for Biospecimen Event | Char | — | Grouping Qualifier | Perm | Assigned | `BECAT` 取值的进一步细分。 |
 | 14 | `BELOC` | Anatomical Location of Event | Char | `(LOC)` | Record Qualifier | Perm | CRF | 与事件相关的受试者解剖部位（如 `BRAIN`, `LUNG`）。仅受试者直接参与并受影响时填（**Assumption 3**）。 |
 | 15 | `BEPARTY` | Accountable Party | Char | `*` | Record Qualifier | Perm | CRF / Vendor | 执行 `BETERM` 活动后对可转移对象（样本）负责的主体（如个人、机构如 `SPONSOR`/`ABC LAB`、或作为代理的地点如 `SITE`）。通常与 `BEPRTYID` 配套。 |
-| 16 | `BEPRTYID` | Identification of Accountable Party | Char | — | Record Qualifier | Perm | CRF / Vendor | 执行 `BETERM` 后负责样本的具体主体标识（如中心号 `01`, `05`）。若 `BEPARTY` 已唯一标识责任方，可为空。 |
+| 16 | `BEPRTYID` | Identification of Accountable Party | Char | — | **Variable Qualifier** | Perm | CRF / Vendor | 执行 `BETERM` 后负责样本的具体主体标识（如中心号 `01`, `05`）。若 `BEPARTY` 已唯一标识责任方，可为空。*注：PDF p.143 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。* |
 | 17 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Exp | CRF / Derived | 临床访视数值编号（用于排序）。**Assumption 6c：所有记录均指向原始样本采集的访视**。 |
 | 18 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案定义的临床访视名称。**Assumption 6c：指向原始样本采集的访视**。 |
 | 19 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / Protocol | `VISIT` 的计划研究日（整数）。**Assumption 6c：指向原始样本采集的访视**。 |
@@ -308,12 +310,16 @@ updated: 2026-12-20
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | Dataset=`BE`、Label=`Biospecimen Events`、Class=`EVENTS`、Structure=`One record per instance per biospecimen event per biospecimen identifier per subject`、Keys=`STUDYID, USUBJID, BEREFID, BETERM, BESTDTC`（勿抄原文笔误 `BESDTC`）。 |
-| **`Variables`** | 25 列物理顺序严丝合缝；5 个数值型（`BESEQ`, `VISITNUM`, `VISITDY`, `BESTDY`, `BEENDY`）；Core（Req 5 / Exp 5 / Perm 15）。 |
-| **`Methods`** | 写明 **`BEREFID` 编号与子样本挂接规则**、**`BEDTC` 从父样本继承规则**、**`VISITNUM`/`VISIT`/`VISITDY` 继承原始采集访视规则**、**`BEENDTC` 同起止时间置空规则**、`BESTDY`/`BEENDY` 算法、`BEDECOD` 映射来源。 |
+| **`Variables`** | IG 基表有 25 列，项目可按模型增列。基表有 5 个数值型（`BESEQ`, `VISITNUM`, `VISITDY`, `BESTDY`, `BEENDY`）；Core（Req 5 / Exp 5 / Perm 15）。 |
+| **`Methods`** | 写明 **`BEREFID` 编号与子样本挂接规则**、**`BEDTC` 从父样本继承规则**、**`VISITNUM`/`VISIT`/`VISITDY` 继承原始采集访视规则**、**`BEENDTC` 同起止时间置空规则**、`BEDY`（选用时）、`BESTDY`/`BEENDY` 算法、`BEDECOD` 映射来源。 |
 | **`CodeLists`** | 绑定 `(BEDECOD)` `C124297`、`(LOC)` `C74456` 及 `SUPPBE.BESPEC` 的 `(SPECTYPE)` / `(GENSMP)`。 |
 | **`ValueLevel`/`SUPPBE`** | 明确 `IDVAR = BEREFID`（样本级，如 `BESPEC`）与 `IDVAR = BESEQ`（事件级，如冻融次数）各自的 `QNAM`/`QLABEL`/`QORIG`。 |
 
 ### 8.2 SAS 派生核心模板
+
+> **SD1083 与附加时间变量**　IG 3.4 第 23 页 §4.1.5 允许按模型补充未被限制的时间变量。§6.2.2 第 144–145 页说明 BEDTC 是原始采样时间，衍生样本可继承父样本的采样时间。按 §4.4.4 第 41–42 页，从 BEDTC 和 DM.RFSTDTC 的日期部分计算 BEDY。它是附加的 Timing 数值列，在 BEENDTC 后、BESTDY 前，未计入上文的 25 列基表。
+>
+> **区分采样与处理**　若 RFSTDTC 为 2024-02-29，2 月 28 日采样、3 月 1 日处理，则 BEDY 为 −1，BESTDY 为 2。若采样时间只知年月，即使处理日期完整，也要留空 BEDY。BEENDTC 与 BESTDTC 相同时按假设 6a 留空 BEENDTC，对应 BEENDY 也留空。
 
 ```sas
 /* 假设 work.be_raw 已包含原始样本事件、父样本采集时间 _par_bedtc 与采集访视 */
@@ -329,16 +335,26 @@ data work.be_pre;
     if missing(bedtc) and not missing(_par_bedtc) then
         bedtc = _par_bedtc;
 
-    /* 3. 研究日计算（基于 BESTDTC/BEENDTC 相对 RFSTDTC，无第 0 天） */
-    if lengthn(strip(bestdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _stdt = input(substr(bestdtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    /* 3. 分别计算采集日、事件开始日、事件结束日。 */
+    length bedy bestdy beendy 8;
+    label bedy = "Study Day of Visit/Collection/Exam";
+    call missing(bedy, bestdy, beendy);
+    drop _coldate _stdt _endt _rfdt _par_bedtc rfstdtc;
+    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(bedtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+        _coldate = input(substr(strip(bedtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+        if not missing(_coldate) and not missing(_rfdt) then
+            bedy = _coldate - _rfdt + (_coldate >= _rfdt);
+    end;
+    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(bestdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+        _stdt = input(substr(strip(bestdtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_stdt) and not missing(_rfdt) then
             bestdy = _stdt - _rfdt + (_stdt >= _rfdt);
     end;
-    if lengthn(strip(beendtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _endt = input(substr(beendtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(beendtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+        _endt = input(substr(strip(beendtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_endt) and not missing(_rfdt) then
             beendy = _endt - _rfdt + (_endt >= _rfdt);
     end;
@@ -395,14 +411,14 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 话术
 
-| 典型 P21 提示方向 | 常见触发原因 | 标准处理与 cSDRG 说明模板 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 标准处理与 cSDRG 说明模板 |
 |---|---|---|
-| `SD0083`（`USUBJID` 不在 DM 中） | `BE` 含未纳入 `DM` 的受试者或内部质控空白对照样 | **真错，必改**（剔除无受试者归属的空白质控样或补齐 `DM`）。 |
-| `CT2001` / `CT2002`（`BEDECOD`/`BELOC` 不在 CT） | 使用了旧版 PGx 术语、自造动词或拼写未对齐 `C124297`/`C74456` | 对齐当期 CT；若属可扩展表新增术语须在 Define-XML 中标明 `Extensible` 并在 cSDRG 说明。 |
-| `SD1014` / `SD0025`（`BEENDTC < BESTDTC`） | 跨时区或手工录入导致起止倒置 | **真错，必改**；核查 LIMS 时区与原始时间戳。 |
-| `SD0070`（`--DY` 为 0 或与日期不符） | 误按 `BEDTC` 而非 `BESTDTC` 计算 `BESTDY` | **真错，必改**；`BESTDY` 基准为 `BESTDTC` vs `DM.RFSTDTC`。 |
-| `SD1231`（`SPDEVID` 在 `DI` 中缺失） | 填写了采集管/冰箱编号但未提交 `di.xpt` | **真错，必改**；补齐 `DI` 数据集并在 Define-XML 声明。 |
-| `SD2213` / Key 不一致提示 | 沿用了 IG Section 3.2.1 表格笔误 `BESDTC` | 在 Define-XML 与 cSDRG 注明：*"Per SDTMIG v3.4 Section 6.2.2 Specification table, the start date/time key variable is BESTDTC (correcting the BESDTC typographical error in Section 3.2.1)."* |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | `BE` 含未纳入 `DM` 的受试者或内部质控空白对照样 | **真错，必改**（剔除无受试者归属的空白质控样或补齐 `DM`）。 |
+| `CT2002`（可扩展码表术语检查：`BEDECOD`/`BELOC` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 使用了旧版 PGx 术语、自造动词或拼写未对齐 `C124297`/`C74456` | 对齐当期 CT；若属可扩展表新增术语须在 Define-XML 中标明 `Extensible` 并在 cSDRG 说明。 |
+| `BEENDTC < BESTDTC` | 跨时区或手工录入导致起止倒置 | **真错，必改**；核查 LIMS 时区与原始时间戳。 |
+| `BESTDY` 为 0 或与日期不符 | 误按 `BEDTC` 而非 `BESTDTC` 计算 `BESTDY` | **真错，必改**；`BESTDY` 基准为 `BESTDTC` vs `DM.RFSTDTC`。 |
+| `SPDEVID` 在 `DI` 中缺失 | 填写了采集管/冰箱编号但未提交 `di.xpt` | **真错，必改**；补齐 `DI` 数据集并在 Define-XML 声明。 |
+| Key 不一致提示 | 沿用了 IG Section 3.2.1 表格笔误 `BESDTC` | 在 Define-XML 与 cSDRG 注明：*"Per SDTMIG v3.4 Section 6.2.2 Specification table, the start date/time key variable is BESTDTC (correcting the BESDTC typographical error in Section 3.2.1)."* |
 
 ---
 

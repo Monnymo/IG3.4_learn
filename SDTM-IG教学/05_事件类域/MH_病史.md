@@ -98,7 +98,7 @@ MH 27 个标准变量表只包含 **`MHDECOD`**（PT 文本）和 **`MHBODSYS`**
 | 词典层级 | 文本变量（Char） | 官方 Label（参照 AE） | 代码变量（Num） | 官方 Label（参照 AE） | 说明 |
 |---|---|---|---|---|---|
 | **LLT** | `MHLLT` | `Lowest Level Term` | `MHLLTCD` | `Lowest Level Term Code` | 最低层级术语（置于 `MHMODIFY` 与 `MHDECOD` 之间） |
-| **PT** | `MHDECOD` *(标准)* | `Dictionary-Derived Term` | `MHPTCD` | `Preferred Term Code` | 首选术语（`MHDECOD` 为标准表变量；`MHPTCD` 紧随其后） |
+| **PT** | `MHDECOD` *(标准)* | `Dictionary-Derived Term` | `MHPTCD` | `Preferred Term Code` | 首选术语（`MHDECOD` 为标准表变量；`MHPTCD` 在 `MHEVDTYP` 后，Order 11.1，随后是 HLT 与 HLGT 层级） |
 | **HLT** | `MHHLT` | `High Level Term` | `MHHLTCD` | `High Level Term Code` | 主 SOC 下的高级术语 |
 | **HLGT** | `MHHLGT` | `High Level Group Term` | `MHHLGTCD` | `High Level Group Term Code` | 主 SOC 下的高级组术语 |
 | **SOC（分析用）** | `MHBODSYS` *(标准)* | `Body System or Organ Class` | `MHBDSYCD` | `Body System or Organ Class Code` | 分析/汇总表采用的 SOC（多轴词典下可能 ≠ 主 SOC） |
@@ -108,7 +108,7 @@ MH 27 个标准变量表只包含 **`MHDECOD`**（PT 文本）和 **`MHBODSYS`**
 
 | 变量名 | 官方 Variable Label | Type | Role | 来源依据 | 用途与摆放位置 |
 |---|---|---|---|---|---|
-| **`MHREASOC`** | `Reason for Occur Value` | Char | Record Qualifier | SDTM v2.0 / IG v3.4 Appendix E（`--REASOC` 晋升为标准概念） | 记录预指定病史 `--OCCUR`（`"Y"` 或 `"N"`，常见为未发生 `"N"`）的原因；置于 `MHREASND` 之后 |
+| **`MHREASOC`** | `Reason for Occur Value` | Char | Record Qualifier | SDTM v2.0 / IG v3.4 Appendix E（`--REASOC` 晋升为标准概念） | 记录预指定病史 `--OCCUR`（`"Y"` 或 `"N"`，常见为未发生 `"N"`）的原因；置于 `MHOCCUR` 与 `MHSTAT` 之间（Order 15.1） |
 | **`MHEVLINT`** | `Evaluation Interval` | Char | Timing | IG 3.4 **Example 5**（p.178）借用 | 病史回溯评估区间（ISO 8601 Duration，如 **`-P6M`** 表示过去 6 个月） |
 | `MHSTRF` | `Start Relative to Reference Period` | Char | Timing | Assumption 5b 明确允许 | 如确需表达病史开始相对 `RFSTDTC`~`RFENDTC` 的位置时追加 |
 
@@ -128,17 +128,19 @@ MH 27 个标准变量表只包含 **`MHDECOD`**（PT 文本）和 **`MHBODSYS`**
 
 > 写 Excel Spec 想整列复制粘贴？直接打开：[MH_Variables_IG34.csv](../11_Spec模板库/MH_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
+> 表中 Origin 为可能的数据来源或处理方式。按实际采集与派生流程选择。Define-XML 2.1 分开记录 Type 和适用的 Source，例如供应商采集的数据用 `Type="Collected"`、`Source="Vendor"`，不直接照抄含斜杠的简写。
+
 |   # | Variable Name | 官方 Variable Label                       | Type    | CT / Codelist / Format¹         | Role               | Core    | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则                                                                                        |
 | --: | ------------- | --------------------------------------- | ------- | ------------------------------- | ------------------ | ------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
 |   1 | `STUDYID`     | Study Identifier                        | Char    | —                               | Identifier         | **Req** | Protocol       | 研究唯一编号；全库一致。                                                                                                  |
 |   2 | `DOMAIN`      | Domain Abbreviation                     | Char    | `MH`                            | Identifier         | **Req** | Assigned       | 域两字符缩写，固定填 `"MH"`。                                                                                            |
 |   3 | `USUBJID`     | Unique Subject Identifier               | Char    | —                               | Identifier         | **Req** | Derived        | 全局唯一受试者编号；须存在于 `DM.USUBJID`。                                                                                  |
 |   4 | `MHSEQ`       | Sequence Number                         | **Num** | —                               | Identifier         | **Req** | Derived        | 受试者内唯一记录序号，可为任意有效数字；常用于 `SUPPMH`/`RELREC`。                                                               |
-|   5 | `MHGRPID`     | Group ID                                | Char    | —                               | Identifier         | Perm    | Derived        | 受试者内将多条相关病史串联成一组（如同一疾病的症状开始与确诊行，Ex1 用 `"CHF"`）。不可替代 `MHCAT`/`MHSCAT`。                                         |
+|   5 | `MHGRPID`     | Group ID                                | Char    | —                               | Identifier         | Perm    | Derived / Assigned | 受试者内将多条相关病史串联成一组（如同一疾病的症状开始与确诊行，Ex1 用 `"CHF"`）。不可替代 `MHCAT`/`MHSCAT`。                                         |
 |   6 | `MHREFID`     | Reference ID                            | Char    | —                               | Identifier         | Perm    | CRF / Assigned | 内部或外部病史标识。                                                                                                    |
 |   7 | `MHSPID`      | Sponsor-Defined Identifier              | Char    | —                               | Identifier         | Perm    | CRF            | 申办方自定义标识（如 Medical History CRF 行号），也可用于关联同一疾病的多种日期记录。                                                         |
 |   8 | `MHTERM`      | Reported Term for the Medical History   | Char    | —                               | **Topic**          | **Req** | CRF            | 病史事件报告原文或 CRF 预印术语。预指定分组问题时可与 `MHCAT` 相同（v3.4 Ex5）。                                                            |
-|   9 | `MHMODIFY`    | Modified Reported Term                  | Char    | —                               | Synonym Qualifier  | Perm    | Derived        | 若 SOP 允许为编码而修改 `MHTERM`，存放修改后文本；可为空。                                                                          |
+|   9 | `MHMODIFY`    | Modified Reported Term                  | Char    | —                               | Synonym Qualifier  | Perm    | Derived / Assigned | 若 SOP 允许为编码而修改 `MHTERM`，存放修改后文本；可为空。                                                                          |
 |  10 | `MHDECOD`     | Dictionary-Derived Term                 | Char    | `*`                             | Synonym Qualifier  | Perm    | Derived        | 词典派生标准术语（MedDRA PT）。须在 Define-XML `ExternalCodeList` 声明词典名与版本。                                              |
 |  11 | `MHEVDTYP`    | Medical History Event Date Type         | Char    | `(MHEDTTYP)`                    | Variable Qualifier | Perm    | CRF / Assigned | 指明 `MHSTDTC`/`MHENDTC` 对应的疾病日期侧面（`C124301`）。例：`"DIAGNOSIS"`、`"SYMPTOMS"`、`"RELAPSE"`、`"INFECTION"`。          |
 |  12 | `MHCAT`       | Category for Medical History            | Char    | `*`                             | Grouping Qualifier | Perm    | CRF / Assigned | 预定义病史大类（如 `"CARDIAC"`、`"GENERAL MEDICAL HISTORY"`、`"RISK FACTORS"`）。不可全表填同一泛值 `"MEDICAL HISTORY"`。         |
@@ -319,20 +321,24 @@ MH 27 个标准变量表只包含 **`MHDECOD`**（PT 文本）和 **`MHBODSYS`**
 ```sas
 /* 1. 清洗与预指定逻辑处理 */
 data mh_pre;
+    length mhoccur $1 mhstat $8 mhreasnd $200 mhenrf $20; /* 首次赋值前显式声明长度，防止空字面量导致 'NOT DONE' 被截成 'N' */
     set raw.mh;
     mhterm = compbl(tranwrd(tranwrd(mhterm_raw, '0D'x, ' '), '0A'x, ' '));
     /* 自发报告场景排除 "NO MEDICAL HISTORY" 占位行（Assumption 4e） */
     if missing(mhpresp) and upcase(strip(mhterm)) in ('NO MEDICAL HISTORY', 'NONE') then delete;
 
     /* 预指定三态校验 */
-    if upcase(strip(mhpresp)) = 'Y' then do;
-        if upcase(strip(mhoccur_raw)) in ('Y', 'N') then do;
-            mhoccur = upcase(strip(mhoccur_raw));
-            mhstat  = '';
+    /* raw_asked 是源表的明确询问标志，N 表示确认未问。空白、未知及非法回答另核。 */
+    if upcase(strip(mhpresp))='Y' then do;
+        call missing(mhoccur,mhstat);
+        if upcase(raw_asked)='N' and missing(mhoccur_raw) then mhstat='NOT DONE';
+        else if upcase(raw_asked) ne 'N' and upcase(strip(mhoccur_raw)) in ('Y','N') then do;
+            mhoccur=upcase(strip(mhoccur_raw));
+            call missing(mhreasnd);
         end;
         else do;
-            mhoccur = '';
-            mhstat  = 'NOT DONE';
+            call missing(mhreasnd);
+            put 'WARNING: 询问状态或病史回答待核。' usubjid= raw_asked= mhoccur_raw=;
         end;
     end;
 
@@ -343,9 +349,9 @@ data mh_pre;
     end;
 
     /* MHDY 计算（相对 DM.RFSTDTC，无第 0 天，部分日期不计算） */
-    if lengthn(strip(mhdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _dt = input(substr(mhdtc, 1, 10), yymmdd10.);
-        _rf = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(mhdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+        _dt = input(substr(strip(mhdtc), 1, 10), ?? yymmdd10.);
+        _rf = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_dt) and not missing(_rf) then
             mhdy = _dt - _rf + (_dt >= _rf);
     end;
@@ -398,15 +404,15 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0003`（`MHTERM` 为空） | 仅填 `MHDECOD` 漏填 `MHTERM` | **真错，必改**。`MHTERM` 为 Req 必填。 |
-| `CT2001` / `CT2002`（`MHENRF`/`MHENRTPT` 违规） | 混用 `ONGOING` 与 `DURING/AFTER` | **真错，必改**。严格对照第 6 节区间 vs 时间点规则。 |
-| `SD1076` / `SD0018`（`MHENDTC < MHSTDTC`） | 结束日期早于开始日期 | **真错，必改**。回溯 EDC 修正或发 Query。 |
-| `SD0083`（`USUBJID` 不在 `DM` 中） | 孤儿受试者 | **真错，必改**。补齐 `DM` 或修正过滤条件。 |
-| `SD0010` / 重复 Key 提示（相同 `USUBJID`+`MHDECOD`） | ① 同一疾病双日期拆行（`MHEVDTYP` 不同）；② 不同原文映射到同一 PT；③ 真重复 | ①② 属**合法情形**，在 cSDRG 说明重复 `MHDECOD` 的临床原因并注明由 `MHSEQ` 保证唯一；③ 真重复必去重。 |
-| `SD0063` / MedDRA ExternalCodeList 缺失 | 填了 `MHDECOD`/`MHLLT`/`MHBODSYS` 却未在 Define 声明 MedDRA 版本 | **真错，必改**。在 Define-XML `ExternalCodeList` 补齐字典名与版本号。 |
-| `SD0070`（`MHDY` 不一致） | 出现 `0` 或跨日算错 | **真错，必改**。复核研究日公式。 |
+| `MHTERM` 为空 | 仅填 `MHDECOD` 漏填 `MHTERM` | **真错，必改**。`MHTERM` 为 Req 必填。 |
+| `CT2001`（非可扩展码表术语检查：`MHENRF`/`MHENRTPT` 违规；具体规则号与级别以目标 P21 规则库为准） | 混用 `ONGOING` 与 `DURING/AFTER` | **真错，必改**。严格对照第 6 节区间 vs 时间点规则。 |
+| `MHENDTC < MHSTDTC` | 结束日期早于开始日期 | **真错，必改**。回溯 EDC 修正或发 Query。 |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | 孤儿受试者 | **真错，必改**。补齐 `DM` 或修正过滤条件。 |
+| 重复 Key 提示（相同 `USUBJID`+`MHDECOD`） | ① 同一疾病双日期拆行（`MHEVDTYP` 不同）；② 不同原文映射到同一 PT；③ 真重复 | ①② 属**合法情形**，在 cSDRG 说明重复 `MHDECOD` 的临床原因并注明由 `MHSEQ` 保证唯一；③ 真重复必去重。 |
+| MedDRA ExternalCodeList 缺失 | 填了 `MHDECOD`/`MHLLT`/`MHBODSYS` 却未在 Define 声明 MedDRA 版本 | **真错，必改**。在 Define-XML `ExternalCodeList` 补齐字典名与版本号。 |
+| `MHDY` 不一致 | 出现 `0` 或跨日算错 | **真错，必改**。复核研究日公式。 |
 
 ---
 

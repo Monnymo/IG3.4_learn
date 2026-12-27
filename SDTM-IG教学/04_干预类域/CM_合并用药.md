@@ -318,18 +318,21 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 ```sas
 /* 1. 准备 CM 主体变量与安全互斥校验 */
 data cm_prep;
-    length STUDYID $20 DOMAIN $2 USUBJID $40 CMTRT CMMODIFY $200 CMDECOD $1000 /* 暂存宽长度供下游按分号拆分 */
+    length STUDYID $20 DOMAIN $2 USUBJID $40 CMTRT CMMODIFY $200 CMDECOD $32767 /* 暂存宽长度供下游按分号拆分 */
            CMCAT CMSCAT $60 CMPRESP CMOCCUR $1 CMSTAT $8 CMREASND CMINDC $200
            CMCLAS $200 CMCLASCD $40 CMDOSTXT $40 CMDOSU $40 CMDOSFRM $60
            CMDOSFRQ $40 CMDOSRGM $200 CMROUTE $60 CMADJ CMRSDISC $200
-           CMSTDTC CMENDTC $20;
+           CMSTDTC CMENDTC $40 CMENRTPT $20 CMENTPT $40;
     set raw_cm;
 
     DOMAIN = 'CM';
     CMTRT  = strip(upcase(raw_drug_name));
 
     /* 官方明文互斥：CMDOSE 与 CMDOSTXT 不得同时有值 */
-    if not missing(CMDOSE) then call missing(CMDOSTXT);
+    if not missing(CMDOSE) and not missing(CMDOSTXT) then do;
+        put 'ERROR: 剂量和剂量文本冲突，核查原值。' usubjid= cmdose= cmdostxt=;
+        abort cancel;
+    end;
 
     /* 预指定四件套逻辑兜底 */
     if CMPRESP ne 'Y' then call missing(CMOCCUR);
@@ -337,70 +340,94 @@ data cm_prep;
     else call missing(CMREASND);
 
     /* 研究日计算（无第 0 天；部分日期不计算） */
-    if lengthn(strip(CMSTDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
-        _stdt = input(substr(CMSTDTC, 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(CMSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(CMSTDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _stdt = input(substr(strip(CMSTDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         if not missing(_stdt) and not missing(_rfdt) then
             CMSTDY = _stdt - _rfdt + (_stdt >= _rfdt);
     end;
-    if lengthn(strip(CMENDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
-        _endt = input(substr(CMENDTC, 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(CMENDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(CMENDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _endt = input(substr(strip(CMENDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         if not missing(_endt) and not missing(_rfdt) then
             CMENDY = _endt - _rfdt + (_endt >= _rfdt);
     end;
 
     /* 仍在用（无结束日期）且采集了评估日时设置 CMENRTPT/CMENTPT（参考 Ex5 / Assumption 4） */
-    if missing(CMENDTC) and upcase(raw_ongoing) = 'Y' then do;
-        CMENRTPT = 'ONGOING';
-        if not missing(raw_assess_dtc) then CMENTPT = raw_assess_dtc;
+    if missing(CMENDTC) and upcase(raw_ongoing)='Y' then do;
+        if not missing(raw_assess_dtc) then do;
+            CMENRTPT='ONGOING';
+            CMENTPT=raw_assess_dtc;
+        end;
+        else do;
+            call missing(CMENRTPT,CMENTPT);
+            put 'WARNING: 持续用药缺评估时点。' usubjid=;
+        end;
     end;
+    drop _stdt _endt _rfdt;
 run;
 
-/* 2. 生成唯一 CMSEQ，并确保 CMRSDISC 仅保留在多区间治疗的最后一条 */
+/* 2. 先区分独立疗程（_course_id），再生成唯一 CMSEQ，并确保 CMRSDISC 仅保留在同一疗程最后一个剂量区间 */
 proc sort data=cm_prep;
-    by STUDYID USUBJID CMTRT CMSTDTC CMENDTC;
+    by STUDYID USUBJID CMTRT _course_id CMSTDTC CMENDTC;
 run;
 
 data cm_base;
     set cm_prep;
-    by STUDYID USUBJID CMTRT;
+    by STUDYID USUBJID CMTRT _course_id;
     if first.USUBJID then CMSEQ = 0;
     CMSEQ + 1;
-    if not last.CMTRT then call missing(CMRSDISC); /* 多条连续区间仅末行留停药原因 */
+    /* 同药两次独立疗程各自保留停药原因，仅清掉同一疗程内的非末条区间 */
+    if not last._course_id then call missing(CMRSDISC);
 run;
 
-/* 3. Assumption 2d：WHODrug CMDECOD 超过 200 字符按分号拆分到 SUPPCM */
-data cm(drop=_raw_decod _p1 _p2)
-     supp_decod(keep=STUDYID RDOMAIN USUBJID IDVAR IDVARVAL QNAM QLABEL QVAL QORIG QEVAL);
-    length RDOMAIN $2 IDVAR QNAM $8 IDVARVAL $40 QLABEL $40 QVAL $200 QORIG $40 QEVAL $40 CMDECOD $200;
+/* 3. 约定输入为单字节文本，词典成分以分号分隔。
+   只在分号边界切分，分号与后续空格保留在下一段开头。
+   为避免 XPT 去除尾空格，本例要求分号前无空格。 */
+data cm(drop=_raw_decod _rem _cut _idx _part _suffix _course_id rdomain idvar idvarval qnam qlabel qval qorig qeval)
+     supp_decod(keep=studyid rdomain usubjid idvar idvarval qnam qlabel qval qorig qeval);
+    length rdomain $2 idvar qnam $8 idvarval $40 qlabel $40 qval cmdecod _part $200
+           qorig qeval $40 _rem $32767 _suffix $8;
     set cm_base(rename=(CMDECOD=_raw_decod));
-
-    if lengthn(_raw_decod) <= 200 then do;
-        CMDECOD = _raw_decod;
-        output cm;
-    end;
-    else do;
-        /* 在第 200 字符之前寻找最后一个分号拆分（不按空格拆） */
-        _p1 = findc(reverse(substr(_raw_decod, 1, 200)), ';');
-        _p2 = ifn(_p1 > 0, 201 - _p1, 200);
-        CMDECOD = strip(substr(_raw_decod, 1, _p2));
-        output cm;
-
-        RDOMAIN  = 'CM';
-        IDVAR    = 'CMSEQ';
-        IDVARVAL = strip(put(CMSEQ, best.));
-        QNAM     = 'CMDECOD1';
-        QLABEL   = 'Standardized Medication Name'; /* 拆长文本 QLABEL 不加数字后缀 */
-        QVAL     = strip(substr(_raw_decod, _p2 + 1));
-        QORIG    = 'Derived';
-        QEVAL    = '';
-        if not missing(QVAL) then output supp_decod;
+    _rem=strip(_raw_decod);
+    _idx=0;
+    do until (missing(_rem));
+        if lengthn(_rem)<=200 then do;
+            _part=_rem;
+            _rem='';
+        end;
+        else do;
+            /* 找前 201 字节的最后一个分号，留到下一段，保留分号后的空格。 */
+            _cut=findc(substr(_rem,1,201),';','b');
+            if _cut<=1 then do;
+                put 'ERROR: 无可用分号边界，请核对超长单项。' usubjid= cmseq=;
+                abort cancel;
+            end;
+            if substr(_rem,_cut-1,1)=' ' then do;
+                put 'ERROR: 分号前有空格，请先核实词典格式。' usubjid= cmseq=;
+                abort cancel;
+            end;
+            _part=substr(_rem,1,_cut-1);
+            _rem=substr(_rem,_cut);
+        end;
+        if _idx=0 then do;
+            CMDECOD=_part;
+            output cm;
+        end;
+        else do;
+            RDOMAIN='CM'; IDVAR='CMSEQ'; IDVARVAL=strip(put(cmseq,best32.));
+            _suffix=strip(put(_idx,8.));
+            QNAM=cats(substr('CMDECOD',1,8-lengthn(_suffix)),_suffix);
+            QLABEL='Standardized Medication Name';
+            QORIG='Derived'; QEVAL=''; QVAL=_part;
+            output supp_decod;
+        end;
+        _idx=_idx+1;
     end;
 run;
 ```
 
-*(注：若单个超长复方药名超过 400 字符，将上面第 3 段改为 `do while` 循环递增生成 `CMDECOD1`、`CMDECOD2`…)*
+*(注：拆分后可用还原测试比对按数字后缀顺序直接拼接的全文与原始 `CMDECOD`，并检查 `supp_decod` 前 6 列唯一。)*
 
 ---
 
@@ -439,17 +466,17 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0002`（缺少 Req 变量 `CMTRT`） | `CMTRT` 为空 | **真错，必改**。 |
-| `SD1014`（`CMDOSE` 与 `CMDOSTXT` 同时有值） | 数值与文本描述重复填充 | **真错，必改**。二选一保留。 |
-| `SD0003`（`CMENDTC` 早于 `CMSTDTC`） | 录入倒置 | **真错，必改**。核实源数据并提 Query。 |
-| `SD0059` / `CT2001`（`CMDOSU`/`CMDOSFRM`/`CMDOSFRQ`/`CMROUTE` 非 CT） | 自由文本未标准化 | **真错，必改**；确属 Extensible 码表合理扩展时在 Define-XML 声明。 |
-| `SD1115`（`CMSTAT="NOT DONE"` 冲突） | `CMOCCUR` 非空或缺 `CMREASND` | **真错，必改**。 |
-| `SD0063` / `DD0001`（变量 Role 与规范库不一致） | v3.3 沿用 `CMDOSFRQ`/`CMDOSRGM` 为 `Variable Qualifier` | **真错，必改**。v3.4 均改为 **`Record Qualifier`**。 |
-| `SD1232`（`CMDECOD` 词典未声明） | Define-XML 漏配 WHODrug `ExternalCodeList` | **真错，必改**。 |
-| `SD0083`（`USUBJID` 不在 DM） | 孤儿受试者 | **真错，必改**。 |
-| `SD0086`（`CM` 有记录但 `CMSTDTC` 为空） | 仅收集了 `CMENRTPT`/`CMENTPT`（如 Example 5）或未知开始日期 | **视情况**：如确属未知或仅按评估点收集（如 IG Example 5），属合法情况，在 cSDRG 说明 *"Start dates were not collected/unknown; relative timing variables were populated per SDTMIG v3.4 Section 6.1.2 Example 5."* |
+| 缺少 Req 变量 `CMTRT` | `CMTRT` 为空 | **真错，必改**。 |
+| `CMDOSE` 与 `CMDOSTXT` 同时有值 | 数值与文本描述重复填充 | **真错，必改**。二选一保留。 |
+| `CMENDTC` 早于 `CMSTDTC` | 录入倒置 | **真错，必改**。核实源数据并提 Query。 |
+| `CT2002`（可扩展码表术语检查：`CMDOSU`/`CMDOSFRM`/`CMDOSFRQ`/`CMROUTE` 非 CT；具体规则号与级别以目标 P21 规则库为准） | 自由文本未标准化 | **真错，必改**；确属 Extensible 码表合理扩展时在 Define-XML 声明。 |
+| `CMSTAT="NOT DONE"` 冲突 | `CMOCCUR` 非空或缺 `CMREASND` | **真错，必改**。 |
+| 变量元数据检查点（变量 Role 与 IG 3.4 / Define-XML 不一致；具体规则号以目标 P21 规则库为准） | v3.3 沿用 `CMDOSFRQ`/`CMDOSRGM` 为 `Variable Qualifier` | **真错，必改**。v3.4 均改为 **`Record Qualifier`**。 |
+| `CMDECOD` 词典未声明 | Define-XML 漏配 WHODrug `ExternalCodeList` | **真错，必改**。 |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM`；具体规则号以目标 P21 规则库为准） | 孤儿受试者 | **真错，必改**。 |
+| `CM` 有记录但 `CMSTDTC` 为空 | 仅收集了 `CMENRTPT`/`CMENTPT`（如 Example 5）或未知开始日期 | **视情况**：如确属未知或仅按评估点收集（如 IG Example 5），属合法情况，在 cSDRG 说明 *"Start dates were not collected/unknown; relative timing variables were populated per SDTMIG v3.4 Section 6.1.2 Example 5."* |
 
 ---
 

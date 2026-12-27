@@ -1,0 +1,426 @@
+﻿1                                                         SAS 系统          2026年12月27日 星期日 上午07时49分00秒
+
+WARNING: 连接逻辑库“SASHELP”中指定的一个或多个逻辑库不存
+WARNING: 在。这些逻辑库已从连接中删除。
+NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA. 
+NOTE: SAS (r) Proprietary Software 9.4 (TS1M6 MBCS3170) 
+[SAS license information omitted]
+NOTE: 该会话正在平台 X64_10HOME  上执行。
+
+
+
+NOTE: Analytical products:
+      
+      SAS/STAT 15.1
+
+NOTE: Additional host information:
+
+ X64_10HOME WIN 10.0.26100  Workstation
+
+NOTE: “SAS 初始化”所用时间:
+      实际时间          0.68 秒
+      CPU 时间          0.67 秒
+      
+1          options linesize=210 pagesize=500 nocenter msglevel=i nosource2;
+2          libname sdtm "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 SDTM 引用了与 WORK 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“SDTM”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD32104_LAPTOP-2UR4E7DR_
+3          libname raw "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 RAW 引用了与 SDTM 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“RAW”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD32104_LAPTOP-2UR4E7DR_
+4          libname result "@RUN@/regression/BE";
+NOTE: 已成功分配逻辑库引用名“RESULT”，如下所示: 
+       引擎:        V9 
+       物理名: @RUN@\regression\BE
+5          data be_raw;
+6           length _par_bedtc $40 bedtc $40 beendtc $40 berefid $40 bestdtc $40 beterm $200 domain $2 epoch $40 rfstdtc $40 studyid $20 usubjid $40 visitnum 8;
+7          call missing(of _all_);
+8          studyid='ABC-001';
+9          usubjid='ABC-001-001';
+10         domain='BE';
+11         rfstdtc='2024-02-29';
+12         visitnum=1;
+13         epoch='TREATMENT';
+14         beterm='SPECIMEN COLLECTION';
+15         berefid='S1';
+16         bestdtc='2024-02-29T08:15:00+08:00';
+17         beendtc='2024-02-29T08:15:00+08:00';
+18         _par_bedtc='2024-02-29T08:15:00+08:00';
+19         
+20         output;
+21         run;
+
+NOTE: 数据集 WORK.BE_RAW 有 1 个观测和 12 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+22         
+23         
+24         data be_raw;
+25         set be_raw;
+26         output;berefid='S2';bestdtc='2024-02-29T09:00:00+08:00';beendtc='2024-02-29T09:30:00+08:00';output;
+27         run;
+
+NOTE: 从数据集 WORK.BE_RAW. 读取了 1 个观测
+NOTE: 数据集 WORK.BE_RAW 有 2 个观测和 12 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.00 秒
+      
+
+28         
+29         data be_raw;
+30          set be_raw;
+31          output;
+32          if _n_=1 then do;
+33           beterm='PROCESSING'; bestdtc='2024-03-01'; call missing(beendtc,bedtc);
+34         
+35           berefid='S3'; _par_bedtc='2024-02-28';output;
+36           berefid='S4'; _par_bedtc='2024-02';output;
+37           berefid='S5'; _par_bedtc='2024-02-30';output;
+38           berefid='S6'; _par_bedtc='2024-02-28';rfstdtc='2024-02';output;
+39          end;
+40         run;
+
+NOTE: 从数据集 WORK.BE_RAW. 读取了 2 个观测
+NOTE: 数据集 WORK.BE_RAW 有 6 个观测和 12 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+41         /* SNIPPET */
+42         /* 假设 work.be_raw 已包含原始样本事件、父样本采集时间 _par_bedtc 与采集访视 */
+43         /* 并已从 DM 关联 RFSTDTC */
+44         data work.be_pre;
+45             set work.be_raw;
+46         
+47             /* 1. 瞬时事件：BEENDTC 与 BESTDTC 完全相同时，按 Assumption 6a 置空 */
+48             if not missing(beendtc) and strip(beendtc) = strip(bestdtc) then
+49                 call missing(beendtc);
+50         
+51             /* 2. BEDTC 继承规则（Assumption 6b）：衍生样本沿用父样本原始采集时间 */
+52             if missing(bedtc) and not missing(_par_bedtc) then
+53                 bedtc = _par_bedtc;
+54         
+55             /* 3. 分别计算采集日、事件开始日、事件结束日。 */
+56             length bedy bestdy beendy 8;
+57             label bedy = "Study Day of Visit/Collection/Exam";
+58             call missing(bedy, bestdy, beendy);
+59             drop _coldate _stdt _endt _rfdt _par_bedtc rfstdtc;
+60             if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(bedtc)) and
+60       ! prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+61                 _coldate = input(substr(strip(bedtc), 1, 10), ?? yymmdd10.);
+62                 _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+63                 if not missing(_coldate) and not missing(_rfdt) then
+64                     bedy = _coldate - _rfdt + (_coldate >= _rfdt);
+65             end;
+66             if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(bestdtc)) and
+66       ! prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+67                 _stdt = input(substr(strip(bestdtc), 1, 10), ?? yymmdd10.);
+68                 _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+69                 if not missing(_stdt) and not missing(_rfdt) then
+70                     bestdy = _stdt - _rfdt + (_stdt >= _rfdt);
+71             end;
+72             if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(beendtc)) and
+72       ! prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+73                 _endt = input(substr(strip(beendtc), 1, 10), ?? yymmdd10.);
+74                 _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+75                 if not missing(_endt) and not missing(_rfdt) then
+76                     beendy = _endt - _rfdt + (_endt >= _rfdt);
+77             end;
+78         
+79             /* 4. 注意：BEDUR 仅在 CRF 直接收集时保留，禁止用起止时间反推后混填 */
+80         run;
+
+NOTE: 从数据集 WORK.BE_RAW. 读取了 6 个观测
+NOTE: 数据集 WORK.BE_PRE 有 6 个观测和 13 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+81         
+82         /* 5. 按时间顺序生成受试者内唯一 BESEQ */
+83         proc sort data=work.be_pre;
+84             by studyid usubjid bestdtc berefid beterm;
+85         run;
+
+NOTE: 从数据集 WORK.BE_PRE. 读取了 6 个观测
+NOTE: 使用了 SAS 排序。
+NOTE: 数据集 WORK.BE_PRE 有 6 个观测和 13 个变量。
+NOTE: “PROCEDURE SORT”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+86         
+87         data work.be;
+88             set work.be_pre;
+89             by studyid usubjid;
+90             if first.usubjid then beseq = 0;
+91             beseq + 1;
+92         run;
+
+NOTE: 从数据集 WORK.BE_PRE. 读取了 6 个观测
+NOTE: 数据集 WORK.BE 有 6 个观测和 14 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.00 秒
+      
+
+93         /* END SNIPPET */
+94         
+95         
+96         data result.be;set be;run;
+
+NOTE: 从数据集 WORK.BE. 读取了 6 个观测
+NOTE: 数据集 RESULT.BE 有 6 个观测和 14 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+97         proc export data=be outfile="be.csv" dbms=csv replace;
+97       !                                                       run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to WORK.PARMS.PARMS.SLIST.
+98          /**********************************************************************
+99          *   PRODUCT:   SAS
+100         *   VERSION:   9.4
+101         *   CREATOR:   External File Interface
+102         *   DATE:      27DEC26
+103         *   DESC:      Generated SAS Datastep Code
+104         *   TEMPLATE SOURCE:  (None Specified.)
+105         ***********************************************************************/
+106            data _null_;
+107            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+108            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+109            file 'be.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+110            if _n_ = 1 then        /* write column names or labels */
+111             do;
+112               put
+113                  "bedtc"
+114               ','
+115                  "beendtc"
+116               ','
+117                  "berefid"
+118               ','
+119                  "bestdtc"
+120               ','
+121                  "beterm"
+122               ','
+123                  "domain"
+124               ','
+125                  "epoch"
+126               ','
+127                  "studyid"
+128               ','
+129                  "usubjid"
+130               ','
+131                  "visitnum"
+132               ','
+133                  "bedy"
+134               ','
+135                  "bestdy"
+136               ','
+137                  "beendy"
+138               ','
+139                  "beseq"
+140               ;
+141             end;
+142           set  BE   end=EFIEOD;
+143               format bedtc $40. ;
+144               format beendtc $40. ;
+145               format berefid $40. ;
+146               format bestdtc $40. ;
+147               format beterm $200. ;
+148               format domain $2. ;
+149               format epoch $40. ;
+150               format studyid $20. ;
+151               format usubjid $40. ;
+152               format visitnum best12. ;
+153               format bedy best12. ;
+154               format bestdy best12. ;
+155               format beendy best12. ;
+156               format beseq best12. ;
+157             do;
+158               EFIOUT + 1;
+159               put bedtc $ @;
+160               put beendtc $ @;
+161               put berefid $ @;
+162               put bestdtc $ @;
+163               put beterm $ @;
+164               put domain $ @;
+165               put epoch $ @;
+166               put studyid $ @;
+167               put usubjid $ @;
+168               put visitnum @;
+169               put bedy @;
+170               put bestdy @;
+171               put beendy @;
+172               put beseq ;
+173               ;
+174             end;
+175            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+176            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+177            run;
+
+NOTE: FILE 'be.csv' 是:
+      文件名=@RUN@\regression\BE\be.csv,
+      RECFM=V,LRECL=32767,文件大小（字节）=0,
+      上次修改时间=2026年12月27日 07时49分48秒,
+      创建时间=2026年12月27日 07时49分48秒
+
+NOTE: 有 7 条记录写入到 FILE 'be.csv' 中。
+      最小记录长度是 74。
+      最大记录长度是 143。
+NOTE: 从数据集 WORK.BE. 读取了 6 个观测
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+6 records created in be.csv from BE.
+  
+  
+NOTE: "be.csv" file was successfully created.
+NOTE: “PROCEDURE EXPORT”所用时间（总处理时间）:
+      实际时间          0.08 秒
+      CPU 时间          0.06 秒
+      
+
+178        proc sql noprint;
+179         select count(*) into :n trimmed from be where missing(beendtc) and bestdy=1 and bedtc=bestdtc;
+180        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+181        data _null_;
+182         if symget('n')="1" then put "PASS 0 be 1";
+183         else put "FAIL 0 be expected 1 got &n";
+184        run;
+
+PASS 0 be 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+185        
+186        
+187        proc sql noprint;
+188         select count(*) into :n trimmed from be where beendy=1;
+189        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+190        data _null_;
+191         if symget('n')="1" then put "PASS 0 be 1";
+192         else put "FAIL 0 be expected 1 got &n";
+193        run;
+
+PASS 0 be 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+194        
+195        
+196        
+197        proc sql noprint;
+198         select count(*) into :n trimmed from be where berefid='S3' and bedy=-1 and bestdy=2;
+199        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+200        data _null_;
+201         if symget('n')="1" then put "PASS 0 be 1";
+202         else put "FAIL 0 be expected 1 got &n";
+203        run;
+
+PASS 0 be 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+204        proc sql noprint;
+205         select count(*) into :n trimmed from be where berefid in ('S4','S5') and missing(bedy) and bestdy=2;
+206        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+207        data _null_;
+208         if symget('n')="2" then put "PASS 1 be 2";
+209         else put "FAIL 1 be expected 2 got &n";
+210        run;
+
+PASS 1 be 2
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+211        proc sql noprint;
+212         select count(*) into :n trimmed from be where berefid='S6' and missing(bedy) and missing(bestdy);
+213        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+214        data _null_;
+215         if symget('n')="1" then put "PASS 2 be 1";
+216         else put "FAIL 2 be expected 1 got &n";
+217        run;
+
+PASS 2 be 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+218        proc sql noprint;
+219         select count(*) into :n trimmed from be where bedy=1 and bestdy=1;
+220        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+221        data _null_;
+222         if symget('n')="2" then put "PASS 3 be 2";
+223         else put "FAIL 3 be expected 2 got &n";
+224        run;
+
+PASS 3 be 2
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+225        
+226        
+227        %put TESTEND &=syscc;
+TESTEND SYSCC=0
+NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
+NOTE: “SAS 系统”所用时间:
+      实际时间          0.92 秒
+      CPU 时间          0.87 秒
+      

@@ -98,10 +98,10 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 | 13 | `EGSCAT` | Subcategory for ECG | Char | `*` | Grouping Qualifier | Perm | Assigned / Vendor | 对 `EGCAT` 的进一步细分。 |
 | 14 | `EGPOS` | ECG Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | CRF / Vendor | 体位（`C71148`）：`SUPINE`/`STANDING`/`SITTING`。 |
 | 15 | `EGORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | Vendor / CRF | 原始结果（如 `62`、`0.151`、`ATRIAL FIBRILLATION`）。申办方派生记录可空。 |
-| 16 | `EGORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（`C71620`），如 `sec`、`msec`、`beats/min`。 |
+| 16 | `EGORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（`C71620`），按 CT 应使用 `s`、`ms`、`beats/min`（原 PDF 部分历史示例曾印 `sec`/`msec`）。 |
 | 17 | `EGSTRESC` | Character Result/Finding in Std Format | Char | `(EGSTRESC)(HESTRESC)(NORMABNM)` | Result Qualifier | Exp | Derived / Vendor | 标准化字符结果。**三套表**：常规异常 `C71150`、Holter 异常 `C120522`、整体解释/通用 `C101834`。 |
 | 18 | `EGSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准单位数值结果（仅数值型填写）。 |
-| 19 | `EGSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived / Assigned | 标准单位（`C71620`），间期常用 `msec`。 |
+| 19 | `EGSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived / Assigned | 标准单位（`C71620`），间期常用 `ms`（原 PDF 部分历史示例曾印 `msec`）。 |
 | 20 | `EGSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 仅填 `NOT DONE` 或空。`EGORRES` 有值时必空。 |
 | 21 | `EGREASND` | Reason ECG Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未做原因，与 `EGSTAT = NOT DONE` 配套。 |
 | 22 | `EGXFN` | ECG External File Path | Char | — | Record Qualifier | Perm | Vendor / Assigned | 外部心电波形文件的文件名与路径（如 XML 波形）。 |
@@ -132,8 +132,8 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 
 | 允许追加变量 | Label | Type | Role | 插入位置与说明 |
 |---|---|---|---|---|
-| `EGORNRLO` | Reference Range Lower Limit in Orig Unit | Char | Variable Qualifier | `EGSTRESU` 之后、`EGSTAT` 之前；原始单位正常下限 |
-| `EGORNRHI` | Reference Range Upper Limit in Orig Unit | Char | Variable Qualifier | `EGORNRLO` 之后；原始单位正常上限 |
+| `EGORNRLO` | Reference Range Lower Limit in Orig Unit | Char | Variable Qualifier | **`EGORRESU` 之后、`EGORNRHI`/`EGSTRESC` 之前**；原始单位正常下限 |
+| `EGORNRHI` | Reference Range Upper Limit in Orig Unit | Char | Variable Qualifier | **`EGORNRLO` 之后、`EGSTRESC` 之前**；原始单位正常上限 |
 | `EGNRIND` | Reference Range Indicator | Char | Variable Qualifier | `EGORNRHI` 之后；`(NRIND)` 如 `HIGH`/`LOW` |
 
 ---
@@ -199,6 +199,7 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 |---:|---:|---|---|---|---|---|---|---|---|
 | 1 | 1 | | INTP | NORMAL | NORMAL | | PRINCIPAL INVESTIGATOR | SCREEN I | 2003-11-26 |
 | 2 | 2 | | INTP | ABNORMAL | ABNORMAL | **Y** | PRINCIPAL INVESTIGATOR | SCREEN II | 2003-11-27 |
+| 3 | 3 | | INTP | ABNORMAL | ABNORMAL | | PRINCIPAL INVESTIGATOR | DAY 10 | 2003-12-07T09:02 |
 | 4 | 4 | **Comp 1** | INTP | ABNORMAL | ABNORMAL | | PRINCIPAL INVESTIGATOR | DAY 15 | 2003-12-12 |
 | 5 | 5 | **Comp 1** | INTP | ABNORMAL | ABNORMAL | | CARDIOLOGIST | DAY 15 | 2003-12-12 |
 
@@ -234,40 +235,84 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 | **综合测量（Aggregate）** | `...AG` | `PRAG`、`QRSAG`、`QTAG`、`RRAG`、`QTCBAG`、`QTCFAG` | 常规 12 导联或 10 秒片段均值 |
 | **单一心搏（Single Beat）** | `...SB` / `...SM` | `PRSB`、`QRSSB`、`QTSB`、`RRSM` | 逐搏记录，须配 `EGBEATNO` |
 
-- **QTcB（Bazett）**：`QTcB = QT / sqrt(RR / 1000)`（假设 QT、RR 单位均为 `msec`）；
-- **QTcF（Fridericia）**：`QTcF = QT / ((RR / 1000) ** (1/3))`（单位均为 `msec`）。
+- **QTcB（Bazett）**：`QTcB = QT / sqrt(RR / 1000)`（假设 QT、RR 单位均为 `ms`）；
+- **QTcF（Fridericia）**：`QTcF = QT / ((RR / 1000) ** (1/3))`（单位均为 `ms`）。
+
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。合并后用 `eg_final` 选取提交列，须预先提供体位、导联、方法、评估者及稳定序号。
 
 ```sas
-/* 1. 间期单位换算：sec -> msec */
+data work.eg_std;
+    length egstresu $20 egstresc $200;
+    set work.raw_eg;
+    call missing(egstresn,egstresc,egstresu);
+/* 1. 间期单位换算：s -> ms（两版参考 CT C71620 均用 s/ms；输入 0.15 s 应输出 150 ms） */
 _val = input(strip(egorres), ?? best.);
 if not missing(_val) then do;
-    if upcase(strip(egorresu)) = 'SEC' then do;
+    if upcase(strip(egorresu)) in ('S', 'SEC') then do;
         egstresn = round(_val * 1000, 1);
-        egstresu = 'msec';
+        egstresu = 'ms';
+    end;
+    else if upcase(strip(egorresu)) = 'MSEC' then do;
+        egstresn = _val;
+        egstresu = 'ms';
     end;
     else do;
         egstresn = _val;
         egstresu = egorresu;
     end;
-    egstresc = strip(put(egstresn, best.));
+    egstresc = strip(put(egstresn, best32.));
 end;
 else if not missing(egorres) then do;
     /* 定性异常或整体解释（如 ATRIAL FIBRILLATION / NORMAL / ABNORMAL）保留于 EGSTRESC */
     egstresc = upcase(strip(egorres));
     call missing(egstresn, egstresu);
 end;
+drop _val;
+run;
 
-/* 2. 申办方自行派生 QTcF 示例（仅当厂商未提供时） */
-if not missing(qt_msec) and not missing(rr_msec) and rr_msec > 0 then do;
+/* 2. 申办方自行派生 QTcF 独立建行示例（仅当同次测量厂商未提供 QTcF 时执行，切勿覆盖原 QT/RR 行！） */
+/* 前提：另开独立 DATA 步读入同次配对的 qt_ms/rr_ms，且 has_vendor_qtcf = 0 */
+data work.eg_qtcf_drv;
+    length egtestcd $8 egtest $40 egorres egstresc $200 egorresu egstresu $20 egdrvfl $1;
+    set work.eg_paired_qt_rr;
+    where has_vendor_qtcf = 0 and not missing(qt_ms) and not missing(rr_ms) and rr_ms > 0;
     egtestcd = 'QTCFAG';
     egtest   = 'QTcF Interval, Aggregate';
     egorres  = '';    /* 派生记录 EGORRES 留空 */
     egorresu = '';
     egdrvfl  = 'Y';   /* 明确标记派生 */
-    egstresn = round(qt_msec / ((rr_msec / 1000) ** (1/3)), 1);
-    egstresc = strip(put(egstresn, best.));
-    egstresu = 'msec';
-end;
+    egstresn = round(qt_ms / ((rr_ms / 1000) ** (1/3)), 1);
+    egstresc = strip(put(egstresn, best32.));
+    egstresu = 'ms';
+    output;
+run;
+
+/* 输入两表均已合入 DM 参考日期及分组字段，EGSEQ 在合并后仍须唯一。 */
+data work.eg_all;
+    set work.eg_std work.eg_qtcf_drv;
+    %calc_sdtm_dy(dtc=egdtc,outdy=egdy)
+    drop rfstdtc;
+run;
+/* 时间顺序按可比较的时间戳判定。同刻先按方案确定优先级，
+   本例用已固定的序号处理并列。并列处理规则应写入元数据。 */
+data _eg_cand;
+    length eglobxfl $1;
+    set work.eg_all;
+    call missing(eglobxfl);
+    %ig_pre(egdtc,egstresc,_pre)
+run;
+proc sort data=_eg_cand;
+    by studyid usubjid egtestcd egpos eglead egmethod egeval _pre _obs_dt egseq;
+run;
+data work.eg_final;
+    set _eg_cand;
+    by studyid usubjid egtestcd egpos eglead egmethod egeval _pre;
+    if _pre=1 and last._pre then eglobxfl='Y';
+    drop _pre _obs_dt rfxstdtc;
+run;
+proc sort data=work.eg_final;
+    by studyid usubjid egseq;
+run;
 ```
 
 > [!tip] 三次重复心电图（Triplicate ECG）与均值
@@ -292,10 +337,10 @@ end;
 
 | P21 方向 / 常见错误 | 触发原因 | 修复方式 / cSDRG 话术 |
 |---|---|---|
-| `CT2001`/`CT2002`（`EGHRMEAN` 不在 CT） | 误写 `EGHRMEAN` | 改用官方 **`EGHRMN`**（`C71153`） |
-| `CT2001`（`LEAD 1`/`LEAD 2` 不在 `C90013`） | 照抄 IG Notes 举例用阿拉伯数字 | 改用罗马数字 **`LEAD I`、`LEAD II`** |
-| `CT2001`（`12-LEAD STANDARD` 不在 `C71151`） | 多写了连字符 | 改为 **`12 LEAD STANDARD`** |
-| `DD0001`（`EGBEATNO` Role 错） | 沿用 v3.3 写成 Variable Qualifier | v3.4 须改为 **`Identifier`** |
+| `CT2002`（可扩展码表术语检查：`EGHRMEAN` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 误写 `EGHRMEAN` | 改用官方 **`EGHRMN`**（`C71153`） |
+| `CT2002`（可扩展码表 `EGLEAD` `C90013` 检查；具体规则号与级别以目标 P21 规则库为准） | 照抄 IG Notes 举例用阿拉伯数字 | 改用罗马数字 **`LEAD I`、`LEAD II`** |
+| `CT2002`（可扩展码表 `EGMETHOD` `C71151` 检查；具体规则号与级别以目标 P21 规则库为准） | 多写了连字符 | 改为 **`12 LEAD STANDARD`** |
+| 变量元数据检查点（`EGBEATNO` Role 与 IG 3.4 不符；具体规则号以目标 P21 规则库为准） | 沿用 v3.3 写成 Variable Qualifier | v3.4 须改为 **`Identifier`** |
 | `EGCLSIG` 放 `SUPPEG` 或填 `YES`/`NO` | 沿用 v3.3 旧做法或未控 CT | 迁入标准列 `EG.EGCLSIG`，仅取 `Y`/`N`/空 |
 | 派生 QTc 未标 `EGDRVFL = Y` 或误填 `EGORRES` | 混淆厂商返回与申办方派生 | 申办方算：`EGDRVFL=Y`、`EGORRES` 空；厂商给：`EGORRES` 填、`EGDRVFL` 空 |
 | 只改 `EGSTRESU = msec` 没把 `0.15` 乘 1000 | 单位换算漏乘系数 | 同步更新 `EGSTRESC`/`EGSTRESN` 为 `150` |

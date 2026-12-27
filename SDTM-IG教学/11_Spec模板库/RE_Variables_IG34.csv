@@ -39,10 +39,10 @@
 38,RE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of the visit based upon DM.RFSTDTC.
 39,RE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
 40,RE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
-41,RE,REDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Date/time of procedure or test (ISO 8601).
+41,RE,REDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Date/time of procedure or test (ISO 8601).
 42,RE,REDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day in integer days relative to DM.RFSTDTC (无第 0 天). 注意：Section 6.3.7.1 通用表标注 --DY 为 Exp，但 RE 专表为 Perm。
 43,RE,RETPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of planned time point (e.g., START, 5 MINUTES POST, PRE-BRONCHODILATOR ADMINISTRATION)."
 44,RE,RETPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numeric version of RETPT to aid in sorting. 已纳入 RE 官方 Keys（p.19）。
 45,RE,REELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to RETPTREF (ISO 8601 duration, e.g., -PT15M, PT8H, -PT5M, PT20M)."
 46,RE,RETPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point (e.g., PREVIOUS DOSE, PREVIOUS MEAL, BRONCHODILATOR ADMINISTRATION)."
-47,RE,RERFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by RETPTREF（支气管舒张试验中对齐 AG.AGSTDTC）。
+47,RE,RERFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by RETPTREF（支气管舒张试验中对齐 AG.AGSTDTC）。

@@ -32,7 +32,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 EC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - EC 是**方案规定试验治疗**的“原始收集收据”：CRF 上怎么记（片数、粒数、`mL`、浓度、盲态瓶号、`SCHEDULED` 计划 vs `PERFORMED` 实际、漏服原因），EC 就按原样怎么存，**不负责换算成方案单位**。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.3.2（PDF 第 107–110 页）**、**§6.1.3.3 全部联动 Examples 1–8（第 111–120 页）** 与 **Appendix E（第 455 页）** 的全部元数据、**45 个标准变量逐字规范**、**Assumptions 1–7**、**EC→EX 经典转换实战与 P21/cSDRG 对照**。
-> - **v3.4 核心变更**：① **新增晋升标准变量 `ECREASOC`**（`Reason for Occur Value`，Record Qualifier，Perm），专门解释 `ECOCCUR = "N"`（未服/漏服/未给）的原因，不再放 `SUPPEC`；② **`ECDOSFRQ`、`ECDOSRGM`** Role 变更为 **`Record Qualifier`**（**`ECROUTE`** 仍为 **`Variable Qualifier`**）；③ Key 含 **`ECMOOD`**（`STUDYID, USUBJID, ECTRT, ECSTDTC, ECMOOD`）。
+> - **v3.4 核心变更**：① **新增晋升标准变量 `ECREASOC`**（`Reason for Occur Value`，Record Qualifier，Perm），专门解释 `ECOCCUR = "N"`（未服/漏服/未给）的原因，不再放 `SUPPEC`；② **`ECDOSFRQ`、`ECDOSRGM`** Role 变更为 **`Record Qualifier`**（**`ECROUTE`** 按官方勘误同为 **`Record Qualifier`**）；③ Key 含 **`ECMOOD`**（`STUDYID, USUBJID, ECTRT, ECSTDTC, ECMOOD`）。
 > - 配套受控术语库：[[CT_干预类_给药途径频次剂型]]（`BRDGMOOD`/`ROUTE`/`FREQ`/`FRM`/`UNIT`/`ECADJ`）｜ 共享基础 CT：[[CT_通用_基础受控术语]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[EC_Variables_IG34.csv](../11_Spec模板库/EC_Variables_IG34.csv)（45 标准变量 + 5 官方案例/Assumption 允许追加变量）｜ [EX_CM_CodeLists_IG34.csv](../11_Spec模板库/EX_CM_CodeLists_IG34.csv)（UTF-8 with BOM）。
 
@@ -133,7 +133,7 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 | 21 | `ECDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF / Protocol | 给药频次（如 `"Q2H"`、`"QD"`、`"BID"`）。**v3.4 改为 Record Qualifier**。 |
 | 22 | `ECDOSTOT` | Total Daily Dose | **Num** | — | Record Qualifier | Perm | CRF | 每日总量（单位同 `ECDOSU`）；IG 提示拟弃用。 |
 | 23 | `ECDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | Protocol / CRF | 计划方案描述（如 `"TWO WEEKS ON"`, `"TWO WEEKS OFF"`）。**v3.4 改为 Record Qualifier**。 |
-| 24 | `ECROUTE` | Route of Administration | Char | `(ROUTE)` | **Variable Qualifier** | Perm | CRF / Protocol | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。PDF p.108 原表明确标 **`Variable Qualifier`**。 |
+| 24 | `ECROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF / Protocol | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：PDF p.108 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
 | 25 | `ECLOT` | Lot Number | Char | — | Record Qualifier | Perm | CRF / Assigned | 产品批号。 |
 | 26 | `ECLOC` | Location of Dose Administration | Char | `(LOC)` | Record Qualifier | Perm | CRF | 给药解剖部位（如 `"ARM"`、`"LIP"`）。 |
 | 27 | `ECLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 侧别（如 `"LEFT"`、`"RIGHT"`）。 |
@@ -275,19 +275,21 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | `EC` / `Exposure as Collected` / `INTERVENTIONS` / Keys: **`STUDYID, USUBJID, ECTRT, ECSTDTC, ECMOOD`**。 |
-| **`Variables`** | 45 列物理顺序对齐 PDF p.107–109；含 v3.4 **`ECREASOC`**；`ECDOSFRQ`/`ECDOSRGM` Role=`Record Qualifier`，**`ECROUTE` Role=`Variable Qualifier`**；启用 `ECMOOD` 则全表非空。 |
+| **`Variables`** | 45 列物理顺序对齐 PDF p.107–109；含 v3.4 **`ECREASOC`**；`ECDOSFRQ`/`ECDOSRGM` Role=`Record Qualifier`，**`ECROUTE` Role=`Record Qualifier`**；启用 `ECMOOD` 则全表非空。 |
 | **`Methods`** | 明确 `ECOCCUR="N"` 的转换逻辑（绝不置 0）、`ECREASOC` 映射、盲态 `ECTRT` 策略、时点给药 `ECENDTC=ECSTDTC` 复制、与 EX 的聚合边界。 |
 | **`CodeLists`** | 绑定 `(BRDGMOOD)`、` (UNIT)`、`(FRM)`、`(FREQ)`（⚠️ `EVERY WEEK` / `EVERY 2/3/4 WEEKS`，`QW`/`QS` 均非 Submission Value）、`(ROUTE)`、`(EPOCH)`、`(NY)`、`(LOC)`/`(LAT)`/`(DIR)`/`(PORTOT)`；`ECREASOC`/`ECADJ` 无官方绑定 CT。 |
 | **`RELREC` / `SUPPEC`** | `ECREASOC` 放主表；仅超出标准变量的补充说明放 `SUPPEC`；`EC↔EX`/`VS` 关系写入 `RELREC`。 |
 
 ### 7.2 原始片数/漏服清洗标准 SAS 模板
 
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`。输入按研究和受试者合入 DM.RFSTDTC。
+
 ```sas
-data sdtm.ec;
-    set raw.exp_log;
+data sdtm.ec ec_review;
     length studyid $20 domain $2 usubjid $40 ectrt $200 ecmood $20
            ecpresp $1 ecoccur $1 ecreasoc $200 ecdosu $40 ecpstrgu $40
-           ecstdtc $20 ecendtc $20;
+           ecstdtc $40 ecendtc $40;
+    set raw.exp_log;
     studyid = strip(study);
     domain  = 'EC';
     usubjid = catx('-', studyid, strip(site), strip(subj));
@@ -296,6 +298,14 @@ data sdtm.ec;
     ecpresp = 'Y';
 
     /* 关键规则：0 片 / 0 mL 转换为 ECOCCUR='N'，ECDOSE 留空，原因进 ECREASOC */
+    /* 缺乏发生证据、负剂量或剂量与回答冲突时保留原始行待核。 */
+    if (missing(raw_dose) and upcase(strip(given_yn)) not in ('Y','N'))
+       or (not missing(raw_dose) and raw_dose < 0)
+       or (raw_dose > 0 and upcase(strip(given_yn)) = 'N')
+       or (raw_dose = 0 and upcase(strip(given_yn)) = 'Y') then do;
+        output ec_review;
+        delete;
+    end;
     if raw_dose = 0 or upcase(strip(given_yn)) = 'N' then do;
         ecoccur  = 'N';
         call missing(ecdose);
@@ -308,10 +318,15 @@ data sdtm.ec;
     end;
 
     ecdosu  = 'TABLET';                   /* 收集单位原样保留 */
-    ecstdtc = put(start_dt, yymmdd10.);
+    call missing(ecstdtc, ecendtc);
+    if not missing(start_dt) then ecstdtc = put(start_dt, yymmdd10.);
     /* 时点给药复制 ECSTDTC 至 ECENDTC */
     if not missing(end_dt) then ecendtc = put(end_dt, yymmdd10.);
     else ecendtc = ecstdtc;
+    %calc_sdtm_dy(dtc=ecstdtc,outdy=ecstdy)
+    %calc_sdtm_dy(dtc=ecendtc,outdy=ecendy)
+    drop rfstdtc;
+    output sdtm.ec;
 run;
 ```
 
@@ -332,15 +347,15 @@ run;
 
 ## 9. 常见错误、Pinnacle 21 核查对照与 cSDRG 模板
 
-| 典型 P21 提示方向 / 问题 | 常见触发原因 | 处理与 cSDRG 说明模板 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 处理与 cSDRG 说明模板 |
 |---|---|---|
-| `SD0085` / 语义违规：`ECDOSE = 0` | 把 CRF 上的 `0` 片/`0` mL 直接写入 `ECDOSE` | **真错，必改**。改为 `ECOCCUR="N"`、`ECDOSE` 留空、原因写入 `ECREASOC`。 |
-| `SD1025` / 语义违规：`ECMOOD` 部分为空 | 只给 `SCHEDULED` 填了 `ECMOOD`，`PERFORMED` 行留空 | **真错，必改**。启用 `ECMOOD` 后全表每一行都必须赋值。 |
-| `SD0085` / `SD0086`（`ECDOSE` 与 `ECDOSTXT` 冲突 / 单位缺失） | 数值与文本同时有值，或剂量有值但 `ECDOSU` 空 | **真错，必改**。两者互斥，`ECDOSU` 必填。 |
-| `CT2001` / `CT2002`（`ECDOSFRQ`/`ECROUTE`/`ECDOSU` 非 CT 值） | `ECDOSFRQ` 填 `QW`/`Q2W`/`Q3W`/`Q4W`；`ECDOSU` 写 `MG`/`ml`/`mcg` | **真错，必改**。核对 [[CT_干预类_给药途径频次剂型]] 与锁定 CT 包。 |
-| `SD0090` / `SD0006`（`ECENDTC < ECSTDTC` 或时点空） | 日期倒挂；时点给药未复制 `ECSTDTC` | **真错，必改**。核实源数据并执行 Assumption 5b。 |
+| 语义违规：`ECDOSE = 0` | 把 CRF 上的 `0` 片/`0` mL 直接写入 `ECDOSE` | **真错，必改**。改为 `ECOCCUR="N"`、`ECDOSE` 留空、原因写入 `ECREASOC`。 |
+| 语义违规：`ECMOOD` 部分为空 | 只给 `SCHEDULED` 填了 `ECMOOD`，`PERFORMED` 行留空 | **真错，必改**。启用 `ECMOOD` 后全表每一行都必须赋值。 |
+| `ECDOSE` 与 `ECDOSTXT` 冲突 / 单位缺失 | 数值与文本同时有值，或剂量有值但 `ECDOSU` 空 | **真错，必改**。两者互斥，`ECDOSU` 必填。 |
+| `CT2002`（可扩展码表术语检查：`ECDOSFRQ`/`ECROUTE`/`ECDOSU` 非 CT 值；具体规则号与级别以目标 P21 规则库为准） | `ECDOSFRQ` 填 `QW`/`Q2W`/`Q3W`/`Q4W`；`ECDOSU` 写 `MG`/`ml`/`mcg` | **真错，必改**。核对 [[CT_干预类_给药途径频次剂型]] 与锁定 CT 包。 |
+| `ECENDTC < ECSTDTC` 或时点空 | 日期倒挂；时点给药未复制 `ECSTDTC` | **真错，必改**。核实源数据并执行 Assumption 5b。 |
 | v3.4 升级遗漏：漏掉 `ECREASOC` 或仍存 `SUPPEC` | 沿用 v3.3 的 44 变量模板 | **真错，必改**。主表加入 `ECREASOC`（位于 `ECOCCUR` 后、`ECDOSE` 前）。 |
-| v3.4 升级遗漏：`ECDOSFRQ`/`ECDOSRGM` Role 写错 | Define 仍写 `Variable Qualifier` | **真错，必改**。改为 `Record Qualifier`（`ECROUTE` 仍为 `Variable Qualifier`）。 |
+| v3.4 升级遗漏：`ECDOSFRQ`/`ECDOSRGM` Role 写错 | Define 仍写 `Variable Qualifier` | **真错，必改**。改为 `Record Qualifier`（`ECROUTE` 按勘误同样处理）。 |
 | 语义错误：EC 与 EX 完全重复且无说明 | 开放标签直接按 `mg` 收集仍硬交一份一模一样的 EC | 若完全重复可直接省略 EC，或在 cSDRG 注明保留 EC 的理由。 |
 
 ---

@@ -31,9 +31,9 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 DM Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DM 是每个受试者的**“户口本”**与全库**父域（Parent Domain）**：**一人一行**，其他所有域中出现的 `USUBJID` **都必须能在 DM 中找到**。
-> - 本文档完整收录 **SDTMIG v3.4 Section 5.2（PDF 第 62–79 页）** 及引用章节（4.1.4 / 4.2.7.1 / 4.2.8.3 / 5.3 Ex1–2 / Appendix E）的全部元数据、**32 个标准变量逐字规范**、**7 个官方 CDISC CT 代码表全量值**、**10 条 Assumptions**、**7 个官方案例 + 2 个 SE 联动案例**、**Spec/SAS 派生实战与 P21 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.2（PDF 第 62–79 页）** 及引用章节（4.1.4 / 4.2.7.1 / 4.2.8.3 / 5.3 Ex1–2 / Appendix E）的全部元数据、**32 个标准变量逐字规范**、**7 个代码表的 DM 常用值和示例**、**10 条 Assumptions**、**7 个官方案例 + 2 个 SE 联动案例**、**Spec/SAS 派生实战与 P21 核查对照**。
 > - 大体积外部/细分码表见配套链接文档：[[CT_DM_国家与细分种族民族]]（含 `COUNTRY` ISO 3166-1 Alpha-3、`(RACEC)` 细分种族、中国民族 `SUPPDM` 映射）。
-> - Excel 可直接复制粘贴的 Spec 模板：[DM_Variables_IG34.csv](../11_Spec模板库/DM_Variables_IG34.csv)（32 标准变量 + 4 允许追加变量）｜ [DM_CodeLists_IG34.csv](../11_Spec模板库/DM_CodeLists_IG34.csv)（7 个官方代码表全量值）。
+> - Excel 可直接复制粘贴的 Spec 模板：[DM_Variables_IG34.csv](../11_Spec模板库/DM_Variables_IG34.csv)（32 标准变量 + 4 允许追加变量）｜ [DM_CodeLists_IG34.csv](../11_Spec模板库/DM_CodeLists_IG34.csv)（7 个代码表的 DM 常用值和示例）。
 
 分类：特殊用途域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套码表：[[CT_DM_国家与细分种族民族]] ｜ 相关：[[SE_受试者元素]]、[[SV_受试者访视]]、[[TA_试验臂]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
 
@@ -134,7 +134,7 @@ updated: 2026-12-20
 | --: | ------------- | ---------------------------------------- | ------- | ------------------------------- | ---------------------- | ------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 |   1 | `STUDYID`     | Study Identifier                         | Char    | —                               | Identifier             | **Req** | Protocol           | 研究唯一编号；全库所有域取值必须完全一致。                                                                                                            |
 |   2 | `DOMAIN`      | Domain Abbreviation                      | Char    | `DM`                            | Identifier             | **Req** | Assigned           | 域两字符缩写，固定填 `"DM"`。                                                                                                               |
-|   3 | `USUBJID`     | Unique Subject Identifier                | Char    | —                               | Identifier             | **Req** | Derived            | 跨该产品所有研究及申报的全局唯一受试者编号。常用 `STUDYID-SITEID-SUBJID` 拼接；所有域必须用同一值。                                                                   |
+|   3 | `USUBJID`     | Unique Subject Identifier                | Char    | —                               | Identifier             | **Req** | Derived            | 同一产品相关试验中不同人不得共用编号；**已知同一受试者参加多项试验必须沿用同一 `USUBJID`**（§4.2.3 例：从 `ACME01` 进入 `ACME14` 仍用 `ACME01-05-001`，不得仅因 `SUBJID` 相同就推定同人）。常用 `STUDYID-SITEID-SUBJID` 仅作首次分配法；全库所有域必须用同一值。 |
 |   4 | `SUBJID`      | Subject Identifier for the Study         | Char    | —                               | **Topic**              | **Req** | CRF                | 研究内唯一受试者编号（通常即 CRF 编号）。**必须存字符型**以保留前导零。                                                                                         |
 |   5 | `RFSTDTC`     | Subject Reference Start Date/Time        | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 受试者参考起始日期时间，用于计算全库 `--DY`。通常为首次研究治疗暴露时间；何时可空或替代定义见 **Assumption 9 & 10a**。                                                       |
 |   6 | `RFENDTC`     | Subject Reference End Date/Time          | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 受试者参考结束日期时间。通常为判定结束试验的时间（常等于末次暴露时间）。**所有随机化受试者必填**；筛败或未分组者为空。                                                                    |
@@ -152,7 +152,7 @@ updated: 2026-12-20
 |  18 | `BRTHDTC`     | Date/Time of Birth                       | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Perm    | CRF                | 受试者出生日期时间。涉及隐私合规，按当地法规决定是否收集/提交；见 **Assumption 3**。                                                                              |
 |  19 | `AGE`         | Age                                      | **Num** | —                               | Record Qualifier       | Exp     | CRF / Derived      | 以 `AGEU` 表示的年龄（数值型）。可由 `RFSTDTC` 与 `BRTHDTC` 推算，也可取 CRF 直接收集值；因隐私限制 `BRTHDTC` 未必存在。                                              |
 |  20 | `AGEU`        | Age Units                                | Char    | `(AGEU)`                        | **Variable Qualifier** | Exp     | CRF / Derived      | 与 `AGE` 配对的年龄单位（`YEARS`/`MONTHS`/`WEEKS`/`DAYS`/`HOURS`）。`AGE` 有值时必有值；`AGE` 为空时必须为空。                                             |
-|  21 | `SEX`         | Sex                                      | Char    | `(SEX)`                         | Record Qualifier       | **Req** | CRF                | 受试者性别（`F`/`M`/`U`/`UNDIFFERENTIATED`）。封闭代码表，不可自造。                                                                                |
+|  21 | `SEX`         | Sex                                      | Char    | `(SEX)`                         | Record Qualifier       | **Req** | CRF                | 受试者性别（`F`/`M`/`U`/`UNDIFFERENTIATED` 为历史写法，2026-09-25 对应 `INTERSEX`）。封闭代码表，不可自造。                                                                                |
 |  22 | `RACE`        | Race                                     | Char    | `(RACE)`                        | Record Qualifier       | Exp     | CRF                | 受试者种族。参考 FDA 2016 指南²；多选/其他/未知及细分种族详见 **Assumption 6 / 6a** 与第 6.3 节。                                                            |
 |  23 | `ETHNIC`      | Ethnicity                                | Char    | `(ETHNIC)`                      | Record Qualifier       | Perm    | CRF                | 受试者族裔。参考 FDA 2016 指南²；封闭代码表（与 `RACE` 独立）。                                                                                        |
 |  24 | `ARMCD`       | Planned Arm Code                         | Char    | `*`                             | Record Qualifier       | Exp     | Derived / Assigned | 计划试验臂代码，**最长 20 字符**（不受 `TESTCD` 字符规则限制，便于交叉试验多阶段拼码如 `A-B-C-D-E-F-G`）。未分组时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARMCD` 中的值**。      |
@@ -171,9 +171,9 @@ updated: 2026-12-20
 
 ---
 
-## 4. 固定受控术语（CT）与代码表全量速查（CodeLists Spec 直接抄）
+## 4. 固定受控术语（CT）与代码表速查（DOMAIN 为子集，RACE 含 IG 特例）
 
-> 写 Excel Spec 想整列复制粘贴？直接打开：[DM_CodeLists_IG34.csv](../11_Spec模板库/DM_CodeLists_IG34.csv)（UTF-8 with BOM，完整含 7 个官方代码表及约束备注）。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[DM_CodeLists_IG34.csv](../11_Spec模板库/DM_CodeLists_IG34.csv)（UTF-8 with BOM，含 7 个代码表的 DM 选值与约束备注）。
 
 > [!important] 写 Spec 的三条铁律
 > 1. 数据集里**永远存 `Submission Value`**（通常全大写、无首尾空格）；`Decode` 仅用于 Define-XML 展示。
@@ -182,7 +182,7 @@ updated: 2026-12-20
 
 ### 4.1 `DM` 直接绑定的 7 个 CDISC 官方代码表
 
-| # | Codelist Name | NCI Code | Extensible | 对应 DM 变量 | 全量 Submission Value | Decode | 中文含义 | 变量级硬约束与避坑 |
+| # | Codelist Name | NCI Code | Extensible | 对应 DM 变量 | Submission Value 示例 | Decode | 中文含义 | 变量级硬约束与避坑 |
 |---:|---|---|---|---|---|---|---|---|
 | 1 | `DOMAIN` | `C66734` | Yes | `DOMAIN` | `DM` | Demographics | 人口学 | DM 中**固定只取 `DM`**（其余值见其他域）。 |
 | 2 | `NY` | `C66742` | **No** | `DTHFL` | `Y` | Yes | 是 | ⚠️ **`DTHFL` 仅允许 `Y` 或空值**！严禁填 `N`、`U`、`NA`。 |
@@ -195,7 +195,7 @@ updated: 2026-12-20
 | 4 | `SEX` | `C66731` | **No** | `SEX` | `F` | Female | 女性 | 勿写成 `Female`、`女` |
 | | | | | | `M` | Male | 男性 | 勿写成 `Male`、`男` |
 | | | | | | `U` | Unknown | 未知 | 仅在确实不知性别时使用 |
-| | | | | | `UNDIFFERENTIATED` | Undifferentiated | 未分化/双性 | 罕见，注意全大写完整拼写 |
+| | | | | | `UNDIFFERENTIATED` | Undifferentiated | 未分化/双性 | 历史版本用语。2026-09-25 的 SEX（C66731）将同一概念 C45908 列为 `INTERSEX`。按项目锁定版本选值。 |
 | 5 | `RACE` | `C74457` | **No** | `RACE` | `AMERICAN INDIAN OR ALASKA NATIVE` | American Indian or Alaska Native | 美洲印第安人或阿拉斯加原住民 | FDA 五大标准类别之一 |
 | | | | | | `ASIAN` | Asian | 亚洲人 | 中国受试者通常归此类 |
 | | | | | | `BLACK OR AFRICAN AMERICAN` | Black or African American | 黑人或非裔美国人 | |
@@ -203,7 +203,7 @@ updated: 2026-12-20
 | | | | | | `WHITE` | White | 白人 | 勿填 `CAUCASIAN` |
 | | | | | | `NOT REPORTED` | Not Reported | 未报告/拒答 | |
 | | | | | | `UNKNOWN` | Unknown | 未知 | 如难民、收养、无从得知（IG 3.4 新增说明） |
-| | | | | | *(IG 占位词)* `MULTIPLE` | — | 多种族（多选） | ⚠️ **不在部分版本 `C74457` 中**，触发 P21 `CT2002`，属 IG 与 CT 已知冲突 |
+| | | | | | *(IG 占位词)* `MULTIPLE` | — | 多种族（多选） | ⚠️ **在部分 CT 快照中未解析**，若锁定版 `C74457`（非可扩展）不含该词，可能触发 `CT2001`（具体规则号与级别以目标 P21 规则库为准） |
 | | | | | | *(IG 占位词)* `OTHER` | — | 其他种族 | ⚠️ **同上**；自由文本须进 `SUPPDM.RACEOTH` |
 | 6 | `ETHNIC` | `C66790` | **No** | `ETHNIC` | `HISPANIC OR LATINO` | Hispanic or Latino | 西班牙裔或拉丁裔 | 与 `RACE` 独立，勿混填 |
 | | | | | | `NOT HISPANIC OR LATINO` | Not Hispanic or Latino | 非西班牙裔或拉丁裔 | |
@@ -216,7 +216,7 @@ updated: 2026-12-20
 
 > [!tip] 关于 `(RACE)` `C74457` 与 `MULTIPLE`/`OTHER` 的版本提醒
 > - 不同年度发布的 CDISC CT 版本对 `C74457` 的维护略有调整（如历史上 `Extensible = No`，且 `OTHER` / `MULTIPLE` 不在官方封闭词表内；而在 `SDTMIG` 的文本规定与部分旧版 CT 中又允许 `OTHER`、`MULTIPLE`）。
-> - **写 Spec 时务必核对项目锁定的 CT Excel**：若 `MULTIPLE` / `OTHER` 不在当期 `C74457` 里，切勿强行改代码去掉它们，应照 IG 3.4 填写 `MULTIPLE`/`OTHER`，并在 **cSDRG** 中说明 P21 `CT2002` 为已知 IG-CT 差异。
+> - **写 Spec 时务必核对项目锁定的 CT Excel**：若 `MULTIPLE` / `OTHER` 不在当期 `C74457` 里，切勿强行改代码去掉它们，应照 IG 3.4 填写 `MULTIPLE`/`OTHER`，并在 **cSDRG** 中说明触发不可扩展码表术语提示（如 `CT2001`，具体规则号与级别以目标 P21 规则库为准）为已知 IG-CT 差异。
 
 ### 4.2 `COUNTRY` 常用高频速查（全量 65+ 国家/地区见外链文档）
 
@@ -382,7 +382,7 @@ CRF 勾选了几个种族大类？
 
 **要点解读**：
 - Row 4（`01004`）为筛选失败：`RFSTDTC`、`RFENDTC`、`RFXSTDTC`、`RFXENDTC`、`AGE`、`AGEU`（注意：因为 `RFSTDTC` 为空无法用其算年龄时，若 CRF 也未采集则 `AGE`/`AGEU` 均空）、`ARM*`、`ACTARM*` 均空；但 `RFICDTC`、`RFPENDTC`、`ARMNRS = SCREEN FAILURE` 必须有值。
-- Row 3（`01003`）`RFPENDTC = RFENDTC = RFXENDTC = 2006-03-19`，说明末次给药即末次参与。
+- Row 3（`01003`）`RFPENDTC = RFENDTC = RFXENDTC = 2006-03-19`，说明末次给药即末次参与。 原表 p.68 的 `AGE=68` 予以保留。若按本篇周岁算法，1938-01-19 出生者在 2006-01-16 为 **67 周岁**。p.63 允许按日期推导年龄，未限定唯一来源。
 
 ### Example 2：Run-in 试验 `DM + SE` 联表（筛败 vs 未分组 vs 随机未治疗）〔IG p.68–69〕
 
@@ -533,7 +533,7 @@ CRF 勾选了几个种族大类？
 |---|---|
 | **`Datasets`** | Dataset=`DM`、Label=`Demographics`、Class=`SPECIAL PURPOSE`、Structure=`One record per subject`、Keys=`STUDYID, USUBJID`、Repeating=`No`。 |
 | **`Variables`** | 32 列物理顺序严丝合缝（`COUNTRY` 在第 30 位）；`AGE`/`DMDY` 为 `Num` 其余全 `Char`；Core（Req 7 / Exp 17 / Perm 8）与 Role（尤其 `SUBJID`=Topic、`AGEU`=Variable Qualifier、`INVNAM`/`ARM`/`ACTARM`=Synonym Qualifier、10 个日期=Record Qualifier）逐列对齐。 |
-| **`Methods`** | 写明 **`USUBJID` 拼接规则**、**`RFSTDTC`/`RFENDTC` 申办方定义**、**`RFXSTDTC`/`RFXENDTC` 推导与回退规则**、**`RFPENDTC` 纳入/排除域清单**、**`AGE` 来源与周岁公式**、**`ARM*`/`ACTARM*`/`ARMNRS` 判定逻辑**、**`DMDY` 算法**。 |
+| **`Methods`** | 写明 **`USUBJID` 首次分配及跨试验同人沿用规则**、**`RFSTDTC`/`RFENDTC` 申办方定义**、**`RFXSTDTC`/`RFXENDTC` 推导与回退规则**、**`RFPENDTC` 纳入/排除域清单**、**`AGE` 来源与周岁公式**、**`ARM*`/`ACTARM*`/`ARMNRS` 判定逻辑**、**`DMDY` 算法**。 |
 | **`CodeLists`** | 绑定 `(NY)`/`(AGEU)`/`(SEX)`/`(RACE)`/`(ETHNIC)`/`(ARMNULRS)` 及 `COUNTRY`（ISO 3166-1 Alpha-3）；明确写出 **`DTHFL` 仅限 `Y`/空**、`AGEU`/`SEX`/`ETHNIC`/`NY` 为 `Extensible=No`。 |
 | **`ValueLevel`（`SUPPDM`）** | 若生成 `SUPPDM`，逐一定义每个 `QNAM`（如 `RACEOTH`、`RACE1..n`、`CRACE1..n`、`ETHNIC1..n`）的 `QLABEL`、`QORIG`、长度及对应的 `CodeList`（避免 `ETHNIC1` 误挂封闭 `(ETHNIC)`）。 |
 
@@ -541,7 +541,7 @@ CRF 勾选了几个种族大类？
 
 | 变量 | 标准派生逻辑 / Spec Methods 写法 | 易踩工程坑 |
 |---|---|---|
-| `SUBJID` / `USUBJID` | `SUBJID` 字符读入并 `strip()`；`USUBJID = catx('-', STUDYID, SITEID, SUBJID)`（或按申办方 SOP 确定）。 | `SUBJID` 若被 Excel/SAS 读成数值，`001` 变 `1`，导致全库 `USUBJID` 与 EDC/IWRS 失配。 |
+| `SUBJID` / `USUBJID` | `SUBJID` 字符读入并 `strip()`；首次分配常用 `USUBJID = catx('-', STUDYID, SITEID, SUBJID)`（或按申办方 SOP 确定）。**已知同一人参加多项试验时，应沿用既有 `USUBJID`**（§4.2.3 例：`ACME01` 受试者进入 `ACME14` 仍保留 `ACME01-05-001`）。 | `SUBJID` 若被 Excel/SAS 读成数值，`001` 变 `1`，导致失配；不同试验 `SUBJID` 相同不足以认定为同一人。 |
 | `RFSTDTC` / `RFENDTC` | 在 Spec 中**明确声明口径**（例如：首次/末次研究用药，或随机化日/出组日）。若选首次用药，注意随机未用药者为空。 | 未写清“随机未给药者 `RFSTDTC` 取随机日还是留空”，导致后续 `--DY` 核查口径混乱。 |
 | `RFXSTDTC` / `RFXENDTC` | 由 `EX`（排除未给药记录，如 `EXDOSE = 0` 且非安慰剂或 `EXOCCUR = 'N'` 的记录；仅保留实际暴露）：<br>• `RFXSTDTC = min(EXSTDTC)`（完整日期优先）；<br>• `RFXENDTC = max(coalescec(EXENDTC, EXSTDTC))`。 | **边界**：`EXENDTC` 缺失时必须回退用 `EXSTDTC`；注意比较日期时间字符串前确保为合法 ISO 8601 格式，且处理**部分日期**（如 `2024-03` 不能直接与 `2024-03-01` 盲目字典序比大小导致错误）。 |
 | `RFCSTDTC` / `RFCENDTC` | 仅激发试验添加。从 `AG` 筛选激发剂记录：`min(AGSTDTC)` 与 `max(coalescec(AGENDTC, AGSTDTC))`。 | 普通药物临床试验**不要加**这两列（Perm）。 |
@@ -550,19 +550,28 @@ CRF 勾选了几个种族大类？
 | `DTHDTC` / `DTHFL` | 若 `DS`/`DD`/`AE` 任一确认死亡：`DTHFL = 'Y'`，`DTHDTC` 取临床确认死亡日期时间（ISO 8601）；未死亡两者均空。 | 死亡日期未知时漏填 `DTHFL = 'Y'`；或者给存活受试者误填 `DTHFL = 'N'`。 |
 | `AGE` / `AGEU` | 优先用 CRF 收集的年龄（提取数字 + 标准 `AGEU`）；若需派生且 `BRTHDTC` 与 `RFSTDTC` 均为**完整 `YYYY-MM-DD` 日期**，计算精确周岁（见下方 SAS 代码）。`AGE` 空则 `AGEU` **必须置空**。 | ⚠️ **`floor((rfstdt - brthdt)/365.25)` 在闰年或生日当天可能差 1 岁**！推荐用月日比较法或 SAS `intck('year', brthdt, rfstdt, 'c')`。 |
 | `ARM*` / `ACTARM*` / `ARMNRS` / `ACTARMUD` | ① `ARMCD`/`ARM` 取自随机化系统/CRF，并 `left join` `TA` 精确校验；<br>② `ACTARMCD`/`ACTARM` 按 `SE`/`EX` 实际经历的治疗元素比对 `TA` 得出；<br>③ 严格按 Assumption 4a-i~iv 赋值 `ARMNRS` 与 `ACTARMUD`。 | 在代码里手写 `ARM = "Drug A"` 而不是从 `TA` 表 lookup，导致大小写或空格与 `TA` 不一致触发 P21 Error。 |
-| `DMDY` | 仅当 `DMDTC` 与 `RFSTDTC` 前 10 位均为完整日期时计算：`dm_dt - rf_dt + (dm_dt >= rf_dt)`。 | `DMDY` 出现 `0`；或部分日期未判断就直接 `input(..., yymmdd10.)` 报错。 |
+| `DMDY` | 仅当 `DMDTC` 与 `RFSTDTC` 均不含 `/` 区间、通过整串 ISO 8601 正则校验并加 `??` 修饰符读入合法日历日时计算：`dm_dt - rf_dt + (dm_dt >= rf_dt)`。 | `DMDY` 出现 `0`；部分日期/区间/`2025-02-29`/`2024-03-01XYZ` 未校验就直接 `input(..., yymmdd10.)` 报错。 |
 
 **SAS 精确周岁计算与 DM 收尾模板**：
 
 ```sas
-/* 1. 精确周岁计算（避免 365.25 在闰年和生日当天差 1 岁） */
-/* 仅当 brthdtc 和 rfstdtc 均为完整 YYYY-MM-DD（长度>=10）时计算 */
-if lengthn(strip(brthdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _brthdt = input(substr(brthdtc, 1, 10), yymmdd10.);
-    _rfstdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+/* 本例仅演示按出生日期推导年龄。若项目直接采集 AGE，另按采集规则处理。 */
+data work.dm_derived;
+    length ageu $20;
+    set work.dm_input;
+    call missing(age,ageu,dmdy);
+    /* 1. 按完整日历日计算周岁 */
+    /* 接受完整日历日期或含完整日期的时间戳，部分日期不补值。 */
+if index(strip(brthdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(brthdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+    _brthdt = input(substr(strip(brthdtc), 1, 10), ?? yymmdd10.);
+    _rfstdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_brthdt) and not missing(_rfstdt) then do;
-        age = intck('year', _brthdt, _rfstdt, 'c'); /* 'c' = 按周年精确计数 */
-        ageu = 'YEARS';
+        if _rfstdt < _brthdt then
+            put 'WARNING: [DM_AGE] 出生日期晚于参考日期，年龄及单位留空待核。' usubjid=;
+        else do;
+            age = intck('year', _brthdt, _rfstdt, 'c');
+            ageu = 'YEARS';
+        end;
     end;
 end;
 
@@ -570,14 +579,17 @@ end;
 if missing(age) then call missing(ageu);
 
 /* 3. 研究日计算（无第 0 天） */
-if lengthn(strip(dmdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _dmdt = input(substr(dmdtc, 1, 10), yymmdd10.);
-    _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+if index(strip(dmdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(dmdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+    _dmdt = input(substr(strip(dmdtc), 1, 10), ?? yymmdd10.);
+    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_dmdt) and not missing(_rfdt) then
         dmdy = _dmdt - _rfdt + (_dmdt >= _rfdt);
 end;
 
-/* 4. 最终数据集按 IG 3.4 32 变量物理顺序固定列序与 Label（未使用的 Perm 变量可剔除） */
+    drop _brthdt _rfstdt _dmdt _rfdt;
+run;
+
+/* 4. 此为中间表。最终输出按项目 Spec 显式 KEEP，按 IG 3.4 规定的顺序、类型和标签建表。 */
 /* 务必检查所有字符列无首尾空格、无非法制表符/换行符 */
 ```
 
@@ -604,6 +616,12 @@ end;
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
 
+**联合校验**　筛选失败和实际治疗偏离计划要分别判断。接受治疗但实际序列不属于任一计划臂时，记录 `ARMNRS=UNPLANNED TREATMENT`、实际用药描述 `ACTARMUD` 和真实首次、末次给药时间。FDA 2508.1 在这种情况下仍可能触发 SD1366、SD2237 和 SD1340。按随机、发药、EC、EX 和 SE 追溯，不能为消警删除暴露或清空随访事实。第 64–65 页 §5.2 假设 4a(iv) 要求在 ARMNRS 为 UNPLANNED TREATMENT 时描述实际用药。全体受试者都没有计划外治疗时，按第 23 页 §4.1.5 保留 ACTARMUD 预期空列，在 Define 中注明原因，并在 cSDRG 中回应 SD1149。筛选失败原因填在 ARMNRS。
+
+
+
+> **联合检查**　全库一致性复核需按 STUDYID、USUBJID 检查 DS 中知情同意及处置记录、DD 死亡详情和 SE 结束时间。SD1204 应先核实随访范围和 RFPENDTC。ACTARMUD、ARMNRS、DTHFL、DTHDTC 无适用记录时可出现整列为空提示，不能给未发生死亡的受试者补死亡日期。
+
 ### 10.1 高频错误快速自查表
 
 | 类别 | 典型错误 | 正确做法 |
@@ -629,13 +647,13 @@ end;
 
 | 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `CT2002`（Value not found in non-extensible codelist） | `DM.RACE` 使用了 `OTHER` 或 `MULTIPLE` | **IG 与 CT 已知冲突（可解释 Warning）**。确认 `SUPPDM` 已正确存放 `RACEOTH` / `RACE1..n` 后，在 cSDRG 写明：*"Per SDTMIG v3.4 Section 5.2 Assumption 6, 'MULTIPLE' / 'OTHER' was populated in DM.RACE with individual race values/free text stored in SUPPDM."* |
-| `SD0065` / `SD0066`（`ARM`/`ARMCD` 不在 `TA` 中） | ① 拼写不一致；② 多阶段随机化截短代码 | ① 若属拼写问题：**真错，修复**。<br>② 若属 Assumption 4b 多阶段退出：**合法例外**，在 cSDRG 引用 Section 5.2 Assumption 4b 说明截短规则。 |
-| `SD0083`（`USUBJID` 在 DM 中找不到） | 子域包含未纳入 DM 的受试者 | **真错，必改**。补齐 DM 记录或核查过滤口径。 |
-| `SD1079`（`RFSTDTC` 为空但有治疗数据） | `EX` 有给药记录却未正确关联 `RFSTDTC` | **真错，必改**。排查 `EX` 匹配及部分日期逻辑。 |
-| `SD1113`（`RFXSTDTC`/`RFXENDTC` 与 `EX` 不一致） | `EXENDTC` 缺失未回退 `EXSTDTC`，或未过滤未给药记录 | **真错，必改**。对齐 `EX` 实际暴露极值。 |
-| `SD1226` / `SD0059`（`AGE`/`AGEU` 不配对） | `AGE` 有值 `AGEU` 空，或 `AGE` 空 `AGEU` 有值 | **真错，必改**。严格保持两者同空或同非空。 |
-| `SD0063` / `DD0001`（变量顺序或 Label 不一致） | 变量顺序（如 `COUNTRY` 位置）或英文 Label 与 IG/Define 不一致 | **真错，必改**。直接对照本文第 3.2 节逐字修正。 |
+| `CT2001`（非可扩展码表值未命中；具体规则号与级别以目标 P21 规则库为准） | `DM.RACE` 使用了 `OTHER` 或 `MULTIPLE` | **IG 与 CT 已知冲突（可解释 Warning）**。确认 `SUPPDM` 已正确存放 `RACEOTH` / `RACE1..n` 后，在 cSDRG 写明：*"Per SDTMIG v3.4 Section 5.2 Assumption 6, 'MULTIPLE' / 'OTHER' was populated in DM.RACE with individual race values/free text stored in SUPPDM."* |
+| 试验臂一致性检查点（`ARM`/`ARMCD` 不在 `TA` 中；具体规则号与级别以目标 P21 规则库为准） | ① 拼写不一致；② 多阶段随机化截短代码 | ① 若属拼写问题：**真错，修复**。<br>② 若属 Assumption 4b 多阶段退出：**合法例外**，在 cSDRG 引用 Section 5.2 Assumption 4b 说明截短规则。 |
+| 受试者引用完整性检查点（子域 `USUBJID` 在 DM 中找不到；注：P21 经典规则中 `SD0083` 指 DM 内 `USUBJID` 重复，具体规则号以目标规则库为准） | 子域包含未纳入 DM 的受试者 | **真错，必改**。补齐 DM 记录或核查过滤口径。 |
+| `RFSTDTC` 与治疗数据一致性检查点（`RFSTDTC` 为空但有治疗数据；具体规则号以目标 P21 规则库为准） | `EX` 有给药记录却未正确关联 `RFSTDTC` | **真错，必改**。排查 `EX` 匹配及部分日期逻辑。 |
+| 暴露极值一致性检查点（`RFXSTDTC`/`RFXENDTC` 与 `EX` 不一致；具体规则号以目标 P21 规则库为准） | `EXENDTC` 缺失未回退 `EXSTDTC`，或未过滤未给药记录 | **真错，必改**。对齐 `EX` 实际暴露极值。 |
+| 变量配对检查点（`AGE`/`AGEU` 不配对；具体规则号以目标 P21 规则库为准） | `AGE` 有值 `AGEU` 空，或 `AGE` 空 `AGEU` 有值 | **真错，必改**。严格保持两者同空或同非空。 |
+| 变量元数据检查点（变量顺序或英文 Label 与 IG 3.4 / Define-XML 不一致；具体规则号以目标 P21 规则库为准） | 变量顺序（如 `COUNTRY` 位置）或英文 Label 与 IG/Define 不一致 | **真错，必改**。直接对照本文第 3.2 节逐字修正。 |
 
 ---
 

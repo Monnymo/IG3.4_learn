@@ -235,7 +235,7 @@ data sdtm.td;
 ;
 run;
 
-proc sort data=sdtm.td nodupkey;
+proc sort data=sdtm.td nodupkey dupout=dup_td;
     by STUDYID TDORDER;
 run;
 
@@ -244,12 +244,18 @@ data qc_td_check;
     set sdtm.td;
     array durs[4] $20 TDSTOFF TDTGTPAI TDMINPAI TDMAXPAI;
     array days[4]     _off _tgt _min _max;
-    /* 先校验负号（compress(..., 'kd') 会剥离 '-' 导致后续负值判断失效） */
-    if substr(strip(TDSTOFF), 1, 1) = '-' then put "ERR" "OR: TDSTOFF 不可为负 TDORDER=" TDORDER;
     do i = 1 to 4;
-        if missing(durs[i]) then continue;
+        if missing(durs[i]) then do;
+            put 'ERROR: [TD_MISSING] 缺少必需间隔。' TDORDER= i=;
+            continue;
+        end;
+        /* 负偏移只报一次，其余窗口仍须逐项检查。 */
+        if i=1 and substr(strip(durs[i]),1,1)='-' then do;
+            put 'ERROR: [TD_NEG] TDSTOFF 不可为负。' TDORDER= TDSTOFF=;
+            continue;
+        end;
         if not prxmatch('/^P\d+[DWMY]$/i', strip(durs[i])) then do;
-            put "WAR" "NING: 非单一 ISO 8601 duration，需改用复合解析 -> " TDORDER= durs[i]=;
+            put 'WARNING: [TD_FORMAT] 超出本例的单一间隔格式，请核实。' TDORDER= i= durs[i]=;
             continue;
         end;
         _num = input(compress(durs[i], '', 'kd'), best.);
@@ -261,9 +267,11 @@ data qc_td_check;
     end;
     if not missing(_min) and not missing(_tgt) and not missing(_max) and not (_min <= _tgt <= _max)
         then put "ERR" "OR: 窗口与目标逻辑矛盾 TDORDER=" TDORDER;
-    if missing(TDNUMRPT) or TDNUMRPT <= 0 then put "ERR" "OR: TDNUMRPT 非法 TDORDER=" TDORDER;
+    if missing(TDNUMRPT) or TDNUMRPT <= 0 or TDNUMRPT ne int(TDNUMRPT) then put "ERR" "OR: TDNUMRPT 非法 TDORDER=" TDORDER;
 run;
 ```
+
+这里的 `PUT` 负责写日志。自动化流程如需阻断输出，应另行统计异常并设置停止条件，不能仅凭批处理返回码判断数据合格。
 
 ---
 

@@ -95,6 +95,8 @@ updated: 2026-12-20
 
 ### 3.2 官方物理顺序 32 变量逐字规范表
 
+> 表中 Origin 为可能的数据来源或处理方式。按实际采集与派生流程选择。Define-XML 2.1 分开记录 Type 和适用的 Source，例如供应商采集的数据用 `Type="Collected"`、`Source="Vendor"`，不直接照抄含斜杠的简写。
+
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
 | 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
@@ -304,12 +306,29 @@ CRF 预列 `Nausea`/`Vomit`/`Diarrhea`，另设 `Other, Specify` 手写栏（须
 ### 8.2 SAS 派生核心模板（含 `CETOXGR` 清洗与四象限质检）
 
 ```sas
-data work.ce_pre;
+data work.ce_pre work.ce_review;
+    length cetoxgr $20;
     set work.ce_raw;
+    /* 先核对来源，再清理互斥字段。保留冲突行的原始状态、日期、严重度和等级。 */
+    if cepresp='Y' and (
+          (not missing(ceoccur) and cmiss(cestat,cereasnd)<2)
+       or (not missing(cereasnd) and cestat ne 'NOT DONE')
+       or ((ceoccur='N' or cestat='NOT DONE')
+           and cmiss(cestdtc,ceendtc,cesev,cetoxgr,_raw_toxgr)<5)
+    ) then do;
+        put 'WARNING: [CE_CONFLICT] 发生、未做或事件详情冲突，请核实。' usubjid= _n_= ceoccur= cestat=;
+        output work.ce_review;
+        delete;
+    end;
+    call missing(cestdy,ceendy);
 
-    /* 1. CETOXGR（v3.4 新增）：数值量表仅保留数字字符（如 "Grade 2" -> "2"） */
-    if not missing(_raw_toxgr) then
-        cetoxgr = compress(strip(_raw_toxgr), , 'kd'); /* 仅保留数字字符 */
+    /* 示例限定单个整数等级或 Grade 加整数。允许范围另按实际量表检查。 */
+    call missing(cetoxgr);
+    if not missing(_raw_toxgr) then do;
+        if prxmatch('/^(grade\s+)?\d{1,2}$/i',strip(_raw_toxgr)) then
+            cetoxgr=prxchange('s/^grade\s+//i',1,strip(_raw_toxgr));
+        else put 'WARNING: 无法确定单一毒性等级。' usubjid= _raw_toxgr=;
+    end;
 
     /* 2. 预设与发生逻辑保护 */
     if cepresp = 'Y' then do;
@@ -322,20 +341,23 @@ data work.ce_pre;
     end;
 
     /* 3. 研究日计算（基于 RFSTDTC，无第 0 天） */
-    if lengthn(strip(cestdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _stdt = input(substr(cestdtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(cestdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+        _stdt = input(substr(strip(cestdtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_stdt) and not missing(_rfdt) then
             cestdy = _stdt - _rfdt + (_stdt >= _rfdt);
     end;
-    if lengthn(strip(ceendtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _endt = input(substr(ceendtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(ceendtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+        _endt = input(substr(strip(ceendtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_endt) and not missing(_rfdt) then
             ceendy = _endt - _rfdt + (_endt >= _rfdt);
     end;
+    output work.ce_pre;
 run;
 ```
+
+`work.ce_review` 保存待核记录。应将其与 `work.ce_pre` 的行数相加核对输入总数，解决冲突后重跑，避免在提交时漏掉待核事件。提交前按实际研究阶段核对 `EPOCH`，并按最终数据重新评估字符列宽。
 
 ---
 
@@ -369,13 +391,13 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 话术
 
-| 典型 P21 提示方向 | 常见触发原因 | 标准处理与 cSDRG 说明模板 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 标准处理与 cSDRG 说明模板 |
 |---|---|---|
-| `SD0083`（`USUBJID` 不在 DM） | `CE` 含无 `DM` 记录受试者 | **真错，必改**。 |
-| `CT2001` / `CT2002`（`CESEV` 不在 `(SEVRS)`） | 把 `GRADE 3` 等毒性分级误填入 `CESEV` | **真错，必改**：迁入 **`CETOXGR = "3"`**，`CESEV` 留空或填 `MILD`/`MODERATE`/`SEVERE`。 |
-| `SD0025`（`CEENDTC < CESTDTC`） | 起止日期倒置 | **真错，必改**。 |
-| `SD1042` / `SD1043`（`CEOCCUR` 与 `CESTAT` 互斥违规） | 两者同时非空，或 `CESTAT='NOT DONE'` 缺 `CEREASND` | **真错，必改**。 |
-| `SD2217`（External Codelist 未声明） | 使用了 `CEDECOD`/`CETOXGR` 但 Define-XML 未挂外部词典/量表版本 | **真错，必改**；在 Define-XML 与 cSDRG 写明 MedDRA / CTCAE 版本。 |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM`；具体规则号以目标 P21 规则库为准） | `CE` 含无 `DM` 记录受试者 | **真错，必改**。 |
+| `CT2001`（非可扩展码表术语检查：`CESEV` 不在 `(SEVRS)`；具体规则号与级别以目标 P21 规则库为准） | 把 `GRADE 3` 等毒性分级误填入 `CESEV` | **真错，必改**：迁入 **`CETOXGR = "3"`**，`CESEV` 留空或填 `MILD`/`MODERATE`/`SEVERE`。 |
+| `CEENDTC < CESTDTC` | 起止日期倒置 | **真错，必改**。 |
+| `CEOCCUR` 与 `CESTAT` 互斥违规 | 两者同时非空，或 `CESTAT='NOT DONE'` 缺 `CEREASND` | **真错，必改**。 |
+| External Codelist 未声明 | 使用了 `CEDECOD`/`CETOXGR` 但 Define-XML 未挂外部词典/量表版本 | **真错，必改**；在 Define-XML 与 cSDRG 写明 MedDRA / CTCAE 版本。 |
 
 ---
 

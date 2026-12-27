@@ -62,7 +62,7 @@ updated: 2026-12-20
 ## 1. `ROUTE`（`C66729`）— 给药途径（Route of Administration）
 
 - **Extensible**: Yes（可扩展，标准包有匹配项时严禁自造缩写）
-- **绑定变量**：`EXROUTE`、`ECROUTE`、`CMROUTE`、`AGROUTE`（注：SDTMIG v3.4 规范表中均标为 `Variable Qualifier`）
+- **绑定变量**：`EXROUTE`、`ECROUTE`、`CMROUTE`、`AGROUTE`（注：按 SDTMIG v3.4 官方勘误，`EXROUTE`/`ECROUTE`/`AGROUTE`/`PRROUTE`/`SUROUTE` 的 Role 均已由原表 `Variable Qualifier` 更正为 `Record Qualifier`）
 
 | Submission Value | Decode | 中文释义 | 临床/编程备注 |
 |---|---|---|---|
@@ -93,7 +93,7 @@ updated: 2026-12-20
 | `INTRAVITREAL` | Intravitreal | 玻璃体内 | 眼科抗 VEGF 常见 |
 | `ENTERAL` | Enteral | 肠内（鼻饲/胃管） | 核对锁定 CT 版本具体拼写 |
 | `PARENTERAL` | Parenteral | 胃肠外（未特指） | 仅无法细分 IV/IM/SC 时使用 |
-| `OTHER` | Other | 其他 | |
+| `OTHER` | Other | 其他 | 2026-09-25 的 ROUTE 未预置，若按扩展值使用须在 Define-XML 中标注。 |
 | `UNKNOWN` | Unknown | 未知 | |
 
 ---
@@ -203,7 +203,7 @@ updated: 2026-12-20
 | `L` | Liter | 升 | |
 | `mg/kg` | Milligram per Kilogram | 毫克/千克体重 | EX 常见方案单位（IG Ex2/Ex7） |
 | `ug/kg` | Microgram per Kilogram | 微克/千克体重 | |
-| `mg/m2` | Milligram per Meter Squared | 毫克/平方米体表面积 | 肿瘤化疗常见（注意部分 CT 版本写法核对） |
+| `mg/m2` | Milligram per Meter Squared | 毫克/平方米体表面积 | 本次 UNIT 快照用 `mg/m2`，按项目锁定版本核对书写形式。 |
 | `IU` | International Unit | 国际单位 | `C48579`；生物制品、胰岛素、维生素常用 |
 | `U` | Unit | 单位 | `C48479`；生物活性单位 |
 | `TABLET` | Tablet | 片（计数单位） | `C48542`；**EC 常用**；若方案单位为 `mg` 则不得放 `EX.EXDOSU` |

@@ -1,112 +1,112 @@
-﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes
-C96784,TUTESTCD,Yes,TU.TUTESTCD,TUMIDENT,Tumor Identification,肿瘤/病灶识别,最常用；TUORRES/TUSTRESC 常用 TARGET/NON-TARGET/NEW/LOCATION OF INTEREST。
-C96784,TUTESTCD,Yes,TU.TUTESTCD,TUSPLIT,Tumor Split,病灶分裂,"原病灶分裂为多个独立病灶（如 T04 -> T04.1, T04.2）。"
-C96784,TUTESTCD,Yes,TU.TUTESTCD,TIND,Target Indicator,靶病灶指示题,仅在 CRF 收集了“是否有靶病灶”时使用（Assumption 9）。
-C96784,TUTESTCD,Yes,TU.TUTESTCD,NTIND,Non-Target Indicator,非靶病灶指示题,仅在 CRF 收集了“是否有非靶病灶”时使用（Assumption 9）。
-C96784,TUTESTCD,Yes,TU.TUTESTCD,METIND,Metastatic Tumor Site Indicator,转移瘤部位指示题,基线转移部位有无指示（Y/N 或 TUSTAT=NOT DONE，IG PDF p.349）。
-C96784,TUTESTCD,Yes,TU.TUTESTCD,DRCRLTLC,Disease Recurrence Relative Location,疾病复发相对位置,辅助治疗等复发场景（LOCAL/REGIONAL/DISTANT/CONTRALATERAL，Assumption 10）。
-C96784,TUTESTCD,Yes,TU.TUTESTCD,LESIDENT,Lesion Identification,病灶识别（非肿瘤）,IG Example 1 心血管外周介入（PVI）非癌性病灶示例。
-C96784,TUTESTCD,Yes,TU.TUTESTCD,VSLIDENT,Vessel Lesion Identification,血管病灶识别,IG Example 1 PVI 示例。
-C96784,TUTESTCD,Yes,TU.TUTESTCD,LMLIDENT,Limb Lesion Identification,肢体病灶识别,IG Example 1 PVI 示例。
-C96784,TUTESTCD,Yes,TU.TUTESTCD,GRLIDENT,Graft Lesion Identification,移植物病灶识别,IG Example 1 PVI 示例。
-C96783,TUTEST,Yes,TU.TUTEST,Tumor Identification,Tumor Identification,肿瘤/病灶识别,配对 TUTESTCD=TUMIDENT。
-C96783,TUTEST,Yes,TU.TUTEST,Tumor Split,Tumor Split,病灶分裂,配对 TUTESTCD=TUSPLIT。
-C96783,TUTEST,Yes,TU.TUTEST,Target Indicator,Target Indicator,靶病灶指示题,配对 TUTESTCD=TIND。
-C96783,TUTEST,Yes,TU.TUTEST,Non-Target Indicator,Non-Target Indicator,非靶病灶指示题,配对 TUTESTCD=NTIND。
-C96783,TUTEST,Yes,TU.TUTEST,Metastatic Tumor Site Indicator,Metastatic Tumor Site Indicator,转移瘤部位指示题,配对 TUTESTCD=METIND。
-C96783,TUTEST,Yes,TU.TUTEST,Disease Recurrence Relative Location,Disease Recurrence Relative Location,疾病复发相对位置,配对 TUTESTCD=DRCRLTLC（长度36≤40）。
-C123650,TUIDRS,Yes,TU.TUSTRESC,TARGET,Target,靶病灶,RECIST 1.1 等标准可测量靶病灶。
-C123650,TUIDRS,Yes,TU.TUSTRESC,NON-TARGET,Non-Target,非靶病灶,不可测量或超出上限的病灶。
-C123650,TUIDRS,Yes,TU.TUSTRESC,NEW,New,新病灶,随访新出现病灶，须 TU + TR 双写。
-C123650,TUIDRS,Yes,TU.TUSTRESC,BENIGN ABNORMALITY,Benign Abnormality,良性异常,C123650 官方值为 BENIGN（C14172）；IG 规范表 TUORRES 示例用 BENIGN ABNORMALITY，若提交须标 ExtendedValue=Yes。
-C123650,TUIDRS,Yes,TU.TUSTRESC,LOCATION OF INTEREST,Location of Interest,感兴趣部位,Lugano、Kumar IMWG 2016 等按部位评估标准（Assumption 3）。
-C123650,TUIDRS,Yes,TU.TUSTRESC,LOCAL,Local,局部复发,配对 TUTESTCD=DRCRLTLC。
-C123650,TUIDRS,Yes,TU.TUSTRESC,REGIONAL,Regional,区域复发,配对 TUTESTCD=DRCRLTLC。
-C123650,TUIDRS,Yes,TU.TUSTRESC,DISTANT,Distant,远处复发,配对 TUTESTCD=DRCRLTLC。
-C123650,TUIDRS,Yes,TU.TUSTRESC,LOCOREGIONAL,Locoregional,局部区域复发,配对 TUTESTCD=DRCRLTLC（Assumption 10 提及）。
-C123650,TUIDRS,Yes,TU.TUSTRESC,CONTRALATERAL,Contralateral,对侧复发,配对 TUTESTCD=DRCRLTLC（IG 乳腺癌示例）；非官方预置项，使用须标 ExtendedValue=Yes。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,DIAMETER,Diameter,直径,IG Example 2/3 用于 RECIST 1.1 靶病灶直径（mm）。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,LDIAM,Longest Diameter,最长径,实体瘤非淋巴结靶病灶最长径（mm）。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,LPERP,Longest Perpendicular,最大垂直径/短径,淋巴结短轴或双径测量（mm）。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,VOLUME,Volume,体积,三维肿瘤体积测量。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,AREA,Area,面积,RANO/WHO 等双径乘积或二维面积。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,TUMSTATE,Tumor State,肿瘤/病灶状态,非靶病灶/新病灶/淋巴结定性评估。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,SUMDIAM,Sum of Diameter,直径总和,仅在 CRF/BICR 直接采集传输时收录，勿由申办方派生。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,SUMNLNLD,Sum Diameters of Non Lymph Node Tumors,非淋巴结病灶直径总和,IG Example 2/3；若未采集则放 ADTR。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,LNSTATE,Lymph Node State,淋巴结状态,C124448；IG Example 2/3：PATHOLOGICAL / NON-PATHOLOGICAL（单数 Node）。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,ACNSD,Absolute Change Nadir in Sum of Diam,较最低值直径和绝对变化,IG Example 2/3；仅限外部传输或 CRF 采集。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,PCBSD,Percent Change Baseline in Sum of Diam,较基线直径和百分比变化,IG Example 2/3；仅限外部传输或 CRF 采集（官方 38 字符，勿用 47 字符误印值）。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,PCNSD,Percent Change Nadir in Sum of Diam,较最低值直径和百分比变化,IG Example 2/3；仅限外部传输或 CRF 采集。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,LESSCIND,Lesion Success Indicator,病灶成功指示题,介入研究（如心血管 PVI）示例。
-C96779,TRTESTCD,Yes,TR.TRTESTCD,LESRVIND,Lesion Revascularization Indicator,病灶血运重建指示题,介入研究（如心血管 PVI）示例。
-C96778,TRTEST,Yes,TR.TRTEST,Diameter,Diameter,直径,配对 TRTESTCD=DIAMETER。
-C96778,TRTEST,Yes,TR.TRTEST,Longest Diameter,Longest Diameter,最长径,配对 TRTESTCD=LDIAM。
-C96778,TRTEST,Yes,TR.TRTEST,Longest Perpendicular,Longest Perpendicular,最大垂直径/短径,配对 TRTESTCD=LPERP。
-C96778,TRTEST,Yes,TR.TRTEST,Tumor State,Tumor State,肿瘤/病灶状态,配对 TRTESTCD=TUMSTATE。
-C96778,TRTEST,Yes,TR.TRTEST,Sum of Diameter,Sum of Diameter,直径总和,配对 TRTESTCD=SUMDIAM。
-C96778,TRTEST,Yes,TR.TRTEST,Volume,Volume,体积,配对 TRTESTCD=VOLUME。
-C124309,TRPROPRS,Yes,TR.TRSTRESC,PRESENT,Present,存在,非靶病灶或明确新病灶存在。
-C124309,TRPROPRS,Yes,TR.TRSTRESC,ABSENT,Absent,消失/不存在,病灶消失或淋巴结恢复非病理状态。
-C124309,TRPROPRS,Yes,TR.TRSTRESC,EQUIVOCAL,Equivocal,可疑/不确定,可疑新病灶或不确定状态（IG Ex3 Row 19）。
-C124309,TRPROPRS,Yes,TR.TRSTRESC,UNEQUIVOCAL,Unequivocal,明确/确切,明确新病灶（IG Ex3 Row 32）。
-C124309,TRPROPRS,Yes,TR.TRSTRESC,PATHOLOGICAL,Pathological,病理性,淋巴结短径 ≥10 mm（LNSTATE）。
-C124309,TRPROPRS,Yes,TR.TRSTRESC,NON-PATHOLOGICAL,Non-Pathological,非病理性,淋巴结短径 <10 mm（注意 IG Ex3 漏印连字符）。
-C124298,ONCRSCAT,Yes,RS.RSCAT,RECIST 1.1,RECIST 1.1,实体瘤疗效评价标准 1.1 版,实体瘤临床试验最常用标准。
-C124298,ONCRSCAT,Yes,RS.RSCAT,RECIST 1.0,RECIST 1.0,实体瘤疗效评价标准 1.0 版,历史版本。
-C124298,ONCRSCAT,Yes,RS.RSCAT,iRECIST,iRECIST,免疫治疗实体瘤疗效标准,注意 NCI/CDISC 发布大小写以项目锁定 CT 版本为准（常见 iRECIST）。
-C124298,ONCRSCAT,Yes,RS.RSCAT,LUGANO CLASSIFICATION,Lugano Classification,Lugano 淋巴瘤分类标准,C126025；淋巴瘤疗效评价常用标准。
-C124298,ONCRSCAT,Yes,RS.RSCAT,RANO,RANO,神经肿瘤疗效评估标准,脑胶质瘤等中枢神经系统肿瘤。
-C124298,ONCRSCAT,Yes,RS.RSCAT,WHO,WHO,世界卫生组织实体瘤标准,非预置泛称；官方需用具体版本（如 WHO BREAST CANCER 2006），否则须标 ExtendedValue=Yes。
-C124298,ONCRSCAT,Yes,RS.RSCAT,PROTOCOL DEFINED RESPONSE CRITERIA,Protocol Defined Response Criteria,方案定义的疗效标准,IG RS Ex1 用于症状性恶化及疾病复发评估（Assumption 9）。
-C124298,ONCRSCAT,Yes,RS.RSCAT,UNSPECIFIED,Unspecified,未指定,既往/后续治疗疗效标准未知或未采集时使用（Assumption 6b）。
-C118971,CCCAT,Yes,RS.RSCAT,ECOG,ECOG Performance Status,ECOG 体力状态评分,肿瘤常用临床分类（实际提交值以当期 CT 为准）。
-C118971,CCCAT,Yes,RS.RSCAT,NYHA CLASS,NYHA Functional Classification,NYHA 心功能分级,非官方预置项（ExtendedValue=Yes）；心血管临床分类代表（具体子版本查 CT）。
-C118971,CCCAT,Yes,RS.RSCAT,CHILD-PUGH CLASSIFICATION,Child-Pugh Classification,Child-Pugh 肝功能分级,IG RS 规范表官方举例。
-C118971,CCCAT,Yes,RS.RSCAT,GCS NINDS V1.0,Glasgow Coma Scale NINDS Version,格拉斯哥昏迷量表 NINDS 版,C124710；IG RS Clinical Classifications Ex1。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,OVRLRESP,Overall Response,总体疗效评估,综合靶病灶、非靶病灶与新病灶的总体判断。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,TRGRESP,Target Response,靶病灶疗效评估,靶病灶维度反应。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,NTRGRESP,Non-target Response,非靶病灶疗效评估,非靶病灶维度反应。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,NEWLPROG,New Lesion Progression,新病灶进展,新病灶是否构成进展（EQUIVOCAL / UNEQUIVOCAL）。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,NEWLIND,New Lesion Indicator,新病灶指示题,指示本次评估是否出现新病灶（Y/N）。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,BESTRESP,Best Overall Response,最佳总体疗效,C94536；仅在研究者/BICR 直接给出时入 RS；申办方派生入 ADRS。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,SYMPTDTR,Symptomatic Deterioration,症状性恶化,特例：RSORRES 存症状原文，RSSTRESC 存 PD。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,DRCRIND,Disease Recurrence Indicator,疾病复发指示题,IG RS Assumption 9：判断是否存在疾病复发。
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,PDIND,Disease Progression Indicator,疾病进展指示题,C225736；替代非官方旧词 PROGRES。
-C96781,ONCRTS,Yes,RS.RSTEST,Overall Response,Overall Response,总体疗效评估,配对 RSTESTCD=OVRLRESP。
-C96781,ONCRTS,Yes,RS.RSTEST,Target Response,Target Response,靶病灶疗效评估,配对 RSTESTCD=TRGRESP。
-C96781,ONCRTS,Yes,RS.RSTEST,Non-target Response,Non-target Response,非靶病灶疗效评估,配对 RSTESTCD=NTRGRESP。
-C96781,ONCRTS,Yes,RS.RSTEST,New Lesion Progression,New Lesion Progression,新病灶进展,配对 RSTESTCD=NEWLPROG。
-C96781,ONCRTS,Yes,RS.RSTEST,New Lesion Indicator,New Lesion Indicator,新病灶指示题,配对 RSTESTCD=NEWLIND。
-C96781,ONCRTS,Yes,RS.RSTEST,Best Overall Response,Best Overall Response,最佳总体疗效,配对 RSTESTCD=BESTRESP（C94536）。
-C96781,ONCRTS,Yes,RS.RSTEST,Symptomatic Deterioration,Symptomatic Deterioration,症状性恶化,配对 RSTESTCD=SYMPTDTR。
-C96781,ONCRTS,Yes,RS.RSTEST,Disease Recurrence Indicator,Disease Recurrence Indicator,疾病复发指示题,配对 RSTESTCD=DRCRIND。
-C96785,ONCRSR,Yes,RS.RSSTRESC,CR,Complete Response,完全缓解,实/非实体瘤统一使用 Response（Remission 为同义词）。
-C96785,ONCRSR,Yes,RS.RSSTRESC,PR,Partial Response,部分缓解,SLD 较基线缩小 ≥30%（RECIST 1.1）。
-C96785,ONCRSR,Yes,RS.RSSTRESC,SD,Stable Disease,疾病稳定,既未达 PR 也未达 PD。
-C96785,ONCRSR,Yes,RS.RSSTRESC,PD,Progressive Disease,疾病进展,SLD 较 Nadir 增 ≥20% 且 ≥5mm，或新病灶/非靶明确进展。
-C96785,ONCRSR,Yes,RS.RSSTRESC,NE,Not Evaluable,不可评估,影像缺失/质量差导致无法评估（CT 中亦有 NOT EVALUABLE，需核对项目 CT 版本）。
-C96785,ONCRSR,Yes,RS.RSSTRESC,NON-CR/NON-PD,Non-CR/Non-PD,非 CR/非 PD,RECIST 1.1 非靶病灶常用结果。
-C96785,ONCRSR,Yes,RS.RSSTRESC,iCR,Immune Complete Response,免疫完全缓解,iRECIST 免疫疗效标准（以锁定 CT 版本大小写为准）。
-C96785,ONCRSR,Yes,RS.RSSTRESC,iPR,Immune Partial Response,免疫部分缓解,iRECIST。
-C96785,ONCRSR,Yes,RS.RSSTRESC,iSD,Immune Stable Disease,免疫疾病稳定,iRECIST。
-C96785,ONCRSR,Yes,RS.RSSTRESC,iUPD,Immune Unconfirmed Progressive Disease,免疫未确认疾病进展,iRECIST。
-C96785,ONCRSR,Yes,RS.RSSTRESC,iCPD,Immune Confirmed Progressive Disease,免疫已确认疾病进展,iRECIST。
-C96785,ONCRSR,Yes,RS.RSSTRESC,EQUIVOCAL,Equivocal,可疑/不确定,常见于 NEWLPROG，表示可疑新病灶。
-C96785,ONCRSR,Yes,RS.RSSTRESC,UNEQUIVOCAL,Unequivocal,明确/确切,常见于 NEWLPROG，表示明确新病灶。
-C96785,ONCRSR,Yes,RS.RSSTRESC,NOT APPLICABLE,Not Applicable,不适用,非官方预置项（ExtendedValue=Yes）；如基线无某类病灶。
-C96777,MEDEVAL,Yes,TU.TUEVALID / TR.TREVALID / RS.RSEVALID,RADIOLOGIST 1,Radiologist 1,放射科医生 1,BICR 双盲独立阅片人 1（注意空格格式以项目锁定 CT 为准）。
-C96777,MEDEVAL,Yes,TU.TUEVALID / TR.TREVALID / RS.RSEVALID,RADIOLOGIST 2,Radiologist 2,放射科医生 2,BICR 双盲独立阅片人 2。
-C96777,MEDEVAL,Yes,TU.TUEVALID / TR.TREVALID / RS.RSEVALID,ADJUDICATOR 1,Adjudicator 1,仲裁阅片人 1,C150867；官方带编号（多仲裁使用 ADJUDICATOR 1/2/3）。
-C96777,MEDEVAL,Yes,TU.TUEVALID / TR.TREVALID / RS.RSEVALID,ONCOLOGIST 1,Oncologist 1,肿瘤科医生 1,临床/综合阅片多专家场景。
-C158113,QRSMTHOD,Yes,RS.RSMETHOD,CT SCAN,CT Scan,CT 扫描,源自 METHOD（C85492），非 QRSMTHOD（C158113）官方预置项，使用须标 ExtendedValue=Yes。
-C158113,QRSMTHOD,Yes,RS.RSMETHOD,MRI,Magnetic Resonance Imaging,核磁共振成像,源自 METHOD（C85492），非 QRSMTHOD（C158113）官方预置项，使用须标 ExtendedValue=Yes。
-C158113,QRSMTHOD,Yes,RS.RSMETHOD,VISUAL ANALOG SCALE (100 MM),Visual Analog Scale (100 mm),100mm 视觉模拟量表,NCI EVS QRSMTHOD 官方标准条目示例。
-C158113,QRSMTHOD,Yes,RS.RSMETHOD,NUMERICAL RATING SCALE 5-POINT,Numerical Rating Scale 5-Point,5 点数字评分量表,NCI EVS QRSMTHOD 官方标准条目示例。
-C78735,EVAL,Yes,TU.TUEVAL / TR.TREVAL / RS.RSEVAL,INVESTIGATOR,Investigator,研究者,含 IRC 数据时研究者行必须显式填写。
-C78735,EVAL,Yes,TU.TUEVAL / TR.TREVAL / RS.RSEVAL,INDEPENDENT ASSESSOR,Independent Assessor,独立评审者,BICR / IRC 角色。
-C78735,EVAL,Yes,TU.TUEVAL / TR.TREVAL / RS.RSEVAL,ADJUDICATION COMMITTEE,Adjudication Committee,裁决委员会,仲裁委员会角色。
-C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,CT SCAN,Computed Tomography Scan,CT 扫描,勿缩写为 CT。
-C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,MRI,Magnetic Resonance Imaging,核磁共振成像,脑/肝/淋巴结常用。
-C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,PET SCAN,Positron Emission Tomography,PET 扫描,淋巴瘤 Lugano 常用。
-C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,PHOTOGRAPHY,Photography,照相/摄影,皮肤/浅表病灶测量。
-C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,ANGIOGRAPHY,Angiography,血管造影,IG TU Example 1 PVI 示例。
+﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note
+C96784,TUTESTCD,Yes,TU.TUTESTCD,TUMIDENT,Tumor Identification,肿瘤/病灶识别,最常用；TUORRES/TUSTRESC 常用 TARGET/NON-TARGET/NEW/LOCATION OF INTEREST。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,TUSPLIT,Tumor Split,病灶分裂,"原病灶分裂为多个独立病灶（如 T04 -> T04.1, T04.2）。",未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,TIND,Target Indicator,靶病灶指示题,仅在 CRF 收集了“是否有靶病灶”时使用（Assumption 9）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,NTIND,Non-Target Indicator,非靶病灶指示题,仅在 CRF 收集了“是否有非靶病灶”时使用（Assumption 9）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,METIND,Metastatic Tumor Site Indicator,转移瘤部位指示题,基线转移部位有无指示（Y/N 或 TUSTAT=NOT DONE，IG PDF p.349）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,DRCRLTLC,Disease Recurrence Relative Location,疾病复发相对位置,辅助治疗等复发场景（LOCAL/REGIONAL/DISTANT/CONTRALATERAL，Assumption 10）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,LESIDENT,Lesion Identification,病灶识别（非肿瘤）,IG Example 1 心血管外周介入（PVI）非癌性病灶示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,VSLIDENT,Vessel Lesion Identification,血管病灶识别,IG Example 1 PVI 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,LMLIDENT,Limb Lesion Identification,肢体病灶识别,IG Example 1 PVI 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96784,TUTESTCD,Yes,TU.TUTESTCD,GRLIDENT,Graft Lesion Identification,移植物病灶识别,IG Example 1 PVI 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96783,TUTEST,Yes,TU.TUTEST,Tumor Identification,Tumor Identification,肿瘤/病灶识别,配对 TUTESTCD=TUMIDENT。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96783,TUTEST,Yes,TU.TUTEST,Tumor Split,Tumor Split,病灶分裂,配对 TUTESTCD=TUSPLIT。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96783,TUTEST,Yes,TU.TUTEST,Target Indicator,Target Indicator,靶病灶指示题,配对 TUTESTCD=TIND。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96783,TUTEST,Yes,TU.TUTEST,Non-Target Indicator,Non-Target Indicator,非靶病灶指示题,配对 TUTESTCD=NTIND。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96783,TUTEST,Yes,TU.TUTEST,Metastatic Tumor Site Indicator,Metastatic Tumor Site Indicator,转移瘤部位指示题,配对 TUTESTCD=METIND。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96783,TUTEST,Yes,TU.TUTEST,Disease Recurrence Relative Location,Disease Recurrence Relative Location,疾病复发相对位置,配对 TUTESTCD=DRCRLTLC（长度36≤40）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,TARGET,Target,靶病灶,RECIST 1.1 等标准可测量靶病灶。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,NON-TARGET,Non-Target,非靶病灶,不可测量或超出上限的病灶。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,NEW,New,新病灶,随访新出现病灶，须 TU + TR 双写。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,BENIGN ABNORMALITY,Benign Abnormality,良性异常,C123650 官方值为 BENIGN（C14172）；IG 规范表 TUORRES 示例用 BENIGN ABNORMALITY，若提交须标 ExtendedValue=Yes。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,LOCATION OF INTEREST,Location of Interest,感兴趣部位,Lugano、Kumar IMWG 2016 等按部位评估标准（Assumption 3）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,LOCAL,Local,局部复发,配对 TUTESTCD=DRCRLTLC。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,REGIONAL,Regional,区域复发,配对 TUTESTCD=DRCRLTLC。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,DISTANT,Distant,远处复发,配对 TUTESTCD=DRCRLTLC。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,LOCOREGIONAL,Locoregional,局部区域复发,配对 TUTESTCD=DRCRLTLC（Assumption 10 提及）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C123650,TUIDRS,Yes,TU.TUSTRESC,CONTRALATERAL,Contralateral,对侧复发,配对 TUTESTCD=DRCRLTLC（IG 乳腺癌示例）；非官方预置项，使用须标 ExtendedValue=Yes。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,DIAMETER,Diameter,直径,IG Example 2/3 用于 RECIST 1.1 靶病灶直径（mm）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,LDIAM,Longest Diameter,最长径,实体瘤非淋巴结靶病灶最长径（mm）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,LPERP,Longest Perpendicular,最大垂直径/短径,淋巴结短轴或双径测量（mm）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,VOLUME,Volume,体积,三维肿瘤体积测量。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,AREA,Area,面积,RANO/WHO 等双径乘积或二维面积。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,TUMSTATE,Tumor State,肿瘤/病灶状态,非靶病灶/新病灶/淋巴结定性评估。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,SUMDIAM,Sum of Diameter,直径总和,仅在 CRF/BICR 直接采集传输时收录，勿由申办方派生。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,SUMNLNLD,Sum Diameters of Non Lymph Node Tumors,非淋巴结病灶直径总和,IG Example 2/3；若未采集则放 ADTR。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,LNSTATE,Lymph Node State,淋巴结状态,C124448；IG Example 2/3：PATHOLOGICAL / NON-PATHOLOGICAL（单数 Node）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,ACNSD,Absolute Change Nadir in Sum of Diam,较最低值直径和绝对变化,IG Example 2/3；仅限外部传输或 CRF 采集。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,PCBSD,Percent Change Baseline in Sum of Diam,较基线直径和百分比变化,IG Example 2/3；仅限外部传输或 CRF 采集（官方 38 字符，勿用 47 字符误印值）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,PCNSD,Percent Change Nadir in Sum of Diam,较最低值直径和百分比变化,IG Example 2/3；仅限外部传输或 CRF 采集。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,LESSCIND,Lesion Success Indicator,病灶成功指示题,介入研究（如心血管 PVI）示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96779,TRTESTCD,Yes,TR.TRTESTCD,LESRVIND,Lesion Revascularization Indicator,病灶血运重建指示题,介入研究（如心血管 PVI）示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96778,TRTEST,Yes,TR.TRTEST,Diameter,Diameter,直径,配对 TRTESTCD=DIAMETER。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96778,TRTEST,Yes,TR.TRTEST,Longest Diameter,Longest Diameter,最长径,配对 TRTESTCD=LDIAM。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96778,TRTEST,Yes,TR.TRTEST,Longest Perpendicular,Longest Perpendicular,最大垂直径/短径,配对 TRTESTCD=LPERP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96778,TRTEST,Yes,TR.TRTEST,Tumor State,Tumor State,肿瘤/病灶状态,配对 TRTESTCD=TUMSTATE。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96778,TRTEST,Yes,TR.TRTEST,Sum of Diameter,Sum of Diameter,直径总和,配对 TRTESTCD=SUMDIAM。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96778,TRTEST,Yes,TR.TRTEST,Volume,Volume,体积,配对 TRTESTCD=VOLUME。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124309,TRPROPRS,Yes,TR.TRSTRESC,PRESENT,Present,存在,非靶病灶或明确新病灶存在。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124309,TRPROPRS,Yes,TR.TRSTRESC,ABSENT,Absent,消失/不存在,病灶消失或淋巴结恢复非病理状态。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124309,TRPROPRS,Yes,TR.TRSTRESC,EQUIVOCAL,Equivocal,可疑/不确定,可疑新病灶或不确定状态（IG Ex3 Row 19）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124309,TRPROPRS,Yes,TR.TRSTRESC,UNEQUIVOCAL,Unequivocal,明确/确切,明确新病灶（IG Ex3 Row 32）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124309,TRPROPRS,Yes,TR.TRSTRESC,PATHOLOGICAL,Pathological,病理性,淋巴结短径 ≥10 mm（LNSTATE）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124309,TRPROPRS,Yes,TR.TRSTRESC,NON-PATHOLOGICAL,Non-Pathological,非病理性,淋巴结短径 <10 mm（注意 IG Ex3 漏印连字符）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124298,ONCRSCAT,Yes,RS.RSCAT,RECIST 1.1,RECIST 1.1,实体瘤疗效评价标准 1.1 版,实体瘤临床试验最常用标准。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124298,ONCRSCAT,Yes,RS.RSCAT,RECIST 1.0,RECIST 1.0,实体瘤疗效评价标准 1.0 版,历史版本。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124298,ONCRSCAT,Yes,RS.RSCAT,iRECIST,iRECIST,免疫治疗实体瘤疗效标准,注意 NCI/CDISC 发布大小写以项目锁定 CT 版本为准（常见 iRECIST）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124298,ONCRSCAT,Yes,RS.RSCAT,LUGANO CLASSIFICATION,Lugano Classification,Lugano 淋巴瘤分类标准,C126025；淋巴瘤疗效评价常用标准。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124298,ONCRSCAT,Yes,RS.RSCAT,RANO,RANO,神经肿瘤疗效评估标准,脑胶质瘤等中枢神经系统肿瘤。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124298,ONCRSCAT,Yes,RS.RSCAT,WHO,WHO,世界卫生组织实体瘤标准,非预置泛称；官方需用具体版本（如 WHO BREAST CANCER 2006），否则须标 ExtendedValue=Yes。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124298,ONCRSCAT,Yes,RS.RSCAT,PROTOCOL DEFINED RESPONSE CRITERIA,Protocol Defined Response Criteria,方案定义的疗效标准,IG RS Ex1 用于症状性恶化及疾病复发评估（Assumption 9）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C124298,ONCRSCAT,Yes,RS.RSCAT,UNSPECIFIED,Unspecified,未指定,既往/后续治疗疗效标准未知或未采集时使用（Assumption 6b）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C118971,CCCAT,Yes,RS.RSCAT,ECOG,ECOG Performance Status,ECOG 体力状态评分,肿瘤常用临床分类（实际提交值以当期 CT 为准）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C118971,CCCAT,Yes,RS.RSCAT,NYHA CLASS,NYHA Functional Classification,NYHA 心功能分级,非官方预置项（ExtendedValue=Yes）；心血管临床分类代表（具体子版本查 CT）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C118971,CCCAT,Yes,RS.RSCAT,CHILD-PUGH CLASSIFICATION,Child-Pugh Classification,Child-Pugh 肝功能分级,IG RS 规范表官方举例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C118971,CCCAT,Yes,RS.RSCAT,GCS NINDS V1.0,Glasgow Coma Scale NINDS Version,格拉斯哥昏迷量表 NINDS 版,C124710；IG RS Clinical Classifications Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,OVRLRESP,Overall Response,总体疗效评估,综合靶病灶、非靶病灶与新病灶的总体判断。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,TRGRESP,Target Response,靶病灶疗效评估,靶病灶维度反应。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,NTRGRESP,Non-target Response,非靶病灶疗效评估,非靶病灶维度反应。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,NEWLPROG,New Lesion Progression,新病灶进展,新病灶是否构成进展（EQUIVOCAL / UNEQUIVOCAL）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,NEWLIND,New Lesion Indicator,新病灶指示题,指示本次评估是否出现新病灶（Y/N）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,BESTRESP,Best Overall Response,最佳总体疗效,C94536；仅在研究者/BICR 直接给出时入 RS；申办方派生入 ADRS。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,SYMPTDTR,Symptomatic Deterioration,症状性恶化,特例：RSORRES 存症状原文，RSSTRESC 存 PD。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,DRCRIND,Disease Recurrence Indicator,疾病复发指示题,IG RS Assumption 9：判断是否存在疾病复发。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,PDIND,Progressive Disease Indicator,疾病进展指示题,C225736；2026-09-25 参考 CT 配对为 Progressive Disease Indicator（2024-09-27 版未命中）；替代非官方旧词 PROGRES。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96781,ONCRTS,Yes,RS.RSTEST,Overall Response,Overall Response,总体疗效评估,配对 RSTESTCD=OVRLRESP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96781,ONCRTS,Yes,RS.RSTEST,Target Response,Target Response,靶病灶疗效评估,配对 RSTESTCD=TRGRESP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96781,ONCRTS,Yes,RS.RSTEST,Non-target Response,Non-target Response,非靶病灶疗效评估,配对 RSTESTCD=NTRGRESP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96781,ONCRTS,Yes,RS.RSTEST,New Lesion Progression,New Lesion Progression,新病灶进展,配对 RSTESTCD=NEWLPROG。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96781,ONCRTS,Yes,RS.RSTEST,New Lesion Indicator,New Lesion Indicator,新病灶指示题,配对 RSTESTCD=NEWLIND。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96781,ONCRTS,Yes,RS.RSTEST,Best Overall Response,Best Overall Response,最佳总体疗效,配对 RSTESTCD=BESTRESP（C94536）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96781,ONCRTS,Yes,RS.RSTEST,Symptomatic Deterioration,Symptomatic Deterioration,症状性恶化,配对 RSTESTCD=SYMPTDTR。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96781,ONCRTS,Yes,RS.RSTEST,Disease Recurrence Indicator,Disease Recurrence Indicator,疾病复发指示题,配对 RSTESTCD=DRCRIND。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,CR,Complete Response,完全缓解,实/非实体瘤统一使用 Response（Remission 为同义词）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,PR,Partial Response,部分缓解,SLD 较基线缩小 ≥30%（RECIST 1.1）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,SD,Stable Disease,疾病稳定,既未达 PR 也未达 PD。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,PD,Progressive Disease,疾病进展,SLD 较 Nadir 增 ≥20% 且 ≥5mm，或新病灶/非靶明确进展。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,NE,Not Evaluable,不可评估,影像缺失/质量差导致无法评估（CT 中亦有 NOT EVALUABLE，需核对项目 CT 版本）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,NON-CR/NON-PD,Non-CR/Non-PD,非 CR/非 PD,RECIST 1.1 非靶病灶常用结果。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,iCR,Immune Complete Response,免疫完全缓解,iRECIST 免疫疗效标准（以锁定 CT 版本大小写为准）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,iPR,Immune Partial Response,免疫部分缓解,iRECIST。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,iSD,Immune Stable Disease,免疫疾病稳定,iRECIST。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,iUPD,Immune Unconfirmed Progressive Disease,免疫未确认疾病进展,iRECIST。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,iCPD,Immune Confirmed Progressive Disease,免疫已确认疾病进展,iRECIST。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,EQUIVOCAL,Equivocal,可疑/不确定,常见于 NEWLPROG，表示可疑新病灶。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,UNEQUIVOCAL,Unequivocal,明确/确切,常见于 NEWLPROG，表示明确新病灶。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96785,ONCRSR,Yes,RS.RSSTRESC,NOT APPLICABLE,Not Applicable,不适用,非官方预置项（ExtendedValue=Yes）；如基线无某类病灶。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C96777,MEDEVAL,Yes,TU.TUEVALID / TR.TREVALID / RS.RSEVALID,RADIOLOGIST 1,Radiologist 1,放射科医生 1,BICR 双盲独立阅片人 1（注意空格格式以项目锁定 CT 为准）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C96777,MEDEVAL,Yes,TU.TUEVALID / TR.TREVALID / RS.RSEVALID,RADIOLOGIST 2,Radiologist 2,放射科医生 2,BICR 双盲独立阅片人 2。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C96777,MEDEVAL,Yes,TU.TUEVALID / TR.TREVALID / RS.RSEVALID,ADJUDICATOR 1,Adjudicator 1,仲裁阅片人 1,C150867；官方带编号（多仲裁使用 ADJUDICATOR 1/2/3）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C96777,MEDEVAL,Yes,TU.TUEVALID / TR.TREVALID / RS.RSEVALID,ONCOLOGIST 1,Oncologist 1,肿瘤科医生 1,临床/综合阅片多专家场景。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C158113,QRSMTHOD,Yes,RS.RSMETHOD,CT SCAN,CT Scan,CT 扫描,源自 METHOD（C85492），非 QRSMTHOD（C158113）官方预置项，使用须标 ExtendedValue=Yes。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C158113,QRSMTHOD,Yes,RS.RSMETHOD,MRI,Magnetic Resonance Imaging,核磁共振成像,源自 METHOD（C85492），非 QRSMTHOD（C158113）官方预置项，使用须标 ExtendedValue=Yes。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C158113,QRSMTHOD,Yes,RS.RSMETHOD,VISUAL ANALOG SCALE (100 MM),Visual Analog Scale (100 mm),100mm 视觉模拟量表,NCI EVS QRSMTHOD 官方标准条目示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C158113,QRSMTHOD,Yes,RS.RSMETHOD,NUMERICAL RATING SCALE 5-POINT,Numerical Rating Scale 5-Point,5 点数字评分量表,NCI EVS QRSMTHOD 官方标准条目示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78735,EVAL,Yes,TU.TUEVAL / TR.TREVAL / RS.RSEVAL,INVESTIGATOR,Investigator,研究者,含 IRC 数据时研究者行必须显式填写。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78735,EVAL,Yes,TU.TUEVAL / TR.TREVAL / RS.RSEVAL,INDEPENDENT ASSESSOR,Independent Assessor,独立评审者,BICR / IRC 角色。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78735,EVAL,Yes,TU.TUEVAL / TR.TREVAL / RS.RSEVAL,ADJUDICATION COMMITTEE,Adjudication Committee,裁决委员会,仲裁委员会角色。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,CT SCAN,Computed Tomography Scan,CT 扫描,勿缩写为 CT。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,MRI,Magnetic Resonance Imaging,核磁共振成像,脑/肝/淋巴结常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,PET SCAN,Positron Emission Tomography,PET 扫描,淋巴瘤 Lugano 常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,PHOTOGRAPHY,Photography,照相/摄影,皮肤/浅表病灶测量。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85492,METHOD,Yes,TU.TUMETHOD / TR.TRMETHOD,ANGIOGRAPHY,Angiography,血管造影,IG TU Example 1 PVI 示例。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名

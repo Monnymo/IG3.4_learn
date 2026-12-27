@@ -213,14 +213,22 @@ updated: 2026-12-20
 ### 8.1 SAS 构造 `SS` 并执行 `DM`/`DS` 死亡一致性自检
 
 ```sas
+/* 先编译《06_日期时间与ISO8601》§13.2 中的 %calc_sdtm_dy。 */
 /* 1. 生成 SS 数据集 */
+/* 输入为生存随访记录，DM 在研究与受试者内唯一。 */
+proc sort data=raw_ss out=_ss_in;
+    by studyid usubjid;
+run;
+proc sort data=sdtm.dm(keep=studyid usubjid rfstdtc) out=_ss_dm;
+    by studyid usubjid;
+run;
 data ss_base;
     length STUDYID $20 DOMAIN $2 USUBJID $40
            SSTESTCD $8 SSTEST $40 SSCAT $40
            SSORRES SSSTRESC $40 SSSTAT $8 SSREASND $200
-           SSEVAL $40 VISIT $40 EPOCH $40 SSDTC $20;
-    merge raw_ss(in=a) dm(keep=USUBJID RFSTDTC);
-    by USUBJID;
+           SSEVAL $40 VISIT $40 EPOCH $40 SSDTC $40;
+    merge _ss_in(in=a) _ss_dm;
+    by STUDYID USUBJID;
     if a;
 
     DOMAIN   = "SS";
@@ -243,12 +251,8 @@ data ss_base;
     end;
 
     /* SSDY 计算：完整日期且 RFSTDTC 存在时派生，无第 0 天 */
-    if length(strip(SSDTC)) >= 10 and length(strip(RFSTDTC)) >= 10 then do;
-        _ssdt = input(substr(strip(SSDTC), 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
-        if n(_ssdt, _rfdt) = 2 then SSDY = _ssdt - _rfdt + (_ssdt >= _rfdt);
-    end;
-    drop _ssdt _rfdt RFSTDTC;
+    %calc_sdtm_dy(dtc=ssdtc,outdy=ssdy)
+    drop rfstdtc;
 run;
 
 proc sort data=ss_base;
@@ -268,10 +272,10 @@ run;
 /* 2. 跨表死亡一致性自检：SS=DEAD 的受试者必须在 DM 标记 DTHFL='Y' */
 proc sql;
     create table qc_ss_dm_death as
-    select a.USUBJID, a.SSDTC, b.DTHFL, b.DTHDTC
+    select a.STUDYID, a.USUBJID, a.SSDTC, b.DTHFL, b.DTHDTC
     from sdtm.ss(where=(SSTESTCD="SURVSTAT" and SSSTRESC="DEAD")) as a
     left join sdtm.dm as b
-      on a.USUBJID = b.USUBJID
+      on a.STUDYID=b.STUDYID and a.USUBJID = b.USUBJID
     where b.DTHFL ne "Y" or (lengthn(strip(a.SSDTC)) >= 10 and lengthn(strip(b.DTHDTC)) >= 10 and substr(strip(a.SSDTC), 1, 10) < substr(strip(b.DTHDTC), 1, 10));
 quit;
 ```

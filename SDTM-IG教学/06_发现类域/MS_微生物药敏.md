@@ -114,7 +114,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 | 9 | `MSLNKID` | Link ID | Char | — | Identifier | Perm | Assigned | 跨域关联 ID（如 Ex3 连接 `BE.BELNKID`，或连接 `GF` 耐药突变记录）。 |
 | 10 | `MSTESTCD` | Short Name of Assessment | Char | `(MSTESTCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，字母/数字/下划线，不以数字开头。例：`MIC`、`MICROSUS`、`DIAZOINH`。 |
 | 11 | `MSTEST` | Name of Assessment | Char | `(MSTEST)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符。例：`Minimum Inhibitory Concentration`、`Microbial Susceptibility`。 |
-| 12 | `MSAGENT` | Agent Name | Char | — | Variable Qualifier | **Exp** | Vendor / Protocol | 被测试药物名（表型或基因型）。例：`Penicillin`、研究药物名。 |
+| 12 | `MSAGENT` | Agent Name | Char | — | **Record Qualifier** | **Exp** | Vendor / Protocol | 被测试药物名（表型或基因型）。例：`Penicillin`、研究药物名。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Variable Qualifier` 更正为 **`Record Qualifier`**。） |
 | 13 | `MSCONC` | Agent Concentration | **Num** | — | Variable Qualifier | Perm | Vendor / Protocol | `MSAGENT` 的预设数值浓度（**仅定性表型药敏填**；定量及基因型 NAAT 留空）。 |
 | 14 | `MSCONCU` | Agent Concentration Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / Protocol | `MSCONC` 的单位（如 `mg/L`）。 |
 | 15 | `MSTSTDTL` | Measurement, Test or Examination Detail | Char | — | Variable Qualifier | Perm | Assigned / Vendor | 对 `MSTESTCD`/`MSTEST` 的进一步说明。 |
@@ -131,7 +131,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 | 26 | `MSREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MSSTAT="NOT DONE"` 配套。 |
 | 27 | `MSXFN` | External File Path | Char | — | Record Qualifier | Perm | Vendor / Assigned | 外部文件（如原始药敏报告）文件名/路径。 |
 | 28 | `MSNAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 出结果的实验室/供应商名称或编号。 |
-| 29 | `MSLOINC` | LOINC Code | Char | — | Synonym Qualifier | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。 |
+| 29 | `MSLOINC` | LOINC Code | Char | — | **Record Qualifier** | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Synonym Qualifier` 更正为 **`Record Qualifier`**。） |
 | 30 | `MSSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型（如 `SPUTUM`、`LAVAGE FLUID`）。 |
 | 31 | `MSSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本状态（如 `CLOUDY`）。 |
 | 32 | `MSLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 相关解剖部位（如 `STOMACH`）。 |
@@ -238,7 +238,7 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 ### 6.2 `NHOID` 与 [[OI_非宿主生物标识]] 的协同
 
 - 简单细菌研究：`MS.NHOID` 直接填标准菌名（如 `ENTEROCOCCUS FAECALIS`、`MYCOBACTERIUM TUBERCULOSIS`），可不单独提交 `OI`。
-- 病毒/亚型/参考株研究（如 HIV、HCV、流感）：在 **`oi.xpt`** 中为每个唯一分类组合分配唯一 `NHOID`（如 `HIV1MC`、`H77`），用 `OIPARMCD`/`OIPARM`/`OIVAL` 按层级描述 `SPCIES`→`TYPE`/`GENTYP`→`GROUP`→`SUBTYP`；`MS.NHOID` 精确引用 `OI.NHOID`。
+- 病毒/亚型/参考株研究（如 HIV、HCV、流感）：在 **`oi.xpt`** 中为每个唯一分类组合分配唯一 `NHOID`（如 `HIV1MC`、`H77`），用 `OIPARMCD`/`OIPARM`/`OIVAL` 按层级描述 `SPECIES`→`TYPE`/`GENOTYPE`→`GROUP`→`SUBTYPE`；`MS.NHOID` 精确引用 `OI.NHOID`。
 
 ---
 
@@ -266,6 +266,8 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 ### Example 2：痰培养多菌纵向药敏追踪（接 MB Ex2）〔p.259〕
 
 演示 `SP01`（*S. pneumoniae*，2 药）、`SP02`（*K. pneumoniae*，2 药）、`SP03`（*K. pneumoniae*，Penicillin MIC 从 `0.023` 变 `0.026 mg/L` 仍 `INTERMEDIATE`），全部用 `EPSILOMETER`，每对 `MIC` + `MICROSUS` 共享同一个 `MSGRPID`（1–5）。
+
+> **样本关联核查**　原例 pp.258–259 中，`SP03` 在 MB 培养为 `NO GROWTH`，MS 第 9–10 行却列有该样本的肺炎克雷伯菌药敏。保留原例供对照，实际建库须复核样本号和菌株来源。
 
 | MSSEQ | NHOID | MSREFID | MSGRPID | MSTESTCD | MSAGENT | MSORRES | MSORRESU | MSSTRESN | MSSTRESU | MSDTC |
 | ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
@@ -305,46 +307,69 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 ### 8.2 SAS 派生核心模板
 
 ```sas
-/* 1. 严格区分定性表型、定量 MIC/DIAZOINH 与基因型药敏 */
-length msorres msstresc $200 msorresu msstresu msconcu $40 msstat $8;
-if mstst_type in ("QUANT_PHENOTYPIC", "GENOTYPIC_SR") then do;
-    call missing(msconc, msconcu); /* 定量与基因型必须清空预设药物浓度 */
-end;
+data ms_pre;
+    length msorres msstresc $200 msorresu msstresu msconcu $40 msstat $8 msreasnd $200 msrescat $40;
+    set raw_ms;
+    call missing(msdy);
+    /* 1. 严格区分定性表型、定量 MIC/DIAZOINH 与基因型药敏 */
+    if mstst_type in ("QUANT_PHENOTYPIC", "GENOTYPIC_SR") then do;
+        call missing(msconc, msconcu); /* 定量与基因型必须清空预设药物浓度 */
+    end;
 
-if not missing(msorres) then do;
-    msstat = "";
-    msstresc = strip(upcase(msorres));
-    if mstestcd in ("MIC", "DIAZOINH") then do;
-        /* 仅纯数值写入 MSSTRESN；含 <= / < / > 的超限值留空并配合 MSLLOQ/MSULOQ */
-        if not missing(input(msstresc, ?? best.)) and indexc(msstresc, "<>=") = 0 then do;
-            msstresn = input(msstresc, best.);
-            msstresu = msorresu; /* 若需换算为标准单位，在此乘换算因子 */
+    if not missing(msorres) then do;
+        msstat = "";
+        msreasnd = "";
+        msstresc = strip(upcase(msorres));
+        if mstestcd in ("MIC", "DIAZOINH") then do;
+            /* 仅纯数值写入 MSSTRESN；含 <= / < / > 的超限值留空并配合 MSLLOQ/MSULOQ */
+            if not missing(input(msstresc, ?? best.)) and indexc(msstresc, "<>=") = 0 then do;
+                msstresn = input(msstresc, best.);
+                msstresu = msorresu; /* 若需换算为标准单位，在此乘换算因子 */
+            end;
+            else do;
+                call missing(msstresn);
+                msstresu = msorresu; /* 带 <= / < / > 的超限定量值仍保留单位 */
+            end;
+        end;
+        else if mstestcd = "MICROSUS" then do;
+            /* 标准化 S/I/R 简写 */
+            if msstresc = "S" then msstresc = "SUSCEPTIBLE";
+            else if msstresc = "I" then msstresc = "INTERMEDIATE";
+            else if msstresc = "R" then msstresc = "RESISTANT";
+            call missing(msstresn, msstresu, msrescat); /* v3.3+ 不用 MSRESCAT 存 S/I/R */
+        end;
+    end;
+    else do;
+        /* 仅在有明确未做证据（上游已标 NOT DONE 或未做标志 _not_done=1）时写入 MSSTAT="NOT DONE"，
+           不因结果为空自动补建未做记录；已有明确原因才填 MSREASND */
+        if upcase(strip(msstat)) = "NOT DONE" or _not_done = 1 then do;
+            msstat = "NOT DONE";
+            call missing(msorresu, msstresc, msstresn, msstresu);
         end;
         else do;
-            call missing(msstresn);
-            msstresu = msorresu; /* 带 <= / < / > 的超限定量值仍保留单位 */
+            call missing(msstat, msreasnd, msstresc, msstresn, msstresu);
         end;
     end;
-    else if mstestcd = "MICROSUS" then do;
-        /* 标准化 S/I/R 简写 */
-        if msstresc = "S" then msstresc = "SUSCEPTIBLE";
-        else if msstresc = "I" then msstresc = "INTERMEDIATE";
-        else if msstresc = "R" then msstresc = "RESISTANT";
-        call missing(msstresn, msstresu, msrescat); /* v3.3+ 不用 MSRESCAT 存 S/I/R */
-    end;
-end;
-else do;
-    if missing(msstat) then msstat = "NOT DONE";
-    call missing(msorresu, msstresc, msstresn, msstresu);
-end;
 
-/* 2. MSDY 与 MSSEQ */
-if lengthn(strip(msdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _msdt = input(substr(msdtc, 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(rfstdtc, 1, 10), ?? yymmdd10.);
-    if not missing(_msdt) and not missing(_rfdt) then
-        msdy = _msdt - _rfdt + (_msdt >= _rfdt);
-end;
+    /* 2. MSDY 与 MSSEQ */
+    if index(strip(msdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(msdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _msdt = input(substr(strip(msdtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+        if not missing(_msdt) and not missing(_rfdt) then
+            msdy = _msdt - _rfdt + (_msdt >= _rfdt);
+    end;
+    drop _msdt _rfdt;
+run;
+
+proc sort data=ms_pre;
+    by studyid usubjid msdtc msrefid msgrpid mstestcd msagent msmethod msorres;
+run;
+data ms;
+    set ms_pre;
+    by studyid usubjid;
+    if first.usubjid then msseq=0;
+    msseq+1;
+run;
 ```
 
 ---
@@ -385,7 +410,7 @@ end;
 | `SD0002` / `SD0057`（非标准变量） | ① 保留了 v3.3 删除的 10 个变量；② 使用了 Ex1/Ex3 的 `SPDEVID`/`MSLNKGRP` | ① 删除 10 个遗留列；② 若使用 `SPDEVID`/`MSLNKGRP`，在 cSDRG 说明其取自 SDTM v2.0 通用观察类及 IG 3.4 Section 6.3.5.7.3 示例 |
 | `SD0063`（Core/CT 不匹配） | `MSDTC` 错写 `Exp`、`MSNRIND` 漏绑 `(NRIND)` | 对照第 3.2 节逐字修正 |
 | `SD1077`（`MSSTAT` 与结果矛盾） | `NOT DONE` 但 `MSORRES` 非空 | **真错，必改** |
-| `CT2001` / `CT2002` | `MICROSUS` 结果未标准化为全拼（如留 `S`/`R`） | 标准化为 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT` |
+| `CT2002`（可扩展码表术语检查，具体规则号与级别以目标 P21 规则库为准） | `MICROSUS` 结果未标准化为全拼（如留 `S`/`R`） | 标准化为 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT` |
 | `DD0032`（`QNAM` 超 8 字符） | 照抄原文 Ex3 的 `MSMEDTYPE`（9 字符） | 改为 `MSMEDTYP` |
 
 ---
@@ -439,7 +464,7 @@ end;
 > 清理了 10 个变量：`MSMODIFY`、`MSENDTC`、`MSENDY`、`MSSTRF`、`MSENRF`、`MSSTRTPT`、`MSSTTPT`、`MSENRTPT`、`MSENTPT`、`MSSPCUFL`。末尾第 60–61 位保留了 **`MSEVLINT`**（`ISO 8601 duration or interval`）和 **`MSEVINTX`**（自由文本区间）。
 
 > [!question]- 题 6：如何用 `NHOID` 和 `OI` 域协同表示病毒亚型（如 HCV 1a 参考株 H77）？
-> 在 [[OI_非宿主生物标识]]（`oi.xpt`）中以 `NHOID="H77"` 建立 3 行层级记录（`SPCIES=HCV`、`GENTYP=1`、`SUBTYP=A`），然后在 `ms.xpt` 中所有针对该参考株的药敏记录均填写相同的 **`NHOID="H77"`**，且 `NHOID` 只能基于试验前已知身份赋值。
+> 在 [[OI_非宿主生物标识]]（`oi.xpt`）中以 `NHOID="H77"` 建立 3 行层级记录（`SPECIES=HCV`、`GENOTYPE=1`、`SUBTYPE=A`），然后在 `ms.xpt` 中所有针对该参考株的药敏记录均填写相同的 **`NHOID="H77"`**，且 `NHOID` 只能基于试验前已知身份赋值。
 
 > [!question]- 题 7：直接照抄 IG 3.4 Example 3 的 `suppms.xpt` 会踩哪两个 P21 硬错误？
 > ① `IDVAR` 误写为 **`MBREFID`**（正确应为 **`MSREFID`**）；② `QNAM` 误写为 **`MSMEDTYPE`**（9 字符，超 ≤8 字符硬限制，应缩短如 `MSMEDTYP`）。

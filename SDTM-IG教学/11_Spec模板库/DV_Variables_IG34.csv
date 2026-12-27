@@ -11,9 +11,9 @@
 10,DV,DVSCAT,Subcategory for Protocol Deviation,Char,60,*,Grouping Qualifier,Perm,CRF / Assigned,Standard,方案偏离的进一步细分子类（如 DOSE、MISSED VISIT、CONCOMITANT MEDICATION）。
 11,DV,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,偏离发生时所在元素在试验臂内的计划顺序号（匹配 TA.TAETORD）。
 12,DV,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"偏离开始日期时间所属试验阶段（按 DVSTDTC 判断，取值来自 TA.EPOCH 与 C99079）。例：""SCREENING""、""TREATMENT""、""FOLLOW-UP""。"
-13,DV,DVSTDTC,Start Date/Time of Deviation,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / External,Standard,偏离实际发生/开始日期时间（ISO 8601，不是发现或录入日期）。v3.4 细化格式说明。
-14,DV,DVENDTC,End Date/Time of Deviation,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / External,Standard,持续性偏离结束日期时间（ISO 8601）；单时间点偏离可留空。v3.4 细化格式说明。
+13,DV,DVSTDTC,Start Date/Time of Deviation,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / External,Standard,偏离实际发生/开始日期时间（ISO 8601，不是发现或录入日期）。v3.4 细化格式说明。
+14,DV,DVENDTC,End Date/Time of Deviation,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / External,Standard,持续性偏离结束日期时间（ISO 8601）；单时间点偏离可留空。v3.4 细化格式说明。
 15,DV,DVSTDY,Study Day of Start of Deviation Event,Num,8,,Timing,Perm,Derived,Standard,偏离开始日相对 DM.RFSTDTC 的整数研究日，无第 0 天；部分日期不计算。
 16,DV,DVENDY,Study Day of End of Deviation Event,Num,8,,Timing,Perm,Derived,Standard,v3.4 Label 修正（由 Study Day of End of Observation 改为 Study Day of End of Deviation Event，与 DVSTDY 一致）。偏离结束日相对 DM.RFSTDTC 的整数研究日，无第 0 天。
-16.1,DV,DVDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / External,Additional (Assumption 3),可选追加 Timing 变量：方案偏离信息收集/发现日期时间（不替代 DVSTDTC）。置于 DVENDTC 之前或 Timing 区合适位置（须与 Define-XML 一致）。
-16.2,DV,DVDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (Assumption 3),可选追加 Timing 变量：收集/发现日相对 DM.RFSTDTC 的研究日，无第 0 天。
+12.1,DV,DVDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / External,Additional (Assumption 3),可选追加 Timing 变量：方案偏离信息收集/发现日期时间（不替代 DVSTDTC）。置于 EPOCH 之后、DVSTDTC 之前（须与 Define-XML 一致）。
+14.1,DV,DVDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (Assumption 3),可选追加 Timing 变量：收集/发现日相对 DM.RFSTDTC 的研究日，无第 0 天。

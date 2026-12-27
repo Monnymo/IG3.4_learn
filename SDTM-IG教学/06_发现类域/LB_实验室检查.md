@@ -37,8 +37,8 @@ related:
 > [!summary] 定位：写 LB Spec 的单点权威参考手册（无需再翻 IG 3.4）
 > - LB 是临床试验数据量最大、最核心的 **Findings（发现类）** 域之一，也是“**原值 / 标准字符值 / 标准数值**”三件套与 **LOINC 映射元数据** 的标杆范本。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.6（PDF p.241–248）** 及通用规范 **Section 6.3.5.1（p.194–196）**、**Section 4.5.1 / 4.5.5**、**Appendix E（p.457）** 的全部元数据、**62 个标准变量逐字规范**、**8 条 Assumptions**、**5 个官方案例**、**SAS 实战代码**、**P21 核查与 cSDRG 模板**。
-> - 配套重磅受控术语速查库：**[[CT_LB_实验室检项与单位]]**（含 131 项高频检验项目 `LBTESTCD`/`LBTEST`、SI 与传统单位换算系数、`LBSPEC`、`LBNRIND`、定性结果及 v3.4 新变量 CT）。
-> - Excel 可直接复制粘贴的 Spec 模板：[LB_Variables_IG34.csv](../11_Spec模板库/LB_Variables_IG34.csv)（62 标准变量 + 2 通用实验室可选变量）｜ [LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv)（全套核心代码表与 131 项检验项目）。
+> - 配套重磅受控术语速查库：**[[CT_LB_实验室检项与单位]]**（含 115 个唯一 LB 检项的 `LBTESTCD`/`LBTEST`、SI 与传统单位换算系数、`LBSPEC`、`LBNRIND`、定性结果及 v3.4 新变量 CT）。
+> - Excel 可直接复制粘贴的 Spec 模板：[LB_Variables_IG34.csv](../11_Spec模板库/LB_Variables_IG34.csv)（62 标准变量 + 2 通用实验室可选变量）｜ [LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv)（全套核心代码表与 115 个 LB 检项及 10 个跨域参考项）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 配套码表：[[CT_LB_实验室检项与单位]] ｜ 相关：[[DM_人口学]]、[[EX_暴露]]、[[VS_生命体征]]、[[EG_心电图检查]]、[[SUPP_补充限定]]、[[RELSPEC_相关样本_v3.4]]
 
@@ -73,7 +73,7 @@ related:
 | 元数据属性 | 标准取值 | 备注 |
 |---|---|---|
 | Dataset Name | `LB` | 即使按 `LBCAT` 拆文件，`DOMAIN` 仍固定为 `LB` |
-| Filename | `lb.xpt` | 或拆分文件（如 `lbchem.xpt`、`lbhema.xpt`、`lburin.xpt`） |
+| Filename | `lb.xpt` | 或拆分文件（§4.1.7 Rule 6：两字符域最长 4 字符，如 `lbch.xpt`、`lbhe.xpt`、`lbur.xpt`） |
 | Dataset Label | `Laboratory Test Results` | ≤40 字符 |
 | Class | `FINDINGS` | 发现类（Section 6.3.5 样本型发现域） |
 | Structure | `One record per lab test per time point per visit per subject` | 每个受试者每个访视每个时间点每个检验项目一行 |
@@ -86,7 +86,7 @@ related:
 
 ### 2.2 按 `LBCAT` 拆分大数据集与通用实验域借用变量
 
-- **按 `LBCAT` 拆分规则**：LB 记录常达数十万行，项目常按 `LBCAT` 拆成 `lbchem.xpt`（生化）、`lbhema.xpt`（血常规）、`lburin.xpt`（尿常规）等。拆分后每个文件 `DOMAIN` 仍是 **`LB`**、变量集与列序保持完全一致，`LBSEQ` 在每个物理文件内唯一（且推荐跨文件全局唯一或于 Define 说明），并在 `Define-XML` 中通过 `def:Origin` / `Alias` 与 dataset-level Label 清晰说明。
+- **按 `LBCAT` 拆分规则（§4.1.7，p.23–24）**：LB 记录常达数十万行，项目常按 `LBCAT` 拆成最长 4 字符的文件名，如 **`lbch.xpt`**（生化）、**`lbhe.xpt`**（血常规）、**`lbur.xpt`**（尿常规），**不得使用超过 4 字符的 `lbchem.xpt` 等命名**。拆分后每个文件 `DOMAIN` 仍是 **`LB`**、配套 `SUPPLBCH` 的 `RDOMAIN` 仍为 `LB`、各拆分表的 `Perm` 变量可按需不同，且 **`LBSEQ` 必须在 `USUBJID` 内跨所有拆分文件全局唯一**（Rule 3）。
 - **可选借用变量（Section 6.3.5.1 Generic Specimen-Based Lab Findings）**：若方法学需要提交定量上下限，可在 `LBLLOD` 后或相应 Qualifier 区借用通用变量 **`LBLLOQ`**（Lower Limit of Quantitation，Num，单位同 `LBSTRESU`）与 **`LBULOQ`**（Upper Limit of Quantitation，Num，单位同 `LBSTRESU`）。详见 [LB_Variables_IG34.csv](../11_Spec模板库/LB_Variables_IG34.csv)。
 
 ---
@@ -121,7 +121,7 @@ related:
 | 7 | `LBSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义号（如 CRF 行号）。 |
 | 8 | `LBTESTCD` | Lab Test or Examination Short Name | Char | `(LBTESTCD)` | **Topic** | **Req** | 检验短名（`C65047`），≤8 字符，不可数字开头。**v3.4 更新了 Label**。 |
 | 9 | `LBTEST` | Lab Test or Examination Name | Char | `(LBTEST)` | Synonym Qualifier | **Req** | 检验长名（`C67154`），≤40 字符，与 `LBTESTCD` 一一对应。 |
-| 10 | `LBTSTCND` ★ | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | **v3.4 新增**。检测系统施加在样本上的计划条件（`C181175`），如 `1D COLD INCUBATION`、`COLLAGEN INDUCED`。 |
+| 10 | `LBTSTCND` ★ | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | **v3.4 新增**。检测系统施加在样本上的计划条件（`C181175`），如 `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`。 |
 | 11 | `LBBDAGNT` ★ | Binding Agent | Char | — | Variable Qualifier | Perm | **v3.4 新增**。与 `LBTEST` 实体存在结合关系的结合剂名（非方法限定词，见 Example 5）。 |
 | 12 | `LBTSTOPO` ★ | Test Operational Objective | Char | `(TSTOPOBJ)` | Variable Qualifier | Perm | **v3.4 新增**。操作层面检测目的（`C181170`），如 `SCREEN`、`CONFIRM`、`QUANTIFY`（见 Example 4）。 |
 | 13 | `LBCAT` | Category for Lab Test | Char | `*` | Grouping Qualifier | Exp | 检验大类（如 `HEMATOLOGY`、`CHEMISTRY`、`URINALYSIS`、`COAGULATION`）。 |
@@ -130,7 +130,7 @@ related:
 | 16 | `LBORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Exp | 原单位（`C71620`）。数学等价单位必须选官方 Submission Value（如 `g/L`）。 |
 | 17 | `LBRESSCL` ★ | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | **v3.4 新增**。原始结果量表（`C177910`）：`QUANTITATIVE`/`ORDINAL`/`NOMINAL`/`NARRATIVE`。⚠️ **Appendix E 误印为 `LBRSLSCL`**。 |
 | 18 | `LBRESTYP` ★ | Result Type | Char | `(RESTYPRS)` | Record Qualifier | Perm | **v3.4 新增**。原始结果属性类型（`C179588`），如 `MASS CONCENTRATION`、`NUMBER FRACTION`。 |
-| 19 | `LBCOLSRT` ★ | Collected Summary Result Type | Char | `(COLSTYP)` | Record Qualifier | Perm | **v3.4 新增**。采集/供应商上报的汇总类型（`C177908`），如 `MEAN, ARITHMETIC`。与 `LBDRVFL` 区分！ |
+| 19 | `LBCOLSRT` ★ | Collected Summary Result Type | Char | `(COLSTYP)` | **Variable Qualifier** | Perm | 采集/供应商上报的汇总类型（`C177908`），如 `MEAN, ARITHMETIC`。与 `LBDRVFL` 区分！*（PDF p.242 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* |
 | 20 | `LBORNRLO` | Reference Range Lower Limit in Orig Unit | Char | — | Variable Qualifier | Exp | 原单位参考范围下限（字符型）；仅连续型结果填。 |
 | 21 | `LBORNRHI` | Reference Range Upper Limit in Orig Unit | Char | — | Variable Qualifier | Exp | 原单位参考范围上限（允许 `"<200"` 等符号）；仅连续型结果填。 |
 | 22 | `LBLLOD` ★ | Lower Limit of Detection | Char | — | Variable Qualifier | Perm | **v3.4 新增**。最低检出限（按原始接收形式记录，如 `"Detection limit <=0.01 ng/mL"`）。 |
@@ -144,12 +144,12 @@ related:
 | 30 | `LBSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 仅未完成时填 `"NOT DONE"`；有 `LBORRES` 时必须为空。 |
 | 31 | `LBREASND` | Reason Test Not Done | Char | — | Record Qualifier | Perm | 与 `LBSTAT="NOT DONE"` 配套记录未检测原因。 |
 | 32 | `LBNAM` | Vendor Name | Char | — | Record Qualifier | Perm | 执行检测的实验室或供应商名称。 |
-| 33 | `LBLOINC` | LOINC Code | Char | `LOINC` | Synonym Qualifier | Perm | LOINC 编码；外部词典名与版本在 Define-XML 声明。 |
+| 33 | `LBLOINC` | LOINC Code | Char | `LOINC` | **Record Qualifier** | Perm | LOINC 编码；外部词典名与版本在 Define-XML 声明。*（PDF p.243 原印 `Synonym Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。）* |
 | 34 | `LBSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | 样本类型（`C78734`），如 `SERUM`、`PLASMA`、`BLOOD`、`URINE`。**主键之一**。 |
 | 35 | `LBSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | 样本状态（`C78733`），如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC`。 |
 | 36 | `LBSPCUFL` ↺ | Specimen Usability for the Test | Char | `(NY)` | Record Qualifier | Perm | **v3.4 重新纳入**。⚠️ **原文硬约束**：**样本不可用填 `"N"`，样本可用必须为空（null）**！严禁填 `"Y"`。 |
-| 37 | `LBMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检测实验方法（`C85492`），如 `ELECTROPHORESIS`、`DIPSTICK`、`AUTOMATED COUNT`。 |
-| 38 | `LBANMETH` ↺ | Analysis Method | Char | `(LBANMET)` | Record Qualifier | Perm | **v3.4 重新纳入**。用于复杂/汇总结果的**二次处理/计算公式**（`C160922`），如计算 eGFR 的 `CKD-EPI`/`MDRD`。 |
+| 37 | `LBMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检测实验方法（`C85492`），如 `ELECTROPHORESIS`、`DIPSTICK MEASUREMENT METHOD`、`AUTOMATED COUNT`。 |
+| 38 | `LBANMETH` ↺ | Analysis Method | Char | `(LBANMET)` | Record Qualifier | Perm | **v3.4 重新纳入**。用于复杂/汇总结果的**二次处理/计算公式**（`C160922`），如计算 eGFR 的 `CKD-EPI CREATININE FORMULA`/`MDRD 4 VARIABLE FORMULA`。 |
 | 39 | `LBTMTHSN` ★ | Test Method Sensitivity | Char | `(TSTMTHSN)` | Record Qualifier | Perm | **v3.4 新增**。检测方法灵敏度分级（`C179589`），如 hs-CRP 的 `HIGH SENSITIVITY`。 |
 | 40 | `LBLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | `RFXSTDTC` 前最后一条非缺失观测标志，仅 `"Y"` 或空。 |
 | 41 | `LBBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 基线标志（仅 `"Y"` 或空）；仅为向后兼容保留，正式基线在 ADaM。 |
@@ -179,7 +179,7 @@ related:
 
 ## 4. 受控术语与核心代码表摘要（详见配套库）
 
-> 完整 **131 项高频检验项目 + 24 种样本 + 35 种单位换算 + 定性值 + v3.4 新变量 CT** 请直接查阅：**[[CT_LB_实验室检项与单位]]**（或打开 [LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv) 直接复制）。
+> 按样本重列后共 **131 行**（115 个 LB 检项、10 个跨域参考项及 6 行重复展示）。CSV 另含 23 条 SPECTYPE、32 条 UNIT，详见：**[[CT_LB_实验室检项与单位]]**（或打开 [LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv) 直接复制）。
 
 **写 LB CodeLists 最关键的 5 个易错点**：
 1. **`LBTESTCD` / `LBTEST` 严格配对**：如 `ALT` 配 `Alanine Aminotransferase`（严禁自造 `SGPT`）；绝对值 `NEUT`（`10^9/L`）vs 百分比 `NEUTLE`（`%`）。
@@ -267,7 +267,7 @@ related:
 | 4 | `A` | `ALP` | Alkaline Phosphatase | | `CHEMISTRY` | *(供应商均值)* | `QUANTITATIVE` / `CATALYTIC CONCENTRATION` | `MEAN, ARITHMETIC` | | `374` / `374 IU/L` | `40`–`160` | | | `SERUM` | | *(空)* | | `1999-06-19` / / |
 | 5 | `A` | `ALP` | Alkaline Phosphatase | | `CHEMISTRY` | *(申办方最大)* | `QUANTITATIVE` / `CATALYTIC CONCENTRATION` | *(空)* | | `398` / `398 IU/L` | `40`–`160` | | | `SERUM` | | **`Y`** | | `1999-06-19` / / |
 | 6 | | `CRP` | C Reactive Protein | | `CHEMISTRY` | `2.5 mg/L` | `QUANTITATIVE` / `MASS CONCENTRATION` | | | `2.5` / `2.5 mg/L` | `0.5`–`10` | | | `SERUM` | **`HIGH SENSITIVITY`** | | | `1999-06-19` / `Y` / |
-| 7 | | `CRYOGLBN` | Cryoglobulin | **`1D COLD INCUBATION`** | `CHEMISTRY` | `ABSENT` | `ORDINAL` / `PRESENCE OR THRESHOLD` | | | `ABSENT` / | | | | `SERUM` / `OBSERVATION` | | | | `1999-06-19` / `Y` / |
+| 7 | | `CRYOGLBN` | Cryoglobulin | **`1D COLD INCUBATION`（原例，提交核对 `1 DAY COLD INCUBATION`）** | `CHEMISTRY` | `ABSENT` | `ORDINAL` / `PRESENCE OR THRESHOLD` | | | `ABSENT` / | | | | `SERUM` / `OBSERVATION` | | | | `1999-06-19` / `Y` / |
 | 8 | | `PSA` | Prostate Specific Antigen | | `CHEMISTRY` | `3.3 ug/L` | `QUANTITATIVE` / `MASS CONCENTRATION` | | **`Detection limit <=0.01 ng/mL`** | `3.3` / `3.3 ug/L` | `0`–`2.5` | | | `SERUM` | | | | `1999-06-19` / `Y` / |
 | 9 | | `PROT` | Protein | | `CHEMISTRY` | `200 g/L` | `QUANTITATIVE` / `MASS CONCENTRATION` | | | `200` / `200 g/L` | | | | `URINE` | | | | `1999-06-19` / *(空)* / **`PT24H`** |
 | 10 | | `PLATAGGR` | Platelet Aggregation | **`COLLAGEN INDUCED`** | `COAGULATION` | `NORMAL` | `ORDINAL` / `PRESENCE OR THRESHOLD` | | | `NORMAL` / | | | | `PLATELET RICH PLASMA` | | | | `1999-06-19` / `Y` / |
@@ -322,11 +322,16 @@ LB 的 `LBORRES`、`LBSTRESC`、`LBSTRESN`、`LBSTRESU`、`LBRESSCL` 等高度�
 
 ### 8.2 SAS 核心派生模板（单位换算 + 不等号保护 + `LBNRIND` + `LBLOBXFL`）
 
+> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
+
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。DM 应有 RFSTDTC 与 RFXSTDTC。
+
 ```sas
 /* 1. SI 单位标准化换算 + 不等号（< / >）安全保留（遵循 IG 3.4 Section 4.5.1.1） */
 data lb_std;
-    set lb_raw;
     length lbstresc $200 lbstresu $40 lbnrind $20 _op $4 _numtxt $40;
+    set lb_raw; /* 预先按稳定来源顺序排列。std_unit、factor 为映射表给出的目标单位、乘数。 */
+    _raw_seq=_n_;
     /* 拆解可能存在的比较符（如 "<0.1"、">=1000"） */
     _op = '';
     if prxmatch('/^(<=|>=|<|>)\s*/', strip(lborres)) then do;
@@ -335,26 +340,33 @@ data lb_std;
     end;
     else _numtxt = strip(lborres);
 
-    /* 若为有效纯数值文本，结合换算系数 factor（来自映射字典表）转换 */
+    /* 若为有效纯数值文本：同单位显式取 1，缺映射系数须告警待核，严禁掉入定性分支！ */
+    call missing(_eff_factor,lbstnrlo,lbstnrhi,lbstresc,lbstresn,lbstresu,lbnrind);
     _orig_n = input(_numtxt, ?? best32.);
-    if not missing(_orig_n) and not missing(factor) then do;
-        _std_n = _orig_n * factor;
-        lbstresu = std_unit; /* 来自单位映射字典表的标准 SI 单位 */
-        if missing(_op) then do;
-            /* 纯数值：同步写入 LBSTRESC 与 LBSTRESN */
-            lbstresn = _std_n;
-            lbstresc = strip(putn(_std_n, 'best32.'));
-        end;
-        else do;
-            /* 带 </> 等符号：保留符号于 LBSTRESC，LBSTRESN 必须留空！ */
-            lbstresn = .;
-            lbstresc = cats(_op, strip(putn(_std_n, 'best32.')));
+    if not missing(_orig_n) then do;
+        if strip(lborresu)=strip(std_unit) and (missing(factor) or factor=1) then
+            _eff_factor=1; /* 两单位均空时仅适用于已确认的无量纲检项 */
+        else if cmiss(lborresu,std_unit)=0 and strip(lborresu) ne strip(std_unit)
+                and factor>0 then _eff_factor=factor;
+        else put 'ERROR: [LB_CONV] 单位或系数待核，不生成标准值和标准范围。'
+            usubjid= lbtestcd= lborresu= std_unit= factor=;
+        if not missing(_eff_factor) then do;
+            _std_n = _orig_n * _eff_factor;
+            lbstresu = std_unit;
+            if missing(_op) then do;
+                lbstresn = _std_n;
+                lbstresc = strip(putn(_std_n, 'best32.'));
+            end;
+            else do;
+                lbstresn = .;
+                lbstresc = cats(_op, strip(putn(_std_n, 'best32.')));
+            end;
         end;
     end;
     else do;
         /* 定性结果标准化（如 - / NEG / NONE → NEGATIVE） */
         lbstresn = .;
-        lbstresu = ifc(not missing(_orig_n), lborresu, '');
+        lbstresu = '';
         select (upcase(strip(lborres)));
             when ('-', 'NEG', 'NONE', 'NEGATIVE') lbstresc = 'NEGATIVE';
             when ('+', 'POS', 'POSITIVE')         lbstresc = 'POSITIVE';
@@ -363,10 +375,13 @@ data lb_std;
     end;
 
     /* 参考范围换算（仅连续型结果） */
-    if not missing(input(lbornrlo, ?? best32.)) and not missing(factor) then
-        lbstnrlo = input(lbornrlo, best32.) * factor;
-    if not missing(input(lbornrhi, ?? best32.)) and not missing(factor) then
-        lbstnrhi = input(lbornrhi, best32.) * factor;
+    if not missing(_eff_factor) then do;
+        _lo=input(lbornrlo,?? best32.);
+        _hi=input(lbornrhi,?? best32.);
+        if not missing(_lo) then lbstnrlo=_lo*_eff_factor;
+        if not missing(_hi) then lbstnrhi=_hi*_eff_factor;
+    end;
+    drop _lo _hi _eff_factor _numtxt _orig_n _std_n _op;
 
     /* 2. LBNRIND 判定（以标准范围为例；Define Comments 须说明口径） */
     if not missing(lbstresn) then do;
@@ -383,32 +398,27 @@ run;
 /* 4. 派生 LBLOBXFL（RFXSTDTC 之前最后一个非缺失观测） */
 proc sql;
     create table lb_pre as
-    select a.*, b.rfxstdtc
+    select a.*, b.rfstdtc, b.rfxstdtc
     from lb_std a
-    left join dm b on a.usubjid = b.usubjid;
+    left join dm b on a.studyid=b.studyid and a.usubjid = b.usubjid;
 quit;
 
-proc sort data=lb_pre;
-    by usubjid lbtestcd lbspec lbdtc _raw_seq;
-run;
-
 data lb_flag;
-    set lb_pre;
     length lblobxfl $1;
-    /* 严格比较：均非空且采集时间 <= RFXSTDTC（具体含/不含边界按 SAP/SOP 统一） */
-    _is_pre = (not missing(lbdtc) and not missing(rfxstdtc)
-               and not missing(lbstresc) and lbdtc <= rfxstdtc);
+    set lb_pre;
+    %calc_sdtm_dy(dtc=lbdtc,outdy=lbdy)
+    drop rfstdtc;
+    call missing(lblobxfl);
+    %ig_pre(lbdtc,lbstresc,_is_pre)
 run;
-
 proc sort data=lb_flag;
-    by usubjid lbtestcd lbspec _is_pre lbdtc _raw_seq;
+    by studyid usubjid lbtestcd lbspec _is_pre _obs_dt _raw_seq;
 run;
-
 data lb_final;
     set lb_flag;
-    by usubjid lbtestcd lbspec _is_pre lbdtc _raw_seq;
-    if _is_pre = 1 and last._is_pre then lblobxfl = 'Y';
-    /* 最终按 62 标准变量物理顺序排序并计算 LBSEQ */
+    by studyid usubjid lbtestcd lbspec _is_pre;
+    if _is_pre=1 and last._is_pre then lblobxfl='Y';
+    drop _is_pre _obs_dt _raw_seq;
 run;
 ```
 
@@ -431,6 +441,12 @@ run;
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
+**同一检测的两套单位**　按 [FDA 数据技术一致性指南的 LB 与 LC 小节](https://www.fda.gov/media/153632/download#page=26)核对接收方是否需要常规单位域 LC。FDA 2508.1 可在有 LB 但没有 LC 时提示 SD1485。LC 属自定义域，沿用 LB 的结构、检测与采样键，域前缀改为 LC，保留原始结果和单位。结果、数值上下限和单位都要同步转换，在 Define 中写明转换和舍入规则。
+
+本模拟例的血清葡萄糖从 `5 mmol/L` 转为 `90.1 mg/dL`。常规单位数值和字符结果分别为 `90.1` 和 `"90.1"`。若 LCSTRESC 沿用原结果的 3 字节长度，可能被截为 `90.`。在 SAS 的 SET 之前按转换后的全体值声明长度，并检查数值与字符结果一致。比较符结果须另走字符逻辑。
+
+
+
 ### 10.1 高频错误快速自查表
 
 | 类别 | 典型错误 | 正确做法 |
@@ -441,7 +457,7 @@ run;
 | **参考范围** | `LBSTNRHI` 填入 `"<200"`；定性尿蛋白误填数值上下限 | `LBSTNRHI` 为纯 Num；定性结果改用 `LBSTNRC` 且四数值范围列留空 |
 | **临床意义** | 把 `LBNRIND` 当临床意义；或 v3.4 仍只放 `SUPPLB` | `LBNRIND` 表参考范围；临床意义直接填标准变量 `LBCLSIG` |
 | **v3.4 新变量** | `LBSPCUFL` 填 `"Y"`；`LBPTFL="Y"` 同时填 `LBPDUR` | `LBSPCUFL` 仅 `"N"`/空；`LBPTFL="Y"` 与 `LBPDUR` 互斥 |
-| **v3.4 移除变量** | 继续提交 `LBSTREFC`/`LBORREF`/`LBSTREFN` | 全部删除（IG 3.4 最终规范表已移除） |
+| **参考结果变量** | 沿用 `LBSTREFC`/`LBORREF`/`LBSTREFN` | 最终 LB 规范表未列三者。仅在有明确用例时按 §2.7、LB 假设 5 评估追加并记录依据。 |
 | **拼写** | 照抄 Appendix E 把 `LBRESSCL` 写成 `LBRSLSCL` | 必须写 **`LBRESSCL`** |
 | **主键/拆表** | 拆文件后改写 `DOMAIN="LBCH"`；`LBSEQ` 重复 | 拆文件后 `DOMAIN` 仍为 `"LB"`；`LBSEQ` 必须唯一 |
 
@@ -450,7 +466,7 @@ run;
 | 典型提示方向 | 常见触发原因 | 标准处理 / cSDRG 说明模板 |
 |---|---|---|
 | `SD0003` / `SD0063`（键重复或变量顺序不符） | 漏掉 `LBSPEC`/`LBTPTNUM` 导致主键重复，或变量列序未按 62 列对齐 | **真错，必改**。核查重复采集是否应区分 `LBTPTNUM`/`LBTSTCND` 并重排物理列序。 |
-| `CT2001` / `CT2002`（`LBTESTCD`/`UNIT` 不在 CT） | 大小写不一致、自造缩写，或新检测项目暂无 CDISC CT | 可映射的必改；确属新检测/新单位时在 Define 标 `ExtendedValue="Yes"`，并于 cSDRG 列出说明。 |
+| `CT2002`（可扩展码表术语检查：`LBTESTCD`/`UNIT` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 大小写不一致、自造缩写，或新检测项目暂无 CDISC CT | 可映射的必改；确属新检测/新单位时在 Define 标 `ExtendedValue="Yes"`，并于 cSDRG 列出说明。 |
 | `SD1031` / `SD1030`（`LBSTRESC` 与 `LBSTRESN` 不一致） | `LBSTRESC` 为纯数值却漏填 `LBSTRESN`（如尿 pH），或带 `<` 却强塞数值 | **真错，必改**。纯数值必同步填 `LBSTRESN`；带 `<`/`>` 必置空 `LBSTRESN`。 |
 | `SD0046`（`LBSTAT="NOT DONE"` 与 `LBORRES` 冲突） | 未做记录误带结果或默认值 | **真错，必改**。清空 `LBORRES`/`LBSTRESC`/`LBSTRESN`。 |
 | `SD0062`（`LBNRIND` 口径不一致） | 未说明 `LBNRIND` 依据原范围还是标准范围 | 在 Define-XML `LBNRIND.Comments` 及 cSDRG 声明：*"LBNRIND was derived based on standardized reference ranges (LBSTNRLO/LBSTNRHI) for continuous tests and LBSTNRC for categorical tests."* |
@@ -464,7 +480,7 @@ run;
 | **变量总数** | 50 个 | **62 个**（净增 12） | 按 62 变量重建 Spec 与 Define-XML，复核全部拆分文件 |
 | **全新新增变量（11 个）** | — | `LBTSTCND`、`LBBDAGNT`、`LBTSTOPO`、**`LBRESSCL`**（⚠️ App E 误印 `LBRSLSCL`）、`LBRESTYP`、`LBCOLSRT`、`LBLLOD`、`LBTMTHSN`、`LBCLSIG`、`LBPTFL`、`LBPDUR` | 均为 Perm；启用时严格遵守对应 CT 与互斥规则 |
 | **重新纳入规范表（2 个）** | 不在 LB 规范表 | `LBSPCUFL`（仅 `"N"`/空）、`LBANMETH`（二次计算公式） | 按原文约束赋值，切勿误解用途 |
-| **移除变量（3 个）** | 含 `LBSTREFC`（Exp） | **`LBORREF`、`LBSTREFC`、`LBSTREFN`** 均从最终规范表移除 | 迁移时彻底删除三列及其 Define 声明 |
+| **相对 v3.3 减少 1 列** | `LBSTREFC`（Exp） | 最终表未列 `LBSTREFC`。`LBORREF`、`LBSTREFN` 在修订过程中曾纳入再移除，均不在 v3.3 表内 | 50 + 11 + 2 − 1 = 62。特殊用例按 §2.7、LB 假设 5 评估。 |
 | **`LBTESTCD` Label 更新** | Lab Test Short Name | **`Lab Test or Examination Short Name`** | 同步更新 Variables Spec 与 Define-XML |
 | **临床意义归宿** | 通常放 `SUPPLB` | 晋升为标准变量 **`LBCLSIG`** | 新项目直接入 LB；旧项目迁移清理 `SUPPLB` 重复项 |
 | **Assumptions / Examples** | 旧版 3 个示例 | 新增 Assumption 8（LOINC 映射）；重写 Ex1–3，新增 Ex4（`LBTSTOPO`）与 Ex5（`LBBDAGNT`） | 对照新例核查 `LBCOLSRT`/`LBDRVFL`/`LBPTFL`/`LBPDUR` 写法 |
@@ -496,7 +512,7 @@ run;
 > `LBSTRESC = "<0.9"`（**保留不等号并完成单位换算**），**`LBSTRESN` 必须留空**；若分析需要数值插补，只能在 ADaM 中进行。
 
 > [!question]- 题 2：中心实验室按其仪器内部公式算出的 eGFR，应不应该标 `LBDRVFL = "Y"`？公式名放哪个变量？
-> **不应该**（Assumption 6：中心实验室算出的结果视为 Collected，`LBDRVFL` 留空）；计算公式（如 `CKD-EPI`）在 v3.4 中放入 **`LBANMETH`**（`C160922`）。
+> **不应该**（Assumption 6：中心实验室算出的结果视为 Collected，`LBDRVFL` 留空）；计算公式（如 `CKD-EPI CREATININE FORMULA`）在 v3.4 中放入 **`LBANMETH`**（`C160922`）。
 
 > [!question]- 题 3：某份溶血样本不能用于测钾离子，`LBSPCUFL` 填 `"N"`；那另一份正常可用的血清样本，`LBSPCUFL` 填 `"Y"` 还是留空？
 > **必须留空（null）！** IG 3.4 原文明确：`LBSPCUFL` 不可用填 `"N"`，可用必须为空，严禁填 `"Y"`。
@@ -505,7 +521,7 @@ run;
 > **不是**，那是 Appendix E 的印刷错误！正式规范表（p.242）和 SDTM v2.0 中的正确变量名是 **`LBRESSCL`**。
 
 > [!question]- 题 5：v3.4 最终规范表中 `LBORREF`、`LBSTREFC`、`LBSTREFN` 这三个变量还在吗？
-> **都不在了。** Appendix E p.457 明确说明因无明确用例，三者已从最终规范表中彻底移除。
+> **都不在了。** Appendix E p.457 明确说明因无明确用例，三者已从最终规范表中彻底移除。 这说明默认列集的变化。项目另有适用场景时，按 §2.7 和 LB 假设 5 判断能否追加。
 
 > [!question]- 题 6：外部供应商直接计算并返回了两次 ALP 的算术平均值，与申办方自己用 SAS 算出的最大值相比，`LBCOLSRT` 和 `LBDRVFL` 怎么区分填写？
 > - 供应商上报的均值：**`LBCOLSRT = "MEAN, ARITHMETIC"`**，`LBDRVFL` **留空**。
@@ -527,7 +543,7 @@ run;
 
 ## 相关笔记
 
-- [[CT_LB_实验室检项与单位]]（配套重磅速查库：131 项检验项目与单位换算）
+- [[CT_LB_实验室检项与单位]]（配套重磅速查库：131 行检项展示与单位换算）
 - [[00_SDTM教程总索引]]
 - [[03_域的分类与数据集结构]]
 - [[04_变量角色与Core属性]]

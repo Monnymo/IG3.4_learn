@@ -29,7 +29,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 SU Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SU 记录受试者对**烟草、酒精、咖啡因**等非治疗目的物质的日常/慢性使用情况（种类、量、单位、频次、起止或相对时间），既可以是常规基线生活习惯信息，也可以是戒烟/戒酒等研究的核心疗效/安全性终点。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.6（PDF 第 129–133 页）** 及联动章节（Section 4.2.8.3 / 4.4.7 / 4.5.6 / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要**、**5 条官方 Assumptions**、**官方完整 Example 1（PDF p.133 原表）**、**Spec/SAS 派生实战与 P21/cSDRG 对照**。
-> - **关键避坑**：① **`SUDOSFRQ` Role 核对**：IG v3.4 Final PDF（p.130）规范表仍印 `Variable Qualifier`，但 **Appendix E 6.1** 声明所有 Interventions 的 `--DOSFRQ` 已改为 **`Record Qualifier`**！② **吸烟史 vs [[SC_受试者特征]]** 边界清晰划分；③ **包年数（Pack-Years）派生归 ADaM（如 `ADSL` / `ADSU`）**，一般不塞进 `SU` 标准列。
+> - **关键避坑**　① **`SUDOSFRQ` 和 `SUROUTE` 的 Role 均为 `Record Qualifier`**。PDF p.130 原印 `Variable Qualifier`，两项均已由 [CDISC 官方勘误](https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-4) 更正。② **吸烟史 vs [[SC_受试者特征]]** 边界清晰划分；③ **包年数（Pack-Years）派生归 ADaM（如 `ADSL` / `ADSU`）**，一般不塞进 `SU` 标准列。
 > - 大体积给药途径/频次/剂型码表见配套 [[CT_干预类_给药途径频次剂型]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[SU_Variables_IG34.csv](../11_Spec模板库/SU_Variables_IG34.csv)（UTF-8 with BOM，37 标准变量 + 5 常用可借用变量）。
 
@@ -133,9 +133,9 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | 19 | `SUDOSTXT` | Substance Use Consumption Text | Char | — | Record Qualifier | Perm | CRF | 文本/范围摄入量。`SUDOSE` 有值时不填。 |
 | 20 | `SUDOSU` | Consumption Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `SUDOSE`/`SUDOSTOT`/`SUDOSTXT` 的单位（`"oz"`、`"CIGARETTE"`、`"PACK"`、`"g"`）。 |
 | 21 | `SUDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 剂型/形态（PDF p.130 绑定 **`(FRM)`**，如 `"INJECTABLE"`、`"LIQUID"`、`"POWDER"`）。 |
-| 22 | `SUDOSFRQ` | Use Frequency Per Interval | Char | `(FREQ)` | **Variable Qualifier¹** | Perm | CRF | 频次（Example 1 用 `"QD"`）。⚠️ **PDF p.130 原表印 `Variable Qualifier`，但 Appendix E 6.1 宣布所有 Interventions `--DOSFRQ` 为 `Record Qualifier`**！ |
+| 22 | `SUDOSFRQ` | Use Frequency Per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 频次（Example 1 用 `"QD"`）。*注：PDF p.130 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 与 Appendix E 6.1 更正为 `Record Qualifier`。* |
 | 23 | `SUDOSTOT` | Total Daily Consumption | **Num** | — | Record Qualifier | Perm | CRF | 每日总量（单位同 `SUDOSU`）；非日周期汇总值存 `SUPPSU`。 |
-| 24 | `SUROUTE` | Route of Administration | Char | `(ROUTE)` | Variable Qualifier | Perm | CRF | 途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*PDF p.130 原表为 `Variable Qualifier`*。 |
+| 24 | `SUROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：PDF p.130 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
 | 25 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 开始所在元素的计划顺序号；入组前开始为空。 |
 | 26 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 开始所属试验阶段；入组前开始为空。 |
 | 27 | `SUSTDTC` | Start Date/Time of Substance Use | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 开始日期时间（ISO 8601，允许部分日期不补全）。 |
@@ -150,7 +150,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | 36 | `SUENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 结束相对参照时点（`SUENTPT`）的关系；见 §4.4.7。 |
 | 37 | `SUENTPT` | End Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `SUENRTPT` 指向的参照时点或 ISO 日期。 |
 
-> **IG 原文重要注释**：¹ `SUDOSFRQ` 在 PDF p.130 正文规范表印为 `Variable Qualifier`，但 **Appendix E 6.1（p.455）** 写明 *"The roles of --DOSFRQ and --DOSRGM were changed where used in the Interventions Domains to Record Qualifier"*。编写 Spec 与 Define-XML 时**务必以项目锁定的 P21 / CDISC Library 规则库校验结果为准**（并在 cSDRG 注明这一已知 IG 内部不一致）。
+> **原印与实施**　PDF p.130 将 `SUDOSFRQ`、`SUROUTE` 印为 `Variable Qualifier`。CDISC 勘误将两者均更正为 `Record Qualifier`，`SUDOSFRQ` 还可对照 Appendix E 6.1（p.455）。
 
 ---
 
@@ -180,7 +180,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 
 > [!warning] IG 3.4 原文 2 处小笔误
 > 1. **Example 1 Row 1 正文（p.132）**：原文误印 `"SUENTTP = 2006-01-01"`，正确变量名是 **`SUENTPT`**。
-> 2. **`SUDOSFRQ` 内部不一致（p.130 vs p.455）**：规范表仍印 `Variable Qualifier`，Appendix E 6.1 宣布改为 `Record Qualifier`——提交前必须跑锁定版 P21 核验！
+> 2. **给药频次与途径的角色**　`SUDOSFRQ`、`SUROUTE` 均按勘误填 `Record Qualifier`。验证器提示有差异时，核对所用规则版本。
 
 ---
 
@@ -235,7 +235,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | Dataset=`SU`、Label=`Substance Use`、Class=`INTERVENTIONS`、Keys=`STUDYID, USUBJID, SUTRT, SUSTDTC`、Repeating=`Yes`。 |
-| **`Variables`** | 按 37 个官方物理顺序排列；区分 6 个 `Num` 与 31 个 `Char`；多访视收集务必加 `VISITNUM`（Assumption 4b）；**核实目标 P21 版本对 `SUDOSFRQ` Role 的要求**（PDF 表 vs Appendix E）。 |
+| **`Variables`** | 按 37 个官方物理顺序排列；区分 6 个 `Num` 与 31 个 `Char`；多访视收集务必加 `VISITNUM`（Assumption 4b）；**按官方勘误将 `SUDOSFRQ` 和 `SUROUTE` 的 Role 均设为 `Record Qualifier`**。 |
 | **`Methods`** | 写明 **SU vs CM/ML/SC/QS 分域原则**、四态（当前/既往/从不/未答）映射逻辑、部分日期与研究日算法、`SUCAT`/`SUSCAT` 与 `SUDECOD` 非冗余说明、包年数归 `ADaM`（或 CRF 原值存 `SUPPSU`）。 |
 | **`CodeLists`** | 绑定 `(NY)`/`(ND)`/`(UNIT)`/`(FRM)`/`(FREQ)`/`(ROUTE)`/`(EPOCH)`/`(STENRF)`；若使用 WHO Drug 编码 `SUDECOD`/`SUCLAS`，配置 `ExternalCodeList`。 |
 
@@ -247,7 +247,7 @@ data su_prep;
     length STUDYID $20 DOMAIN $2 USUBJID $40 SUTRT $200 SUCAT SUSCAT $60
            SUPRESP SUOCCUR $1 SUSTAT $8 SUREASND $200
            SUDOSTXT $40 SUDOSU $40 SUDOSFRM $60 SUDOSFRQ $40 SUROUTE $60
-           SUSTDTC SUENDTC $20 SUSTRTPT SUENRTPT $20 SUSTTPT SUENTPT $40;
+           SUSTDTC SUENDTC $40 SUSTRTPT SUENRTPT $20 SUSTTPT SUENTPT SUDUR $40;
     set raw_su;
 
     DOMAIN = 'SU';
@@ -255,6 +255,8 @@ data su_prep;
 
     /* 吸烟四态映射示例 */
     if raw_smk_status = 'CURRENT' then do;
+        if not missing(suendtc) then put 'WARNING: CURRENT 与结束日期冲突，需回查。' usubjid= suendtc=;
+        call missing(suendtc,suendy);
         SUSTTPT  = strip(raw_assess_dtc);
         SUSTRTPT = 'BEFORE';
         SUENTPT  = strip(raw_assess_dtc);
@@ -269,7 +271,9 @@ data su_prep;
     else if raw_smk_status = 'NOT DONE' then do;
         SUSTAT = 'NOT DONE';
         SUREASND = strip(raw_reason_nd);
-        call missing(SUOCCUR, SUDOSE, SUDOSU, SUDOSFRQ, SUSTDTC, SUENDTC);
+        /* 先保留源表供核查，只清理本例中属于实际使用的信息。 */
+        call missing(suoccur,sudose,sudosu,sudosfrq,sudostxt,sudosfrm,sudostot,
+                     suroute,sudur,sustdtc,suendtc,sustdy,suendy,susttpt,sustrtpt,suentpt,suenrtpt);
     end;
 
     /* 预指定逻辑兜底 */
@@ -278,14 +282,14 @@ data su_prep;
     else call missing(SUREASND);
 
     /* 研究日计算（无第 0 天；部分日期如 '2003' 不计算） */
-    if lengthn(strip(RFSTDTC)) >= 10 then do;
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
-        if lengthn(strip(SUSTDTC)) >= 10 and not missing(_rfdt) then do;
-            _st = input(substr(SUSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
+        if index(strip(SUSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(SUSTDTC)) and not missing(_rfdt) then do;
+            _st = input(substr(strip(SUSTDTC), 1, 10), ?? yymmdd10.);
             if not missing(_st) then SUSTDY = _st - _rfdt + (_st >= _rfdt);
         end;
-        if lengthn(strip(SUENDTC)) >= 10 and not missing(_rfdt) then do;
-            _en = input(substr(SUENDTC, 1, 10), ?? yymmdd10.);
+        if index(strip(SUENDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(SUENDTC)) and not missing(_rfdt) then do;
+            _en = input(substr(strip(SUENDTC), 1, 10), ?? yymmdd10.);
             if not missing(_en) then SUENDY = _en - _rfdt + (_en >= _rfdt);
         end;
     end;
@@ -337,14 +341,14 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0002`（缺少 Req `SUTRT`） | `SUTRT` 为空 | **真错，必改**。 |
-| `SD0063` / `DD0001`（`SUDOSFRQ` Role 冲突） | PDF p.130（`Variable Qualifier`）与 Appendix E 6.1（`Record Qualifier`）不一致 | 按目标 P21 规则库要求修正 Define-XML Role；若存在版本歧义，在 cSDRG 注明 IG v3.4 内部差异。 |
-| `SD0059` / `CT2001`（`SUDOSU`/`SUDOSFRQ`/`SUDOSFRM` 非 CT） | 未映射标准 CT | 确认是否属可扩展码表新增值（如 `PACK`/`CUP`），否则修正为标准 CT。 |
-| `SD1115` / `SD1079`（`SUSTAT="NOT DONE"` 逻辑冲突） | 同时填 `SUOCCUR` 或缺 `SUREASND` | **真错，必改**。 |
-| `SD1120`（`SUDOSE` 与 `SUDOSTXT` 同时非空） | 互斥冲突 | **真错，必改**。 |
-| `SD0003`（`SUENDTC` 早于 `SUSTDTC`） | 录入错误 | **真错，必改**。 |
+| 缺少 Req `SUTRT` | `SUTRT` 为空 | **真错，必改**。 |
+| `SUDOSFRQ`、`SUROUTE` 变量角色 | 沿用 PDF p.130 的 `Variable Qualifier` | 按官方勘误将 Spec 与 Define-XML 两项均设为 `Record Qualifier`。若工具提示有差异，核对规则库版本并记录原因。 |
+| `CT2002`（可扩展码表术语检查：`SUDOSU`/`SUDOSFRQ`/`SUDOSFRM` 非 CT；具体规则号与级别以目标 P21 规则库为准） | 未映射标准 CT | 确认是否属可扩展码表新增值（如 `PACK`/`CUP`），否则修正为标准 CT。 |
+| 状态与结果互斥检查点（`SUSTAT="NOT DONE"` 逻辑冲突；具体规则号以目标 P21 规则库为准） | 同时填 `SUOCCUR` 或明确未做且已采原因却缺 `SUREASND` | **真错，必改**。 |
+| `SUDOSE` 与 `SUDOSTXT` 同时非空 | 互斥冲突 | **真错，必改**。 |
+| `SUENDTC` 早于 `SUSTDTC` | 录入错误 | **真错，必改**。 |
 
 ---
 
@@ -353,8 +357,8 @@ run;
 | 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
 |---|---|---|---|
 | **标准变量集** | 37 个 | 37 个（无增删） | 维持 37 列结构 |
-| **`SUDOSFRQ` Role** | `Variable Qualifier` | **Appendix E 6.1** 宣布所有 Interventions `--DOSFRQ` 改为 **`Record Qualifier`**（*但 PDF p.130 正文原表未同步改，仍印 `Variable Qualifier`*） | 提交前按锁定 P21 规则库核实并在 cSDRG 注明 |
-| **`SUROUTE` Role** | `Variable Qualifier` | **v3.4 Final PDF（p.130）仍为 `Variable Qualifier`** | 按锁定 P21 规则库核实 |
+| **`SUDOSFRQ` Role** | `Variable Qualifier` | 按 Appendix E 6.1 与官方勘误更正为 `Record Qualifier` | 同步 Spec 和 Define-XML |
+| **`SUROUTE` Role** | `Variable Qualifier` | **已按 SDTMIG v3.4 官方勘误由原表 `Variable Qualifier` 更正为 `Record Qualifier`** | 同步 Spec/Define-XML 为 `Record Qualifier`（按锁定 P21 规则库核实） |
 | **ISO 8601 格式描述** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Spec Format 列 |
 | **通用变量 `--REASOC`** | 仅作补充限定词 | 晋升为 SDTM v2.0 标准变量（可按需借用 `SUREASOC`） | 预指定未用有原因时优先用 `SUREASOC` |
 | **结构 / Key / 示例** | 相同 | 不变（Example 1 延续，注意 PDF p.132 `SUENTTP` 为原文笔误） | `TS` 升级 `SDTIGVER=3.4`、`SDTMVER=2.0` |
@@ -375,7 +379,7 @@ run;
 ### 12.2 进阶自测题（7 题，点击展开答案）
 
 > [!question]- 题 1：在 SDTMIG v3.4 中，`SUDOSFRQ` 的 Role 有什么特别需要注意的“文档内部不一致”？
-> SDTMIG v3.4 Final PDF 第 130 页的 SU 规范表仍印为 **`Variable Qualifier`**，但 **Appendix E 6.1（第 455 页）** 明确声明所有 Interventions 域的 `--DOSFRQ`（和 `--DOSRGM`）已变更为 **`Record Qualifier`**。写 Spec/Define 时必须以项目锁定的 P21 / CDISC Library 规则库为准，并在 cSDRG 中备查。
+> PDF p.130 原印 `Variable Qualifier`，Appendix E 6.1（p.455）已说明频次变量改为 `Record Qualifier`。CDISC 官方勘误同时确认了 `SUDOSFRQ` 和 `SUROUTE` 均使用 `Record Qualifier`。
 
 > [!question]- 题 2：吸烟史记录在什么时候放 `SU`，什么时候可以放 `SC`？
 > 只要收集了具体物质、消费量、频次、起止/戒烟时间或“当前/既往/从未”状态，**默认首选放 `SU`**。仅当方案把它当作极简静态个人特征标签（无剂量/起止日期）且与学历、职业等并列收集时，才考虑放 [[SC_受试者特征]]——但绝不可在两个域重复录入。

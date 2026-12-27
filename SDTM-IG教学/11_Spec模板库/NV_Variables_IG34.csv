@@ -34,14 +34,14 @@
 33,NV,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of the visit based upon DM.RFSTDTC.
 34,NV,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.
 35,NV,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the assessment was made.
-36,NV,NVDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Date of procedure or test (ISO 8601). 例：IG Ex1 为 PET/CT 扫描日期。
+36,NV,NVDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Date of procedure or test (ISO 8601). 例：IG Ex1 为 PET/CT 扫描日期。
 37,NV,NVDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Study day of the procedure or test in integer days relative to DM.RFSTDTC (无第 0 天). 注意：Generic 表标注 --DY 为 Exp，但 NV 专表为 Perm。
 38,NV,NVTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of time when measurement should be taken (e.g., START, 5 MIN POST)."
 39,NV,NVTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numerical version of NVTPT to aid in sorting. ★ 纳入 NV 官方 Keys（Section 3.2.1 p.19）。
 40,NV,NVELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time (ISO 8601 duration, not clock time) relative to NVTPTREF (e.g., -PT15M, PT8H)."
 41,NV,NVTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Name of fixed reference point referred to by NVELTM, NVTPTNUM, and NVTPT (e.g., PREVIOUS DOSE, PREVIOUS MEAL)."
-42,NV,NVRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by NVTPTREF.
+42,NV,NVRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by NVTPTREF.
 3.1,NV,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Additional (Ex1/Ex2),IG 3.4 NV Ex1/Ex2 使用：标识 PET/CT 扫描仪或 VEP 检查设备（关联 SDTMIG-MD 的 DI/DO/DU 域）。
-19.1,NV,NVORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Additional (Ex2),IG 3.4 NV Ex2 (p.298) VEP 案例使用：健康对照正常范围下限（如 N75LAT=54.68）。
-19.2,NV,NVORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Additional (Ex2),IG 3.4 NV Ex2 (p.298) VEP 案例使用：健康对照正常范围上限（如 N75LAT=94）。
+16.1,NV,NVORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Additional (Ex2),IG 3.4 NV Ex2 (p.298) VEP 案例使用：健康对照正常范围下限（如 N75LAT=54.68）。
+16.2,NV,NVORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,Vendor,Additional (Ex2),IG 3.4 NV Ex2 (p.298) VEP 案例使用：健康对照正常范围上限（如 N75LAT=94）。
 19.3,NV,NVNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Vendor / Derived,Additional (Ex2),"IG 3.4 NV Ex2 (p.298) VEP 案例使用：相对正常范围的判读（如 NORMAL, ABNORMAL）。"

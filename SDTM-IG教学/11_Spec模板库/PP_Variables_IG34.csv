@@ -19,12 +19,12 @@
 18,PP,PPANMETH,Analysis Method,Char,60,(PKANMET),Record Qualifier,Perm,Derived / Assigned,Standard,"v3.4 新增！绑 (PKANMET)（C172330）。记录二次处理/公式算法，如 ""LIN-LOG TRAPEZOIDAL METHOD""；亦可用于后协调比值描述（如 ""DRUG METABOLITE 1 TO DRUG PARENT""）。"
 19,PP,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,参数所属 Element 在臂内的计划顺序（对应 TA.TAETORD）。
 20,PP,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,参数对应观察所属的试验阶段，绑 (EPOCH)（C99079）。
-21,PP,PPDTC,Date/Time of Parameter Calculations,Char,20,ISO 8601 datetime or interval,Timing,Perm,Derived / eDT,Standard,参数计算的名义日期时间（ISO 8601），并非采样日期或给药日期！
+21,PP,PPDTC,Date/Time of Parameter Calculations,Char,40,ISO 8601 datetime or interval,Timing,Perm,Derived / eDT,Standard,参数计算的名义日期时间（ISO 8601），并非采样日期或给药日期！
 22,PP,PPDY,Study Day of Parameter Calculations,Num,8,,Timing,Perm,Derived,Standard,参数计算日期相对 DM.RFSTDTC 的研究日（整数，无第 0 天）。
 23,PP,PPTPTREF,Time Point Reference,Char,40,,Timing,Perm,Derived / PC,Standard,"v3.4 新增！一组计划时间点的固定参考“零点”名称，如 ""DAY 1 DOSE""、""PREVIOUS DOSE""，应与对应 PC.PCTPTREF 一致。"
-24,PP,PPRFTDTC,Date/Time of Reference Point,Char,20,ISO 8601 datetime or interval,Timing,Exp,Derived / PC,Standard,计算该参数所用 PC 记录的参考时间点（ISO 8601）；必须严格等于对应 PC.PCRFTDTC！在 v3.4 PP Primary Keys 中。
+24,PP,PPRFTDTC,Date/Time of Reference Point,Char,40,ISO 8601 datetime or interval,Timing,Exp,Derived / PC,Standard,计算该参数所用 PC 记录的参考时间点（ISO 8601）；必须严格等于对应 PC.PCRFTDTC！在 v3.4 PP Primary Keys 中。
 25,PP,PPSTINT,Planned Start of Assessment Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / Protocol,Standard,"计划评估区间起点（相对 PPRFTDTC 的 ISO 8601 duration，如 ""PT0M""、""PT24H""），仅用于分段参数如 AUCINT。"
 26,PP,PPENINT,Planned End of Assessment Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / Protocol,Standard,"计划评估区间终点（相对 PPRFTDTC 的 ISO 8601 duration，如 ""PT24H""、""PT48H""），与 PPSTINT 配对用于 AUCINT。"
-26.1,PP,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / PC,Additional (Key / IG Ex),非 PP 26 标准表列，但 SDTMIG v3.4 Section 3.2.1.1（ALL_Datasets）的 PP Primary Keys 含 VISITNUM 且 IG Ex1/Ex3 均使用！实际建模建议纳入并在 Define-XML 声明。
-26.2,PP,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / PC,Additional (IG Ex),非 PP 26 标准表列，IG Ex1/Ex3 与 VISITNUM 配套使用；纳入时须与 TV.VISIT 一致。
-26.3,PP,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / TV,Additional (Timing),非 PP 26 标准表列，按需与 VISITNUM/VISIT 配套纳入（遵循 Findings 通用 Timing 规则）。
+18.1,PP,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / PC,Additional (Key / IG Ex),非 PP 26 标准表列，但 SDTMIG v3.4 Section 3.2.1.1（ALL_Datasets）的 PP Primary Keys 含 VISITNUM 且 IG Ex1/Ex3 均使用！实际建模建议纳入并在 Define-XML 声明。
+18.2,PP,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / PC,Additional (IG Ex),非 PP 26 标准表列，IG Ex1/Ex3 与 VISITNUM 配套使用；纳入时须与 TV.VISIT 一致。
+18.3,PP,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / TV,Additional (Timing),非 PP 26 标准表列，按需与 VISITNUM/VISIT 配套纳入（遵循 Findings 通用 Timing 规则）。

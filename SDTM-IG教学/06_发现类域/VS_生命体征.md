@@ -101,7 +101,7 @@ VS 属于 **Findings（发现类）** 域，定义：*包含血压、体温、�
 | 17 | `VSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 仅填 `NOT DONE` 或空。`VSORRES` 非空时必空。 |
 | 18 | `VSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF | 未测量原因，与 `VSSTAT = NOT DONE` 配套。 |
 | 19 | `VSLOC` | Location of Vital Signs Measurement | Char | `(LOC)` | Record Qualifier | Perm | CRF | 测量部位（`C74456`）；如血压填 `ARM`、舌下体温 `SUBLINGUAL REGION`。 |
-| 20 | `VSLAT` | Laterality | Char | `(LAT)` | **Result Qualifier** | Perm | CRF | 偏侧性（`C99073`）：`RIGHT`/`LEFT`/`BILATERAL`。⚠️ **VS 中 Role 为 `Result Qualifier`（与 PE 不同）**。 |
+| 20 | `VSLAT` | Laterality | Char | `(LAT)` | **Record Qualifier** | Perm | CRF | 偏侧性（`C99073`）：`RIGHT`/`LEFT`/`BILATERAL`。*注：PDF p.359 原印 `Result Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`（与 `PE.PELAT` 仍为 `Variable Qualifier` 不同）。* |
 | 21 | `VSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`，其余空。 |
 | 22 | `VSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；权威分析基线在 ADaM。 |
 | 23 | `VSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标 `Y`（均值、BMI/BSA 等）；此时 `VSORRES` 可空，派生值放 `VSSTRESC`/`VSSTRESN`。 |
@@ -127,10 +127,10 @@ VS 属于 **Findings（发现类）** 域，定义：*包含血压、体温、�
 
 | 允许追加变量 | Label | Type | Role | 插入位置与说明 |
 |---|---|---|---|---|
-| `VSLOINC` | LOINC Code | Char | Synonym Qualifier | `VSTEST` 之后；使用 LOINC 映射时添加，Define-XML 须声明词典名与版本 |
-| `VSORNRLO` | Reference Range Lower Limit in Orig Unit | Char | Variable Qualifier | `VSSTRESU` 之后、`VSSTAT` 之前；原始单位正常下限 |
-| `VSORNRHI` | Reference Range Upper Limit in Orig Unit | Char | Variable Qualifier | `VSORNRLO` 之后；原始单位正常上限 |
-| `VSNRIND` | Reference Range Indicator | Char | Variable Qualifier | `VSORNRHI` 之后；`(NRIND)` 如 `HIGH`/`LOW`/`NORMAL` |
+| `VSORNRLO` | Reference Range Lower Limit in Orig Unit | Char | Variable Qualifier | **`VSORRESU` 之后、`VSORNRHI`/`VSSTRESC` 之前**；原始单位正常下限 |
+| `VSORNRHI` | Reference Range Upper Limit in Orig Unit | Char | Variable Qualifier | **`VSORNRLO` 之后、`VSSTRESC` 之前**；原始单位正常上限 |
+| `VSNRIND` | Reference Range Indicator | Char | Variable Qualifier | `VSSTRESU` 之后（若与 `VSLOINC` 同用，置于 `VSLOINC` 之前）；`(NRIND)` 如 `HIGH`/`LOW`/`NORMAL` |
+| `VSLOINC` | LOINC Code | Char | **Record Qualifier** | **`VSREASND` 之后、`VSLOC` 之前**（依 SDTM v2.0 根变量 `--LOINC`）；Define-XML 须声明词典名与版本 |
 
 ---
 
@@ -199,8 +199,19 @@ VS 涉及的核心代码表已汇总至 [[CT_VS_EG_PE_体征心电体格]] 及 [
 
 ### 7.2 SAS 单位换算、`VSLOBXFL` 与 `VSDY` 模板
 
+> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
+
 ```sas
-/* 1. 常用单位标准化换算（注意先清洗字符数字再转数值） */
+data vs_pre;
+/* 1. 常用单位标准化换算（先显式声明长度防止首次赋 'C' 截断 kg/cm/mmHg，再清洗字符转数值） */
+length vsstresc $200 vsstresu $20;
+    set raw_vs; /* 已合入 DM.RFSTDTC、RFXSTDTC，含 VSSEQ */
+    call missing(vsstresc,vsstresn,vsstresu);
+    if upcase(strip(vsstat))='NOT DONE' then do;
+        if not missing(vsorres) then put 'WARNING: 未做但存在结果，核实原始记录。' usubjid= vsseq=;
+        call missing(vsorres,vsorresu);
+    end;
+    else do;
 _val = input(strip(vsorres), ?? best.);
 if not missing(_val) then do;
     select (strip(vsorresu));
@@ -224,25 +235,32 @@ if not missing(_val) then do;
     vsstresc = strip(put(vsstresn, best.));
 end;
 else if not missing(vsorres) then vsstresc = upcase(strip(vsorres)); /* 定性结果 */
+    end;
 
 /* 2. 研究日 VSDY（无第 0 天） */
-if lengthn(strip(vsdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _vsdt = input(substr(vsdtc, 1, 10), yymmdd10.);
-    _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+if index(strip(vsdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(vsdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+    _vsdt = input(substr(strip(vsdtc), 1, 10), ?? yymmdd10.);
+    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_vsdt) and not missing(_rfdt) then
         vsdy = _vsdt - _rfdt + (_vsdt >= _rfdt);
 end;
-
-/* 3. VSLOBXFL：按 USUBJID + VSTESTCD (+ VSPOS) 取暴露前最后一条非缺失 */
-proc sort data=vs_pre;
-    by usubjid vstestcd vspos _pre_exp vsdtc vstptnum vsseq;
 run;
 
-data vs_final;
+/* 3. VSLOBXFL：按 USUBJID + VSTESTCD (+ VSPOS) 取暴露前最后一条非缺失 */
+data vs_candidates;
+    length vslobxfl $1;
     set vs_pre;
-    by usubjid vstestcd vspos _pre_exp;
-    /* 排序前已派生 _pre_exp = (not missing(vsstresc) and not missing(vsdtc) and not missing(rfxstdtc) and vsdtc < rfxstdtc) */
-    if _pre_exp = 1 and last._pre_exp then vslobxfl = 'Y';
+    call missing(vslobxfl);
+    %ig_pre(vsdtc,vsstresc,_pre_exp)
+run;
+proc sort data=vs_candidates;
+    by studyid usubjid vstestcd vspos _pre_exp _obs_dt vstptnum vsseq;
+run;
+data vs_final;
+    set vs_candidates;
+    by studyid usubjid vstestcd vspos _pre_exp;
+    if _pre_exp=1 and last._pre_exp then vslobxfl='Y';
+    drop _pre_exp _obs_dt;
 run;
 ```
 
@@ -268,12 +286,12 @@ run;
 
 ## 9. 常见错误、Pinnacle 21 核查对照与 cSDRG 模板
 
-| P21 方向 / 常见错误 | 触发原因 | 修复方式 / cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 触发原因 | 修复方式 / cSDRG 话术 |
 |---|---|---|
 | 血压写成 `154/84` 一行 | 违背竖表结构 | 必须拆为 `SYSBP` 与 `DIABP` 两行 |
-| `SD0002`/`SD0003`（Exp 变量缺失/空） | 漏掉 `VSORRESU`/`VSSTRESC`/`VSSTRESN`/`VSSTRESU`/`VSLOBXFL` | VS 结果五件套与 `VSLOBXFL` 全为 `Exp`，列须存在且按规填值 |
-| `CT2001`/`CT2002`（单位大小写错误） | 体重磅写成 `lb`、脉率写 `bpm`、温度写 `°C` | 严格用 `C66770`：`LB`、`beats/min`、`C`、`F` |
-| `SD0067`（`VSSTAT = NOT DONE` 仍有结果） | 未做与结果互斥 | `NOT DONE` 时结果五件套必须全空，且配 `VSREASND` |
+| Exp 缺列或未按适用条件填值（`SD0057` 仅检查 Exp 缺列，行值另查） | 漏掉 `VSORRESU`/`VSSTRESC`/`VSSTRESN`/`VSSTRESU`/`VSLOBXFL` | VS 结果五件套与 `VSLOBXFL` 全为 `Exp`，列须存在且按规填值 |
+| `CT2002`（可扩展码表单位检查；具体规则号与级别以目标 P21 规则库为准） | 体重磅写成 `lb`、脉率写 `bpm`、温度写 `°C` | 严格用 `C66770`：`LB`、`beats/min`、`C`、`F` |
+| `VSSTAT = NOT DONE` 仍有结果 | 未做与结果互斥 | `NOT DONE` 时结果五件套必须全空，且配 `VSREASND` |
 | `VSTOXGR` 填 `"Grade 2"` | 不符合 IG Notes | 数值分级仅填 `"2"`，Define-XML 声明外部量表及版本 |
 | `VSLOBXFL` 出现多条 `Y` | 卧立位血压未按 `VSPOS` 明确分组 | 核对 Methods 分组键；每组暴露前仅最后一条标 `Y` |
 | `VSDY` 出现 `0` 或部分日期强算 | 日期公式错 | 补 `(dt >= rfdt)`；部分日期留空 |
@@ -289,7 +307,7 @@ run;
 | 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | Spec 升级动作 |
 |---|---|---|---|
 | `VSTOX` / `VSTOXGR` / `VSCLSIG` | 原先本笔记旧版提示视为 v3.4 新增；实际上 v3.4 强调 **`--CLSIG` 为采集到的临床意义**（Appendix E Section 6.3 通用说明） | **38 个标准变量**含 `VSTOX`（Variable Qualifier）、`VSTOXGR`（Record Qualifier）、`VSCLSIG`（Record Qualifier，`(NY)`） | 确认 Spec 含此 3 列；`VSCLSIG` 从 `SUPPVS` 迁回标准列 |
-| `VSLAT` Role | — | **`Result Qualifier`**（注意与 PE 的 `Variable Qualifier` 区分） | 按 IG 3.4 逐字核对 `Variables` 表 Role 列 |
+| `VSLAT` Role | — | **`Record Qualifier`**（已按 SDTMIG v3.4 官方勘误由原表 `Result Qualifier` 更正；注意仍与 PE 的 `Variable Qualifier` 区分） | 按官方勘误更新 `Variables` 表 Role 列 |
 | `VS Codetable` | — | Assumption 3 明确引用官方 **VS codetable** | 核对项目 CT 版本与 VS codetable |
 | `ISO 8601` 描述 | `ISO 8601` | 细化为 **`ISO 8601 datetime or interval`** | 同步更新 Spec 格式列与 Define-XML |
 
@@ -315,7 +333,7 @@ run;
 > **全部是 `Exp`！** 这与 EG（只有 `EGORRES`、`EGSTRESC` 为 `Exp`，其余 3 个为 `Perm`）不同。
 
 > [!question]- 题 2：在 IG 3.4 的 VS 中，`VSLAT` 的 Role 是什么？它和 PE 中的 `PELAT` 一样吗？
-> **不一样。** VS 的 `VSLAT` 在 IG 3.4 规范表中是 **`Result Qualifier`**，而 PE 的 `PELAT` 是 **`Variable Qualifier`**。写 Spec/Define-XML 时必须按域逐字核对。
+> **不一样。** VS 的 `VSLAT` 已按 SDTMIG v3.4 官方勘误由原表 `Result Qualifier` 更正为 **`Record Qualifier`**，而 PE 的 `PELAT` 保留为 **`Variable Qualifier`**。写 Spec/Define-XML 时必须按域逐字核对。
 
 > [!question]- 题 3：某受试者收缩压按 NCI CTCAE v5.0 评定为 2 级高血压，`VSTOX` 和 `VSTOXGR` 怎么填？
 > `VSTOX = "HYPERTENSION"`（按外部量表术语），`VSTOXGR = "2"`（**只填纯数字字符，严禁写 `"Grade 2"`**），同时在 Define-XML 中声明所用外部量表名称与版本。

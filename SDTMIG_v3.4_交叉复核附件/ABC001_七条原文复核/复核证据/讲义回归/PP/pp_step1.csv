@@ -1,0 +1,2 @@
+PPTESTCD,PPTEST,PPCAT,PPSCAT,PPSPEC,PPANMETH,PPORRES,PPSTRESC,PPORRESU,PPSTRESU,PPSTAT,PPREASND,PPSTINT,PPENINT,epoch,pptptref,conv_factor,domain,multi_spec_flag,nca_method_ct,ppdtc,pprftdtc,ppseq,ratio_desc,raw_char,raw_num,raw_reasnd,raw_status,rfstdtc,studyid,usubjid,PPSTRESN,_ppdt,_rfdt,PPDY
+CMAX,Max Conc,DRUG A,,PLASMA,,5,5,ng/mL,ng/mL,,,,,TREATMENT,DAY 1 DOSE,1,PP,,,2024-02-29,2024-02-29,1,,5,5,,,2024-02-29,ABC-001,ABC-001-001,5,23435,23435,1

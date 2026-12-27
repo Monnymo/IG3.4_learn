@@ -1,0 +1,11 @@
+﻿STUDYID,DOMAIN,VISITNUM,VISIT,VISITDY,ARMCD,ARM,TVSTRL
+ABC-001,TV,1,SCREENING,-9,A,Drug A,Start of screening
+ABC-001,TV,2,DAY 1,1,A,Drug A,First dose
+ABC-001,TV,3,DAY 8,8,A,Drug A,7 days after first dose
+ABC-001,TV,4,DAY 15,15,A,Drug A,14 days after first dose
+ABC-001,TV,5,DAY 29,29,A,Drug A,28 days after first dose
+ABC-001,TV,1,SCREENING,-9,B,Placebo,Start of screening
+ABC-001,TV,2,DAY 1,1,B,Placebo,First dose
+ABC-001,TV,3,DAY 8,8,B,Placebo,7 days after first dose
+ABC-001,TV,4,DAY 15,15,B,Placebo,14 days after first dose
+ABC-001,TV,5,DAY 29,29,B,Placebo,28 days after first dose

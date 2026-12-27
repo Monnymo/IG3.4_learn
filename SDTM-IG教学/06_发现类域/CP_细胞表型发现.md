@@ -137,7 +137,7 @@ related:
 |  14 | `CPCSMRKS` | Cell State Marker String | Char | — | Variable Qualifier | Perm | Vendor / Assigned | 判定 `CPCELSTA` 所用标记串（如 `Ki67+`、`7AAD-ANXV+`）；**与 `CPCELSTA` 严格成对出现**。 |
 |  15 | `CPTSTCND` | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | Vendor / CRF | 检测时施加的可变实验条件（如 `WITH STIMULATING AGENT`、`WITHOUT STIMULATING AGENT`、`SATURATED CONDITION WITH BINDING AGENT`）。 |
 |  16 | `CPCNDAGT` | Test Condition Agent | Char | — | Record Qualifier | Perm | Vendor / CRF | 施加 `CPTSTCND` 所用具体试剂（如 `PMA`、`IONOMYCIN`、`MACROPHAGE INFLAMMATORY PROTEIN 1BETA`）。 |
-|  17 | `CPBDAGNT` | Binding Agent | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `CPTEST` 实体结合的物质（治疗性抗体、探针抗体、同型对照 `IGG1 ISOTYPE`、`CDxx BINDING MOLECULE`）。*注：拼写无 `N`。* |
+|  17 | `CPBDAGNT` | Binding Agent | Char | — | **Variable Qualifier** | Perm | Vendor / CRF | 与 `CPTEST` 实体结合的物质（治疗性抗体、探针抗体、同型对照 `IGG1 ISOTYPE`、`CDxx BINDING MOLECULE`）。*注：PDF p.201 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。拼写无 `N`。* |
 |  18 | `CPABCLID` | Antibody Clone Identifier | Char | — | Record Qualifier | Perm | Vendor / CRF | 赋予 `CPBDAGNT` 特异性的抗体克隆号（如 `HA5`、`2D4`）。 |
 |  19 | `CPMRKSTR` | Marker String | Char | — | Record Qualifier | **Exp** | Vendor / Assigned | **CP 唯一新增 `Exp` 变量！** 实验室操作定义检测的完整标志物组合（含亚谱系/状态/活率标志物）。遵循 Assumption 8。 |
 |  20 | `CPGATE` | Gate | Char | — | Record Qualifier | Perm | Vendor / Assigned | 申办方/实验室定义的门名称（如 `LEUK`、`LYM`、`BLym Naive`、`MONOCYTES`）。 |
@@ -150,7 +150,7 @@ related:
 |  27 | `CPORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（如 `10^6/L`、`%`、`MESF`、`MdFI`、`Events`）。 |
 |  28 | `CPRESSCL` | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | Assigned / Vendor | 结果测量尺度（`QUANTITATIVE`、`ORDINAL`、`NOMINAL`、`NARRATIVE` 等）。 |
 |  29 | `CPRESTYP` | Result Type | Char | `(RESTYPRS)` | Record Qualifier | Perm | Assigned / Vendor | 物理量类型（`NUMBER CONCENTRATION`、`NUMBER FRACTION`、`RATIO`、`FLUORESCENCE INTENSITY`、`NUMBER`）。 |
-|  30 | `CPCOLSRT` | Collected Summary Result Type | Char | `(COLSTYP)` | Record Qualifier | Perm | Vendor / CRF | 供应商/CRF 直接报告的汇总结果类型（如 `MEAN`、`MEDIAN`）；申办方自算汇总应放 ADaM。 |
+|  30 | `CPCOLSRT` | Collected Summary Result Type | Char | `(COLSTYP)` | **Variable Qualifier** | Perm | Vendor / CRF | 供应商/CRF 直接报告的汇总结果类型（如 `MEAN`、`MEDIAN`）；申办方自算汇总应放 ADaM。*（PDF p.202 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* |
 |  31 | `CPORNRLO` | Reference Range Lower Limit in Orig Unit | Char | — | Variable Qualifier | Perm | Vendor | 原单位参考范围下限（仅连续型结果填写）。 |
 |  32 | `CPORNRHI` | Reference Range Upper Limit in Orig Unit | Char | — | Variable Qualifier | Perm | Vendor | 原单位参考范围上限（仅连续型结果填写）。 |
 |  33 | `CPSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式/单位后的字符结果；所有结果均须存放，数值同步存 `CPSTRESN`。 |
@@ -162,7 +162,7 @@ related:
 |  39 | `CPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 未完成状态：仅允许空或 `"NOT DONE"`（与 `CPORRES` 互斥）。 |
 |  40 | `CPREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未做原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`、`SPECIMEN LOST`），仅 `CPSTAT="NOT DONE"` 时填。 |
 |  41 | `CPNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / Vendor | 执行检测的实验室名称或标识（原文 CT 列为空）。 |
-|  42 | `CPLOINC` | LOINC Code | Char | `LOINC` | Synonym Qualifier | Perm | Assigned / Vendor | LOINC 编码；须在 Define-XML 外部 codelist 声明词典名称与版本。 |
+|  42 | `CPLOINC` | LOINC Code | Char | `LOINC` | **Record Qualifier** | Perm | Assigned / Vendor | LOINC 编码；须在 Define-XML 外部 codelist 声明词典名称与版本。*（PDF p.203 原印 `Synonym Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。）* |
 |  43 | `CPSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型（如 `BLOOD`、`BONE MARROW`）。 |
 |  44 | `CPSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本物理状况/质量（如 `CLOTTED`、`HEMOLYZED`）。 |
 |  45 | `CPMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检测方法（如 `FLOW CYTOMETRY`、`CALCULATION`）。 |
@@ -246,7 +246,7 @@ related:
 | **2** | **必须有表型分群组件**：如在 `CD45+CD3+CD4+CD8-` 辅助 T 细胞上测 IFN-γ 放 CP；在未定义表型的总 `"PBMC"` 上测 IFN-γ 分泌**不放 CP**。 |
 | **3** | 实验室按自身 SOP 计算并报告的值（含均值、比值、刺激指数、RO%）均视为 **collected**，**`CPDRVFL` 留空**！ |
 | **4** | **`CPCELSTA` 与 `CPCSMRKS` 严格成对**：填了 `CPCELSTA` 必填 `CPCSMRKS`；反之亦然。 |
-| **5** | `CPTEST` + `CPSBMRKS` + `CPCELSTA` + `CPCSMRKS` 共同唯一定义检测。**只要后三者任意一个非空，`CPTEST` 必须加 `"Sub"` 后缀**（如 `Monocytes Sub`、`TLym Help Cen Mem Sub`）；*但若某比值把状态预协调进了 `CPTEST`（如 Ex2 `Lym Viable/Lym NonViable`），则不用 `CPCELSTA`/`CPCSMRKS`，也不加 `Sub`。* |
+| **5** | 按假设 5，`CPSBMRKS`、`CPCELSTA`、`CPCSMRKS` 只要一项有值，`CPTEST` 应使用带 `Sub` 后缀的名称来标明亚群。若状态已预协调进比值名称且三项均空，无需加后缀。pp.214–215 的 `STIMDX`、`CD95X` 与此文字存在差异，须结合检测类型和锁定 CT 复核，勿自行改名。 |
 | **6a** | **免疫表型用例**：`CPTEST` 写细胞群名（非 `CD4`）；`CPMRKSTR` 填完整标志物串（**包含** `CPSBMRKS` 与 `CPCSMRKS` 中的所有标记）。 |
 | **6b** | **单标志物定量表达用例**：① `CPTEST` = `<Marker> Expression`（如 `CD99 Expression`）；② `CPMRKSTR` = `<Marker> <Unit> <Full Population String>`（如 **`CD99 MESF CD45+CD3-CD19+CD99+`**，注意靶标志物在前后各出现一次！分隔符推荐用单位缩写如 `MESF`、`MdFI`）。 |
 | **6c** | **其他用例（如受体占用）**：`CPTEST` 用通用名（如 `Total Bound`、`Target Occupancy`），靶点/抗体信息放到 `CPBDAGNT` 和/或 `CPTSTPNL`。 |
@@ -344,7 +344,7 @@ related:
 | Ex2-R7 | 7 | `LYS` | `Lym Sub` | `VIABLE; APOPTOTIC` / `7AAD-ANXV+` | — | `CD45+7AAD-ANXV+` | `LYM` | `FSC SSC\|CD45+` | `665 10^6/L` | `665 10^6/L` | `NUMBER CONCENTRATION` |
 | Ex2-R11 | 11 | `LYVLYNV` | `Lym Viable/Lym NonViable` | *(预协调，均空)* | — | `CD45+7AAD-/CD45+7AAD+` | `LYM` | `FSC SSC\|CD45+` | `19 RATIO` | `19 RATIO` | `RATIO` |
 | Ex4-R6 | 3 | `TLCSTLC` | `TLym Cytx Sub/TLym Cytx` | `ACTIVATED` / `pCCR5+` | `WITH STIMULATING AGENT` / `MIP-1β` | `CD3+CD8+pCCR5+/CD3+CD8+` | `TLym Cytx` | `FSC SSC\|CD3+CD8+` | `2.8 %` *(MEAN)* | `2.8 %` | `NUMBER FRACTION` |
-| Ex5-R3 | 3 | `CD95X` | `CD95 Expression` | `APOPTOTIC` / `CD95+` | — | `CD95 MdFI CD45+CD19+CD95+` | `CD95+ BLym` | `FSC+SSC+\|CD45+\|CD19+CD95+` | `100 MdFI` | `100 MdFI` | `FLUORESCENCE INTENSITY` |
+| Ex5-R3 | 3 | `CD95X` | `CD95 Expression`（原例未带 Sub，见假设 5） | `APOPTOTIC` / `CD95+` | — | `CD95 MdFI CD45+CD19+CD95+` | `CD95+ BLym` | `FSC+SSC+\|CD45+\|CD19+CD95+` | `100 MdFI` | `100 MdFI` | `FLUORESCENCE INTENSITY` |
 | Ex5-R6 | 3 | `BLYN` | `BLym Naive Sub` | `APOPTOTIC` / `CD95+` | — | `CD45+CD19+IgD+CD27-CD95+/CD45+CD19+IgD+CD27-` | `CD95+ BLym Naive` | `FSC+SSC+\|CD45+\|CD19+\|IgD+CD27-\|CD95+` | `2946 Events` | `2946 Events` | `NUMBER` |
 
 *注：上表 Ex4-R6 中 `CPCNDAGT` 官方全称为 `MACROPHAGE INFLAMMATORY PROTEIN 1BETA`；Ex4-R6 另有 `CPCOLSRT = MEAN`、`CPMETHOD = CALCULATION`；`CPSEQ` 示各自案例行内原编号。*
@@ -366,6 +366,11 @@ related:
 ### 8.2 核心派生逻辑与 SAS 收尾模板
 
 ```sas
+/* raw_cp 已合入 RFSTDTC，并包含本例的分组和排序字段。 */
+data cp_raw;
+    length cpstresc $200 cporresu cpstresu $40;
+    set raw_cp;
+    call missing(cpdy);
 /* 1. CP 结果三件套标准化（CPSTRESN 为 Perm：纯数值才转数值） */
 if cpstat = 'NOT DONE' then do;
     call missing(cporres, cporresu, cpstresc, cpstresn, cpstresu);
@@ -374,16 +379,20 @@ else do;
     cpstresc = strip(cporres);
     cpstresu = strip(cporresu);
     /* 示例：统一比例小数到百分比 */
-    if cprestyp = 'NUMBER FRACTION' and upcase(cporresu) in ('1', 'FRACTION') then do;
-        _num = input(cporres, ?? best.);
+    call missing(cpstresn);
+    if cprestyp = 'NUMBER FRACTION' and upcase(strip(cporresu)) in ('1', 'FRACTION', 'FRACTION OF 1') then do;
+        /* 上游已确认分数以 1 为分母。保留原结果，单位按 UNIT 规范拼写。 */
+        cporresu = 'fraction of 1';
+        cpstresu = cporresu;
+        _num = input(cporres, ?? best32.);
         if not missing(_num) then do;
             cpstresn = _num * 100;
-            cpstresc = strip(put(cpstresn, best.));
+            cpstresc = strip(put(cpstresn, best32.));
             cpstresu = '%';
         end;
     end;
     else if not missing(cpstresc) and prxmatch('/^[+-]?(\d+\.?\d*|\.\d+)$/', cpstresc) then
-        cpstresn = input(cpstresc, best.);
+        cpstresn = input(cpstresc, best32.);
     else
         call missing(cpstresn);
 end;
@@ -394,16 +403,22 @@ if (not missing(cpcelsta) and missing(cpcsmrks)) or
     put "WARNING: [CP Assump 4] CPCELSTA 与 CPCSMRKS 必须成对出现: " usubjid= cptestcd= cprefid=;
 
 if (not missing(cpsbmrks) or not missing(cpcelsta) or not missing(cpcsmrks))
-   and not prxmatch('/\bSub\b/', cptest) then
-    put "WARNING: [CP Assump 5] 存在亚群/状态限定但 CPTEST 缺 Sub 后缀: " usubjid= cptest=;
+   and not prxmatch('/\bSub$/',strip(cptest)) then do;
+    if cptestcd in ('STIMDX','CD95X') then
+        put 'NOTE: 核对 IG pp.214–215 与适用 CT，禁止自动追加 Sub。' usubjid= cptest=;
+    else put 'WARNING: 检查假设 5 的 Sub 后缀。' usubjid= cptest=;
+end;
 
 /* 3. 研究日 CPDY 计算（无第 0 天） */
-if lengthn(strip(cpdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _cpdt = input(substr(cpdtc, 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(rfstdtc, 1, 10), ?? yymmdd10.);
+if index(strip(cpdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(cpdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+    _cpdt = input(substr(strip(cpdtc), 1, 10), ?? yymmdd10.);
+    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_cpdt) and not missing(_rfdt) then
         cpdy = _cpdt - _rfdt + (_cpdt >= _rfdt);
 end;
+
+drop _num _cpdt _rfdt;
+run;
 
 /* 4. 按完整业务键排序后生成受试者内唯一 CPSEQ */
 proc sort data=cp_raw;
@@ -459,13 +474,13 @@ run;
 
 ### 10.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
 
-| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0003` / `SD0004`（`CPMRKSTR` / `CPDTC` / `CPSTRESC` 缺失） | 未意识到 `CPMRKSTR` 是 CP 的 `Exp` 列 | **真错，必改**（`CPSTAT='NOT DONE'` 时结果列可空）。 |
-| `CT2001` / `CT2002`（`CPTESTCD`/`CPTEST`/`CPCAT`/`CELSTATE`/`UNIT` 不在 CT） | 自造短名、单位不在 `UNIT (C71620)` | 核对 C181171–C181175 与 C71620；若为新词且已申请/暂用自定义，在 cSDRG 注明并列出映射。 |
-| `SD0011` / `SD0012`（默认 7 列 Key 重复） | 同一访视同一时间点含多亚群/状态/条件/复孔 | 核查业务键是否真重；若合理共存，在 Define-XML 声明扩展 Key 并在 cSDRG 解释：*"CP records within the same visit/timepoint are uniquely distinguished by CPSBMRKS, CPCELSTA, CPTSTCND, and CPREPNUM."* |
-| `SD0063` / `DD0001`（`CPREPNUM` 未列入 CP 规范表） | 参照 Example 4/8 引入了 `CPREPNUM` | **合法扩展（SDTM v2.0 通用 Findings 变量）**；在 Define-XML 正常定义并 cSDRG 说明：*"CPREPNUM is included per SDTMIG v3.4 Section 6.3.5.3 Examples 4 and 8 to distinguish technical replicates."* |
-| `SD0083` / `SD0070`（`USUBJID` 不在 DM / `CPDY=0`） | 关联失配或研究日公式错误 | **真错，必改**。 |
+| `CPMRKSTR` / `CPDTC` / `CPSTRESC` 缺失（`SD0057` 仅检查 Exp 缺列，行值另查） | 未意识到 `CPMRKSTR` 是 CP 的 `Exp` 列 | **真错，必改**（`CPSTAT='NOT DONE'` 时结果列可空）。 |
+| `CT2002`（可扩展码表术语检查：`CPTESTCD`/`CPTEST`/`CPCAT`/`CELSTATE`/`UNIT` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 自造短名、单位不在 `UNIT (C71620)` | 核对 C181171–C181175 与 C71620；若为新词且已申请/暂用自定义，在 cSDRG 注明并列出映射。 |
+| 默认 7 列 Key 重复 | 同一访视同一时间点含多亚群/状态/条件/复孔 | 核查业务键是否真重；若合理共存，在 Define-XML 声明扩展 Key 并在 cSDRG 解释：*"CP records within the same visit/timepoint are uniquely distinguished by CPSBMRKS, CPCELSTA, CPTSTCND, and CPREPNUM."* |
+| 变量元数据检查点（`CPREPNUM` 未列入 CP 规范表；具体规则号以目标 P21 规则库为准） | 参照 Example 4/8 引入了 `CPREPNUM` | **合法扩展（SDTM v2.0 通用 Findings 变量）**；在 Define-XML 正常定义并 cSDRG 说明：*"CPREPNUM is included per SDTMIG v3.4 Section 6.3.5.3 Examples 4 and 8 to distinguish technical replicates."* |
+| 受试者引用完整性及研究日检查点（`USUBJID` 不在 DM / `CPDY=0`；具体规则号以目标 P21 规则库为准） | 关联失配或研究日公式错误 | **真错，必改**。 |
 
 ---
 
@@ -516,7 +531,7 @@ run;
 
 > [!question]- 题 4：某记录测的是增殖状态的单核细胞（`CPCELSTA = "PROLIFERATING"`），还应注意哪两个联动规则？
 > 1. **Assumption 4**：必须同时填写 **`CPCSMRKS`**（如 `"Ki67+"`）；
-> 2. **Assumption 5**：`CPTEST` 必须加上 **`"Sub"`** 后缀（如 `"Mono Sub"`）。
+> 2. **Assumption 5**：`CPTEST` 必须加上 **`"Sub"`** 后缀（如 `"Mono Sub"`）。 本题为亚群命名场景。p.214 的 Stimulation Index 和 p.215 的 CD95 Expression 示例未带后缀，需单独核查。
 
 > [!question]- 题 5：单标志物定量表达检测 `CD99 Expression`（单位 `MESF`，测在 `CD45+CD3-CD19+CD99+` 细胞群上），`CPMRKSTR` 按 Assumption 6b 应该怎么写？
 > 应写为 **`"CD99 MESF CD45+CD3-CD19+CD99+"`**（靶标志物 + 空格 + 单位缩写分隔符 + 空格 + 含该靶标志物的完整目标细胞群标记串）。

@@ -29,8 +29,8 @@
 28,CM,CMRSDISC,Reason the Intervention Was Discontinued,Char,200,,Record Qualifier,Perm,CRF,Standard,停药原因。同一治疗跨多条连续记录时，仅填在时间上最后一条记录。
 29,CM,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,用药开始所在元素在 Arm 中的计划顺序；入组前开始的用药留空。
 30,CM,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,用药开始日期时间所属的试验阶段；入组前开始的用药留空。
-31,CM,CMSTDTC,Start Date/Time of Medication,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,用药开始日期时间（ISO 8601；部分日期不补全）。
-32,CM,CMENDTC,End Date/Time of Medication,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,用药结束日期时间（ISO 8601；未知或仍在用可空，配合 CMENRF/CMENRTPT）。
+31,CM,CMSTDTC,Start Date/Time of Medication,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,用药开始日期时间（ISO 8601；部分日期不补全）。
+32,CM,CMENDTC,End Date/Time of Medication,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,用药结束日期时间（ISO 8601；未知或仍在用可空，配合 CMENRF/CMENRTPT）。
 33,CM,CMSTDY,Study Day of Start of Medication,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的用药开始研究日（无第 0 天；部分日期不计算）。
 34,CM,CMENDY,Study Day of End of Medication,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的用药结束研究日（无第 0 天；部分日期不计算）。
 35,CM,CMDUR,Duration,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,CRF 直接收集的用药持续时间；不得由 CMSTDTC/CMENDTC 推算填入。
@@ -42,7 +42,7 @@
 41,CM,CMENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"CMENRTPT 指向的参照时点描述或 ISO 8601 日期（如评估日 ""2020-01-25"" 或 ""VISIT 2""）。"
 6.1,CM,CMLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 5),借自 Interventions 通用观察类：跨表关联键（如与 AE/PR/AG 一对一或一对多关联）。
 6.2,CM,CMLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 5),借自 Interventions 通用观察类：跨表关联组键。
-15.1,CM,CMREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：解释预指定用药 CMOCCUR 为 Y 或 N 的原因（非“未回答”的 CMREASND）。
-32.1,CM,CMDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (IG Example 5),官方案例 Example 5 使用：用药问询/收集日期时间。
+13.1,CM,CMREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：解释预指定用药 CMOCCUR 为 Y 或 N 的原因（非“未回答”的 CMREASND）。
+30.1,CM,CMDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (IG Example 5),官方案例 Example 5 使用：用药问询/收集日期时间。
 32.2,CM,CMDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (IG Example 5),官方案例 Example 5 使用：基于 DM.RFSTDTC 计算的收集研究日（无第 0 天）。
-35.1,CM,CMEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,CRF / Assigned,Additional (AG Example 2),"AG 官方 Example 2 中 cm.xpt 使用：回溯评估时间窗（如 ""-PT4H"" 表示检查前 4 小时）。"
+37.1,CM,CMEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,CRF / Assigned,Additional (AG Example 2),"AG 官方 Example 2 中 cm.xpt 使用：回溯评估时间窗（如 ""-PT4H"" 表示检查前 4 小时）。"

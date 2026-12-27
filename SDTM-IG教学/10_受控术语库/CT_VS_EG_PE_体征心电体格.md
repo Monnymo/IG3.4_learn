@@ -61,7 +61,7 @@ updated: 2026-12-20
 | EG | `NORMABNM` | `C101834` | **No** | `EGSTRESC`（`INTP`） | 正常/异常封闭结果词表 |
 | EG | `EGMETHOD` | `C71151` | Yes | `EGMETHOD` | 心电图检查方法 |
 | EG | `EGLEAD` | `C90013` | Yes | `EGLEAD` | 心电图测量导联 |
-| PE | *(无固定官方表)* | *概念 `C83362`* | Yes* | `PETESTCD`、`PETEST` | IG 标 `*`；申办方按方案自定义 |
+| PE | *(无固定官方表)* | *概念 `C83362`* | N/A（申办方定义） | `PETESTCD`、`PETEST` | IG 标 `*`；申办方按方案自定义 |
 | PE | `METHOD` | `C85492` | Yes | `PEMETHOD` | 检查手法（触/叩/听/视诊） |
 | VS / PE | `LOC` | `C74456` | Yes | `VSLOC`、`PELOC` | 解剖部位 |
 | VS / PE | `LAT` | `C99073` | Yes | `VSLAT`、`PELAT` | 偏侧性（左/右/双侧） |
@@ -125,7 +125,7 @@ updated: 2026-12-20
 | `kg/m2` | Kilogram per Square Meter | 千克/平方米 | 基准（BMI） | 无上标 `²` |
 | `m2` | Square Meter | 平方米 | 基准（BSA） | 无上标 `²` |
 | `%` | Percentage | 百分比 | 基准（SpO2） | |
-| `L/min` | Liters per Minute | 升/分 | 基准（氧流量） | 大写 `L` |
+| `L/min` | Liters per Minute | 升/分 | 基准（氧流量） | `L/min` 在 UNIT 中，未列入 2026-09-25 的 VSRESU。绑定 C66770 时核对锁定版本，必要时声明扩展。 |
 
 ### 2.3 `(POSITION)` `C71148` 常用体位（VS 与 EG 共用）
 
@@ -207,19 +207,21 @@ updated: 2026-12-20
 
 **`(EGSTRESC)`（`C71150`，Extensible = Yes）** — 常见节律与异常发现：
 
-| Submission Value | 中文含义 | 典型来源 |
-|---|---|---|
-| `SINUS RHYTHM` | 窦性心律 | 常见节律 |
-| `SINUS BRADYCARDIA` | 窦性心动过缓 | 常见节律 |
-| `SINUS TACHYCARDIA` | 窦性心动过速 | 常见节律 |
-| `ATRIAL FIBRILLATION` | 心房颤动 | IG 3.4 Ex1 |
-| `ATRIAL FLUTTER` | 心房扑动 | IG 3.4 Ex1 |
-| `1ST DEGREE AV BLOCK` | 一度房室传导阻滞 | 注意是 `1ST` 而非 `FIRST` |
-| `RIGHT BUNDLE BRANCH BLOCK` | 右束支传导阻滞 | |
-| `LEFT BUNDLE BRANCH BLOCK` | 左束支传导阻滞 | |
-| `LEFT VENTRICULAR HYPERTROPHY` | 左心室肥厚 | IG 3.4 Ex1 |
-| `PROLONGED QT` | QT 间期延长 | IG 3.4 Ex1 |
-| `NON-SPECIFIC ST-T CHANGES` | 非特异性 ST-T 改变 | |
+| Submission Value | Decode（教学英文释义） | 中文含义 | 典型来源 |
+|---|---|---|---|
+| `SINUS RHYTHM` | Sinus Rhythm | 窦性心律 | 常见节律 |
+| `SINUS BRADYCARDIA` | Sinus Bradycardia | 窦性心动过缓 | 常见节律 |
+| `SINUS TACHYCARDIA` | Sinus Tachycardia | 窦性心动过速 | 常见节律 |
+| `ATRIAL FIBRILLATION` | Atrial Fibrillation | 心房颤动 | IG 3.4 Ex1 |
+| `ATRIAL FLUTTER` | Atrial Flutter | 心房扑动 | IG 3.4 Ex1 |
+| `1ST DEGREE AV BLOCK` | First Degree AV Block | 一度房室传导阻滞 | 注意是 `1ST` 而非 `FIRST` |
+| `RIGHT BUNDLE BRANCH BLOCK` | Right Bundle Branch Block | 右束支传导阻滞 | |
+| `LEFT BUNDLE BRANCH BLOCK` | Left Bundle Branch Block | 左束支传导阻滞 | |
+| `LEFT VENTRICULAR HYPERTROPHY` | Left Ventricular Hypertrophy | 左心室肥厚 | IG 3.4 Ex1 |
+| `PROLONGED QT` | Prolonged QT | QT 间期延长 | IG 3.4 Ex1 |
+| `NON-SPECIFIC ST-T CHANGES` | Non-Specific ST-T Changes | 非特异性 ST-T 改变 | |
+
+此处 Decode 沿用配套 CSV 的英文简释，可能与 NCI 首选名称不同。`EGSTRESC` 填写 Submission Value 列中的值。
 
 ---
 
@@ -257,7 +259,7 @@ updated: 2026-12-20
 |---|---|---|---|---|
 | `METHOD` | `C85492` | `PALPATION` / `PERCUSSION` / `AUSCULTATION` / `VISUAL INSPECTION` | 触诊 / 叩诊 / 听诊 / 视诊 | 核对锁定 CT 确认视诊为 `INSPECTION` 或 `VISUAL INSPECTION` |
 | `LOC` | `C74456` | `ARM` / `SUBLINGUAL REGION` / `FACE` / `HAND` / `FINGER` | 手臂 / 舌下区 / 面部 / 手部 / 手指 | VS 口腔体温 IG Ex1 用 `SUBLINGUAL REGION`；IG 3.4 PE Ex1 演示用 `HANDS`，正式提交核对单数 `HAND` + `LAT` |
-| `LAT` | `C99073` | `LEFT` / `RIGHT` / `BILATERAL` | 左侧 / 右侧 / 双侧 | ⚠️ Role 在 VS 是 `Result Qualifier`，在 PE 是 `Variable Qualifier` |
+| `LAT` | `C99073` | `LEFT` / `RIGHT` / `BILATERAL` | 左侧 / 右侧 / 双侧 | ⚠️ Role 在 VS 为 **`Record Qualifier`**（已按 CDISC 官方 Errata 更正），在 PE 仍为 **`Variable Qualifier`** |
 
 ---
 

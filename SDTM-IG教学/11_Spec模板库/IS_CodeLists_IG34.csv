@@ -1,75 +1,75 @@
-﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode / ISTEST,Category / Subcategory,Typical Specimen / Unit,Chinese Meaning,Variable Constraint / Notes
-C66734,DOMAIN,Yes,IS.DOMAIN,IS,Immunogenicity Specimen Assessments,,,免疫原性样本评估,DOMAIN 固定填 IS。
-C66789,ND,No,IS.ISSTAT,NOT DONE,Not Done,,,未做,ISORRES 有值时 ISSTAT 必须为空。
-C66742,NY,No,IS.*FL / ISSPCUFL,Y,Yes,,,是,仅用于 ISLOBXFL/ISBLFL/ISDRVFL；严禁用于 ISSPCUFL！
-C66742,NY,No,IS.*FL / ISSPCUFL,N,No,,,否,仅用于 ISSPCUFL（样本不可用）；可用时留空，不可用于 *FL。
-C78736,NRIND,Yes,IS.ISNRIND,NORMAL,Normal,,,正常,在参考范围内；非临床意义判定。
-C78736,NRIND,Yes,IS.ISNRIND,HIGH,High,,,偏高,高于参考范围上限。
-C78736,NRIND,Yes,IS.ISNRIND,LOW,Low,,,偏低,低于参考范围下限。
-C78736,NRIND,Yes,IS.ISNRIND,ABNORMAL,Abnormal,,,异常,常用于定性/等级结果超出 ISSTNRC。
-C181170,TSTOPOBJ,No,IS.ISTSTOPO,SCREEN,Screen,ADA / AutoAb / Vaccine,,筛查（第 1 层）,IG 3.4 Assumption 8：封闭代码表，仅允许 SCREEN/CONFIRM/QUANTIFY 三值。
-C181170,TSTOPOBJ,No,IS.ISTSTOPO,CONFIRM,Confirm,ADA,,确认（第 2 层）,初筛阳性后的竞争抑制/特异性确认检测。
-C181170,TSTOPOBJ,No,IS.ISTSTOPO,QUANTIFY,Quantify,ADA / AutoAb / Vaccine,,定量/滴度测定（第 3 层）,确认阳性后的滴度或浓度定量测定。
-C181175,TESTCOND,Yes,IS.ISTSTCND,WITH STIMULATING AGENT,With Stimulating Agent,CELLULAR IMMUNITY,,加入刺激剂,IG 3.4 IS Example 7（T 细胞 ELISpot 抗原再刺激），配套 ISCNDAGT。
-C181175,TESTCOND,Yes,IS.ISTSTCND,WITHOUT STIMULATING AGENT,Without Stimulating Agent,CELLULAR IMMUNITY,,未加刺激剂（阴性对照）,IG 3.4 IS Example 7（空白对照孔），ISCNDAGT 留空。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ADA_BAB,Binding Antidrug Antibody,ANTIDRUG ANTIBODIES / HUMORAL IMMUNITY,SERUM / titer,结合型抗药抗体,IG 3.4 Examples 1-4。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ADA_NAB,Neutralizing Binding Antidrug Antibody,ANTIDRUG ANTIBODIES / HUMORAL IMMUNITY,SERUM / titer,中和型抗药抗体,"IG 3.4 Examples 2, 4；可结合并抑制药物功能域。"
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ADA_X,Cross-Reactive Binding Antidrug Antibody,ANTIDRUG ANTIBODIES / HUMORAL IMMUNITY,SERUM / titer,交叉反应结合型抗药抗体,IG 3.4 Example 2（针对内源性蛋白类似物）。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ADA_NX,Neutraliz Cross-React Bind Antidrug AB,ANTIDRUG ANTIBODIES / HUMORAL IMMUNITY,SERUM / titer,中和交叉反应结合型抗药抗体,IG 3.4 Example 2（≤40 字符标准缩写名称）。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,MBIGGAB,Microbial-induced IgG Antibody,STUDY VACCINE-RELATED IMMUNOGENICITY,SERUM / titer,微生物诱导的 IgG 抗体,IG 3.4 Example 5（RSV 疫苗抗体）。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ABSCCL,Antibody-secreting Cells,STUDY VACCINE-RELATED IMMUNOGENICITY / HUMORAL IMMUNITY,PBMC / SFC/10^6 PBMC,抗体分泌细胞（ASC）,IG 3.4 Example 6（B 细胞 ELISpot，配合 ISMSCBCE）。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,CYKSCCL,Cytokine-secreting Cells,STUDY VACCINE-RELATED IMMUNOGENICITY / CELLULAR IMMUNITY,PBMC / SFC/10^6 PBMC,细胞因子分泌细胞,IG 3.4 Example 7（T 细胞 ELISpot，配合 ISMSCBCE/ISTSTCND/ISCNDAGT）。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,MBNAB,Neutralizing Microbial-induced Antibody,STUDY VACCINE-RELATED IMMUNOGENICITY / HUMORAL IMMUNITY,SERUM / titer,中和型微生物诱导抗体,IG 3.4 Example 8（微量中和试验 NT50，配合 NHOID）。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,MBFAB,Functional Microbial-induced Antibody,STUDY VACCINE-RELATED IMMUNOGENICITY / HUMORAL IMMUNITY,SERUM / 无量纲,功能性微生物诱导抗体,IG 3.4 Example 9（OPK 调理吞噬杀菌试验，配合 NHOID）。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ATAB,Autoantibody,AUTOIMMUNE,SERUM / titer or U/mL,自身抗体,IG 3.4 Example 10（ANA 及 SS-A60/SS-A52/SS-B）。
-C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ARIGEAB,Allergen-induced IgE Antibody,ALLERGY,SERUM / U/mL,过敏原诱导的 IgE 抗体,IG 3.4 Example 11（混合过敏原与单过敏原 IgE/RAST）。
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,NUCLEAR AUTOANTIGENS,Nuclear Autoantigens,AUTOIMMUNE,,核自身抗原,IG 3.4 Example 10（ANA 靶抗原）。
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,SJOGRENS SS-A60 ANTIGEN,Sjogrens SS-A60 Antigen,AUTOIMMUNE,,干燥综合征 SS-A60 抗原,IG 3.4 Example 10。
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,SJOGRENS SS-A52 ANTIGEN,Sjogrens SS-A52 Antigen,AUTOIMMUNE,,干燥综合征 SS-A52 抗原,IG 3.4 Example 10。
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,SJOGRENS SS-B ANTIGEN,Sjogrens SS-B Antigen,AUTOIMMUNE,,干燥综合征 SS-B 抗原,IG 3.4 Example 10。
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,"ANIMAL MIX ANTIGENS, MULTIPLE","Animal Mix Antigens, Multiple",ALLERGY,,多种动物混合过敏原,"C181357 官方提交值为 ANIMAL MIX ANTIGENS；追加 ', MULTIPLE' 属 IG 3.4 Assumption 7b 扩展格式（ExtendedValue=Yes），单组分存 SUPPIS。"
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,DOG DANDER ANTIGEN,Dog Dander Antigen,ALLERGY,,犬皮屑抗原,IG 3.4 Example 11。
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,CAT DANDER ANTIGEN,Cat Dander Antigen,ALLERGY,,猫皮屑抗原,IG 3.4 Example 11。
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,HORSE DANDER ANTIGEN,Horse Dander Antigen,ALLERGY,,马皮屑抗原,IG 3.4 Example 11。
-C181169,ISBDAGT,Yes,IS.ISBDAGNT,COW DANDER ANTIGEN,Cow Dander Antigen,ALLERGY,,牛皮屑抗原,IG 3.4 Example 11。
-C85491,MICROORG,Yes,IS.ISBDAGNT,HUMAN RESPIRATORY SYNCYTIAL VIRUS,Human Respiratory Syncytial Virus,VACCINE,,人呼吸道合胞病毒（RSV）,C14267；IG 3.4 Example 8；微生物靶抗原可引 C85491。
-C85491,MICROORG,Yes,IS.ISBDAGNT,STAPHYLOCOCCUS AUREUS,Staphylococcus aureus,VACCINE,,金黄色葡萄球菌,参考菌株示例（具体株名参见 Example 9 NHOID/ISBDAGNT）。
-C78734,SPECTYPE,Yes,IS.ISSPEC,SERUM,Serum,,,血清,"IS 最常用样本类型（Examples 1-5, 8-11）。"
-C78734,SPECTYPE,Yes,IS.ISSPEC,PLASMA,Plasma,,,血浆,常用抗体检测样本类型。
-C78734,SPECTYPE,Yes,IS.ISSPEC,BLOOD,Blood,,,全血/血液,C12434；涵盖全血（Whole Blood 仅作同义词）。
-C78734,SPECTYPE,Yes,IS.ISSPEC,PERIPHERAL BLOOD MONONUCLEAR CELL,Peripheral Blood Mononuclear Cell,CELLULAR IMMUNITY,,外周血单个核细胞（PBMC）,IG 3.4 Examples 6-7（ELISpot 常用样本）。
-C78734,SPECTYPE,Yes,IS.ISSPEC,CEREBROSPINAL FLUID,Cerebrospinal Fluid,,,脑脊液,C12692；勿填同义词 CSF。
-C78733,SPECCOND,Yes,IS.ISSPCCND,HEMOLYZED,Hemolyzed,,,溶血,IG 3.4 CDISC Notes 示例。
-C78733,SPECCOND,Yes,IS.ISSPCCND,ICTERIC,Icteric,,,黄疸,IG 3.4 CDISC Notes 示例。
-C78733,SPECCOND,Yes,IS.ISSPCCND,LIPEMIC,Lipemic,,,脂血,IG 3.4 CDISC Notes 示例。
-C78733,SPECCOND,Yes,IS.ISSPCCND,CLOTTED,Clotted,,,凝血/凝块,常用样本质量状态。
-C78733,SPECCOND,Yes,IS.ISSPCCND,INSUFFICIENT,Insufficient,,,样本量不足,非官方预置项，使用属申办方扩展值（Define-XML 须标 ExtendedValue=Yes）。
-C85492,METHOD,Yes,IS.ISMETHOD,ELISA,Enzyme-Linked Immunosorbent Assay,,,酶联免疫吸附测定,"IG 3.4 Examples 4, 5。"
-C85492,METHOD,Yes,IS.ISMETHOD,ELISPOT,Enzyme-Linked Immunospot Assay,,,酶联免疫斑点测定,"IG 3.4 Examples 6, 7。"
-C85492,METHOD,Yes,IS.ISMETHOD,ELECTROCHEMILUMINESCENCE IMMUNOASSAY,Electrochemiluminescence Immunoassay,,,电化学发光免疫分析（ECLIA）,IG 3.4 Examples 1-3（常用 ADA 平台）。
-C85492,METHOD,Yes,IS.ISMETHOD,HEMAGGLUTINATION INHIBITION ASSAY,Hemagglutination Inhibition Assay,,,血凝抑制试验（HAI）,IG 3.4 Example 2。
-C85492,METHOD,Yes,IS.ISMETHOD,REPORTER GENE IMMUNOASSAY,Reporter Gene Immunoassay,,,报告基因免疫分析,IG 3.4 Example 4（NAb 细胞法）；非官方预置项，使用属申办方扩展值（ExtendedValue=Yes）。
-C85492,METHOD,Yes,IS.ISMETHOD,MICRONEUTRALIZATION ASSAY,Microneutralization Assay,,,微量中和试验,IG 3.4 Example 8。
-C85492,METHOD,Yes,IS.ISMETHOD,OPSONOPHAGOCYTIC KILLING ASSAY,Opsonophagocytic Killing Assay,,,调理吞噬杀菌试验（OPK）,IG 3.4 Example 9。
-C85492,METHOD,Yes,IS.ISMETHOD,FLUORESCENT IMMUNOASSAY,Fluorescent Immunoassay,,,荧光免疫分析,IG 3.4 Example 10（ANA）。
-C85492,METHOD,Yes,IS.ISMETHOD,MULTIPLEXED BEAD BASED IMMUNOASSAY,Multiplexed Bead Based Immunoassay,,,多重微球免疫分析,IG 3.4 Example 10。
-C85492,METHOD,Yes,IS.ISMETHOD,RIA,Radioimmunoassay,,,放射免疫分析,IG 3.4 Example 11。
-C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,titer,Titer,,,滴度,"IG 3.4 Examples 1-5, 8, 10（注意小写 titer）。"
-C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,U/mL,Units per Milliliter,,,单位每毫升,IG 3.4 Examples 10-11。
-C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,mg/L,Milligram per Liter,,,毫克每升（等价 ug/mL）,C64572；C71620 中 ug/mL 为同义词，标准提交须用 mg/L。
-C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,ug/L,Microgram per Liter,,,微克每升（等价 ng/mL）,C67306；C71620 中 ng/mL 为同义词，标准提交须用 ug/L。
-C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,SFC/10^6 PBMC,Spot-Forming Cells per Million PBMC,,,每百万 PBMC 斑点形成细胞数,IG 3.4 Examples 6-7（ELISpot 专用）。
-C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,ELISA unit/mL,ELISA Unit per Milliliter,,,ELISA 单位每毫升,C68877；一般单位用 U/mL（勿写非标准 unit/mL）。
-C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,Index Value,Index Value,,,指数值,非 C71620 官方预置项（ExtendedValue=Yes）；IG 3.4 CDISC Notes 示例。
-C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,gpELISA unit/mL,gpELISA Unit per Milliliter,,,糖蛋白 ELISA 单位每毫升,C130190；勿简写 gpELISA。
-N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,POSITIVE,Positive,ADA / AutoAb / Vaccine,,阳性,注意：ISSTRESC 无官方独立 Codelist，以下为 IG 3.4 Examples 常用定性值；请核对项目 CT。
-N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,NEGATIVE,Negative,ADA / AutoAb / Vaccine,,阴性,"IG 3.4 Examples 1-5, 10-11 常用阴性表达。"
-N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,EQUIVOCAL,Equivocal,ADA / Serology,,可疑/灰区,常用边界结果；与 ISSTAT='NOT DONE' 严格区分。
-N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,INDETERMINATE,Indeterminate,ADA / Serology,,不确定,常用无法判定结果。
-N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,SPECKLED PATTERN,Speckled Pattern,AUTOIMMUNE,,斑点型（ANA 核型）,IG 3.4 Example 10 Row 3（ISTSTDTL=STAINING PATTERN）。
-N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,NUCLEOLAR PATTERN,Nucleolar Pattern,AUTOIMMUNE,,核仁型（ANA 核型）,IG 3.4 Example 10 Row 5（ISTSTDTL=STAINING PATTERN）。
-N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISCAT,STUDY VACCINE-RELATED IMMUNOGENICITY,Study Vaccine-Related Immunogenicity,VACCINE,,研究疫苗相关免疫原性,Assumption 9a：包括基线期对研究疫苗靶抗原的检测，以便分组对比。
-N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISCAT,NON-STUDY-RELATED IMMUNOGENICITY,Non-Study-Related Immunogenicity,VACCINE,,非研究相关免疫原性,Assumption 9b：自然感染或既往接种引起的非研究靶抗原免疫反应。
-N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISCAT,ANTIDRUG ANTIBODIES,Antidrug Antibodies,ADA,,抗药抗体,IG 3.4 Examples 1-4 常用类别。
-N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISSCAT,HUMORAL IMMUNITY,Humoral Immunity,VACCINE / ADA,,体液免疫,"Assumption 9c：诱导抗体反应（Examples 1-6, 8-9）。"
-N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISSCAT,CELLULAR IMMUNITY,Cellular Immunity,VACCINE,,细胞免疫,Assumption 9d：诱导细胞免疫反应（Example 7）。
+﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode / ISTEST,Category / Subcategory,Typical Specimen / Unit,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note
+C66734,DOMAIN,Yes,IS.DOMAIN,IS,Immunogenicity Specimen Assessments,,,免疫原性样本评估,DOMAIN 固定填 IS。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66789,ND,No,IS.ISSTAT,NOT DONE,Not Done,,,未做,ISORRES 有值时 ISSTAT 必须为空。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,IS.*FL / ISSPCUFL,Y,Yes,,,是,仅用于 ISLOBXFL/ISBLFL/ISDRVFL；严禁用于 ISSPCUFL！,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C66742,NY,No,IS.*FL / ISSPCUFL,N,No,,,否,仅用于 ISSPCUFL（样本不可用）；可用时留空，不可用于 *FL。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78736,NRIND,Yes,IS.ISNRIND,NORMAL,Normal,,,正常,在参考范围内；非临床意义判定。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78736,NRIND,Yes,IS.ISNRIND,HIGH,High,,,偏高,高于参考范围上限。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78736,NRIND,Yes,IS.ISNRIND,LOW,Low,,,偏低,低于参考范围下限。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78736,NRIND,Yes,IS.ISNRIND,ABNORMAL,Abnormal,,,异常,常用于定性/等级结果超出 ISSTNRC。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181170,TSTOPOBJ,No,IS.ISTSTOPO,SCREEN,Screen,ADA / AutoAb / Vaccine,,筛查（第 1 层）,IG 3.4 Assumption 8（p.232）列出 SCREEN/CONFIRM/QUANTIFY 三值；两版参考 CT（2024-09-27 / 2026-09-25）的 C181170 另含 OVERALL SUBJECT STATUS，不可据此扩大所有测试的允许值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181170,TSTOPOBJ,No,IS.ISTSTOPO,CONFIRM,Confirm,ADA,,确认（第 2 层）,初筛阳性后的竞争抑制/特异性确认检测。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181170,TSTOPOBJ,No,IS.ISTSTOPO,QUANTIFY,Quantify,ADA / AutoAb / Vaccine,,定量/滴度测定（第 3 层）,确认阳性后的滴度或浓度定量测定。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181175,TESTCOND,Yes,IS.ISTSTCND,WITH STIMULATING AGENT,With Stimulating Agent,CELLULAR IMMUNITY,,加入刺激剂,IG 3.4 IS Example 7（T 细胞 ELISpot 抗原再刺激），配套 ISCNDAGT。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181175,TESTCOND,Yes,IS.ISTSTCND,WITHOUT STIMULATING AGENT,Without Stimulating Agent,CELLULAR IMMUNITY,,未加刺激剂（阴性对照）,IG 3.4 IS Example 7（空白对照孔），ISCNDAGT 留空。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ADA_BAB,Binding Antidrug Antibody,ANTIDRUG ANTIBODIES / HUMORAL IMMUNITY,SERUM / titer,结合型抗药抗体,IG 3.4 Examples 1-4。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ADA_NAB,Neutralizing Binding Antidrug Antibody,ANTIDRUG ANTIBODIES / HUMORAL IMMUNITY,SERUM / titer,中和型抗药抗体,"IG 3.4 Examples 2, 4；可结合并抑制药物功能域。",未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ADA_X,Cross-Reactive Binding Antidrug Antibody,ANTIDRUG ANTIBODIES / HUMORAL IMMUNITY,SERUM / titer,交叉反应结合型抗药抗体,IG 3.4 Example 2（针对内源性蛋白类似物）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ADA_NX,Neutraliz Cross-React Bind Antidrug AB,ANTIDRUG ANTIBODIES / HUMORAL IMMUNITY,SERUM / titer,中和交叉反应结合型抗药抗体,IG 3.4 Example 2（≤40 字符标准缩写名称）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,MBIGGAB,Microbial-induced IgG Antibody,STUDY VACCINE-RELATED IMMUNOGENICITY,SERUM / titer,微生物诱导的 IgG 抗体,IG 3.4 Example 5（RSV 疫苗抗体）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ABSCCL,Antibody-secreting Cells,STUDY VACCINE-RELATED IMMUNOGENICITY / HUMORAL IMMUNITY,PBMC / SFC/10^6 PBMC,抗体分泌细胞（ASC）,IG 3.4 Example 6（B 细胞 ELISpot，配合 ISMSCBCE）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,CYKSCCL,Cytokine-secreting Cells,STUDY VACCINE-RELATED IMMUNOGENICITY / CELLULAR IMMUNITY,PBMC / SFC/10^6 PBMC,细胞因子分泌细胞,IG 3.4 Example 7（T 细胞 ELISpot，配合 ISMSCBCE/ISTSTCND/ISCNDAGT）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,MBNAB,Neutralizing Microbial-induced Antibody,STUDY VACCINE-RELATED IMMUNOGENICITY / HUMORAL IMMUNITY,SERUM / titer,中和型微生物诱导抗体,IG 3.4 Example 8（微量中和试验 NT50，配合 NHOID）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,MBFAB,Functional Microbial-induced Antibody,STUDY VACCINE-RELATED IMMUNOGENICITY / HUMORAL IMMUNITY,SERUM / 无量纲,功能性微生物诱导抗体,IG 3.4 Example 9（OPK 调理吞噬杀菌试验，配合 NHOID）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ATAB,Autoantibody,AUTOIMMUNE,SERUM / titer or U/mL,自身抗体,IG 3.4 Example 10（ANA 及 SS-A60/SS-A52/SS-B）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C120525 / C120526,ISTESTCD / ISTEST,Yes,IS.ISTESTCD / IS.ISTEST,ARIGEAB,Allergen-induced IgE Antibody,ALLERGY,SERUM / U/mL,过敏原诱导的 IgE 抗体,IG 3.4 Example 11（混合过敏原与单过敏原 IgE/RAST）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,NUCLEAR AUTOANTIGENS,Nuclear Autoantigens,AUTOIMMUNE,,核自身抗原,IG 3.4 Example 10（ANA 靶抗原）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,SJOGRENS SS-A60 ANTIGEN,Sjogrens SS-A60 Antigen,AUTOIMMUNE,,干燥综合征 SS-A60 抗原,IG 3.4 Example 10。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,SJOGRENS SS-A52 ANTIGEN,Sjogrens SS-A52 Antigen,AUTOIMMUNE,,干燥综合征 SS-A52 抗原,IG 3.4 Example 10。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,SJOGRENS SS-B ANTIGEN,Sjogrens SS-B Antigen,AUTOIMMUNE,,干燥综合征 SS-B 抗原,IG 3.4 Example 10。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,"ANIMAL MIX ANTIGENS, MULTIPLE","Animal Mix Antigens, Multiple",ALLERGY,,多种动物混合过敏原,"C181357 官方提交值为 ANIMAL MIX ANTIGENS；追加 ', MULTIPLE' 属 IG 3.4 Assumption 7b 扩展格式（ExtendedValue=Yes），单组分存 SUPPIS。",未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,DOG DANDER ANTIGEN,Dog Dander Antigen,ALLERGY,,犬皮屑抗原,IG 3.4 Example 11。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,CAT DANDER ANTIGEN,Cat Dander Antigen,ALLERGY,,猫皮屑抗原,IG 3.4 Example 11。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,HORSE DANDER ANTIGEN,Horse Dander Antigen,ALLERGY,,马皮屑抗原,IG 3.4 Example 11。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C181169,ISBDAGT,Yes,IS.ISBDAGNT,COW DANDER ANTIGEN,Cow Dander Antigen,ALLERGY,,牛皮屑抗原,IG 3.4 Example 11。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85491,MICROORG,Yes,IS.ISBDAGNT,HUMAN RESPIRATORY SYNCYTIAL VIRUS,Human Respiratory Syncytial Virus,VACCINE,,人呼吸道合胞病毒（RSV）,C14267；IG 3.4 Example 8；微生物靶抗原可引 C85491。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85491,MICROORG,Yes,IS.ISBDAGNT,STAPHYLOCOCCUS AUREUS,Staphylococcus aureus,VACCINE,,金黄色葡萄球菌,参考菌株示例（具体株名参见 Example 9 NHOID/ISBDAGNT）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78734,SPECTYPE,Yes,IS.ISSPEC,SERUM,Serum,,,血清,"IS 最常用样本类型（Examples 1-5, 8-11）。",未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78734,SPECTYPE,Yes,IS.ISSPEC,PLASMA,Plasma,,,血浆,常用抗体检测样本类型。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78734,SPECTYPE,Yes,IS.ISSPEC,BLOOD,Blood,,,全血/血液,C12434；涵盖全血（Whole Blood 仅作同义词）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78734,SPECTYPE,Yes,IS.ISSPEC,PERIPHERAL BLOOD MONONUCLEAR CELL,Peripheral Blood Mononuclear Cell,CELLULAR IMMUNITY,,外周血单个核细胞（PBMC）,IG 3.4 Examples 6-7（ELISpot 常用样本）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78734,SPECTYPE,Yes,IS.ISSPEC,CEREBROSPINAL FLUID,Cerebrospinal Fluid,,,脑脊液,C12692；勿填同义词 CSF。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78733,SPECCOND,Yes,IS.ISSPCCND,HEMOLYZED,Hemolyzed,,,溶血,IG 3.4 CDISC Notes 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78733,SPECCOND,Yes,IS.ISSPCCND,ICTERIC,Icteric,,,黄疸,IG 3.4 CDISC Notes 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78733,SPECCOND,Yes,IS.ISSPCCND,LIPEMIC,Lipemic,,,脂血,IG 3.4 CDISC Notes 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78733,SPECCOND,Yes,IS.ISSPCCND,CLOTTED,Clotted,,,凝血/凝块,常用样本质量状态。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78733,SPECCOND,Yes,IS.ISSPCCND,INSUFFICIENT,Insufficient,,,样本量不足,非官方预置项，使用属申办方扩展值（Define-XML 须标 ExtendedValue=Yes）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,ELISA,Enzyme-Linked Immunosorbent Assay,,,酶联免疫吸附测定,"IG 3.4 Examples 4, 5。",未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,ELISPOT,Enzyme-Linked Immunospot Assay,,,酶联免疫斑点测定,"IG 3.4 Examples 6, 7。",未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,ELECTROCHEMILUMINESCENCE IMMUNOASSAY,Electrochemiluminescence Immunoassay,,,电化学发光免疫分析（ECLIA）,IG 3.4 Examples 1-3（常用 ADA 平台）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,HEMAGGLUTINATION INHIBITION ASSAY,Hemagglutination Inhibition Assay,,,血凝抑制试验（HAI）,IG 3.4 Example 2。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,REPORTER GENE IMMUNOASSAY,Reporter Gene Immunoassay,,,报告基因免疫分析,IG 3.4 Example 4（NAb 细胞法）；非官方预置项，使用属申办方扩展值（ExtendedValue=Yes）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,MICRONEUTRALIZATION ASSAY,Microneutralization Assay,,,微量中和试验,IG 3.4 Example 8。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,OPSONOPHAGOCYTIC KILLING ASSAY,Opsonophagocytic Killing Assay,,,调理吞噬杀菌试验（OPK）,IG 3.4 Example 9。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,FLUORESCENT IMMUNOASSAY,Fluorescent Immunoassay,,,荧光免疫分析,IG 3.4 Example 10（ANA）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,MULTIPLEXED BEAD BASED IMMUNOASSAY,Multiplexed Bead Based Immunoassay,,,多重微球免疫分析,IG 3.4 Example 10。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,IS.ISMETHOD,RIA,Radioimmunoassay,,,放射免疫分析,IG 3.4 Example 11。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,titer,Titer,,,滴度,"IG 3.4 Examples 1-5, 8, 10（注意小写 titer）。",未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,U/mL,Units per Milliliter,,,单位每毫升,IG 3.4 Examples 10-11。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,mg/L,Milligram per Liter,,,毫克每升（等价 ug/mL）,C64572；C71620 中 ug/mL 为同义词，标准提交须用 mg/L。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,ug/L,Microgram per Liter,,,微克每升（等价 ng/mL）,C67306；C71620 中 ng/mL 为同义词，标准提交须用 ug/L。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,SFC/10^6 PBMC,Spot-Forming Cells per Million PBMC,,,每百万 PBMC 斑点形成细胞数,IG 3.4 Examples 6-7（ELISpot 专用）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,ELISA unit/mL,ELISA Unit per Milliliter,,,ELISA 单位每毫升,C68877；一般单位用 U/mL（勿写非标准 unit/mL）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,Index Value,Index Value,,,指数值,非 C71620 官方预置项（ExtendedValue=Yes）；IG 3.4 CDISC Notes 示例。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C71620,UNIT,Yes,IS.ISORRESU / ISSTRESU,gpELISA unit/mL,gpELISA Unit per Milliliter,,,糖蛋白 ELISA 单位每毫升,C130190；勿简写 gpELISA。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,POSITIVE,Positive,ADA / AutoAb / Vaccine,,阳性,注意：ISSTRESC 无官方独立 Codelist，以下为 IG 3.4 Examples 常用定性值；请核对项目 CT。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,NEGATIVE,Negative,ADA / AutoAb / Vaccine,,阴性,"IG 3.4 Examples 1-5, 10-11 常用阴性表达。",未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,EQUIVOCAL,Equivocal,ADA / Serology,,可疑/灰区,常用边界结果；与 ISSTAT='NOT DONE' 严格区分。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,INDETERMINATE,Indeterminate,ADA / Serology,,不确定,常用无法判定结果。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,SPECKLED PATTERN,Speckled Pattern,AUTOIMMUNE,,斑点型（ANA 核型）,IG 3.4 Example 10 Row 3（ISTSTDTL=STAINING PATTERN）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,Common Values (No ISSTRESC CT),Yes,IS.ISSTRESC,NUCLEOLAR PATTERN,Nucleolar Pattern,AUTOIMMUNE,,核仁型（ANA 核型）,IG 3.4 Example 10 Row 5（ISTSTDTL=STAINING PATTERN）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISCAT,STUDY VACCINE-RELATED IMMUNOGENICITY,Study Vaccine-Related Immunogenicity,VACCINE,,研究疫苗相关免疫原性,Assumption 9a：包括基线期对研究疫苗靶抗原的检测，以便分组对比。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISCAT,NON-STUDY-RELATED IMMUNOGENICITY,Non-Study-Related Immunogenicity,VACCINE,,非研究相关免疫原性,Assumption 9b：自然感染或既往接种引起的非研究靶抗原免疫反应。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISCAT,ANTIDRUG ANTIBODIES,Antidrug Antibodies,ADA,,抗药抗体,IG 3.4 Examples 1-4 常用类别。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISSCAT,HUMORAL IMMUNITY,Humoral Immunity,VACCINE / ADA,,体液免疫,"Assumption 9c：诱导抗体反应（Examples 1-6, 8-9）。",未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+N/A,IG 3.4 Assumption 9 Rec,Yes,IS.ISSCAT,CELLULAR IMMUNITY,Cellular Immunity,VACCINE,,细胞免疫,Assumption 9d：诱导细胞免疫反应（Example 7）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对

@@ -189,7 +189,7 @@ SDTMIG v3.4 新增了 Section 6.3.7.1（PDF p.285–286）通用形态学/生理
 
 | 变量 | Codelist | 可扩展性说明 | 高频标准取值示例（来源于 IG 3.4 正文与示例） |
 |---|---|---|---|
-| `DOMAIN` | 固定值 | 非可扩展 | `CV` |
+| `DOMAIN` | DOMAIN（C66734） | 码表可扩展，本域固定为 CV | `CV` |
 | `CVTESTCD` / `CVTEST` | `(CVTESTCD)` / `(CVTEST)` | 可扩展（优先查最新 CDISC CT） | `ANEURIND` / `Aneurysm Indicator`、`DISECIND` / `Dissection Indicator`、`STANFADC` / `Stanford AoD Classification`、`NCVALTYP` / `Native Cardiac Valve Intervention Type`、`SIZE` / `Size`、`MNDIAEVS` / `Minor Axis Cross-sec Diameter, EVS`、`MJDIAEVS` / `Major Axis Cross-sec Diameter, EVS`、`MNDIAEVD` / `Minor Axis Cross-sec Diameter, EVD`、`MJDIAEVD` / `Major Axis Cross-sec Diameter, EVD`、`MNDIAMVS` / `Minor Axis Cross-sec. Diameter, MVS`、`MJDIAMVS` / `Major Axis Cross-sec. Diameter, MVS` |
 | `CVPOS` | `(POSITION)` | 可扩展 | `SUPINE`、`SITTING`、`STANDING` |
 | `CVORRESU` / `CVSTRESU` | `(UNIT)` | 可扩展 | `cm`、`mm`、`%`、`mL` |
@@ -268,37 +268,47 @@ SDTMIG v3.4 新增了 Section 6.3.7.1（PDF p.285–286）通用形态学/生理
 
 ### 7.2 SAS 核心派生逻辑示例
 
+> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
+
 ```sas
+data cv_results;
+    length cvstresc $200 cvstresu $40;
+    set cv_pre; /* 已合入 DM 参考时间，含 CVSEQ */
+    call missing(cvstresc,cvstresn,cvstresu);
 /* 1. 派生研究日 CVDY（无第 0 天） */
-if length(strip(cvdtc)) >= 10 and length(strip(rfstdtc)) >= 10 then do;
-    _cvdt = input(substr(cvdtc, 1, 10), e8601da.);
-    _rfdt = input(substr(rfstdtc, 1, 10), e8601da.);
+if index(strip(cvdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(cvdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+    _cvdt = input(substr(strip(cvdtc), 1, 10), ?? e8601da.);
+    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? e8601da.);
     if n(_cvdt, _rfdt) = 2 then cvdy = _cvdt - _rfdt + (_cvdt >= _rfdt);
 end;
 
-/* 2. 派生暴露前最后一次非缺失标志 CVLOBXFL
-      分组务必包含 CVLOC / CVLAT / CVMETHOD（避免同一 TESTCD 多部位互挤） */
-proc sort data=cv_pre;
-    by usubjid cvtestcd cvloc cvlat cvmethod cvdtc cvtptnum cvseq;
-run;
-
-data cv_lobx;
-    set cv_pre;
-    by usubjid cvtestcd cvloc cvlat cvmethod;
-    /* 筛选 CVDTC < RFXSTDTC 且结果非缺失的记录另建临时集取 last.，再回填 CVLOBXFL='Y' */
-run;
-
-/* 3. 定性 vs 定量结果分流（防止将 'Y'/'N'/'CLASS A' 传入 input() 产生 ERROR） */
+/* 2. 先派生结果，再选暴露前末条。 */
 if not missing(cvorres) and missing(cvstat) then do;
     if upcase(strip(cvorres)) in ('Y' 'YES') then cvstresc = 'Y';
     else if upcase(strip(cvorres)) in ('N' 'NO') then cvstresc = 'N';
     else if not missing(input(cvorres, ?? best32.)) then do;
         cvstresn = input(cvorres, best32.);
-        /* 若需单位换算（如 mm -> cm），在此处统一换算并同步写 CVSTRESU */
+        cvstresu = strip(cvorresu); /* 此处保留原单位。若需标准化，数值和单位须同步换算。 */
         cvstresc = strip(put(cvstresn, best32.));
     end;
     else cvstresc = upcase(strip(cvorres));
 end;
+run;
+data cv_candidates;
+    length cvlobxfl $1;
+    set cv_results;
+    call missing(cvlobxfl);
+    %ig_pre(cvdtc,cvstresc,_pre_exp)
+run;
+proc sort data=cv_candidates;
+    by studyid usubjid cvtestcd cvloc cvlat cvmethod _pre_exp _obs_dt cvtptnum cvseq;
+run;
+data cv_lobx;
+    set cv_candidates;
+    by studyid usubjid cvtestcd cvloc cvlat cvmethod _pre_exp;
+    if _pre_exp=1 and last._pre_exp then cvlobxfl='Y';
+    drop _pre_exp _obs_dt;
+run;
 ```
 
 ---
@@ -321,19 +331,21 @@ end;
 
 ## 9. 常见错误清单、Pinnacle 21 提示与 cSDRG 模板
 
-| 高频错误 / P21 提示方向 | 典型原因 | 解决方式 / cSDRG 解释话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 典型原因 | 解决方式 / cSDRG 解释话术 |
 |---|---|---|
-| `SD0003` / `SD0083`（主键重复 / 孤儿受试者） | ① 同一 `USUBJID+VISITNUM+CVTESTCD` 下有多个 `CVLOC` 却未填 `CVLOC` 或误判重复；② 漏交筛败者 `DM` | ① 补全 `CVLOC`/`CVLAT` 并说明 Natural Key 含 `CVLOC`；② 补齐 `DM`。 |
-| `CT2001` / `CT2002`（`CVTESTCD`/`CVTEST` 不在 CT） | 自造 `EF`、`VALVE` 或擅自增删句点（如 `Cross-sec Diameter` vs `Cross-sec. Diameter`） | 逐字对齐 `(CVTESTCD)`/`(CVTEST)`；确属可扩展码表新增项则在 Define 与 cSDRG 声明。 |
+| 主键唯一性与受试者引用检查点（主键重复 / 孤儿受试者；具体规则号以目标 P21 规则库为准） | ① 同一 `USUBJID+VISITNUM+CVTESTCD` 下有多个 `CVLOC` 却未填 `CVLOC` 或误判重复；② 漏交筛败者 `DM` | ① 补全 `CVLOC`/`CVLAT` 并说明 Natural Key 含 `CVLOC`；② 补齐 `DM`。 |
+| `CT2002`（可扩展码表术语检查：`CVTESTCD`/`CVTEST` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 自造 `EF`、`VALVE` 或擅自增删句点（如 `Cross-sec Diameter` vs `Cross-sec. Diameter`） | 逐字对齐 `(CVTESTCD)`/`(CVTEST)`；确属可扩展码表新增项则在 Define 与 cSDRG 声明。 |
 | 把 `EG`/`VS`/`LB` 指标放进 `CV` | 把心电图左室肥厚、血压、BNP 塞入 `CV` | 按“电/床/血/影/操”五分法迁移至对应域。 |
-| `SD1092`（`CVSTAT="NOT DONE"` 但结果非空） | 状态与结果未互斥，或图像质量不合格直接删行 | 未做时清空 `CVORRES`/`CVSTRESC`/`CVSTRESN`，填 `CVSTAT="NOT DONE"` + `CVREASND`。 |
+| `CVSTAT="NOT DONE"` 但结果非空 | 状态与结果未互斥，或图像质量不合格直接删行 | 未做时清空 `CVORRES`/`CVSTRESC`/`CVSTRESN`，填 `CVSTAT="NOT DONE"` + `CVREASND`。 |
 | 定性结果误填 `CVSTRESN` / 漏填 `CVSTRESC` | 把 `Y`/`N` 留空标准列，或产生数值转换警告 | 所有有效结果必有 `CVSTRESC`；仅纯数值结果填 `CVSTRESN`/`CVSTRESU`。 |
-| `SD0063`（Label / 顺序不符） | 沿用通用表 Label（如把 `CVDTC` 写成 `Date/Time of Collection` 或把 `CVLNKGRP` 写成 `Link Group ID`） | 严格对照第 3 节与 CSV 修正为 `Date/Time of Test`、`Link Group`。 |
+| `SD0063`（变量标签不符，列顺序另查） | 沿用通用表 Label（如把 `CVDTC` 写成 `Date/Time of Collection` 或把 `CVLNKGRP` 写成 `Link Group ID`） | 严格对照第 3 节与 CSV 修正为 `Date/Time of Test`、`Link Group`。 |
 | `CVEVALID` 有值但 `CVEVAL` 空 | 仅填 `RADIOLOGIST1` 未填角色 `RADIOLOGIST` | `CVEVAL` 与 `CVEVALID` 必须成对出现。 |
 | `CVDY` 出现 `0` / 日期非 ISO 8601 | 公式漏加 `(_cvdt >= _rfdt)`，或将日期写成 `2024/02/20` | 按 ISO 8601 格式化；无第 0 天。 |
 
 > **cSDRG 常用说明模板（MO 退役与 Natural Key）**：
-> *"Per SDTMIG v3.4 Section 6.3.6, the Morphology (MO) domain has been decommissioned; all cardiovascular morphological and physiological findings are represented in the CV domain. Because multiple anatomical locations are evaluated per visit, the natural key for CV is defined as `STUDYID, USUBJID, VISITNUM, CVTESTCD, CVLOC, CVLAT, CVMETHOD`."*
+> *"Per SDTMIG v3.4 Section 6.3.6, the Morphology (MO) domain has been decommissioned; all cardiovascular morphological and physiological findings are represented in the CV domain. Because multiple anatomical locations are evaluated per visit, the natural key for CV is defined as `STUDYID, USUBJID, VISITNUM, CVTESTCD, CVLOC, CVLAT, CVMETHOD, CVTPTREF, CVTPTNUM`."*
+
+> 此例包含同访视多时点。项目自然键按实际记录粒度验证唯一性，并与 Define-XML 一致。
 
 ---
 

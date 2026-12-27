@@ -1,0 +1,5 @@
+﻿STUDYID,DOMAIN,ETCD,ELEMENT,TESTRL,TEENRL,TEDUR
+ABC-001,TE,FU,Follow-up,End of the treatment element,14 days after start or earlier discontinuation,P14D
+ABC-001,TE,PBO,Placebo,"First dose of study drug in a treatment epoch, where study drug is Placebo",14 days after start or earlier discontinuation,P14D
+ABC-001,TE,SCRN,Screen,Informed consent obtained,First dose or screen failure within 14 days,
+ABC-001,TE,TRTA,Drug A,"First dose of study drug in a treatment epoch, where study drug is Drug A",14 days after start or earlier discontinuation,P14D

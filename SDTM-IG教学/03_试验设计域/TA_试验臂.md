@@ -80,7 +80,7 @@ updated: 2026-12-20
 | IsReferenceData | `Yes` | 试验级参考数据（不含 `USUBJID`） |
 | Primary Keys | `STUDYID`, `ARMCD`, `TAETORD` | 唯一主键 |
 | 是否有 `--SEQ` | **无** | 不设 `TASEQ`；顺序由 `TAETORD` 表达 |
-| 允许追加变量 | 无 | 如需补充方案章节等极少数非标信息，走 `SUPPTA` |
+| 允许追加变量 | 无 | 试验设计表不在 §8.4 `SUPP--` 父域范围内；额外说明保留在方案或适用元数据文档（cSDRG/Define-XML） |
 | 标准变量总数 | **10 个** | **Req 7 / Exp 2 / Perm 1**；**Char 9 / Num 1**（仅 `TAETORD` 为 Num） |
 
 > [!warning] 当前 Trial Design 模型的固有局限（IG 3.4 §7.1.3，PDF p.384）
@@ -361,10 +361,11 @@ run;
 
 /* 关键自检 2：ARMCD 与 ARM 严格 1:1 */
 proc sql;
-    select ARMCD, count(distinct ARM) as n_arm from ta group by ARMCD having calculated n_arm > 1;
-    select ARM, count(distinct ARMCD) as n_armcd from ta group by ARM having calculated n_armcd > 1;
+    select STUDYID, ARMCD, count(distinct ARM) as n_arm from ta group by STUDYID, ARMCD having calculated n_arm > 1;
+    select STUDYID, ARM, count(distinct ARMCD) as n_armcd from ta group by STUDYID, ARM having calculated n_armcd > 1;
     /* 关键自检 3：TA 的 ETCD/ELEMENT 必须与 TE 完全一致 */
-    select distinct a.ETCD, a.ELEMENT as TA_ELEM, b.ELEMENT as TE_ELEM
+    create table qc_ta_te as
+    select distinct a.STUDYID, a.ETCD, a.ELEMENT as TA_ELEM, b.ELEMENT as TE_ELEM
     from ta a left join te b on a.STUDYID = b.STUDYID and a.ETCD = b.ETCD
     where missing(b.ETCD) or a.ELEMENT ne b.ELEMENT;
 quit;
@@ -382,7 +383,7 @@ quit;
 | [[TV_试验访视]] | `TV` 的 `ARMCD` 应与 `TA` 对应（跨臂通用访视 `TV.ARMCD` 可为空）；`TV` 访视覆盖的阶段应与 `TA.EPOCH` 口径一致。 |
 | [[TS_试验汇总]] | `TS.NARMS`（计划臂数）必须等于 `count(distinct TA.ARMCD)`；`TS.TBLIND`、`TS.TRT` 等设计参数应与 `TA` 描述一致。 |
 | [[EX_暴露]] / [[DS_处置]] | 若使用 `EPOCH` 列，取值集合必须是 `TA.EPOCH` 的子集，绝不可出现 `TA` 未定义的自造 Epoch。 |
-| [[TI_入排标准]] / [[SUPP_补充限定]] | `TI` 管入组标准、`TA` 管入组后路径；`TA` 非标信息走 `SUPPTA`（极少用），不自建列。 |
+| [[TI_入排标准]] | `TI` 管入组标准、`TA` 管入组后路径；两者均**不在** IG §8.4 `SUPP--` 父域范围内，不得虚构 `USUBJID` 强建 `SUPPTA`/`SUPPTI`。 |
 
 ---
 
@@ -397,7 +398,7 @@ quit;
 | `EPOCH` 不在 `(EPOCH)` CT 中 / 重复命名 | 自造词或 3 期交叉都写 `TREATMENT` | 重复命名：**真错，必改**。若使用了 `TREATMENT 1`/`WASHOUT 1` 等编号扩展词：**可解释 Info/Warning**，在 Define-XML 标记 `ExtendedValue="Yes"` 并在 cSDRG 说明遵循 *§7.2.1 Assumption 10a*。 |
 | `TABRANCH` 写 `if` / `TATRANS` 缺 `if` | 混淆臂间分支与臂内跳转 | **真错，必改**。`TABRANCH` 改陈述句（如 `"Randomized to A"`），`TATRANS` 写 `"If ..., go to ..."`。 |
 | 单臂研究漏交 `TA` | 误认为单臂无分组不需要 `TA` | **真错，必改**。单臂试验同样需要 1 条 `ARMCD` 列出全部阶段元素。 |
-| `TA` 含 `USUBJID` / `STUDYID` 之外自建列 | 混淆 `TA` 与 `SE` | **真错，必改**。剔除受试者级列，额外设计说明放 `SUPPTA` 或 cSDRG。 |
+| `TA` 含 `USUBJID` / `STUDYID` 之外自建列 | 混淆 `TA` 与 `SE` | **真错，必改**。剔除受试者级列；`TA` 不得挂接 `SUPPTA`，额外设计说明保留在方案或 cSDRG/元数据文档。 |
 
 ---
 

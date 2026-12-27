@@ -1,0 +1,404 @@
+﻿1                                                         SAS 系统          2026年12月27日 星期日 上午07时49分00秒
+
+WARNING: 连接逻辑库“SASHELP”中指定的一个或多个逻辑库不存
+WARNING: 在。这些逻辑库已从连接中删除。
+NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA. 
+NOTE: SAS (r) Proprietary Software 9.4 (TS1M6 MBCS3170) 
+[SAS license information omitted]
+NOTE: 该会话正在平台 X64_10HOME  上执行。
+
+
+
+NOTE: Analytical products:
+      
+      SAS/STAT 15.1
+
+NOTE: Additional host information:
+
+ X64_10HOME WIN 10.0.26100  Workstation
+
+NOTE: “SAS 初始化”所用时间:
+      实际时间          0.72 秒
+      CPU 时间          0.68 秒
+      
+1          options linesize=210 pagesize=500 nocenter msglevel=i nosource2;
+2          libname sdtm "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 SDTM 引用了与 WORK 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“SDTM”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD14232_LAPTOP-2UR4E7DR_
+3          libname raw "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 RAW 引用了与 SDTM 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“RAW”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD14232_LAPTOP-2UR4E7DR_
+4          libname result "@RUN@/regression/DM";
+NOTE: 已成功分配逻辑库引用名“RESULT”，如下所示: 
+       引擎:        V9 
+       物理名: @RUN@\regression\DM
+5          data dm_input;
+6          length studyid $7 domain $2 usubjid $11 subjid $3 rfstdtc rfendtc rfxstdtc rfxendtc rficdtc rfpendtc dthdtc brthdtc dmdtc $20
+7          dthfl $1 siteid $2 ageu $20 sex $1 race $20 armcd actarmcd $4 arm actarm $12 armnrs actarmud $40 country $3;
+8          studyid='ABC-001'; domain='DM';siteid='01'; sex='F'; race='ASIAN'; country='USA';
+9          armcd='A';actarmcd='A';arm='DRUG A';actarm='DRUG A';
+10         rfstdtc='2024-02-29';rfendtc='2024-03-01';rfxstdtc=rfstdtc;rfxendtc=rfendtc;rficdtc='2024-02-20';rfpendtc=rfendtc;dmdtc='2024-02-28';
+11         call missing(dthdtc,dthfl,armnrs,actarmud);
+12         do id=1 to 6;
+13          subjid=put(id,z3.);usubjid=cats(studyid,'-',subjid);age=99;ageu='MONTHS';dmdy=9;
+14          brthdtc=choosec(id,'2000-03-01','2024-03-01','2024-02-29','2001-02','2001-02-29','2000-02-29');
+15          output;
+16         end;
+17         run;
+
+NOTE: 数据集 WORK.DM_INPUT 有 6 个观测和 28 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+18         
+19         
+20         data dm_input;
+21         set dm_input;
+22         if id=1 then do;rfpendtc='2024-03-15'; dthfl='Y'; dthdtc='2024-03-15';rfxstdtc='2024-02-29T09:00:00';end;
+23         run;
+
+NOTE: 从数据集 WORK.DM_INPUT. 读取了 6 个观测
+NOTE: 数据集 WORK.DM_INPUT 有 6 个观测和 28 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+24         /* SNIPPET */
+25         /* 本例仅演示按出生日期推导年龄。若项目直接采集 AGE，另按采集规则处理。 */
+26         data work.dm_derived;
+27             length ageu $20;
+28             set work.dm_input;
+29             call missing(age,ageu,dmdy);
+30             /* 1. 按完整日历日计算周岁 */
+31             /* 接受完整日历日期或含完整日期的时间戳，部分日期不补值。 */
+32         if index(strip(brthdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(brthdtc)) and index(strip(rfstdtc), '/') = 0 and
+32       ! prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+33             _brthdt = input(substr(strip(brthdtc), 1, 10), ?? yymmdd10.);
+34             _rfstdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+35             if not missing(_brthdt) and not missing(_rfstdt) then do;
+36                 if _rfstdt < _brthdt then
+37                     put 'WARNING: [DM_AGE] 出生日期晚于参考日期，年龄及单位留空待核。' usubjid=;
+38                 else do;
+39                     age = intck('year', _brthdt, _rfstdt, 'c');
+40                     ageu = 'YEARS';
+41                 end;
+42             end;
+43         end;
+44         
+45         /* 2. 联动兜底：AGE 缺失则 AGEU 必须为空 */
+46         if missing(age) then call missing(ageu);
+47         
+48         /* 3. 研究日计算（无第 0 天） */
+49         if index(strip(dmdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(dmdtc)) and index(strip(rfstdtc), '/') = 0 and
+49       ! prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+50             _dmdt = input(substr(strip(dmdtc), 1, 10), ?? yymmdd10.);
+51             _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+52             if not missing(_dmdt) and not missing(_rfdt) then
+53                 dmdy = _dmdt - _rfdt + (_dmdt >= _rfdt);
+54         end;
+55         
+56             drop _brthdt _rfstdt _dmdt _rfdt;
+57         run;
+
+WARNING: [DM_AGE] 出生日期晚于参考日期，年龄及单位留空待核。usubjid=ABC-001-002
+NOTE: 从数据集 WORK.DM_INPUT. 读取了 6 个观测
+NOTE: 数据集 WORK.DM_DERIVED 有 6 个观测和 28 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+58         
+59         /* 4. 此为中间表。最终输出按项目 Spec 显式 KEEP，按 IG 3.4 规定的顺序、类型和标签建表。 */
+60         /* 务必检查所有字符列无首尾空格、无非法制表符/换行符 */
+61         /* END SNIPPET */
+62         
+63         
+64         data result.dm_derived;set dm_derived;run;
+
+NOTE: 从数据集 WORK.DM_DERIVED. 读取了 6 个观测
+NOTE: 数据集 RESULT.DM_DERIVED 有 6 个观测和 28 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+65         proc export data=dm_derived outfile="dm_derived.csv" dbms=csv replace;
+65       !                                                                       run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to WORK.PARMS.PARMS.SLIST.
+66          /**********************************************************************
+67          *   PRODUCT:   SAS
+68          *   VERSION:   9.4
+69          *   CREATOR:   External File Interface
+70          *   DATE:      27DEC26
+71          *   DESC:      Generated SAS Datastep Code
+72          *   TEMPLATE SOURCE:  (None Specified.)
+73          ***********************************************************************/
+74             data _null_;
+75             %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+76             %let _EFIREC_ = 0;     /* clear export record count macro variable */
+77             file 'dm_derived.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+78             if _n_ = 1 then        /* write column names or labels */
+79              do;
+80                put
+81                   "ageu"
+82                ','
+83                   "studyid"
+84                ','
+85                   "domain"
+86                ','
+87                   "usubjid"
+88                ','
+89                   "subjid"
+90                ','
+91                   "rfstdtc"
+92                ','
+93                   "rfendtc"
+94                ','
+95                   "rfxstdtc"
+96                ','
+97                   "rfxendtc"
+98                ','
+99                   "rficdtc"
+100               ','
+101                  "rfpendtc"
+102               ','
+103                  "dthdtc"
+104               ','
+105                  "brthdtc"
+106               ','
+107                  "dmdtc"
+108               ','
+109                  "dthfl"
+110               ','
+111                  "siteid"
+112               ','
+113                  "sex"
+114               ','
+115                  "race"
+116               ','
+117                  "armcd"
+118               ','
+119                  "actarmcd"
+120               ','
+121                  "arm"
+122               ','
+123                  "actarm"
+124               ','
+125                  "armnrs"
+126               ','
+127                  "actarmud"
+128               ','
+129                  "country"
+130               ','
+131                  "id"
+132               ','
+133                  "age"
+134               ','
+135                  "dmdy"
+136               ;
+137             end;
+138           set  DM_DERIVED   end=EFIEOD;
+139               format ageu $20. ;
+140               format studyid $7. ;
+141               format domain $2. ;
+142               format usubjid $11. ;
+143               format subjid $3. ;
+144               format rfstdtc $20. ;
+145               format rfendtc $20. ;
+146               format rfxstdtc $20. ;
+147               format rfxendtc $20. ;
+148               format rficdtc $20. ;
+149               format rfpendtc $20. ;
+150               format dthdtc $20. ;
+151               format brthdtc $20. ;
+152               format dmdtc $20. ;
+153               format dthfl $1. ;
+154               format siteid $2. ;
+155               format sex $1. ;
+156               format race $20. ;
+157               format armcd $4. ;
+158               format actarmcd $4. ;
+159               format arm $12. ;
+160               format actarm $12. ;
+161               format armnrs $40. ;
+162               format actarmud $40. ;
+163               format country $3. ;
+164               format id best12. ;
+165               format age best12. ;
+166               format dmdy best12. ;
+167             do;
+168               EFIOUT + 1;
+169               put ageu $ @;
+170               put studyid $ @;
+171               put domain $ @;
+172               put usubjid $ @;
+173               put subjid $ @;
+174               put rfstdtc $ @;
+175               put rfendtc $ @;
+176               put rfxstdtc $ @;
+177               put rfxendtc $ @;
+178               put rficdtc $ @;
+179               put rfpendtc $ @;
+180               put dthdtc $ @;
+181               put brthdtc $ @;
+182               put dmdtc $ @;
+183               put dthfl $ @;
+184               put siteid $ @;
+185               put sex $ @;
+186               put race $ @;
+187               put armcd $ @;
+188               put actarmcd $ @;
+189               put arm $ @;
+190               put actarm $ @;
+191               put armnrs $ @;
+192               put actarmud $ @;
+193               put country $ @;
+194               put id @;
+195               put age @;
+196               put dmdy ;
+197               ;
+198             end;
+199            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+200            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+201            run;
+
+NOTE: FILE 'dm_derived.csv' 是:
+      文件名=@RUN@\regression\DM\dm_derived.csv,
+      RECFM=V,LRECL=32767,文件大小（字节）=0,
+      上次修改时间=2026年12月27日 07时49分52秒,
+      创建时间=2026年12月27日 07时49分52秒
+
+NOTE: 有 7 条记录写入到 FILE 'dm_derived.csv' 中。
+      最小记录长度是 155。
+      最大记录长度是 190。
+NOTE: 从数据集 WORK.DM_DERIVED. 读取了 6 个观测
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+6 records created in dm_derived.csv from DM_DERIVED.
+  
+  
+NOTE: "dm_derived.csv" file was successfully created.
+NOTE: “PROCEDURE EXPORT”所用时间（总处理时间）:
+      实际时间          0.08 秒
+      CPU 时间          0.06 秒
+      
+
+202        proc sql noprint;
+203         select count(*) into :n trimmed from dm_derived where dmdy=-1;
+204        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+205        data _null_;
+206         if symget('n')="6" then put "PASS 0 dm_derived 6";
+207         else put "FAIL 0 dm_derived expected 6 got &n";
+208        run;
+
+PASS 0 dm_derived 6
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+209        proc sql noprint;
+210         select count(*) into :n trimmed from dm_derived where id=1 and age=23;
+211        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+212        data _null_;
+213         if symget('n')="1" then put "PASS 1 dm_derived 1";
+214         else put "FAIL 1 dm_derived expected 1 got &n";
+215        run;
+
+PASS 1 dm_derived 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+216        proc sql noprint;
+217         select count(*) into :n trimmed from dm_derived where missing(age) and missing(ageu);
+218        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+219        data _null_;
+220         if symget('n')="3" then put "PASS 2 dm_derived 3";
+221         else put "FAIL 2 dm_derived expected 3 got &n";
+222        run;
+
+PASS 2 dm_derived 3
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+223        proc sql noprint;
+224         select count(*) into :n trimmed from dm_derived where age=0;
+225        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+226        data _null_;
+227         if symget('n')="1" then put "PASS 3 dm_derived 1";
+228         else put "FAIL 3 dm_derived expected 1 got &n";
+229        run;
+
+PASS 3 dm_derived 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+230        proc sql noprint;
+231         select count(*) into :n trimmed from dm_derived where age=24;
+232        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+233        data _null_;
+234         if symget('n')="1" then put "PASS 4 dm_derived 1";
+235         else put "FAIL 4 dm_derived expected 1 got &n";
+236        run;
+
+PASS 4 dm_derived 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+237        
+238        
+239        
+240        
+241        
+242        %put TESTEND &=syscc;
+TESTEND SYSCC=0
+NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
+NOTE: “SAS 系统”所用时间:
+      实际时间          0.93 秒
+      CPU 时间          0.87 秒
+      

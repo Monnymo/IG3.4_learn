@@ -196,8 +196,8 @@ IG 3.4 p.342 明确提醒：胎龄常以“**20 周 5 天**”这种混合单位
 | 7 | ABC | SC | ABC-001-201 | 1 | NATORIG | National Origin | JAPAN | JPN | 1999-06-14 |
 | 8 | ABC | SC | ABC-002-001 | 2 | MARISTAT | Marital Status | WIDOWED | WIDOWED | 1999-06-14 |
 
-> [!note] 原文勘误提示
-> IG 3.4 PDF p.341 Example 1 第 7–8 行 `USUBJID` 原文印作 `ABC-001-201`（`SCSEQ=1`）和 `ABC-002-001`（`SCSEQ=2`），疑似排版笔误，实际编程中同一受试者 `SCSEQ` 须受试者内从 1 连续编号。
+> [!note] 原文疑问提示
+> IG 3.4 PDF p.341 Example 1 第 7–8 行 `USUBJID` 原文印作 `ABC-001-201`（`SCSEQ=1`）和 `ABC-002-001`（`SCSEQ=2`）。注意：不能仅因出现 `1`、`2` 就认定受试者号印错或强行合并两人（§4.2.3）；实际提交中只需保证**同一受试者内** `SCSEQ` 唯一（不必从 1 连续编号）。
 
 ### 7.2 Example 2（v3.4 新增重点）：同一特征多次记录 + 追加 `SCMETHOD` + `VISITNUM`
 婴儿为研究受试者（若婴儿是母亲研究中的关联人，则改用 **`APSC`** 域并用 `APID`/`RSUBJID`/`SREL`）。展示同一受试者不同访视、不同方法估算的 `EGESTAGE`（混合单位统一换算为 `DAYS`）。
@@ -206,9 +206,10 @@ IG 3.4 p.342 明确提醒：胎龄常以“**20 周 5 天**”这种混合单位
 |--:|---|---|---|--:|---|---|---|---|---|---|--:|---|---|--:|---|--:|
 | 1 | ABC-123 | SC | 101 | 1 | EGESTAGE | Estimated Gestational Age | PREGNANCY-RELATED FINDINGS | 100 | DAYS | 100 | 100 | DAYS | MENSTRUAL HISTORY | 10 | 2017-03-02 | 196 |
 | 2 | ABC-123 | SC | 101 | 2 | EGESTAGE | Estimated Gestational Age | PREGNANCY-RELATED FINDINGS | 135 | DAYS | 135 | 135 | DAYS | ULTRASOUND | 11 | 2017-04-01¹ | 226 |
-| 3 | ABC-123 | SC | 101 | 3 | EGESTAGE | Estimated Gestational Age | PREGNANCY-RELATED FINDINGS | 265 | DAYS | 265 | 265 | DAYS | BALLARD | 13.1 | 2017-06-10¹ | 297 |
+| 3 | ABC-123 | SC | 101 | 3 | EGESTAGE | Estimated Gestational Age | PREGNANCY-RELATED FINDINGS | 265 | DAYS | 265 | 265 | DAYS | BALLARD | 13.1 | 2017-06-10¹ | 297² |
 
-> ¹ 注：IG 3.4 PDF p.342 原文排版误印为 `20-17-04-01` 和 `20-17-06-10`，上表已按合法 ISO 8601 更正为 `2017-04-01`、`2017-06-10`。原文亦提醒：本例中的部分 `METHOD` 值在当时未必已全部收录于 `(METHOD)` codelist，实务须核对当期 CT。
+> ¹ 注：IG 3.4 PDF p.342 原文排版误印为 `20-17-04-01` 和 `20-17-06-10`，上表已按合法 ISO 8601 更正为 `2017-04-01`、`2017-06-10`。原文亦提醒：本例中的部分 `METHOD` 值在当时未必已全部收录于 `(METHOD)` codelist，实务须核对当期 CT。  
+> ² 注：前两行均反推出同一参考日 `RFSTDTC = 2016-08-19`；若前两行日期与参考日无误，2017-06-10 距 2017-04-01 为 70 天，精确复算 `SCDY` 应为 **`296`**（226 + 70 = 296），而非原例印出的 `297`。
 
 ### 7.3 Example 3（v3.4 新增重点）：多年随访重复收集婚姻状况与学生身份
 展示同一受试者在 3 年间每年收集一次 `MARISTAT` 与 `STDNTIND` 的纵向变化（直接验证 v3.4 范围扩展）。
@@ -240,7 +241,7 @@ data sc_base;
     length STUDYID $20 DOMAIN $2 USUBJID $40
            SCTESTCD $8 SCTEST $40 SCCAT $40
            SCORRES SCSTRESC $200 SCORRESU SCSTRESU $20
-           SCSTAT $8 SCREASND $200 VISIT $40 SCDTC $20;
+           SCSTAT $8 SCREASND $200 VISIT $40 SCDTC $40;
     merge raw_sc(in=a) dm(keep=USUBJID RFSTDTC);
     by USUBJID;
     if a;
@@ -262,10 +263,12 @@ data sc_base;
         when ("EGESTAGE") do;
             SCTEST = "Estimated Gestational Age";
             /* 假设已在 raw_sc 将周+天统一换算为天，避免混合单位 */
+            call missing(scstresn,scstresu);
             SCSTRESC = strip(SCORRES);
             if not missing(SCSTRESC) then do;
                 SCSTRESN = input(SCSTRESC, ?? best.);
-                SCSTRESU = "DAYS";
+                if not missing(scstresn) then scstresu="DAYS";
+                else put 'WARNING: 孕龄未转换成天，请核实原结果。' usubjid= scorres=;
             end;
         end;
         otherwise;
@@ -280,7 +283,7 @@ data sc_base;
     end;
 
     /* SCDY 计算：完整日期且 RFSTDTC 存在时派生，无第 0 天 */
-    if length(strip(SCDTC)) >= 10 and length(strip(RFSTDTC)) >= 10 then do;
+    if index(strip(SCDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(SCDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
         _scdt = input(substr(strip(SCDTC), 1, 10), ?? yymmdd10.);
         _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         if n(_scdt, _rfdt) = 2 then SCDY = _scdt - _rfdt + (_scdt >= _rfdt);

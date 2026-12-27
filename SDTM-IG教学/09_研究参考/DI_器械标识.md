@@ -35,7 +35,7 @@ created: 2026-12-06
 > [!summary] 定位：外部标准引用与 v3.4 联动指南（非 v3.4 主 IG 63 域成员）
 > - **重要定性**：**`DI` 不属于 SDTMIG v3.4 主 IG 的 63 个标准域**。Section 9.1（PDF p. 441）仅提供指向 **`SDTMIG-MD`**（医疗器械实施指南）的外部引用。**因此本知识库不虚构 v3.4 主 IG 的 `DI_Variables_IG34.csv`。**
 > - **但在 v3.4 主 IG 中高频登场**：`AE`（**新增 7 个器械变量**）、`BE`、`BS`、`EG`、`GF`、`RE` 等规范表，以及 `MK`、`NV`、`OE`、`PR`、`MB`、`MS`、`AG` 等示例大量通过 **`SPDEVID`** 关联 `DI`。
-> - v3.4 正文在 `MB` Example 3（PDF p. 263）与 `RE` Example（PDF p. 312）中给出了两份官方 `di.xpt` 示意片段，列结构为 **`STUDYID, DOMAIN, SPDEVID, DISEQ, DIPARMCD, DIPARM, DIVAL`**——但正式开发与申报的完整规范、Role/Core/CT 仍**必须以项目锁定的 `SDTMIG-MD` 原文为准**。
+> - 本文选取 MB（p.263）和 RE（p.312）的 `di.xpt` 片段。另见 pp.97、225–226、304、311 的示例，列结构为 **`STUDYID, DOMAIN, SPDEVID, DISEQ, DIPARMCD, DIPARM, DIVAL`**——但正式开发与申报的完整规范、Role/Core/CT 仍**必须以项目锁定的 `SDTMIG-MD` 原文为准**。
 
 分类：研究参考（外部标准） ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[AE_不良事件]]、[[GF_基因组学发现]]、[[RE_呼吸系统发现]]、[[MB_微生物学样本]]、[[BE_生物样本事件]]、[[OI_非宿主生物标识]]、[[PB_药物基因组生物标志物标识]]
 
@@ -79,7 +79,7 @@ created: 2026-12-06
 > [!note] 零基础提示：`DI` 没有 `USUBJID`！
 > 如同 `OI` 登记非宿主生物一样，`DI` 是“器械名册”（**Study Reference**），不是受试者级数据集。**“哪位受试者使用了哪个器械”**写在受试者级域（`AE`/`BE`/`GF`/`RE`/`PR` 等）里，同时携带 `USUBJID` 与 `SPDEVID`。
 
-### 2.2 v3.4 主 IG 正文自带的两份官方 `di.xpt` 示例片段
+### 2.2 主 IG 的 `di.xpt` 示例选摘（两份）
 
 虽然 Section 9.1 不含规范表，但 v3.4 正文在跨表联合示例中直接演示了 `di.xpt` 如何配合主 IG 域使用：
 
@@ -112,7 +112,7 @@ created: 2026-12-06
 | **Findings** | [[RE_呼吸系统发现]] | 规范表含 `SPDEVID`（PDF p. 308） | 肺功能测定仪 `SPIROMETER`（p. 310–312） |
 | **Findings（示例/说明引用）** | [[MB_微生物学样本]] / [[MS_微生物药敏]] | 示例与说明（PDF pp. 261–263） | NAAT 检测平台 `ABC765` 关联 `DI` |
 | **Findings（示例/说明引用）** | [[MK_肌肉骨骼系统发现]] / [[NV_神经系统发现]] / [[OE_眼科检查]] | 示例/说明引用 `SPDEVID`（PDF pp. 27–28, 296–298, 303–304） | 影像/PET/VEP/OCT 等检测器械 |
-| **Interventions** | [[AG_操作剂]] / [[PR_操作与程序]] | 规范/示例引用 `SPDEVID`（PDF pp. 96, 304 等） | 器械相关操作程序（植入/调整/取出）等 |
+| **示例引用** | [[AG_操作剂]] / [[PR_操作与程序]] | pp.96–97 的 AG 示例在 RE 记录中使用 `SPDEVID`，pp.303–304 的 PR 示例也使用该标识。AG 与 PR 规范表均未内置此列。 | 先核查器械来源与适用模型，再决定是否追加。 |
 
 ---
 

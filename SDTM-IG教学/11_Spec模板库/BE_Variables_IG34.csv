@@ -14,13 +14,13 @@
 13,BE,BESCAT,Subcategory for Biospecimen Event,Char,100,,Grouping Qualifier,Perm,Assigned,Standard,BECAT 取值的进一步细分。
 14,BE,BELOC,Anatomical Location of Event,Char,100,(LOC),Record Qualifier,Perm,CRF,Standard,与事件相关的受试者解剖部位（如 BRAIN、LUNG）。仅当受试者直接参与并受该事件影响时填写（Assumption 3）；严禁填冰箱/液氮罐等储存位置。
 15,BE,BEPARTY,Accountable Party,Char,100,*,Record Qualifier,Perm,CRF / Vendor,Standard,执行 BETERM 活动后对可转移对象（如样本）负责的主体（如 SITE、SPONSOR、ABC LAB）。一般为较笼统类别，与 BEPRTYID 配套使用（Assumption 4–5）。样本丢失或销毁时可为空。
-16,BE,BEPRTYID,Identification of Accountable Party,Char,40,,Record Qualifier,Perm,CRF / Vendor,Standard,执行 BETERM 后负责样本的具体主体标识（如中心号 01、05）。若 BEPARTY 本身已唯一标识责任方（如单申办方研究中的 SPONSOR 或唯一实验室 ABC LAB），则可留空。
+16,BE,BEPRTYID,Identification of Accountable Party,Char,40,,Variable Qualifier,Perm,CRF / Vendor,Standard,执行 BETERM 后负责样本的具体主体标识（如中心号 01、05）。若 BEPARTY 本身已唯一标识责任方（如单申办方研究中的 SPONSOR 或唯一实验室 ABC LAB），则可留空。（注：SDTMIG v3.4 原排印版 PDF p.143 误印为 Record Qualifier，已按 CDISC 官方 Errata 更正为 Variable Qualifier。）
 17,BE,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,临床访视数值编号，用于排序。Assumption 6c：所有 BE 记录均应指向原始样本采集时的访视。
 18,BE,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,方案定义的临床访视名称。Assumption 6c：所有 BE 记录均指向原始样本采集时的访视。
 19,BE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Protocol,Standard,VISIT 的计划研究日（整数）。Assumption 6c：指向原始样本采集时的访视。
-20,BE,BEDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（Assumption 6b：与其他 Events 域不同，BEDTC 不存数据收集时间，而存样本采集时间，与发现类 --DTC 对齐）。提取或衍生样本必须从父样本继承复制 BEDTC。
-21,BE,BESTDTC,Start Date/Time of Biospecimen Event,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,生物样本事件开始日期时间。Section 3.2.1 原文 Keys 表格误印为 BESDTC，实际变量名为 BESTDTC。
-22,BE,BEENDTC,End Date/Time of Biospecimen Event,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,生物样本事件结束日期时间。Assumption 6a：若结束时间与开始时间相同（瞬时事件），BEENDTC 留空。
+20,BE,BEDTC,Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,样本采集日期时间（Assumption 6b：与其他 Events 域不同，BEDTC 不存数据收集时间，而存样本采集时间，与发现类 --DTC 对齐）。提取或衍生样本必须从父样本继承复制 BEDTC。
+21,BE,BESTDTC,Start Date/Time of Biospecimen Event,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,生物样本事件开始日期时间。Section 3.2.1 原文 Keys 表格误印为 BESDTC，实际变量名为 BESTDTC。
+22,BE,BEENDTC,End Date/Time of Biospecimen Event,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,生物样本事件结束日期时间。Assumption 6a：若结束时间与开始时间相同（瞬时事件），BEENDTC 留空。
 23,BE,BESTDY,Study Day of Start of Biospecimen Event,Num,8,,Timing,Perm,Derived,Standard,事件开始相对 DM.RFSTDTC 的实际整数研究日（无第 0 天）。
 24,BE,BEENDY,Study Day of End of Biospecimen Event,Num,8,,Timing,Perm,Derived,Standard,事件结束相对 DM.RFSTDTC 的实际整数研究日（无第 0 天）。
 25,BE,BEDUR,Duration of Biospecimen Event,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,直接收集的事件持续时间与单位（如 P1DT2H 表示 1 天 2 小时）。仅当 CRF 直接收集且非由起止日期派生时使用。

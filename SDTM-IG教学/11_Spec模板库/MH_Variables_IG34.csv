@@ -19,22 +19,22 @@
 18,MH,MHBODSYS,Body System or Organ Class,Char,200,*,Record Qualifier,Perm,Derived,Standard,词典派生的分析用 SOC（MedDRA 多轴词典下可能不同于主 SOC）。
 19,MH,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,病史评估所在元素在试验臂内的计划顺序号。
 20,MH,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,IG 3.4 Notes：与病史事件开始日期时间关联的试验阶段（实际项目中筛选期收集常填 SCREENING，须在 Spec 明确口径）。
-21,MH,MHDTC,Date/Time of History Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史观察信息的收集日期时间（ISO 8601）。
-22,MH,MHSTDTC,Start Date/Time of Medical History Event,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史事件开始日期时间（ISO 8601，允许部分日期如 YYYY 或 YYYY-MM）。
-23,MH,MHENDTC,End Date/Time of Medical History Event,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史事件结束日期时间（ISO 8601）；持续中可为空。
+21,MH,MHDTC,Date/Time of History Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史观察信息的收集日期时间（ISO 8601）。
+22,MH,MHSTDTC,Start Date/Time of Medical History Event,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史事件开始日期时间（ISO 8601，允许部分日期如 YYYY 或 YYYY-MM）。
+23,MH,MHENDTC,End Date/Time of Medical History Event,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史事件结束日期时间（ISO 8601）；持续中可为空。
 24,MH,MHDY,Study Day of History Collection,Num,8,,Timing,Perm,Derived,Standard,病史收集日相对 DM.RFSTDTC 的整数研究日，无第 0 天；部分日期不计算。
-25,MH,MHENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"病史结束相对研究参考期（DM.RFSTDTC~RFENDTC）的位置：仅允许 BEFORE/DURING/DURING/AFTER/AFTER/UNKNOWN（持续到研究期常填 ""DURING/AFTER""）。"
+25,MH,MHENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"病史结束相对研究参考期（DM.RFSTDTC~RFENDTC）的位置：仅允许 “BEFORE”、“DURING”、“DURING/AFTER”、“AFTER”、“UNKNOWN”（持续到研究期常填 ""DURING/AFTER""）。"
 26,MH,MHENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF,Standard,"病史结束相对特定参考点 MHENTPT 的位置（如 ""ONGOING""、""BEFORE""、""UNKNOWN""；禁填 ""DURING""/""DURING/AFTER""）。"
 27,MH,MHENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"MHENRTPT 指向的参考时间点描述或 ISO 8601 日期时间。例：""2004-09-18""、""VISIT 2""。"
 9.1,MH,MHLLT,Lowest Level Term,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：最低层级术语文本（同 AE 命名规范）。
 9.2,MH,MHLLTCD,Lowest Level Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：最低层级术语代码（数值型）。
-10.1,MH,MHPTCD,Preferred Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：首选术语（PT）代码（与 MHDECOD 成对）。
-10.2,MH,MHHLT,High Level Term,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级术语文本。
-10.3,MH,MHHLTCD,High Level Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级术语代码（数值型）。
-10.4,MH,MHHLGT,High Level Group Term,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级组术语文本。
-10.5,MH,MHHLGTCD,High Level Group Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级组术语代码（数值型）。
-17.1,MH,MHREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG v3.4),v3.4 晋升标准概念（--REASOC）：记录预指定病史 MHOCCUR（Y 或 N，常见为未发生 N）的原因。不在 MH 27 标准表内，按需追加并在 Define 声明。
+11.1,MH,MHPTCD,Preferred Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：首选术语（PT）代码（与 MHDECOD 成对）。
+11.2,MH,MHHLT,High Level Term,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级术语文本。
+11.3,MH,MHHLTCD,High Level Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级术语代码（数值型）。
+11.4,MH,MHHLGT,High Level Group Term,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级组术语文本。
+11.5,MH,MHHLGTCD,High Level Group Term Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 下的高级组术语代码（数值型）。
+15.1,MH,MHREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG v3.4),v3.4 晋升标准概念（--REASOC）：记录预指定病史 MHOCCUR（Y 或 N，常见为未发生 N）的原因。不在 MH 27 标准表内，按需追加并在 Define 声明。
 18.1,MH,MHBDSYCD,Body System or Organ Class Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：分析用 SOC 代码（与 MHBODSYS 成对）。
 18.2,MH,MHSOC,Primary System Organ Class,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 文本（采用主 SOC 分析时与 MHBODSYS 相同）。
 18.3,MH,MHSOCCD,Primary System Organ Class Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 代码（数值型，与 MHSOC 成对）。
-24.1,MH,MHEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,CRF / Assigned,Additional (IG v3.4 Example 5),"IG 3.4 新增 Example 5 借用变量：病史回溯评估区间（如 ""-P6M"" 表示过去 6 个月）。不在 MH 27 标准表内，按需追加。"
+25.1,MH,MHEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,CRF / Assigned,Additional (IG v3.4 Example 5),"IG 3.4 新增 Example 5 借用变量：病史回溯评估区间（如 ""-P6M"" 表示过去 6 个月）。不在 MH 27 标准表内，按需追加。"

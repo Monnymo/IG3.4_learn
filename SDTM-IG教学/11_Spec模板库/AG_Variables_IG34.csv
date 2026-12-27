@@ -23,14 +23,14 @@
 22,AG,AGDOSU,Dose Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF,Standard,"AGDOSE 与 AGDOSTXT 的单位（如 ""ng""、""mg""、""mg/kg""、""PUFF""、""SQ-u/mL""）。"
 23,AG,AGDOSFRM,Dose Form,Char,60,(FRM),Variable Qualifier,Perm,CRF,Standard,"剂型（如 ""TABLET""、""AEROSOL""）。"
 24,AG,AGDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF,Standard,"给药频次（如 ""ONCE""）。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。"
-25,AG,AGROUTE,Route of Administration,Char,60,(ROUTE),Variable Qualifier,Perm,CRF,Standard,"给药途径（如 ""ORAL""、""RESPIRATORY (INHALATION)""）。注：SDTMIG v3.4 Final PDF 规范表（p.93）标为 Variable Qualifier。"
+25,AG,AGROUTE,Route of Administration,Char,60,(ROUTE),Record Qualifier,Perm,CRF,Standard,"给药途径（如 ""ORAL""、""RESPIRATORY (INHALATION)""）。注：SDTMIG v3.4 原排印版 PDF p.93 误印为 Variable Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。"
 26,AG,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,临床访视编号（用于排序）。本域为 Exp（Interventions 中少见，须与 SV/TV 一致）。
 27,AG,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的访视名称；可与 VISITNUM 和/或 VISITDY 并用。
 28,AG,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 29,AG,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,给药开始时所在试验元素在 Arm 中的计划顺序号（对照 TA）。
 30,AG,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,给药开始日期时间所处的试验阶段（对照 SE/TA，需绑定 EPOCH 码表）。
-31,AG,AGSTDTC,Start Date/Time of Agent,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,操作剂开始给药日期时间。本域为 Perm（但激发试验派生 DM.RFCSTDTC 时强烈建议收集）。
-32,AG,AGENDTC,End Date/Time of Agent,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,操作剂结束给药日期时间（激发试验派生 DM.RFCENDTC 时优先取 AGENDTC，缺失回退 AGSTDTC）。
+31,AG,AGSTDTC,Start Date/Time of Agent,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,操作剂开始给药日期时间。本域为 Perm（但激发试验派生 DM.RFCSTDTC 时强烈建议收集）。
+32,AG,AGENDTC,End Date/Time of Agent,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,操作剂结束给药日期时间（激发试验派生 DM.RFCENDTC 时优先取 AGENDTC，缺失回退 AGSTDTC）。
 33,AG,AGSTDY,Study Day of Start of Agent,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的给药开始研究日（无第 0 天；部分日期不计算）。
 34,AG,AGENDY,Study Day of End of Agent,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的给药结束研究日（无第 0 天；部分日期不计算）。
 35,AG,AGDUR,Duration of Agent,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,CRF 直接收集的给药持续时间；不得由 AGSTDTC/AGENDTC 推算填入。
@@ -40,7 +40,7 @@
 39,AG,AGSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"AGSTRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2003-12-15""、""VISIT 1""）。"
 40,AG,AGENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,结束时间相对参照时点（AGENTPT）的前后关系；见 §4.4.7。
 41,AG,AGENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"AGENRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2003-12-25""、""VISIT 2""）。"
-17.1,AG,AGREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定操作剂 AGOCCUR 为 Y 或 N（如未给激发剂/支扩剂）时的原因。插入位置：AGREASND 之后。
+15.1,AG,AGREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定操作剂 AGOCCUR 为 Y 或 N（如未给激发剂/支扩剂）时的原因。插入位置：AGOCCUR 之后、AGSTAT 之前。
 25.1,AG,AGLOC,Location of Dose Administration,Char,60,(LOC),Record Qualifier,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：给药/点刺部位（如皮肤过敏原点刺试验）。
 25.2,AG,AGLAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：侧别（如 LEFT/RIGHT，配合 AGLOC 使用）。
-32.1,AG,AGDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：操作剂评估/问询记录收集日期时间。
+30.1,AG,AGDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：操作剂评估/问询记录收集日期时间。

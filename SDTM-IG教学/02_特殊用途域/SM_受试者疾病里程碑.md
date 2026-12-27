@@ -209,11 +209,11 @@ IG 3.4 的 `SM` 只有 **Example 1**，演示一项糖尿病研究：关注两�
 
 **逐行要点解读**：
 - **`sm.xpt` Row 1（受试者 `001` 诊断）**：来自 `mh.xpt` Row 1（`MHEVDTYP="DIAGNOSIS"`）。因 `TM.TMRPT="N"`，只发生一次，`MIDS="DIAG"`；`SMSTDTC="2005-10"` 属部分日期，故 `SMSTDY` **留空**（Assumption 3b）；无结束时间，`SMENDTC`/`SMENDY` 留空。
-- **`sm.xpt` Rows 2–3（受试者 `001` 两次低血糖）**：来自 `ce.xpt` Rows 1–2（`CECAT="HYPOGLYCEMIC EVENT"`）。因 `TM.TMRPT="Y"`，可重复发生，按时间顺序列为 `HYPO1`、`HYPO2`；此例 `SM` 只取了开始时间，`SMENDTC` 未填（印证 Assumption 3c 允许为空），完整日期故算出 `SMSTDY = 25`、`50`。（**注**：实际编程中若 `ce.xpt` 已收集 `CEENDTC`，推荐同步复制到 `SM.SMENDTC` 并计算 `SMENDY`。）
-- **`sm.xpt` Row 4（受试者 `002` 诊断）**：诊断发生在入组前，`2010-05-15` 为完整日期，故算出**负数**研究日 `SMSTDY = -1046`。该受试者无低血糖事件，故 `SM` 中无低血糖行。
+- **`sm.xpt` Rows 2–3（受试者 `001` 两次低血糖）**：来自 `ce.xpt` Rows 1–2（`CECAT="HYPOGLYCEMIC EVENT"`）。因 `TM.TMRPT="Y"`，可重复发生，按时间顺序列为 `HYPO1`、`HYPO2`；此例 `SM` 只取了开始时间，`SMENDTC` 未填（印证 Assumption 3c 允许为空），原表 `SMSTDY` 为 25、50，按 2013-08-06 为第 1 天复算为 **27、50**。（**注**：实际编程中若 `ce.xpt` 已收集 `CEENDTC`，推荐同步复制到 `SM.SMENDTC` 并计算 `SMENDY`。）
+- **`sm.xpt` Row 4（受试者 `002` 诊断）**：诊断发生在入组前，`2010-05-15` 为完整日期，原表 `SMSTDY = -1046`，按该受试者的第 1 天复算为 **−1179**。该受试者无低血糖事件，故 `SM` 中无低血糖行。
 - **父域特点**：`mh.xpt` 与 `ce.xpt` 均**只填了 `MIDS`**，未填 `RELMIDS`/`MIDSDTC`（因为这些记录本身就是里程碑）。
 
-> [!warning] ¹ IG 3.4 原文 PDF（p.85–86）的 4 处排版笔误勘误（切勿照抄进真实项目！）
+> [!warning] ¹ IG 3.4 原文 PDF（p.85–86）的 5 项排印及复算提示（切勿照抄进真实项目！）
 > 1. **文字说明**：PDF p.85 Row 1 解释文字写 `"SMDY is not populated"`，实际变量名是 **`SMSTDY`**。
 > 2. **时间前导零缺失**：`sm.xpt` Row 3 与 `ce.xpt` Row 2 写 `2013-09-24T8:48`，标准 ISO 8601 必须两位小时补零：**`2013-09-24T08:48`**。
 > 3. **`ce.xpt` 结束时间异常**：Row 1 `CEENDTC` 印为 `2013-09-01T2:30`（缺前导零且早于开始时间 `11:00`，疑似 `12:30` 或 `14:30` 漏印十位 `1`）。
@@ -236,17 +236,19 @@ IG 3.4 的 `SM` 只有 **Example 1**，演示一项糖尿病研究：关注两�
 
 ### 8.2 SAS 从 `TM` + `MH` + `CE` 派生 `SM` 实战模板
 
+> **实跑核查**　从 MH 和 CE 带入按里程碑起点核实的 EPOCH，未匹配或研究前事件保留空值。若适用，须按模型允许的附加列在导出及 Define 中同步声明。
+
 ```sas
 /* 1. 从各父域抽取已确认的疾病里程碑记录（前提：父域已打好唯一一致的 MIDS 或在此同步生成） */
 data sm_raw;
-    length studyid $20 domain $2 usubjid $40 mids midtype_src $40 smstdtc smendtc $20;
+    length studyid $20 domain $2 usubjid $40 mids midtype_src $40 smstdtc smendtc $40;
     set
         mh(where=(mhevdtyp = 'DIAGNOSIS' and not missing(mids))
            in=in_mh
-           keep=studyid usubjid mids mhevdtyp mhstdtc mhendtc)
+           keep=studyid usubjid epoch mids mhevdtyp mhstdtc mhendtc)
         ce(where=(cecat = 'HYPOGLYCEMIC EVENT' and not missing(mids))
            in=in_ce
-           keep=studyid usubjid mids cecat cestdtc ceendtc)
+           keep=studyid usubjid epoch mids cecat cestdtc ceendtc)
     ;
     domain = 'SM';
     if in_mh then do;
@@ -259,7 +261,7 @@ data sm_raw;
         smstdtc = strip(cestdtc);
         smendtc = strip(ceendtc);
     end;
-    keep studyid domain usubjid mids midtype_src smstdtc smendtc;
+    keep studyid domain usubjid mids midtype_src smstdtc smendtc epoch;
 run;
 
 /* 2. 与 TM 校验 MIDSTYPE 合法性 + 关联 DM.RFSTDTC 计算研究日 */
@@ -267,7 +269,7 @@ proc sql;
     create table sm_joined as
     select a.studyid, a.domain, a.usubjid, a.mids,
            b.midstype, b.tmrpt,
-           a.smstdtc, a.smendtc,
+           a.smstdtc, a.smendtc, a.epoch,
            d.rfstdtc
     from sm_raw as a
     left join tm as b
@@ -279,7 +281,7 @@ quit;
 
 /* 3. 按时间先后分配 SMSEQ，并严格处理部分日期研究日 */
 data sm_final;
-    retain studyid domain usubjid smseq mids midstype smstdtc smendtc smstdy smendy;
+    retain studyid domain usubjid smseq mids midstype epoch smstdtc smendtc smstdy smendy;
     set sm_joined;
     by studyid usubjid;
     call missing(smstdy, smendy); /* 防止 retain 列在部分日期/空结束日期行上继承上一行研究日 */
@@ -292,15 +294,15 @@ data sm_final;
     smseq + 1;
 
     /* 计算 SMSTDY / SMENDY：仅当起止日期与 RFSTDTC 均为完整 YYYY-MM-DD（长度>=10）时计算，无第 0 天 */
-    if lengthn(strip(smstdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _sdt = input(substr(smstdtc, 1, 10), yymmdd10.);
-        _rfd = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if index(strip(smstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(smstdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _sdt = input(substr(strip(smstdtc), 1, 10), ?? yymmdd10.);
+        _rfd = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_sdt) and not missing(_rfd) then
             smstdy = _sdt - _rfd + (_sdt >= _rfd);
     end;
-    if lengthn(strip(smendtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _edt = input(substr(smendtc, 1, 10), yymmdd10.);
-        _rfd = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if index(strip(smendtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(smendtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _edt = input(substr(strip(smendtc), 1, 10), ?? yymmdd10.);
+        _rfd = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_edt) and not missing(_rfd) then
             smendy = _edt - _rfd + (_edt >= _rfd);
     end;
@@ -321,7 +323,7 @@ data sm_final;
         smstdy   = "Study Day of Start of Milestone"
         smendy   = "Study Day of End of Milestone"
     ;
-    keep studyid domain usubjid smseq mids midstype smstdtc smendtc smstdy smendy;
+    keep studyid domain usubjid smseq mids midstype epoch smstdtc smendtc smstdy smendy;
 run;
 ```
 
@@ -360,11 +362,11 @@ run;
 | 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 | --- | --- | --- |
 | `SD1248` / `SD1249`（`MIDSTYPE` 不在 `TM` 中 / 缺 `TM`） | `SM` 与 `TM` 未配套提交或取值不一致 | **真错，必改**。补交 `TM` 或修正 `MIDSTYPE` 精确匹配。 |
-| `SD0083`（`USUBJID` 不在 `DM` 中） | 受试者不在 `DM` | **真错，必改**。核查受试者集合一致性。 |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | 受试者不在 `DM` | **真错，必改**。核查受试者集合一致性。 |
 | `SD0061` / `SD1090`（`MIDS` 在受试者内重复） | 违反官方 Key `STUDYID, USUBJID, MIDS` | **真错，必改**。可重复类型须加递增序号区分。 |
 | `SD1049` / `SD1050`（`SMSTDTC`/`SMENDTC` 为空或非 ISO 8601） | 漏填 `SMSTDTC` 或小时缺前导零（如 `T8:48`） | `SMSTDTC` 缺失或格式非法：**真错，必改**；`SMENDTC` 因未结束/Finding 无结束时间为空：**合法**，在 cSDRG 注明 *"SMENDTC is null for diagnosis findings and events without a recorded end date."* |
 | `SD1214` / `SD1215`（部分日期存在 `SMSTDY`/`SMENDY` 或缺失预期） | 部分日期误算研究日，或完整日期漏算研究日 | **真错，必改**。严格按 Assumption 3b/3d 执行。 |
-| `SD0063` / `DD0001`（变量顺序/Label 不符） | 与 IG 3.4 10 列物理顺序或官方 Label 不一致 | **真错，必改**。对照本文第 3 节逐字修正。 |
+| 变量元数据检查点（变量顺序/Label 与 IG 3.4 / Define-XML 不符；具体规则号以目标 P21 规则库为准） | 与 IG 3.4 10 列物理顺序或官方 Label 不一致 | **真错，必改**。对照本文第 3 节逐字修正。 |
 
 ---
 
@@ -419,8 +421,8 @@ run;
 > [!question]- 题 7：伴随 `SM` 升级到 SDTMIG v3.4 时，配套的 `TM` 域哪一个变量的 Role 发生了变化？
 > **`TM.TMDEF`** 的 Role 从旧版的 `Rule` 改为了 **`Variable Qualifier`**（Variable Qualified 为 `MIDSTYPE`），详见 Appendix E p.458。
 
-> [!question]- 题 8：官方 Example 1 的 `sm.xpt` 和 `ce.xpt`（PDF p.85–86）中暗藏了哪些原文排版笔误？
-> ① 文字把 `SMSTDY` 误写为 `SMDY`；② `2013-09-24T8:48` 小时缺前导零（应为 `T08:48`）；③ `ce.xpt` Row 1 `CEENDTC` 印成 `2013-09-01T2:30`（缺前导零且早于开始时间）；④ `ce.xpt` 两行的 `CESEQ` 均印为 `1`（应为 `1` 和 `2`）。
+> [!question]- 题 8：官方 Example 1 的 `sm.xpt` 和 `ce.xpt`（PDF p.85–86）中暗藏了哪些原文排版和研究日计算问题？
+> ① 文字把 `SMSTDY` 误写为 `SMDY`；② `2013-09-24T8:48` 小时缺前导零（应为 `T08:48`）；③ `ce.xpt` Row 1 `CEENDTC` 印成 `2013-09-01T2:30`（缺前导零且早于开始时间）；④ `ce.xpt` 两行的 `CESEQ` 均印为 `1`（应为 `1` 和 `2`）。 ⑤ 按两名受试者各自的 `MHDY=1` 复算，SM 第 2、4 行分别为 27 和 −1179。
 
 ---
 

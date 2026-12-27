@@ -174,7 +174,7 @@ TR 属于 **Findings（发现类）** 域，承载对 TU 已识别肿瘤/病灶/
 - **Example 3（RECIST 1.1 独立评审 BICR，PDF p.356–358）**：
   - 展示 `TRNAM = ACE IMAGING`、`TREVAL = INDEPENDENT ASSESSOR`、`TREVALID = RADIOLOGIST 1`；
   - 展示第 6 周新病灶 `R1-NEW01` 处于 **`EQUIVOCAL`（可疑）**，第 12 周仍 `EQUIVOCAL`，但新出现 `R1-NEW02` 为 **`UNEQUIVOCAL`（明确）**。
-  - *(注：PDF p.357 Row 15 `PCBSD` 原文误印 `-50 %` vs `TRSTRESN = -60`，实为 `-50`；Row 25 `LNSTATE` 原文漏印连字符 `NONPATHOLOGICAL`，正式 CT 为 `NON-PATHOLOGICAL`。)*
+  - *(注：PDF p.357 Row 15 `PCBSD` 原文误印 `-50 %` vs `TRSTRESC = -60`，同一行 `TRSTRESN = -50`，与 `TRORRES` 一致；Row 25 `LNSTATE` 原文漏印连字符 `NONPATHOLOGICAL`，正式 CT 为 `NON-PATHOLOGICAL`。)*
 
 ---
 
@@ -194,14 +194,18 @@ TR 属于 **Findings（发现类）** 域，承载对 TU 已识别肿瘤/病灶/
 
 ### 6.2 SAS 核心单位换算与 `TOO SMALL TO MEASURE` 处理骨架
 
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`、`%ig_time` 和 `%ig_pre`。输入按研究和受试者合入 DM.RFSTDTC 和 RFXSTDTC。使用 `tr_final`，输入含病灶链接、评估者及评估者编号，TRSEQ 事先固定。
+
 ```sas
 /* 目的：处理定量单位换算（cm -> mm）、TSTM 例外及定性状态标准化 */
 data work.tr_map;
     length STUDYID $20 DOMAIN $2 USUBJID $40 TRGRPID TRLNKGRP TRLNKID $40
            TRTESTCD $8 TRTEST $40 TRORRES TRSTRESC $200 TRORRESU TRSTRESU $20
-           TRSTAT $8 TRREASND $200 TRMETHOD TREVAL $40 TRLOBXFL $1 TRDTC $20;
+           TRSTAT $8 TRREASND $200 TRMETHOD TREVAL $40 TRLOBXFL $1 TRDTC $40;
     set raw_tr;
-    STUDYID = "ABC-001";
+    %calc_sdtm_dy(dtc=trdtc,outdy=trdy)
+    drop rfstdtc;
+    /* 输入表须含 STUDYID，保留源研究编号。 */
     DOMAIN  = "TR";
 
     if upcase(strip(trtestcd)) in ("DIAMETER", "LDIAM", "LPERP") then do;
@@ -238,6 +242,27 @@ data work.tr_map;
     /* 状态与结果互斥防御 */
     if upcase(trstat) = "NOT DONE" then call missing(trorres, trorresu, trstresc, trstresn, trstresu);
 run;
+
+/* 时间顺序按可比较的时间戳判定。同刻先按方案确定优先级，
+   本例用已固定的序号处理并列。并列处理规则应写入元数据。 */
+data _tr_cand;
+    length trlobxfl $1;
+    set work.tr_map;
+    call missing(trlobxfl);
+    %ig_pre(trdtc,trstresc,_pre)
+run;
+proc sort data=_tr_cand;
+    by studyid usubjid trlnkid trtestcd treval trevalid _pre _obs_dt trseq;
+run;
+data work.tr_final;
+    set _tr_cand;
+    by studyid usubjid trlnkid trtestcd treval trevalid _pre;
+    if _pre=1 and last._pre then trlobxfl='Y';
+    drop _pre _obs_dt rfxstdtc;
+run;
+proc sort data=work.tr_final;
+    by studyid usubjid trseq;
+run;
 ```
 
 ---
@@ -257,7 +282,8 @@ TU（1 个病灶身份）  ── TULNKID = TRLNKID ──▶  TR（每次访视
 | ABC | `TR` | | `TRLNKGRP` | | `MANY` | `2` |
 | ABC | `RS` | | `RSLNKGRP` | | `ONE` | `2` |
 
-> [!note] 若同一时点 RS 含多条评估项（如 `TRGRESP`、`NTRGRESP`、`OVRLRESP`）共用 `RSLNKGRP`，`RELREC` 中 `TR` 与 `RS` 的 `RELTYPE` 也可均为 `MANY` 或仅在 `OVRLRESP` 挂接 `RSLNKGRP`（全研究统一，并在 cSDRG 声明）。
+> [!note] 若同一时点 RS 含多条评估项（如 `TRGRESP`、`NTRGRESP`、`OVRLRESP`）共用 `RSLNKGRP`，`RELREC` 中 `TR` 与 `RS` 的 `RELTYPE` 也可均为 `MANY` 或仅在 `OVRLRESP` 挂接 `RSLNKGRP`（全研究统一，并在 cSDRG 声明）。  
+> **联表验收提醒**：上表 `ABC-001-001` 的 `A2` 有 3 条**研究者** `TR` 记录，与 `RS` 中研究者评估的 `A2`（1 行）直连得到 **3 对**（满足 `MANY` ↔ `ONE`）；独立评审（BICR）须拥有独立的测量来源与组号（如 `A2_BICR`），切勿与研究者共用 `A2` 造成 `3×2=6` 对错配。
 
 ---
 

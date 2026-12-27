@@ -142,7 +142,7 @@ IG 给出的五大典型程序类别（Assumption 1a–e）：
 | 19 | `PRDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 剂型。 |
 | 20 | `PRDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | **v3.4 变更为 `Record Qualifier`**（原 `Variable Qualifier`）。 |
 | 21 | `PRDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | CRF | **v3.4 变更为 `Record Qualifier`**（原 `Variable Qualifier`）。 |
-| 22 | `PRROUTE` | Route of Administration | Char | `(ROUTE)` | Variable Qualifier | Perm | CRF | 给药途径。*注：v3.4 Final PDF p.125 原表仍为 `Variable Qualifier`*。 |
+| 22 | `PRROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 给药途径。*注：PDF p.125 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
 | 23 | `PRLOC` | Location of Procedure | Char | `(LOC)` | Record Qualifier | Perm | CRF | 操作的解剖部位（如 `BREAST`、`PROSTATE`、`BONE`）。 |
 | 24 | `PRLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 偏侧性（如 `LEFT`、`RIGHT`）。 |
 | 25 | `PRDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF | 方向性（如 `ANTERIOR`、`LOWER`）。 |
@@ -292,7 +292,7 @@ v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in exam
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | Dataset=`PR`、Label=`Procedures`、Class=`INTERVENTIONS`、Keys=`STUDYID, USUBJID, PRTRT, PRSTDTC`、Repeating=`Yes`。 |
-| **`Variables`** | 严格按 45 列官方物理顺序排列；**确认包含 `PRSTDTC`（唯一 Exp）**；**`PRDOSFRQ`/`PRDOSRGM` Role = `Record Qualifier`**；`PRROUTE` 按 v3.4 Final PDF 标为 `Variable Qualifier`（跑锁定 P21 核实）；**`PRDECOD` 绑定 `(PROCEDUR)` 或配置外部词典**。 |
+| **`Variables`** | 严格按 45 列官方物理顺序排列；**确认包含 `PRSTDTC`（唯一 Exp）**；**`PRDOSFRQ`/`PRDOSRGM`/`PRROUTE` Role 均为 `Record Qualifier`**（`PRROUTE` 已按 SDTMIG v3.4 官方勘误由原表 `Variable Qualifier` 更正，仍建议跑锁定 P21 核实）；**`PRDECOD` 绑定 `(PROCEDUR)` 或配置外部词典**。 |
 | **`Methods`** | 写明 **PR vs AG/MH/AE/Findings `--METHOD` 分域规则**、**`PRTRT` 大小写策略**（全大写或长文本混合）、**`PRINDC` vs `SUPPPR.PRREAS` 分工**、放疗总剂量 vs 分次剂量口径、`PRSTDY`/`PRENDY` 计算、`PRLNKID` 生成逻辑。 |
 | **`CodeLists`** | 绑定 **`(PROCEDUR)`**、`(NY)`、`(UNIT)`、`(FRM)`、`(FREQ)`、`(ROUTE)`、`(LOC)`、`(LAT)`、`(DIR)`、`(PORTOT)`、`(EPOCH)`、`(STENRF)`。 |
 
@@ -305,7 +305,7 @@ data pr_prep;
            PRCAT PRSCAT $60 PRPRESP PROCCUR $1 PRINDC $200
            PRDOSTXT $40 PRDOSU $40 PRDOSFRM $60 PRDOSFRQ $40 PRDOSRGM $200
            PRROUTE PRLOC $60 PRLAT PRDIR PRPORTOT $40
-           PRSTDTC PRENDTC $20 PRLNKID $40;
+           PRSTDTC PRENDTC $40 PRLNKID $40;
     set raw_pr;
 
     DOMAIN = 'PR';
@@ -316,14 +316,14 @@ data pr_prep;
     if PRPRESP ne 'Y' then call missing(PROCCUR);
 
     /* 研究日计算（无第 0 天；部分日期不计算） */
-    if lengthn(strip(RFSTDTC)) >= 10 then do;
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
-        if lengthn(strip(PRSTDTC)) >= 10 and not missing(_rfdt) then do;
-            _st = input(substr(PRSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
+        if index(strip(PRSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PRSTDTC)) and not missing(_rfdt) then do;
+            _st = input(substr(strip(PRSTDTC), 1, 10), ?? yymmdd10.);
             if not missing(_st) then PRSTDY = _st - _rfdt + (_st >= _rfdt);
         end;
-        if lengthn(strip(PRENDTC)) >= 10 and not missing(_rfdt) then do;
-            _en = input(substr(PRENDTC, 1, 10), ?? yymmdd10.);
+        if index(strip(PRENDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PRENDTC)) and not missing(_rfdt) then do;
+            _en = input(substr(strip(PRENDTC), 1, 10), ?? yymmdd10.);
             if not missing(_en) then PRENDY = _en - _rfdt + (_en >= _rfdt);
         end;
     end;
@@ -376,14 +376,14 @@ run;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0002` / `SD1001`（缺少 Req `PRTRT` 或 Exp `PRSTDTC`） | 必填为空或未建 `PRSTDTC` 列 | **真错，必改**。 |
-| `CT2001` / `SD0059`（`PRDECOD` 不在 `(PROCEDUR)` 中） | 改用外部词典但未在 Define 正确挂接 `ExternalCodeList` | 若用 `(PROCEDUR)` 拼错：**真错，必改**。若用外部词典：在 Define-XML 声明词典名与版本，并在 cSDRG 说明。 |
-| `SD0063` / `DD0001`（`PRDOSFRQ`/`PRDOSRGM` Role 不符） | 误标 `Variable Qualifier` | **真错，必改**。v3.4 为 **`Record Qualifier`**。 |
-| `SD0003`（`PRENDTC` 早于 `PRSTDTC`） | 录入错误 | **真错，必改**。 |
-| `SD1120`（`PRDOSE` 与 `PRDOSTXT` 同时非空） | 互斥冲突 | **真错，必改**。 |
-| `SD1204`（`PRTRT` 大小写不一致提醒） | 长文本保留混合大小写 | 若刻意按 §4.2.4 保留原始长文本大小写：**可解释提示**，在 cSDRG 注明依据 Section 4.2.4。 |
+| 缺少 Req `PRTRT` 或 Exp `PRSTDTC` | 必填为空或未建 `PRSTDTC` 列 | **真错，必改**。 |
+| `CT2002`（可扩展码表术语检查：`PRDECOD` 不在 `(PROCEDUR)` 中；具体规则号与级别以目标 P21 规则库为准） | 改用外部词典但未在 Define 正确挂接 `ExternalCodeList` | 若用 `(PROCEDUR)` 拼错：**真错，必改**。若用外部词典：在 Define-XML 声明词典名与版本，并在 cSDRG 说明。 |
+| 变量元数据检查点（`PRDOSFRQ`/`PRDOSRGM` Role 与 IG 3.4 不符；具体规则号以目标 P21 规则库为准） | 误标 `Variable Qualifier` | **真错，必改**。v3.4 为 **`Record Qualifier`**。 |
+| `PRENDTC` 早于 `PRSTDTC` | 录入错误 | **真错，必改**。 |
+| `PRDOSE` 与 `PRDOSTXT` 同时非空 | 互斥冲突 | **真错，必改**。 |
+| `PRTRT` 大小写不一致提醒 | 长文本保留混合大小写 | 若刻意按 §4.2.4 保留原始长文本大小写：**可解释提示**，在 cSDRG 注明依据 Section 4.2.4。 |
 
 ---
 
@@ -395,7 +395,7 @@ run;
 | **`PRDECOD` 代码表绑定** | 仅标 `*` / 外部词典 | **新增绑定 `(PROCEDUR)` 代码表**（Appendix E 6.1.5） | Define-XML 绑 `(PROCEDUR)`，或声明外部词典 |
 | **`PRSEQ` CDISC Notes** | 旧版排序表述 | 更新为“确保域内受试者记录唯一，**可为任意有效数字**” | 更新 Spec 注释 |
 | **`PRDOSFRQ` / `PRDOSRGM` Role** | `Variable Qualifier` | **`Record Qualifier`**（Appendix E 6.1） | 更新 Variables Spec 与 Define-XML |
-| **`PRROUTE` Role** | `Variable Qualifier` | **v3.4 Final PDF（p.125）仍为 `Variable Qualifier`** | 默认按 Final 原表，若锁定含勘误规则库则核对 P21 |
+| **`PRROUTE` Role** | `Variable Qualifier` | **已按 SDTMIG v3.4 官方勘误由原表 `Variable Qualifier` 更正为 `Record Qualifier`** | 同步 Spec/Define-XML 为 `Record Qualifier`（跑锁定 P21 核实） |
 | **`PRTRT` 混合大小写说明** | 说明较简略 | Examples 1 & 3 补充说明长文本混合大小写依据（§4.2.4） | 统一项目大小写策略并在 cSDRG 说明 |
 | **ISO 8601 格式描述** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Spec Format 列 |
 | **通用勘误** | §4.5.3.2 Ex3 `supppr.xpt` `IDVARVAL` 印错 | 已修正（Appendix E p.454） | 无影响，按正确 `PRSEQ=4` 关联 |

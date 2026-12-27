@@ -1,25 +1,25 @@
 ﻿Order,Dataset,Variable Name,Variable Label,Type,Length_Suggest,Controlled Terms / Codelist / Format,Role,Core,Origin,Scope,CDISC Notes / Spec Reference
 1,DM,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,研究唯一编号；全库所有域取值必须完全一致。
 2,DM,DOMAIN,Domain Abbreviation,Char,2,DM,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""DM""。"
-3,DM,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号。常用 STUDYID-SITEID-SUBJID 拼接；所有域必须用同一值。
+3,DM,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,同一产品相关试验中不同人不得共用编号；已知同一受试者参加多项试验时必须沿用同一 USUBJID（§4.2.3 例：由 ACME01 进入 ACME14 仍沿用 ACME01-05-001，不得仅因不同试验 SUBJID 相同就推定同人）。首次分配常用 STUDYID-SITEID-SUBJID 拼接，所有域必须使用同一值。
 4,DM,SUBJID,Subject Identifier for the Study,Char,20,,Topic,Req,CRF,Standard,研究内唯一受试者编号（通常即 CRF 编号）。必须存字符型以保留前导零。
-5,DM,RFSTDTC,Subject Reference Start Date/Time,Char,20,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,受试者参考起始日期时间，用于计算全库 --DY。通常为首次研究治疗暴露时间；何时可空或替代定义见 Assumption 9 & 10a。
-6,DM,RFENDTC,Subject Reference End Date/Time,Char,20,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,受试者参考结束日期时间。通常为判定结束试验的时间（常等于末次暴露时间）。所有随机化受试者必填；筛败或未分组者为空。
-7,DM,RFXSTDTC,Date/Time of First Study Treatment,Char,20,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,首次接受任何方案规定治疗/疗法的日期时间，固定等于最早的 EXSTDTC（不可自定义）。见 Assumption 10b。
-8,DM,RFXENDTC,Date/Time of Last Study Treatment,Char,20,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,末次接受任何方案规定治疗/疗法的日期时间，固定等于最晚的 EXENDTC（若 EXENDTC 未收集或缺失，则回退取最晚的 EXSTDTC）。
-9,DM,RFCSTDTC,Date/Time of First Challenge Agent Admin,Char,20,ISO 8601 datetime or interval,Record Qualifier,Perm,Derived,Standard,v3.4 新增。仅当方案规定使用激发剂（Challenge Agent）诱发病情时使用；固定等于激发剂记录中最早的 AGSTDTC。见 Assumption 10c。
-10,DM,RFCENDTC,Date/Time of Last Challenge Agent Admin,Char,20,ISO 8601 datetime or interval,Record Qualifier,Perm,Derived,Standard,v3.4 新增。仅当方案规定使用激发剂时使用；固定等于激发剂记录中最晚的 AGENDTC（若缺失则取最晚的 AGSTDTC）。
-11,DM,RFICDTC,Date/Time of Informed Consent,Char,20,ISO 8601 datetime or interval,Record Qualifier,Exp,CRF / Derived,Standard,知情同意日期时间。若 DS 记录了知情同意里程碑，必须与其一致；多次签署取首次。仅在未收集知情日期的研究中才为空。见 Assumption 10d。
-12,DM,RFPENDTC,Date/Time of End of Participation,Char,20,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,按方案结束试验参与或随访的日期时间，应对应最后已知接触日期；期中提交取锁库时该受试者任意记录的最晚日期。见 Assumption 10d。
-13,DM,DTHDTC,Date/Time of Death,Char,20,ISO 8601 datetime or interval,Record Qualifier,Exp,CRF / Derived,Standard,死亡受试者的死亡日期时间（临床试验数据库捕获值）；未死亡者为空。
+5,DM,RFSTDTC,Subject Reference Start Date/Time,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,受试者参考起始日期时间，用于计算全库 --DY。通常为首次研究治疗暴露时间；何时可空或替代定义见 Assumption 9 & 10a。
+6,DM,RFENDTC,Subject Reference End Date/Time,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,受试者参考结束日期时间。通常为判定结束试验的时间（常等于末次暴露时间）。所有随机化受试者必填；筛败或未分组者为空。
+7,DM,RFXSTDTC,Date/Time of First Study Treatment,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,首次接受任何方案规定治疗/疗法的日期时间，固定等于最早的 EXSTDTC（不可自定义）。见 Assumption 10b。
+8,DM,RFXENDTC,Date/Time of Last Study Treatment,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,末次接受任何方案规定治疗/疗法的日期时间，固定等于最晚的 EXENDTC（若 EXENDTC 未收集或缺失，则回退取最晚的 EXSTDTC）。
+9,DM,RFCSTDTC,Date/Time of First Challenge Agent Admin,Char,40,ISO 8601 datetime or interval,Record Qualifier,Perm,Derived,Standard,v3.4 新增。仅当方案规定使用激发剂（Challenge Agent）诱发病情时使用；固定等于激发剂记录中最早的 AGSTDTC。见 Assumption 10c。
+10,DM,RFCENDTC,Date/Time of Last Challenge Agent Admin,Char,40,ISO 8601 datetime or interval,Record Qualifier,Perm,Derived,Standard,v3.4 新增。仅当方案规定使用激发剂时使用；固定等于激发剂记录中最晚的 AGENDTC（若缺失则取最晚的 AGSTDTC）。
+11,DM,RFICDTC,Date/Time of Informed Consent,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,CRF / Derived,Standard,知情同意日期时间。若 DS 记录了知情同意里程碑，必须与其一致；多次签署取首次。仅在未收集知情日期的研究中才为空。见 Assumption 10d。
+12,DM,RFPENDTC,Date/Time of End of Participation,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,按方案结束试验参与或随访的日期时间，应对应最后已知接触日期；期中提交取锁库时该受试者任意记录的最晚日期。见 Assumption 10d。
+13,DM,DTHDTC,Date/Time of Death,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,CRF / Derived,Standard,死亡受试者的死亡日期时间（临床试验数据库捕获值）；未死亡者为空。
 14,DM,DTHFL,Subject Death Flag,Char,1,(NY),Record Qualifier,Exp,Derived / CRF,Standard,"死亡标志。仅允许 ""Y"" 或空值（严禁填 ""N""）。即使死亡日期未知，只要确认死亡也必须填 ""Y""。"
 15,DM,SITEID,Study Site Identifier,Char,20,*,Record Qualifier,Req,CRF,Standard,研究内中心唯一编号。单中心研究也必须赋值；见 Assumption 1。
 16,DM,INVID,Investigator Identifier,Char,20,,Record Qualifier,Perm,CRF,Standard,研究者编号。可与 SITEID 并用；若 SITEID 与 INVID 等价则无需使用。
 17,DM,INVNAM,Investigator Name,Char,100,,Synonym Qualifier,Perm,CRF,Standard,该中心的主要研究者姓名。
-18,DM,BRTHDTC,Date/Time of Birth,Char,20,ISO 8601 datetime or interval,Record Qualifier,Perm,CRF,Standard,受试者出生日期时间。涉及隐私合规，按当地法规决定是否收集/提交；见 Assumption 3。
+18,DM,BRTHDTC,Date/Time of Birth,Char,40,ISO 8601 datetime or interval,Record Qualifier,Perm,CRF,Standard,受试者出生日期时间。涉及隐私合规，按当地法规决定是否收集/提交；见 Assumption 3。
 19,DM,AGE,Age,Num,8,,Record Qualifier,Exp,CRF / Derived,Standard,以 AGEU 表示的年龄（数值型）。可由 RFSTDTC 与 BRTHDTC 推算，也可取 CRF 直接收集值；因隐私限制 BRTHDTC 未必存在。
 20,DM,AGEU,Age Units,Char,10,(AGEU),Variable Qualifier,Exp,CRF / Derived,Standard,与 AGE 配对的年龄单位（YEARS/MONTHS/WEEKS/DAYS/HOURS）。AGE 有值时必有值；AGE 为空时必须为空。
-21,DM,SEX,Sex,Char,16,(SEX),Record Qualifier,Req,CRF,Standard,受试者性别（F/M/U/UNDIFFERENTIATED）。封闭代码表，不可自造。
+21,DM,SEX,Sex,Char,16,(SEX),Record Qualifier,Req,CRF,Standard,受试者性别。历史 CT 取 F/M/U/UNDIFFERENTIATED，2026-09-25 版将最后一项改为 INTERSEX，按项目锁定版本选择。封闭代码表，不可自造。
 22,DM,RACE,Race,Char,60,(RACE),Record Qualifier,Exp,CRF,Standard,受试者种族。参考 FDA 2016 指南；多选/其他/未知及细分种族详见 Assumption 6 / 6a（MULTIPLE/OTHER 详情存 SUPPDM）。
 23,DM,ETHNIC,Ethnicity,Char,30,(ETHNIC),Record Qualifier,Perm,CRF,Standard,受试者族裔。参考 FDA 2016 指南；封闭代码表（与 RACE 独立）。
 24,DM,ARMCD,Planned Arm Code,Char,20,*,Record Qualifier,Exp,Derived / Assigned,Standard,计划试验臂代码，最长 20 字符（不受 TESTCD 字符规则限制）。未分组时为空且 ARMNRS 必填。除多阶段截短例外外，必须是 TA.ARMCD 中的值。
@@ -29,7 +29,7 @@
 28,DM,ARMNRS,Reason Arm and/or Actual Arm is Null,Char,40,(ARMNULRS),Record Qualifier,Exp,Derived / Assigned,Standard,解释 ARM/ARMCD 和/或 ACTARM/ACTARMCD 为空的编码原因。两者均空时同一原因同时解释两者；两者均非空时必须为空。见 Assumption 4a。
 29,DM,ACTARMUD,Description of Unplanned Actual Arm,Char,200,,Record Qualifier,Exp,Derived / Assigned,Standard,"当受试者实际接受的治疗不属于任何计划试验臂（即 ARMNRS = ""UNPLANNED TREATMENT""）时，填写实际治疗的自由文本描述。"
 30,DM,COUNTRY,Country,Char,3,,Record Qualifier,Req,CRF / Assigned,Standard,研究中心所在国家/地区（非受试者国籍）。v3.4 规范表 CT 列已清空，CDISC Notes 规定：通常用 ISO 3166-1 Alpha-3；若监管机构另有要求（如 FDA），遵循监管要求。
-31,DM,DMDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,人口学资料收集日期时间（DM 中唯二的 Timing 变量之一）。
+31,DM,DMDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,人口学资料收集日期时间（DM 中唯二的 Timing 变量之一）。
 32,DM,DMDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,收集日对应的整数研究日（基于 DMDTC 与 RFSTDTC 计算，无第 0 天）。
 30.1,DM,DMXFN,External File Name,Char,200,,Record Qualifier,Perm,Assigned / CRF,Additional (Assumption 8),允许追加变量（借自 Findings 类 --XFN），指向外部文件（如患者叙述）。插入位置：COUNTRY 之后、VISITNUM/DMDTC 之前。
 30.2,DM,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / CRF,Additional (Assumption 8),允许追加变量：人口学采集所属访视编号。插入位置：Record Qualifier 区（COUNTRY/DMXFN）之后、VISIT/DMDTC 之前。

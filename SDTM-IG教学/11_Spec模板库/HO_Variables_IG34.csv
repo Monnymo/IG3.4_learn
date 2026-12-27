@@ -16,9 +16,9 @@
 15,HO,HOREASND,Reason Healthcare Encounter Not Done,Char,200,,Record Qualifier,Perm,CRF,Standard,"HOSTAT = ""NOT DONE"" 时记录未收集原因。"
 16,HO,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,接触开始时所在元素在试验臂内的计划顺序号。
 17,HO,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"接触开始日期时间所属试验阶段（按 HOSTDTC 判断，取值来自 TA.EPOCH 与 C99079）。例：""SCREENING""、""TREATMENT""、""FOLLOW-UP""。"
-18,HO,HODTC,Date/Time of Event Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,医疗接触信息的收集日期时间（ISO 8601），不同于入院日期 HOSTDTC。
-19,HO,HOSTDTC,Start Date/Time of Healthcare Encounter,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,医疗接触开始日期时间（如入院日期/时间，ISO 8601）。HO 中唯一 Core=Exp 的变量。
-20,HO,HOENDTC,End Date/Time of Healthcare Encounter,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,医疗接触结束日期时间（如出院日期/时间，ISO 8601）；持续中可空。
+18,HO,HODTC,Date/Time of Event Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,医疗接触信息的收集日期时间（ISO 8601），不同于入院日期 HOSTDTC。
+19,HO,HOSTDTC,Start Date/Time of Healthcare Encounter,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,医疗接触开始日期时间（如入院日期/时间，ISO 8601）。HO 中唯一 Core=Exp 的变量。
+20,HO,HOENDTC,End Date/Time of Healthcare Encounter,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,医疗接触结束日期时间（如出院日期/时间，ISO 8601）；持续中可空。
 21,HO,HODY,Study Day of Event Collection,Num,8,,Timing,Perm,Derived,Standard,收集日相对 DM.RFSTDTC 的整数研究日，无第 0 天。
 22,HO,HOSTDY,Study Day of Start of Encounter,Num,8,,Timing,Perm,Derived,Standard,接触开始日相对 DM.RFSTDTC 的整数研究日，无第 0 天。
 23,HO,HOENDY,Study Day of End of Healthcare Encounter,Num,8,,Timing,Perm,Derived,Standard,接触结束日相对 DM.RFSTDTC 的整数研究日，无第 0 天。
@@ -27,4 +27,4 @@
 26,HO,HOSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"HOSTRTPT 指向的参考时间点描述或 ISO 8601 日期时间。例：""2003-12-15""、""VISIT 1""。"
 27,HO,HOENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF,Standard,"结束相对 HOENTPT 参考时间点的位置（如 ""ONGOING""、""BEFORE""；禁填 ""DURING""/""DURING/AFTER""）。"
 28,HO,HOENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"HOENRTPT 指向的参考时间点描述或 ISO 8601 日期时间。例：""END OF STUDY""、""VISIT 2""。"
-28.1,HO,HOMODIFY,Modified Reported Term,Char,200,,Synonym Qualifier,Perm,Derived / Assigned,Additional (Notes / Assumption 5),可选追加 Events 类限定词：HODECOD 的 CDISC Notes 中引用了该变量；若允许修改 HOTERM 以便编码可追加，置于 HOTERM 与 HODECOD 之间。
+8.1,HO,HOMODIFY,Modified Reported Term,Char,200,,Synonym Qualifier,Perm,Derived / Assigned,Additional (Notes / Assumption 5),可选追加 Events 类限定词：HODECOD 的 CDISC Notes 中引用了该变量；若允许修改 HOTERM 以便编码可追加，置于 HOTERM 与 HODECOD 之间。

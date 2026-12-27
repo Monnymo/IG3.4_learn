@@ -22,5 +22,5 @@
 20,SC,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,v3.4 新增。基于 DM.RFSTDTC 的计划访视研究日（计划外访视留空）。
 21,SC,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,所属 Element 在受试者试验臂内的计划顺序号。
 22,SC,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估/收集开始日期所属的试验阶段（C99079；须与 TA/SE 匹配）。
-23,SC,SCDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,受试者特征收集日期时间（ISO 8601，v3.4 细化标注）；虽为 Perm，实务强烈建议填写。
+23,SC,SCDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,受试者特征收集日期时间（ISO 8601，v3.4 细化标注）；虽为 Perm，实务强烈建议填写。
 24,SC,SCDY,Study Day of Examination,Num,8,,Timing,Perm,Derived,Standard,收集日相对 DM.RFSTDTC 的研究日（整数，无第 0 天；部分日期不计算）。

@@ -171,7 +171,7 @@ updated: 2026-12-20
 
 ### 2.2 按 FDA 五大标准 `RACE` 分组的常见细分种族 `(RACEC)`
 
-> 下表完整收录了 **SDTMIG v3.4 Examples 4 & 6（第 72–78 页）** 明确列出的全部细分值（标 ★），并补充国际多中心试验中常见的 `(RACEC)` 归类示例。**全量最新条目请以项目锁定的 CDISC `Racec-Ethnicc Codetable` Excel 为准。**
+> 下表完整收录了 **SDTMIG v3.4 Examples 4 & 6（第 70–78 页，例 4 从第 70 页开始，例 6 从第 74 页开始）** 明确列出的全部细分值（标 ★），并补充国际多中心试验中常见的 `(RACEC)` 归类示例。**全量最新条目请以项目锁定的 CDISC `Racec-Ethnicc Codetable` Excel 为准。**
 
 | 对应高阶 `DM.RACE` | 细分 `SUPPDM.QVAL`（`CRACEn`） | 中文释义 | IG 3.4 示例来源 |
 |---|---|---|---|

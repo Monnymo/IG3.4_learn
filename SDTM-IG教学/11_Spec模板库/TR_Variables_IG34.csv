@@ -29,5 +29,5 @@
 28,TR,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 29,TR,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,执行评估所属 Element 在 Arm 中的计划顺序号。（注：IG v3.4 PDF p.351 将本行与 EPOCH 行的 Notes 印反，按变量本义实现。）
 30,TR,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段（如 SCREENING、TREATMENT）。（注：IG v3.4 PDF p.351 与 TAETORD Notes 印反，按变量本义实现。）
-31,TR,TRDTC,Date/Time of Tumor/Lesion Measurement,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,扫描/影像/体检的实际执行日期时间；不是读片日期，也不是访视日期。
+31,TR,TRDTC,Date/Time of Tumor/Lesion Measurement,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,扫描/影像/体检的实际执行日期时间；不是读片日期，也不是访视日期。
 32,TR,TRDY,Study Day of Tumor/Lesion Measurement,Num,8,,Timing,Perm,Derived,Standard,扫描/影像/体检相对 DM.RFSTDTC 的整数研究日（无第 0 天）。

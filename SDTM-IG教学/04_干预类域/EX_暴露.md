@@ -32,7 +32,7 @@ updated: 2026-12-20
 > [!summary] 定位：写 EX Spec 的单点参考手册（无需再翻 IG 3.4）
 > - EX 是**方案规定试验治疗（protocol-specified study treatment）**的“分析版暴露账本”：只记录**实际接受**的治疗、统一使用**方案规定单位**（如 `mg`、`mg/kg`、`mg/m2`）、按**恒定剂量区间**切分（一区间一行）。它是 `DM.RFXSTDTC`/`RFXENDTC` 的**唯一权威来源**。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.3.1（PDF 第 103–107 页）** 及 **§6.1.3.3 联动 Examples（第 111–120 页）**、**Appendix E（第 455 页）** 的全部元数据、**37 个标准变量逐字规范**、**Assumptions 1–6**、**Spec/SAS 实战与 P21/cSDRG 对照**。
-> - **v3.4 核心要点**：① EX **只含实际接受的方案治疗**，故一般不用 `EXMOOD`；② **`EXDOSFRQ`、`EXDOSRGM`** Role 正式变更为 **`Record Qualifier`**（注：**`EXROUTE`** 在 v3.4 Final PDF 规范表 p.104 仍标为 **`Variable Qualifier`**）；③ **漏服/未给药不进 EX**（表现为区间缺口），`EXDOSE = 0` 仅用于 **安慰剂**。
+> - **v3.4 核心要点**：① EX **只含实际接受的方案治疗**，故一般不用 `EXMOOD`；② **`EXDOSFRQ`、`EXDOSRGM`** Role 正式变更为 **`Record Qualifier`**（注：**`EXROUTE`** 在 v3.4 Final PDF 规范表 p.104 原印 `Variable Qualifier`，官方勘误后同为 **`Record Qualifier`**）；③ **漏服/未给药不进 EX**（表现为区间缺口），`EXDOSE = 0` 仅用于 **安慰剂**。
 > - 配套受控术语库：[[CT_干预类_给药途径频次剂型]]（`ROUTE`/`FREQ`/`FRM`/`UNIT` 高频子集/`EXADJ` 参考）｜ 共享基础 CT：[[CT_通用_基础受控术语]]。
 > - Excel 可直接复制粘贴的 Spec 模板：[EX_Variables_IG34.csv](../11_Spec模板库/EX_Variables_IG34.csv)（37 标准变量 + 3 允许追加访视变量）｜ [EX_CM_CodeLists_IG34.csv](../11_Spec模板库/EX_CM_CodeLists_IG34.csv)（UTF-8 with BOM）。
 
@@ -135,7 +135,7 @@ EX（Exposure）属于 **Interventions（干预类）** 域，专门记录受试
 | 16 | `EXDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | **Exp** | Protocol / CRF | 剂型（如 `"TABLET"`、`"LOTION"`）。 |
 | 17 | `EXDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | Protocol / CRF | 给药频次（如 `"Q2H"`、`"QD"`、`"BID"`）。**v3.4 角色由 Variable Qualifier 改为 Record Qualifier**。 |
 | 18 | `EXDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | Protocol / CRF | 计划方案文本（如 `"TWO WEEKS ON, TWO WEEKS OFF"`）。**v3.4 角色改为 Record Qualifier**。 |
-| 19 | `EXROUTE` | Route of Administration | Char | `(ROUTE)` | **Variable Qualifier** | Perm | Protocol / CRF | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。⚠️ **核对勘误**：v3.4 Final PDF p.104 原表明确标为 **`Variable Qualifier`**（旧笔记曾误写为 Record Qualifier）。 |
+| 19 | `EXROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | Protocol / CRF | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：SDTMIG v3.4 原排印版 PDF p.104 印为 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
 | 20 | `EXLOT` | Lot Number | Char | — | Record Qualifier | Perm | CRF / Assigned | 产品批号。 |
 | 21 | `EXLOC` | Location of Dose Administration | Char | `(LOC)` | Record Qualifier | Perm | CRF | 给药部位（如 `"ARM"`、`"LIP"`、`"ABDOMEN"`）。 |
 | 22 | `EXLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 解剖部位侧别（如 `"LEFT"`、`"RIGHT"`）。 |
@@ -221,21 +221,28 @@ CRF 直接按方案单位 `mg` 收集，若建 EC 则完全重复，故**只交 
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | `EX` / `Exposure` / `INTERVENTIONS` / `One record per protocol-specified study treatment, constant-dosing interval, per subject` / Keys: `STUDYID, USUBJID, EXTRT, EXSTDTC`。 |
-| **`Variables`** | 37 列物理顺序对齐 PDF p.104–105；`EXDOSFRQ`/`EXDOSRGM` Role=`Record Qualifier`，**`EXROUTE` Role=`Variable Qualifier`**；Core = Req 5 / Exp 5 / Perm 27；在家用药删 `VISIT*`。 |
+| **`Variables`** | 37 列物理顺序对齐 PDF p.104–105；`EXDOSFRQ`/`EXDOSRGM` Role=`Record Qualifier`，**`EXROUTE` Role=`Record Qualifier`**；Core = Req 5 / Exp 5 / Perm 27；在家用药删 `VISIT*`。 |
 | **`Methods`** | 详细写明 **EC→EX 换算公式**（规格、浓度、体重/BSA 来源与取数窗口）、**漏服过滤规则**、**区间合并/切分键**、**盲态揭盲合并逻辑**、`EXENDTC` 复制规则、`EXSTDY`/`EXENDY` 算法。 |
 | **`CodeLists`** | 绑定 `(UNIT)`、` (FRM)`、`(FREQ)`（⚠️ 注意 `EVERY WEEK`、`EVERY 2/3/4 WEEKS`！`QW`/`QS` 非官方 Submission Value）、`(ROUTE)`、`(EPOCH)`、`(LOC)`/`(LAT)`/`(DIR)`/`(NY)`；声明 `EXADJ` 词表（如项目受控）。 |
 | **`RELREC` / `SUPPEX`** | 如 EC→EX 可追溯，在 `RELREC` 写明 `ONE-ONE` 或 `MANY-ONE` 关系（如 Ex1/Ex2/Ex7）。 |
 
 ### 6.2 EC → EX 聚合与区间切分标准 SAS 模板
 
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`。输入按研究和受试者合入 DM.RFSTDTC。示例行的研究日对应原给药起止日期。后续若合并区间，须用合并后的起止日期重新计算。
+
 ```sas
-/* 1. 仅保留 EC 中实际执行且已发生给药的记录（排除 SCHEDULED 和 ECOCCUR='N'） */
+/* 1. 输入 work.ec_enriched 由 EC 按研究、受试者、ECSEQ 一对一关联揭盲和剂量映射表得到。
+   本例已启用 ECMOOD，且为预指定的每日给药。未启用时须先按来源确认实际给药。
+   _calc_dose 为按方案换算的数值剂量（mg/kg），_true_trt 为揭盲治疗名称，
+   _is_point_dose 为数值 1 或 0。缺失的映射须回查，不能默认给药。 */
 data work.ec_perf;
-    set sdtm.ec;
-    where (missing(ecmood) or ecmood = 'PERFORMED') and ecoccur ne 'N';
-    /* 示例：双盲揭盲后关联随机化药效表（每片 mg 或浓度）计算方案剂量 */
-    length extrt $200 exdosu $40 exdosfrm $60 exroute $60;
-    /* 实际项目需 left join 揭盲表/规格表/VS体重表计算 _exdose */
+    length extrt $200 exdosu $40 exdosfrm $60 exroute $60 exdosfrq $40 exstdtc exendtc $40;
+    set work.ec_enriched;
+    if upcase(ecmood) ne 'PERFORMED' or ecoccur ne 'Y' then delete;
+    if missing(_calc_dose) or missing(_true_trt) or _is_point_dose not in (0,1) then do;
+        put 'ERROR: EC 缺少实际治疗映射。' studyid= usubjid= ecseq=;
+        abort cancel;
+    end;
     exdose   = _calc_dose;     /* 例：ecdose * ecpstrg / wt_kg */
     exdosu   = 'mg/kg';        /* 方案规定单位 */
     exdosfrm = 'SOLUTION';
@@ -243,29 +250,43 @@ data work.ec_perf;
     exdosfrq = ecdosfrq;
     extrt    = _true_trt;      /* 安慰剂置为 'PLACEBO', exdose = 0 */
     exstdtc  = ecstdtc;
-    exendtc  = coalescec(ecendtc, ecstdtc); /* Assumption 4b: 时点给药复制 */
+    /* Assumption 4b：仅在单时点给药且只收一个时间时复制；持续输注结束未知不得造出零时长！ */
+    if _is_point_dose = 1 and missing(ecendtc) then exendtc = ecstdtc;
+    else exendtc = ecendtc;
+    %calc_sdtm_dy(dtc=exstdtc,outdy=exstdy)
+    %calc_sdtm_dy(dtc=exendtc,outdy=exendy)
+    drop rfstdtc;
 run;
 
-/* 2. 恒定剂量区间连续合并（示例：按日期连续且关键属性完全一致） */
+/* 2. 本例只合并同剂量、相同属性且日历日连续的区间。
+   输注时刻、未知终点或重叠期间先单列核查。解决所有待核记录后再作正式汇总。 */
 proc sort data=work.ec_perf;
-    by usubjid extrt exdose exdosu exdosfrm exdosfrq exroute epoch exstdtc exendtc;
+    by studyid usubjid exstdtc ecseq;
 run;
-
-data work.ex_merged;
+data work.ec_grouped work.interval_review;
     set work.ec_perf;
-    by usubjid extrt exdose exdosu exdosfrm exdosfrq exroute epoch;
+    by studyid usubjid;
     retain _grp _prev_end;
-    if lengthn(strip(exstdtc)) >= 10 then _sdt = input(substr(exstdtc, 1, 10), ?? yymmdd10.);
-    else _sdt = .;
-    if lengthn(strip(exendtc)) >= 10 then _edt = input(substr(exendtc, 1, 10), ?? yymmdd10.);
-    else _edt = .;
-    if first.epoch or missing(_sdt) or missing(_prev_end) or (_sdt - _prev_end > 1) then _grp + 1;
-    if first.epoch then _prev_end = _edt;
-    else _prev_end = max(_prev_end, _edt);
+    if first.usubjid then call missing(_grp,_prev_end);
+    /* LAG 队列必须对每一行都执行 */
+    _trt=lag(extrt); _dose=lag(exdose); _u=lag(exdosu); _form=lag(exdosfrm);
+    _freq=lag(exdosfrq); _route=lag(exroute); _ep=lag(epoch);
+    call missing(_sdt,_edt);
+    if prxmatch('/^\d{4}-\d{2}-\d{2}$/',strip(exstdtc)) then _sdt=input(exstdtc,?? yymmdd10.);
+    if prxmatch('/^\d{4}-\d{2}-\d{2}$/',strip(exendtc)) then _edt=input(exendtc,?? yymmdd10.);
+    if n(_sdt,_edt)<2 or _edt<_sdt or (not missing(_prev_end) and _sdt<=_prev_end) then do;
+        output work.interval_review;
+        _prev_end=.;
+    end;
+    else do;
+        if missing(_prev_end) or _sdt ne _prev_end+1 or _trt ne extrt or _dose ne exdose
+           or _u ne exdosu or _form ne exdosfrm or _freq ne exdosfrq or _route ne exroute
+           or _ep ne epoch then _grp+1;
+        _prev_end=_edt;
+        output work.ec_grouped;
+    end;
 run;
-
-/* 3. 衍生 EXSTDY / EXENDY（无第 0 天）与 EXSEQ */
-/* 并核查 EX → DM.RFXSTDTC = min(exstdtc), DM.RFXENDTC = max(coalescec(exendtc, exstdtc)) */
+/* 按 STUDYID、USUBJID、_grp 汇总，保留 ECSEQ 来源映射。小时级方案须改用实际起止时刻与方案允许的间隔。 */
 ```
 
 ---
@@ -287,12 +308,12 @@ run;
 
 ## 8. 常见错误、Pinnacle 21 核查对照与 cSDRG 模板
 
-| 典型 P21 提示方向 / 问题 | 常见触发原因 | 处理与 cSDRG 说明模板 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 处理与 cSDRG 说明模板 |
 |---|---|---|
-| `SD1113`（`DM.RFXSTDTC`/`RFXENDTC` 与 EX 不一致） | EX 漏过滤未给药记录、`EXENDTC` 空未回退 `EXSTDTC`、或部分日期比较出错 | **真错，必改**。按 `DM` 与 `EX` 统一口径重算。 |
-| `SD0085` / `SD0086`（`EXDOSE` 与 `EXDOSTXT` 同时有值 / 无单位） | 数值与文本剂量互斥违背；`EXDOSE` 有值但 `EXDOSU` 为空 | **真错，必改**。互斥填写，`EXDOSE`/`EXDOSTXT` 有值则 `EXDOSU` 必填。 |
-| `CT2001` / `CT2002`（`EXDOSFRQ`/`EXROUTE`/`EXDOSFRM`/`EXDOSU` 不在 CT） | **高频踩雷**：`EXDOSFRQ` 填了 `QW`/`Q2W`/`Q3W`/`Q4W` 或同义词 `QS`（应为 `EVERY WEEK`/`EVERY 2/3/4 WEEKS`）；`EXROUTE` 填了 `IV`/`INHALATION`；`EXDOSU` 写了 `MG`/`ml`/`mcg` | **真错，必改**。对照 [[CT_干预类_给药途径频次剂型]] 与锁定 CT 包修正。 |
-| `SD0090` / `SD0006`（`EXENDTC < EXSTDTC` 或时点 `EXENDTC` 为空） | 录入错误；口服/单次注射未复制 `EXSTDTC` 至 `EXENDTC` | **真错，必改**。核实源数据并严格执行 Assumption 4b。 |
+| 暴露极值一致性检查点（`DM.RFXSTDTC`/`RFXENDTC` 与 EX 不一致；具体规则号以目标 P21 规则库为准） | EX 漏过滤未给药记录、`EXENDTC` 空未回退 `EXSTDTC`、或部分日期比较出错 | **真错，必改**。按 `DM` 与 `EX` 统一口径重算。 |
+| `EXDOSE` 与 `EXDOSTXT` 同时有值 / 无单位 | 数值与文本剂量互斥违背；`EXDOSE` 有值但 `EXDOSU` 为空 | **真错，必改**。互斥填写，`EXDOSE`/`EXDOSTXT` 有值则 `EXDOSU` 必填。 |
+| `CT2002`（可扩展码表术语检查：`EXDOSFRQ`/`EXROUTE`/`EXDOSFRM`/`EXDOSU` 非 CT；具体规则号与级别以目标 P21 规则库为准） | **高频踩雷**：`EXDOSFRQ` 填了 `QW`/`Q2W`/`Q3W`/`Q4W` 或同义词 `QS`（应为 `EVERY WEEK`/`EVERY 2/3/4 WEEKS`）；`EXROUTE` 填了 `IV`/`INHALATION`；`EXDOSU` 写了 `MG`/`ml`/`mcg` | **真错，必改**。对照 [[CT_干预类_给药途径频次剂型]] 与锁定 CT 包修正。 |
+| `EXENDTC < EXSTDTC` 或时点 `EXENDTC` 为空 | 录入错误；口服/单次注射未复制 `EXSTDTC` 至 `EXENDTC` | **真错，必改**。核实源数据并严格执行 Assumption 4b。 |
 | 语义错误：`EXDOSE = 0` 表示漏服 | 把 `EC` 的 0 片漏服直接搬进 `EX` | **真错，必改**。漏服不生成 EX 行；`EXDOSE = 0` 专留安慰剂。 |
 | 语义错误：在家用药加了 `VISITNUM` | 把发药访视当成暴露访视 | **真错，必改**。删除 `VISITNUM`/`VISIT`/`VISITDY`。 |
 | 语义错误：盲态泄露或未提交 EX 缺说明 | 盲态期间 `EXTRT` 写出了真实药名，或期中盲态未提交 EX 却未在 cSDRG 解释 | 盲态下不填真实药名；若期中盲态无法生成 EX，cSDRG 注明 *"Per SDTMIG v3.4 Section 6.1.3.1 Assumption 1c(v), EX was not populated as the study remains blinded."* |
@@ -305,7 +326,7 @@ run;
 | 变更项 | SDTMIG v3.3 | SDTMIG v3.4 | 升级动作 |
 |---|---|---|---|
 | **Role 变更：`EXDOSFRQ`/`EXDOSRGM`** | Variable Qualifier | **Record Qualifier** | 同步更新 Variables Spec 与 Define-XML 中两变量的 Role。 |
-| **`EXROUTE` Role** | 部分旧资料误写 Record Qualifier | **PDF p.104 规范表仍为 `Variable Qualifier`** | 按 v3.4 Final 原表提交 `Variable Qualifier`（避免与 Define 冲突）。 |
+| **`EXROUTE` Role** | `Variable Qualifier` | PDF p.104 原印 `Variable Qualifier`，CDISC Errata 更正为 **`Record Qualifier`** | Spec 按勘误填写 `Record Qualifier`。 |
 | **`EXMOOD` 说明** | 未显式强调 | Assumption 6a 明确：因 EX **只含实际接受的治疗**，一般不用 `--MOOD` | EX Spec 中移除 `EXMOOD`（计划/实际对比放 EC）。 |
 | **ISO 8601 格式细化** | `ISO 8601` | `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Spec 与 Define-XML 格式说明。 |
 | **数据集变量数与拆分** | 37 个标准变量（与 EC 早已分表） | 仍为 **37 个标准变量**，`ex.xpt` 与 `ec.xpt` 独立 | 旧个人笔记曾误混入 39 个 EC 变量（共 76 列），现已彻底纠偏。 |
@@ -330,7 +351,7 @@ run;
 > **不生成任何 EX 记录。** 漏服表现为相邻两条 EX 记录之间的**时间缺口**，绝不能写成 `EXDOSE = 0`（`EXDOSE = 0` 专用于安慰剂 `EXTRT = "PLACEBO"`）。漏服事实与原因应记在 EC（`ECOCCUR = "N"` + `ECREASOC`）。
 
 > [!question]- 题 2：在 SDTMIG v3.4 Final PDF 规范表中，`EXDOSFRQ`、`EXDOSRGM` 和 `EXROUTE` 各自的 Role 是什么？
-> **`EXDOSFRQ` = `Record Qualifier`**、**`EXDOSRGM` = `Record Qualifier`**（v3.4 由 Variable Qualifier 正式变更）；**`EXROUTE` = `Variable Qualifier`**（v3.4 Final p.104 原表）。
+> **`EXDOSFRQ` = `Record Qualifier`**、**`EXDOSRGM` = `Record Qualifier`**（v3.4 由 Variable Qualifier 正式变更）；**`EXROUTE` = `Variable Qualifier`**（v3.4 Final p.104 原表）。 以上为原印值。实施时按 CDISC 官方勘误，将 `EXROUTE` 填为 **`Record Qualifier`**。
 
 > [!question]- 题 3：为什么 EX 通常不需要 `EXMOOD`？
 > 根据 IG v3.4 Assumption 6a，**EX 只包含受试者实际接受的方案治疗**（不含计划/未给药记录），因此 `--MOOD` 一般不用于 EX；需要同时记录 `SCHEDULED` 与 `PERFORMED` 时应在 EC 实现 `ECMOOD`。

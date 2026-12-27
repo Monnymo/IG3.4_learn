@@ -158,7 +158,7 @@ IG Assumption 6 明确允许向 FA 追加任意 Identifier、Timing 或 Findings
 |---|---|---|---|---|---|
 | `FALNKID` | Link ID | Char | | Identifier | SDTM 通用 Identifier（类似 `DA`/`OE` 的 `--LNKID`）；**FA 30 列规范表未内置**，若项目用 `--LNKID` 替代/补充 `FASPID` 做 `RELREC` 关联，可按 Assumption 6 追加。 |
 | `FALNKGRP` | Link Group | Char | | Identifier | SDTM 通用 Identifier；配合 `RELREC` 做多对一分组关联。 |
-| `FACOLSRT` | Collected Summary Result Type | Char | `(COLSTYP)` | Record Qualifier | **Ex6（p.375）直接使用**，取值如 `"MAXIMUM"`，说明采集值为评估区间内的汇总类型。 |
+| `FACOLSRT` | Collected Summary Result Type | Char | `(COLSTYP)` | **Variable Qualifier** | **Ex6（p.375）直接使用**，取值如 `"MAXIMUM"`，说明采集值为评估区间内的汇总类型（按 SDTM v2.0 根变量 `--COLSRT` 为 `Variable Qualifier`；若同时启用建议置于 `FAORRESU` 之后、`FASTRESC` 之前）。 |
 | `FAEVALID` | Evaluator Identifier | Char | `*` | Variable Qualifier | **Sec 6.4.1（p.363）提及**，多评估者时区分具体评估者身份。 |
 | `FATPT` | Planned Time Point Name | Char | | Timing | **Ex1（p.368–369）使用**，如 `"5M PRE-DOSE"`、`"30M POST-DOSE"`。 |
 | `FATPTNUM` | Planned Time Point Number | Num | | Timing | **官方 Keys（p.19）包含**；`FATPT` 的数值排序键。 |
@@ -268,8 +268,8 @@ flowchart TD
 ```sas
 /* 1. FASTRESC / FASTRESN 安全转换：区间或含比较符（如 ">10", "26 to 100"）绝不硬塞 FASTRESN */
 data fa_base;
+    length fastresc $200 fastresu $40;
     set raw_fa;
-    length fastresc $200;
     fastresc = upcase(strip(faorres));
 
     /* 阴性结果标准化示例 */
@@ -300,16 +300,20 @@ data fa_base;
     if fastat = 'NOT DONE' then call missing(faorres, faorresu, fastresc, fastresn, fastresu);
 
     /* 3. FADY 计算（无第 0 天） */
-    if lengthn(strip(fadtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _fadt = input(substr(fadtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if index(strip(fadtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(fadtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _fadt = input(substr(strip(fadtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_fadt) and not missing(_rfdt) then
             fady = _fadt - _rfdt + (_fadt >= _rfdt);
     end;
 run;
 
 /* 4. 拆分 FA 时跨文件生成 USUBJID 内全局唯一 FASEQ */
-/* 先将 faae / face / famh 等纵向合并打标签 _src，统一编号后再拆回物理数据集 */
+/* raw_fa 已用 _src 标记来源。若分别处理多个来源，在此 SET 中并列列出
+   各标准化表，统一编号后按 _src 拆回物理数据集。 */
+data fa_all;
+    set fa_base;
+run;
 proc sort data=fa_all;
     by studyid usubjid _src faobj fatestcd visitnum fadtc;
 run;
@@ -343,11 +347,11 @@ run;
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
 
-| 典型 P21 提示方向 / 常见错误 | 原因说明 | 正确做法 / cSDRG 处理 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 原因说明 | 正确做法 / cSDRG 处理 |
 |---|---|---|
-| `SD0002` / `SD0056`（`FAOBJ` 为空） | `FAOBJ` 为 `Req`，漏填或误把结果填进 `FAOBJ` | 每条必填被测事件/干预名词对象，严格按 `4.2.7.4` 决策树取值。 |
-| `SD1014`（`FADTC` 缺失） | 仍按 v3.3 当作 `Perm` 未导出或留空 | **v3.4 中 `FADTC` 已升为 `Exp`**！必须保留列并尽量填充实际采集日期。 |
-| `SD0083` / `FASEQ` 重复 | 拆分 `face.xpt`/`faae.xpt` 各自从 1 开始编号 | **真错，必改**。必须在 `USUBJID` 内跨所有拆分文件全局唯一编号。 |
+| `SD0056`（缺 `FAOBJ` 列）或 `SD0002`（该列某行为空） | `FAOBJ` 为 `Req`，漏填或误把结果填进 `FAOBJ` | 每条必填被测事件/干预名词对象，严格按 `4.2.7.4` 决策树取值。 |
+| `FADTC` 缺列或日期未填（`SD0057` 仅检查 Exp 缺列，行值另查） | 仍按 v3.3 当作 `Perm` 未导出或留空 | **v3.4 中 `FADTC` 已升为 `Exp`**！必须保留列并尽量填充实际采集日期。 |
+| 序号唯一性检查点（`FASEQ` 重复；具体规则号以目标 P21 规则库为准） | 拆分 `face.xpt`/`faae.xpt` 各自从 1 开始编号 | **真错，必改**。必须在 `USUBJID` 内跨所有拆分文件全局唯一编号。 |
 | `DOMAIN` 误写 `"FACE"`/`"FAAE"` | 将物理数据集名误写入 `DOMAIN` 或 `SUPPFA.RDOMAIN` | **真错，必改**。`DOMAIN` 及 `SUPP--.RDOMAIN` 必须写 `"FA"`（仅数据集级 `RELREC.RDOMAIN` 允许 4 字符）。 |
 | `FASTAT = "NOT DONE"` 却有结果 | 互斥逻辑违反 | `FASTAT = "NOT DONE"` 时结果及单位列全空；有结果时 `FASTAT` 必空。 |
 | `FASTRESN` 塞入区间中点 | 把 `">10"` 或 `"26 to 100"` 强行转数值 | **真错，必改**。保留在 `FAORRES`/`FASTRESC`，`FASTRESN` 留空。 |

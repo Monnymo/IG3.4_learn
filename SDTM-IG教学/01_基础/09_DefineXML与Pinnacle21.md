@@ -76,7 +76,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 | 升级维度 | Define-XML 2.0（旧） | Define-XML 2.1（当前基准） | 实战影响与注意点 |
 |---|---|---|---|
 | **标准声明（`def:Standards`）** | 仅在 `MetaDataVersion` 上写 `@def:StandardName` 与 `@def:StandardVersion`，整个文件只能声明一套标准 | 新增 **`<def:Standards>`** 容器与多个 **`<def:Standard>`** 子元素（区分 `Type="IG"` 与 `Type="CT"`，CT 可带 `PublishingSet="SDTM"`）；在 `ItemGroupDef` / `CodeList` 上用 **`def:StandardOID`** 精确关联 | SDTMIG 3.4 项目可同时精确声明 **`SDTMIG 3.4`**、**`SDTM 2.0`** 与**具体发布日期的 CDISC CT**，支持混合标准（如多域或定制域） |
-| **来源拆分（`def:Origin`）** | 仅用单一 `@Type`（如 `CRF`、`eDT`、`Derived`、`Assigned`、`Protocol`、`Predecessor`） | 拆分为 **`@Type`**（如何产生）+ **`@Source`**（谁/何系统提供）；2.0 的 `CRF`/`eDT` 统一升级为 **`Type="Collected"`** 搭配 `@Source` | `Type="Collected"` 时 **`Source` 必填**（取 `Subject` / `Investigator` / `Vendor`）；`Derived`/`Assigned` 等按需填 `Sponsor` 或省略。混合来源仍须在 **VLM** 中拆分（见 [[04_变量角色与Core属性]]） |
+| **来源拆分（`def:Origin`）** | 仅用单一 `@Type`（如 `CRF`、`eDT`、`Derived`、`Assigned`、`Protocol`、`Predecessor`） | 拆分为 **`@Type`**（如何产生）+ **`@Source`**（谁/何系统提供）；2.0 的 `CRF`/`eDT` 统一升级为 **`Type="Collected"`** 搭配 `@Source` | 按 Define-XML v2.1 §4.3.2.1，SDTM 中 `Collected`/`Derived`/`Assigned`/`Protocol` 的 **`Source` 均为必填**（唯独 `Predecessor` 不填 `Source`）；混合来源仍须在 **VLM** 中拆分（见 [[04_变量角色与Core属性]]） |
 | **无数据与非标准标记** | 空数据集或预期但无数据的变量无原生布尔标记，仅靠文字注释 | 新增 **`def:HasNoData="Yes"`**（可用在 `ItemGroupDef` 与 `ItemRef`）和 **`def:IsNonStandard="Yes"`**（标注自定义域/非标准变量） | 对收集了但全空的 `Exp`/`Perm` 变量或空表，配合 `def:CommentOID` 显式告知审阅者 |
 | **注释系统（`def:CommentDef`）** | 已有 `def:CommentDef` / `def:CommentOID` | 扩展挂载范围，可直接挂载到 `def:Standard`、`def:WhereClauseDef`、`ItemGroupDef`、`ItemRef`、`ItemDef`、`CodeList` | 解释 `Exp` 空列原因、CT 扩展/冲突背景、特殊衍生规则 |
 | **值级元数据（VLM）** | `def:ValueListDef` + `def:WhereClauseDef` | 延续并强化支持 `def:HasNoData`、`def:Origin` 的 `Type`/`Source` 细粒度声明；`WhereClauseDef` 支持 `EQ`、`IN`、`NE`、`LT`/`GT` 等比较器 | Findings 域（`--ORRES`/`--STRESC`/`--STRESN`/`--STRESU`）、`SUPP--.QVAL`、`TS.TSVAL` 及混合 Origin 变量必写 |
@@ -86,14 +86,17 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 ### 2.1 `def:Origin` 在 Define-XML 2.1 中的 `Type` × `Source` 组合速查
 
-| `def:Origin/@Type` | `def:Origin/@Source` 要求 | 典型 SDTM 场景 | 是否挂 aCRF `DocumentRef`？ |
+| `def:Origin/@Type` | `def:Origin/@Source` 要求（§4.3.2.1） | 典型 SDTM 场景 | 是否挂 aCRF `DocumentRef`？ |
 |---|---|---|---|
-| **`Collected`** | **必填**：`Subject` / `Investigator` / `Vendor` | `AETERM`（`Investigator`）、ePRO `QSORRES`（`Subject`）、中心实验室 `LBORRES`（`Vendor`） | `Investigator`/`Subject` 源自 CRF 时**必挂** `def:DocumentRef` + `def:PDFPageRef` |
-| **`Derived`** | 可选（常填 `Sponsor` 或省略） | `AESTDY`、`AGE`、`LBSTRESN`、`DM.RFXSTDTC`、`--LOBXFL` | 否（改在 `ItemRef/@MethodOID` 挂 `MethodDef`） |
-| **`Assigned`** | 可选（常填 `Sponsor` 或省略） | `DOMAIN`、`LBTESTCD`、`SUPP--.QNAM`、受控映射常量 | 否（必要时挂 `MethodDef` 或 `CommentDef`） |
-| **`Protocol`** | 可选（常填 `Sponsor` 或省略） | `STUDYID`（或 `Assigned`）、`TA.ARM`、`TI.IETEST`、`TS` 方案参数 | 否 |
-| **`Predecessor`** | 通常不填 | ADaM 直接从 SDTM 继承的变量（SDTM 极少用） | 否 |
-| **`Not Available`** | 不填 | 研究未收集但必须保留的 `Exp` 空列 | 否（应配 `def:HasNoData="Yes"` + `CommentDef`） |
+| **`Collected`** | **必填**：`Subject` / `Investigator` / `Vendor` | `AETERM`（`Investigator`）、ePRO `QSORRES`（`Subject`）、中心实验室 `LBORRES`（`Vendor`） | 仅源自 CRF/ePRO 表单页时必挂 `def:DocumentRef` + `def:PDFPageRef`；`Vendor` 电子传输**不一律要求** aCRF 页码 |
+| **`Derived`** | **必填**：`Sponsor` 或 `Vendor` | `AESTDY`、`AGE`、`LBSTRESN`、`DM.RFXSTDTC`、`--LOBXFL` | 否（改在 `ItemRef/@MethodOID` 挂 `MethodDef`） |
+| **`Assigned`** | **必填**：`Sponsor` 或 `Vendor` | `DOMAIN`、`LBTESTCD`、`SUPP--.QNAM`、受控映射常量 | 否（必要时挂 `MethodDef` 或 `CommentDef`） |
+| **`Protocol`** | **必填**：`Sponsor` | `TA.ARM`、`TI.IETEST`、`TS` 方案参数 | 否 |
+| **`Predecessor`** | **不填 `@Source`**（唯一例外） | ADaM 直接从 SDTM 继承的变量（SDTM 极少用） | 否 |
+
+> [!note] 关于 `Not Available` 与 XSD 语法层差异
+> - 按 Define-XML v2.1 §4.3.2.1 SDTM 组合规则，**`Not Available` 不适用于标准 SDTM 数据集**；研究未收集但需保留的 `Exp` 空列（或已收集但全空的 `Perm` 列）应在 `ItemRef` 标记 `def:HasNoData="Yes"`，并在对应 `ItemDef` 挂 `def:CommentOID` 指向 `CommentDef` 说明原因。
+> - 在 XML Schema（XSD）语法层，`@Source` 属性本身为 optional；切勿把“违反 §4.3.2.1 组合规则”等同于“缺 `@Source` 必然报 XML 语法错（`DD0001`）”。
 
 > [!warning] `def:Origin` 必须对齐全列语义
 > 如果某列同时包含采集值与派生值（例如 `QS.QSSTRESN` 中单题为 `Collected`、总分为 `Derived`），**严禁**只在数据集级笼统写一个 `Derived`，必须在 **`def:ValueListDef`** 中按 `WhereClauseDef` 拆分声明各自 `def:Origin`。
@@ -185,12 +188,12 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
               IsReferenceData="No"
               Purpose="Tabulation"
               def:Structure="One record per adverse event per subject"
-              def:Class="EVENTS"
               def:StandardOID="STD.SDTMIG.3.4"
               def:ArchiveLocationID="LF.AE">
   <Description>
     <TranslatedText xml:lang="en">Adverse Events</TranslatedText>
   </Description>
+  <def:Class Name="EVENTS"/>
   <ItemRef ItemOID="IT.AE.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1"/>
   <ItemRef ItemOID="IT.AE.DOMAIN"  OrderNumber="2" Mandatory="Yes"/>
   <ItemRef ItemOID="IT.AE.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2"/>
@@ -200,18 +203,18 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   <ItemRef ItemOID="IT.AE.AEDECOD" OrderNumber="6" Mandatory="Yes"/>
   <ItemRef ItemOID="IT.AE.AESEV"   OrderNumber="7" Mandatory="No"/>
   <ItemRef ItemOID="IT.AE.AEENDTC" OrderNumber="8" Mandatory="No"
-           def:HasNoData="Yes" def:CommentOID="COM.AE.AEENDTC"/>
+           def:HasNoData="Yes"/>
   <ItemRef ItemOID="IT.AE.AESTDY"  OrderNumber="9" Mandatory="No"
            MethodOID="MT.AE.AESTDY"/>
+  <!-- 物理文件映射：<def:leaf> 可位于 <ItemGroupDef> 内，也可作为 <MetaDataVersion> 子元素 -->
+  <def:leaf ID="LF.AE" xlink:href="ae.xpt">
+    <def:title>ae.xpt</def:title>
+  </def:leaf>
 </ItemGroupDef>
-
-<!-- 物理文件映射：注意 <def:leaf> 必须是 <MetaDataVersion> 的直接子元素（不可嵌入 <ItemGroupDef> 内） -->
-<def:leaf ID="LF.AE" xlink:href="ae.xpt">
-  <def:title>ae.xpt</def:title>
-</def:leaf>
+<!-- 注：对应变量 AEENDTC 的 def:CommentOID="COM.AE.AEENDTC" 应放在其 <ItemDef> 上，指向已有 <def:CommentDef> -->
 ```
 
-> **提示**：`<def:leaf>` 通过 `ID` 与 `<ItemGroupDef def:ArchiveLocationID="LF.AE">` 关联，且在 XSD 中必须与 `<ItemGroupDef>` 同级、直接挂载在 `<MetaDataVersion>` 下；若误嵌入 `<ItemGroupDef>` 内部会直接触发 `DD0001` Schema 校验错误。
+> **提示**：`<def:Class Name="EVENTS"/>` 在 Define-XML 2.1 中应作为 `<ItemGroupDef>` 的**子元素**（替代 2.0 的属性写法）。数据集文件的 `<def:leaf>` 在 2.1 扩展模式与官方示例中可放在 `<ItemGroupDef>` 内部（也可与文档 `<def:leaf>` 同级放在 `<MetaDataVersion>` 下），通过 `ID` 与 `def:ArchiveLocationID="LF.AE"` 关联。
 
 ### 3.3 `ItemDef`（涵盖 Collected、Derived 与挂 VLM 三类典型变量）
 
@@ -262,13 +265,13 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 ### 3.4 `def:ValueListDef` 与 `def:WhereClauseDef`（双场景示例：Findings 与 SUPP--）
 
 ```xml
-<!-- 场景 A：LB.LBORRES 按 LBTESTCD 区分数值检验与定性检验 -->
+<!-- 场景 A：LB.LBORRES 按 LBTESTCD 区分数值检验与定性检验（避免用感染宿主抗体 HIV 演示 LB 边界） -->
 <def:ValueListDef OID="VL.LB.LBORRES">
   <ItemRef ItemOID="IT.LB.LBORRES.HGB" OrderNumber="1" Mandatory="No">
     <def:WhereClauseRef WhereClauseOID="WC.LB.LBTESTCD.HGB"/>
   </ItemRef>
-  <ItemRef ItemOID="IT.LB.LBORRES.HIV" OrderNumber="2" Mandatory="No">
-    <def:WhereClauseRef WhereClauseOID="WC.LB.LBTESTCD.HIV"/>
+  <ItemRef ItemOID="IT.LB.LBORRES.GLUC" OrderNumber="2" Mandatory="No">
+    <def:WhereClauseRef WhereClauseOID="WC.LB.LBTESTCD.GLUC"/>
   </ItemRef>
 </def:ValueListDef>
 
@@ -286,9 +289,9 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   </RangeCheck>
 </def:WhereClauseDef>
 
-<def:WhereClauseDef OID="WC.LB.LBTESTCD.HIV">
+<def:WhereClauseDef OID="WC.LB.LBTESTCD.GLUC">
   <RangeCheck SoftHard="Soft" def:ItemOID="IT.LB.LBTESTCD" Comparator="EQ">
-    <CheckValue>HIV</CheckValue>
+    <CheckValue>GLUC</CheckValue>
   </RangeCheck>
 </def:WhereClauseDef>
 
@@ -298,7 +301,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   </RangeCheck>
 </def:WhereClauseDef>
 
-<!-- 值级 ItemDef（展示 SignificantDigits、CodeListRef 与独立 Origin） -->
+<!-- 值级 ItemDef（展示 SignificantDigits、CodeListRef 与独立 Origin；注：感染宿主抗体归 IS、Ag/Ab 联检归 MB） -->
 <ItemDef OID="IT.LB.LBORRES.HGB" Name="HGB" DataType="float" Length="8" SignificantDigits="1">
   <Description>
     <TranslatedText xml:lang="en">Hemoglobin</TranslatedText>
@@ -306,9 +309,9 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   <def:Origin Type="Collected" Source="Vendor"/>
 </ItemDef>
 
-<ItemDef OID="IT.LB.LBORRES.HIV" Name="HIV" DataType="text" Length="20">
+<ItemDef OID="IT.LB.LBORRES.GLUC" Name="GLUC" DataType="text" Length="20">
   <Description>
-    <TranslatedText xml:lang="en">HIV Antibody</TranslatedText>
+    <TranslatedText xml:lang="en">Urine Glucose</TranslatedText>
   </Description>
   <CodeListRef CodeListOID="CL.QUALRES"/>
   <def:Origin Type="Collected" Source="Vendor"/>
@@ -345,17 +348,21 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   <Alias Context="nci:ExtCodeID" Name="C66731"/>
 </CodeList>
 
-<!-- 示例 2：可扩展 CDISC CT（含申办方扩展词条，标记 def:ExtendedValue="Yes"） -->
+<!-- 示例 2：可扩展 CDISC CT（仅对确属标准 CT 未收录的自定义词条标记 def:ExtendedValue="Yes"；g/L 为 C42576，copies/mL 为 C100900 已收录） -->
 <CodeList OID="CL.UNIT"
           Name="Unit"
           DataType="text"
           def:StandardOID="STD.CT.SDTM">
   <CodeListItem CodedValue="g/L">
     <Decode><TranslatedText xml:lang="en">gram per liter</TranslatedText></Decode>
-    <Alias Context="nci:ExtCodeID" Name="C67306"/>
+    <Alias Context="nci:ExtCodeID" Name="C42576"/>
   </CodeListItem>
-  <CodeListItem CodedValue="copies/mL" def:ExtendedValue="Yes">
+  <CodeListItem CodedValue="copies/mL">
     <Decode><TranslatedText xml:lang="en">copies per milliliter</TranslatedText></Decode>
+    <Alias Context="nci:ExtCodeID" Name="C100900"/>
+  </CodeListItem>
+  <CodeListItem CodedValue="custom_unit" def:ExtendedValue="Yes">
+    <Decode><TranslatedText xml:lang="en">sponsor-defined unit example</TranslatedText></Decode>
   </CodeListItem>
   <Alias Context="nci:ExtCodeID" Name="C71620"/>
 </CodeList>
@@ -420,7 +427,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 | # | 属性维度 | 数据集侧（`.xpt`） | `define.xml` 侧 | 常见不一致报错 |
 |---:|---|---|---|---|
-| 1 | 数据集名/文件名 | `ae.xpt` / Dataset `AE` | `ItemGroupDef/@Name` & `def:leaf/@xlink:href` | `DD0030` / 文件找不到 |
+| 1 | 数据集名/文件名 | `ae.xpt` / Dataset `AE` | `ItemGroupDef/@Name` & `def:leaf/@xlink:href` | 核查文件存在性与路径 |
 | 2 | 变量名 | XPT Variable Name | `ItemDef/@Name` | 变量未定义 / 多余 |
 | 3 | Variable Label | XPT Label（≤40 字符） | `ItemDef/Description/TranslatedText` | `SD0063` / 元数据差异 |
 | 4 | 数据类型 | Char / Num | `DataType`（`text`/`integer`/`float`） | **`SD0059`** |
@@ -435,6 +442,20 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 ## 4. Pinnacle 21（SDTMIG 3.4）校验配置与高频规则核查表
 
+**全库复验**　先把同一批 XPT 和 define.xml 一起做 SDTM 校验，另以 Define-XML 2.1 配置校验元数据。对使用 CRF 采集的字段，从 `def:Origin` 下的 `def:DocumentRef` 追到 `def:AnnotatedCRF` 引用的同一 leaf，再核对 `def:PDFPageRef` 的实际页码和目标变量。实验室直传结果不应为了消警伪造表单页。若使用外部术语，须区分 Define 中声明词典版本与验证器实际加载授权词典两件事。
+
+
+
+### 从 XPT 复验 Define-XML 2.1
+
+1. 先列出本批次实际提交的物理文件。每个文件对应一个 ItemGroupDef 和相对路径 leaf。拆分的 QS 各文件共用 DOMAIN，分别列出文件、Alias 和相同的变量属性。按实际 XPT 核对变量顺序、标签、存储类型与字符长度。
+2. 用数据验证 KeySequence 的唯一性。TI 有多版时纳入 TIVERS，FT 有重复测量时纳入 FTREPNUM，并按实际量表区分 FTCAT。仅照搬域概览的键会触发 SD1152。试验设计与参考数据集在 IsReferenceData 为 Yes 时，Repeating 填 No。
+3. SD1149 表示已提交的预期列在该批样本中全空。先检查遗漏的映射或计算。确实无数据时，保留适用的预期列，在 ItemRef 声明 `def:HasNoData="Yes"`，并由 ItemDef 的 `def:CommentOID` 说明原因。该注释不能代替真实数据。
+4. 按变量允许值建立代码表子集。只允许 Y 的标志与允许 Y/N 的变量分开，开始和结束参照点的 STENRF 子集也分别核对。TSVAL 按 TSPARMCD、SUPP 的 QVAL 按 QNAM 提供值级定义。值级来源不同，避免再声明一个冲突的统一来源。
+5. 先用目标版本 XSD 检查结构，再运行 P21 的 Define-XML 检查和同时指定 XPT、define.xml 的 SDTM 检查。核对 Validation Summary 确认读入指定文件。未提供真实 aCRF 或授权字典时，应明确披露缺口，不建立指向不存在文件的链接。
+
+**判读范围**　SD1077 是目标监管配置对 EPOCH 的提示。先核对域是否允许该时间变量、记录是否属于研究期，以及 SE 的实际开始、结束和边界。能确认时写入并在 Define 中声明。对研究前记录或不能区分阶段的部分日期，不得给整域赋同一常量。仅测试部分域时，缺配套域的全局提示应与完整研究的漏交区分记录。
+
 ### 4.1 校验引擎配置要点（SDTMIG v3.4）
 
 1. **Standard / IG**：选择 **SDTM-IG 3.4**（切勿误选 3.3）。
@@ -445,6 +466,9 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 6. **v3.4 专属变化**：确认规则集支持 **`GF` / `CP` / `BE` / `BS` / `RELSPEC`** 新增域；**退役的 `MO`** 不再按现役域提交（参见 [[10_版本差异_v3.3与v3.4]]）。
 
 ### 4.2 高频规则核查对照表（真错必改 vs 已知 IG-CT 冲突可解释）
+
+> [!note] 规则号版本提示
+> 以下规则 ID、名称与典型级别仅供参考；不同 P21 引擎版本（FDA / PMDA / NMPA）与规则库更新可能调整规则号或严重级别，请以项目锁定的验证引擎输出为准。
 
 | 规则 ID | 典型级别 | 规则核心含义（English Summary） | 判定性质 | 排查与修法 / cSDRG 处理指引 |
 |---|---|---|---|---|
@@ -459,10 +483,10 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 | **`SD1226`** | Error / Warning | `Missing INDIC Trial Summary Parameter` | **真错必改** | 在 `ts.xpt` 中补齐 `TSPARMCD = "INDIC"`、`TSPARM = "Indication"`、`TSVAL = "<适应症>"`（如适用可配 `TSVALCD` / `TSVALNF`） |
 | **`DD0001`** | Error | `Define-XML schema/structure validation error` | **真错必改（红线）** | XML 非良构或违反 Define-XML 2.1 XSD（常见：未转义 `<`/`>`/`&`、标签未闭合、属性拼错、混入未声明 `nciodm:` 前缀、`def:leaf` 放错层级）。用 XML 编辑器按 XSD 验证修复后重跑 |
 | **`DD0024`** | Warning / Error | `Invalid Term in codelist '<Codelist Name>'` | **真错必改；偶见 IG-CT 限制冲突可解释** | 最常见：给 `DM.DTHFL`、`--BLFL`、`--PRESP` 等只允许 **`Y` 或空**的变量绑定了完整 `(NY)` 码表（含 `N`/`U`/`NA`）。应为该变量建立子集 Codelist（仅保留 `Y`）。若属 IG 与 P21 规则库对某枚举存在版本差，可在 cSDRG 说明 |
-| **`DD0030`** | Error / Warning | `Define-XML consistency / element occurrence mismatch` | **真错必改** | Define 元素出现次数/必需属性/交叉引用不一致（如 `ItemRef` 指向不存在的 `ItemOID`、重复 `OrderNumber`、缺失必需属性）。定位具体报错行，回到 Spec 修正并**重新生成** Define |
+| 结构与引用检查（编号以目标规则库为准） | Error / Warning | `Define-XML consistency / element occurrence mismatch` | **真错必改** | Define 元素出现次数/必需属性/交叉引用不一致（如 `ItemRef` 指向不存在的 `ItemOID`、重复 `OrderNumber`、缺失必需属性）。定位具体报错行，回到 Spec 修正并**重新生成** Define |
 
 > [!important] 区分“真错”与“可解释”的三步判定法
-> 1. **是否违反数据真实性或主键唯一性？**（如 `SD0083`、`SD0059`、`DD0001`、`DD0030`、`SD1226`、`SD1113`）→ **100% 真错必改**。
+> 1. **是否违反数据真实性或主键唯一性？**（如 `SD0083`、`SD0059`、`DD0001`、`SD1226`、`SD1113`）→ **100% 真错必改**。
 > 2. **是否属于标准格式/顺序疏漏？**（如 `SD1079`、普通大小写/空格导致的 `CT2001`、给 `--BLFL` 绑全量 `(NY)` 导致的 `DD0024`）→ **应当修复**，不要图省事堆进 cSDRG。
 > 3. **是否已穷尽标准映射，仍因业务现实、试验设计约定或官方 IG/CT/P21 已知滞后产生？**（如合理自定义词条 `CT2002`、已知 IG-CT 同步冲突、特殊日志访视 `SD0065`）→ **写入 cSDRG 并同步留痕 Define `CommentDef`**。
 
@@ -581,7 +605,7 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 ### B. `define.xml`（2.1）与 `define.pdf` 层
 - [ ] 通过 Define-XML 2.1 官方 XSD Schema 校验（**`DD0001` = 0**）。
 - [ ] `<def:Standards>` 准确声明 `SDTMIG 3.4`、`SDTM 2.0` 与锁定 CT 发布日期，数据集/码表通过 `def:StandardOID` 关联。
-- [ ] 所有变量 `def:Origin` 正确拆分 `@Type` 与 `@Source`；`Collected` 均已标注 `Subject`/`Investigator`/`Vendor` 及 aCRF 页码。
+- [ ] 所有变量 `def:Origin` 按 Define-XML 2.1 §4.3.2.1 正确拆分 `@Type` 与 `@Source`（除 `Predecessor` 外 `@Source` 必填）；源自 CRF/ePRO 表单页的 `Collected` 标注 aCRF 页码（`Vendor` 电子传输不一律要求 aCRF 页码）。
 - [ ] Findings 结果列、`SUPP--.QVAL`、`TS.TSVAL` 及混合 Origin 变量均已建立完整 `def:ValueListDef` + `def:WhereClauseDef`。
 - [ ] `CodeList` 准确挂 `<Alias Context="nci:ExtCodeID"/>`；仅在可扩展码表的自定义词条上标 `def:ExtendedValue="Yes"`；标志类变量（如 `DTHFL`/`--BLFL`）使用仅含 `Y` 的子集码表（无 `DD0024`）。
 - [ ] 与 `*.xpt` 的变量名、Label、DataType、Length、`OrderNumber`、`KeySequence` 100% 一致。
@@ -589,7 +613,7 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 
 ### C. P21 校验与文档闭环层
 - [ ] P21 选定 **SDTM-IG 3.4**、正确 CT 日期与目标监管引擎，并加载对应外部词典。
-- [ ] 所有 **真错 Error / Warning 已清零**（重点：`SD0083`/`SD0059`/`DD0001`/`DD0030`/`SD1113`/`SD1226` = 0）。
+- [ ] 所有 **真错 Error / Warning 已清零**（重点：`SD0083`/`SD0059`/`DD0001`/`SD1113`/`SD1226` = 0）。
 - [ ] 所有遗留 Warning / 已知冲突 Notice 均在 **cSDRG** 中按“规则 ID + 受影响域/变量 + 原因 + 影响评估”逐条解释。
 - [ ] `ts.xpt`、`define.xml`、`acrf.pdf`、`csdrg.pdf` 四处版本声明、文件命名与交叉引用 **100% 统一**。
 
@@ -616,7 +640,7 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 > **`SD0083`**（`DM` 重复 `USUBJID`）与 **`SD1079`**（变量列序错误）属于**真错必改**；**`CT2002`**（可扩展 Codelist 出现标准外值）应先尝试映射回标准 CT，若确无对应标准词条且已合理添加 `def:ExtendedValue="Yes"`，则**可在 cSDRG 解释保留**。
 
 > [!question]- 题 7：如果 `AE.AEENDTC`（Expected）在当前研究快照中全列为空，Define-XML 2.1 应做哪三项处理？
-> ① 数据集中**必须保留该空列**；② 在 `ItemGroupDef/ItemRef` 上标记 **`def:HasNoData="Yes"`**；③ 挂载 **`def:CommentOID`** 指向解释原因的 `def:CommentDef`（并在 cSDRG 同步呼应说明）。
+> ① 数据集中**必须保留该空列**；② 在 `ItemGroupDef/ItemRef` 上标记 **`def:HasNoData="Yes"`**；③ 在对应 **`ItemDef`** 上挂载 **`def:CommentOID`** 指向解释原因的 `def:CommentDef`（并在 cSDRG 同步呼应说明）。
 
 > [!question]- 题 8：cSDRG 与 Define-XML 中的 `CommentDef` 是替代关系还是互补关系？写出一条好 `MethodDef` 的关键三要素是什么？
 > 两者是**互补关系**：`define.xml`（`CommentDef`）服务于机器可读与单变量/单数据集精确锚定，`cSDRG` 面向监管审阅者提供整体合规摘要、版本清单与跨表差异说明。高质量 `MethodDef` 需写清三要素：**① 引用的源变量全称（`域.变量`）；② 精确计算/判定逻辑与边界条件；③ 缺失值与部分日期的处理规则。**

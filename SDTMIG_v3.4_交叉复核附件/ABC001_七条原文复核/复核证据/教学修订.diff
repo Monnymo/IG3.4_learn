@@ -1,0 +1,132 @@
+--- a/SDTM-IG教学/02_特殊用途域/DM_人口学.md
++++ b/SDTM-IG教学/02_特殊用途域/DM_人口学.md
+@@ -616,7 +616,7 @@
+ 
+ ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+ 
+-**联合校验**　筛选失败和实际治疗偏离计划要分别判断。接受治疗但实际序列不属于任一计划臂时，记录 `ARMNRS=UNPLANNED TREATMENT`、实际用药描述 `ACTARMUD` 和真实首次、末次给药时间。FDA 2508.1 在这种情况下仍可能触发 SD1366、SD2237 和 SD1340。按随机、发药、EC、EX 和 SE 追溯，不能为消警删除暴露或清空随访事实。全体受试者都没有计划外治疗时，ACTARMUD 作为预期变量保留空列，并在 Define 中解释 SD1149。
++**联合校验**　筛选失败和实际治疗偏离计划要分别判断。接受治疗但实际序列不属于任一计划臂时，记录 `ARMNRS=UNPLANNED TREATMENT`、实际用药描述 `ACTARMUD` 和真实首次、末次给药时间。FDA 2508.1 在这种情况下仍可能触发 SD1366、SD2237 和 SD1340。按随机、发药、EC、EX 和 SE 追溯，不能为消警删除暴露或清空随访事实。第 64–65 页 §5.2 假设 4a(iv) 要求在 ARMNRS 为 UNPLANNED TREATMENT 时描述实际用药。全体受试者都没有计划外治疗时，按第 23 页 §4.1.5 保留 ACTARMUD 预期空列，在 Define 中注明原因，并在 cSDRG 中回应 SD1149。筛选失败原因填在 ARMNRS。
+ 
+ 
+ 
+--- a/SDTM-IG教学/05_事件类域/BE_生物样本事件.md
++++ b/SDTM-IG教学/05_事件类域/BE_生物样本事件.md
+@@ -310,14 +310,16 @@
+ | Spec 工作表 | 必检项 |
+ |---|---|
+ | **`Datasets`** | Dataset=`BE`、Label=`Biospecimen Events`、Class=`EVENTS`、Structure=`One record per instance per biospecimen event per biospecimen identifier per subject`、Keys=`STUDYID, USUBJID, BEREFID, BETERM, BESTDTC`（勿抄原文笔误 `BESDTC`）。 |
+-| **`Variables`** | 25 列物理顺序严丝合缝；5 个数值型（`BESEQ`, `VISITNUM`, `VISITDY`, `BESTDY`, `BEENDY`）；Core（Req 5 / Exp 5 / Perm 15）。 |
+-| **`Methods`** | 写明 **`BEREFID` 编号与子样本挂接规则**、**`BEDTC` 从父样本继承规则**、**`VISITNUM`/`VISIT`/`VISITDY` 继承原始采集访视规则**、**`BEENDTC` 同起止时间置空规则**、`BESTDY`/`BEENDY` 算法、`BEDECOD` 映射来源。 |
++| **`Variables`** | IG 基表有 25 列，项目可按模型增列。基表有 5 个数值型（`BESEQ`, `VISITNUM`, `VISITDY`, `BESTDY`, `BEENDY`）；Core（Req 5 / Exp 5 / Perm 15）。 |
++| **`Methods`** | 写明 **`BEREFID` 编号与子样本挂接规则**、**`BEDTC` 从父样本继承规则**、**`VISITNUM`/`VISIT`/`VISITDY` 继承原始采集访视规则**、**`BEENDTC` 同起止时间置空规则**、`BEDY`（选用时）、`BESTDY`/`BEENDY` 算法、`BEDECOD` 映射来源。 |
+ | **`CodeLists`** | 绑定 `(BEDECOD)` `C124297`、`(LOC)` `C74456` 及 `SUPPBE.BESPEC` 的 `(SPECTYPE)` / `(GENSMP)`。 |
+ | **`ValueLevel`/`SUPPBE`** | 明确 `IDVAR = BEREFID`（样本级，如 `BESPEC`）与 `IDVAR = BESEQ`（事件级，如冻融次数）各自的 `QNAM`/`QLABEL`/`QORIG`。 |
+ 
+ ### 8.2 SAS 派生核心模板
+ 
+-> **实跑核查**　按本章规范计算 BESTDY 与 BEENDY。BEDTC 是采样时点，BEDY 未列在本章规范表。遇 SD1083 时应按目标模型及接收方要求核实可否追加，不能把事件开始研究日直接复制过来。只有同刻采集示例时，BEENDTC 全空可触发 SD1149。
++> **SD1083 与附加时间变量**　IG 3.4 第 23 页 §4.1.5 允许按模型补充未被限制的时间变量。§6.2.2 第 144–145 页说明 BEDTC 是原始采样时间，衍生样本可继承父样本的采样时间。按 §4.4.4 第 41–42 页，从 BEDTC 和 DM.RFSTDTC 的日期部分计算 BEDY。它是附加的 Timing 数值列，在 BEENDTC 后、BESTDY 前，未计入上文的 25 列基表。
++>
++> **区分采样与处理**　若 RFSTDTC 为 2024-02-29，2 月 28 日采样、3 月 1 日处理，则 BEDY 为 −1，BESTDY 为 2。若采样时间只知年月，即使处理日期完整，也要留空 BEDY。BEENDTC 与 BESTDTC 相同时按假设 6a 留空 BEENDTC，对应 BEENDY 也留空。
+ 
+ ```sas
+ /* 假设 work.be_raw 已包含原始样本事件、父样本采集时间 _par_bedtc 与采集访视 */
+@@ -333,7 +335,17 @@
+     if missing(bedtc) and not missing(_par_bedtc) then
+         bedtc = _par_bedtc;
+ 
+-    /* 3. 研究日计算（基于 BESTDTC/BEENDTC 相对 RFSTDTC，无第 0 天） */
++    /* 3. 分别计算采集日、事件开始日、事件结束日。 */
++    length bedy bestdy beendy 8;
++    label bedy = "Study Day of Visit/Collection/Exam";
++    call missing(bedy, bestdy, beendy);
++    drop _coldate _stdt _endt _rfdt _par_bedtc rfstdtc;
++    if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(bedtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
++        _coldate = input(substr(strip(bedtc), 1, 10), ?? yymmdd10.);
++        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
++        if not missing(_coldate) and not missing(_rfdt) then
++            bedy = _coldate - _rfdt + (_coldate >= _rfdt);
++    end;
+     if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(bestdtc)) and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/', strip(rfstdtc)) then do;
+         _stdt = input(substr(strip(bestdtc), 1, 10), ?? yymmdd10.);
+         _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+@@ -404,7 +416,7 @@
+ | 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | `BE` 含未纳入 `DM` 的受试者或内部质控空白对照样 | **真错，必改**（剔除无受试者归属的空白质控样或补齐 `DM`）。 |
+ | `CT2002`（可扩展码表术语检查：`BEDECOD`/`BELOC` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 使用了旧版 PGx 术语、自造动词或拼写未对齐 `C124297`/`C74456` | 对齐当期 CT；若属可扩展表新增术语须在 Define-XML 中标明 `Extensible` 并在 cSDRG 说明。 |
+ | `BEENDTC < BESTDTC` | 跨时区或手工录入导致起止倒置 | **真错，必改**；核查 LIMS 时区与原始时间戳。 |
+-| `--DY` 为 0 或与日期不符 | 误按 `BEDTC` 而非 `BESTDTC` 计算 `BESTDY` | **真错，必改**；`BESTDY` 基准为 `BESTDTC` vs `DM.RFSTDTC`。 |
++| `BESTDY` 为 0 或与日期不符 | 误按 `BEDTC` 而非 `BESTDTC` 计算 `BESTDY` | **真错，必改**；`BESTDY` 基准为 `BESTDTC` vs `DM.RFSTDTC`。 |
+ | `SPDEVID` 在 `DI` 中缺失 | 填写了采集管/冰箱编号但未提交 `di.xpt` | **真错，必改**；补齐 `DI` 数据集并在 Define-XML 声明。 |
+ | Key 不一致提示 | 沿用了 IG Section 3.2.1 表格笔误 `BESDTC` | 在 Define-XML 与 cSDRG 注明：*"Per SDTMIG v3.4 Section 6.2.2 Specification table, the start date/time key variable is BESTDTC (correcting the BESDTC typographical error in Section 3.2.1)."* |
+ 
+--- a/SDTM-IG教学/06_发现类域/MI_显微镜发现.md
++++ b/SDTM-IG教学/06_发现类域/MI_显微镜发现.md
+@@ -292,7 +292,7 @@
+     length mistresc $200;
+     set hscore_drv(rename=(_hscore=mistresn));
+     mistresc = strip(put(mistresn, best.));
+-    midrvfl  = "Y"; /* 若项目决定包含 MIDRVFL；否则删除此行并在 Define/cSDRG 说明 */
++    midrvfl  = "Y"; /* 本例保留总分的派生标识，原始强度分量不赋值。 */
+ run;
+ 
+ /* 2. MILOBXFL 派生（Core=Exp：RFXSTDTC 之前最后一次非缺失观测） */
+@@ -334,7 +334,7 @@
+ 
+ ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 说明模板
+ 
+-**评分的单位与派生标志**　在同一检项下，染色强度各分量用百分比，H-score 总分无单位。FDA 2508.1 可能在总分行提示 SD0029，不可把分量的百分号复制给总分。按 IG 示例选择附加 MIDRVFL 时，按 Findings 顺序放在标志组内，排在访视与时间变量之前。SD1075 提示需确认是否采用该变量，SD1079 则要另查列顺序。用 MITSTDTL 区分分量与总分，并在 Define 的算法中写清强度权重。
++**评分的单位与派生标志**（§6.3.5.8，第 264–267 页）　在同一检项下，染色强度各分量用百分比，H-score 总分无单位。FDA 2508.1 可能在总分行提示 SD0029，不可把分量的百分号复制给总分。按 IG 示例选择附加 MIDRVFL 时，按 Findings 顺序放在标志组内，排在访视与时间变量之前。SD1075 提示需确认是否采用该变量，SD1079 则要另查列顺序。用 MITSTDTL 区分分量与总分，并在 Define 的算法中写清强度权重。
+ 
+ 
+ 
+@@ -357,7 +357,7 @@
+ | --- | --- | --- |
+ | `SD0002`（`MISPEC` 缺失） | 从 LB 习惯漏填样本类型 | **真错，必改**（`MISPEC` 为 `Req`） |
+ | `SD0063`（Role / Core 不一致） | `MITSTDTL` Role 错写、`MILOBXFL`/`MIBLFL` Core 颠倒 | 对照第 3.2 节逐字修正 |
+-| `SD0057`（`MIDRVFL` 不在 MI 规范表） | 按 Ex2/Ex3 加入了 `MIDRVFL` | 合法追加；cSDRG 说明：*"Per SDTMIG v3.4 Section 6.3.5.8 Examples 2 and 3, MIDRVFL was added from the SDTM v2.0 Findings general observation class to flag derived total scores."* |
++| `SD1075`（FDA 2508.1） | §6.3.5.8 假设 3 将 `--DRVFL` 列为通常不用 | §4.1.5 允许有依据的使用。第 266–267 页示例区分派生总分和原始分量。ABC-001 删除标志后总分行改报 SD0047，故本例只给派生总分赋 `Y`，在 Define 和 cSDRG 中解释。 |
+ | `SD1076`（`MILOBXFL` 缺失） | `MILOBXFL` 为 `Exp` 但未生成或未解释 | 按 `RFXSTDTC` 派生；若全研究无暴露前组织样本，在 cSDRG 说明原因 |
+ | `SD1077`（`MISTAT` 与结果矛盾） | `NOT DONE` 与 `MIORRES` 并存 | **真错，必改** |
+ 
+--- a/SDTM-IG教学/06_发现类域/PC_药代动力学浓度.md
++++ b/SDTM-IG教学/06_发现类域/PC_药代动力学浓度.md
+@@ -356,7 +356,7 @@
+ 
+ 
+ 
+-> **池记录**　PC.POOLID 有值且 USUBJID 为空时，FDA 2508.1 可同时报告 SD0002 和 SD1076。核对池定义、成员所在 DM 及模型适用性。在 Define 中说明 POOLID 及聚合粒度，不要把任一成员的 USUBJID 复制到池结果。
++> **池记录**　IG 3.4 第 267 页 PC 表将 USUBJID 列为 Req。第 16 页 §2.7 允许适用时使用 POOLID 并要求提交 POOLDEF，第 269 页 PC 假设 3 允许追加标识符。第 438 页关于 USUBJID 与 POOLID 的互斥说明属于 RELSUB，不能当作 PC 的明文豁免。PC.POOLID 有值且 USUBJID 为空时，FDA 2508.1 可同时报告 SD0002 和 SD1076。核对池定义、成员所在 DM 及模型适用性。在 Define 中说明 POOLID 及聚合粒度，不要把任一成员的 USUBJID 复制到池结果。
+ 
+ ### 10.1 高频错误快速自查表
+ 
+--- a/SDTM-IG教学/06_发现类域/PP_药代动力学参数.md
++++ b/SDTM-IG教学/06_发现类域/PP_药代动力学参数.md
+@@ -176,7 +176,7 @@
+ 
+ ### 6.2 难点二：`PPTPTREF` 与 `PPRFTDTC` 配对 + 多样本 `PPSPEC` 留空规则
+ 
+-- **`PPTPTREF`（🆕 v3.4）** 与 **`PPRFTDTC`** 配对使用，直接对应 `PC.PCTPTREF` 与 `PC.PCRFTDTC`：前者是人类可读的参照点名（`DAY 1 DOSE`），后者是实际零点时间戳（`2001-02-01T08:00`）。
++- **`PPTPTREF`（Perm）** 与 **`PPRFTDTC`（Exp）** 在本例配对使用，直接对应 `PC.PCTPTREF` 与 `PC.PCRFTDTC`：前者是人类可读的参照点名（`DAY 1 DOSE`），后者是实际零点时间戳（`2001-02-01T08:00`）。
+ - **`PPSPEC` 何时必须留空**：若某参数由**单一样本**计算（如仅血浆），填 `PLASMA`；若由**多种样本联合计算**（如同时使用血浆浓度和尿液排出量计算肾清除率 `CLR` 或总清除率 `CLO`），则 **`PPSPEC` 必须留空**（IG Example 1 Row 6/12/18/24）。
+ 
+ ### 6.3 难点三：`PC` ↔ `PP` 在 `RELREC` 中的数据集级与 4 种记录级关联（Section 6.3.5.9.3, p.275–284）
+@@ -233,7 +233,7 @@
+ 
+ ### 8.2 SAS 关键派生参考代码（UTF-8 中文注释）
+ 
+-> **实跑核查**　`nca_out` 含与 PC 按同一给药事件匹配的 PPTPTREF、PPRFTDTC。单侧缺失转入 `pp_ref_review`。不能用统一的给药标签覆盖不同周期。
++> **实跑核查**　`nca_out` 含与 PC 按同一给药事件匹配的 PPTPTREF、PPRFTDTC。本项目将单侧缺失转入 `pp_ref_review` 待核，这条检查不改变 IG 的 Core。不能用统一的给药标签覆盖不同周期。
+ 
+ ```sas
+ /* 假设 nca_out 为 Phoenix WinNonlin / PKNCA 导出的参数宽表转长表后数据 */
+@@ -319,7 +319,9 @@
+ 
+ ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
+ 
+-> **区分 SD1245 与 SD1282**　当 PPRFTDTC 有值时，先核对给药参照点名称 PPTPTREF。FDA 2508.1 还可能提示未提供 PPELTM、PPTPTNUM、PPTPT。三列不在本章 PP 标准变量表中。若只有参数参照时间，保留已核实的名称和时间，说明计算区间及其与 PC 的关联，不能虚构采样时点。
++> **区分 SD1245 与 SD1282**　IG 3.4 第 272 页区分给药参照名称、参照时间和计划评估区间。第 273–274 页示例没有逐一展示所有可选字段。假设 5 允许追加适用的时间变量。能否增加 PPTPT、PPTPTNUM 或 PPELTM，取决于方案是否给参数本身定义了独立时点。
++>
++> ABC-001 两条 CMAX 都基于首次给药后 0–4 小时，PPSTINT 与 PPENINT 为 PT0H 和 PT4H。1、2、4 小时是 PC 的采样时点，不能把观察到峰值的 2 小时写成 CMAX 的计划时点。FDA 2508.1 在保留 PPTPTREF 时提示 SD1282，移除名称但保留 PPRFTDTC 时改报 SD1245。本例保留与 PC 一致的参照点，在 cSDRG 中说明。
+ 
+ ### 10.1 高频错误快速自查表
+ 

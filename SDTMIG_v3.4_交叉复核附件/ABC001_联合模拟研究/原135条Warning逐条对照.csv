@@ -1,0 +1,136 @@
+﻿原报告,原 Details 行,域,规则,变量,原值,原提示,复验结论,合并报告 Details 行,处理说明
+A_SDTM.xlsx,2,GLOBAL,SD1112,DOMAIN,TA,Missing TA dataset,本次未出现,,联合提交 TA，按同一方案、受试者和时间线核对。
+A_SDTM.xlsx,3,GLOBAL,SD1113,DOMAIN,TE,Missing TE dataset,本次未出现,,联合提交 TE，按同一方案、受试者和时间线核对。
+A_SDTM.xlsx,4,GLOBAL,SD1321,DOMAIN,SUPPAE,No Treatment Emergent info for Adverse Event (missing SUPPAE),本次未出现,,补充由 AE 首次发生时间和实际暴露窗口得到的 SUPPAE.AETRTEM。
+A_SDTM.xlsx,5,GLOBAL,SD1485,DOMAIN,LC,Missing LC domain when LB domain is present,本次未出现,,新增与 LB 逐行对应的常规单位 LC。
+A_SDTM.xlsx,6,AE,SD1149,"Variable, Length","AEBDSYCD, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,7,AE,SD1149,"Variable, Length","AEHLGT, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,8,AE,SD1149,"Variable, Length","AEHLGTCD, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,9,AE,SD1149,"Variable, Length","AEHLT, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,10,AE,SD1149,"Variable, Length","AEHLTCD, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,11,AE,SD1149,"Variable, Length","AELLT, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,12,AE,SD1149,"Variable, Length","AELLTCD, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,13,AE,SD1149,"Variable, Length","AEPTCD, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,14,AE,SD1149,"Variable, Length","AESOC, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,15,AE,SD1149,"Variable, Length","AESOCCD, 0",Expected variable with missing value for all records,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,16,AE,SD1449,"AETERM, AELLT, AELLTCD, AEDECOD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBODSYS, AEBDSYCD, AESOC, AESOCCD","HEADACHE, null, null, Headache, null, null, null, null, null, Nervous system disorders, null, null, null","Missing values for one or more variables subject to MedDRA: AELLT, AELLTCD, AEDECOD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBODSYS, AEBDSYCD, AESOC, AESOCCD",本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,17,AE,SD1461,"AEBODSYS, AEBDSYCD","Nervous system disorders, null",AEBDSYCD is null when AEBODSYS is populated,本次未出现,,Headache 采用公开示例的单条完整编码路径。未执行授权 MedDRA 全词典比对。
+A_SDTM.xlsx,18,BE,SD1083,"VARIABLE, DATASET","BEDY, BE",Missing BEDY variable when BEDTC variable is present,仍触发,2,BE 的 BEDTC 记录样本采集时间，按规范保留 BESTDY 和 BEENDY。未把 BESTDY 复制到未列入本章规范表的 BEDY。
+A_SDTM.xlsx,19,BS,CT2002,BSORRESU,ng/uL,BSORRESU value not found in 'Unit' extensible codelist,本次未出现,,模拟实验室以 ug/L 报告，保留带比较符的结果并增加可定量样本。
+A_SDTM.xlsx,20,BS,SD1149,"Variable, Length","BSSTRESN, 0",Expected variable with missing value for all records,本次未出现,,模拟实验室以 ug/L 报告，保留带比较符的结果并增加可定量样本。
+A_SDTM.xlsx,21,CO,SD1076,VARIABLE,COVAL1,Model Permissible variable added into standard domain,本次未出现,,联合研究采用实际模拟事件的短备注。原超长文本保留为独立测试。
+A_SDTM.xlsx,22,CO,SD1076,VARIABLE,COVAL2,Model Permissible variable added into standard domain,本次未出现,,联合研究采用实际模拟事件的短备注。原超长文本保留为独立测试。
+A_SDTM.xlsx,23,DM,SD1149,"Variable, Length","ACTARMUD, 0",Expected variable with missing value for all records,仍触发,3,主研究所有已用药者均按计划给药，ACTARMUD 为预期空列。另有计划外用药测试可验证实际描述。
+A_SDTM.xlsx,24,HO,SD0022,HOSTDTC,null,Missing Start Time-Point value,本次未出现,,合成住院源记录有起止日期。原只采集时长案例另行测试。
+A_SDTM.xlsx,25,IS,SD1149,"Variable, Length","ISLLOQ, 0",Expected variable with missing value for all records,本次未出现,,本次模拟滴度提供单位、定量下限及实验室参考区间，并核对范围标志。
+A_SDTM.xlsx,26,IS,SD1149,"Variable, Length","ISNRIND, 0",Expected variable with missing value for all records,本次未出现,,本次模拟滴度提供单位、定量下限及实验室参考区间，并核对范围标志。
+A_SDTM.xlsx,27,IS,SD1149,"Variable, Length","ISORNRHI, 0",Expected variable with missing value for all records,本次未出现,,本次模拟滴度提供单位、定量下限及实验室参考区间，并核对范围标志。
+A_SDTM.xlsx,28,IS,SD1149,"Variable, Length","ISORNRLO, 0",Expected variable with missing value for all records,本次未出现,,本次模拟滴度提供单位、定量下限及实验室参考区间，并核对范围标志。
+A_SDTM.xlsx,29,IS,SD1149,"Variable, Length","ISORRESU, 0",Expected variable with missing value for all records,本次未出现,,本次模拟滴度提供单位、定量下限及实验室参考区间，并核对范围标志。
+A_SDTM.xlsx,30,IS,SD1149,"Variable, Length","ISSTNRHI, 0",Expected variable with missing value for all records,本次未出现,,本次模拟滴度提供单位、定量下限及实验室参考区间，并核对范围标志。
+A_SDTM.xlsx,31,IS,SD1149,"Variable, Length","ISSTNRLO, 0",Expected variable with missing value for all records,本次未出现,,本次模拟滴度提供单位、定量下限及实验室参考区间，并核对范围标志。
+A_SDTM.xlsx,32,MB,SD1149,"Variable, Length","MBMETHOD, 0",Expected variable with missing value for all records,本次未出现,,模拟实验室方法为 GRAM STAIN。
+A_SDTM.xlsx,33,MI,SD1075,VARIABLE,MIDRVFL,Variable not recommended for use,仍触发,5,沿用 MI 示例中派生总分的 MIDRVFL 标志。项目需按接收方要求确定是否采用。
+A_SDTM.xlsx,34,MI,SD1149,"Variable, Length","MIORRES, 0",Expected variable with missing value for all records,本次未出现,,补入四个染色强度原始分量，派生总分的 MIORRES 仍空。
+A_SDTM.xlsx,35,NV,CT2002,NVTEST,Interpretation,NVTEST value not found in 'Nervous System Findings Test Name' extensible codelist,本次未出现,,模拟研究另选受控检项 TREMOR。原 INTP 扩展示例的适用性未改变。
+A_SDTM.xlsx,36,NV,CT2002,NVTESTCD,INTP,NVTESTCD value not found in 'Nervous System Findings Test Code' extensible codelist,本次未出现,,模拟研究另选受控检项 TREMOR。原 INTP 扩展示例的适用性未改变。
+A_SDTM.xlsx,37,OE,SD1149,"Variable, Length","OEORRESU, 0",Expected variable with missing value for all records,本次未出现,,增加模拟眼压测量，原定性结果仍无单位。
+A_SDTM.xlsx,38,OE,SD1149,"Variable, Length","OESTRESN, 0",Expected variable with missing value for all records,本次未出现,,增加模拟眼压测量，原定性结果仍无单位。
+A_SDTM.xlsx,39,OE,SD1149,"Variable, Length","OESTRESU, 0",Expected variable with missing value for all records,本次未出现,,增加模拟眼压测量，原定性结果仍无单位。
+A_SDTM.xlsx,40,PC,SD1149,"Variable, Length","PCSTRESN, 0",Expected variable with missing value for all records,本次未出现,,合并个体浓度和池样本，补齐实验室、定量限及可定量结果。
+A_SDTM.xlsx,41,PP,SD1282,VARIABLE,"PPELTM,PPTPTNUM,PPTPT","PPTPTREF variable is present when PPELTM, PPTPTNUM, and PPTPT are missing",仍触发,8,明确记录 DAY 1 DOSE 和 0–4 小时计算区间。CMAX 没有单个计划采样时点，保障与 PC 的关联。
+A_SDTM.xlsx,42,SM,SD1149,"Variable, Length","SMENDTC, 0",Expected variable with missing value for all records,本次未出现,,合成低血糖事件记录有结束时刻，同时派生结束研究日。
+A_SDTM.xlsx,43,SM,SD1149,"Variable, Length","SMENDY, 0",Expected variable with missing value for all records,本次未出现,,合成低血糖事件记录有结束时刻，同时派生结束研究日。
+A_SDTM.xlsx,44,SR,SD1149,"Variable, Length","SRSTRESN, 0",Expected variable with missing value for all records,本次未出现,,保留比较符结果并增加可定量的后续测量。
+A_SDTM.xlsx,45,TS,CT2002,TSVCDREF,ISO 8601,TSVCDREF value not found in 'Dictionary Name' extensible codelist,本次未出现,,日期仍为 ISO 8601 格式。本研究无外部日期代码，TSVCDREF 留空。
+A_SDTM.xlsx,46,TS,SD1076,VARIABLE,TSVAL1,Model Permissible variable added into standard domain,本次未出现,,统一模拟方案标题短于 200 字节，无需该续列。独立测试保留长文本边界。
+A_SDTM.xlsx,47,TS,SD1076,VARIABLE,TSVAL2,Model Permissible variable added into standard domain,本次未出现,,统一模拟方案标题短于 200 字节，无需该续列。独立测试保留长文本边界。
+A_SDTM.xlsx,48,TS,SD1076,VARIABLE,TSVAL3,Model Permissible variable added into standard domain,本次未出现,,统一模拟方案标题短于 200 字节，无需该续列。独立测试保留长文本边界。
+A_SDTM.xlsx,49,TS,SD1076,VARIABLE,TSVAL4,Model Permissible variable added into standard domain,本次未出现,,统一模拟方案标题短于 200 字节，无需该续列。独立测试保留长文本边界。
+A_SDTM.xlsx,50,TS,SD2201,TSPARMCD,ADDON,Missing ADDON Trial Summary Parameter,本次未出现,,ADDON = N。见统一 TS 输入及输出。
+A_SDTM.xlsx,51,TS,SD2202,TSPARMCD,AGEMAX,Missing AGEMAX Trial Summary Parameter,本次未出现,,AGEMAX = P75Y。见统一 TS 输入及输出。
+A_SDTM.xlsx,52,TS,SD2203,TSPARMCD,AGEMIN,Missing AGEMIN Trial Summary Parameter,本次未出现,,AGEMIN = P18Y。见统一 TS 输入及输出。
+A_SDTM.xlsx,53,TS,SD2204,TSPARMCD,LENGTH,Missing LENGTH Trial Summary Parameter,本次未出现,,LENGTH = P28D。见统一 TS 输入及输出。
+A_SDTM.xlsx,54,TS,SD2205,TSPARMCD,PLANSUB,Missing PLANSUB Trial Summary Parameter,本次未出现,,PLANSUB = 4。见统一 TS 输入及输出。
+A_SDTM.xlsx,55,TS,SD2206,TSPARMCD,RANDOM,Missing RANDOM Trial Summary Parameter,本次未出现,,RANDOM = Y。见统一 TS 输入及输出。
+A_SDTM.xlsx,56,TS,SD2207,TSPARMCD,SEXPOP,Missing SEXPOP Trial Summary Parameter,本次未出现,,SEXPOP = BOTH。见统一 TS 输入及输出。
+A_SDTM.xlsx,57,TS,SD2208,TSPARMCD,STOPRULE,Missing STOPRULE Trial Summary Parameter,本次未出现,,STOPRULE = Pause enrollment and dosing for review after any death during participation.。见统一 TS 输入及输出。
+A_SDTM.xlsx,58,TS,SD2209,TSPARMCD,TBLIND,Missing TBLIND Trial Summary Parameter,本次未出现,,TBLIND = DOUBLE BLIND。见统一 TS 输入及输出。
+A_SDTM.xlsx,59,TS,SD2210,TSPARMCD,TCNTRL,Missing TCNTRL Trial Summary Parameter,本次未出现,,TCNTRL = PLACEBO。见统一 TS 输入及输出。
+A_SDTM.xlsx,60,TS,SD2214,TSPARMCD,TPHASE,Missing TPHASE Trial Summary Parameter,本次未出现,,TPHASE = PHASE II TRIAL。见统一 TS 输入及输出。
+A_SDTM.xlsx,61,TS,SD2215,TSPARMCD,TTYPE,Missing TTYPE Trial Summary Parameter,本次未出现,,TTYPE = SAFETY。见统一 TS 输入及输出。
+A_SDTM.xlsx,62,TS,SD2217,TSPARMCD,OBJPRIM,Missing OBJPRIM Trial Summary Parameter,本次未出现,,OBJPRIM = Assess safety through day 29.。见统一 TS 输入及输出。
+A_SDTM.xlsx,63,TS,SD2218,TSPARMCD,SPONSOR,Missing SPONSOR Trial Summary Parameter,本次未出现,,SPONSOR = ABC Simulation Laboratory (Fictional)。见统一 TS 输入及输出。
+A_SDTM.xlsx,64,TS,SD2221,TSPARMCD,REGID,Missing REGID Trial Summary Parameter,本次未出现,,REGID = TSVALNF=NA。模拟研究未登记，不使用真实注册号。
+A_SDTM.xlsx,65,TS,SD2222,TSPARMCD,OUTMSPRI,Missing OUTMSPRI Trial Summary Parameter,本次未出现,,OUTMSPRI = Number of participants with a treatment-emergent adverse event by day 29。见统一 TS 输入及输出。
+A_SDTM.xlsx,66,TS,SD2224,TSPARMCD,FCNTRY,Missing FCNTRY Trial Summary Parameter,本次未出现,,FCNTRY = USA。见统一 TS 输入及输出。
+A_SDTM.xlsx,67,TS,SD2225,TSPARMCD,ADAPT,Missing ADAPT Trial Summary Parameter,本次未出现,,ADAPT = N。见统一 TS 输入及输出。
+A_SDTM.xlsx,68,TS,SD2226,TSPARMCD,DCUTDTC,Missing DCUTDTC Trial Summary Parameter,本次未出现,,DCUTDTC = 2024-03-28。见统一 TS 输入及输出。
+A_SDTM.xlsx,69,TS,SD2227,TSPARMCD,DCUTDESC,Missing DCUTDESC Trial Summary Parameter,本次未出现,,DCUTDESC = FINAL ANALYSIS。见统一 TS 输入及输出。
+A_SDTM.xlsx,70,TS,SD2229,TSPARMCD,NARMS,Missing NARMS Trial Summary Parameter,本次未出现,,NARMS = 2。见统一 TS 输入及输出。
+A_SDTM.xlsx,71,TS,SD2230,TSPARMCD,STYPE,Missing STYPE Trial Summary Parameter,本次未出现,,STYPE = INTERVENTIONAL。见统一 TS 输入及输出。
+A_SDTM.xlsx,72,TS,SD2233,TSPARMCD,SENDTC,Missing SENDTC Trial Summary Parameter,本次未出现,,SENDTC = 2024-03-28。见统一 TS 输入及输出。
+A_SDTM.xlsx,73,TS,SD2234,TSPARMCD,ACTSUB,Missing ACTSUB Trial Summary Parameter,本次未出现,,ACTSUB = 4。见统一 TS 输入及输出。
+A_SDTM.xlsx,74,TS,SD2235,TSPARMCD,HLTSUBJI,Missing HLTSUBJI Trial Summary Parameter,本次未出现,,HLTSUBJI = N。见统一 TS 输入及输出。
+A_SDTM.xlsx,75,TS,SD2273,TSPARMCD,EXTTIND,Missing EXTTIND Trial Summary Parameter,本次未出现,,EXTTIND = N。见统一 TS 输入及输出。
+A_SDTM.xlsx,76,TS,SD2274,TSPARMCD,NCOHORT,Missing NCOHORT Trial Summary Parameter,本次未出现,,NCOHORT = 2。见统一 TS 输入及输出。
+A_SDTM.xlsx,77,TS,SD2275,TSPARMCD,OBJSEC ,Missing OBJSEC Trial Summary Parameter,本次未出现,,OBJSEC = Assess change in target lesion diameter at days 15 and 29.。见统一 TS 输入及输出。
+A_SDTM.xlsx,78,TS,SD2276,TSPARMCD,PDPSTIND,Missing PDPSTIND Trial Summary Parameter,本次未出现,,PDPSTIND = N。见统一 TS 输入及输出。
+A_SDTM.xlsx,79,TS,SD2277,TSPARMCD,PDSTIND,Missing PDSTIND Trial Summary Parameter,本次未出现,,PDSTIND = N。见统一 TS 输入及输出。
+A_SDTM.xlsx,80,TS,SD2278,TSPARMCD,PIPIND,Missing PIPIND Trial Summary Parameter,本次未出现,,PIPIND = N。见统一 TS 输入及输出。
+A_SDTM.xlsx,81,TS,SD2279,TSPARMCD,RDIND,Missing RDIND Trial Summary Parameter,本次未出现,,RDIND = N。见统一 TS 输入及输出。
+A_SDTM.xlsx,82,TS,SD2282,TSPARMCD,THERAREA,Missing THERAREA Trial Summary Parameter,本次未出现,,THERAREA = ONCOLOGY。见统一 TS 输入及输出。
+A_SDTM.xlsx,83,TS,SD2287,TSPARMCD,ONGOSIND,Missing ONGOSIND Trial Summary Parameter,本次未出现,,ONGOSIND = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,2,GLOBAL,SD1106,DOMAIN,AE,Missing AE dataset,本次未出现,,联合提交 AE，按同一方案、受试者和时间线核对。
+B_SDTM.xlsx,3,GLOBAL,SD1107,DOMAIN,LB,Missing LB dataset,本次未出现,,联合提交 LB，按同一方案、受试者和时间线核对。
+B_SDTM.xlsx,4,GLOBAL,SD1108,DOMAIN,VS,Missing VS dataset,本次未出现,,联合提交 VS，按同一方案、受试者和时间线核对。
+B_SDTM.xlsx,5,GLOBAL,SD1109,DOMAIN,EX,Missing EX dataset,本次未出现,,联合提交 EX，按同一方案、受试者和时间线核对。
+B_SDTM.xlsx,6,GLOBAL,SD1110,DOMAIN,DS,Missing DS dataset,本次未出现,,联合提交 DS，按同一方案、受试者和时间线核对。
+B_SDTM.xlsx,7,GLOBAL,SD1111,DOMAIN,SE,Missing SE dataset,本次未出现,,联合提交 SE，按同一方案、受试者和时间线核对。
+B_SDTM.xlsx,8,DM,SD1149,"Variable, Length","ACTARMUD, 0",Expected variable with missing value for all records,仍触发,3,主研究所有已用药者均按计划给药，ACTARMUD 为预期空列。另有计划外用药测试可验证实际描述。
+B_SDTM.xlsx,9,DM,SD1149,"Variable, Length","ARMNRS, 0",Expected variable with missing value for all records,本次未出现,,筛选失败者的 ARMNRS 及 001 的死亡日期和标记均有对应记录。
+B_SDTM.xlsx,10,DM,SD1149,"Variable, Length","DTHDTC, 0",Expected variable with missing value for all records,本次未出现,,筛选失败者的 ARMNRS 及 001 的死亡日期和标记均有对应记录。
+B_SDTM.xlsx,11,DM,SD1149,"Variable, Length","DTHFL, 0",Expected variable with missing value for all records,本次未出现,,筛选失败者的 ARMNRS 及 001 的死亡日期和标记均有对应记录。
+B_SDTM.xlsx,12,PC,SD0002,USUBJID,null,Null value in USUBJID variable marked as Required,仍触发,6,混合样本由 P1 标识，不归到任一受试者。POOLDEF 覆盖 001 和 003。
+B_SDTM.xlsx,13,PC,SD1076,VARIABLE,POOLID,Model Permissible variable added into standard domain,仍触发,7,PC 同时提交个体和池样本。保留 POOLID 标识池并关联成员。
+B_SDTM.xlsx,14,PC,SD1149,"Variable, Length","PCLLOQ, 0",Expected variable with missing value for all records,本次未出现,,合并个体浓度和池样本，补齐实验室、定量限及可定量结果。
+B_SDTM.xlsx,15,PC,SD1149,"Variable, Length","PCNAM, 0",Expected variable with missing value for all records,本次未出现,,合并个体浓度和池样本，补齐实验室、定量限及可定量结果。
+B_SDTM.xlsx,16,TS,CT2002,TSVCDREF,ISO 8601,TSVCDREF value not found in 'Dictionary Name' extensible codelist,本次未出现,,日期仍为 ISO 8601 格式。本研究无外部日期代码，TSVCDREF 留空。
+B_SDTM.xlsx,17,TS,SD1076,VARIABLE,TSVAL1,Model Permissible variable added into standard domain,本次未出现,,统一模拟方案标题短于 200 字节，无需该续列。独立测试保留长文本边界。
+B_SDTM.xlsx,18,TS,SD1076,VARIABLE,TSVAL2,Model Permissible variable added into standard domain,本次未出现,,统一模拟方案标题短于 200 字节，无需该续列。独立测试保留长文本边界。
+B_SDTM.xlsx,19,TS,SD1076,VARIABLE,TSVAL3,Model Permissible variable added into standard domain,本次未出现,,统一模拟方案标题短于 200 字节，无需该续列。独立测试保留长文本边界。
+B_SDTM.xlsx,20,TS,SD1076,VARIABLE,TSVAL4,Model Permissible variable added into standard domain,本次未出现,,统一模拟方案标题短于 200 字节，无需该续列。独立测试保留长文本边界。
+B_SDTM.xlsx,21,TS,SD2201,TSPARMCD,ADDON,Missing ADDON Trial Summary Parameter,本次未出现,,ADDON = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,22,TS,SD2202,TSPARMCD,AGEMAX,Missing AGEMAX Trial Summary Parameter,本次未出现,,AGEMAX = P75Y。见统一 TS 输入及输出。
+B_SDTM.xlsx,23,TS,SD2203,TSPARMCD,AGEMIN,Missing AGEMIN Trial Summary Parameter,本次未出现,,AGEMIN = P18Y。见统一 TS 输入及输出。
+B_SDTM.xlsx,24,TS,SD2204,TSPARMCD,LENGTH,Missing LENGTH Trial Summary Parameter,本次未出现,,LENGTH = P28D。见统一 TS 输入及输出。
+B_SDTM.xlsx,25,TS,SD2205,TSPARMCD,PLANSUB,Missing PLANSUB Trial Summary Parameter,本次未出现,,PLANSUB = 4。见统一 TS 输入及输出。
+B_SDTM.xlsx,26,TS,SD2206,TSPARMCD,RANDOM,Missing RANDOM Trial Summary Parameter,本次未出现,,RANDOM = Y。见统一 TS 输入及输出。
+B_SDTM.xlsx,27,TS,SD2207,TSPARMCD,SEXPOP,Missing SEXPOP Trial Summary Parameter,本次未出现,,SEXPOP = BOTH。见统一 TS 输入及输出。
+B_SDTM.xlsx,28,TS,SD2208,TSPARMCD,STOPRULE,Missing STOPRULE Trial Summary Parameter,本次未出现,,STOPRULE = Pause enrollment and dosing for review after any death during participation.。见统一 TS 输入及输出。
+B_SDTM.xlsx,29,TS,SD2209,TSPARMCD,TBLIND,Missing TBLIND Trial Summary Parameter,本次未出现,,TBLIND = DOUBLE BLIND。见统一 TS 输入及输出。
+B_SDTM.xlsx,30,TS,SD2210,TSPARMCD,TCNTRL,Missing TCNTRL Trial Summary Parameter,本次未出现,,TCNTRL = PLACEBO。见统一 TS 输入及输出。
+B_SDTM.xlsx,31,TS,SD2214,TSPARMCD,TPHASE,Missing TPHASE Trial Summary Parameter,本次未出现,,TPHASE = PHASE II TRIAL。见统一 TS 输入及输出。
+B_SDTM.xlsx,32,TS,SD2215,TSPARMCD,TTYPE,Missing TTYPE Trial Summary Parameter,本次未出现,,TTYPE = SAFETY。见统一 TS 输入及输出。
+B_SDTM.xlsx,33,TS,SD2217,TSPARMCD,OBJPRIM,Missing OBJPRIM Trial Summary Parameter,本次未出现,,OBJPRIM = Assess safety through day 29.。见统一 TS 输入及输出。
+B_SDTM.xlsx,34,TS,SD2218,TSPARMCD,SPONSOR,Missing SPONSOR Trial Summary Parameter,本次未出现,,SPONSOR = ABC Simulation Laboratory (Fictional)。见统一 TS 输入及输出。
+B_SDTM.xlsx,35,TS,SD2221,TSPARMCD,REGID,Missing REGID Trial Summary Parameter,本次未出现,,REGID = TSVALNF=NA。模拟研究未登记，不使用真实注册号。
+B_SDTM.xlsx,36,TS,SD2222,TSPARMCD,OUTMSPRI,Missing OUTMSPRI Trial Summary Parameter,本次未出现,,OUTMSPRI = Number of participants with a treatment-emergent adverse event by day 29。见统一 TS 输入及输出。
+B_SDTM.xlsx,37,TS,SD2224,TSPARMCD,FCNTRY,Missing FCNTRY Trial Summary Parameter,本次未出现,,FCNTRY = USA。见统一 TS 输入及输出。
+B_SDTM.xlsx,38,TS,SD2225,TSPARMCD,ADAPT,Missing ADAPT Trial Summary Parameter,本次未出现,,ADAPT = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,39,TS,SD2226,TSPARMCD,DCUTDTC,Missing DCUTDTC Trial Summary Parameter,本次未出现,,DCUTDTC = 2024-03-28。见统一 TS 输入及输出。
+B_SDTM.xlsx,40,TS,SD2227,TSPARMCD,DCUTDESC,Missing DCUTDESC Trial Summary Parameter,本次未出现,,DCUTDESC = FINAL ANALYSIS。见统一 TS 输入及输出。
+B_SDTM.xlsx,41,TS,SD2229,TSPARMCD,NARMS,Missing NARMS Trial Summary Parameter,本次未出现,,NARMS = 2。见统一 TS 输入及输出。
+B_SDTM.xlsx,42,TS,SD2230,TSPARMCD,STYPE,Missing STYPE Trial Summary Parameter,本次未出现,,STYPE = INTERVENTIONAL。见统一 TS 输入及输出。
+B_SDTM.xlsx,43,TS,SD2233,TSPARMCD,SENDTC,Missing SENDTC Trial Summary Parameter,本次未出现,,SENDTC = 2024-03-28。见统一 TS 输入及输出。
+B_SDTM.xlsx,44,TS,SD2234,TSPARMCD,ACTSUB,Missing ACTSUB Trial Summary Parameter,本次未出现,,ACTSUB = 4。见统一 TS 输入及输出。
+B_SDTM.xlsx,45,TS,SD2235,TSPARMCD,HLTSUBJI,Missing HLTSUBJI Trial Summary Parameter,本次未出现,,HLTSUBJI = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,46,TS,SD2273,TSPARMCD,EXTTIND,Missing EXTTIND Trial Summary Parameter,本次未出现,,EXTTIND = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,47,TS,SD2274,TSPARMCD,NCOHORT,Missing NCOHORT Trial Summary Parameter,本次未出现,,NCOHORT = 2。见统一 TS 输入及输出。
+B_SDTM.xlsx,48,TS,SD2275,TSPARMCD,OBJSEC ,Missing OBJSEC Trial Summary Parameter,本次未出现,,OBJSEC = Assess change in target lesion diameter at days 15 and 29.。见统一 TS 输入及输出。
+B_SDTM.xlsx,49,TS,SD2276,TSPARMCD,PDPSTIND,Missing PDPSTIND Trial Summary Parameter,本次未出现,,PDPSTIND = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,50,TS,SD2277,TSPARMCD,PDSTIND,Missing PDSTIND Trial Summary Parameter,本次未出现,,PDSTIND = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,51,TS,SD2278,TSPARMCD,PIPIND,Missing PIPIND Trial Summary Parameter,本次未出现,,PIPIND = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,52,TS,SD2279,TSPARMCD,RDIND,Missing RDIND Trial Summary Parameter,本次未出现,,RDIND = N。见统一 TS 输入及输出。
+B_SDTM.xlsx,53,TS,SD2282,TSPARMCD,THERAREA,Missing THERAREA Trial Summary Parameter,本次未出现,,THERAREA = ONCOLOGY。见统一 TS 输入及输出。
+B_SDTM.xlsx,54,TS,SD2287,TSPARMCD,ONGOSIND,Missing ONGOSIND Trial Summary Parameter,本次未出现,,ONGOSIND = N。见统一 TS 输入及输出。

@@ -15,5 +15,5 @@
 14,IE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 15,IE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所在 Element 在试验臂内的计划顺序（整数）。
 16,IE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"与入排判定观察日期对应的研究阶段（C99079，Extensible=Yes；通常为 ""SCREENING""）。"
-17,IE,IEDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,入排标准判定/收集日期时间（ISO 8601 字符格式）。通常早于 RFSTDTC。
+17,IE,IEDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,入排标准判定/收集日期时间（ISO 8601 字符格式）。通常早于 RFSTDTC。
 18,IE,IEDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,基于 IEDTC 与 DM.RFSTDTC 计算的收集研究日（整数，无第 0 天；筛选期通常为负数）。

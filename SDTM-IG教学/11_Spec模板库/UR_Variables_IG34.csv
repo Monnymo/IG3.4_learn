@@ -5,9 +5,9 @@
 4,UR,URSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number to ensure uniqueness of records within a dataset for a subject. May be any valid number (including decimals) and does not have to start at 1.
 5,UR,URGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,"Optional group identifier, used to link together a block of related records within a subject in a domain."
 6,UR,URREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Vendor,Standard,"Optional internal or external identifier (e.g., lab specimen ID, universally unique identifier (UUID) for a medical image). 非外部文件路径。"
-7,UR,URSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,"Sponsor-defined identifier. Example: Preprinted line identifier."
-8,UR,URLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,"Identifier used to link related records across domains. This may be a one-to-one or a one-to-many relationship. 例：关联 PR.PRLNKID。"
-9,UR,URLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned,Standard,"Identifier used to link related records across domains. This will usually be a many-to-one relationship. 注意 Label 为 Link Group ID。"
+7,UR,URSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Sponsor-defined identifier. Example: Preprinted line identifier.
+8,UR,URLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains. This may be a one-to-one or a one-to-many relationship. 例：关联 PR.PRLNKID。
+9,UR,URLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains. This will usually be a many-to-one relationship. 注意 Label 为 Link Group ID。
 10,UR,URTESTCD,Short Name of Urinary Test,Char,8,(URNSTSCD),Topic,Req,Assigned / Vendor,Standard,"Short character value for URTEST (<=8 chars, letters/numbers/underscores, cannot start with a number). IG Notes 例: ""COUNT"", ""LENGTH"", ""RBLDFLW""; IG Ex1/Ex2 用: LENGTH, RNLANUM, RNLVNUM, HEMAIND, SGDMGIND, BLDFLRT。注意 CT 名为 (URNSTSCD)。"
 11,UR,URTEST,Name of Urinary Test,Char,40,(URNSTS),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Long name for URTESTCD (<=40 chars). IG Notes 例: ""Count"", ""Length"", ""Renal Blood Flow""; IG Ex1/Ex2 用: Length, Number of Renal Arteries, Number of Renal Veins, Hematoma Indicator, Surgical Damage Indicator, Blood Flow Rate。注意 CT 名为 (URNSTS)。"
 12,UR,URTSTDTL,Urinary Test Detail,Char,40,*,Variable Qualifier,Perm,Assigned / Vendor,Standard,Further description of URTESTCD and URTEST.
@@ -16,7 +16,7 @@
 15,UR,URORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,CRF / Vendor,Standard,Result of the measurement or finding as originally received or collected.
 16,UR,URORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF / Vendor,Standard,"Unit for URORRES (e.g., cm, mL/min)."
 17,UR,URSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived,Standard,"Contains the result value for all findings copied or derived from URORRES, in a standard format or in standard units. 数值结果同时存入 URSTRESN。注意 UR 规范表 CT 列为空。"
-18,UR,URSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,"Used for continuous or numeric results or findings in standard format; copied in numeric format from URSTRESC. 定性结果（如 Y/N）留空。"
+18,UR,URSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Used for continuous or numeric results or findings in standard format; copied in numeric format from URSTRESC. 定性结果（如 Y/N）留空。
 19,UR,URSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,"Standardized units used for URSTRESC and URSTRESN (e.g., mm, mL/min)."
 20,UR,URRESCAT,Result Category,Char,40,,Variable Qualifier,Perm,Assigned / Derived,Standard,"Used to categorize the result of a finding (e.g., NORMAL, ABNORMAL). UR 规范表无正常范围列，如需分类可用此列。"
 21,UR,URSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Vendor,Standard,"Used to indicate that a question was not asked or a test was not done, or a test was attempted but did not generate a result. Should be null or ""NOT DONE""."
@@ -35,10 +35,10 @@
 34,UR,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of VISIT. Should be an integer.
 35,UR,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Number that gives the planned order of the element within the arm for the element in which the observation was made.
 36,UR,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived / SE,Standard,Epoch associated with the date/time at which the observation was made.
-37,UR,URDTC,Date/Time of Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date and time of an observation (ISO 8601).
+37,UR,URDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Collection date and time of an observation (ISO 8601).
 38,UR,URDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,Actual study day of visit/collection/exam expressed in integer days relative to DM.RFSTDTC (无第 0 天). ★ 注意：Generic 表标为 Exp，但 UR 专表为 Perm。
-39,UR,URTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of time when a measurement or observation should be taken as defined in the protocol. See URTPTNUM and URTPTREF."
+39,UR,URTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,Text description of time when a measurement or observation should be taken as defined in the protocol. See URTPTNUM and URTPTREF.
 40,UR,URTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,Numeric version of planned time point used in sorting.
 41,UR,URELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to a planned fixed reference (URTPTREF; e.g., ""PREVIOUS DOSE"", ""PREVIOUS MEAL""). Represented as ISO duration."
 42,UR,URTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of the fixed reference point referred to by URELTM, URTPTNUM, and URTPT. Examples: ""PREVIOUS DOSE"", ""PREVIOUS MEAL""."
-43,UR,URRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by URTPTREF (ISO 8601).
+43,UR,URRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by URTPTREF (ISO 8601).

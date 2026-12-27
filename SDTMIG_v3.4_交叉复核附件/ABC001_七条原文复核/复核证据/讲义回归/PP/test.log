@@ -1,0 +1,638 @@
+﻿1                                                         SAS 系统          2026年12月27日 星期日 上午07时49分00秒
+
+WARNING: 连接逻辑库“SASHELP”中指定的一个或多个逻辑库不存
+WARNING: 在。这些逻辑库已从连接中删除。
+NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA. 
+NOTE: SAS (r) Proprietary Software 9.4 (TS1M6 MBCS3170) 
+[SAS license information omitted]
+NOTE: 该会话正在平台 X64_10HOME  上执行。
+
+
+
+NOTE: Analytical products:
+      
+      SAS/STAT 15.1
+
+NOTE: Additional host information:
+
+ X64_10HOME WIN 10.0.26100  Workstation
+
+NOTE: “SAS 初始化”所用时间:
+      实际时间          0.77 秒
+      CPU 时间          0.73 秒
+      
+1          options linesize=210 pagesize=500 nocenter msglevel=i nosource2;
+2          libname sdtm "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 SDTM 引用了与 WORK 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“SDTM”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD32628_LAPTOP-2UR4E7DR_
+3          libname raw "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 RAW 引用了与 SDTM 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“RAW”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD32628_LAPTOP-2UR4E7DR_
+4          libname result "@RUN@/regression/PP";
+NOTE: 已成功分配逻辑库引用名“RESULT”，如下所示: 
+       引擎:        V9 
+       物理名: @RUN@\regression\PP
+5          data nca_out;
+6           length conv_factor 8 domain $2 multi_spec_flag $40 nca_method_ct $40 ppcat $40 ppdtc $40 pporresu $40 pprftdtc $40 ppseq 8 ppspec $40 ppstresu $40 pptest $40 pptestcd $8 ratio_desc $40 raw_char $40
+6        ! raw_num 8 raw_reasnd $40 raw_status $40 rfstdtc $40 studyid $20 usubjid $40;
+7          call missing(of _all_);
+8          studyid='ABC-001';
+9          usubjid='ABC-001-001';
+10         domain='PP';
+11         rfstdtc='2024-02-29';
+12         pptestcd='CMAX';
+13         pptest='Max Conc';
+14         ppcat='DRUG A';
+15         ppspec='PLASMA';
+16         pporresu='ng/mL';
+17         ppstresu='ng/mL';
+18         ppseq=1;
+19         pprftdtc='2024-02-29';
+20         ppdtc='2024-02-29';
+21         raw_char='5';
+22         raw_num=5;
+23         conv_factor=1;
+24         
+25         output;
+26         run;
+
+NOTE: 数据集 WORK.NCA_OUT 有 1 个观测和 21 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+27         
+28         
+29         data nca_out;
+30         length epoch pptptref $40;
+31         set nca_out;
+32         epoch='TREATMENT';pptptref='DAY 1 DOSE';output;call missing(pptptref);output;
+33         run;
+
+NOTE: 从数据集 WORK.NCA_OUT. 读取了 1 个观测
+NOTE: 数据集 WORK.NCA_OUT 有 2 个观测和 23 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+34         /* SNIPPET */
+35         /* 假设 nca_out 为 Phoenix WinNonlin / PKNCA 导出的参数宽表转长表后数据 */
+36         /* 并已合并 pc_ref（唯一提取 USUBJID + PPCAT(=PCTEST) + PPTPTREF(=PCTPTREF) -> PPRFTDTC）及 dm(RFSTDTC) */
+37         data pp_step1 pp_ref_review;
+38             length PPTESTCD $8 PPTEST PPCAT PPSCAT PPSPEC $40
+39                    PPANMETH $60 PPORRES PPSTRESC $200 PPORRESU PPSTRESU $40
+40                    PPSTAT $8 PPREASND $200 PPSTINT PPENINT $20;
+41             set nca_out;
+42             /* 两列同取自核实后的给药参照表，缺一时隔离核查，不从日期猜测名称。 */
+43             if missing(pprftdtc) ne missing(pptptref) then do;
+44                 output pp_ref_review;
+45                 delete;
+46             end;
+47         
+48             /* 1. v3.4 新增字段赋值：算法须取自实际 NCA 软件设置（勿按参数名硬编码，亦勿混写 LIN-LOG 与 Linear-up log-down） */
+49             if PPTESTCD in ('AUCALL', 'AUCLST', 'AUCIFO', 'AUCIFP', 'AUCINT', 'AUCTAU') then
+50                 PPANMETH = strip(nca_method_ct); /* 须严格映射至实际采用的 C172330 提交值（含 METHOD 后缀） */
+51             else if PPTESTCD in ('RAAUC','RACMAX') and not missing(ratio_desc) then
+52                 PPANMETH = strip(ratio_desc);    /* 后协调表达：分子 TO 分母 */
+53         
+54             /* 2. 多样本综合计算参数（如血浆+尿计算的肾清除率/总清除率）PPSPEC 置空 */
+55             if PPTESTCD in ('CLO', 'CLR') and multi_spec_flag = 'Y' then call missing(PPSPEC);
+56         
+57             /* 3. 分段参数 AUCINT 必填 PPSTINT / PPENINT；整曲线参数必须置空 */
+58             if PPTESTCD ne 'AUCINT' then call missing(PPSTINT, PPENINT);
+59         
+60             /* 4. 处理无法计算的参数（禁止填 0） */
+61             /* nca_out.raw_status 为来源状态，只有明确未做且没有结果时才映射。 */
+62             if upcase(strip(raw_status))='NOT DONE' and cmiss(raw_num,raw_char)<2 then do;
+63                 put 'ERROR: 未做状态与参数结果冲突。' usubjid= pptestcd=;
+64                 abort cancel;
+65             end;
+66             if upcase(strip(raw_status))='NOT DONE' then do;
+67                 PPSTAT   = 'NOT DONE';
+68                 PPREASND = strip(raw_reasnd);
+69                 call missing(PPORRES, PPORRESU, PPSTRESC, PPSTRESN, PPSTRESU);
+70             end;
+71             else if not missing(raw_num) then do;
+72                 call missing(PPSTAT, PPREASND);
+73                 PPORRES = strip(raw_char);
+74                 /* 仅在明确同单位或命中换算因子时才写 PPSTRESN/PPSTRESC，防止缺系数时写出字符 '.' */
+75                 if not missing(conv_factor) then do;
+76                     PPSTRESN = raw_num * conv_factor;
+77                     PPSTRESC = strip(put(PPSTRESN, best32.));
+78                 end;
+79                 else do;
+80                     call missing(PPSTRESN, PPSTRESC);
+81                     put "WARN" "ING: [PP_CONV] 缺少单位换算系数，待核查: " USUBJID= PPTESTCD= PPORRESU= PPSTRESU=;
+82                 end;
+83             end;
+84             else do;
+85                 call missing(PPSTAT,PPREASND,PPSTRESN);
+86                 PPORRES=strip(raw_char);
+87                 PPSTRESC='';
+88                 put 'WARNING: 参数结果或状态待核，保留原文供复核。' usubjid= pptestcd= raw_status= raw_reasnd=;
+89             end;
+90         
+91             /* 5. PPDY 基于参数计算日期 PPDTC 与 DM.RFSTDTC（无第 0 天） */
+92             if index(strip(PPDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PPDTC)) and index(strip(RFSTDTC), '/') = 0 and
+92       ! prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+93                 _ppdt = input(substr(strip(PPDTC), 1, 10), ?? yymmdd10.);
+94                 _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
+95                 if nmiss(_ppdt, _rfdt) = 0 then
+96                     PPDY = (_ppdt - _rfdt) + (_ppdt >= _rfdt);
+97             end;
+98             output pp_step1;
+99         run;
+
+NOTE: 变量 PPSCAT 未初始化。
+NOTE: 从数据集 WORK.NCA_OUT. 读取了 2 个观测
+NOTE: 数据集 WORK.PP_STEP1 有 1 个观测和 35 个变量。
+NOTE: 数据集 WORK.PP_REF_REVIEW 有 1 个观测和 35 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+100        /* END SNIPPET */
+101        
+102        
+103        data result.pp_step1;set pp_step1;run;
+
+NOTE: 从数据集 WORK.PP_STEP1. 读取了 1 个观测
+NOTE: 数据集 RESULT.PP_STEP1 有 1 个观测和 35 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+104        proc export data=pp_step1 outfile="pp_step1.csv" dbms=csv replace;
+104      !                                                                   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to WORK.PARMS.PARMS.SLIST.
+105         /**********************************************************************
+106         *   PRODUCT:   SAS
+107         *   VERSION:   9.4
+108         *   CREATOR:   External File Interface
+109         *   DATE:      27DEC26
+110         *   DESC:      Generated SAS Datastep Code
+111         *   TEMPLATE SOURCE:  (None Specified.)
+112         ***********************************************************************/
+113            data _null_;
+114            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+115            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+116            file 'pp_step1.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+117            if _n_ = 1 then        /* write column names or labels */
+118             do;
+119               put
+120                  "PPTESTCD"
+121               ','
+122                  "PPTEST"
+123               ','
+124                  "PPCAT"
+125               ','
+126                  "PPSCAT"
+127               ','
+128                  "PPSPEC"
+129               ','
+130                  "PPANMETH"
+131               ','
+132                  "PPORRES"
+133               ','
+134                  "PPSTRESC"
+135               ','
+136                  "PPORRESU"
+137               ','
+138                  "PPSTRESU"
+139               ','
+140                  "PPSTAT"
+141               ','
+142                  "PPREASND"
+143               ','
+144                  "PPSTINT"
+145               ','
+146                  "PPENINT"
+147               ','
+148                  "epoch"
+149               ','
+150                  "pptptref"
+151               ','
+152                  "conv_factor"
+153               ','
+154                  "domain"
+155               ','
+156                  "multi_spec_flag"
+157               ','
+158                  "nca_method_ct"
+159               ','
+160                  "ppdtc"
+161               ','
+162                  "pprftdtc"
+163               ','
+164                  "ppseq"
+165               ','
+166                  "ratio_desc"
+167               ','
+168                  "raw_char"
+169               ','
+170                  "raw_num"
+171               ','
+172                  "raw_reasnd"
+173               ','
+174                  "raw_status"
+175               ','
+176                  "rfstdtc"
+177               ','
+178                  "studyid"
+179               ','
+180                  "usubjid"
+181               ','
+182                  "PPSTRESN"
+183               ','
+184                  "_ppdt"
+185               ','
+186                  "_rfdt"
+187               ','
+188                  "PPDY"
+189               ;
+190             end;
+191           set  PP_STEP1   end=EFIEOD;
+192               format PPTESTCD $8. ;
+193               format PPTEST $40. ;
+194               format PPCAT $40. ;
+195               format PPSCAT $40. ;
+196               format PPSPEC $40. ;
+197               format PPANMETH $60. ;
+198               format PPORRES $200. ;
+199               format PPSTRESC $200. ;
+200               format PPORRESU $40. ;
+201               format PPSTRESU $40. ;
+202               format PPSTAT $8. ;
+203               format PPREASND $200. ;
+204               format PPSTINT $20. ;
+205               format PPENINT $20. ;
+206               format epoch $40. ;
+207               format pptptref $40. ;
+208               format conv_factor best12. ;
+209               format domain $2. ;
+210               format multi_spec_flag $40. ;
+211               format nca_method_ct $40. ;
+212               format ppdtc $40. ;
+213               format pprftdtc $40. ;
+214               format ppseq best12. ;
+215               format ratio_desc $40. ;
+216               format raw_char $40. ;
+217               format raw_num best12. ;
+218               format raw_reasnd $40. ;
+219               format raw_status $40. ;
+220               format rfstdtc $40. ;
+221               format studyid $20. ;
+222               format usubjid $40. ;
+223               format PPSTRESN best12. ;
+224               format _ppdt best12. ;
+225               format _rfdt best12. ;
+226               format PPDY best12. ;
+227             do;
+228               EFIOUT + 1;
+229               put PPTESTCD $ @;
+230               put PPTEST $ @;
+231               put PPCAT $ @;
+232               put PPSCAT $ @;
+233               put PPSPEC $ @;
+234               put PPANMETH $ @;
+235               put PPORRES $ @;
+236               put PPSTRESC $ @;
+237               put PPORRESU $ @;
+238               put PPSTRESU $ @;
+239               put PPSTAT $ @;
+240               put PPREASND $ @;
+241               put PPSTINT $ @;
+242               put PPENINT $ @;
+243               put epoch $ @;
+244               put pptptref $ @;
+245               put conv_factor @;
+246               put domain $ @;
+247               put multi_spec_flag $ @;
+248               put nca_method_ct $ @;
+249               put ppdtc $ @;
+250               put pprftdtc $ @;
+251               put ppseq @;
+252               put ratio_desc $ @;
+253               put raw_char $ @;
+254               put raw_num @;
+255               put raw_reasnd $ @;
+256               put raw_status $ @;
+257               put rfstdtc $ @;
+258               put studyid $ @;
+259               put usubjid $ @;
+260               put PPSTRESN @;
+261               put _ppdt @;
+262               put _rfdt @;
+263               put PPDY ;
+264               ;
+265             end;
+266            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+267            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+268            run;
+
+NOTE: FILE 'pp_step1.csv' 是:
+      文件名=@RUN@\regression\PP\pp_step1.csv,
+      RECFM=V,LRECL=32767,文件大小（字节）=0,
+      上次修改时间=2026年12月27日 07时49分51秒,
+      创建时间=2026年12月27日 07时49分51秒
+
+NOTE: 有 2 条记录写入到 FILE 'pp_step1.csv' 中。
+      最小记录长度是 155。
+      最大记录长度是 296。
+NOTE: 从数据集 WORK.PP_STEP1. 读取了 1 个观测
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+1 records created in pp_step1.csv from PP_STEP1.
+  
+  
+NOTE: "pp_step1.csv" file was successfully created.
+NOTE: “PROCEDURE EXPORT”所用时间（总处理时间）:
+      实际时间          0.09 秒
+      CPU 时间          0.09 秒
+      
+
+269        proc sql noprint;
+270         select count(*) into :n trimmed from pp_step1 where ppstresn=5;
+271        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+272        data _null_;
+273         if symget('n')="1" then put "PASS 0 pp_step1 1";
+274         else put "FAIL 0 pp_step1 expected 1 got &n";
+275        run;
+
+PASS 0 pp_step1 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+276        
+277        
+278        data result.pp_ref_review;set pp_ref_review;run;
+
+NOTE: 从数据集 WORK.PP_REF_REVIEW. 读取了 1 个观测
+NOTE: 数据集 RESULT.PP_REF_REVIEW 有 1 个观测和 35 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+279        proc export data=pp_ref_review outfile="pp_ref_review.csv" dbms=csv replace;
+279      !                                                                             run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to WORK.PARMS.PARMS.SLIST.
+280         /**********************************************************************
+281         *   PRODUCT:   SAS
+282         *   VERSION:   9.4
+283         *   CREATOR:   External File Interface
+284         *   DATE:      27DEC26
+285         *   DESC:      Generated SAS Datastep Code
+286         *   TEMPLATE SOURCE:  (None Specified.)
+287         ***********************************************************************/
+288            data _null_;
+289            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+290            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+291            file 'pp_ref_review.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+292            if _n_ = 1 then        /* write column names or labels */
+293             do;
+294               put
+295                  "PPTESTCD"
+296               ','
+297                  "PPTEST"
+298               ','
+299                  "PPCAT"
+300               ','
+301                  "PPSCAT"
+302               ','
+303                  "PPSPEC"
+304               ','
+305                  "PPANMETH"
+306               ','
+307                  "PPORRES"
+308               ','
+309                  "PPSTRESC"
+310               ','
+311                  "PPORRESU"
+312               ','
+313                  "PPSTRESU"
+314               ','
+315                  "PPSTAT"
+316               ','
+317                  "PPREASND"
+318               ','
+319                  "PPSTINT"
+320               ','
+321                  "PPENINT"
+322               ','
+323                  "epoch"
+324               ','
+325                  "pptptref"
+326               ','
+327                  "conv_factor"
+328               ','
+329                  "domain"
+330               ','
+331                  "multi_spec_flag"
+332               ','
+333                  "nca_method_ct"
+334               ','
+335                  "ppdtc"
+336               ','
+337                  "pprftdtc"
+338               ','
+339                  "ppseq"
+340               ','
+341                  "ratio_desc"
+342               ','
+343                  "raw_char"
+344               ','
+345                  "raw_num"
+346               ','
+347                  "raw_reasnd"
+348               ','
+349                  "raw_status"
+350               ','
+351                  "rfstdtc"
+352               ','
+353                  "studyid"
+354               ','
+355                  "usubjid"
+356               ','
+357                  "PPSTRESN"
+358               ','
+359                  "_ppdt"
+360               ','
+361                  "_rfdt"
+362               ','
+363                  "PPDY"
+364               ;
+365             end;
+366           set  PP_REF_REVIEW   end=EFIEOD;
+367               format PPTESTCD $8. ;
+368               format PPTEST $40. ;
+369               format PPCAT $40. ;
+370               format PPSCAT $40. ;
+371               format PPSPEC $40. ;
+372               format PPANMETH $60. ;
+373               format PPORRES $200. ;
+374               format PPSTRESC $200. ;
+375               format PPORRESU $40. ;
+376               format PPSTRESU $40. ;
+377               format PPSTAT $8. ;
+378               format PPREASND $200. ;
+379               format PPSTINT $20. ;
+380               format PPENINT $20. ;
+2 SAS 系统                                                                                                                                                     2026年12月27日 星期日 上午07时49分00秒
+
+381               format epoch $40. ;
+382               format pptptref $40. ;
+383               format conv_factor best12. ;
+384               format domain $2. ;
+385               format multi_spec_flag $40. ;
+386               format nca_method_ct $40. ;
+387               format ppdtc $40. ;
+388               format pprftdtc $40. ;
+389               format ppseq best12. ;
+390               format ratio_desc $40. ;
+391               format raw_char $40. ;
+392               format raw_num best12. ;
+393               format raw_reasnd $40. ;
+394               format raw_status $40. ;
+395               format rfstdtc $40. ;
+396               format studyid $20. ;
+397               format usubjid $40. ;
+398               format PPSTRESN best12. ;
+399               format _ppdt best12. ;
+400               format _rfdt best12. ;
+401               format PPDY best12. ;
+402             do;
+403               EFIOUT + 1;
+404               put PPTESTCD $ @;
+405               put PPTEST $ @;
+406               put PPCAT $ @;
+407               put PPSCAT $ @;
+408               put PPSPEC $ @;
+409               put PPANMETH $ @;
+410               put PPORRES $ @;
+411               put PPSTRESC $ @;
+412               put PPORRESU $ @;
+413               put PPSTRESU $ @;
+414               put PPSTAT $ @;
+415               put PPREASND $ @;
+416               put PPSTINT $ @;
+417               put PPENINT $ @;
+418               put epoch $ @;
+419               put pptptref $ @;
+420               put conv_factor @;
+421               put domain $ @;
+422               put multi_spec_flag $ @;
+423               put nca_method_ct $ @;
+424               put ppdtc $ @;
+425               put pprftdtc $ @;
+426               put ppseq @;
+427               put ratio_desc $ @;
+428               put raw_char $ @;
+429               put raw_num @;
+430               put raw_reasnd $ @;
+431               put raw_status $ @;
+432               put rfstdtc $ @;
+433               put studyid $ @;
+434               put usubjid $ @;
+435               put PPSTRESN @;
+436               put _ppdt @;
+437               put _rfdt @;
+438               put PPDY ;
+439               ;
+440             end;
+441            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+442            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+443            run;
+
+NOTE: FILE 'pp_ref_review.csv' 是:
+      文件名=@RUN@\regression\PP\pp_ref_review.csv,
+      RECFM=V,LRECL=32767,文件大小（字节）=0,
+      上次修改时间=2026年12月27日 07时49分51秒,
+      创建时间=2026年12月27日 07时49分51秒
+
+NOTE: 有 2 条记录写入到 FILE 'pp_ref_review.csv' 中。
+      最小记录长度是 131。
+      最大记录长度是 296。
+NOTE: 从数据集 WORK.PP_REF_REVIEW. 读取了 1 个观测
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+1 records created in pp_ref_review.csv from PP_REF_REVIEW.
+  
+  
+NOTE: "pp_ref_review.csv" file was successfully created.
+NOTE: “PROCEDURE EXPORT”所用时间（总处理时间）:
+      实际时间          0.03 秒
+      CPU 时间          0.03 秒
+      
+
+444        proc sql noprint;
+445         select count(*) into :n trimmed from pp_ref_review where missing(pptptref);
+446        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+447        data _null_;
+448         if symget('n')="1" then put "PASS 0 pp_ref_review 1";
+449         else put "FAIL 0 pp_ref_review expected 1 got &n";
+450        run;
+
+PASS 0 pp_ref_review 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+451        proc sql noprint;
+452         select count(*) into :n trimmed from pp_step1 where pptptref="DAY 1 DOSE";
+453        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+454        data _null_;
+455         if symget('n')="1" then put "PASS 1 pp_step1 1";
+456         else put "FAIL 1 pp_step1 expected 1 got &n";
+457        run;
+
+PASS 1 pp_step1 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+458        
+459        
+460        
+461        %put TESTEND &=syscc;
+TESTEND SYSCC=0
+NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
+NOTE: “SAS 系统”所用时间:
+      实际时间          1.03 秒
+      CPU 时间          1.04 秒
+      

@@ -370,33 +370,66 @@ updated: 2026-12-20
 ### 7.2 SAS 核心派生逻辑示例
 
 ```sas
-/* 1. FOCID 与 OELAT 联动校验及标准化 */
-select (upcase(strip(raw_eye)));
-    when ('OD', 'RIGHT', 'R', 'RE') do; focid = 'OD'; oelat = 'RIGHT';     end;
-    when ('OS', 'LEFT',  'L', 'LE') do; focid = 'OS'; oelat = 'LEFT';      end;
-    when ('OU', 'BOTH',  'BILATERAL') do; focid = 'OU'; oelat = 'BILATERAL'; end;
-    otherwise;
-end;
+/* 先编译《06_日期时间与ISO8601》§13.2 的 %ig_time 和 %ig_pre。
+   输入已合入 DM.RFXSTDTC，并已分配稳定的 OESEQ。请先完成结果标准化。 */
+data oe_pre;
+    length focid $40 oelat oedir $40 oelobxfl $1;
+    set raw_oe;
+    call missing(oedy);
+    /* 1. FOCID 与 OELAT 联动校验及标准化 */
+    select (upcase(strip(raw_eye)));
+        when ('OD', 'RIGHT', 'R', 'RE') do; focid = 'OD'; oelat = 'RIGHT';     end;
+        when ('OS', 'LEFT',  'L', 'LE') do; focid = 'OS'; oelat = 'LEFT';      end;
+        when ('OU', 'BOTH',  'BILATERAL') do; focid = 'OU'; oelat = 'BILATERAL'; end;
+        otherwise;
+    end;
 
-/* 2. 多方位拆分（OEDIR='MULTIPLE' -> 写 SUPPOE OEDIR1/OEDIR2） */
-if countw(raw_dir, ',') > 1 then do;
-    oedir = 'MULTIPLE';
-    /* 另步输出至 SUPPOE: IDVAR='OESEQ', IDVARVAL=strip(put(oeseq,best.)), QNAM='OEDIR1', ... */
-end;
-else oedir = upcase(strip(raw_dir));
+    /* 2. 多方位拆分（OEDIR='MULTIPLE' -> 写 SUPPOE OEDIR1/OEDIR2） */
+    if countw(raw_dir, ',') > 1 then do;
+        oedir = 'MULTIPLE';
+        /* 下方按最终 OESEQ 输出每个方位。 */
+    end;
+    else oedir = upcase(strip(raw_dir));
 
-/* 3. 派生研究日 OEDY（OE 中为 Exp，无第 0 天） */
-if length(strip(oedtc)) >= 10 and length(strip(rfstdtc)) >= 10 then do;
-    _oedt = input(substr(oedtc, 1, 10), e8601da.);
-    _rfdt = input(substr(rfstdtc, 1, 10), e8601da.);
-    if n(_oedt, _rfdt) = 2 then oedy = _oedt - _rfdt + (_oedt >= _rfdt);
-end;
-
-/* 4. 派生暴露前最后一次非缺失标志 OELOBXFL（分组务必含 FOCID/OELOC/OELAT/OEMETHOD/OEEVAL） */
-proc sort data=oe_pre;
-    by usubjid focid oetestcd oetstdtl oeloc oelat oemethod oeeval oedtc oetptnum oerepnum oeseq;
+    /* 3. 派生研究日 OEDY（OE 中为 Exp，无第 0 天） */
+    if index(strip(oedtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(oedtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _oedt = input(substr(strip(oedtc), 1, 10), ?? e8601da.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? e8601da.);
+        if n(_oedt, _rfdt) = 2 then oedy = _oedt - _rfdt + (_oedt >= _rfdt);
+    end;
+    call missing(oelobxfl);
+    %ig_pre(oedtc,oestresc,_pre)
+    drop _oedt _rfdt;
 run;
-/* 过滤 OEDTC < RFXSTDTC 且结果非缺失，取 last. 回填 OELOBXFL = 'Y' */
+
+/* 暴露前末次非缺失结果。保留所有行，按实际时间排序，同刻按预定顺序决胜。 */
+proc sort data=oe_pre;
+    by studyid usubjid focid oetestcd oetstdtl oeloc oelat oemethod oeeval _pre _obs_dt oetptnum oerepnum oeseq;
+run;
+data oe_final;
+    set oe_pre;
+    by studyid usubjid focid oetestcd oetstdtl oeloc oelat oemethod oeeval _pre;
+    if _pre=1 and last._pre then oelobxfl='Y';
+    drop _pre _obs_dt;
+run;
+
+/* 示例假定 raw_dir 是 CRF 采集的逗号分隔方位，单项已核对术语。 */
+data suppoe(keep=studyid rdomain usubjid idvar idvarval qnam qlabel qval qorig qeval);
+    length rdomain $2 idvar qnam $8 idvarval $20 qlabel qeval $40 qval $200 qorig $20;
+    set oe_final;
+    if oedir='MULTIPLE';
+    rdomain='OE';
+    idvar='OESEQ';
+    idvarval=strip(put(oeseq,best32.));
+    qorig='Collected';
+    qeval='';
+    do _i=1 to countw(raw_dir,',');
+        qval=upcase(strip(scan(raw_dir,_i,',')));
+        qnam=cats('OEDIR',_i);
+        qlabel=catx(' ','Directionality',_i);
+        if not missing(qval) then output;
+    end;
+run;
 ```
 
 ---
@@ -419,14 +452,14 @@ run;
 
 ## 9. 常见错误清单、Pinnacle 21 提示与 cSDRG 模板
 
-| 高频错误 / P21 提示方向 | 典型原因 | 解决方式 / cSDRG 解释话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 典型原因 | 解决方式 / cSDRG 解释话术 |
 |---|---|---|
-| `CT2001` / `CT2002`（`FOCID` 非法值） | `FOCID` 填了 `RIGHT`、`LEFT`、`RE`、`LE`、`BOTH` | `(OEFOCUS)` 为**封闭码表**，仅允许 `OD`/`OS`/`OU`。 |
+| `CT2001`（非可扩展码表术语检查：`FOCID` 非法值；具体规则号与级别以目标 P21 规则库为准） | `FOCID` 填了 `RIGHT`、`LEFT`、`RE`、`LE`、`BOTH` | `(OEFOCUS)` 为**封闭码表**，仅允许 `OD`/`OS`/`OU`。 |
 | 填了 `FOCID` 却漏填 `OELOC` / `OELAT` | 误以为 `FOCID` 可替代解剖部位与侧别 | Assumption 2 明确：**不论是否有 `FOCID`，`OELOC`、`OELAT` 均须填**（且为 `Exp`）。 |
-| `SD0003`（主键重复 / `OESEQ` 重复） | 重复测眼压漏填 `OEREPNUM`，或按眼分别从 1 起编 `OESEQ`（如原文 Ex4 笔误） | 受试者内 `OESEQ` 全局唯一；同窗重复测量填 `OEREPNUM=1,2,3`。 |
+| 主键重复 / `OESEQ` 重复 | 重复测眼压漏填 `OEREPNUM`，或按眼分别从 1 起编 `OESEQ`（如原文 Ex4 笔误） | 受试者内 `OESEQ` 全局唯一；同窗重复测量填 `OEREPNUM=1,2,3`。 |
 | 把 `OECLSIG` 放 `SUPPOE` 或错写 `IDVARAL` | 沿用旧版 v3.3 习惯或照抄 IG Ex3 原文笔误 | v3.4 **`OECLSIG` 直接放 `oe.xpt` 主表**；`RELREC` 变量名必为 `IDVARVAL`。 |
 | 把 VEP 放进 `OE` 或固定虹膜色双域重复 | 按“器官=眼”粗暴分域 | VEP → `NV`；固定虹膜颜色 → `SC`。 |
-| `SD1092`（`OESTAT="NOT DONE"` 但有结果） | 未做检查却填结果或漏写 `OEREASND` | 未做时清空所有结果变量，填 `OESTAT="NOT DONE"` + `OEREASND`。 |
+| `OESTAT="NOT DONE"` 但有结果 | 未做检查却填结果或漏写 `OEREASND` | 未做时清空所有结果变量，填 `OESTAT="NOT DONE"` + `OEREASND`。 |
 | 定性结果误填 `OESTRESN` / 漏填 `OESTRESC` | 把 `PHAKIC`/`NORMAL` 转数值，或忘写标准列 | `OESTRESC` 必有值；`OESTRESN` 列必须存在（`Exp`），定性行留空。 |
 | `OEDY` 缺列或出现 `0` / `OEXFN` 填流水号 | 误将 `OEDY` 当 `Perm` 或混淆 `OEXFN` 与 `OEREFID` | `OEDY` 在 `OE` 为 **`Exp`**，公式须加 `(_oedt >= _rfdt)`；`OEXFN` 只放外部图像文件路径。 |
 

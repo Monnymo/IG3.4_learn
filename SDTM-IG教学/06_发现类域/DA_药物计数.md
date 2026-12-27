@@ -259,11 +259,11 @@ updated: 2026-12-20
 ```sas
 /* DA 产品计数核心派生示例：结果三件套、NOT DONE 互斥保护、研究日与排序编号 */
 data da_prep;
-    set raw_da;
     length studyid $20 domain $2 usubjid $40 dagrpid darefid daspid dalnkid dalnkgrp $40
            datestcd $8 datest $40 dacat dascat $40
            daorres dastresc $40 daorresu dastresu $20
-           dastat $8 dareasnd $200 epoch $40 dadtc $20;
+           dastat $8 dareasnd $200 epoch $40 dadtc $40;
+    set raw_da;
 
     domain = 'DA';
 
@@ -282,13 +282,14 @@ data da_prep;
         /* 仅当 DASTRESC 为纯合法数值时转为 DASTRESN */
         if not missing(dastresc) and prxmatch('/^-?\d+(\.\d+)?$/', strip(dastresc)) then
             dastresn = input(dastresc, best32.);
+        else call missing(dastresn); /* 源表可能已带同名旧值。原始字符结果保留。 */
         dastresu = daorresu;
     end;
 
     /* 2. 计算研究日 DADY（无第 0 天；仅完整 YYYY-MM-DD 日期计算） */
-    if lengthn(strip(dadtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _dadt = input(substr(dadtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if index(strip(dadtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(dadtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _dadt = input(substr(strip(dadtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_dadt) and not missing(_rfdt) then
             dady = _dadt - _rfdt + (_dadt >= _rfdt);
     end;
@@ -306,6 +307,8 @@ data da;
     daseq + 1;
 run;
 ```
+
+`amt_raw` 为数值来源。若输入含限定符结果，本例假设原文已存入 `DAORRES`。`DASTRESN` 仅由纯数字结果生成。提交前按研究阶段核对 `EPOCH`，并依据最终数据确定列宽。
 
 ---
 

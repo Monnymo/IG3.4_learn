@@ -232,9 +232,10 @@ SR 本质上是“穿了专属马甲的 FA”——当某一类 Findings About �
 
 ```sas
 data sr_out;
+    length srobj $200 srstr_raw $200 srstresc $200 srstresu $40 _op $2;
     set raw_sr;
-    length srobj $200 srstr_raw $200 srstresc $200 srstresu $40;
 
+    call missing(srstresc,srstresn,srstresu);
     /* 1. 反应描述映射到标准分级（Ex2 逻辑） */
     if srtestcd = 'REACTGR' then do;
         srstr_raw = upcase(strip(srorres));
@@ -249,12 +250,22 @@ data sr_out;
     end;
     /* 2. 直径等数值型结果统一换算为 mm */
     else if srtestcd in ('FLRMDIAM', 'IDRLDIAM') and not missing(srorres) then do;
-        if prxmatch('/^[+-]?\d+(\.\d+)?$/', strip(srorres)) then do;
-            _val = input(strip(srorres), best32.);
-            if upcase(strip(srorresu)) = 'CM' then _val = round(_val * 10, 0.01);
-            srstresn = _val;
-            srstresc = strip(put(_val, best32.));
-            srstresu = 'mm';
+        if upcase(strip(srorresu)) in ('CM','MM') and
+           prxmatch('/^(<=|>=|<|>)?\s*[+-]?(\d+\.?\d*|\.\d+)$/',strip(srorres)) then do;
+            _op=compress(strip(srorres),'<>=','k');
+            _val=input(prxchange('s/^(<=|>=|<|>)\s*//',1,strip(srorres)),?? best32.);
+            if not missing(_val) then do;
+                if upcase(strip(srorresu))='CM' then _val=_val*10;
+                srstresc=cats(_op,put(_val,best32.));
+                if missing(_op) then srstresn=_val;
+                srstresu='mm';
+            end;
+            else put 'WARNING: 直径数值无法解析。' usubjid= srorres=;
+        end;
+        else do;
+            srstresc=strip(srorres);
+            srstresu=strip(srorresu);
+            put 'WARNING: 直径或单位待复核，暂保留原文。' usubjid= srorres= srorresu=;
         end;
     end;
     else srstresc = strip(srorres);
@@ -263,12 +274,13 @@ data sr_out;
     if srstat = 'NOT DONE' then call missing(srorres, srorresu, srstresc, srstresn, srstresu);
 
     /* 4. SRDY 计算（无第 0 天） */
-    if lengthn(strip(srdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _srdt = input(substr(srdtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if index(strip(srdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(srdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _srdt = input(substr(strip(srdtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_srdt) and not missing(_rfdt) then
             srdy = _srdt - _rfdt + (_srdt >= _rfdt);
     end;
+    drop _op _val srstr_raw _srdt _rfdt;
 run;
 ```
 

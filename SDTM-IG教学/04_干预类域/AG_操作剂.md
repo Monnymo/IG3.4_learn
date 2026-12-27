@@ -135,7 +135,7 @@ AG（Procedure Agents）填补了 CDISC 标准中一个长期“三不管”的�
 | 22 | `AGDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `AGDOSE` 与 `AGDOSTXT` 的单位（如 `"ng"`、`"mg"`、`"mg/kg"`）。 |
 | 23 | `AGDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | Perm | CRF | `AGTRT` 的剂型（如 `"TABLET"`、`"AEROSOL"`）。 |
 | 24 | `AGDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 给药频次（如 `"ONCE"`）。**v3.4 Role 由 Variable Qualifier 变更为 Record Qualifier**。 |
-| 25 | `AGROUTE` | Route of Administration | Char | `(ROUTE)` | **Variable Qualifier** | Perm | CRF | 给药途径（如 `"ORAL"`）。*注：SDTMIG v3.4 Final PDF 规范表（p.93）标为 Variable Qualifier。* |
+| 25 | `AGROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 给药途径（如 `"ORAL"`）。*注：SDTMIG v3.4 原排印版 PDF p.93 印为 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
 | 26 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Assigned | 临床访视编号（用于排序）。**本域为 Exp**。 |
 | 27 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Assigned | 方案定义的访视名称；可与 `VISITNUM` 和/或 `VISITDY` 并用。 |
 | 28 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / Assigned | 基于 `DM.RFSTDTC` 的计划访视研究日。 |
@@ -305,11 +305,13 @@ SDTMIG v3.4 在 **[[DM_人口学]]（Section 5.2, Assumption 10c, PDF p.63 & p.6
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | Dataset=`AG`、Label=`Procedure Agents`、Class=`INTERVENTIONS`、Keys=`STUDYID, USUBJID, AGTRT, AGSTDTC`、Repeating=`Yes`。 |
-| **`Variables`** | 严格按 41 列官方物理顺序排列；**确认包含 `VISITNUM`（Exp）**；`AGDOSFRQ` Role 填 **`Record Qualifier`**；`AGROUTE` 按锁定规则库（IG 3.4 Final PDF 为 `Variable Qualifier`）；区分 7 个 `Num` 列与 34 个 `Char` 列。 |
+| **`Variables`** | 严格按 41 列官方物理顺序排列；**确认包含 `VISITNUM`（Exp）**；`AGDOSFRQ` 与 `AGROUTE` Role 均填 **`Record Qualifier`**（`AGROUTE` 已按 SDTMIG v3.4 官方勘误由原表 `Variable Qualifier` 更正）；区分 7 个 `Num` 列与 34 个 `Char` 列。 |
 | **`Methods`** | 写明 **AG vs CM/PR/EX 的分域判定规则**、**`AGTRT` 剥离剂量/剂型的清洗逻辑**、**预指定项 `AGPRESP`/`AGOCCUR`/`AGSTAT`/`AGREASND` 处理逻辑**、**激发剂标识规则（供 `DM.RFCSTDTC`/`RFCENDTC` 调用）**、`AGSTDY`/`AGENDY` 算法、与 `PR`/`RE` 关联键生成规则。 |
 | **`CodeLists`** | 绑定 `(NY)`/`(ND)`/`(UNIT)`/`(FRM)`/`(FREQ)`/`(ROUTE)`/`(EPOCH)`/`(STENRF)`；若使用 WHO Drug 编码 `AGDECOD`/`AGCLAS`，配置 `ExternalCodeList` 并写明词典版本。 |
 
 ### 8.2 SAS 编程核心派生模板（含激发剂给 DM 提供参考期）
+
+> 运行前先编译 [[06_日期时间与ISO8601]] §13.2 的 `%ig_time` 和 `%ig_pre`。核对时间精度、时区与同刻记录的顺序后再汇总。
 
 ```sas
 /* 1. AG 核心清洗与研究日计算（假定已读入原始操作剂表 raw_ag 与 dm） */
@@ -317,7 +319,7 @@ data ag_prep;
     length STUDYID $20 DOMAIN $2 USUBJID $40 AGTRT AGDECOD $200
            AGCAT $60 AGPRESP AGOCCUR $1 AGSTAT $8 AGREASND $200
            AGDOSTXT $40 AGDOSU $40 AGDOSFRM $60 AGDOSFRQ $40 AGROUTE $60
-           AGSTDTC AGENDTC $20;
+           AGSTDTC AGENDTC $40;
     set raw_ag;
 
     DOMAIN = 'AG';
@@ -330,18 +332,19 @@ data ag_prep;
     else call missing(AGREASND);
 
     /* 研究日计算（无第 0 天；部分日期不计算） */
-    if lengthn(strip(AGSTDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
-        _stdt = input(substr(AGSTDTC, 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(AGSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(AGSTDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _stdt = input(substr(strip(AGSTDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         if not missing(_stdt) and not missing(_rfdt) then
             AGSTDY = _stdt - _rfdt + (_stdt >= _rfdt);
     end;
-    if lengthn(strip(AGENDTC)) >= 10 and lengthn(strip(RFSTDTC)) >= 10 then do;
-        _endt = input(substr(AGENDTC, 1, 10), ?? yymmdd10.);
-        _rfdt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
+    if index(strip(AGENDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(AGENDTC)) and index(strip(RFSTDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+        _endt = input(substr(strip(AGENDTC), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
         if not missing(_endt) and not missing(_rfdt) then
             AGENDY = _endt - _rfdt + (_endt >= _rfdt);
     end;
+    drop _stdt _endt _rfdt;
 run;
 
 /* 2. 排序并生成唯一 AGSEQ */
@@ -358,19 +361,33 @@ run;
 
 /* 3. 激发试验专用：供 DM 派生 RFCSTDTC / RFCENDTC */
 /* 仅筛选真实施用的激发剂记录（剔除未发生 AGOCCUR='N'、NOT DONE 及非激发剂如造影剂） */
-proc sql;
-    create table dm_rfc_dates as
-    select STUDYID,
-           USUBJID,
-           min(AGSTDTC) as RFCSTDTC length=20,
-           max(coalescec(AGENDTC, AGSTDTC)) as RFCENDTC length=20
-    from ag
-    where upcase(AGCAT) = 'CHALLENGE AGENT'
-      and AGOCCUR ne 'N'
-      and AGSTAT ne 'NOT DONE'
-      and not missing(AGSTDTC)
-    group by STUDYID, USUBJID;
-quit;
+/* 只处理已确认施用的激发剂。原始时间戳用于输出，数值时间用于排序。 */
+proc sort data=ag(where=(upcase(agcat)='CHALLENGE AGENT' and
+    agoccur ne 'N' and agstat ne 'NOT DONE')) out=challenge;
+    by studyid usubjid;
+run;
+data dm_rfc_dates(keep=studyid usubjid rfcstdtc rfcendtc) rfc_review;
+    length rfcstdtc rfcendtc _end $40;
+    set challenge;
+    by studyid usubjid;
+    retain _first _last _z _precision _bad rfcstdtc rfcendtc;
+    _end=coalescec(agendtc,agstdtc);
+    %ig_time(agstdtc,_a)
+    %ig_time(_end,_b)
+    if first.usubjid then do;
+        call missing(_first,_last,rfcstdtc,rfcendtc);
+        _z=_a_zone; _precision=_a_step; _bad=0;
+    end;
+    if n(_a_dt,_b_dt)<2 or _b_dt<_a_dt or _z ne _a_zone or _z ne _b_zone
+       or _precision ne _a_step or _precision ne _b_step then do;
+        _bad=1; output rfc_review;
+    end;
+    else do;
+        if missing(_first) or _a_dt<_first then do; _first=_a_dt; rfcstdtc=agstdtc; end;
+        if missing(_last) or _b_dt>_last then do; _last=_b_dt; rfcendtc=_end; end;
+    end;
+    if last.usubjid and not _bad then output dm_rfc_dates;
+run;
 ```
 
 ---
@@ -410,15 +427,15 @@ quit;
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0002` / `SD1001`（缺少 Req `AGTRT` 或 Exp `VISITNUM`） | `AGTRT` 为空或未输出 `VISITNUM` | **真错，必改**。注意 Interventions 中 `AG.VISITNUM` 独为 Exp。 |
-| `SD0059` / `CT2001`（`AGDOSU`/`AGROUTE`/`AGDOSFRM` 非 CT） | 自由文本未映射标准术语（如 `INHALATION`） | **真错，必改**；确属 Extensible 码表新增单位（如特殊生物测定单位），确认后在 Define-XML 注明扩展项。 |
-| `SD1115` / `SD1079`（`AGSTAT="NOT DONE"` 逻辑冲突） | 同时填了 `AGOCCUR` 或缺 `AGREASND` | **真错，必改**。未答时 `AGOCCUR` 必须为空且补 `AGREASND`。 |
-| `SD0063` / `DD0001`（变量 Role 与规范库不一致） | v3.3 沿用 `AGDOSFRQ` 为 `Variable Qualifier` | **真错，必改**。v3.4 中 `AGDOSFRQ` Role 必须为 **`Record Qualifier`**。 |
-| `SD0003`（`AGENDTC` 早于 `AGSTDTC`） | 录入错误或时间跨日处理不当 | **真错，必改**。核实源数据并提 Query。 |
-| `SD0083`（`USUBJID` 在 DM 找不到） | 孤儿受试者 | **真错，必改**。 |
-| `SD1232`（`AGDECOD` 词典未在 Define 声明） | 使用了 WHO Drug 但漏配 `ExternalCodeList` | **真错，必改**。在 Define-XML 补齐词典名与版本。 |
+| 缺少 Req `AGTRT` 或 Exp `VISITNUM` | `AGTRT` 为空或未输出 `VISITNUM` | **真错，必改**。注意 Interventions 中 `AG.VISITNUM` 独为 Exp。 |
+| `CT2002`（可扩展码表术语检查：`AGDOSU`/`AGROUTE`/`AGDOSFRM` 非 CT；具体规则号与级别以目标 P21 规则库为准） | 自由文本未映射标准术语（如 `INHALATION`） | **真错，必改**；确属 Extensible 码表新增单位（如特殊生物测定单位），确认后在 Define-XML 注明扩展项。 |
+| 状态与结果互斥检查点（`AGSTAT="NOT DONE"` 逻辑冲突；具体规则号以目标 P21 规则库为准） | 同时填了 `AGOCCUR` 或明确未做且已采原因却缺 `AGREASND` | **真错，必改**。未答时 `AGOCCUR` 必须为空；有明确原因时补 `AGREASND`。 |
+| 变量元数据检查点（变量 Role 与 IG 3.4 勘误/Define-XML 不一致；具体规则号以目标 P21 规则库为准） | v3.3 沿用 `AGDOSFRQ` 为 `Variable Qualifier` | **真错，必改**。v3.4 中 `AGDOSFRQ` Role 必须为 **`Record Qualifier`**。 |
+| `AGENDTC` 早于 `AGSTDTC` | 录入错误或时间跨日处理不当 | **真错，必改**。核实源数据并提 Query。 |
+| 受试者引用完整性检查点（`USUBJID` 在 `DM` 找不到；具体规则号以目标 P21 规则库为准） | 孤儿受试者 | **真错，必改**。 |
+| `AGDECOD` 词典未在 Define 声明 | 使用了 WHO Drug 但漏配 `ExternalCodeList` | **真错，必改**。在 Define-XML 补齐词典名与版本。 |
 
 ---
 
@@ -428,7 +445,7 @@ quit;
 |---|---|---|---|
 | **变量数量** | 41 个标准变量 | 41 个标准变量（无增删） | 维持 41 列结构 |
 | **`AGDOSFRQ` Role** | `Variable Qualifier` | **`Record Qualifier`**（Appendix E 6.1 明确变更，与 SDTM v2.0 对齐） | 更新 Variables Spec 与 Define-XML 中 `AGDOSFRQ` Role |
-| **`AGROUTE` Role** | `Variable Qualifier` | **SDTMIG v3.4 Final PDF（p.93）规范表仍为 `Variable Qualifier`**（部分旧笔记误写为 Record Qualifier；若后续项目锁定含勘误的 CDISC Library 版本，按目标 P21 规则核对） | 默认按 v3.4 Final 原表填 `Variable Qualifier`，跑 P21 确认 |
+| **`AGROUTE` Role** | `Variable Qualifier` | PDF p.93 原印 `Variable Qualifier`，CDISC Errata 更正为 **`Record Qualifier`** | Spec 按勘误填写 `Record Qualifier`。 |
 | **激发剂与 DM 联动** | `DM` 无激发剂参考期 | `DM` 新增 **`RFCSTDTC` / `RFCENDTC`**（Perm），固定源自 AG 激发剂记录 | 激发试验须确保 `AGCAT` 区分激发剂并收集完整 `AGSTDTC`/`AGENDTC` |
 | **ISO 8601 格式说明** | 笼统写 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Variables Spec Format 列 |
 | **通用变量 `--REASOC`** | 仅作补充限定词 | 晋升为 SDTM v2.0 标准变量（可按需借用 `AGREASOC`） | 预指定未施用且收集了原因时优先用 `AGREASOC` 而非 `SUPPAG` |
@@ -462,7 +479,7 @@ quit;
 > **`VISITNUM` 是 `Exp`**（在 Interventions 类中少见，务必建列）；**`AGSTDTC` / `AGENDTC` 均是 `Perm`**（但激发试验或需排序时项目中必须收集）。
 
 > [!question]- 题 4：v3.4 中 `AGDOSFRQ` 的 Role 是什么？`AGROUTE` 在 SDTMIG v3.4 Final PDF 规范表里又是什么？
-> `AGDOSFRQ` 在 v3.4 中正式变更为 **`Record Qualifier`**（Appendix E 6.1 明确规定）；`AGROUTE` 在 SDTMIG v3.4 Final PDF 原表（p.93）中**仍标注为 `Variable Qualifier`**。
+> `AGDOSFRQ` 在 v3.4 中正式变更为 **`Record Qualifier`**（Appendix E 6.1 明确规定）；`AGROUTE` 在 SDTMIG v3.4 Final PDF 原表（p.93）中**仍标注为 `Variable Qualifier`**。 以上为原印值。实施时按 CDISC 官方勘误，将 `AGROUTE` 填为 **`Record Qualifier`**。
 
 > [!question]- 题 5：糖尿病筛查做口服葡萄糖耐量试验（OGTT）时喝的 75 g 葡萄糖溶液，应该放 `ML`（餐食）、`CM` 还是 `AG`？
 > **放 `AG`**。IG 在 [[ML_餐食]] 域假设中明确：葡萄糖耐量试验给的葡萄糖归 AG（而用于治疗低血糖的食物/饮料归 CM，日常餐食归 ML）。

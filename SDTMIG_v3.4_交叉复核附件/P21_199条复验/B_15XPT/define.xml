@@ -1,0 +1,2748 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ODM xmlns="http://www.cdisc.org/ns/odm/v1.3" xmlns:def="http://www.cdisc.org/ns/def/v2.1" xmlns:xlink="http://www.w3.org/1999/xlink" FileOID="DEF.ABC001.B" FileType="Snapshot" ODMVersion="1.3.2" CreationDateTime="2026-12-27T02:37:55+08:00" def:Context="Submission">
+  <Study OID="STUDY.ABC001">
+    <GlobalVariables>
+      <StudyName>ABC-001</StudyName>
+      <StudyDescription>Synthetic SDTM teaching examples. No clinical source data or actual regulatory submission.</StudyDescription>
+      <ProtocolName>ABC-001</ProtocolName>
+    </GlobalVariables>
+    <MetaDataVersion OID="MDV.ABC001" Name="ABC-001 SDTM training data" def:DefineVersion="2.1.0">
+      <def:Standards>
+        <def:Standard OID="STD.IG" Name="SDTMIG" Type="IG" Version="3.4" Status="Final"/>
+        <def:Standard OID="STD.CT" Name="CDISC/NCI" Type="CT" PublishingSet="SDTM" Version="2026-03-27" Status="Final"/>
+      </def:Standards>
+      <def:ValueListDef OID="VL.TS.TSVAL">
+        <ItemRef ItemOID="IT.TS.TSVAL.TITLE" OrderNumber="1" Mandatory="No">
+          <def:WhereClauseRef WhereClauseOID="WC.TS.TSVAL.TITLE"/>
+        </ItemRef>
+        <ItemRef ItemOID="IT.TS.TSVAL.SSTDTC" OrderNumber="2" Mandatory="No" MethodOID="MT.TS.TSVAL.SSTDTC">
+          <def:WhereClauseRef WhereClauseOID="WC.TS.TSVAL.SSTDTC"/>
+        </ItemRef>
+        <ItemRef ItemOID="IT.TS.TSVAL.SDTIGVER" OrderNumber="3" Mandatory="No">
+          <def:WhereClauseRef WhereClauseOID="WC.TS.TSVAL.SDTIGVER"/>
+        </ItemRef>
+        <ItemRef ItemOID="IT.TS.TSVAL.SDTMVER" OrderNumber="4" Mandatory="No">
+          <def:WhereClauseRef WhereClauseOID="WC.TS.TSVAL.SDTMVER"/>
+        </ItemRef>
+      </def:ValueListDef>
+      <def:WhereClauseDef OID="WC.TS.TSVAL.TITLE">
+        <RangeCheck SoftHard="Soft" Comparator="EQ" def:ItemOID="IT.TS.TSPARMCD">
+          <CheckValue>TITLE</CheckValue>
+        </RangeCheck>
+      </def:WhereClauseDef>
+      <def:WhereClauseDef OID="WC.TS.TSVAL.SSTDTC">
+        <RangeCheck SoftHard="Soft" Comparator="EQ" def:ItemOID="IT.TS.TSPARMCD">
+          <CheckValue>SSTDTC</CheckValue>
+        </RangeCheck>
+      </def:WhereClauseDef>
+      <def:WhereClauseDef OID="WC.TS.TSVAL.SDTIGVER">
+        <RangeCheck SoftHard="Soft" Comparator="EQ" def:ItemOID="IT.TS.TSPARMCD">
+          <CheckValue>SDTIGVER</CheckValue>
+        </RangeCheck>
+      </def:WhereClauseDef>
+      <def:WhereClauseDef OID="WC.TS.TSVAL.SDTMVER">
+        <RangeCheck SoftHard="Soft" Comparator="EQ" def:ItemOID="IT.TS.TSPARMCD">
+          <CheckValue>SDTMVER</CheckValue>
+        </RangeCheck>
+      </def:WhereClauseDef>
+      <ItemGroupDef OID="IG.DM" Name="DM" Domain="DM" Repeating="No" IsReferenceData="No" SASDatasetName="DM" Purpose="Tabulation" def:Structure="One record per subject" def:ArchiveLocationID="LF.DM" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Demographics</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.DM.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.DM.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.DM.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.DM.SUBJID" OrderNumber="4" Mandatory="Yes" Role="Topic"/>
+        <ItemRef ItemOID="IT.DM.RFSTDTC" OrderNumber="5" Mandatory="No" Role="Record Qualifier" MethodOID="MT.DM.RFSTDTC"/>
+        <ItemRef ItemOID="IT.DM.RFENDTC" OrderNumber="6" Mandatory="No" Role="Record Qualifier" MethodOID="MT.DM.RFENDTC"/>
+        <ItemRef ItemOID="IT.DM.RFXSTDTC" OrderNumber="7" Mandatory="No" Role="Record Qualifier" MethodOID="MT.DM.RFXSTDTC"/>
+        <ItemRef ItemOID="IT.DM.RFXENDTC" OrderNumber="8" Mandatory="No" Role="Record Qualifier" MethodOID="MT.DM.RFXENDTC"/>
+        <ItemRef ItemOID="IT.DM.RFICDTC" OrderNumber="9" Mandatory="No" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.DM.RFPENDTC" OrderNumber="10" Mandatory="No" Role="Record Qualifier" MethodOID="MT.DM.RFPENDTC"/>
+        <ItemRef ItemOID="IT.DM.DTHDTC" OrderNumber="11" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.DM.DTHFL" OrderNumber="12" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.DM.SITEID" OrderNumber="13" Mandatory="Yes" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.DM.AGE" OrderNumber="14" Mandatory="No" Role="Record Qualifier" MethodOID="MT.DM.AGE"/>
+        <ItemRef ItemOID="IT.DM.AGEU" OrderNumber="15" Mandatory="No" Role="Variable Qualifier"/>
+        <ItemRef ItemOID="IT.DM.SEX" OrderNumber="16" Mandatory="Yes" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.DM.RACE" OrderNumber="17" Mandatory="No" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.DM.ARMCD" OrderNumber="18" Mandatory="No" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.DM.ARM" OrderNumber="19" Mandatory="No" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.DM.ACTARMCD" OrderNumber="20" Mandatory="No" Role="Record Qualifier" MethodOID="MT.DM.ACTARMCD"/>
+        <ItemRef ItemOID="IT.DM.ACTARM" OrderNumber="21" Mandatory="No" Role="Synonym Qualifier" MethodOID="MT.DM.ACTARM"/>
+        <ItemRef ItemOID="IT.DM.ARMNRS" OrderNumber="22" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.DM.ACTARMUD" OrderNumber="23" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.DM.COUNTRY" OrderNumber="24" Mandatory="Yes" Role="Record Qualifier"/>
+        <def:Class Name="SPECIAL PURPOSE"/>
+        <def:leaf ID="LF.DM" xlink:href="dm.xpt">
+          <def:title>dm.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.PC" Name="PC" Domain="PC" Repeating="Yes" IsReferenceData="No" SASDatasetName="PC" Purpose="Tabulation" def:Structure="One record per analyte per visit per pool" def:ArchiveLocationID="LF.PC" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Pharmacokinetics Concentrations</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.PC.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.PC.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.PC.USUBJID" OrderNumber="3" Mandatory="Yes" Role="Identifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.PC.POOLID" OrderNumber="4" Mandatory="No" Role="Identifier" KeySequence="2"/>
+        <ItemRef ItemOID="IT.PC.PCSEQ" OrderNumber="5" Mandatory="Yes" Role="Identifier" MethodOID="MT.PC.PCSEQ"/>
+        <ItemRef ItemOID="IT.PC.PCTESTCD" OrderNumber="6" Mandatory="Yes" KeySequence="3" Role="Topic"/>
+        <ItemRef ItemOID="IT.PC.PCTEST" OrderNumber="7" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.PC.PCORRES" OrderNumber="8" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.PC.PCORRESU" OrderNumber="9" Mandatory="No" Role="Variable Qualifier"/>
+        <ItemRef ItemOID="IT.PC.PCSTRESC" OrderNumber="10" Mandatory="No" Role="Result Qualifier" MethodOID="MT.PC.PCSTRESC"/>
+        <ItemRef ItemOID="IT.PC.PCSTRESN" OrderNumber="11" Mandatory="No" Role="Result Qualifier" MethodOID="MT.PC.PCSTRESN"/>
+        <ItemRef ItemOID="IT.PC.PCSTRESU" OrderNumber="12" Mandatory="No" Role="Variable Qualifier" MethodOID="MT.PC.PCSTRESU"/>
+        <ItemRef ItemOID="IT.PC.PCNAM" OrderNumber="13" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.PC.PCSPEC" OrderNumber="14" Mandatory="No" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.PC.PCLLOQ" OrderNumber="15" Mandatory="No" Role="Variable Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.PC.VISITNUM" OrderNumber="16" Mandatory="No" KeySequence="4" Role="Timing"/>
+        <ItemRef ItemOID="IT.PC.EPOCH" OrderNumber="17" Mandatory="No" Role="Timing" MethodOID="MT.PC.EPOCH"/>
+        <ItemRef ItemOID="IT.PC.PCDTC" OrderNumber="18" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.PC.PCDY" OrderNumber="19" Mandatory="No" Role="Timing" MethodOID="MT.PC.PCDY"/>
+        <def:Class Name="FINDINGS"/>
+        <def:leaf ID="LF.PC" xlink:href="pc.xpt">
+          <def:title>pc.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.POOLDEF" Name="POOLDEF" Domain="POOLDEF" Repeating="Yes" IsReferenceData="No" SASDatasetName="POOLDEF" Purpose="Tabulation" def:Structure="One record per subject per pool" def:ArchiveLocationID="LF.POOLDEF" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Pool Definition</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.POOLDEF.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.POOLDEF.POOLID" OrderNumber="2" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.POOLDEF.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="3" Role="Identifier"/>
+        <def:Class Name="RELATIONSHIP"/>
+        <def:leaf ID="LF.POOLDEF" xlink:href="pooldef.xpt">
+          <def:title>pooldef.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.QSCG" Name="QSCG" Domain="QS" Repeating="Yes" IsReferenceData="No" SASDatasetName="QSCG" Purpose="Tabulation" def:Structure="One record per questionnaire per question per time point per visit per subject" def:ArchiveLocationID="LF.QSCG" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Questionnaires</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.QSCG.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSCG.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSCG.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSCG.QSSEQ" OrderNumber="4" Mandatory="Yes" Role="Identifier" MethodOID="MT.QSCG.QSSEQ"/>
+        <ItemRef ItemOID="IT.QSCG.QSTESTCD" OrderNumber="5" Mandatory="Yes" KeySequence="5" Role="Topic"/>
+        <ItemRef ItemOID="IT.QSCG.QSTEST" OrderNumber="6" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.QSCG.QSCAT" OrderNumber="7" Mandatory="Yes" KeySequence="3" Role="Grouping Qualifier"/>
+        <ItemRef ItemOID="IT.QSCG.QSORRES" OrderNumber="8" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.QSCG.QSSTRESC" OrderNumber="9" Mandatory="No" Role="Result Qualifier" MethodOID="MT.QSCG.QSSTRESC"/>
+        <ItemRef ItemOID="IT.QSCG.QSSTRESN" OrderNumber="10" Mandatory="No" Role="Result Qualifier" MethodOID="MT.QSCG.QSSTRESN"/>
+        <ItemRef ItemOID="IT.QSCG.QSSTAT" OrderNumber="11" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSCG.QSREASND" OrderNumber="12" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSCG.QSLOBXFL" OrderNumber="13" Mandatory="No" Role="Record Qualifier" MethodOID="MT.QSCG.QSLOBXFL"/>
+        <ItemRef ItemOID="IT.QSCG.QSDRVFL" OrderNumber="14" Mandatory="No" Role="Record Qualifier" MethodOID="MT.QSCG.QSDRVFL" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSCG.VISITNUM" OrderNumber="15" Mandatory="No" KeySequence="4" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSCG.VISIT" OrderNumber="16" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSCG.EPOCH" OrderNumber="17" Mandatory="No" Role="Timing" MethodOID="MT.QSCG.EPOCH"/>
+        <ItemRef ItemOID="IT.QSCG.QSDTC" OrderNumber="18" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSCG.QSDY" OrderNumber="19" Mandatory="No" Role="Timing" MethodOID="MT.QSCG.QSDY"/>
+        <Alias Context="DomainDescription" Name="Questionnaires"/>
+        <def:Class Name="FINDINGS"/>
+        <def:leaf ID="LF.QSCG" xlink:href="qscg.xpt">
+          <def:title>qscg.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.QSPH" Name="QSPH" Domain="QS" Repeating="Yes" IsReferenceData="No" SASDatasetName="QSPH" Purpose="Tabulation" def:Structure="One record per questionnaire per question per time point per visit per subject" def:ArchiveLocationID="LF.QSPH" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Questionnaires</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.QSPH.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSPH.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSPH.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSPH.QSSEQ" OrderNumber="4" Mandatory="Yes" Role="Identifier" MethodOID="MT.QSPH.QSSEQ"/>
+        <ItemRef ItemOID="IT.QSPH.QSTESTCD" OrderNumber="5" Mandatory="Yes" KeySequence="5" Role="Topic"/>
+        <ItemRef ItemOID="IT.QSPH.QSTEST" OrderNumber="6" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.QSPH.QSCAT" OrderNumber="7" Mandatory="Yes" KeySequence="3" Role="Grouping Qualifier"/>
+        <ItemRef ItemOID="IT.QSPH.QSORRES" OrderNumber="8" Mandatory="No" Role="Result Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSPH.QSSTRESC" OrderNumber="9" Mandatory="No" Role="Result Qualifier" MethodOID="MT.QSPH.QSSTRESC"/>
+        <ItemRef ItemOID="IT.QSPH.QSSTRESN" OrderNumber="10" Mandatory="No" Role="Result Qualifier" MethodOID="MT.QSPH.QSSTRESN"/>
+        <ItemRef ItemOID="IT.QSPH.QSSTAT" OrderNumber="11" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSPH.QSREASND" OrderNumber="12" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSPH.QSLOBXFL" OrderNumber="13" Mandatory="No" Role="Record Qualifier" MethodOID="MT.QSPH.QSLOBXFL" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSPH.QSDRVFL" OrderNumber="14" Mandatory="No" Role="Record Qualifier" MethodOID="MT.QSPH.QSDRVFL"/>
+        <ItemRef ItemOID="IT.QSPH.VISITNUM" OrderNumber="15" Mandatory="No" KeySequence="4" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSPH.VISIT" OrderNumber="16" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSPH.EPOCH" OrderNumber="17" Mandatory="No" Role="Timing" MethodOID="MT.QSPH.EPOCH"/>
+        <ItemRef ItemOID="IT.QSPH.QSDTC" OrderNumber="18" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSPH.QSDY" OrderNumber="19" Mandatory="No" Role="Timing" MethodOID="MT.QSPH.QSDY"/>
+        <Alias Context="DomainDescription" Name="Questionnaires"/>
+        <def:Class Name="FINDINGS"/>
+        <def:leaf ID="LF.QSPH" xlink:href="qsph.xpt">
+          <def:title>qsph.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.QSPI" Name="QSPI" Domain="QS" Repeating="Yes" IsReferenceData="No" SASDatasetName="QSPI" Purpose="Tabulation" def:Structure="One record per questionnaire per question per time point per visit per subject" def:ArchiveLocationID="LF.QSPI" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Questionnaires</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.QSPI.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSPI.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSPI.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSPI.QSSEQ" OrderNumber="4" Mandatory="Yes" Role="Identifier" MethodOID="MT.QSPI.QSSEQ"/>
+        <ItemRef ItemOID="IT.QSPI.QSTESTCD" OrderNumber="5" Mandatory="Yes" KeySequence="5" Role="Topic"/>
+        <ItemRef ItemOID="IT.QSPI.QSTEST" OrderNumber="6" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.QSPI.QSCAT" OrderNumber="7" Mandatory="Yes" KeySequence="3" Role="Grouping Qualifier"/>
+        <ItemRef ItemOID="IT.QSPI.QSORRES" OrderNumber="8" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.QSPI.QSSTRESC" OrderNumber="9" Mandatory="No" Role="Result Qualifier" MethodOID="MT.QSPI.QSSTRESC"/>
+        <ItemRef ItemOID="IT.QSPI.QSSTRESN" OrderNumber="10" Mandatory="No" Role="Result Qualifier" MethodOID="MT.QSPI.QSSTRESN"/>
+        <ItemRef ItemOID="IT.QSPI.QSSTAT" OrderNumber="11" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSPI.QSREASND" OrderNumber="12" Mandatory="No" Role="Record Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSPI.QSLOBXFL" OrderNumber="13" Mandatory="No" Role="Record Qualifier" MethodOID="MT.QSPI.QSLOBXFL"/>
+        <ItemRef ItemOID="IT.QSPI.QSDRVFL" OrderNumber="14" Mandatory="No" Role="Record Qualifier" MethodOID="MT.QSPI.QSDRVFL" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSPI.VISITNUM" OrderNumber="15" Mandatory="No" KeySequence="4" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSPI.VISIT" OrderNumber="16" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSPI.EPOCH" OrderNumber="17" Mandatory="No" Role="Timing" MethodOID="MT.QSPI.EPOCH"/>
+        <ItemRef ItemOID="IT.QSPI.QSDTC" OrderNumber="18" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSPI.QSDY" OrderNumber="19" Mandatory="No" Role="Timing" MethodOID="MT.QSPI.QSDY"/>
+        <Alias Context="DomainDescription" Name="Questionnaires"/>
+        <def:Class Name="FINDINGS"/>
+        <def:leaf ID="LF.QSPI" xlink:href="qspi.xpt">
+          <def:title>qspi.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.QSSW" Name="QSSW" Domain="QS" Repeating="Yes" IsReferenceData="No" SASDatasetName="QSSW" Purpose="Tabulation" def:Structure="One record per questionnaire per question per time point per visit per subject" def:ArchiveLocationID="LF.QSSW" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Questionnaires</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.QSSW.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSSW.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSSW.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.QSSW.QSSEQ" OrderNumber="4" Mandatory="Yes" Role="Identifier" MethodOID="MT.QSSW.QSSEQ"/>
+        <ItemRef ItemOID="IT.QSSW.QSTESTCD" OrderNumber="5" Mandatory="Yes" KeySequence="5" Role="Topic"/>
+        <ItemRef ItemOID="IT.QSSW.QSTEST" OrderNumber="6" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.QSSW.QSCAT" OrderNumber="7" Mandatory="Yes" KeySequence="3" Role="Grouping Qualifier"/>
+        <ItemRef ItemOID="IT.QSSW.QSORRES" OrderNumber="8" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.QSSW.QSSTRESC" OrderNumber="9" Mandatory="No" Role="Result Qualifier" MethodOID="MT.QSSW.QSSTRESC"/>
+        <ItemRef ItemOID="IT.QSSW.QSSTRESN" OrderNumber="10" Mandatory="No" Role="Result Qualifier" MethodOID="MT.QSSW.QSSTRESN"/>
+        <ItemRef ItemOID="IT.QSSW.QSSTAT" OrderNumber="11" Mandatory="No" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.QSSW.QSREASND" OrderNumber="12" Mandatory="No" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.QSSW.QSLOBXFL" OrderNumber="13" Mandatory="No" Role="Record Qualifier" MethodOID="MT.QSSW.QSLOBXFL"/>
+        <ItemRef ItemOID="IT.QSSW.QSDRVFL" OrderNumber="14" Mandatory="No" Role="Record Qualifier" MethodOID="MT.QSSW.QSDRVFL" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.QSSW.VISITNUM" OrderNumber="15" Mandatory="No" KeySequence="4" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSSW.VISIT" OrderNumber="16" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSSW.EPOCH" OrderNumber="17" Mandatory="No" Role="Timing" MethodOID="MT.QSSW.EPOCH"/>
+        <ItemRef ItemOID="IT.QSSW.QSDTC" OrderNumber="18" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.QSSW.QSDY" OrderNumber="19" Mandatory="No" Role="Timing" MethodOID="MT.QSSW.QSDY"/>
+        <Alias Context="DomainDescription" Name="Questionnaires"/>
+        <def:Class Name="FINDINGS"/>
+        <def:leaf ID="LF.QSSW" xlink:href="qssw.xpt">
+          <def:title>qssw.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.RP" Name="RP" Domain="RP" Repeating="Yes" IsReferenceData="No" SASDatasetName="RP" Purpose="Tabulation" def:Structure="One record per finding or result per time point per visit per subject" def:ArchiveLocationID="LF.RP" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Reproductive System Findings</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.RP.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.RP.DOMAIN" OrderNumber="2" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.RP.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="3" Role="Identifier"/>
+        <ItemRef ItemOID="IT.RP.RPSEQ" OrderNumber="4" Mandatory="Yes" Role="Identifier" MethodOID="MT.RP.RPSEQ"/>
+        <ItemRef ItemOID="IT.RP.RPTESTCD" OrderNumber="5" Mandatory="Yes" KeySequence="4" Role="Topic"/>
+        <ItemRef ItemOID="IT.RP.RPTEST" OrderNumber="6" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.RP.RPORRES" OrderNumber="7" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.RP.RPSTRESC" OrderNumber="8" Mandatory="No" Role="Result Qualifier" MethodOID="MT.RP.RPSTRESC"/>
+        <ItemRef ItemOID="IT.RP.RPSTRESN" OrderNumber="9" Mandatory="No" Role="Result Qualifier" MethodOID="MT.RP.RPSTRESN"/>
+        <ItemRef ItemOID="IT.RP.VISITNUM" OrderNumber="10" Mandatory="No" KeySequence="5" Role="Timing"/>
+        <ItemRef ItemOID="IT.RP.EPOCH" OrderNumber="11" Mandatory="No" Role="Timing" MethodOID="MT.RP.EPOCH"/>
+        <ItemRef ItemOID="IT.RP.RPDTC" OrderNumber="12" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.RP.RPDY" OrderNumber="13" Mandatory="No" Role="Timing" MethodOID="MT.RP.RPDY"/>
+        <def:Class Name="FINDINGS"/>
+        <def:leaf ID="LF.RP" xlink:href="rp.xpt">
+          <def:title>rp.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.SS" Name="SS" Domain="SS" Repeating="Yes" IsReferenceData="No" SASDatasetName="SS" Purpose="Tabulation" def:Structure="One record per status per visit per subject" def:ArchiveLocationID="LF.SS" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Subject Status</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.SS.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.SS.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.SS.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.SS.SSSEQ" OrderNumber="4" Mandatory="Yes" Role="Identifier" MethodOID="MT.SS.SSSEQ"/>
+        <ItemRef ItemOID="IT.SS.SSTESTCD" OrderNumber="5" Mandatory="Yes" KeySequence="3" Role="Topic"/>
+        <ItemRef ItemOID="IT.SS.SSTEST" OrderNumber="6" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.SS.SSORRES" OrderNumber="7" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.SS.SSSTRESC" OrderNumber="8" Mandatory="No" Role="Result Qualifier" MethodOID="MT.SS.SSSTRESC"/>
+        <ItemRef ItemOID="IT.SS.VISITNUM" OrderNumber="9" Mandatory="No" KeySequence="4" Role="Timing"/>
+        <ItemRef ItemOID="IT.SS.VISIT" OrderNumber="10" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.SS.VISITDY" OrderNumber="11" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.SS.EPOCH" OrderNumber="12" Mandatory="No" Role="Timing" MethodOID="MT.SS.EPOCH"/>
+        <ItemRef ItemOID="IT.SS.SSDTC" OrderNumber="13" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.SS.SSDY" OrderNumber="14" Mandatory="No" Role="Timing" MethodOID="MT.SS.SSDY"/>
+        <def:Class Name="FINDINGS"/>
+        <def:leaf ID="LF.SS" xlink:href="ss.xpt">
+          <def:title>ss.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.TA" Name="TA" Domain="TA" Repeating="No" IsReferenceData="Yes" SASDatasetName="TA" Purpose="Tabulation" def:Structure="One record per planned Element per Arm" def:ArchiveLocationID="LF.TA" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Trial Arms</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.TA.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TA.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TA.ARMCD" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Topic"/>
+        <ItemRef ItemOID="IT.TA.ARM" OrderNumber="4" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.TA.TAETORD" OrderNumber="5" Mandatory="Yes" KeySequence="3" Role="Timing"/>
+        <ItemRef ItemOID="IT.TA.ETCD" OrderNumber="6" Mandatory="Yes" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.TA.ELEMENT" OrderNumber="7" Mandatory="No" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.TA.TABRANCH" OrderNumber="8" Mandatory="No" Role="Rule"/>
+        <ItemRef ItemOID="IT.TA.TATRANS" OrderNumber="9" Mandatory="No" Role="Rule" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.TA.EPOCH" OrderNumber="10" Mandatory="No" Role="Timing" MethodOID="MT.TA.EPOCH"/>
+        <def:Class Name="TRIAL DESIGN"/>
+        <def:leaf ID="LF.TA" xlink:href="ta.xpt">
+          <def:title>ta.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.TD" Name="TD" Domain="TD" Repeating="No" IsReferenceData="Yes" SASDatasetName="TD" Purpose="Tabulation" def:Structure="One record per planned constant assessment period" def:ArchiveLocationID="LF.TD" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Trial Disease Assessments</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.TD.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TD.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TD.TDORDER" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Timing"/>
+        <ItemRef ItemOID="IT.TD.TDANCVAR" OrderNumber="4" Mandatory="Yes" Role="Timing"/>
+        <ItemRef ItemOID="IT.TD.TDSTOFF" OrderNumber="5" Mandatory="Yes" Role="Timing"/>
+        <ItemRef ItemOID="IT.TD.TDTGTPAI" OrderNumber="6" Mandatory="Yes" Role="Timing"/>
+        <ItemRef ItemOID="IT.TD.TDMINPAI" OrderNumber="7" Mandatory="Yes" Role="Timing"/>
+        <ItemRef ItemOID="IT.TD.TDMAXPAI" OrderNumber="8" Mandatory="Yes" Role="Timing"/>
+        <ItemRef ItemOID="IT.TD.TDNUMRPT" OrderNumber="9" Mandatory="Yes" Role="Record Qualifier"/>
+        <def:Class Name="TRIAL DESIGN"/>
+        <def:leaf ID="LF.TD" xlink:href="td.xpt">
+          <def:title>td.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.TE" Name="TE" Domain="TE" Repeating="No" IsReferenceData="Yes" SASDatasetName="TE" Purpose="Tabulation" def:Structure="One record per planned Element" def:ArchiveLocationID="LF.TE" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Trial Elements</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.TE.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TE.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TE.ETCD" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Topic"/>
+        <ItemRef ItemOID="IT.TE.ELEMENT" OrderNumber="4" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.TE.TESTRL" OrderNumber="5" Mandatory="Yes" Role="Rule"/>
+        <ItemRef ItemOID="IT.TE.TEENRL" OrderNumber="6" Mandatory="No" Role="Rule"/>
+        <ItemRef ItemOID="IT.TE.TEDUR" OrderNumber="7" Mandatory="No" Role="Timing"/>
+        <def:Class Name="TRIAL DESIGN"/>
+        <def:leaf ID="LF.TE" xlink:href="te.xpt">
+          <def:title>te.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.TS" Name="TS" Domain="TS" Repeating="No" IsReferenceData="Yes" SASDatasetName="TS" Purpose="Tabulation" def:Structure="One record per trial summary parameter value" def:ArchiveLocationID="LF.TS" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Trial Summary</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.TS.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TS.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TS.TSSEQ" OrderNumber="3" Mandatory="Yes" KeySequence="3" Role="Identifier" MethodOID="MT.TS.TSSEQ"/>
+        <ItemRef ItemOID="IT.TS.TSPARMCD" OrderNumber="4" Mandatory="Yes" KeySequence="2" Role="Topic"/>
+        <ItemRef ItemOID="IT.TS.TSPARM" OrderNumber="5" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.TS.TSVAL" OrderNumber="6" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.TS.TSVAL1" OrderNumber="7" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.TS.TSVAL2" OrderNumber="8" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.TS.TSVAL3" OrderNumber="9" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.TS.TSVAL4" OrderNumber="10" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.TS.TSVALCD" OrderNumber="11" Mandatory="No" Role="Result Qualifier" def:HasNoData="Yes"/>
+        <ItemRef ItemOID="IT.TS.TSVCDREF" OrderNumber="12" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.TS.TSVCDVER" OrderNumber="13" Mandatory="No" Role="Result Qualifier" def:HasNoData="Yes"/>
+        <def:Class Name="TRIAL DESIGN"/>
+        <def:leaf ID="LF.TS" xlink:href="ts.xpt">
+          <def:title>ts.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.TV" Name="TV" Domain="TV" Repeating="No" IsReferenceData="Yes" SASDatasetName="TV" Purpose="Tabulation" def:Structure="One record per planned Visit per Arm" def:ArchiveLocationID="LF.TV" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Trial Visits</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.TV.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TV.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.TV.VISITNUM" OrderNumber="3" Mandatory="Yes" Role="Topic"/>
+        <ItemRef ItemOID="IT.TV.VISIT" OrderNumber="4" Mandatory="Yes" KeySequence="3" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.TV.VISITDY" OrderNumber="5" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.TV.ARMCD" OrderNumber="6" Mandatory="No" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.TV.ARM" OrderNumber="7" Mandatory="No" KeySequence="2" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.TV.TVSTRL" OrderNumber="8" Mandatory="Yes" Role="Rule"/>
+        <def:Class Name="TRIAL DESIGN"/>
+        <def:leaf ID="LF.TV" xlink:href="tv.xpt">
+          <def:title>tv.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemGroupDef OID="IG.UR" Name="UR" Domain="UR" Repeating="Yes" IsReferenceData="No" SASDatasetName="UR" Purpose="Tabulation" def:Structure="One record per finding per location per visit per subject" def:ArchiveLocationID="LF.UR" def:StandardOID="STD.IG">
+        <Description>
+          <TranslatedText xml:lang="en">Urinary System Findings</TranslatedText>
+        </Description>
+        <ItemRef ItemOID="IT.UR.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1" Role="Identifier"/>
+        <ItemRef ItemOID="IT.UR.DOMAIN" OrderNumber="2" Mandatory="Yes" Role="Identifier"/>
+        <ItemRef ItemOID="IT.UR.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2" Role="Identifier"/>
+        <ItemRef ItemOID="IT.UR.URSEQ" OrderNumber="4" Mandatory="Yes" Role="Identifier" MethodOID="MT.UR.URSEQ"/>
+        <ItemRef ItemOID="IT.UR.URTESTCD" OrderNumber="5" Mandatory="Yes" KeySequence="4" Role="Topic"/>
+        <ItemRef ItemOID="IT.UR.URTEST" OrderNumber="6" Mandatory="Yes" Role="Synonym Qualifier"/>
+        <ItemRef ItemOID="IT.UR.URORRES" OrderNumber="7" Mandatory="No" Role="Result Qualifier"/>
+        <ItemRef ItemOID="IT.UR.URORRESU" OrderNumber="8" Mandatory="No" Role="Variable Qualifier"/>
+        <ItemRef ItemOID="IT.UR.URSTRESC" OrderNumber="9" Mandatory="No" Role="Result Qualifier" MethodOID="MT.UR.URSTRESC"/>
+        <ItemRef ItemOID="IT.UR.URSTRESN" OrderNumber="10" Mandatory="No" Role="Result Qualifier" MethodOID="MT.UR.URSTRESN"/>
+        <ItemRef ItemOID="IT.UR.URSTRESU" OrderNumber="11" Mandatory="No" Role="Variable Qualifier" MethodOID="MT.UR.URSTRESU"/>
+        <ItemRef ItemOID="IT.UR.URLOC" OrderNumber="12" Mandatory="No" KeySequence="5" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.UR.URLAT" OrderNumber="13" Mandatory="No" KeySequence="6" Role="Variable Qualifier"/>
+        <ItemRef ItemOID="IT.UR.URMETHOD" OrderNumber="14" Mandatory="No" Role="Record Qualifier"/>
+        <ItemRef ItemOID="IT.UR.URLOBXFL" OrderNumber="15" Mandatory="No" Role="Record Qualifier" MethodOID="MT.UR.URLOBXFL"/>
+        <ItemRef ItemOID="IT.UR.VISITNUM" OrderNumber="16" Mandatory="No" KeySequence="3" Role="Timing"/>
+        <ItemRef ItemOID="IT.UR.VISIT" OrderNumber="17" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.UR.EPOCH" OrderNumber="18" Mandatory="No" Role="Timing" MethodOID="MT.UR.EPOCH"/>
+        <ItemRef ItemOID="IT.UR.URDTC" OrderNumber="19" Mandatory="No" Role="Timing"/>
+        <ItemRef ItemOID="IT.UR.URDY" OrderNumber="20" Mandatory="No" Role="Timing" MethodOID="MT.UR.URDY"/>
+        <def:Class Name="FINDINGS"/>
+        <def:leaf ID="LF.UR" xlink:href="ur.xpt">
+          <def:title>ur.xpt</def:title>
+        </def:leaf>
+      </ItemGroupDef>
+      <ItemDef OID="IT.TS.TSVAL.TITLE" Name="TITLE" DataType="text" Length="200" SASFieldName="TSVAL">
+        <Description>
+          <TranslatedText xml:lang="en">Trial Title</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVAL.SSTDTC" Name="SSTDTC" DataType="date" SASFieldName="TSVAL">
+        <Description>
+          <TranslatedText xml:lang="en">Study Start Date</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVAL.SDTIGVER" Name="SDTIGVER" DataType="text" Length="3" SASFieldName="TSVAL">
+        <Description>
+          <TranslatedText xml:lang="en">SDTM IG Version</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TS input specification for SDTIGVER.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVAL.SDTMVER" Name="SDTMVER" DataType="text" Length="3" SASFieldName="TSVAL">
+        <Description>
+          <TranslatedText xml:lang="en">SDTM Version</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TS input specification for SDTMVER.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.DM.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic DM input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.DM.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic DM input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.DM.SUBJID" Name="SUBJID" DataType="text" Length="3" SASFieldName="SUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Subject Identifier for the Study</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic DM input specification for SUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.DM.RFSTDTC" Name="RFSTDTC" DataType="date" SASFieldName="RFSTDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Subject Reference Start Date/Time</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.RFENDTC" Name="RFENDTC" DataType="date" SASFieldName="RFENDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Subject Reference End Date/Time</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.RFXSTDTC" Name="RFXSTDTC" DataType="datetime" SASFieldName="RFXSTDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of First Study Treatment</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.RFXENDTC" Name="RFXENDTC" DataType="date" SASFieldName="RFXENDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Last Study Treatment</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.RFICDTC" Name="RFICDTC" DataType="partialDatetime" SASFieldName="RFICDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Informed Consent</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.RFPENDTC" Name="RFPENDTC" DataType="date" SASFieldName="RFPENDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of End of Participation</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.DM.DTHDTC" OID="IT.DM.DTHDTC" Name="DTHDTC" DataType="date" SASFieldName="DTHDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Death</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.DM.DTHFL" OID="IT.DM.DTHFL" Name="DTHFL" DataType="text" Length="1" SASFieldName="DTHFL">
+        <Description>
+          <TranslatedText xml:lang="en">Subject Death Flag</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic DM input specification for DTHFL.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.DM.SITEID" Name="SITEID" DataType="text" Length="3" SASFieldName="SITEID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Site Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.AGE" Name="AGE" DataType="integer" Length="8" SASFieldName="AGE">
+        <Description>
+          <TranslatedText xml:lang="en">Age</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.AGEU" Name="AGEU" DataType="text" Length="5" SASFieldName="AGEU">
+        <Description>
+          <TranslatedText xml:lang="en">Age Units</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.AGEU"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.SEX" Name="SEX" DataType="text" Length="1" SASFieldName="SEX">
+        <Description>
+          <TranslatedText xml:lang="en">Sex</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.SEX"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.RACE" Name="RACE" DataType="text" Length="5" SASFieldName="RACE">
+        <Description>
+          <TranslatedText xml:lang="en">Race</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.RACEC"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.ARMCD" Name="ARMCD" DataType="text" Length="1" SASFieldName="ARMCD">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Arm Code</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic DM input specification for ARMCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.DM.ARM" Name="ARM" DataType="text" Length="7" SASFieldName="ARM">
+        <Description>
+          <TranslatedText xml:lang="en">Description of Planned Arm</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic DM input specification for ARM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.DM.ACTARMCD" Name="ACTARMCD" DataType="text" Length="1" SASFieldName="ACTARMCD">
+        <Description>
+          <TranslatedText xml:lang="en">Actual Arm Code</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.DM.ACTARM" Name="ACTARM" DataType="text" Length="7" SASFieldName="ACTARM">
+        <Description>
+          <TranslatedText xml:lang="en">Description of Actual Arm</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.DM.ARMNRS" OID="IT.DM.ARMNRS" Name="ARMNRS" DataType="text" Length="1" SASFieldName="ARMNRS">
+        <Description>
+          <TranslatedText xml:lang="en">Reason Arm and/or Actual Arm is Null</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic DM input specification for ARMNRS.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.DM.ACTARMUD" OID="IT.DM.ACTARMUD" Name="ACTARMUD" DataType="text" Length="1" SASFieldName="ACTARMUD">
+        <Description>
+          <TranslatedText xml:lang="en">Description of Unplanned Actual Arm</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic DM input specification for ACTARMUD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.DM.COUNTRY" Name="COUNTRY" DataType="text" Length="3" SASFieldName="COUNTRY">
+        <Description>
+          <TranslatedText xml:lang="en">Country</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic PC input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.PC.USUBJID" OID="IT.PC.USUBJID" Name="USUBJID" DataType="text" Length="1" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic PC input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.PC.POOLID" Name="POOLID" DataType="text" Length="2" SASFieldName="POOLID">
+        <Description>
+          <TranslatedText xml:lang="en">Pool Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic PC input specification for POOLID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCSEQ" Name="PCSEQ" DataType="integer" Length="8" SASFieldName="PCSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCTESTCD" Name="PCTESTCD" DataType="text" Length="5" SASFieldName="PCTESTCD">
+        <Description>
+          <TranslatedText xml:lang="en">Pharmacokinetic Test Short Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic PC input specification for PCTESTCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCTEST" Name="PCTEST" DataType="text" Length="6" SASFieldName="PCTEST">
+        <Description>
+          <TranslatedText xml:lang="en">Pharmacokinetic Test Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic PC input specification for PCTEST.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCORRES" Name="PCORRES" DataType="text" Length="1" SASFieldName="PCORRES">
+        <Description>
+          <TranslatedText xml:lang="en">Result or Finding in Original Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCORRESU" Name="PCORRESU" DataType="text" Length="5" SASFieldName="PCORRESU">
+        <Description>
+          <TranslatedText xml:lang="en">Original Units</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.PKUNIT"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCSTRESC" Name="PCSTRESC" DataType="text" Length="1" SASFieldName="PCSTRESC">
+        <Description>
+          <TranslatedText xml:lang="en">Character Result/Finding in Std Format</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.PC.PCSTRESN" Name="PCSTRESN" DataType="float" Length="8" SASFieldName="PCSTRESN">
+        <Description>
+          <TranslatedText xml:lang="en">Numeric Result/Finding in Standard Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCSTRESU" Name="PCSTRESU" DataType="text" Length="5" SASFieldName="PCSTRESU">
+        <Description>
+          <TranslatedText xml:lang="en">Standard Units</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.PKUNIT"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.PC.PCNAM" OID="IT.PC.PCNAM" Name="PCNAM" DataType="text" Length="1" SASFieldName="PCNAM">
+        <Description>
+          <TranslatedText xml:lang="en">Vendor Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCSPEC" Name="PCSPEC" DataType="text" Length="6" SASFieldName="PCSPEC">
+        <Description>
+          <TranslatedText xml:lang="en">Specimen Material Type</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.SPECTYPE"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.PC.PCLLOQ" SignificantDigits="1" OID="IT.PC.PCLLOQ" Name="PCLLOQ" DataType="float" Length="8" SASFieldName="PCLLOQ">
+        <Description>
+          <TranslatedText xml:lang="en">Lower Limit of Quantitation</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.PC.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic PC input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.PC.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCDTC" Name="PCDTC" DataType="date" SASFieldName="PCDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Specimen Collection</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.PC.PCDY" Name="PCDY" DataType="integer" Length="8" SASFieldName="PCDY">
+        <Description>
+          <TranslatedText xml:lang="en">Actual Study Day of Specimen Collection</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.POOLDEF.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.POOLDEF.POOLID" Name="POOLID" DataType="text" Length="2" SASFieldName="POOLID">
+        <Description>
+          <TranslatedText xml:lang="en">Pool Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic POOLDEF input specification for POOLID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.POOLDEF.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic POOLDEF input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSCG input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSCG input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSSEQ" Name="QSSEQ" DataType="integer" Length="8" SASFieldName="QSSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSTESTCD" Name="QSTESTCD" DataType="text" Length="8" SASFieldName="QSTESTCD">
+        <Description>
+          <TranslatedText xml:lang="en">Question Short Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.CGI02TC"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSTEST" Name="QSTEST" DataType="text" Length="39" SASFieldName="QSTEST">
+        <Description>
+          <TranslatedText xml:lang="en">Question Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.CGI02TN"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSCAT" Name="QSCAT" DataType="text" Length="5" SASFieldName="QSCAT">
+        <Description>
+          <TranslatedText xml:lang="en">Category of Question</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.QSCAT"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSORRES" Name="QSORRES" DataType="text" Length="14" SASFieldName="QSORRES">
+        <Description>
+          <TranslatedText xml:lang="en">Finding in Original Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSSTRESC" Name="QSSTRESC" DataType="text" Length="2" SASFieldName="QSSTRESC">
+        <Description>
+          <TranslatedText xml:lang="en">Character Result/Finding in Std Format</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.QSCG.QSSTRESN" Name="QSSTRESN" DataType="float" Length="8" SASFieldName="QSSTRESN">
+        <Description>
+          <TranslatedText xml:lang="en">Numeric Finding in Standard Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSCG.QSSTAT" OID="IT.QSCG.QSSTAT" Name="QSSTAT" DataType="text" Length="8" SASFieldName="QSSTAT">
+        <Description>
+          <TranslatedText xml:lang="en">Completion Status</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSCG.QSREASND" OID="IT.QSCG.QSREASND" Name="QSREASND" DataType="text" Length="17" SASFieldName="QSREASND">
+        <Description>
+          <TranslatedText xml:lang="en">Reason Not Performed</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSLOBXFL" Name="QSLOBXFL" DataType="text" Length="1" SASFieldName="QSLOBXFL">
+        <Description>
+          <TranslatedText xml:lang="en">Last Observation Before Exposure Flag</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.NY_Y"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSCG.QSDRVFL" OID="IT.QSCG.QSDRVFL" Name="QSDRVFL" DataType="text" Length="1" SASFieldName="QSDRVFL">
+        <Description>
+          <TranslatedText xml:lang="en">Derived Flag</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.QSCG.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSCG input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.VISIT" Name="VISIT" DataType="text" Length="6" SASFieldName="VISIT">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSDTC" Name="QSDTC" DataType="date" SASFieldName="QSDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Finding</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSCG.QSDY" Name="QSDY" DataType="integer" Length="8" SASFieldName="QSDY">
+        <Description>
+          <TranslatedText xml:lang="en">Study Day of Finding</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSPH input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSPH input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.QSSEQ" Name="QSSEQ" DataType="integer" Length="8" SASFieldName="QSSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.QSTESTCD" Name="QSTESTCD" DataType="text" Length="8" SASFieldName="QSTESTCD">
+        <Description>
+          <TranslatedText xml:lang="en">Question Short Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.PHQ01TC"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.QSTEST" Name="QSTEST" DataType="text" Length="39" SASFieldName="QSTEST">
+        <Description>
+          <TranslatedText xml:lang="en">Question Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.PHQ01TN"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.QSCAT" Name="QSCAT" DataType="text" Length="5" SASFieldName="QSCAT">
+        <Description>
+          <TranslatedText xml:lang="en">Category of Question</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.QSCAT"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSPH.QSORRES" OID="IT.QSPH.QSORRES" Name="QSORRES" DataType="text" Length="14" SASFieldName="QSORRES">
+        <Description>
+          <TranslatedText xml:lang="en">Finding in Original Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.QSSTRESC" Name="QSSTRESC" DataType="text" Length="2" SASFieldName="QSSTRESC">
+        <Description>
+          <TranslatedText xml:lang="en">Character Result/Finding in Std Format</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.QSPH.QSSTRESN" Name="QSSTRESN" DataType="float" Length="8" SASFieldName="QSSTRESN">
+        <Description>
+          <TranslatedText xml:lang="en">Numeric Finding in Standard Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSPH.QSSTAT" OID="IT.QSPH.QSSTAT" Name="QSSTAT" DataType="text" Length="8" SASFieldName="QSSTAT">
+        <Description>
+          <TranslatedText xml:lang="en">Completion Status</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSPH.QSREASND" OID="IT.QSPH.QSREASND" Name="QSREASND" DataType="text" Length="17" SASFieldName="QSREASND">
+        <Description>
+          <TranslatedText xml:lang="en">Reason Not Performed</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSPH.QSLOBXFL" OID="IT.QSPH.QSLOBXFL" Name="QSLOBXFL" DataType="text" Length="1" SASFieldName="QSLOBXFL">
+        <Description>
+          <TranslatedText xml:lang="en">Last Observation Before Exposure Flag</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.QSDRVFL" Name="QSDRVFL" DataType="text" Length="1" SASFieldName="QSDRVFL">
+        <Description>
+          <TranslatedText xml:lang="en">Derived Flag</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.NY_Y"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.QSPH.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSPH input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.VISIT" Name="VISIT" DataType="text" Length="6" SASFieldName="VISIT">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.QSDTC" Name="QSDTC" DataType="date" SASFieldName="QSDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Finding</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPH.QSDY" Name="QSDY" DataType="integer" Length="8" SASFieldName="QSDY">
+        <Description>
+          <TranslatedText xml:lang="en">Study Day of Finding</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSPI input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSPI input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSSEQ" Name="QSSEQ" DataType="integer" Length="8" SASFieldName="QSSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSTESTCD" Name="QSTESTCD" DataType="text" Length="8" SASFieldName="QSTESTCD">
+        <Description>
+          <TranslatedText xml:lang="en">Question Short Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.PI01TC"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSTEST" Name="QSTEST" DataType="text" Length="39" SASFieldName="QSTEST">
+        <Description>
+          <TranslatedText xml:lang="en">Question Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.PI01TN"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSCAT" Name="QSCAT" DataType="text" Length="5" SASFieldName="QSCAT">
+        <Description>
+          <TranslatedText xml:lang="en">Category of Question</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.QSCAT"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSORRES" Name="QSORRES" DataType="text" Length="14" SASFieldName="QSORRES">
+        <Description>
+          <TranslatedText xml:lang="en">Finding in Original Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSSTRESC" Name="QSSTRESC" DataType="text" Length="2" SASFieldName="QSSTRESC">
+        <Description>
+          <TranslatedText xml:lang="en">Character Result/Finding in Std Format</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.QSPI.QSSTRESN" Name="QSSTRESN" DataType="float" Length="8" SASFieldName="QSSTRESN">
+        <Description>
+          <TranslatedText xml:lang="en">Numeric Finding in Standard Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSPI.QSSTAT" OID="IT.QSPI.QSSTAT" Name="QSSTAT" DataType="text" Length="8" SASFieldName="QSSTAT">
+        <Description>
+          <TranslatedText xml:lang="en">Completion Status</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSPI.QSREASND" OID="IT.QSPI.QSREASND" Name="QSREASND" DataType="text" Length="17" SASFieldName="QSREASND">
+        <Description>
+          <TranslatedText xml:lang="en">Reason Not Performed</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSLOBXFL" Name="QSLOBXFL" DataType="text" Length="1" SASFieldName="QSLOBXFL">
+        <Description>
+          <TranslatedText xml:lang="en">Last Observation Before Exposure Flag</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.NY_Y"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSPI.QSDRVFL" OID="IT.QSPI.QSDRVFL" Name="QSDRVFL" DataType="text" Length="1" SASFieldName="QSDRVFL">
+        <Description>
+          <TranslatedText xml:lang="en">Derived Flag</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.QSPI.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSPI input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.VISIT" Name="VISIT" DataType="text" Length="6" SASFieldName="VISIT">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSDTC" Name="QSDTC" DataType="date" SASFieldName="QSDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Finding</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSPI.QSDY" Name="QSDY" DataType="integer" Length="8" SASFieldName="QSDY">
+        <Description>
+          <TranslatedText xml:lang="en">Study Day of Finding</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSSW input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSSW input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSSEQ" Name="QSSEQ" DataType="integer" Length="8" SASFieldName="QSSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSTESTCD" Name="QSTESTCD" DataType="text" Length="8" SASFieldName="QSTESTCD">
+        <Description>
+          <TranslatedText xml:lang="en">Question Short Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.SWLS01TC"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSTEST" Name="QSTEST" DataType="text" Length="39" SASFieldName="QSTEST">
+        <Description>
+          <TranslatedText xml:lang="en">Question Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.SWLS01TN"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSCAT" Name="QSCAT" DataType="text" Length="5" SASFieldName="QSCAT">
+        <Description>
+          <TranslatedText xml:lang="en">Category of Question</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.QSCAT"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSORRES" Name="QSORRES" DataType="text" Length="14" SASFieldName="QSORRES">
+        <Description>
+          <TranslatedText xml:lang="en">Finding in Original Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSSTRESC" Name="QSSTRESC" DataType="text" Length="2" SASFieldName="QSSTRESC">
+        <Description>
+          <TranslatedText xml:lang="en">Character Result/Finding in Std Format</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.QSSW.QSSTRESN" Name="QSSTRESN" DataType="float" Length="8" SASFieldName="QSSTRESN">
+        <Description>
+          <TranslatedText xml:lang="en">Numeric Finding in Standard Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSSTAT" Name="QSSTAT" DataType="text" Length="8" SASFieldName="QSSTAT">
+        <Description>
+          <TranslatedText xml:lang="en">Completion Status</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.ND"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSREASND" Name="QSREASND" DataType="text" Length="17" SASFieldName="QSREASND">
+        <Description>
+          <TranslatedText xml:lang="en">Reason Not Performed</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSLOBXFL" Name="QSLOBXFL" DataType="text" Length="1" SASFieldName="QSLOBXFL">
+        <Description>
+          <TranslatedText xml:lang="en">Last Observation Before Exposure Flag</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.NY_Y"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.QSSW.QSDRVFL" OID="IT.QSSW.QSDRVFL" Name="QSDRVFL" DataType="text" Length="1" SASFieldName="QSDRVFL">
+        <Description>
+          <TranslatedText xml:lang="en">Derived Flag</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.QSSW.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic QSSW input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.VISIT" Name="VISIT" DataType="text" Length="6" SASFieldName="VISIT">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSDTC" Name="QSDTC" DataType="date" SASFieldName="QSDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Finding</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.QSSW.QSDY" Name="QSDY" DataType="integer" Length="8" SASFieldName="QSDY">
+        <Description>
+          <TranslatedText xml:lang="en">Study Day of Finding</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.RP.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.RP.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic RP input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.RP.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic RP input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.RP.RPSEQ" Name="RPSEQ" DataType="integer" Length="8" SASFieldName="RPSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.RP.RPTESTCD" Name="RPTESTCD" DataType="text" Length="8" SASFieldName="RPTESTCD">
+        <Description>
+          <TranslatedText xml:lang="en">Short Name of Reproductive Test</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.RPTESTCD"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic RP input specification for RPTESTCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.RP.RPTEST" Name="RPTEST" DataType="text" Length="32" SASFieldName="RPTEST">
+        <Description>
+          <TranslatedText xml:lang="en">Name of Reproductive Test</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.RPTEST"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic RP input specification for RPTEST.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.RP.RPORRES" Name="RPORRES" DataType="text" Length="10" SASFieldName="RPORRES">
+        <Description>
+          <TranslatedText xml:lang="en">Result or Finding in Original Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.RP.RPSTRESC" Name="RPSTRESC" DataType="text" Length="10" SASFieldName="RPSTRESC">
+        <Description>
+          <TranslatedText xml:lang="en">Character Result/Finding in Std Format</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.RP.RPSTRESN" Name="RPSTRESN" DataType="float" Length="8" SASFieldName="RPSTRESN">
+        <Description>
+          <TranslatedText xml:lang="en">Numeric Result/Finding in Standard Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.RP.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic RP input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.RP.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.RP.RPDTC" Name="RPDTC" DataType="partialDatetime" SASFieldName="RPDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Collection</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.RP.RPDY" Name="RPDY" DataType="integer" Length="8" SASFieldName="RPDY">
+        <Description>
+          <TranslatedText xml:lang="en">Study Day of Visit/Collection/Exam</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.SS.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.SS.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic SS input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.SS.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic SS input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.SS.SSSEQ" Name="SSSEQ" DataType="integer" Length="8" SASFieldName="SSSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.SS.SSTESTCD" Name="SSTESTCD" DataType="text" Length="8" SASFieldName="SSTESTCD">
+        <Description>
+          <TranslatedText xml:lang="en">Status Short Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.SSTESTCD"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic SS input specification for SSTESTCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.SS.SSTEST" Name="SSTEST" DataType="text" Length="15" SASFieldName="SSTEST">
+        <Description>
+          <TranslatedText xml:lang="en">Status Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.SSTEST"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic SS input specification for SSTEST.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.SS.SSORRES" Name="SSORRES" DataType="text" Length="6" SASFieldName="SSORRES">
+        <Description>
+          <TranslatedText xml:lang="en">Result or Finding Original Result</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.SS.SSSTRESC" Name="SSSTRESC" DataType="text" Length="5" SASFieldName="SSSTRESC">
+        <Description>
+          <TranslatedText xml:lang="en">Character Result/Finding in Std Format</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.SSTATRS"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.SS.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic SS input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.SS.VISIT" Name="VISIT" DataType="text" Length="5" SASFieldName="VISIT">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic SS input specification for VISIT.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.SS.VISITDY" Name="VISITDY" DataType="integer" Length="8" SASFieldName="VISITDY">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Study Day of Visit</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic SS input specification for VISITDY.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.SS.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.SS.SSDTC" Name="SSDTC" DataType="datetime" SASFieldName="SSDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Assessment</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.SS.SSDY" Name="SSDY" DataType="integer" Length="8" SASFieldName="SSDY">
+        <Description>
+          <TranslatedText xml:lang="en">Study Day of Assessment</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TA.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TA.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TA input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TA.ARMCD" Name="ARMCD" DataType="text" Length="1" SASFieldName="ARMCD">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Arm Code</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TA input specification for ARMCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TA.ARM" Name="ARM" DataType="text" Length="7" SASFieldName="ARM">
+        <Description>
+          <TranslatedText xml:lang="en">Description of Planned Arm</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TA input specification for ARM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TA.TAETORD" Name="TAETORD" DataType="integer" Length="8" SASFieldName="TAETORD">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Order of Element within Arm</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TA input specification for TAETORD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TA.ETCD" Name="ETCD" DataType="text" Length="4" SASFieldName="ETCD">
+        <Description>
+          <TranslatedText xml:lang="en">Element Code</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TA input specification for ETCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TA.ELEMENT" Name="ELEMENT" DataType="text" Length="9" SASFieldName="ELEMENT">
+        <Description>
+          <TranslatedText xml:lang="en">Description of Element</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TA input specification for ELEMENT.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TA.TABRANCH" Name="TABRANCH" DataType="text" Length="21" SASFieldName="TABRANCH">
+        <Description>
+          <TranslatedText xml:lang="en">Branch</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.TA.TATRANS" OID="IT.TA.TATRANS" Name="TATRANS" DataType="text" Length="1" SASFieldName="TATRANS">
+        <Description>
+          <TranslatedText xml:lang="en">Transition Rule</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TA.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TD.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TD.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TD input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TD.TDORDER" Name="TDORDER" DataType="integer" Length="8" SASFieldName="TDORDER">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence of Planned Assessment Schedule</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TD input specification for TDORDER.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TD.TDANCVAR" Name="TDANCVAR" DataType="text" Length="7" SASFieldName="TDANCVAR">
+        <Description>
+          <TranslatedText xml:lang="en">Anchor Variable Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TD input specification for TDANCVAR.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TD.TDSTOFF" Name="TDSTOFF" DataType="durationDatetime" SASFieldName="TDSTOFF">
+        <Description>
+          <TranslatedText xml:lang="en">Offset from the Anchor</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TD.TDTGTPAI" Name="TDTGTPAI" DataType="durationDatetime" SASFieldName="TDTGTPAI">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Assessment Interval</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TD.TDMINPAI" Name="TDMINPAI" DataType="durationDatetime" SASFieldName="TDMINPAI">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Assessment Interval Minimum</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TD.TDMAXPAI" Name="TDMAXPAI" DataType="durationDatetime" SASFieldName="TDMAXPAI">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Assessment Interval Maximum</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TD.TDNUMRPT" Name="TDNUMRPT" DataType="integer" Length="8" SASFieldName="TDNUMRPT">
+        <Description>
+          <TranslatedText xml:lang="en">Maximum Number of Actual Assessments</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TE.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TE.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TE input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TE.ETCD" Name="ETCD" DataType="text" Length="4" SASFieldName="ETCD">
+        <Description>
+          <TranslatedText xml:lang="en">Element Code</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TE input specification for ETCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TE.ELEMENT" Name="ELEMENT" DataType="text" Length="9" SASFieldName="ELEMENT">
+        <Description>
+          <TranslatedText xml:lang="en">Description of Element</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TE input specification for ELEMENT.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TE.TESTRL" Name="TESTRL" DataType="text" Length="74" SASFieldName="TESTRL">
+        <Description>
+          <TranslatedText xml:lang="en">Rule for Start of Element</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TE.TEENRL" Name="TEENRL" DataType="text" Length="72" SASFieldName="TEENRL">
+        <Description>
+          <TranslatedText xml:lang="en">Rule for End of Element</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TE.TEDUR" Name="TEDUR" DataType="durationDatetime" SASFieldName="TEDUR">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Duration of Element</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TS input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSSEQ" Name="TSSEQ" DataType="integer" Length="8" SASFieldName="TSSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSPARMCD" Name="TSPARMCD" DataType="text" Length="8" SASFieldName="TSPARMCD">
+        <Description>
+          <TranslatedText xml:lang="en">Trial Summary Parameter Short Name</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.TSPARMCD"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TS input specification for TSPARMCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSPARM" Name="TSPARM" DataType="text" Length="16" SASFieldName="TSPARM">
+        <Description>
+          <TranslatedText xml:lang="en">Trial Summary Parameter</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.TSPARM"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TS input specification for TSPARM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVAL" Name="TSVAL" DataType="text" Length="200" SASFieldName="TSVAL">
+        <Description>
+          <TranslatedText xml:lang="en">Parameter Value</TranslatedText>
+        </Description>
+        <def:ValueListRef ValueListOID="VL.TS.TSVAL"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVAL1" Name="TSVAL1" DataType="text" Length="200" SASFieldName="TSVAL1">
+        <Description>
+          <TranslatedText xml:lang="en">Parameter Value</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVAL2" Name="TSVAL2" DataType="text" Length="200" SASFieldName="TSVAL2">
+        <Description>
+          <TranslatedText xml:lang="en">Parameter Value</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVAL3" Name="TSVAL3" DataType="text" Length="200" SASFieldName="TSVAL3">
+        <Description>
+          <TranslatedText xml:lang="en">Parameter Value</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVAL4" Name="TSVAL4" DataType="text" Length="196" SASFieldName="TSVAL4">
+        <Description>
+          <TranslatedText xml:lang="en">Parameter Value</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.TS.TSVALCD" OID="IT.TS.TSVALCD" Name="TSVALCD" DataType="text" Length="1" SASFieldName="TSVALCD">
+        <Description>
+          <TranslatedText xml:lang="en">Parameter Value Code</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TS input specification for TSVALCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TS.TSVCDREF" Name="TSVCDREF" DataType="text" Length="8" SASFieldName="TSVCDREF">
+        <Description>
+          <TranslatedText xml:lang="en">Name of the Reference Terminology</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DICTNAM"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TS input specification for TSVCDREF.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef def:CommentOID="COM.TS.TSVCDVER" OID="IT.TS.TSVCDVER" Name="TSVCDVER" DataType="text" Length="1" SASFieldName="TSVCDVER">
+        <Description>
+          <TranslatedText xml:lang="en">Version of the Reference Terminology</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TS input specification for TSVCDVER.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TV.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TV.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TV input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.TV.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic TV input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.TV.VISIT" Name="VISIT" DataType="text" Length="6" SASFieldName="VISIT">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TV.VISITDY" Name="VISITDY" DataType="integer" Length="8" SASFieldName="VISITDY">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Study Day of Visit</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TV.ARMCD" Name="ARMCD" DataType="text" Length="1" SASFieldName="ARMCD">
+        <Description>
+          <TranslatedText xml:lang="en">Planned Arm Code</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TV.ARM" Name="ARM" DataType="text" Length="7" SASFieldName="ARM">
+        <Description>
+          <TranslatedText xml:lang="en">Description of Planned Arm</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.TV.TVSTRL" Name="TVSTRL" DataType="text" Length="26" SASFieldName="TVSTRL">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Start Rule</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.STUDYID" Name="STUDYID" DataType="text" Length="7" SASFieldName="STUDYID">
+        <Description>
+          <TranslatedText xml:lang="en">Study Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Protocol" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.DOMAIN" Name="DOMAIN" DataType="text" Length="2" SASFieldName="DOMAIN">
+        <Description>
+          <TranslatedText xml:lang="en">Domain Abbreviation</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.DOMAIN"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic UR input specification for DOMAIN.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.UR.USUBJID" Name="USUBJID" DataType="text" Length="11" SASFieldName="USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic UR input specification for USUBJID.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URSEQ" Name="URSEQ" DataType="integer" Length="8" SASFieldName="URSEQ">
+        <Description>
+          <TranslatedText xml:lang="en">Sequence Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URTESTCD" Name="URTESTCD" DataType="text" Length="6" SASFieldName="URTESTCD">
+        <Description>
+          <TranslatedText xml:lang="en">Short Name of Urinary Test</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.URNSTSCD"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic UR input specification for URTESTCD.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URTEST" Name="URTEST" DataType="text" Length="6" SASFieldName="URTEST">
+        <Description>
+          <TranslatedText xml:lang="en">Name of Urinary Test</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.URNSTS"/>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic UR input specification for URTEST.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URORRES" Name="URORRES" DataType="text" Length="4" SASFieldName="URORRES">
+        <Description>
+          <TranslatedText xml:lang="en">Result or Finding in Original Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URORRESU" Name="URORRESU" DataType="text" Length="2" SASFieldName="URORRESU">
+        <Description>
+          <TranslatedText xml:lang="en">Original Units</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.UNIT"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URSTRESC" Name="URSTRESC" DataType="text" Length="3" SASFieldName="URSTRESC">
+        <Description>
+          <TranslatedText xml:lang="en">Character Result/Finding in Std Format</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.UR.URSTRESN" Name="URSTRESN" DataType="float" Length="8" SASFieldName="URSTRESN">
+        <Description>
+          <TranslatedText xml:lang="en">Numeric Result/Finding in Standard Units</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URSTRESU" Name="URSTRESU" DataType="text" Length="2" SASFieldName="URSTRESU">
+        <Description>
+          <TranslatedText xml:lang="en">Standard Units</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.UNIT"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URLOC" Name="URLOC" DataType="text" Length="6" SASFieldName="URLOC">
+        <Description>
+          <TranslatedText xml:lang="en">Location Used for the Measurement</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.LOC"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URLAT" Name="URLAT" DataType="text" Length="5" SASFieldName="URLAT">
+        <Description>
+          <TranslatedText xml:lang="en">Laterality</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.LAT"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URMETHOD" Name="URMETHOD" DataType="text" Length="7" SASFieldName="URMETHOD">
+        <Description>
+          <TranslatedText xml:lang="en">Method of Test or Examination</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.METHOD"/>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URLOBXFL" Name="URLOBXFL" DataType="text" Length="1" SASFieldName="URLOBXFL">
+        <Description>
+          <TranslatedText xml:lang="en">Last Observation Before Exposure Flag</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.NY_Y"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef SignificantDigits="1" OID="IT.UR.VISITNUM" Name="VISITNUM" DataType="float" Length="8" SASFieldName="VISITNUM">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Number</TranslatedText>
+        </Description>
+        <def:Origin Type="Assigned" Source="Sponsor">
+          <Description>
+            <TranslatedText xml:lang="en">Assigned from the synthetic UR input specification for VISITNUM.</TranslatedText>
+          </Description>
+        </def:Origin>
+      </ItemDef>
+      <ItemDef OID="IT.UR.VISIT" Name="VISIT" DataType="text" Length="5" SASFieldName="VISIT">
+        <Description>
+          <TranslatedText xml:lang="en">Visit Name</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.EPOCH" Name="EPOCH" DataType="text" Length="9" SASFieldName="EPOCH">
+        <Description>
+          <TranslatedText xml:lang="en">Epoch</TranslatedText>
+        </Description>
+        <CodeListRef CodeListOID="CL.EPOCH"/>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URDTC" Name="URDTC" DataType="datetime" SASFieldName="URDTC">
+        <Description>
+          <TranslatedText xml:lang="en">Date/Time of Collection</TranslatedText>
+        </Description>
+        <def:Origin Type="Collected" Source="Vendor"/>
+      </ItemDef>
+      <ItemDef OID="IT.UR.URDY" Name="URDY" DataType="integer" Length="8" SASFieldName="URDY">
+        <Description>
+          <TranslatedText xml:lang="en">Study Day of Visit/Collection/Exam</TranslatedText>
+        </Description>
+        <def:Origin Type="Derived" Source="Sponsor"/>
+      </ItemDef>
+      <CodeList OID="CL.AGEU" Name="Age Unit" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="YEARS">
+          <Alias Context="nci:ExtCodeID" Name="C29848"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C66781"/>
+      </CodeList>
+      <CodeList OID="CL.CGI02TC" Name="Clinical Global Impression Generic Modification Version Questionnaire Test Code" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="CGI0201">
+          <Alias Context="nci:ExtCodeID" Name="C135814"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C135686"/>
+      </CodeList>
+      <CodeList OID="CL.CGI02TN" Name="Clinical Global Impression Generic Modification Version Questionnaire Test Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="CGI02-Severity">
+          <Alias Context="nci:ExtCodeID" Name="C135814"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C135685"/>
+      </CodeList>
+      <CodeList OID="CL.DICTNAM" Name="Dictionary Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="ISO 8601" def:ExtendedValue="Yes"/>
+        <Alias Context="nci:ExtCodeID" Name="C66788"/>
+      </CodeList>
+      <CodeList OID="CL.DOMAIN" Name="SDTM Domain Abbreviation" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="DM">
+          <Alias Context="nci:ExtCodeID" Name="C49572"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="PC">
+          <Alias Context="nci:ExtCodeID" Name="C49606"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="QS">
+          <Alias Context="nci:ExtCodeID" Name="C49609"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="RP">
+          <Alias Context="nci:ExtCodeID" Name="C102707"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="SS">
+          <Alias Context="nci:ExtCodeID" Name="C117655"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="TA">
+          <Alias Context="nci:ExtCodeID" Name="C49618"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="TD">
+          <Alias Context="nci:ExtCodeID" Name="C117699"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="TE">
+          <Alias Context="nci:ExtCodeID" Name="C49619"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="TS">
+          <Alias Context="nci:ExtCodeID" Name="C53483"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="TV">
+          <Alias Context="nci:ExtCodeID" Name="C49621"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="UR">
+          <Alias Context="nci:ExtCodeID" Name="C102726"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C66734"/>
+      </CodeList>
+      <CodeList OID="CL.EPOCH" Name="Epoch" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="FOLLOW-UP">
+          <Alias Context="nci:ExtCodeID" Name="C202578"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="SCREENING">
+          <Alias Context="nci:ExtCodeID" Name="C202487"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="TREATMENT">
+          <Alias Context="nci:ExtCodeID" Name="C101526"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C99079"/>
+      </CodeList>
+      <CodeList OID="CL.LAT" Name="Laterality" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="LEFT">
+          <Alias Context="nci:ExtCodeID" Name="C25229"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="RIGHT">
+          <Alias Context="nci:ExtCodeID" Name="C25228"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C99073"/>
+      </CodeList>
+      <CodeList OID="CL.LOC" Name="Anatomical Location" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="KIDNEY">
+          <Alias Context="nci:ExtCodeID" Name="C12415"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C74456"/>
+      </CodeList>
+      <CodeList OID="CL.METHOD" Name="Method" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="CT SCAN">
+          <Alias Context="nci:ExtCodeID" Name="C17204"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C85492"/>
+      </CodeList>
+      <CodeList OID="CL.ND" Name="Not Done" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="NOT DONE">
+          <Alias Context="nci:ExtCodeID" Name="C49484"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C66789"/>
+      </CodeList>
+      <CodeList OID="CL.NY_Y" Name="No Yes Response (Yes only)" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="Y">
+          <Alias Context="nci:ExtCodeID" Name="C49488"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C66742"/>
+      </CodeList>
+      <CodeList OID="CL.PHQ01TC" Name="Patient Health Questionnaire - 9 Item Questionnaire Test Code" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="PHQ0111">
+          <Alias Context="nci:ExtCodeID" Name="C113887"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C103481"/>
+      </CodeList>
+      <CodeList OID="CL.PHQ01TN" Name="Patient Health Questionnaire - 9 Item Questionnaire Test Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="PHQ01-Total Score">
+          <Alias Context="nci:ExtCodeID" Name="C113887"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C103480"/>
+      </CodeList>
+      <CodeList OID="CL.PI01TC" Name="Pain Intensity Questionnaire Test Code" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="PI0101">
+          <Alias Context="nci:ExtCodeID" Name="C105261"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C105134"/>
+      </CodeList>
+      <CodeList OID="CL.PI01TN" Name="Pain Intensity Questionnaire Test Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="PI01-Pain Intensity">
+          <Alias Context="nci:ExtCodeID" Name="C105261"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C105133"/>
+      </CodeList>
+      <CodeList OID="CL.PKUNIT" Name="PK Units of Measure" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="ng/mL">
+          <Alias Context="nci:ExtCodeID" Name="C67306"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C85494"/>
+      </CodeList>
+      <CodeList OID="CL.QSCAT" Name="Category of Questionnaire" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="CGI">
+          <Alias Context="nci:ExtCodeID" Name="C135738"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="PHQ-9">
+          <Alias Context="nci:ExtCodeID" Name="C103526"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="PI">
+          <Alias Context="nci:ExtCodeID" Name="C105167"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="SWLS">
+          <Alias Context="nci:ExtCodeID" Name="C115799"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C100129"/>
+      </CodeList>
+      <CodeList OID="CL.RACEC" Name="Race As Collected" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="ASIAN">
+          <Alias Context="nci:ExtCodeID" Name="C41260"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C128689"/>
+      </CodeList>
+      <CodeList OID="CL.RPTEST" Name="Reproductive System Findings Test Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="Childbearing Potential">
+          <Alias Context="nci:ExtCodeID" Name="C106508"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="Estimated Date of Delivery">
+          <Alias Context="nci:ExtCodeID" Name="C81247"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="Last Menstrual Period Start Date">
+          <Alias Context="nci:ExtCodeID" Name="C81257"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="Number of Induced Abortions">
+          <Alias Context="nci:ExtCodeID" Name="C120835"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C106478"/>
+      </CodeList>
+      <CodeList OID="CL.RPTESTCD" Name="Reproductive System Findings Test Code" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="CHILDPOT">
+          <Alias Context="nci:ExtCodeID" Name="C106508"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="EDLVRDTC">
+          <Alias Context="nci:ExtCodeID" Name="C81247"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="INABORTN">
+          <Alias Context="nci:ExtCodeID" Name="C120835"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="LMPSTDTC">
+          <Alias Context="nci:ExtCodeID" Name="C81257"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C106479"/>
+      </CodeList>
+      <CodeList OID="CL.SEX" Name="Sex" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="F">
+          <Alias Context="nci:ExtCodeID" Name="C16576"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C66731"/>
+      </CodeList>
+      <CodeList OID="CL.SPECTYPE" Name="Specimen Type" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="PLASMA">
+          <Alias Context="nci:ExtCodeID" Name="C13356"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C78734"/>
+      </CodeList>
+      <CodeList OID="CL.SSTATRS" Name="Subject Status Response" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="ALIVE">
+          <Alias Context="nci:ExtCodeID" Name="C37987"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C124304"/>
+      </CodeList>
+      <CodeList OID="CL.SSTEST" Name="Subject Status Test Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="Survival Status">
+          <Alias Context="nci:ExtCodeID" Name="C25717"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C124306"/>
+      </CodeList>
+      <CodeList OID="CL.SSTESTCD" Name="Subject Status Test Code" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="SURVSTAT">
+          <Alias Context="nci:ExtCodeID" Name="C25717"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C124305"/>
+      </CodeList>
+      <CodeList OID="CL.SWLS01TC" Name="Satisfaction With Life Scale Questionnaire Test Code" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="SWLS0101">
+          <Alias Context="nci:ExtCodeID" Name="C115895"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="SWLS0102">
+          <Alias Context="nci:ExtCodeID" Name="C115896"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C115408"/>
+      </CodeList>
+      <CodeList OID="CL.SWLS01TN" Name="Satisfaction With Life Scale Questionnaire Test Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="SWLS01-My Life Conditions are Excellent">
+          <Alias Context="nci:ExtCodeID" Name="C115896"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="SWLS01-My Life is Close to Ideal">
+          <Alias Context="nci:ExtCodeID" Name="C115895"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C115407"/>
+      </CodeList>
+      <CodeList OID="CL.TSPARM" Name="Trial Summary Parameter Test Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="SDTM IG Version">
+          <Alias Context="nci:ExtCodeID" Name="C156604"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="SDTM Version">
+          <Alias Context="nci:ExtCodeID" Name="C156605"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="Study Start Date">
+          <Alias Context="nci:ExtCodeID" Name="C69208"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="Trial Title">
+          <Alias Context="nci:ExtCodeID" Name="C49802"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C67152"/>
+      </CodeList>
+      <CodeList OID="CL.TSPARMCD" Name="Trial Summary Parameter Test Code" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="SDTIGVER">
+          <Alias Context="nci:ExtCodeID" Name="C156604"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="SDTMVER">
+          <Alias Context="nci:ExtCodeID" Name="C156605"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="SSTDTC">
+          <Alias Context="nci:ExtCodeID" Name="C69208"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="TITLE">
+          <Alias Context="nci:ExtCodeID" Name="C49802"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C66738"/>
+      </CodeList>
+      <CodeList OID="CL.UNIT" Name="Unit" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="cm">
+          <Alias Context="nci:ExtCodeID" Name="C49668"/>
+        </EnumeratedItem>
+        <EnumeratedItem CodedValue="mm">
+          <Alias Context="nci:ExtCodeID" Name="C28251"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C71620"/>
+      </CodeList>
+      <CodeList OID="CL.URNSTS" Name="Urinary System Test Name" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="Length">
+          <Alias Context="nci:ExtCodeID" Name="C25334"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C129941"/>
+      </CodeList>
+      <CodeList OID="CL.URNSTSCD" Name="Urinary System Test Code" DataType="text" def:StandardOID="STD.CT">
+        <EnumeratedItem CodedValue="LENGTH">
+          <Alias Context="nci:ExtCodeID" Name="C25334"/>
+        </EnumeratedItem>
+        <Alias Context="nci:ExtCodeID" Name="C129942"/>
+      </CodeList>
+      <MethodDef OID="MT.TS.TSVAL.SSTDTC" Name="Calculation of TS.TSVAL.SSTDTC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Take the earliest verified local consent date among enrolled subjects. Exclude screening-only records.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.DM.RFSTDTC" Name="Calculation of DM.RFSTDTC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the study reference start defined by the synthetic study. Leave blank for subjects who failed screening.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.DM.RFENDTC" Name="Calculation of DM.RFENDTC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the study reference end defined in the example. Leave blank if the reference period did not start.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.DM.RFXSTDTC" Name="Calculation of DM.RFXSTDTC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the first recorded exposure start for a treated subject.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.DM.RFXENDTC" Name="Calculation of DM.RFXENDTC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the last recorded exposure end for a treated subject.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.DM.RFPENDTC" Name="Calculation of DM.RFPENDTC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the verified final participation date, including follow-up after the treatment period.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.DM.AGE" Name="Calculation of DM.AGE" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Completed years on the reference date. For screening-only participants use the synthetic consent date.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.DM.ACTARMCD" Name="Calculation of DM.ACTARMCD" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Map the observed treatment sequence to the corresponding study arm code. Leave blank when no arm applies.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.DM.ACTARM" Name="Calculation of DM.ACTARM" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Look up the actual arm description for ACTARMCD.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.PC.PCSEQ" Name="Calculation of PC.PCSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.PC.PCSTRESC" Name="Calculation of PC.PCSTRESC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the PC SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.PC.PCSTRESN" Name="Calculation of PC.PCSTRESN" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the PC SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.PC.PCSTRESU" Name="Calculation of PC.PCSTRESU" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the PC SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.PC.EPOCH" Name="Calculation of PC.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.PC.PCDY" Name="Calculation of PC.PCDY" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Subtract the local reference start date from the observation date. Add one for dates on or after the reference. Leave missing when the dates cannot be resolved.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSCG.QSSEQ" Name="Calculation of QSCG.QSSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSCG.QSSTRESC" Name="Calculation of QSCG.QSSTRESC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the QSCG SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSCG.QSSTRESN" Name="Calculation of QSCG.QSSTRESN" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the QSCG SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSCG.QSLOBXFL" Name="Calculation of QSCG.QSLOBXFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Within the test and applicable grouping variables, flag the last nonmissing result known to precede first exposure. Leave all other rows unflagged.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSCG.QSDRVFL" Name="Calculation of QSCG.QSDRVFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Set Y on calculated results from the QSCG example and leave blank on collected results.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSCG.EPOCH" Name="Calculation of QSCG.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSCG.QSDY" Name="Calculation of QSCG.QSDY" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Subtract the local reference start date from the observation date. Add one for dates on or after the reference. Leave missing when the dates cannot be resolved.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPH.QSSEQ" Name="Calculation of QSPH.QSSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPH.QSSTRESC" Name="Calculation of QSPH.QSSTRESC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the QSPH SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPH.QSSTRESN" Name="Calculation of QSPH.QSSTRESN" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the QSPH SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPH.QSLOBXFL" Name="Calculation of QSPH.QSLOBXFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Within the test and applicable grouping variables, flag the last nonmissing result known to precede first exposure. Leave all other rows unflagged.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPH.QSDRVFL" Name="Calculation of QSPH.QSDRVFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Set Y on calculated results from the QSPH example and leave blank on collected results.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPH.EPOCH" Name="Calculation of QSPH.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPH.QSDY" Name="Calculation of QSPH.QSDY" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Subtract the local reference start date from the observation date. Add one for dates on or after the reference. Leave missing when the dates cannot be resolved.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPI.QSSEQ" Name="Calculation of QSPI.QSSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPI.QSSTRESC" Name="Calculation of QSPI.QSSTRESC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the QSPI SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPI.QSSTRESN" Name="Calculation of QSPI.QSSTRESN" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the QSPI SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPI.QSLOBXFL" Name="Calculation of QSPI.QSLOBXFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Within the test and applicable grouping variables, flag the last nonmissing result known to precede first exposure. Leave all other rows unflagged.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPI.QSDRVFL" Name="Calculation of QSPI.QSDRVFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Set Y on calculated results from the QSPI example and leave blank on collected results.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPI.EPOCH" Name="Calculation of QSPI.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSPI.QSDY" Name="Calculation of QSPI.QSDY" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Subtract the local reference start date from the observation date. Add one for dates on or after the reference. Leave missing when the dates cannot be resolved.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSSW.QSSEQ" Name="Calculation of QSSW.QSSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSSW.QSSTRESC" Name="Calculation of QSSW.QSSTRESC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the QSSW SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSSW.QSSTRESN" Name="Calculation of QSSW.QSSTRESN" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the QSSW SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSSW.QSLOBXFL" Name="Calculation of QSSW.QSLOBXFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Within the test and applicable grouping variables, flag the last nonmissing result known to precede first exposure. Leave all other rows unflagged.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSSW.QSDRVFL" Name="Calculation of QSSW.QSDRVFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Set Y on calculated results from the QSSW example and leave blank on collected results.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSSW.EPOCH" Name="Calculation of QSSW.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.QSSW.QSDY" Name="Calculation of QSSW.QSDY" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Subtract the local reference start date from the observation date. Add one for dates on or after the reference. Leave missing when the dates cannot be resolved.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.RP.RPSEQ" Name="Calculation of RP.RPSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.RP.RPSTRESC" Name="Calculation of RP.RPSTRESC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the RP SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.RP.RPSTRESN" Name="Calculation of RP.RPSTRESN" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the RP SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.RP.EPOCH" Name="Calculation of RP.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.RP.RPDY" Name="Calculation of RP.RPDY" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Subtract the local reference start date from the observation date. Add one for dates on or after the reference. Leave missing when the dates cannot be resolved.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.SS.SSSEQ" Name="Calculation of SS.SSSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.SS.SSSTRESC" Name="Calculation of SS.SSSTRESC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Apply the result or unit mapping in the SS SAS example. Only unqualified numeric results are eligible for numeric conversion.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.SS.EPOCH" Name="Calculation of SS.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.SS.SSDY" Name="Calculation of SS.SSDY" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Subtract the local reference start date from the observation date. Add one for dates on or after the reference. Leave missing when the dates cannot be resolved.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.TA.EPOCH" Name="Calculation of TA.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.TS.TSSEQ" Name="Calculation of TS.TSSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.UR.URSEQ" Name="Calculation of UR.URSEQ" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Number records within the parent group in the example sort order, starting at one.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.UR.URSTRESC" Name="Calculation of UR.URSTRESC" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Convert numeric length from centimeters to millimeters by multiplying by ten. Exclude unperformed records.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.UR.URSTRESN" Name="Calculation of UR.URSTRESN" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Convert numeric length from centimeters to millimeters by multiplying by ten. Exclude unperformed records.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.UR.URSTRESU" Name="Calculation of UR.URSTRESU" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Convert numeric length from centimeters to millimeters by multiplying by ten. Exclude unperformed records.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.UR.URLOBXFL" Name="Calculation of UR.URLOBXFL" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Within the test and applicable grouping variables, flag the last nonmissing result known to precede first exposure. Leave all other rows unflagged.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.UR.EPOCH" Name="Calculation of UR.EPOCH" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Use the stage mapped to the actual element at the applicable observation or event start time. The teaching input supplies the checked mapping.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <MethodDef OID="MT.UR.URDY" Name="Calculation of UR.URDY" Type="Computation">
+        <Description>
+          <TranslatedText xml:lang="en">Subtract the local reference start date from the observation date. Add one for dates on or after the reference. Leave missing when the dates cannot be resolved.</TranslatedText>
+        </Description>
+      </MethodDef>
+      <def:CommentDef OID="COM.DM.DTHDTC">
+        <Description>
+          <TranslatedText xml:lang="en">No death date applies to the examples in this batch.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.DM.DTHFL">
+        <Description>
+          <TranslatedText xml:lang="en">No deaths occur in this batch.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.DM.ARMNRS">
+        <Description>
+          <TranslatedText xml:lang="en">Both subjects have assigned arms.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.DM.ACTARMUD">
+        <Description>
+          <TranslatedText xml:lang="en">The examples contain no unplanned actual treatment arm.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.PC.USUBJID">
+        <Description>
+          <TranslatedText xml:lang="en">The pooled observation is identified by POOLID rather than an individual subject.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.PC.PCNAM">
+        <Description>
+          <TranslatedText xml:lang="en">The name of the laboratory for pool P1 was not provided.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.PC.PCLLOQ">
+        <Description>
+          <TranslatedText xml:lang="en">The assay limit for pool P1 was not provided.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSCG.QSSTAT">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSSTAT. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSCG.QSREASND">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSREASND. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSCG.QSDRVFL">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSDRVFL. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSPH.QSORRES">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSORRES. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSPH.QSSTAT">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSSTAT. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSPH.QSREASND">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSREASND. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSPH.QSLOBXFL">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSLOBXFL. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSPI.QSSTAT">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSSTAT. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSPI.QSREASND">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSREASND. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSPI.QSDRVFL">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSDRVFL. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.QSSW.QSDRVFL">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for QSDRVFL. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.TA.TATRANS">
+        <Description>
+          <TranslatedText xml:lang="en">The selected synthetic records contain no applicable or available value for TATRANS. The field is retained to show the intended structure.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.TS.TSVALCD">
+        <Description>
+          <TranslatedText xml:lang="en">The selected four parameters are free text, a date or version strings without term codes.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.TS.TSVCDVER">
+        <Description>
+          <TranslatedText xml:lang="en">No dictionary version was supplied for these four parameters.</TranslatedText>
+        </Description>
+      </def:CommentDef>
+    </MetaDataVersion>
+  </Study>
+</ODM>

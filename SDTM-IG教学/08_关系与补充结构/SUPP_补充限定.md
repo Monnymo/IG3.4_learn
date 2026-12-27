@@ -108,7 +108,7 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 | 6 | `QNAM` | Qualifier Variable Name | Char | `*` | **Topic** | **Req** | Assigned | 补充变量短名（转置列名）。**≤8 字符**、不得以数字开头、仅含字母/数字/下划线。**v3.4 非 `DM` 规范加 2 字符域前缀**。 |
 | 7 | `QLABEL` | Qualifier Variable Label | Char | — | Synonym Qualifier | **Req** | Assigned | `QNAM` 的长标签，**≤40 字符**。超长文本拆分规则见 3.4 节。 |
 | 8 | `QVAL` | Data Value | Char | — | Result Qualifier | **Req** | CRF / Derived / Assigned / eDT | `QNAM` 的实际值（字符型），**严禁为空**（删除 null 行）。 |
-| 9 | `QORIG` | Origin | Char | — | Record Qualifier | **Req** | Assigned | 数据来源（见 Section 4.1.8 Origin Metadata），如 `CRF`、`eDT`、`Derived`、`Assigned`。 |
+| 9 | `QORIG` | Origin | Char | — | Record Qualifier | **Req** | Assigned | 数据来源。配合 Define-XML v2.1 时对齐 `Origin/@Type`（`Collected`、`Derived`、`Assigned`、`Protocol`）；旧例 `CRF`/`eDT` 采集内容应解释为 `Collected`。 |
 | 10 | `QEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Exp | Assigned | 评价者角色（`C78735`）。**仅用于主观值**；客观收集或推导值留空。 |
 
 > **IG 原文勘误提示**：IG 3.4 p.433 正文末尾曾笔误引用 `"guidelines provided in the CDISC Notes for QVAL"`，实际 `QNAM` 命名规则写在 `QNAM` 行的 CDISC Notes 中。
@@ -131,9 +131,9 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 
 ### 3.5 `QORIG` 与 `QEVAL` 配对及 IG 原文争议说明
 
-- `QORIG`：常用 `CRF`、`eDT`、`Derived`、`Assigned`（与 Section 4.1.8 Origin Metadata 对齐）。
-- `QEVAL`：仅在**主观归因**（如 `QORIG = "Assigned"`）时填入评价者角色（如 `ADJUDICATION COMMITTEE`、`SPONSOR`、`STATISTICIAN`）；客观收集或纯算法推导**原则上留空**。
-- **IG 原文小提醒**：IG Section 8.4.3 Example 1 Row 2（p.433）出现了 `QORIG="Derived"` 与 `QEVAL="SPONSOR"` 并存的写法；实操中若为纯算法客观推导，`QEVAL` 应留空以免触发 P21 核查疑问（若申办方确需标注算法归因，请在 `cSDRG` 注明）。
+- `QORIG`：按 [CDISC Known Issue](https://www.cdisc.org/kb/known-issues/qorig-values-not-matching-define-xml-v2-1-origin-type-values)，与 **Define-XML v2.1** 配合时使用 `Collected`、`Derived`、`Assigned`、`Protocol`（旧例中的 `CRF`、`eDT` 采集内容应解释为 `Collected`，避免把采集渠道与 Origin Type 混写）。
+- `QEVAL`：仅在**主观归因**（如 `QORIG = "Assigned"`）时填入评价者角色（如 `ADJUDICATION COMMITTEE`、`SPONSOR`、`STATISTICIAN`）；客观收集或纯算法推导**留空**。
+- **CDISC 官方勘误**：IG v3.4 PDF §8.4.3 Example 1 Row 2（p.433）原印为 `QORIG="Derived"` 与 `QEVAL="SPONSOR"` 并存；**CDISC 官方勘误已将该行 `QEVAL` 更正为空（null）**（真实主观归因仍可填写评价者）。
 
 ---
 
@@ -190,9 +190,9 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 | Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG | QEVAL |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1996001 | AE | 99-401 | AESEQ | 1 | AESOSP | Other Medically Important SAE | Spontaneous Abortion | CRF | |
-| 2 | 1996001 | AE | 99-401 | AESEQ | 1 | AETRTEM | Treatment Emergent Flag | N | Derived | SPONSOR |
+| 2 | 1996001 | AE | 99-401 | AESEQ | 1 | AETRTEM | Treatment Emergent Flag | N | Derived | |
 
-> 注：Row 2 忠实还原 IG 3.4 原表；实操中纯程序推导通常将 `QEVAL` 留空。
+> 注：Row 1 的 `CRF` 忠实保留原示例历史写法（配合 Define-XML v2.1 应解释/映射为 `Collected`）；Row 2 的 `QEVAL` 原排印版印为 `SPONSOR`，**已按 CDISC SDTMIG v3.4 Official Errata 更正为空（null）**。
 
 ### 7.2 IG Section 8.4.3 Example 2：`suppqs.xpt`（按 `QSCAT` 挂接问卷语言，p.434）
 
@@ -228,26 +228,80 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 
 ### 8.2 SAS 安全生成 `SUPP--` 与超长拆分模板
 
+本例的 `out=` 使用独立的 WORK 表名（如 `work.suppce`），成员名最多 28 个字符，以便追加 `_all`、`_chk` 和 `_dup`。发生重键时停止本次提交，核对所有同键行后重跑。若同名输出已存在，仍是旧版本，不可当作本次结果。
+
+在本机 Pinnacle 21 的 FDA 2508.1 规则下，同一 SUPPCE 父记录重复使用同一 `QNAM` 会触发 `SD0086`（Warning）。本例为防止去重丢值，选择在生成输出前中止。
+
 ```sas
-/* 1. 通用生成 SUPPAE 片段：先确保无 null、IDVARVAL 字符化、按词拆分 >200 字符 */
-%macro add_supp_long(out=, src=, idvar=AESEQ, qnam=, qlabel=, valvar=, qorig=CRF, qeval=);
-data &out.;
+/* 1. 生成 SUPP-- 长文本拆分片段：
+ *    - rdomain= 参数化父域两字符缩写（默认 AE，兼容跨任意 §8.4 支持域复用）；
+ *    - qorig= 默认使用 Define-XML 2.1 对齐值 Collected；
+ *    - _rem 按 max_rem_len 设置，默认 4000 字节。超出时停止；
+ *    - 自动识别数值/字符型 IDVAR；
+ *    - 提前预留后缀宽度并检查 QNAM 空名/非法字符/重名冲突（防止 ABCDEFG1 等后缀碰撞）。 */
+%macro add_supp_long(out=, src=, rdomain=AE, idvar=AESEQ, qnam=, qlabel=, valvar=, qorig=Collected, qeval=, max_rem_len=4000);
+%local dsid col kind rc _ndup;
+%let dsid=%sysfunc(open(&src,i));
+%if &dsid=0 %then %do;
+    %put ERROR: Cannot open &src..;
+    %return;
+%end;
+%let col=%sysfunc(varnum(&dsid,&idvar));
+%if &col>0 %then %let kind=%sysfunc(vartype(&dsid,&col));
+%let rc=%sysfunc(close(&dsid));
+%if &col=0 %then %do;
+    %put ERROR: IDVAR &idvar not found in &src..;
+    %return;
+%end;
+data &out._all;
     length STUDYID $20 RDOMAIN $2 USUBJID $40 IDVAR $8 IDVARVAL $200
-           QNAM $8 QLABEL $40 QVAL $200 QORIG $20 QEVAL $40 _rem $2000 _chunk $200;
+           QNAM $8 QLABEL $40 QVAL $200 QORIG $20 QEVAL $40
+           _rem $&max_rem_len. _sfx $8 _qbase $8;
     set &src.;
-    RDOMAIN  = "AE";
-    IDVAR    = "&idvar.";
-    IDVARVAL = strip(put(&idvar., best12.));
-    QLABEL   = "&qlabel.";   /* 严禁在超长拆分时给 QLABEL 加数字 */
-    QORIG    = "&qorig.";
-    QEVAL    = "&qeval.";
-    _rem     = strip(&valvar.);
+    RDOMAIN = upcase("&rdomain.");
+    IDVAR   = upcase("&idvar.");
+    /* 按 IDVAR 真实类型安全字符化（避免字符分组键套用 best12.） */
+    %if &kind=N %then %do;
+        IDVARVAL=strip(put(&idvar,best32.));
+    %end;
+    %else %do;
+        if lengthn(strip(&idvar))>200 then do;
+            put 'ERROR: IDVARVAL 超长。' usubjid=;
+            abort cancel;
+        end;
+        IDVARVAL=strip(&idvar);
+    %end;
+
+    QLABEL = "&qlabel.";   /* 超长拆分时保持原 Label，严禁加数字后缀 */
+    QORIG  = "&qorig.";
+    QEVAL  = "&qeval.";
+
+    /* 检查源文本长度是否超过缓冲上限 */
+    _len=lengthn(strip(&valvar));
+    if _len>&max_rem_len then do;
+        put 'ERROR: [SUPP_LONG] 源文本超过缓冲上限。' USUBJID= IDVARVAL= _len= "max_rem_len=&max_rem_len";
+        abort cancel;
+    end;
+    _rem = strip(&valvar.);
     if missing(_rem) then delete; /* 严禁保留空 QVAL */
+
+    _qbase = upcase(strip("&qnam."));
     _i = 0;
     do while (lengthn(_rem) > 0);
-        if _i = 0 then QNAM = "&qnam.";
-        else if lengthn("&qnam.") < 8 then QNAM = cats("&qnam.", _i);
-        else QNAM = cats(substr("&qnam.", 1, 7), _i); /* 满 8 位时截末位放数字 */
+        if _i = 0 then QNAM = _qbase;
+        else do;
+            _sfx = strip(put(_i, best12.));
+            /* 提前检查长度：若基名+后缀超过 8 字符，截断基名并在日志告警潜在碰撞风险 */
+            if lengthn(_qbase) + lengthn(_sfx) <= 8 then
+                QNAM = cats(_qbase, _sfx);
+            else do;
+                QNAM = cats(substr(_qbase, 1, 8 - lengthn(_sfx)), _sfx);
+                put "WARN" "ING: [SUPP_LONG] 基名过长已截尾生成 QNAM（请核查与首段或他段是否重名，如 ABCDEFG1）: " _qbase= _i= QNAM=;
+            end;
+        end;
+        if missing(QNAM) or not prxmatch('/^[A-Z_][A-Z0-9_]{0,7}$/', strip(QNAM)) then
+            put "ERR" "OR: [SUPP_LONG] 非法或为空的 QNAM: " USUBJID= IDVARVAL= QNAM=;
+
         if lengthn(_rem) <= 200 then do;
             QVAL = _rem;
             _rem = "";
@@ -255,7 +309,7 @@ data &out.;
         else do;
             /* 按空格边界断开，避免劈开单词 */
             _pos = findc(reverse(substr(_rem, 1, 200)), " ");
-            if _pos > 0 then _cut = 200 - _pos;
+            if _pos > 0 and _pos < 200 then _cut = 200 - _pos;
             else _cut = 200;
             QVAL = strip(substr(_rem, 1, _cut));
             _rem = strip(substr(_rem, _cut + 1));
@@ -265,12 +319,22 @@ data &out.;
     end;
     keep STUDYID RDOMAIN USUBJID IDVAR IDVARVAL QNAM QLABEL QVAL QORIG QEVAL;
 run;
-%mend;
 
-/* 2. 唯一性核查（前 6 列必须唯一） */
-proc sort data=sdtm.suppae nodupkey dupout=work.dup_suppae;
+/* 2. 使用独立的工作表检查六列键。_all 保留全部生成行，_dup 保留同键的第二行及以后各行。 */
+proc sort data=&out._all out=&out._chk nodupkey dupout=&out._dup;
     by STUDYID RDOMAIN USUBJID IDVAR IDVARVAL QNAM;
 run;
+proc sql noprint;
+    select count(*) into :_ndup trimmed from &out._dup;
+quit;
+%if &_ndup > 0 %then %do;
+    %put ERROR: [SUPP_DUP] &_ndup duplicate rows. Review &out._all and &out._dup.;
+    %abort cancel;
+%end;
+data &out.;
+    set &out._chk;
+run;
+%mend;
 ```
 
 ---

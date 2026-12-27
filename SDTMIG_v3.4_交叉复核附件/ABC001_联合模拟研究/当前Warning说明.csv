@@ -1,0 +1,8 @@
+﻿Details 行,域,规则,提示,值,对应原条数,结论
+2,BE,SD1083,Missing BEDY variable when BEDTC variable is present,"BEDY, BE",1,BE 的 BEDTC 记录样本采集时间，按规范保留 BESTDY 和 BEENDY。未把 BESTDY 复制到未列入本章规范表的 BEDY。
+3,DM,SD1149,Expected variable with missing value for all records,"ACTARMUD, 0",2,主研究所有已用药者均按计划给药，ACTARMUD 为预期空列。另有计划外用药测试可验证实际描述。
+4,MI,SD0029,Missing value for MISTRESU when MISTRESC is provided,"NKX2_1, NK2 Homeobox 1, 190, 190, null",0,H-score 分量用百分比，派生总分 190 无单位。不能把百分号填给总分。
+5,MI,SD1075,Variable not recommended for use,MIDRVFL,1,沿用 MI 示例中派生总分的 MIDRVFL 标志。项目需按接收方要求确定是否采用。
+6,PC,SD0002,Null value in USUBJID variable marked as Required,null,1,混合样本由 P1 标识，不归到任一受试者。POOLDEF 覆盖 001 和 003。
+7,PC,SD1076,Model Permissible variable added into standard domain,POOLID,1,PC 同时提交个体和池样本。保留 POOLID 标识池并关联成员。
+8,PP,SD1282,"PPTPTREF variable is present when PPELTM, PPTPTNUM, and PPTPT are missing","PPELTM,PPTPTNUM,PPTPT",1,明确记录 DAY 1 DOSE 和 0–4 小时计算区间。CMAX 没有单个计划采样时点，保障与 PC 的关联。

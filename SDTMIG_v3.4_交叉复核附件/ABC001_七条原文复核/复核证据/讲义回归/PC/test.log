@@ -1,0 +1,424 @@
+﻿1                                                         SAS 系统          2026年12月27日 星期日 上午07时49分00秒
+
+WARNING: 连接逻辑库“SASHELP”中指定的一个或多个逻辑库不存
+WARNING: 在。这些逻辑库已从连接中删除。
+NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA. 
+NOTE: SAS (r) Proprietary Software 9.4 (TS1M6 MBCS3170) 
+[SAS license information omitted]
+NOTE: 该会话正在平台 X64_10HOME  上执行。
+
+
+
+NOTE: Analytical products:
+      
+      SAS/STAT 15.1
+
+NOTE: Additional host information:
+
+ X64_10HOME WIN 10.0.26100  Workstation
+
+NOTE: “SAS 初始化”所用时间:
+      实际时间          0.75 秒
+      CPU 时间          0.73 秒
+      
+1          options linesize=210 pagesize=500 nocenter msglevel=i nosource2;
+2          libname sdtm "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 SDTM 引用了与 WORK 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“SDTM”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD13472_LAPTOP-2UR4E7DR_
+3          libname raw "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 RAW 引用了与 SDTM 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“RAW”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD13472_LAPTOP-2UR4E7DR_
+4          libname result "@RUN@/regression/PC";
+NOTE: 已成功分配逻辑库引用名“RESULT”，如下所示: 
+       引擎:        V9 
+       物理名: @RUN@\regression\PC
+5          data raw_pc;
+6           length domain $2 epoch $40 pccat $40 pcdtc $40 pcnam $100 pcseq 8 pcspec $40 pctest $40 pctestcd $8 raw_blq $40 raw_lloq 8 raw_reasnd $40 raw_res $40 raw_stat $40 raw_uloq 8 raw_unit_ct $40 rfstdtc
+6        ! $40 studyid $20 usubjid $40 visitnum 8;
+7          call missing(of _all_);
+8          studyid='ABC-001';
+9          usubjid='ABC-001-001';
+10         domain='PC';
+11         rfstdtc='2024-02-29';
+12         visitnum=1;
+13         epoch='TREATMENT';
+14         pccat='DRUG A';
+15         raw_blq='N';
+16         raw_res='<0.5';
+17         raw_unit_ct='ug/mL';
+18         raw_lloq=0.5;
+19         raw_uloq=5;
+20         pctestcd='DRUGA';
+21         pctest='Drug A';
+22         pcseq=1;
+23         pcspec='PLASMA';
+24         pcnam='CENTRAL';
+25         pcdtc='2024-02-29';
+26         
+27         output;
+28         run;
+
+NOTE: 数据集 WORK.RAW_PC 有 1 个观测和 20 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+29         
+30         /* SNIPPET */
+31         /* 假设 raw_pc 已读入生物分析传输文件并合并 ex_ref(PCRFTDTC) 与 dm(RFSTDTC) */
+32         /* raw_blq 为实验室传输的 Y/N 定量限判定，raw_unit_ct 是 raw_unit 预先映射的 PKUNIT。
+33            相同量纲的别名先统一，结果和定量限一起换算。未知 BLQ 状态时保留原限定符。 */
+34         data pc_step1;
+35             length PCTESTCD $8 PCTEST PCCAT PCSPEC PCMETHOD $40
+36                    PCORRES PCSTRESC $200 PCORRESU PCSTRESU $20
+37                    PCSTAT $8 PCREASND $200 PCELTM PCEVLINT $20;
+38             set raw_pc;
+39             _blq_flag=(upcase(strip(raw_blq))='Y');
+40         
+41             /* 1. 统一决定“是否执行单位换算”：避免 PCCAT 为空时数值乘 1000 却仍贴原单位 ug/mL（误差 1000 倍）！ */
+42             PCORRES  = strip(raw_res);
+43             PCORRESU = strip(raw_unit_ct); /* 已映射至 PKUNIT 精确大小写 */
+44             _conv_hit = 0;
+45             conv_factor = 1;
+46             if strip(PCORRESU)='ug/mL' then do; conv_factor=1000; _conv_hit=1; end;
+47             else if strip(PCORRESU)='pg/mL' then do; conv_factor=0.001; _conv_hit=1; end;
+48             else if strip(PCORRESU)='ng/mL' then _conv_hit=1;
+49         
+50             /* 当 PCCAT 为空（Perm）时，只要不是样本属性且命中浓度换算规则就同步换算数值与单位 */
+51             _do_conv = (upcase(strip(PCCAT)) ne 'SPECIMEN PROPERTY' and _conv_hit = 1);
+52             if _do_conv then PCSTRESU = 'ng/mL';
+53             else do;
+54                 conv_factor = 1; /* 未换算单位时系数必须强制归 1，杜绝 2 ug/mL -> 2000 ug/mL！ */
+55                 PCSTRESU = PCORRESU;
+56             end;
+57         
+58             /* 2. 处理结果三件套及低于/高于定量限（按项目约定选择 BLQ 或保留 <LLOQ） */
+59             if missing(PCORRES) and upcase(strip(raw_stat)) = 'NOT DONE' then do;
+60                 PCSTAT   = 'NOT DONE';
+61                 PCREASND = strip(raw_reasnd);
+62                 call missing(PCSTRESC, PCSTRESN, PCSTRESU, PCLLOQ, PCULOQ);
+63             end;
+64             else if upcase(strip(PCORRES)) in ('BLQ','BQL')
+65                     or (substr(PCORRES, 1, 1) = '<' and _blq_flag = 1) then do;
+66                 PCSTRESC = 'BLQ';              /* 项目约定借鉴 SEND 口径时填 BLQ；否则保留原限定符表达式 */
+67                 PCSTRESN = .;                  /* 严禁填 0 或 LLOQ/2 */
+68                 PCLLOQ   = raw_lloq * conv_factor;
+69                 PCULOQ   = raw_uloq * conv_factor;
+70             end;
+71             else if prxmatch('/^(<=|>=|<|>)\s*-?\d+(\.\d+)?$/', strip(PCORRES)) then do;
+72                 /* 通用带比较符（<、<=、>、>=）定量限结果：拆分符号与数值，按同一 conv_factor 换算 */
+73                 _op = prxchange('s/^(<=|>=|<|>).*$/$1/', 1, strip(PCORRES));
+74                 _lim_val = input(strip(prxchange('s/^(<=|>=|<|>)\s*//', 1, strip(PCORRES))), ?? best32.);
+75                 if not missing(_lim_val) then
+76                     PCSTRESC = cats(_op, strip(put(_lim_val * conv_factor, best32.)));
+77                 else
+78                     PCSTRESC = strip(PCORRES);
+79                 PCSTRESN = .;
+80                 PCLLOQ   = raw_lloq * conv_factor;
+81                 PCULOQ   = raw_uloq * conv_factor;
+82             end;
+83             else do;
+84                 num_val = input(PCORRES, ?? best32.);
+85                 if not missing(num_val) then do;
+86                     PCSTRESN = num_val * conv_factor;
+87                     PCSTRESC = strip(put(PCSTRESN, best32.));
+88                     PCLLOQ   = raw_lloq * conv_factor;
+89                     PCULOQ   = raw_uloq * conv_factor;
+90                 end;
+91                 else do;
+92                     call missing(PCSTRESN);
+93                     PCSTRESC = strip(PCORRES);
+94                 end;
+95             end;
+96         
+97             /* 3. 计算研究日 PCDY（无第 0 天） */
+98             if index(strip(PCDTC), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(PCDTC)) and index(strip(RFSTDTC), '/') = 0 and
+98       ! prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(RFSTDTC)) then do;
+99                 _pcdt = input(substr(strip(PCDTC), 1, 10), ?? yymmdd10.);
+100                _rfdt = input(substr(strip(RFSTDTC), 1, 10), ?? yymmdd10.);
+101                if nmiss(_pcdt, _rfdt) = 0 then
+102                    PCDY = (_pcdt - _rfdt) + (_pcdt >= _rfdt);
+103            end;
+104        run;
+
+INFO: 字符型变量的默认为长度为 200，位置: （行）:（列）。 会导致截断。
+      73:9     _op
+NOTE: 变量 PCMETHOD 未初始化。
+NOTE: 变量 PCELTM 未初始化。
+NOTE: 变量 PCEVLINT 未初始化。
+NOTE: 从数据集 WORK.RAW_PC. 读取了 1 个观测
+NOTE: 数据集 WORK.PC_STEP1 有 1 个观测和 42 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+105        /* END SNIPPET */
+106        
+107        
+108        data result.pc_step1;set pc_step1;run;
+
+NOTE: 从数据集 WORK.PC_STEP1. 读取了 1 个观测
+NOTE: 数据集 RESULT.PC_STEP1 有 1 个观测和 42 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+109        proc export data=pc_step1 outfile="pc_step1.csv" dbms=csv replace;
+109      !                                                                   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to WORK.PARMS.PARMS.SLIST.
+110         /**********************************************************************
+111         *   PRODUCT:   SAS
+112         *   VERSION:   9.4
+113         *   CREATOR:   External File Interface
+114         *   DATE:      27DEC26
+115         *   DESC:      Generated SAS Datastep Code
+116         *   TEMPLATE SOURCE:  (None Specified.)
+117         ***********************************************************************/
+118            data _null_;
+119            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+120            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+121            file 'pc_step1.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+122            if _n_ = 1 then        /* write column names or labels */
+123             do;
+124               put
+125                  "PCTESTCD"
+126               ','
+127                  "PCTEST"
+128               ','
+129                  "PCCAT"
+130               ','
+131                  "PCSPEC"
+132               ','
+133                  "PCMETHOD"
+134               ','
+135                  "PCORRES"
+136               ','
+137                  "PCSTRESC"
+138               ','
+139                  "PCORRESU"
+140               ','
+141                  "PCSTRESU"
+142               ','
+143                  "PCSTAT"
+144               ','
+145                  "PCREASND"
+146               ','
+147                  "PCELTM"
+148               ','
+149                  "PCEVLINT"
+150               ','
+151                  "domain"
+152               ','
+153                  "epoch"
+154               ','
+155                  "pcdtc"
+156               ','
+157                  "pcnam"
+158               ','
+159                  "pcseq"
+160               ','
+161                  "raw_blq"
+162               ','
+163                  "raw_lloq"
+164               ','
+165                  "raw_reasnd"
+166               ','
+167                  "raw_res"
+168               ','
+169                  "raw_stat"
+170               ','
+171                  "raw_uloq"
+172               ','
+173                  "raw_unit_ct"
+174               ','
+175                  "rfstdtc"
+176               ','
+177                  "studyid"
+178               ','
+179                  "usubjid"
+180               ','
+181                  "visitnum"
+182               ','
+183                  "_blq_flag"
+184               ','
+185                  "_conv_hit"
+186               ','
+187                  "conv_factor"
+188               ','
+189                  "_do_conv"
+190               ','
+191                  "PCSTRESN"
+192               ','
+193                  "PCLLOQ"
+194               ','
+195                  "PCULOQ"
+196               ','
+197                  "_op"
+198               ','
+199                  "_lim_val"
+200               ','
+201                  "num_val"
+202               ','
+203                  "_pcdt"
+204               ','
+205                  "_rfdt"
+206               ','
+207                  "PCDY"
+208               ;
+209             end;
+210           set  PC_STEP1   end=EFIEOD;
+211               format PCTESTCD $8. ;
+212               format PCTEST $40. ;
+213               format PCCAT $40. ;
+214               format PCSPEC $40. ;
+215               format PCMETHOD $40. ;
+216               format PCORRES $200. ;
+217               format PCSTRESC $200. ;
+218               format PCORRESU $20. ;
+219               format PCSTRESU $20. ;
+220               format PCSTAT $8. ;
+221               format PCREASND $200. ;
+222               format PCELTM $20. ;
+223               format PCEVLINT $20. ;
+224               format domain $2. ;
+225               format epoch $40. ;
+226               format pcdtc $40. ;
+227               format pcnam $100. ;
+228               format pcseq best12. ;
+229               format raw_blq $40. ;
+230               format raw_lloq best12. ;
+231               format raw_reasnd $40. ;
+232               format raw_res $40. ;
+233               format raw_stat $40. ;
+234               format raw_uloq best12. ;
+235               format raw_unit_ct $40. ;
+236               format rfstdtc $40. ;
+237               format studyid $20. ;
+238               format usubjid $40. ;
+239               format visitnum best12. ;
+240               format _blq_flag best12. ;
+241               format _conv_hit best12. ;
+242               format conv_factor best12. ;
+243               format _do_conv best12. ;
+244               format PCSTRESN best12. ;
+245               format PCLLOQ best12. ;
+246               format PCULOQ best12. ;
+247               format _op $200. ;
+248               format _lim_val best12. ;
+249               format num_val best12. ;
+250               format _pcdt best12. ;
+251               format _rfdt best12. ;
+252               format PCDY best12. ;
+253             do;
+254               EFIOUT + 1;
+255               put PCTESTCD $ @;
+256               put PCTEST $ @;
+257               put PCCAT $ @;
+258               put PCSPEC $ @;
+259               put PCMETHOD $ @;
+260               put PCORRES $ @;
+261               put PCSTRESC $ @;
+262               put PCORRESU $ @;
+263               put PCSTRESU $ @;
+264               put PCSTAT $ @;
+265               put PCREASND $ @;
+266               put PCELTM $ @;
+267               put PCEVLINT $ @;
+268               put domain $ @;
+269               put epoch $ @;
+270               put pcdtc $ @;
+271               put pcnam $ @;
+272               put pcseq @;
+273               put raw_blq $ @;
+274               put raw_lloq @;
+275               put raw_reasnd $ @;
+276               put raw_res $ @;
+277               put raw_stat $ @;
+278               put raw_uloq @;
+279               put raw_unit_ct $ @;
+280               put rfstdtc $ @;
+281               put studyid $ @;
+282               put usubjid $ @;
+283               put visitnum @;
+284               put _blq_flag @;
+285               put _conv_hit @;
+286               put conv_factor @;
+287               put _do_conv @;
+288               put PCSTRESN @;
+289               put PCLLOQ @;
+290               put PCULOQ @;
+291               put _op $ @;
+292               put _lim_val @;
+293               put num_val @;
+294               put _pcdt @;
+295               put _rfdt @;
+296               put PCDY ;
+297               ;
+298             end;
+299            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+300            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+301            run;
+
+NOTE: FILE 'pc_step1.csv' 是:
+      文件名=@RUN@\regression\PC\pc_step1.csv,
+      RECFM=V,LRECL=32767,文件大小（字节）=0,
+      上次修改时间=2026年12月27日 07时49分53秒,
+      创建时间=2026年12月27日 07时49分53秒
+
+NOTE: 有 2 条记录写入到 FILE 'pc_step1.csv' 中。
+      最小记录长度是 183。
+      最大记录长度是 336。
+NOTE: 从数据集 WORK.PC_STEP1. 读取了 1 个观测
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+1 records created in pc_step1.csv from PC_STEP1.
+  
+  
+NOTE: "pc_step1.csv" file was successfully created.
+NOTE: “PROCEDURE EXPORT”所用时间（总处理时间）:
+      实际时间          0.09 秒
+      CPU 时间          0.09 秒
+      
+
+302        proc sql noprint;
+303         select count(*) into :n trimmed from pc_step1 where pcstresc="<500" and pcstresu="ng/mL" and missing(pcstresn);
+304        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+305        data _null_;
+306         if symget('n')="1" then put "PASS 0 pc_step1 1";
+307         else put "FAIL 0 pc_step1 expected 1 got &n";
+308        run;
+
+PASS 0 pc_step1 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+309        
+310        
+311        
+312        
+313        
+314        %put TESTEND &=syscc;
+TESTEND SYSCC=0
+NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
+NOTE: “SAS 系统”所用时间:
+      实际时间          0.94 秒
+      CPU 时间          0.93 秒
+      

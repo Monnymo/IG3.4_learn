@@ -1,0 +1,74 @@
+--- old/sim.sas
++++ new/sim.sas
+@@ -284,6 +284,7 @@
+  BEDTC $19
+  BESTDTC $19
+  BEENDTC $19
++ BEDY 8
+  BESTDY 8
+  BEENDY 8;
+ label STUDYID='Study Identifier'
+@@ -297,6 +298,7 @@
+  BEDTC='Date/Time of Specimen Collection'
+  BESTDTC='Start Date/Time of Biospecimen Event'
+  BEENDTC='End Date/Time of Biospecimen Event'
++ BEDY='Study Day of Visit/Collection/Exam'
+  BESTDY='Study Day of Start of Biospecimen Event'
+  BEENDY='Study Day of End of Biospecimen Event';
+ infile datalines dlm='|' dsd truncover;
+@@ -321,6 +323,13 @@
+ _who=usubjid;call missing(_refday);
+ if refs.find() ne 0 then do; put 'ERROR: Unmatched reference ' _who=;abort cancel;end;
+ drop _who; drop _refday;
++/* IG 4.4.4: BEDTC is the specimen date, not the event start. */
++call missing(bedy);
++if not missing(_refday) and prxmatch('/^[0-9]{4}-[0-9]{2}-[0-9]{2}(T|$)/',strip(bedtc)) then do;
++  _collected=input(substr(bedtc,1,10),?? yymmdd10.);
++  if not missing(_collected) then bedy=_collected-_refday+(_collected>=_refday);
++end;
++drop _collected;
+ if not missing(BESTDTC) and not missing(_refday) then do; BESTDY=input(substr(BESTDTC,1,10),yymmdd10.)-_refday; if BESTDY>=0 then BESTDY=BESTDY+1; end;else call missing(BESTDY);
+ if not missing(BEENDTC) and not missing(_refday) then do; BEENDY=input(substr(BEENDTC,1,10),yymmdd10.)-_refday; if BEENDY>=0 then BEENDY=BEENDY+1; end;else call missing(BEENDY);
+ datalines4;
+@@ -1876,7 +1885,25 @@
+ if refs.find() ne 0 then do; put 'ERROR: Unmatched reference ' _who=;abort cancel;end;
+ drop _who; drop _refday;
+ if not missing(MIDTC) and not missing(_refday) then do; MIDY=input(substr(MIDTC,1,10),yymmdd10.)-_refday; if MIDY>=0 then MIDY=MIDY+1; end;else call missing(MIDY);
+-retain _score 0; if miseq<5 then _score+(miseq-1)*mistresn;else do; mistresn=_score;mistresc=strip(put(_score,best.));end;drop _score;
++/* One H-score group in ABC-001. Retain the flag on the computed total. */
++retain _score _pct _mask 0;
++select (strip(mitstdtl));
++ when ('H SCORE STAINING INTENSITY 0') _weight=0;
++ when ('H SCORE STAINING INTENSITY 1+') _weight=1;
++ when ('H SCORE STAINING INTENSITY 2+') _weight=2;
++ when ('H SCORE STAINING INTENSITY 3+') _weight=3;
++ when ('H SCORE TOTAL SCORE') do;
++  if _mask ne 15 or _pct ne 100 or not missing(miorres) then abort cancel;
++  mistresn=_score;mistresc=strip(put(_score,best.));midrvfl='Y';
++  call missing(mistresu);_score=0;_pct=0;_mask=0;
++ end;
++ otherwise abort cancel;
++end;
++if not missing(_weight) then do;
++ if missing(mistresn) or mistresn<0 or mistresn>100 or band(_mask,2**_weight) then abort cancel;
++ _mask=bor(_mask,2**_weight);_pct+mistresn;_score+_weight*mistresn;
++end;
++drop _score _pct _mask _weight;
+ datalines4;
+ ABC-001|MI|ABC-001-001|1|NKX2_1|NK2 Homeobox 1|H SCORE STAINING INTENSITY 0|10|%|10|10|%|TISSUE|FROZEN|Y||1|SCREENING|2024-02-28|-1
+ ABC-001|MI|ABC-001-001|2|NKX2_1|NK2 Homeobox 1|H SCORE STAINING INTENSITY 1+|20|%|20|20|%|TISSUE|FROZEN|Y||1|SCREENING|2024-02-28|-1
+@@ -4326,7 +4353,13 @@
+ %verify(suppae,1,(qval='Y'))
+ %verify(lc,1,(lcstresn=63.1))
+ %verify(qsph,2,(qsdrvfl='Y' and qsstresn=9))
+-%verify(mi,1,(mistresn=190))
++%verify(mi,1,(mistresn=190 and missing(mistresu) and midrvfl='Y' and missing(miorres)))
++%verify(mi,4,(mistresu='%' and not missing(miorres)))
++%verify(be,2,(bedy=1 and bestdy=1))
++%verify(dm,6,(missing(actarmud)))
++%verify(pc,1,(poolid='P1' and missing(usubjid)))
++%verify(pooldef,2,(poolid='P1' and not missing(usubjid)))
++%verify(pp,2,(pptptref='DAY 1 DOSE' and ppstint='PT0H' and ppenint='PT4H'))
+ %verify(ts,1,(tsparmcd='SSTDTC' and tsval='2024-02-20'))
+ %verify(ts,1,(tsparmcd='ACTSUB' and tsval='4'))
+ %verify(DM,6,(1=1))

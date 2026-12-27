@@ -25,7 +25,7 @@ updated: 2026-12-20
 
 > [!summary] 一句话看懂四层标准（对标 SDTMIG v3.4 Section 1.4.1, 2.1–2.2, 3.1, 3.2.1.2, 4.3.1）
 > - **SDTM Model 定概念，SDTMIG 定落地，CT 定取值，Define-XML 定机器可读元数据。**
-> - 本篇补齐了写 Spec 必查的 **IG 域规范表逐列读法**、**`Controlled Terms, Codelist or Format` 列全部 7 种写法含义**、**`CDISC Notes`/`Core` 灰色列属性（Section 3.1）** 以及 **Value-Level Metadata (VLM) 完整概念（Section 3.2.1.2）**。
+> - 本篇补齐了写 Spec 必查的 **IG 域规范表逐列读法**、**`Controlled Terms, Codelist or Format` 列七种教学情形**、**`CDISC Notes`/`Core` 灰色列属性（Section 3.1）** 以及 **Value-Level Metadata (VLM) 完整概念（Section 3.2.1.2）**。
 
 分类：基础 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 上一篇：[[01_SDTM是什么]] ｜ 下一篇：[[03_域的分类与数据集结构]]
 
@@ -76,7 +76,7 @@ SDTM Model（v3.4 对应 **SDTM v2.0**；旧版 v3.3 对应 **SDTM v1.7**）是�
 | `Variable Name` | 精确变量名；含 `--` 占位符时替换为 2 字符 `DOMAIN`（如 `--TESTCD`→`LBTESTCD`），无 `--` 的照抄（如 `STUDYID`、`VISITNUM`） | ✅ 是（`ItemDef/@Name`） |
 | `Variable Label` | 官方英文标签（**≤40 字符**）；域内可能已按上下文定制；若借用规范表外允许变量，申办方须按 **Title Case** 自拟合适 Label | ✅ 是（`ItemDef/Description`） |
 | `Type` | 只有 **`Char`** 或 **`Num`** 两种（直接取自 SDTM Model） | ✅ 是（`ItemDef/@DataType`） |
-| `Controlled Terms, Codelist or Format` | 受控术语、外部词典或 ISO 8601 格式（**完整 7 种写法见下节 3.1**） | ✅ 是（`CodeListRef` / 格式说明） |
+| `Controlled Terms, Codelist or Format` | 受控术语、外部词典或 ISO 8601 格式（**七种教学情形见下节 3.1**） | ✅ 是（`CodeListRef` / 格式说明） |
 | `Role` | 直接取自 SDTM Model。*注：若某变量是 Variable Qualifier 或 Synonym Qualifier，SDTM Model 会列出它所修饰的变量，但 SDTMIG 域规范表不会单列* | ✅ 是（`def:Role`） |
 | **`CDISC Notes`** *(灰底列)* | 解释变量含义、跨变量关系、何时/如何赋值及示例（**示例不代表正式 CT**） | ⚠️ **不原样提交给 FDA**（Section 3.1），但它是写 Spec `Methods`/`Comments` 与业务校验的根本依据 |
 | **`Core`** *(灰底列)* | `Req` / `Exp` / `Perm`（详见 [[04_变量角色与Core属性]]） | ⚠️ **不原样提交**，但决定 `Mandatory="Yes/No"` 及缺列/全空注释 |
@@ -84,9 +84,9 @@ SDTM Model（v3.4 对应 **SDTM v2.0**；旧版 v3.3 对应 **SDTM v1.7**）是�
 > [!note] 规范表只列出“最可能用到”的 Perm 变量
 > IG Section 1.4.1 明确提醒：规范表包含全部 `Req` 和 `Exp` 变量，但只列出一部分常用 `Perm` 变量。**未列在表里但属于同一通用观察类（且未被 Section 2.7 或域假设禁止）的变量，依然允许按 `Perm` 加入**。
 
-### 3.1 核心精解：`Controlled Terms, Codelist or Format` 列全部 7 种写法（Section 1.4.1 & 4.3.1）
+### 3.1 核心精解：`Controlled Terms, Codelist or Format` 列七种教学情形（Section 1.4.1 & 4.3.1）
 
-写 Spec `CodeLists` 表时，**必须精确看懂这一列的 7 种记法**：
+写 Spec `CodeLists` 表时，**必须精确看懂这一列的七种教学情形**：
 
 | # | IG 表里的写法示例 | 真实含义 | 写 Spec / Define-XML 怎么做 |
 |---:|---|---|---|
@@ -94,7 +94,7 @@ SDTM Model（v3.4 对应 **SDTM v2.0**；旧版 v3.3 对应 **SDTM v1.7**）是�
 | 2 | 域代码字面量（如 **`DM`**、**`PR`**） | 仅限于 `DOMAIN` 变量，固定取该 2 字符值 | 绑定 `C66734` 或声明单值常量 `Origin=Assigned` |
 | 3 | **圆括号单名**：如 **`(NY)`**、**`(SEX)`** | 绑定 CDISC/NCI 官方发布的同名 Codelist | 直接查 NCI EVS 对应 C-Code，**区分 `Extensible = Yes/No`**，数据集存 `Submission Value` |
 | 4 | **多个圆括号名**：如 **`(LBTESTCD)`**、**`(UNIT)`** 等多表并列 | 该变量受 1 个或多个 CDISC Codelist 约束（不同记录用不同表） | **必须建立 Value-Level Metadata (VLM)** 指明哪类记录挂哪张代码表 |
-| 5 | **圆括号名 + `*`**：如 **`(PROCEDUR)*`** | 取值可来自该 CDISC Codelist，**或者**来自外部词典（如 MedDRA / SNOMED） | 在元数据/Spec 中明确本次研究选用了 CDISC CT 还是哪版外部词典 |
+| 5 | **结合 Notes 阅读单一表名**（如 `PRDECOD` 的 `(PROCEDUR)`） | p.125 的词典选项见 CDISC Notes，表名后没有星号 | 在 Define-XML 中记录实际使用的 CT 或外部词典及版本。 |
 | 6 | **外部词典纯文本**：如 **`MedDRA`**、**`ISO 3166-1 alpha-3`** | 绑定 CDISC 之外的权威外部标准/词典 | Define-XML 声明 `ExternalCodeList` 名称与**具体版本号**（如 `MedDRA 26.0`），cSDRG 同步登记 |
 | 7 | **格式纯文本**：如 **`ISO 8601 datetime or interval`** 或 **`ISO 8601 duration`** | 日期时间/区间或持续时间格式标准（v3.4 较 v3.3 细化了粒度） | 类型设为 `Char`（`partialDate`/`datetime`/`duration`），严禁存 SAS 数值日期 |
 
@@ -182,8 +182,8 @@ CRF 问“不良事件严重程度”，选项：`轻 / 中 / 重`。
 > [!question]- 题 1：SDTM Model、SDTMIG、CDISC CT、Define-XML 四者各自回答什么问题？
 > **Model** 定概念（观测类/角色/通用变量池）；**IG** 定域级落地（变量表/Core/Assumptions/Examples）；**CT** 定允许取值（Submission Value & Extensible）；**Define-XML** 定本次提交的机器可读元数据。
 
-> [!question]- 题 2：IG 域规范表里的 `Controlled Terms, Codelist or Format` 列出现 `(PROCEDUR)*`（带括号又带星号）是什么意思？
-> 表示该变量**既可以使用 CDISC 的 `(PROCEDUR)` Codelist，也可以使用外部词典**（如 MedDRA），申办方须在 Define-XML 中明确本项目选用哪一种。
+> [!question]- 题 2：`PRDECOD` 的 `(PROCEDUR)` 是否表示只能用该表？
+> 还需阅读 p.125 的 CDISC Notes。使用外部词典时，记录名称和版本。不能在表名后自行加星号来表示这种选择。
 
 > [!question]- 题 3：IG 规范表里最后两列（`CDISC Notes` 和 `Core`）会不会原样提交给监管机构？
 > **不会**（Section 3.1 明确标为灰底辅助列）。但 `Core` 决定是否建列及 `Mandatory`，`CDISC Notes` 决定业务规则和 `Methods`/`Comments` 写法，P21 会间接核验。

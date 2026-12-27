@@ -119,7 +119,7 @@ updated: 2026-12-20
 4. **观测域 / `RELSUB` 行级互斥，`POOLDEF` 行级并存**：这是最核心的校验逻辑，绝不可混淆。
 5. **成员完整性与 `DM` 闭环**：每个池在 `POOLDEF` 中的行数须等于实际参与混合的成员数；每个 `USUBJID` 须 ∈ `DM.USUBJID`。
 6. **`POOLID` 研究内唯一且不可复用**：池成员集合一旦改变，必须新建 `POOLID`。
-7. **不替代 `--SEQ`**：池级观测记录（如池级 `PC`）仍然必须保留域内连续的 `--SEQ`（例如 `PCSEQ`）。
+7. **不替代 `--SEQ`**：池级观测记录（如池级 `PC`）仍然必须保留域内唯一的 `--SEQ`（例如 `PCSEQ`；通常从 1 递增，不强制连续）。
 8. **不擅自加列**：`POOLDEF` 严格保留 4 列。池类型、混合比例、混合方法、总体积等说明应放在父域 `SUPP--` 或 `cSDRG` 中。
 9. **严格区分“受试者池”与“样本池”**：多个受试者的样品混合 → `POOLDEF`；同一受试者的多个 aliquots 混合 → [[RELSPEC_相关样本_v3.4]]（或 `RELREC`）。
 
@@ -184,6 +184,7 @@ updated: 2026-12-20
 /* 1. 检查 POOLDEF 自身结构：主键唯一、排除空 POOLID 与双空成员 */
 proc sql;
     title "POOL-QC1: POOLDEF 重复成员行或关键标识缺失";
+    create table work.pool_qc1 as
     select STUDYID, POOLID, USUBJID, APID, count(*) as n_dup
     from sdtm.pooldef
     group by STUDYID, POOLID, USUBJID, APID
@@ -192,15 +193,20 @@ proc sql;
         or missing(POOLID)
         or (missing(USUBJID) and missing(APID));
 
-    /* 2. 检查成员人数：预警单成员池（n_mem = 1） */
-    title "POOL-QC2: 仅含 1 名成员的疑似单成员池";
+    /* 2. 检查去重后的有效成员人数：预警单成员池（n_mem = 1） */
+    title "POOL-QC2: 仅含 1 名不同成员的疑似单成员池";
+    create table work.pool_qc2 as
     select STUDYID, POOLID, count(*) as n_mem
-    from sdtm.pooldef
+    from (select distinct STUDYID, POOLID, USUBJID, APID
+          from sdtm.pooldef
+          where not missing(STUDYID) and not missing(POOLID)
+            and not (missing(USUBJID) and missing(APID))) as members
     group by STUDYID, POOLID
     having count(*) < 2;
 
     /* 3. 检查受试者存在性：所有非空 USUBJID 必须存在于 DM */
     title "POOL-QC3: POOLDEF 中不在 DM 的 USUBJID";
+    create table work.pool_qc3 as
     select a.*
     from sdtm.pooldef a
     left join sdtm.dm b
@@ -209,12 +215,14 @@ proc sql;
 
     /* 4. 检查观测域（PC）行级互斥规则：USUBJID 与 POOLID 必须二选一 */
     title "POOL-QC4: PC 中 USUBJID 与 POOLID 同时有值或同时为空";
+    create table work.pool_qc4 as
     select STUDYID, USUBJID, POOLID, PCSEQ, PCTESTCD
     from sdtm.pc
     where (missing(USUBJID) + missing(POOLID)) ne 1;
 
     /* 5. 检查双向引用完整性：PC.POOLID 必须在 POOLDEF 有定义 */
     title "POOL-QC5: PC 中引用了但 POOLDEF 未定义的 POOLID";
+    create table work.pool_qc5 as
     select distinct a.STUDYID, a.POOLID
     from sdtm.pc a
     left join sdtm.pooldef b
@@ -223,6 +231,7 @@ proc sql;
 
     /* 6. 检查孤立池：POOLDEF 定义了但全库（此处仅示 PC）未引用的 POOLID */
     title "POOL-QC6: POOLDEF 中未被 PC 引用的孤立 POOLID（需结合其他域复核）";
+    create table work.pool_qc6 as
     select distinct a.STUDYID, a.POOLID
     from sdtm.pooldef a
     left join sdtm.pc b

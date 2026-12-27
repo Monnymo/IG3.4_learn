@@ -49,7 +49,7 @@ updated: 2026-12-20
 | 相对 `RFSTDTC` 的元素起止研究日（`SESTDY`/`SEENDY`，v3.4 新增） | 一次临床接触/到院访视及其起止日期 → [[SV_受试者访视]] |
 | 偏离计划且无法用既有元素表达的时间段（`ETCD = "UNPLAN"` + `SEUPDES`） | 单次给药/暴露记录或剂量调整明细 → [[EX_暴露]] / [[EC_按收集方式记录的暴露]] |
 | | 知情同意、筛选失败、随机化、完成、提前退出、失访、死亡等事件点 → [[DS_处置]] |
-| | 针对某条 Element 的自由文本评论或补充限定 → [[CO_评论]] / [[SUPP_补充限定]]（`SUPPSE`） |
+| | 针对某条 Element 的自由文本评论 → [[CO_评论]]（注意：**`SE` 不在 IG §8.4 所列 `SUPP--` 父域范围内**，独立观察须另行归域） |
 
 > [!tip] 零基础辨析：Element、Epoch、Arm、Visit、Study Cell 到底怎么分？
 > - **Arm（试验臂）**：受试者被分配的治疗路径/组别，如 `IV-ORAL`、`Drug A`。它是“组”的概念。
@@ -77,16 +77,16 @@ updated: 2026-12-20
 | IsReferenceData | `No` | 受试者级数据 |
 | Primary Keys | `STUDYID`, `USUBJID`, `ETCD`, `SESTDTC` | 唯一主键（同一 `ETCD` 可在不同时间重复出现） |
 | 排序顺序 | `USUBJID`, `SESEQ`（等同按 `SESTDTC` 实际时间升序） | `SESEQ` 要求严格与时间顺序一致 |
-| 是否有 `--SEQ` | **有，`SESEQ`（Req）** | 严格按时间顺序从 1 开始连续编号 |
+| 是否有 `--SEQ` | **有，`SESEQ`（Req）** | 须与实际元素时间顺序一致（如 `10, 20, 30` 亦可，不一定连续从 1 开始） |
 | 典型记录量级 | 平行设计每人 2～5 条；交叉/多阶段研究每人 6～20 条 | 筛败者通常仅 1 条（如 `SCRN`） |
 | 标准变量总数 | **13 个** | **Req 6 / Exp 1 / Perm 6**；**Char 9 / Num 4**（`SESEQ`, `TAETORD`, `SESTDY`, `SEENDY` 为 Num） |
 
 ### 2.2 允许追加、谨慎追加与禁止追加的变量（Assumption 10 & 11）
 
-| 类别 | 变量名 | Role | 官方规则与精确插入位置 |
+| 类别 | 变量名 | Role | 域假设允许范围与本模板建议位置 |
 |---|---|---|---|
-| **允许追加（Identifier）** | `SEGRPID`、`SEREFID`、`SESPID` | Identifier | 按需加入；插入 **`SESEQ` 之后、`ETCD` 之前**（遵守 IG §4.1.4 排序规则） |
-| **谨慎允许（仅限直接收集）** | `SEDUR` | Timing | 仅当元素持续时间是**直接收集**（而非由 `SESTDTC`/`SEENDTC` 派生）时才可添加；置于 `SEENDY` 之后、`SEUPDES` 之前 |
+| **允许追加（Identifier）** | `SEGRPID`、`SEREFID`、`SESPID` | Identifier | IG §5.3 Assumption 10（p.81）允许按需加入；**本模板建议**置于 `SESEQ` 之后、`ETCD` 之前（`Order 4.1–4.3`，属教材约定） |
+| **谨慎允许（仅限直接收集）** | `SEDUR` | Timing | IG Assumption 11b 允许在持续时间为**直接收集**（而非由 `SESTDTC`/`SEENDTC` 派生）时添加；**本模板建议**置于 `SEENDY` 之后、`SEUPDES` 之前（`Order 12.1`，属教材约定） |
 | **一般不建议** | `SEDTC`、`SEDY` | Timing | 元素本身是来自其他域的**二次派生**，通常无意义记录“元素日期何时录入” |
 | **明确不适用（禁止）** | `--TPT`、`--TPTNUM`、`--ELTM`、`--TPTREF`、`--RFTDTC` | Timing | SE 的主题是连续 Element 而非时间点（Time Point） |
 
@@ -288,7 +288,7 @@ SE 自身不引入专属复杂码表，仅依赖 2 个标准代码表及 [[TE_�
 | **`Variables`** | 13 列严格按物理顺序排列；4 个 Num（`SESEQ`/`TAETORD`/`SESTDY`/`SEENDY`）、9 个 Char；Core（Req 6 / Exp 1 / Perm 6）；核对 **`SESTDTC` = Req**、`SEUPDES` Role = **`Synonym Qualifier`**。 |
 | **`Methods`** | 写明每个 Element 的 `SESTDTC`/`SEENDTC` 转换事件来源（对齐 `TE.TESTRL`）、无缝隙规则、`UNPLAN` 判定阈值、`TAETORD` 留空规则、偏离时 `EPOCH` 赋值原则、**`SESTDY`/`SEENDY` 算法**、以及同日跨 Element 观测归属规则。 |
 | **`CodeLists`** | `DOMAIN` 固定 `SE`；`EPOCH` 绑定 `C99079`（`(EPOCH)`，Extensible=Yes）；`ETCD` 注明源自 `TE` 且计划外用 `UNPLAN`。 |
-| **`ValueLevel`** | 若使用 `SUPPSE` 补充信息，逐项定义 `QNAM`/`QLABEL`/`QVAL` 并设 `IDVAR = "SESEQ"`。 |
+| **`ValueLevel`** | 一般无需；`SE` 不在 IG §8.4 `SUPP--` 父域范围内，优先检查标准列与允许追加项（自由文本评论用 `CO`）。 |
 
 ### 8.2 核心变量标准派生逻辑与边界条件
 
@@ -301,6 +301,8 @@ SE 自身不引入专属复杂码表，仅依赖 2 个标准代码表及 [[TE_�
 | `SESTDY` / `SEENDY` | 与 `DM.RFSTDTC` 计算整数研究日（无第 0 天）；部分日期或 `RFSTDTC` 为空时留空。 | 忘掉 v3.4 新增了这两个变量，或参考日当天算成 `0`。 |
 
 **SAS 派生与无缝隙校验模板**：
+
+> **实跑核查**　本例 `se_raw` 要求预先核实 EPOCH。按实际阶段映射，不能以 ELEMENT 名称直接替代。终末 SEENDTC 超过 DM.RFPENDTC 时应回查双方数据，不得直接截短。
 
 ```sas
 /* 1. 按受试者与实际开始日期时间排序，派生 SESEQ（严格时间顺序） */
@@ -321,9 +323,9 @@ proc sort data=se_nogap out=se_rev;
 run;
 
 data se_linked;
+    length _next_sestdtc seendtc_chk $40;
     set se_rev;
     by usubjid;
-    length _next_sestdtc seendtc_chk $20;
     retain _next_sestdtc;
     if first.usubjid then do;
         _next_sestdtc = '';
@@ -351,15 +353,15 @@ data se_final;
     end;
 
     /* 计算研究日（仅完整 YYYY-MM-DD） */
-    if lengthn(strip(rfstdtc)) >= 10 then do;
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
-        if lengthn(strip(sestdtc)) >= 10 then do;
-            _stdt = input(substr(sestdtc, 1, 10), yymmdd10.);
+    if index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
+        if index(strip(sestdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(sestdtc)) then do;
+            _stdt = input(substr(strip(sestdtc), 1, 10), ?? yymmdd10.);
             if not missing(_stdt) and not missing(_rfdt) then
                 sestdy = _stdt - _rfdt + (_stdt >= _rfdt);
         end;
-        if lengthn(strip(seendtc)) >= 10 then do;
-            _endt = input(substr(seendtc, 1, 10), yymmdd10.);
+        if index(strip(seendtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(seendtc)) then do;
+            _endt = input(substr(strip(seendtc), 1, 10), ?? yymmdd10.);
             if not missing(_endt) and not missing(_rfdt) then
                 seendy = _endt - _rfdt + (_endt >= _rfdt);
         end;
@@ -381,7 +383,7 @@ run;
 | **[[EX_暴露]] / [[EC_按收集方式记录的暴露]] / [[PR_操作与程序]]** | 治疗元素起止通常源自 `EX` 首次/末次实际给药日期；无 `EX` 记录的受试者一般不应有治疗元素。 |
 | **[[DS_处置]]** | 首条 `SESTDTC` 常与知情同意里程碑一致；末条 `SEENDTC` 应与完成/退出/失访/死亡日期一致（筛败者常仅 1 条 `SCRN`）。 |
 | **[[AE_不良事件]]**（及各类观察域） | 用 `--DTC`/`--STDTC` 与 SE 区间比较可派生各域的 `EPOCH`；SE 本身不记录 AE/LB 等内容。 |
-| **[[CO_评论]] / [[SUPP_补充限定]]** | 评论/补充限定均以 `RDOMAIN = "SE"`、`IDVAR = "SESEQ"` 关联至具体 Element 行。 |
+| **[[CO_评论]]** | 用 `RDOMAIN="SE"`、`IDVAR="SESEQ"` 和对应的 `IDVARVAL` 定位具体元素记录。§8.4 的补充限定父域不含 SE。 |
 | **[[RELREC_记录关系]]** | 一般无需建立（通过 `ETCD`/`TAETORD` 即可与 `TE`/`TA` 关联）。 |
 
 ---
@@ -409,10 +411,10 @@ run;
 |---|---|---|
 | `SD0085` / `SD0086`（相邻 Element 存在间隙或重叠） | 转换时间未做无缝隙对齐 | **真错，必改**。按 `SEENDTC(i) = SESTDTC(i+1)` 修正；确属未覆盖阶段改建 `UNPLAN`。 |
 | `SD0008` / `SD0002`（`SESTDTC` 缺失或非 ISO 8601） | 遗漏元素开始日期或格式不规范 | **真错，必改**。补齐 ISO 8601 开始日期（允许部分精度）。 |
-| `SD1039` / `SD0065`（`ETCD` 不在 `TE` 中） | 拼写/大小写错误或漏建 `TE` 记录 | **真错，必改**。非 `UNPLAN` 的 `ETCD` 必须精确匹配 `TE.ETCD`。 |
+| 试验元素引用完整性检查点（`ETCD` 不在 `TE` 中；具体规则号以目标 P21 规则库为准） | 拼写/大小写错误或漏建 `TE` 记录 | **真错，必改**。非 `UNPLAN` 的 `ETCD` 必须精确匹配 `TE.ETCD`。 |
 | `SD0067`（`SESEQ` 与时间顺序不一致） | 仅按原始导入顺序编号 | **真错，必改**。按 `USUBJID, SESTDTC` 升序重算 `SESEQ`。 |
 | `SD1078`（`SEENDTC` 早于 `SESTDTC`） | 跨日/格式混用或源数据日期录入倒挂 | **真错，必改**。核查源数据与 `EX`/`DS` 日期。 |
-| `SD1079`（`UNPLAN` 元素仍含 `TAETORD`/`ELEMENT`） | 违反 Assumption 4 & 6 | **真错，必改**。清空 `ELEMENT` 与 `TAETORD`，保留 `SEUPDES`。 |
+| `UNPLAN` 元素规则检查点（仍含 `TAETORD`/`ELEMENT`；具体规则号以目标 P21 规则库为准） | 违反 Assumption 4 & 6 | **真错，必改**。清空 `ELEMENT` 与 `TAETORD`，保留 `SEUPDES`。 |
 | *(cSDRG 说明场景)* 同日跨元素归属歧义 | 转换日期仅收集日期无时间（同 Example 2） | **非错，须在 cSDRG 与 Define-XML 声明**：*"Because transition dates were collected without time, observations occurring on transition dates were assigned to [Epoch/Element] per the algorithm documented in Define-XML (SE.SESTDTC / EPOCH Comments)."* |
 
 ---

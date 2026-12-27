@@ -1,0 +1,3 @@
+﻿STUDYID,DOMAIN,MIDSTYPE,TMDEF,TMRPT
+ABC-001,TM,DIAGNOSIS,Initial diagnosis of type 2 diabetes mellitus by a physician.,N
+ABC-001,TM,HYPOGLYCEMIC EVENT,"Documented glucose level below 3.9 mmol/L (70 mg/dL), with or without symptoms.",Y

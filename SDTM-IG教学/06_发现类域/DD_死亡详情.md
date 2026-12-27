@@ -232,10 +232,10 @@ updated: 2026-12-20
 ```sas
 /* DD 死亡详情核心派生示例：标准化结果、UNKNOWN 显式保留与收集研究日计算 */
 data dd_prep;
-    set raw_dd;
     length studyid $20 domain $2 usubjid $40
            ddtestcd $8 ddtest $40 ddorres ddstrsc_tmp ddstresc $200
-           ddrescat $40 ddeval $40 dddtc $20;
+           ddrescat $40 ddeval $40 dddtc $40;
+    set raw_dd;
 
     domain = 'DD';
 
@@ -252,9 +252,9 @@ data dd_prep;
     end;
 
     /* 3. 计算收集研究日 DDDY（基于 DDDTC，不是 DM.DTHDTC；无第 0 天） */
-    if lengthn(strip(dddtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-        _dddt = input(substr(dddtc, 1, 10), yymmdd10.);
-        _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+    if index(strip(dddtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(dddtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+        _dddt = input(substr(strip(dddtc), 1, 10), ?? yymmdd10.);
+        _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
         if not missing(_dddt) and not missing(_rfdt) then
             dddy = _dddt - _rfdt + (_dddt >= _rfdt);
     end;
@@ -291,6 +291,8 @@ run;
 ---
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
+
+> **SD1253**　死亡详情行应能追溯到同一研究、同一受试者的死亡证据。核对 DM.DTHFL、DTHDTC 及处置记录。DD 的采集或评估时间不能自动代替死亡日期，不能仅凭 DD 存在就回写 DM。
 
 | 典型问题 / P21 提示方向 | 常见触发原因 | 真错？ / 处理方案与 cSDRG 话术 |
 |---|---|---|

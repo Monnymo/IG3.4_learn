@@ -63,7 +63,7 @@ updated: 2026-12-20
 | IsReferenceData | `Yes` | 试验级参考数据（不含 `USUBJID`） |
 | Primary Keys | `STUDYID, ARMCD, VISITNUM`（IG §3.2.1 p.20 官方示例 Keys：`STUDYID, ARM, VISIT`） | 实操推荐唯一主键；`ARMCD` 全空时为 `STUDYID, VISITNUM` |
 | 是否有 `--SEQ` | **无** | 不设 `TVSEQ`；顺序由 `VISITNUM` 表达 |
-| 允许追加变量 | 无 | 访视窗上下限等通常放方案/ADaM，确需补充时评估 `SUPPTV` |
+| 允许追加变量 | 无 | 访视窗上下限等保留在方案/ADaM 或元数据文档；`TV` 不在 IG §8.4 `SUPP--` 父域范围内，不得虚构 `USUBJID` 强建 `SUPPTV` |
 | 标准变量总数 | **9 个** | **Req 5 / Exp 1 / Perm 3**；**Char 7 / Num 2**（仅 `VISITNUM`、`VISITDY` 为 Num） |
 | 域级版本号 | **已移除** | IG 3.4 Appendix E §2.5（p.453）移除了 v3.3 引入的域级版本号 |
 
@@ -227,7 +227,7 @@ Arm A 在第 4 周访视，Arm B 在第 6 周访视；两臂均定义“疾病�
 | **`Variables`** | 严格 9 列物理顺序；`VISITNUM`/`VISITDY` 为 `Num`，其余 7 列为 `Char`；**`VISIT` Core 标为 `Req`**；`TVSTRL`/`TVENRL` Role 为 `Rule`。 |
 | **`Methods`** | 说明：① 是否按臂拆分（`ARMCD` 全空或全填的理由）；② `VISITDY` 基准（相对 `RFSTDTC`，无 Day 0）及哪些访视留空；③ `TVENRL` 留空语义；④ 条件访视与非计划访视的边界。 |
 | **`CodeLists`** | `DOMAIN` 固定 `TV`；`ARMCD`/`ARM` 声明源自 `TA`；无需为 `VISIT` 绑定官方 CT，但须说明全库一致性。 |
-| **`ValueLevel`** | 一般无需；仅当某 `QNAM` 走 `SUPPTV` 时配置。 |
+| **`ValueLevel`** | 一般无需；`TV` 不在 IG §8.4 `SUPP--` 父域范围内，访视窗说明保留在方案或元数据文档中。 |
 
 ### 8.2 SAS 创建与交叉校验模板
 
@@ -237,7 +237,11 @@ data sdtm.tv;
     length STUDYID $20 DOMAIN $2 VISITNUM 8 VISIT $40 VISITDY 8
            ARMCD $20 ARM $200 TVSTRL $200 TVENRL $200;
     set raw.tv_spec;
-    STUDYID = "ABC-001";
+    /* 方案表包含 STUDYID。仅在同一研究内核对臂和访视。 */
+    if missing(studyid) then do;
+        put 'ERROR: TV 缺少研究编号。';
+        abort cancel;
+    end;
     DOMAIN  = "TV";
     VISIT   = strip(VISIT);
     ARMCD   = strip(ARMCD);
@@ -254,22 +258,25 @@ run;
 /* 关键 QC 检查：1) ARMCD 半空半满；2) VISITDY=0；3) TV 与 TA 臂一致性 */
 proc sql;
     title "QC1: 检查 ARMCD 是否半空半满";
-    select count(*) as n_total,
+    select STUDYID, count(*) as n_total,
            sum(missing(ARMCD)) as n_miss,
            sum(not missing(ARMCD)) as n_nonmiss
-    from sdtm.tv;
+    from sdtm.tv group by STUDYID;
 
     title "QC2: 检查 VISITDY 是否误填 0 或 VISIT/TVSTRL 缺失";
     select * from sdtm.tv
     where VISITDY = 0 or missing(VISIT) or missing(TVSTRL);
 
     title "QC3: 检查 TV.ARMCD/ARM 是否均存在于 TA";
-    select distinct t.ARMCD, t.ARM
+    create table qc_tv_arm as
+    select distinct t.STUDYID, t.ARMCD, t.ARM
     from sdtm.tv as t
     left join sdtm.ta as a
-      on t.ARMCD = a.ARMCD and t.ARM = a.ARM
-    where not missing(t.ARMCD) and missing(a.ARMCD);
+      on t.STUDYID = a.STUDYID and t.ARMCD = a.ARMCD and t.ARM = a.ARM
+    where missing(t.ARMCD) ne missing(t.ARM)
+       or (not missing(t.ARMCD) and missing(a.ARMCD));
 quit;
+title;
 ```
 
 ---
@@ -309,7 +316,7 @@ quit;
 
 | 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0065` / `SD0066`（`TV.ARMCD`/`ARM` 不在 `TA`） | 拼写、大小写或空格与 `TA` 不一致 | **真错，必改**。直接 `left join TA` 同步取值。 |
+| 试验臂一致性检查点（`TV.ARMCD`/`ARM` 不在 `TA`；具体规则号以目标 P21 规则库为准） | 拼写、大小写或空格与 `TA` 不一致 | **真错，必改**。直接 `left join TA` 同步取值。 |
 | `SD0070` / `SD0071`（`VISIT` 与 `VISITNUM` 不一一对应） | TV 与 SV/LB/VS 等域的同一 `VISITNUM` 对应不同 `VISIT` | **真错，必改**。以 TV 为唯一权威源回刷各域 `VISIT`。 |
 | `SD1001` / `SD0002`（`TV.VISIT` 为空或缺失列） | 沿用旧版把 `VISIT` 当 `Perm` 处理 | **真错，必改**（v3.4 已强制 `VISIT` 为 `Req`）。 |
 | `SD0004` / 跨臂键冲突（`STUDYID+ARMCD+VISITNUM` 重复） | 同一臂内复用 `VISITNUM` | **真错，必改**。确保同臂内 `VISITNUM` 唯一。 |

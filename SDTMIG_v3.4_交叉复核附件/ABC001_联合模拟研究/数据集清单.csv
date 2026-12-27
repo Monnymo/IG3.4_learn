@@ -1,0 +1,73 @@
+﻿XPT,标签,来源,行数,变量数,示例说明
+ae.xpt,Adverse Events,A,1,26,One record per adverse event per subject
+ag.xpt,Procedure Agents,A,2,14,One record per recorded intervention occurrence per subject
+be.xpt,Biospecimen Events,A,2,13,One record per instance per biospecimen event per biospecimen identifier per subject
+bs.xpt,Biospecimen Findings,A,2,17,One record per measurement per biospecimen identifier per subject
+ce.xpt,Clinical Events,A,1,12,One record per event per subject
+cm.xpt,Concomitant/Prior Medications,A,1,13,One record per recorded intervention occurrence or constant-dosing interval per subject
+co.xpt,Comments,A,1,7,One record per comment per subject
+cp.xpt,Cell Phenotype Findings,A,1,19,One record per test per specimen per timepoint per visit per subject
+cv.xpt,Cardiovascular System Findings,A,1,13,One record per finding or result per time point per visit per subject
+da.xpt,Product Accountability,A,1,15,One record per product accountability finding per subject
+dd.xpt,Death Details,A,1,11,One record per finding per subject
+dm.xpt,Demographics,A+B,6,27,One record per subject
+ds.xpt,Disposition,A,16,13,One record per disposition status or protocol milestone per subject
+dv.xpt,Protocol Deviations,A,1,12,One record per protocol deviation per subject
+ec.xpt,Exposure as Collected,A,56,18,"One record per protocol-specified study treatment, collected-dosing interval, per subject, per mood"
+eg.xpt,ECG Test Results,A,8,17,One record per ECG observation per replicate per time point or one record per ECG observation per beat per visit per subject
+ex.xpt,Exposure,A,56,15,"One record per protocol-specified study treatment, constant-dosing interval, per subject"
+fa.xpt,Findings About Events or Interventions,A,1,16,"One record per finding, per object, per time point, per visit per subject"
+ft.xpt,Functional Tests,A,2,18,One record per Functional Test finding per time point per visit per subject
+gf.xpt,Genomics Findings,A,1,16,One record per finding per observation per biospecimen per subject
+ho.xpt,Healthcare Encounters,A,2,12,One record per healthcare encounter per subject
+ie.xpt,Inclusion/Exclusion Criteria Not Met,A,2,15,One record per inclusion/exclusion criterion not met per subject
+is.xpt,Immunogenicity Specimen Assessments,A,1,22,One record per test per visit per subject
+lb.xpt,Laboratory Test Results,A,19,23,One record per lab test per time point per visit per subject
+lc.xpt,Laboratory Results in Conventional Units,新增,19,23,One record per lab test per time point per visit per subject
+mb.xpt,Microbiology Specimen,A,1,14,One record per microbiology specimen finding per time point per visit per subject
+mh.xpt,Medical History,A,1,11,One record per medical history event per subject
+mi.xpt,Microscopic Findings,A,5,20,One record per finding per specimen per subject
+mk.xpt,Musculoskeletal System Findings,A,1,15,One record per assessment per visit per subject
+ml.xpt,Meal Data,A,1,13,One record per food product occurrence or constant intake interval per subject
+ms.xpt,Microbiology Susceptibility,A,1,16,One record per microbiology susceptibility test (or other organism-related finding) per organism found in MB
+nv.xpt,Nervous System Findings,A,1,12,One record per finding per location per time point per visit per subject
+oe.xpt,Ophthalmic Examinations,A,2,21,"One record per ophthalmic finding per method per location, per time point per visit per subject"
+oi.xpt,Non-host Organism Identifiers,A,7,7,One record per taxon per non-host organism
+pc.xpt,Pharmacokinetics Concentrations,A+B,7,26,One record per sample characteristic or time-point concentration per reference time point or per analyte per subject
+pe.xpt,Physical Examination,A,1,12,One record per body system or abnormality per visit per subject
+pooldef.xpt,Pool Definition,B,2,3,One record per subject per pool
+pp.xpt,Pharmacokinetics Parameters,A,2,20,One record per PK parameter per time-concentration profile per modeling method per subject
+pr.xpt,Procedures,A,1,10,One record per recorded procedure per occurrence per subject
+qscg.xpt,Questionnaires,B,1,19,One record per questionnaire per question per time point per visit per subject
+qsph.xpt,Questionnaires,B,20,19,One record per questionnaire per question per time point per visit per subject
+qspi.xpt,Questionnaires,B,1,19,One record per questionnaire per question per time point per visit per subject
+qssw.xpt,Questionnaires,B,2,19,One record per questionnaire per question per time point per visit per subject
+re.xpt,Respiratory System Findings,A,2,19,One record per finding or result per time point per visit per subject
+relrec.xpt,Related Records,A,12,7,"One record per related record, group of records or dataset"
+relspec.xpt,Related Specimens,A,3,6,One record per specimen identifier per subject
+relsub.xpt,Related Subjects,A,6,4,One record per relationship per related subject per subject
+rp.xpt,Reproductive System Findings,B,3,14,One record per finding or result per time point per visit per subject
+rs.xpt,Disease Response and Clin Classification,A,7,14,One record per response assessment or clinical classification assessment per time point per visit per subject per assessor per medical evaluator
+sc.xpt,Subject Characteristics,A,1,16,One record per characteristic per visit per subject.
+se.xpt,Subject Elements,A,14,12,One record per actual Element per subject
+sm.xpt,Subject Disease Milestones,A,2,11,One record per Disease Milestone per subject
+sr.xpt,Skin Response,A,2,16,"One record per finding, per object, per time point, per visit per subject"
+ss.xpt,Subject Status,B,4,14,One record per status per visit per subject
+su.xpt,Substance Use,A,1,14,One record per substance type per reported occurrence per subject
+suppae.xpt,Supplemental Qualifiers for AE,新增,1,10,One record per supplemental qualifier per related parent domain record(s)
+suppce.xpt,Supplemental Qualifiers for CE,A,1,10,One record per supplemental qualifier per related parent domain record(s)
+suppcm.xpt,Supplemental Qualifiers for CM,A,1,10,One record per supplemental qualifier per related parent domain record(s)
+suppho.xpt,Supplemental Qualifiers for HO,A,1,10,One record per supplemental qualifier per related parent domain record(s)
+suppoe.xpt,Supplemental Qualifiers for OE,A,2,10,One record per supplemental qualifier per related parent domain record(s)
+sv.xpt,Subject Visits,A,21,12,One record per actual or planned visit per subject
+ta.xpt,Trial Arms,B,6,10,One record per planned Element per Arm
+td.xpt,Trial Disease Assessments,B,1,9,One record per planned constant assessment period
+te.xpt,Trial Elements,B,4,7,One record per planned Element
+ti.xpt,Trial Inclusion/Exclusion Criteria,A,3,6,One record per I/E criterion
+tm.xpt,Trial Disease Milestones,A,2,5,One record per Disease Milestone type
+tr.xpt,Tumor/Lesion Results,A,11,19,One record per tumor measurement/assessment per visit per subject per assessor
+ts.xpt,Trial Summary,A+B,50,11,One record per trial summary parameter value
+tu.xpt,Tumor/Lesion Identification,A,4,18,One record per identified tumor per subject per assessor
+tv.xpt,Trial Visits,B,10,8,One record per planned Visit per Arm
+ur.xpt,Urinary System Findings,B,2,20,One record per finding per location per visit per subject
+vs.xpt,Vital Signs,A,4,16,One record per vital sign measurement per time point per visit per subject

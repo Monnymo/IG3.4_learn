@@ -1,0 +1,773 @@
+﻿1                                                         SAS 系统          2026年12月27日 星期日 上午07时49分00秒
+
+WARNING: 连接逻辑库“SASHELP”中指定的一个或多个逻辑库不存
+WARNING: 在。这些逻辑库已从连接中删除。
+NOTE: Copyright (c) 2016 by SAS Institute Inc., Cary, NC, USA. 
+NOTE: SAS (r) Proprietary Software 9.4 (TS1M6 MBCS3170) 
+[SAS license information omitted]
+NOTE: 该会话正在平台 X64_10HOME  上执行。
+
+
+
+NOTE: Analytical products:
+      
+      SAS/STAT 15.1
+
+NOTE: Additional host information:
+
+ X64_10HOME WIN 10.0.26100  Workstation
+
+NOTE: “SAS 初始化”所用时间:
+      实际时间          0.72 秒
+      CPU 时间          0.70 秒
+      
+1          options linesize=210 pagesize=500 nocenter msglevel=i nosource2;
+2          libname sdtm "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 SDTM 引用了与 WORK 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“SDTM”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD4448_LAPTOP-2UR4E7DR_
+3          libname raw "%sysfunc(pathname(work))";
+NOTE: 逻辑库引用名 RAW 引用了与 SDTM 相同的物理逻辑库。
+NOTE: 已成功分配逻辑库引用名“RAW”，如下所示: 
+       引擎:        V9 
+       物理名: C:\Users\14374\AppData\Local\Temp\SAS Temporary Files\_TD4448_LAPTOP-2UR4E7DR_
+4          libname result "@RUN@/regression/MI";
+NOTE: 已成功分配逻辑库引用名“RESULT”，如下所示: 
+       引擎:        V9 
+       物理名: @RUN@\regression\MI
+5          /* p 为本次调用专用的临时列前缀。dt 是时间下界，step 是记录精度（秒），zone 表示有无时区。 */
+6          %macro ig_time(v,p);
+7              length &p._txt $40;
+8              call missing(&p._dt, &p._step, &p._zone, &p._day);
+9              if lengthn(strip(&v)) <= 40 and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/',strip(&v)) then do;
+10                 &p._txt = strip(&v);
+11                 &p._day = input(substr(&p._txt,1,10),?? yymmdd10.);
+12                 if not missing(&p._day) then do;
+13                     &p._zone = prxmatch('/(Z|[+-]\d\d:\d\d)$/',strip(&p._txt)) > 0;
+14                     &p._off = 0;
+15                     if &p._zone then do;
+16                         &p._pos = prxmatch('/(Z|[+-]\d\d:\d\d)$/',strip(&p._txt));
+17                         if substr(&p._txt,&p._pos,1) ne 'Z' then
+18                             &p._off = ifn(substr(&p._txt,&p._pos,1)='-',-1,1) *
+19                               (3600*input(substr(&p._txt,&p._pos+1,2),2.)
+20                                +60*input(substr(&p._txt,&p._pos+4,2),2.));
+21                         &p._txt = substr(&p._txt,1,&p._pos-1);
+22                     end;
+23                     &p._len=lengthn(&p._txt);
+24                     &p._dt=dhms(&p._day,0,0,0) - &p._off;
+25                     &p._step=86400;
+26                     if &p._len>=13 then do;
+27                         &p._dt=&p._dt+3600*input(substr(&p._txt,12,2),2.);
+28                         &p._step=3600;
+29                     end;
+30                     if &p._len>=16 then do;
+31                         &p._dt=&p._dt+60*input(substr(&p._txt,15,2),2.);
+32                         &p._step=60;
+33                     end;
+34                     if &p._len>=19 then do;
+35                         &p._dt=&p._dt+input(substr(&p._txt,18),best32.);
+36                         &p._step=10**(-max(0,&p._len-20));
+37                     end;
+38                 end;
+39             end;
+40             drop &p._txt &p._len &p._pos &p._off;
+41         %mend;
+42         
+43         %macro ig_pre(dtc,result,flag);
+44             %ig_time(&dtc,_obs)
+45             %ig_time(rfxstdtc,_ref)
+46             &flag=0;
+47             if not missing(&result) and not missing(rfxstdtc) then do;
+48                 if n(_obs_dt,_ref_dt)=2 and _obs_zone=_ref_zone then do;
+49                     if _obs_dt < _ref_dt and _obs_dt + _obs_step <= _ref_dt then &flag=1;
+50                     else if _obs_dt < _ref_dt + _ref_step and _ref_dt < _obs_dt + _obs_step then
+51                         put 'WARNING: 时间范围重叠，请查给药先后证据。' usubjid= &dtc= rfxstdtc=;
+52                 end;
+53                 else put 'WARNING: 日期无效或时区信息不一致。' usubjid= &dtc= rfxstdtc=;
+54             end;
+55             drop _obs_day _obs_step _obs_zone _ref_day _ref_dt _ref_step _ref_zone;
+56             /* 保留 _obs_dt 供数值排序，完成标记后删除 */
+57         %mend;
+58         data mi_raw;
+59          length domain $2 midir $20 midtc $40 midy 8 migrpid $40 milat $20 miloc $40 mimethod $40 mirefid $40 mispccnd $40 mispec $40 mistresn 8 mitest $40 mitestcd $8 mitstdtl $60 studyid $20 usubjid $40
+59       ! visit $40 visitnum 8;
+60         call missing(of _all_);
+61         studyid='ABC-001';
+62         usubjid='ABC-001-001';
+63         domain='MI';
+64         visitnum=1;
+65         visit='DAY 1';
+66         mitestcd='NKX2_1';
+67         mitest='NK2 Homeobox 1';
+68         midtc='2024-02-28';
+69         mispec='TISSUE';
+70         mispccnd='FROZEN';
+71         mitstdtl='H SCORE STAINING INTENSITY 0';
+72         mistresn=20;
+73         mirefid='A';
+74         
+75         output;
+76         call missing(of _all_);
+77         studyid='ABC-001';
+78         usubjid='ABC-001-001';
+79         domain='MI';
+80         visitnum=1;
+81         visit='DAY 1';
+82         mitestcd='NKX2_1';
+83         mitest='NK2 Homeobox 1';
+84         midtc='2024-02-28';
+85         mispec='TISSUE';
+86         mispccnd='FROZEN';
+87         mitstdtl='H SCORE STAINING INTENSITY 1+';
+88         mistresn=10;
+89         mirefid='A';
+90         
+91         output;
+92         call missing(of _all_);
+93         studyid='ABC-001';
+94         usubjid='ABC-001-001';
+95         domain='MI';
+96         visitnum=1;
+97         visit='DAY 1';
+98         mitestcd='NKX2_1';
+99         mitest='NK2 Homeobox 1';
+100        midtc='2024-02-28';
+101        mispec='TISSUE';
+102        mispccnd='FROZEN';
+103        mitstdtl='H SCORE STAINING INTENSITY 2+';
+104        mistresn=30;
+105        mirefid='A';
+106        
+107        output;
+108        call missing(of _all_);
+109        studyid='ABC-001';
+110        usubjid='ABC-001-001';
+111        domain='MI';
+112        visitnum=1;
+113        visit='DAY 1';
+114        mitestcd='NKX2_1';
+115        mitest='NK2 Homeobox 1';
+116        midtc='2024-02-28';
+117        mispec='TISSUE';
+118        mispccnd='FROZEN';
+119        mitstdtl='H SCORE STAINING INTENSITY 3+';
+120        mistresn=40;
+121        mirefid='A';
+122        
+123        output;
+124        call missing(of _all_);
+125        studyid='ABC-001';
+126        usubjid='ABC-001-001';
+127        domain='MI';
+128        visitnum=1;
+129        visit='DAY 1';
+130        mitestcd='NKX2_1';
+131        mitest='NK2 Homeobox 1';
+132        midtc='2024-02-28';
+133        mispec='TISSUE';
+134        mispccnd='FROZEN';
+135        mitstdtl='H SCORE STAINING INTENSITY 0';
+136        mistresn=20;
+137        mirefid='B';
+138        
+139        output;
+140        call missing(of _all_);
+141        studyid='ABC-001';
+142        usubjid='ABC-001-001';
+143        domain='MI';
+144        visitnum=1;
+145        visit='DAY 1';
+146        mitestcd='NKX2_1';
+147        mitest='NK2 Homeobox 1';
+148        midtc='2024-02-28';
+149        mispec='TISSUE';
+150        mispccnd='FROZEN';
+151        mitstdtl='H SCORE STAINING INTENSITY 1+';
+152        mistresn=10;
+153        mirefid='B';
+154        
+155        output;
+156        call missing(of _all_);
+157        studyid='ABC-001';
+158        usubjid='ABC-001-001';
+159        domain='MI';
+160        visitnum=1;
+161        visit='DAY 1';
+162        mitestcd='NKX2_1';
+163        mitest='NK2 Homeobox 1';
+164        midtc='2024-02-28';
+165        mispec='TISSUE';
+166        mispccnd='FROZEN';
+167        mitstdtl='H SCORE STAINING INTENSITY 2+';
+168        mistresn=30;
+169        mirefid='B';
+170        
+171        output;
+172        call missing(of _all_);
+173        studyid='ABC-001';
+174        usubjid='ABC-001-001';
+175        domain='MI';
+176        visitnum=1;
+177        visit='DAY 1';
+178        mitestcd='NKX2_1';
+179        mitest='NK2 Homeobox 1';
+180        midtc='2024-02-28';
+181        mispec='TISSUE';
+182        mispccnd='FROZEN';
+183        mitstdtl='H SCORE STAINING INTENSITY 3+';
+184        mirefid='B';
+185        
+186        output;
+187        run;
+
+NOTE: 数据集 WORK.MI_RAW 有 8 个观测和 19 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.01 秒
+      
+
+188        data mi_all;
+189         length domain $2 mi_tmp_ord 8 midrvfl $1 midtc $40 milat $20 miloc $40 miseq 8 mispccnd $40 mispec $40 mistresc $200 mistresn 8 mitest $40 mitestcd $8 mitstdtl $60 rfxstdtc $40 studyid $20 usubjid
+189      ! $40 visitnum 8;
+190        call missing(of _all_);
+191        studyid='ABC-001';
+192        usubjid='ABC-001-001';
+193        domain='MI';
+194        rfxstdtc='2024-02-29T09:00';
+195        visitnum=1;
+196        mitestcd='NKX2_1';
+197        mitest='NK2 Homeobox 1';
+198        midtc='2024-02-28';
+199        mispec='TISSUE';
+200        mispccnd='FROZEN';
+201        miseq=1;
+202        mi_tmp_ord=1;
+203        mitstdtl='H SCORE TOTAL SCORE';
+204        mistresc='190';
+205        mistresn=190;
+206        midrvfl='Y';
+207        
+208        output;
+209        run;
+
+NOTE: 数据集 WORK.MI_ALL 有 1 个观测和 18 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+210        
+211        
+212        data mi_all;
+213        length rfstdtc epoch $40;
+214        set mi_all;
+215        rfstdtc='2024-02-29';epoch='SCREENING';
+216        run;
+
+NOTE: 从数据集 WORK.MI_ALL. 读取了 1 个观测
+NOTE: 数据集 WORK.MI_ALL 有 1 个观测和 20 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+217        /* ------------------------------------------------------------
+218         * 宏：%calc_sdtm_dy
+219         * 功能：依据 IG 3.4 Section 4.4.4 计算研究日（--DY / --STDY / --ENDY）
+220         * 规则：对整串执行严格 ISO 8601 校验（拒绝 '/' 区间、'2024-03-01XYZ' 脏字符、
+221         *       部分日期及 '2025-02-29' 等非法日历日期），再取前 10 位按无 Day 0 公式计算。
+222         * ------------------------------------------------------------ */
+223        %macro calc_sdtm_dy(dtc=, refdtc=rfstdtc, outdy=);
+224            call missing(&outdy);
+225            if prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/',strip(&dtc))
+226               and prxmatch('/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3])(:[0-5]\d(:[0-5]\d(\.\d{1,6})?)?)?(Z|[+-]((0\d|1[0-3]):[0-5]\d|14:00))?)?$/',strip(&refdtc)) then do;
+227                _dt_n  = input(substr(strip(&dtc), 1, 10), ?? yymmdd10.);
+228                _ref_n = input(substr(strip(&refdtc), 1, 10), ?? yymmdd10.);
+229                if not missing(_dt_n) and not missing(_ref_n) then do;
+230                    if _dt_n >= _ref_n then &outdy = _dt_n - _ref_n + 1; /* Day 1 起算，无 Day 0 */
+231                    else                    &outdy = _dt_n - _ref_n;     /* 前一天为 Day -1 */
+232                end;
+233            end;
+234            drop _dt_n _ref_n;
+235        %mend calc_sdtm_dy;
+236        /* SNIPPET */
+237        /* 1. H-Score 自动汇总派生（同一 usubjid + migrpid + mitestcd） */
+238        proc sql;
+239            create table hscore_drv as
+240            select studyid, domain, usubjid, migrpid, mirefid, mitestcd, mitest,
+241                   "H SCORE TOTAL SCORE" as mitstdtl length=60,
+242                   "" as miorres length=200,
+243                   sum(
+244                       case
+245                           when r.mitstdtl = "H SCORE STAINING INTENSITY 0"  then 0 * mistresn
+246                           when r.mitstdtl = "H SCORE STAINING INTENSITY 1+" then 1 * mistresn
+247                           when r.mitstdtl = "H SCORE STAINING INTENSITY 2+" then 2 * mistresn
+248                           when r.mitstdtl = "H SCORE STAINING INTENSITY 3+" then 3 * mistresn
+249                           else 0
+250                       end
+251                   ) as _hscore,
+252                   mispec, mispccnd, miloc, milat, midir, mimethod,
+253                   visitnum, visit, midtc, midy
+254            from mi_raw as r
+255            where r.mitstdtl like "H SCORE STAINING INTENSITY %"
+256            group by studyid, domain, usubjid, migrpid, mirefid, mitestcd, mitest,
+257                     mispec, mispccnd, miloc, milat, midir, mimethod, visitnum, visit, midtc, midy
+258            having count(*)=4 and count(distinct r.mitstdtl)=4 and count(r.mistresn)=4
+259               and sum(case when r.mitstdtl in ("H SCORE STAINING INTENSITY 0",
+260                    "H SCORE STAINING INTENSITY 1+","H SCORE STAINING INTENSITY 2+",
+261                    "H SCORE STAINING INTENSITY 3+") then 1 else 0 end)=4;
+NOTE: 使用了 SAS 线程化排序。
+NOTE: 表 WORK.HSCORE_DRV 创建完成，有 1 行，20 列。
+
+262        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.02 秒
+      CPU 时间          0.04 秒
+      
+
+263        
+264        data hscore_drv;
+265            length mistresc $200;
+266            set hscore_drv(rename=(_hscore=mistresn));
+267            mistresc = strip(put(mistresn, best.));
+268            midrvfl  = "Y"; /* 本例保留总分的派生标识，原始强度分量不赋值。 */
+269        run;
+
+NOTE: 从数据集 WORK.HSCORE_DRV. 读取了 1 个观测
+NOTE: 数据集 WORK.HSCORE_DRV 有 1 个观测和 22 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.00 秒
+      
+
+270        
+271        /* 2. MILOBXFL 派生（Core=Exp：RFXSTDTC 之前最后一次非缺失观测） */
+272        /* mi_all 含待评估行、合入的 DM.RFXSTDTC 及稳定顺序 mi_tmp_ord。 */
+273        data mi_lobx_pre;
+274            length milobxfl $1;
+275            set mi_all;
+276            %calc_sdtm_dy(dtc=midtc,outdy=midy)
+277            drop rfstdtc;
+278            call missing(milobxfl);
+279            %ig_pre(midtc,mistresc,_cand)
+280        run;
+
+NOTE: 从数据集 WORK.MI_ALL. 读取了 1 个观测
+NOTE: 数据集 WORK.MI_LOBX_PRE 有 1 个观测和 23 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.01 秒
+      CPU 时间          0.00 秒
+      
+
+281        proc sort data=mi_lobx_pre;
+282            by studyid usubjid mitestcd mitstdtl mispec miloc milat _cand _obs_dt mi_tmp_ord;
+283        run;
+
+NOTE: 从数据集 WORK.MI_LOBX_PRE. 读取了 1 个观测
+NOTE: 使用了 SAS 排序。
+NOTE: 数据集 WORK.MI_LOBX_PRE 有 1 个观测和 23 个变量。
+NOTE: “PROCEDURE SORT”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+284        data mi_lobx;
+285            set mi_lobx_pre;
+286            by studyid usubjid mitestcd mitstdtl mispec miloc milat _cand;
+287            if _cand=1 and last._cand then milobxfl='Y';
+288            drop _cand _obs_dt mi_tmp_ord;
+289        run;
+
+NOTE: 从数据集 WORK.MI_LOBX_PRE. 读取了 1 个观测
+NOTE: 数据集 WORK.MI_LOBX 有 1 个观测和 20 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+290        /* END SNIPPET */
+291        
+292        
+293        data result.mi_lobx;set mi_lobx;run;
+
+NOTE: 从数据集 WORK.MI_LOBX. 读取了 1 个观测
+NOTE: 数据集 RESULT.MI_LOBX 有 1 个观测和 20 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+294        proc export data=mi_lobx outfile="mi_lobx.csv" dbms=csv replace;
+294      !                                                                 run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to WORK.PARMS.PARMS.SLIST.
+295         /**********************************************************************
+296         *   PRODUCT:   SAS
+297         *   VERSION:   9.4
+298         *   CREATOR:   External File Interface
+299         *   DATE:      27DEC26
+300         *   DESC:      Generated SAS Datastep Code
+301         *   TEMPLATE SOURCE:  (None Specified.)
+302         ***********************************************************************/
+303            data _null_;
+304            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+305            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+306            file 'mi_lobx.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+307            if _n_ = 1 then        /* write column names or labels */
+308             do;
+309               put
+310                  "milobxfl"
+311               ','
+312                  "epoch"
+313               ','
+314                  "domain"
+315               ','
+316                  "midrvfl"
+317               ','
+318                  "midtc"
+319               ','
+320                  "milat"
+321               ','
+322                  "miloc"
+323               ','
+324                  "miseq"
+325               ','
+326                  "mispccnd"
+327               ','
+328                  "mispec"
+329               ','
+330                  "mistresc"
+331               ','
+332                  "mistresn"
+333               ','
+334                  "mitest"
+335               ','
+336                  "mitestcd"
+337               ','
+338                  "mitstdtl"
+339               ','
+340                  "rfxstdtc"
+341               ','
+342                  "studyid"
+343               ','
+344                  "usubjid"
+345               ','
+346                  "visitnum"
+347               ','
+348                  "midy"
+349               ;
+350             end;
+351           set  MI_LOBX   end=EFIEOD;
+352               format milobxfl $1. ;
+353               format epoch $40. ;
+354               format domain $2. ;
+355               format midrvfl $1. ;
+356               format midtc $40. ;
+357               format milat $20. ;
+358               format miloc $40. ;
+359               format miseq best12. ;
+360               format mispccnd $40. ;
+361               format mispec $40. ;
+362               format mistresc $200. ;
+363               format mistresn best12. ;
+364               format mitest $40. ;
+365               format mitestcd $8. ;
+366               format mitstdtl $60. ;
+367               format rfxstdtc $40. ;
+368               format studyid $20. ;
+369               format usubjid $40. ;
+370               format visitnum best12. ;
+371               format midy best12. ;
+372             do;
+373               EFIOUT + 1;
+374               put milobxfl $ @;
+375               put epoch $ @;
+376               put domain $ @;
+377               put midrvfl $ @;
+378               put midtc $ @;
+379               put milat $ @;
+380               put miloc $ @;
+381               put miseq @;
+382               put mispccnd $ @;
+383               put mispec $ @;
+384               put mistresc $ @;
+385               put mistresn @;
+386               put mitest $ @;
+387               put mitestcd $ @;
+388               put mitstdtl $ @;
+389               put rfxstdtc $ @;
+390               put studyid $ @;
+2 SAS 系统                                                                                                                                                     2026年12月27日 星期日 上午07时49分00秒
+
+391               put usubjid $ @;
+392               put visitnum @;
+393               put midy ;
+394               ;
+395             end;
+396            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+397            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+398            run;
+
+NOTE: FILE 'mi_lobx.csv' 是:
+      文件名=@RUN@\regression\MI\mi_lobx.csv,
+      RECFM=V,LRECL=32767,文件大小（字节）=0,
+      上次修改时间=2026年12月27日 07时49分50秒,
+      创建时间=2026年12月27日 07时49分50秒
+
+NOTE: 有 2 条记录写入到 FILE 'mi_lobx.csv' 中。
+      最小记录长度是 137。
+      最大记录长度是 151。
+NOTE: 从数据集 WORK.MI_LOBX. 读取了 1 个观测
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+1 records created in mi_lobx.csv from MI_LOBX.
+  
+  
+NOTE: "mi_lobx.csv" file was successfully created.
+NOTE: “PROCEDURE EXPORT”所用时间（总处理时间）:
+      实际时间          0.08 秒
+      CPU 时间          0.07 秒
+      
+
+399        data result.hscore_drv;set hscore_drv;run;
+
+NOTE: 从数据集 WORK.HSCORE_DRV. 读取了 1 个观测
+NOTE: 数据集 RESULT.HSCORE_DRV 有 1 个观测和 22 个变量。
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+400        proc export data=hscore_drv outfile="hscore_drv.csv" dbms=csv replace;
+400      !                                                                       run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to WORK.PARMS.PARMS.SLIST.
+401         /**********************************************************************
+402         *   PRODUCT:   SAS
+403         *   VERSION:   9.4
+404         *   CREATOR:   External File Interface
+405         *   DATE:      27DEC26
+406         *   DESC:      Generated SAS Datastep Code
+407         *   TEMPLATE SOURCE:  (None Specified.)
+408         ***********************************************************************/
+409            data _null_;
+410            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+411            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+412            file 'hscore_drv.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+413            if _n_ = 1 then        /* write column names or labels */
+414             do;
+415               put
+416                  "mistresc"
+417               ','
+418                  "studyid"
+419               ','
+420                  "domain"
+421               ','
+422                  "usubjid"
+423               ','
+424                  "migrpid"
+425               ','
+426                  "mirefid"
+427               ','
+428                  "mitestcd"
+429               ','
+430                  "mitest"
+431               ','
+432                  "mitstdtl"
+433               ','
+434                  "miorres"
+435               ','
+436                  "mistresn"
+437               ','
+438                  "mispec"
+439               ','
+440                  "mispccnd"
+441               ','
+442                  "miloc"
+443               ','
+444                  "milat"
+445               ','
+446                  "midir"
+447               ','
+448                  "mimethod"
+449               ','
+450                  "visitnum"
+451               ','
+452                  "visit"
+453               ','
+454                  "midtc"
+455               ','
+456                  "midy"
+457               ','
+458                  "midrvfl"
+459               ;
+460             end;
+461           set  HSCORE_DRV   end=EFIEOD;
+462               format mistresc $200. ;
+463               format studyid $20. ;
+464               format domain $2. ;
+465               format usubjid $40. ;
+466               format migrpid $40. ;
+467               format mirefid $40. ;
+468               format mitestcd $8. ;
+469               format mitest $40. ;
+470               format mitstdtl $60. ;
+471               format miorres $200. ;
+472               format mistresn best12. ;
+473               format mispec $40. ;
+474               format mispccnd $40. ;
+475               format miloc $40. ;
+476               format milat $20. ;
+477               format midir $20. ;
+478               format mimethod $40. ;
+479               format visitnum best12. ;
+480               format visit $40. ;
+481               format midtc $40. ;
+482               format midy best12. ;
+483               format midrvfl $1. ;
+484             do;
+485               EFIOUT + 1;
+486               put mistresc $ @;
+487               put studyid $ @;
+488               put domain $ @;
+489               put usubjid $ @;
+490               put migrpid $ @;
+491               put mirefid $ @;
+492               put mitestcd $ @;
+493               put mitest $ @;
+494               put mitstdtl $ @;
+495               put miorres $ @;
+496               put mistresn @;
+497               put mispec $ @;
+498               put mispccnd $ @;
+499               put miloc $ @;
+500               put milat $ @;
+501               put midir $ @;
+502               put mimethod $ @;
+503               put visitnum @;
+504               put visit $ @;
+505               put midtc $ @;
+506               put midy @;
+507               put midrvfl $ ;
+508               ;
+509             end;
+510            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+511            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+512            run;
+
+NOTE: FILE 'hscore_drv.csv' 是:
+      文件名=@RUN@\regression\MI\hscore_drv.csv,
+      RECFM=V,LRECL=32767,文件大小（字节）=0,
+      上次修改时间=2026年12月27日 07时49分50秒,
+      创建时间=2026年12月27日 07时49分50秒
+
+NOTE: 有 2 条记录写入到 FILE 'hscore_drv.csv' 中。
+      最小记录长度是 116。
+      最大记录长度是 166。
+NOTE: 从数据集 WORK.HSCORE_DRV. 读取了 1 个观测
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+1 records created in hscore_drv.csv from HSCORE_DRV.
+  
+  
+NOTE: "hscore_drv.csv" file was successfully created.
+NOTE: “PROCEDURE EXPORT”所用时间（总处理时间）:
+      实际时间          0.03 秒
+      CPU 时间          0.04 秒
+      
+
+513        proc sql noprint;
+514         select count(*) into :n trimmed from hscore_drv where 1=1;
+515        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+516        data _null_;
+517         if symget('n')="1" then put "PASS 0 hscore_drv 1";
+518         else put "FAIL 0 hscore_drv expected 1 got &n";
+519        run;
+
+PASS 0 hscore_drv 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+520        proc sql noprint;
+521         select count(*) into :n trimmed from hscore_drv where mistresn=190 and mirefid="A";
+522        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+523        data _null_;
+524         if symget('n')="1" then put "PASS 1 hscore_drv 1";
+525         else put "FAIL 1 hscore_drv expected 1 got &n";
+526        run;
+
+PASS 1 hscore_drv 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+527        proc sql noprint;
+528         select count(*) into :n trimmed from mi_lobx where milobxfl="Y";
+529        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+530        data _null_;
+531         if symget('n')="1" then put "PASS 2 mi_lobx 1";
+532         else put "FAIL 2 mi_lobx expected 1 got &n";
+533        run;
+
+PASS 2 mi_lobx 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.01 秒
+      
+
+534        
+535        
+536        proc sql noprint;
+537         select count(*) into :n trimmed from mi_lobx where midy=-1;
+538        quit;
+NOTE: “PROCEDURE SQL”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+539        data _null_;
+540         if symget('n')="1" then put "PASS 0 mi_lobx 1";
+541         else put "FAIL 0 mi_lobx expected 1 got &n";
+542        run;
+
+PASS 0 mi_lobx 1
+NOTE: “DATA 语句”所用时间（总处理时间）:
+      实际时间          0.00 秒
+      CPU 时间          0.00 秒
+      
+
+543        
+544        
+545        
+546        %put TESTEND &=syscc;
+TESTEND SYSCC=0
+NOTE: SAS Institute Inc., SAS Campus Drive, Cary, NC USA 27513-2414
+NOTE: “SAS 系统”所用时间:
+      实际时间          1.03 秒
+      CPU 时间          0.96 秒
+      

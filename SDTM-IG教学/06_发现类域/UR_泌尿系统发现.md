@@ -286,14 +286,16 @@ related:
 ### 7.2 核心 SAS 派生逻辑示例（示意片段）
 
 ```sas
+/* 先编译《06_日期时间与ISO8601》§13.2 中的 %calc_sdtm_dy、%ig_time 和 %ig_pre。 */
 /* 步骤 1：清洗原始泌尿影像/功能数据并标准化单位（例：cm -> mm） */
 data work.ur_prep;
     length STUDYID $20 DOMAIN $2 USUBJID $40
            URTESTCD $8 URTEST $40 URORRES $200 URORRESU $40
            URSTRESC $200 URSTRESU $40 URSTAT $8 URREASND $200
            URLOC $40 URLAT $20 URDIR $20 URMETHOD $40
-           URDTC $20 URLOBXFL $1;
+           URDTC $40 URLOBXFL $1;
     set work.raw_ur;
+    _source_order=_n_; /* 同刻并列前先核实源行顺序 */
 
     STUDYID = strip(study_id);
     DOMAIN  = "UR";
@@ -335,19 +337,12 @@ quit;
 
 data work.ur_flag;
     set work.ur_dm;
-    if length(URDTC) >= 10 and length(RFSTDTC) >= 10 then do;
-        _ur_dt = input(substr(URDTC, 1, 10), ?? yymmdd10.);
-        _rf_dt = input(substr(RFSTDTC, 1, 10), ?? yymmdd10.);
-        if nmiss(_ur_dt, _rf_dt) = 0 then
-            URDY = _ur_dt - _rf_dt + (_ur_dt >= _rf_dt);
-    end;
-    /* 筛选暴露前非缺失记录候选 */
-    _pre_exp = (not missing(URSTRESC) and not missing(URDTC) and not missing(RFXSTDTC)
-                and URDTC < RFXSTDTC);
+    %calc_sdtm_dy(dtc=urdtc,outdy=urdy)
+    %ig_pre(urdtc,urstresc,_pre_exp)
 run;
 
 proc sort data=work.ur_flag;
-    by STUDYID USUBJID URTESTCD URLOC URLAT URDIR URMETHOD _pre_exp URDTC VISITNUM;
+    by STUDYID USUBJID URTESTCD URLOC URLAT URDIR URMETHOD _pre_exp _obs_dt VISITNUM _source_order;
 run;
 
 data work.ur_lobx;
@@ -367,7 +362,7 @@ data sdtm.ur(label="Urinary System Findings");
     by STUDYID USUBJID;
     if first.USUBJID then URSEQ = 1;
     else URSEQ + 1;
-    drop RFSTDTC RFXSTDTC _ur_dt _rf_dt _pre_exp;
+    drop RFSTDTC RFXSTDTC _obs_dt _pre_exp _source_order study_id site_id subj_id;
 run;
 ```
 

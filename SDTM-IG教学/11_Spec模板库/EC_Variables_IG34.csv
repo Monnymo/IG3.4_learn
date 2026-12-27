@@ -22,7 +22,7 @@
 21,EC,ECDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF / Protocol,Standard,"给药频次（如 ""Q2H""、""QD""、""BID""、""ONCE""）。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。"
 22,EC,ECDOSTOT,Total Daily Dose,Num,8,,Record Qualifier,Perm,CRF,Standard,按每日总量收集时使用（单位同 ECDOSU）。IG 提示正在评估弃用，建议改用 ECDOSE+ECDOSFRQ+时间变量。
 23,EC,ECDOSRGM,Intended Dose Regimen,Char,200,,Record Qualifier,Perm,Protocol / CRF,Standard,"计划给药方案描述（如 ""TWO WEEKS ON, TWO WEEKS OFF""）。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。"
-24,EC,ECROUTE,Route of Administration,Char,60,(ROUTE),Variable Qualifier,Perm,CRF / Protocol,Standard,"给药途径（如 ""ORAL""、""INTRAVENOUS""、""SUBCUTANEOUS""）。SDTMIG v3.4 Final PDF p.108 规范表标为 Variable Qualifier。"
+24,EC,ECROUTE,Route of Administration,Char,60,(ROUTE),Record Qualifier,Perm,CRF / Protocol,Standard,"给药途径（如 ""ORAL""、""INTRAVENOUS""、""SUBCUTANEOUS""）。注：SDTMIG v3.4 原排印版 PDF p.108 误印为 Variable Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。"
 25,EC,ECLOT,Lot Number,Char,40,,Record Qualifier,Perm,CRF / Assigned,Standard,ECTRT 产品批号。
 26,EC,ECLOC,Location of Dose Administration,Char,60,(LOC),Record Qualifier,Perm,CRF,Standard,"给药部位（如 ""ARM""、""LIP""、""ABDOMEN""）。"
 27,EC,ECLAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Standard,"解剖部位侧别（如 ""LEFT""、""RIGHT""）。"
@@ -34,8 +34,8 @@
 33,EC,ECADJ,Reason for Dose Adjustment,Char,200,,Record Qualifier,Perm,CRF,Standard,"剂量调整原因（原表无 * 标记，自由文本；如 ""Dose limiting toxicity""）。勿与未给药原因 ECREASOC 混淆。"
 34,EC,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,给药开始所在 Element 在 Arm 中的计划顺序（整数）。
 35,EC,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"暴露记录所属试验阶段（如 ""RUN-IN""、""TREATMENT""）。"
-36,EC,ECSTDTC,Start Date/Time of Treatment,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,ECTRT 与 ECDOSE 给药开始日期时间。
-37,EC,ECENDTC,End Date/Time of Treatment,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,给药结束日期时间。时点给药（口服片、预充注射器）仅收集一个时间时，必须将 ECSTDTC 复制至 ECENDTC。
+36,EC,ECSTDTC,Start Date/Time of Treatment,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,ECTRT 与 ECDOSE 给药开始日期时间。
+37,EC,ECENDTC,End Date/Time of Treatment,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,给药结束日期时间。时点给药（口服片、预充注射器）仅收集一个时间时，必须将 ECSTDTC 复制至 ECENDTC。
 38,EC,ECSTDY,Study Day of Start of Treatment,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的开始研究日（无第 0 天；部分日期不计算）。
 39,EC,ECENDY,Study Day of End of Treatment,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的结束研究日（无第 0 天；部分日期不计算）。
 40,EC,ECDUR,Duration of Treatment,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,仅当 CRF 直接收集持续时间时填入；不得由 ECSTDTC/ECENDTC 推算。
@@ -43,9 +43,9 @@
 42,EC,ECTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned / Protocol,Standard,ECTPT 的数值排序版。
 43,EC,ECELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"相对参照时点 ECTPTREF 的计划经过时间（非钟点时间，如 ""-PT30M""）。"
 44,EC,ECTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"参照时点名称（如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""、""STD BREAKFAST""）。"
-45,EC,ECRFTDTC,Date/Time of Reference Time Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,ECTPTREF 对应的具体参照日期时间。
+45,EC,ECRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,ECTPTREF 对应的具体参照日期时间。
+32.1,EC,ECVAMT,Vehicle Amount,Num,8,,Record Qualifier,Perm,CRF,Additional (EX Assumption 6c),EX Assumption 6c 提及：与 EX 并用时，若需记录溶媒/赋形剂量，可在 EC 使用 ECVAMT（而不在 EX 使用 EXVAMT）。
+32.2,EC,ECVAMTU,Vehicle Amount Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF,Additional (EX Assumption 6c),ECVAMT 的单位。
 33.1,EC,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Assigned,Additional (IG Ex2/Ex7),官方 Example 2 & Example 7 使用：院内给药所属访视编号（插入于 ECADJ 后、EPOCH 前）。
 33.2,EC,VISIT,Visit Name,Char,40,*,Timing,Perm,CRF / Assigned,Additional (IG Ex2/Ex7),官方 Example 2 & Example 7 使用：院内给药所属访视名称。
 33.3,EC,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Additional (Assumption 7b),计划访视研究日。
-32.1,EC,ECVAMT,Vehicle Amount,Num,8,,Record Qualifier,Perm,CRF,Additional (EX Assumption 6c),EX Assumption 6c 提及：与 EX 并用时，若需记录溶媒/赋形剂量，可在 EC 使用 ECVAMT（而不在 EX 使用 EXVAMT）。
-32.2,EC,ECVAMTU,Vehicle Amount Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF,Additional (EX Assumption 6c),ECVAMT 的单位。

@@ -1,26 +1,26 @@
-﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes
-C66734,DOMAIN,Yes,SV.DOMAIN,SV,Subject Visits,受试者访视,SV 中固定只取 SV（其余值见其他域）。
-C66742,NY,No,SV.SVPRESP,Y,Yes,是,计划访视（TV 中定义）固定填 Y；计划外访视留空！
-C66742,NY,No,SV.SVPRESP,N,No,否,仅属 (NY) 全表值；SVPRESP 严禁填 N（计划外访视必须留空，见 Assumption 4c）。
-C66742,NY,No,SV.SVPRESP,U,Unknown,未知,仅属 (NY) 全表值；不可用于 SVPRESP。
-C66742,NY,No,SV.SVPRESP,NA,Not Applicable,不适用,仅属 (NY) 全表值；不可用于 SVPRESP。
-C66742,NY,No,SV.SVOCCUR,Y,Yes,是,计划访视（SVPRESP=Y）实际发生时填 Y；计划外访视必须留空（Assumption 4c）。
-C66742,NY,No,SV.SVOCCUR,N,No,否,计划访视（SVPRESP=Y）未发生时填 N，配合 SVREASOC 说明原因；仅限退出前预期访视（Assumption 16）。
-C66742,NY,No,SV.SVOCCUR,U,Unknown,未知,仅属 (NY) 全表值；一般不用于 SVOCCUR（核对项目锁定的 CT 与 Define 子集声明）。
-C66742,NY,No,SV.SVOCCUR,NA,Not Applicable,不适用,仅属 (NY) 全表值；一般不用于 SVOCCUR。
-C66742,NY,No,SV.SVEPCHGI,Y,Yes,是,仅当访视因流行病或大流行（如 COVID-19）发生变更（改期/改远程等）时填 Y。
-C66742,NY,No,SV.SVEPCHGI,N,No,否,无疫情相关变更时可填 N 或留空（项目内统一口径，建议在 Define 声明子集）。
-C66742,NY,No,SV.SVEPCHGI,U,Unknown,未知,仅属 (NY) 全表值；按 CRF 实际收集情况决定是否纳入子集。
-C66742,NY,No,SV.SVEPCHGI,NA,Not Applicable,不适用,仅属 (NY) 全表值；按 CRF 实际收集情况决定是否纳入子集。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,E-MAIL,E-mail,电子邮件,通过电子通信系统收发邮件方式完成的访视/接触。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,IN PERSON,In Person,面对面（现场）,受试者本人到研究中心或与工作人员面对面接触；常规院内访视常用。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,IVRS,Interactive Voice Response System,交互式语音应答系统,通过自动化语音提示菜单系统完成的接触（无人工坐席）。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,LETTER,Letter,信件,通过书面信函方式进行的随访/接触。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,REMOTE AUDIO,Remote Audio,远程音频,使用音频会议技术（非普通电话）进行的远程沟通。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,REMOTE AUDIO VIDEO,Remote Audio Video,远程音视频,使用音视频会议技术完成的远程访视（IG Example 1 Row 14 使用此值）。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,SHIPMENT CONFIRMED BY SIGNATURE,Shipment Confirmed by Signature,签收确认,通过寄送物品并经签收确认完成的接触记录。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,TELEPHONE CALL,Telephone Call,电话,⚠️ 注意官方拼写是 TELEPHONE CALL（IG Assumption 7 正文略写为 TELEPHONE 为笔误，应以 C171445 为准！）。
-C171445,CNTMODE,Yes,SV.SVCNTMOD,TEXT MESSAGE,Text Message,短信,通过手机短信等简短电子消息完成的接触。
-,FREE TEXT (No CT),N/A,SV.SVREASOC,SUBJECT LACKED TRANSPORTATION,,受试者缺乏交通工具（示例）,SVREASOC 为自由文本无绑定官方 CT；此行为 IG 3.4 Example 1 Row 4 官方示例，仅作参考。
-,FREE TEXT (No CT),N/A,SV.SVREASOC,CLINIC CLOSED DUE TO BAD WEATHER,,因恶劣天气诊所关闭（示例）,SVREASOC 为自由文本无绑定官方 CT；此行为 IG 3.4 Example 1 Row 13 官方示例，仅作参考。
-,FREE TEXT (No CT),N/A,SV.SVREASOC,SUBJECT WITHDREW CONSENT,,受试者撤回知情同意（示例）,常见项目自由文本示例；注意退出后预期不再发生的访视不应建行（Assumption 3 & 16）。
+﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note
+C66734,DOMAIN,Yes,SV.DOMAIN,SV,Subject Visits,受试者访视,SV 中固定只取 SV（其余值见其他域）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVPRESP,Y,Yes,是,计划访视（TV 中定义）固定填 Y；计划外访视留空！,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVPRESP,N,No,否,仅属 (NY) 全表值；SVPRESP 严禁填 N（计划外访视必须留空，见 Assumption 4c）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVPRESP,U,Unknown,未知,仅属 (NY) 全表值；不可用于 SVPRESP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVPRESP,NA,Not Applicable,不适用,仅属 (NY) 全表值；不可用于 SVPRESP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVOCCUR,Y,Yes,是,计划访视（SVPRESP=Y）实际发生时填 Y；计划外访视必须留空（Assumption 4c）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVOCCUR,N,No,否,计划访视（SVPRESP=Y）未发生时填 N，配合 SVREASOC 说明原因；仅限退出前预期访视（Assumption 16）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVOCCUR,U,Unknown,未知,仅属 (NY) 全表值；一般不用于 SVOCCUR（核对项目锁定的 CT 与 Define 子集声明）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVOCCUR,NA,Not Applicable,不适用,仅属 (NY) 全表值；一般不用于 SVOCCUR。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVEPCHGI,Y,Yes,是,仅当访视因流行病或大流行（如 COVID-19）发生变更（改期/改远程等）时填 Y。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVEPCHGI,N,No,否,无疫情相关变更时可填 N 或留空（项目内统一口径，建议在 Define 声明子集）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVEPCHGI,U,Unknown,未知,仅属 (NY) 全表值；按 CRF 实际收集情况决定是否纳入子集。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66742,NY,No,SV.SVEPCHGI,NA,Not Applicable,不适用,仅属 (NY) 全表值；按 CRF 实际收集情况决定是否纳入子集。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,E-MAIL,E-mail,电子邮件,通过电子通信系统收发邮件方式完成的访视/接触。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,IN PERSON,In Person,面对面（现场）,受试者本人到研究中心或与工作人员面对面接触；常规院内访视常用。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,IVRS,Interactive Voice Response System,交互式语音应答系统,通过自动化语音提示菜单系统完成的接触（无人工坐席）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,LETTER,Letter,信件,通过书面信函方式进行的随访/接触。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,REMOTE AUDIO,Remote Audio,远程音频,使用音频会议技术（非普通电话）进行的远程沟通。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,REMOTE AUDIO VIDEO,Remote Audio Video,远程音视频,使用音视频会议技术完成的远程访视（IG Example 1 Row 14 使用此值）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,SHIPMENT CONFIRMED BY SIGNATURE,Shipment Confirmed by Signature,签收确认,通过寄送物品并经签收确认完成的接触记录。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,TELEPHONE CALL,Telephone Call,电话,⚠️ 注意官方拼写是 TELEPHONE CALL（IG Assumption 7 正文略写为 TELEPHONE 为笔误，应以 C171445 为准！）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C171445,CNTMODE,Yes,SV.SVCNTMOD,TEXT MESSAGE,Text Message,短信,通过手机短信等简短电子消息完成的接触。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+,FREE TEXT (No CT),N/A,SV.SVREASOC,SUBJECT LACKED TRANSPORTATION,,受试者缺乏交通工具（示例）,SVREASOC 为自由文本无绑定官方 CT；此行为 IG 3.4 Example 1 Row 4 官方示例，仅作参考。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+,FREE TEXT (No CT),N/A,SV.SVREASOC,CLINIC CLOSED DUE TO BAD WEATHER,,因恶劣天气诊所关闭（示例）,SVREASOC 为自由文本无绑定官方 CT；此行为 IG 3.4 Example 1 Row 13 官方示例，仅作参考。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+,FREE TEXT (No CT),N/A,SV.SVREASOC,SUBJECT WITHDREW CONSENT,,受试者撤回知情同意（示例）,常见项目自由文本示例；注意退出后预期不再发生的访视不应建行（Assumption 3 & 16）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对

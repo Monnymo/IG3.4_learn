@@ -172,7 +172,7 @@ related:
 |---:|---|---|---|---|
 | 1 | `DOMAIN` | `C66734` | `DOMAIN` | 固定填 `BS` |
 | 2 | `BSTESTCD` / `BSTEST` | `C124300` / `C124299` | `BSTESTCD` / `BSTEST` | 须核对项目锁定 CT 版本；短名 ≤8 字符且**不得以数字开头**（IG 示例 `28S/18S` 写作 `I28S18S`） |
-| 3 | `UNIT` | `C71620` | `BSORRESU`、`BSSTRESU` | 必须使用 CDISC Submission Value（如 `mL`、`ng/uL`、`%`）；无量纲比值可空 |
+| 3 | `UNIT` | `C71620` | `BSORRESU`、`BSSTRESU` | 优先采用绑定表中的提交值（如 `mL`、`ug/L`、`%`）。下例原单位 `ng/uL` 在 2026-03-27 版 UNIT 中未列出，保留时按扩展项说明依据。无量纲比值可空 |
 | 4 | `ND` | `C66789` | `BSSTAT` | `NOT DONE` 或空 |
 | 5 | `SPECTYPE` | `C78734` | `BSSPEC` | SDTMIG 适配推荐（Assumption 4），如 `BLOOD`、`PLASMA`、`SERUM`、`URINE`、`SOFT TISSUE` |
 | 6 | `GENSMP` | `C111114` | `BSSPEC` | 遗传物质生物样本（Assumption 2），如 `DNA`、`RNA`、`rRNA` |
@@ -245,18 +245,21 @@ related:
 ### 6.2 核心派生逻辑与 SAS 收尾模板
 
 ```sas
+data bs_raw;
+    length bsstresc $200 bsstresu $40 _op $2;
+    set raw_bs; /* 已合入 DM.RFSTDTC */
 /* 1. BS 核心结果三件套标准化与单位换算示例 */
 if bsstat = 'NOT DONE' then do;
     call missing(bsorres, bsorresu, bsstresc, bsstresn, bsstresu);
 end;
 else do;
-    /* 示例：统一 DNA 浓度标准单位为 ng/mL */
+    /* 示例：1 ng/uL = 1000 ug/L。原单位按项目扩展保留，标准单位选用 UNIT 中的 ug/L */
     if bstestcd = 'CONC' and upcase(bsorresu) = 'NG/UL' then do;
         _num = input(bsorres, ?? best32.);
         if not missing(_num) then do;
             bsstresn = _num * 1000;
             bsstresc = strip(put(bsstresn, best32.));
-            bsstresu = 'ng/mL';
+            bsstresu = 'ug/L';
         end;
         else do;
             /* 处理带 </> 等比较符的结果：拆分符号并同步换算至 BSSTRESC，BSSTRESN 留空 */
@@ -265,7 +268,7 @@ else do;
                 _op = prxchange('s/^(<=|>=|<|>)\s*.*$/$1/', 1, strip(bsorres));
                 _nv = input(prxchange('s/^(<=|>=|<|>)\s*//', 1, strip(bsorres)), ?? best32.);
                 bsstresc = cats(_op, strip(put(_nv * 1000, best32.)));
-                bsstresu = 'ng/mL';
+                bsstresu = 'ug/L';
             end;
             else do;
                 bsstresc = strip(bsorres);
@@ -285,12 +288,14 @@ else do;
 end;
 
 /* 2. 研究日 BSDY 计算（无第 0 天；仅完整 YYYY-MM-DD 计算） */
-if lengthn(strip(bsdtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _bsdt = input(substr(bsdtc, 1, 10), ?? yymmdd10.);
-    _rfdt = input(substr(rfstdtc, 1, 10), ?? yymmdd10.);
+if index(strip(bsdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(bsdtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+    _bsdt = input(substr(strip(bsdtc), 1, 10), ?? yymmdd10.);
+    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_bsdt) and not missing(_rfdt) then
         bsdy = _bsdt - _rfdt + (_bsdt >= _rfdt);
 end;
+drop _op _nv _num _bsdt _rfdt;
+run;
 
 /* 3. 按业务键排序后生成受试者内唯一 BSSEQ */
 proc sort data=bs_raw;
@@ -324,6 +329,8 @@ run;
 
 ## 8. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
 
+> **导出核查**　原始采集单位与标准结果单位分别审核。`ng/uL` 在本次 UNIT 中触发 CT2002，须核对原始单位和扩展依据。对带比较符的结果保留字符结果。只有这类结果时 BSSTRESN 可整列为空。若按研究阶段追加 EPOCH，导出选择列时也要保留，不能仅靠固定的 35 列清单。
+
 ### 8.1 高频错误快速自查表
 
 | 类别 | 典型错误 | 正确做法 |
@@ -341,13 +348,13 @@ run;
 
 ### 8.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
 
-| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0003` / `SD0004`（`BSREFID`/`BSCAT`/`BSSTRESN` 等 Exp 缺失） | 未按 BS 规范表保留 Exp 列，或字符结果导致整列 `BSSTRESN` 为空 | 若为纯定性/无量纲检测导致 `BSSTRESN`/`BSORRESU` 全空：**可解释**，在 cSDRG 说明：*"BSORRESU/BSSTRESU/BSSTRESN are null for dimensionless or qualitative biospecimen tests (e.g., Hemolysis visual grading)."* |
-| `CT2001` / `CT2002`（`BSSPEC` 不在 codelist 中） | 混合使用了 `SPECTYPE (C78734)` 与 `GENSMP (C111114)`（如 `rRNA`/`DNA` 与 `PLASMA`） | 核对项目锁定 CT 与 Assumption 2–4；若混用需在 Define-XML 用 Value-Level Metadata 区分绑定 codelist，并在 cSDRG 注明。 |
-| `SD0083`（`USUBJID` 不在 DM） | 样本来自未入 DM 的记录 | **真错，必改**。 |
-| `SD0063` / `DD0001`（`BSXFN`/`BSRUNID` 为非标列） | 照抄了 IG Example 1 中的 `BSXFN`/`BSRUNID` | 核对是否真正需要；若使用 `BSRUNID`，推荐移至 `SUPPBS`，或按 Define-XML 规范在 cSDRG 说明其源自 SDTMIG v3.4 Section 6.3.5.2 Example 1。 |
-| `SD0070` / `SD1043`（`BSDY = 0` 或与 `RFSTDTC` 不符） | 研究日公式误算为 0 或对部分日期强行补 `01` | **真错，必改**。 |
+| `BSREFID`/`BSCAT`/`BSSTRESN` 等 Exp 缺失（`SD0057` 仅检查 Exp 缺列，行值另查） | 未按 BS 规范表保留 Exp 列，或字符结果导致整列 `BSSTRESN` 为空 | 若为纯定性/无量纲检测导致 `BSSTRESN`/`BSORRESU` 全空：**可解释**，在 cSDRG 说明：*"BSORRESU/BSSTRESU/BSSTRESN are null for dimensionless or qualitative biospecimen tests (e.g., Hemolysis visual grading)."* |
+| `CT2002`（可扩展码表术语检查：`BSSPEC` 不在 codelist 中；具体规则号与级别以目标 P21 规则库为准） | 混合使用了 `SPECTYPE (C78734)` 与 `GENSMP (C111114)`（如 `rRNA`/`DNA` 与 `PLASMA`） | 核对项目锁定 CT 与 Assumption 2–4；若混用需在 Define-XML 用 Value-Level Metadata 区分绑定 codelist，并在 cSDRG 注明。 |
+| 受试者引用完整性检查点（`USUBJID` 不在 `DM`；具体规则号以目标 P21 规则库为准） | 样本来自未入 DM 的记录 | **真错，必改**。 |
+| 非标准/追加变量元数据检查点（`BSXFN`/`BSRUNID`；具体规则号以目标 P21 规则库为准） | 照抄了 IG Example 1 中的 `BSXFN`/`BSRUNID` | 核对是否真正需要；若使用 `BSRUNID`，推荐移至 `SUPPBS`，或按 Define-XML 规范在 cSDRG 说明其源自 SDTMIG v3.4 Section 6.3.5.2 Example 1。 |
+| `BSDY = 0` 或与 `RFSTDTC` 不符 | 研究日公式误算为 0 或对部分日期强行补 `01` | **真错，必改**。 |
 
 ---
 

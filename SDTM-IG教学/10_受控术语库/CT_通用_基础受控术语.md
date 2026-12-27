@@ -57,7 +57,7 @@ updated: 2026-12-20
 | **`DIR`** | 方向（Directionality） | `C99074` | Yes | `--DIR` | 常见解剖方位限定 |
 | **`PORTOT`** | 部分/整体（Portion/Totality） | `C99075` | Yes | `--PORTOT` | 描述解剖部位或标本是整体、单一还是局部节段 |
 | **`LOC`** | 解剖部位（Anatomical Location） | `C74456` | Yes | `--LOC` | 规模庞大，本篇按系统分组列出高频参考条目 |
-| **`UNIT`** | 计量单位（Unit） | `C71620` | Yes | `--ORRESU`, `--STRESU`, `--DOSU`, `AGEDU`/`AGEU` 等 | **严格区分大小写**（`mg` ≠ `MG`、`mL` ≠ `ml`） |
+| **`UNIT`** | 计量单位（Unit） | `C71620` | Yes | `--ORRESU`, `--STRESU`, `--DOSU` 等（按变量实际绑定的码表取值） | **严格区分大小写**（`mg` ≠ `MG`、`mL` ≠ `ml`） |
 
 > [!note] 关于 Term 级 C-Code 与 Codelist 级 C-Code
 > 本库表格已核验并固定标注 **Codelist 级 NCI C-Code**（Define-XML 中写入 `<Alias Context="nci:ExtCodeID" Name="..."/>`）。单个术语的 Term NCI C-Code 及完整最新术语集合随季度 CT 包动态新增或修订，实际构建 Define-XML 时请直接从项目锁定的 NCI EVS 官方 Excel/ODM 包导入。
@@ -304,23 +304,24 @@ updated: 2026-12-20
 | Codelist Name | `UNIT` |
 | NCI C-Code | `C71620` |
 | Extensible | **Yes**（可扩展） |
-| 适用场景 | `--ORRESU`, `--STRESU`, `--DOSU`, `DM.AGEU`（注：`AGEU` 绑定专门子集 `AGEU` `C66781`），`EX`/`CM`/`LB`/`VS`/`EG`/`PK` 等 |
+| 适用场景 | `LBORRESU`、`LBSTRESU`、`EGSTRESU` 等。`DM.AGEU` 用 AGEU，药代和生命体征单位分别核对 PKUNIT、VSRESU 等专用表。 |
 
 > [!warning] 单位大小写与符号致命陷阱
 > `UNIT` 代码表是**绝对大小写敏感**的，且必须使用标准英文 ASCII 符号（**严禁使用全角字符、中文单位如“毫克”“次/分”或非标准希腊字母乱码**）：
 > - `mg` ✅ vs `MG` ❌（`MG` 可能代表其他含义或报错）
 > - `mL` ✅ vs `ml` / `ML` ❌
-> - `ug/mL` vs `mcg/mL` vs `µg/mL`：以项目锁定的 CDISC CT 版本中的唯一 Submission Value 为准（SAS v5 XPT 环境中通常需特别留意 ASCII 兼容性，参见 IG 3.4 §4.2.9）。
+> - 区分码表和量纲。2026-09-25 的 UNIT 中，`mg/mL` 的等价提交单位为 `g/L`，`ug/mL` 对应 `mg/L`。PKUNIT 则收录 `mg/mL`、`ug/mL`。先确认变量绑定与换算关系，再确定大小写和数值。
+> - 实验室原始单位 `mIU/mL` 与 `IU/L` 等量，换成 `mIU/L` 需乘 1000。`cells/uL` 与 `10^6/L`、`10^3/uL` 与 `10^9/L` 分别等量，需确认所计对象相同。
 
 | 单位类别 | 常见 Submission Value | 中文含义 | 典型使用域 / 变量 |
 |---|---|---|---|
 | **质量 / 剂量** | `kg`, `g`, `mg`, `ug`, `ng`, `pg`, `IU`, `U`, `mmol` | 千克、克、毫克、微克、纳克、皮克、国际单位、单位、毫摩尔 | `VS`（体重）、`EX`/`CM`（剂量） |
 | **体积** | `L`, `dL`, `mL`, `uL` | 升、分升、毫升、微升 | `EX`/`CM`、`LB` |
-| **浓度 / 比例** | `g/L`, `g/dL`, `mg/L`, `mg/dL`, `mg/mL`, `mmol/L`, `umol/L`, `ng/mL`, `pg/mL`, `mIU/mL`, `%` | 各类质量/摩尔/活性浓度及百分比 | `LB`, `PC`, `PP` |
-| **细胞计数** | `10^9/L`, `10^12/L`, `10^6/L`, `cells/uL`, `10^3/uL` | 血液学/细胞计数常用单位（以 CT 实际符号写法为准） | `LB`（血常规） |
+| **浓度 / 比例** | `g/L`, `g/dL`, `mg/L`, `mg/dL`, `mmol/L`, `umol/L`, `mIU/L`, `%` | 各类质量/摩尔/活性浓度及百分比 | `LB` |
+| **细胞计数** | `10^9/L`, `10^12/L`, `10^6/L` | 血液学/细胞计数常用单位（以 CT 实际符号写法为准） | `LB`（血常规） |
 | **酶活性** | `U/L`, `IU/L`, `U/mL` | 肝酶/血清酶活性单位 | `LB`（ALT/AST/ALP 等） |
-| **生命体征 / 测量** | `mmHg`, `beats/min`, `breaths/min`, `C`, `F`, `cm`, `m`, `kg/m2`, `ms`, `s`, `msec` | 血压、心率、呼吸频率、摄氏/华氏度、身高、BMI、ECG 间期 | `VS`, `EG`, `PE` |
-| **时间 / 频率 / 年龄** | `yr`/`a`, `mo`, `wk`, `d`, `h`/`hr`, `min`, `s`/`sec` | `UNIT` 规范大小写时间单位（注：`AGEU` `C66781` 才用全大写复数 `YEARS`/`MONTHS`/`WEEKS`/`DAYS`/`HOURS`） | `DM`, `EX`, `CM`, `PP` |
+| **生命体征 / 测量** | `mmHg`, `beats/min`, `breaths/min`, `C`, `F`, `cm`, `m`, `kg/m2`, `ms`, `s` | 血压、心率、呼吸频率、摄氏/华氏度、身高、BMI、ECG 间期 | `VS`, `EG`, `PE` |
+| **时间 / 频率** | `HOURS`, `min`, `s`, `ms` | 秒和毫秒用 `s`、`ms`。年龄单位参见下方 AGEU。 | `EX`, `CM`, `EG` |
 
 > [!note] 单位换算防错联动
 > - `LBORRESU` 保存实验室**原始报告单位**；`LBSTRESU` 保存项目统一换算后的**标准化单位**（例如将 `g/dL` 统一换算为 `g/L`）。

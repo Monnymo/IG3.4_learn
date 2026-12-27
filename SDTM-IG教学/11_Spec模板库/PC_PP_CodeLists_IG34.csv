@@ -1,85 +1,85 @@
-﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes
-C66734,DOMAIN,Yes,PC.DOMAIN,PC,Pharmacokinetics Concentrations,药代动力学浓度,PC 固定填 PC。
-C66734,DOMAIN,Yes,PP.DOMAIN,PP,Pharmacokinetics Parameters,药代动力学参数,PP 固定填 PP。
-C66789,ND,No,PC.PCSTAT / PP.PPSTAT,NOT DONE,Not Done,未完成/未计算,有结果时 *STAT 必须为空；*STAT=NOT DONE 时结果变量必须为空。
-C66742,NY,No,PC.PCDRVFL / PC.PCFAST,Y,Yes,是,PCDRVFL/PCLOBXFL 仅允许 Y 或空；PCFAST 允许 Y/N；严禁将 Y 用于 PCSPCUFL（仅允许 N 或空）！
-C66742,NY,No,PC.PCFAST / PC.PCSPCUFL,N,No,否,PCSPCUFL 样本不可用填 N、可用留空；严禁将 N 用于 PCDRVFL 或 PCLOBXFL。
-C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,SCREENING,Screening,筛选期,高频阶段值，须与 SE.EPOCH / TA 一致。
-C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,TREATMENT,Treatment,治疗期,高频阶段值，须与 SE.EPOCH / TA 一致。
-C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,FOLLOW-UP,Follow-Up,随访期,高频阶段值，须与 SE.EPOCH / TA 一致。
-FDA_TCG,PCSTRESC_BLQ,N/A,PC.PCSTRESC,BLQ,Below Limit of Quantitation,低于定量限,FDA TCG 明确要求 PCSTRESC 填 BLQ（而非 BQL），PCSTRESN 留空，PCLLOQ 填数值，PCSTRESU 填标准单位；插补值若需复算放 SUPPPC.PCCALCN。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCALL,AUC All,给药至最后观测点药时曲线下面积,包括末次非零后可能的零值点（IG Ex1/Ex3）。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCLST,AUC to Last Nonzero Conc,给药至末次可测浓度药时曲线下面积,最常用 AUC0-t（last），核心暴露终点。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCLSTD,AUC to Last Nonzero Conc Norm by Dose,剂量归一化 AUC0-t,单位须选 (PKUDMG) 或 (PKUDUG)。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCIFO,AUC Infinity Obs,实测外推至无穷远药时曲线下面积,AUC0-inf (obs)，核心暴露终点。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCIFOD,AUC Infinity Obs Norm by Dose,剂量归一化 AUC0-inf (obs),单位须选 (PKUDMG) 或 (PKUDUG)。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCIFP,AUC Infinity Pred,预测外推至无穷远药时曲线下面积,"AUC0-inf (pred)，用末端拟合 Clast,pred。"
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCIFPD,AUC Infinity Pred Norm by Dose,剂量归一化 AUC0-inf (pred),单位须选 (PKUDMG) 或 (PKUDUG)。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCINT,AUC from T1 to T2,分段药时曲线下面积（T1 至 T2）,必须配对填 PPSTINT 与 PPENINT（ISO 8601 duration）。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCTAU,AUC Over Dosing Interval,稳态一个给药间隔内 AUC,多剂量稳态 AUCtau，常用于蓄积比计算。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCPEO,AUC %Extrapolation Obs,实测外推 AUC 百分比,评估 AUC0-inf 可靠性（通常 <20%），单位 %。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCPEP,AUC %Extrapolation Pred,预测外推 AUC 百分比,基于 AUCIFP 计算的外推占比，单位 %。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCPBEO,AUC %Back Extrapolation Obs,AUC 反向外推百分比（实测）,C85763；常用于静脉推注 C0 反向外推（预测用 AUCPBEP C85787），单位 %。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUMCLST,AUMC to Last Nonzero Conc,给药至末次可测浓度一阶矩曲线下面积,计算 MRT 的中间参数，单位 h^2*ng/mL 等。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUMCIFO,AUMC Infinity Obs,实测外推至无穷远一阶矩曲线下面积,"用于计算 MRTinf,obs。"
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CMAX,Max Conc,达峰浓度（最大实测浓度）,IG 3.4 规范示例常用值，核心峰暴露终点。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CMAXD,Max Conc Norm by Dose,剂量归一化达峰浓度,单位须选 (PKUDMG) 或 (PKUDUG)。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CMIN,Min Conc,最低实测浓度,常用于稳态给药间隔内谷暴露评估。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CTROUGH,Conc Trough,谷浓度,下一剂给药前（间隔末尾）浓度。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CAVG,Average Concentration,稳态平均浓度,等于 AUCTAU / tau。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CLST,Last Nonzero Conc,末次可测浓度,C85655；用于外推 AUCIFO 的实测末点浓度（勿写 CLAST）。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,TMAX,Time of CMAX Observation,达峰时间,IG 3.4 规范示例常用值；并列最大值按 SAP 取首/末点。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,TLST,Time of Last Nonzero Conc,末次可测浓度时间,C85822；与 CLST 对应（勿写 TLAST）。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,TLAG,Time Until First Nonzero Conc,滞后时间,口服吸收首次测得非零浓度前的时间点。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,LAMZ,Lambda z,末端消除速率常数,单位常为 1/h。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,LAMZHL,Half-Life Lambda z,末端消除半衰期（t1/2）,ln(2)/Lambda z，IG 3.4 示例常用值。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,LAMZNPT,Number of Points for Lambda z,末端消除相回归点数,无量纲整数计数（至少通常 ≥3 点）。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CLO,Total CL Obs,表观/实际总清除率（实测）,若同时用血浆+尿计算，PPSPEC 必须留空！
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CLFO,Total CL Obs by F,血管外给药表观清除率 CL/F（实测）,口服等非静脉给药常用，IG Ex3 使用。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,VZO,Vz Obs,末端相分布容积（实测）,静脉给药常用，IG Ex1 使用。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,VZFO,Vz Obs by F,血管外给药表观分布容积 Vz/F（实测）,口服等非静脉给药常用，IG Ex3 使用。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,VSSO,Vol Dist Steady State Obs,稳态分布容积 Vss（实测）,静脉给药稳态特征参数。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,MRTEVLST,MRT Extravasc to Last Nonzero Conc,血管外给药至末次可测点平均滞留时间,注：旧资料偶见 MRTLAST，正式 NCI EVS 区分血管外 MRTEVLST 与静脉 MRTIVLST。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,MRTIBLST,MRT IV Bolus to Last Nonzero Conc,静脉推注至末次可测点平均滞留时间,C121137；静滴用 MRTICLST（C181519），血管外用 MRTEVLST。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,RAAUC,Ratio AUC,AUC 比值 / 蓄积比,IG Ex2 Row 4-5 使用；PPANMETH 后协调描述分子/分母（如代谢物/原型），常无量纲。
-C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,RACMAX,Ratio CMAX,Cmax 比值 / 蓄积比,多剂量稳态 vs 首次 Cmax 蓄积比，常无量纲。
-C85494,PKUNIT,Yes,PC.PCORRESU / PC.PCSTRESU / PP.PP*RESU,ng/mL,Nanogram per Milliliter,纳克/毫升,C67306；小分子血浆/尿液最常用（PKUNIT 中 ug/L 仅作同义词，注意与 UNIT 相反！）。
-C85494,PKUNIT,Yes,PC.PCORRESU / PC.PCSTRESU / PP.PP*RESU,pg/mL,Picogram per Milliliter,皮克/毫升,超低浓度小分子/多肽常用。
-C85494,PKUNIT,Yes,PC.PCORRESU / PC.PCSTRESU / PP.PP*RESU,ug/mL,Microgram per Milliliter,微克/毫升,C64572；大分子抗体药常用（PKUNIT 中 mg/L 仅作同义词）。
-C85494,PKUNIT,Yes,PC.PCORRESU / PC.PCSTRESU / PP.PP*RESU,mL,Milliliter,毫升,尿液体积（PCTESTCD=VOLUME）或小容积分布容积。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,h*ng/mL,Hour Times Nanogram per Milliliter,小时·纳克/毫升,C85624；AUC 常用（PKUNIT 中 h*ug/L 仅作同义词）。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,h*ug/mL,Hour Times Microgram per Milliliter,小时·微克/毫升,C85615；大分子抗体 AUC 常用（PKUNIT 中 h*mg/L 仅作同义词）。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,day*ug/mL,Day Times Microgram per Milliliter,天·微克/毫升,长半衰期生物药 AUC 常用。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,h,Hour,小时,TMAX、TLST、LAMZHL、MRT 常用（小写 h！勿用 H）。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,min,Minute,分钟,极速吸收/消除药物时间参数。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,day,Day,天,单抗长半衰期常用时间单位。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,L,Liter,升,分布容积 VZO/VZFO/VSSO 常用。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,L/h,Liter per Hour,升/小时,清除率 CL/CLO/CLFO 常用。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,mL/min,Milliliter per Minute,毫升/分钟,肾清除率等常用。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,L/day,Liter per Day,升/天,大分子单抗清除率常用。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,/h,Per Hour,每小时（/h）,C66966；消除速率常数 LAMZ 常用（勿写 1/h）。
-C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,%,Percent,百分比,AUCPEO/AUCPEP/AUCPBEO 等常用。
-C128685,PKUDMG,Yes,PP.PPORRESU / PP.PPSTRESU,h*ng/mL/mg,Hour Times Nanogram per Milliliter per Milligram,按剂量(mg)归一化 AUC 单位示例,PP Assumption 3b：按 mg 剂量归一化必用 C128685（具体表达请核实项目锁定 CT 版本）。
-C128685,PKUDMG,Yes,PP.PPORRESU / PP.PPSTRESU,ng/mL/mg,Nanogram per Milliliter per Milligram,按剂量(mg)归一化 Cmax 单位示例,PP Assumption 3b：按 mg 剂量归一化 CMAXD 等。
-C128686,PKUDUG,Yes,PP.PPORRESU / PP.PPSTRESU,day*ng/mL/ug,Day Times Nanogram per Milliliter per Microgram,按剂量(ug)归一化 AUC 单位示例,C112247；亦见 h*ng/mL/(ug/kg/day)（C105467），勿写非官方 h*ng/mL/ug。
-C128684,PKUWG,Yes,PP.PPORRESU / PP.PPSTRESU,(L/h)/g,Liter per Hour per Gram,按体重(g)归一化清除率示例,C85658；注意官方带括号 (L/h)/g！
-C128683,PKUWKG,Yes,PP.PPORRESU / PP.PPSTRESU,(L/h)/kg,Liter per Hour per Kilogram,按体重(kg)归一化清除率示例,C73756；注意官方带括号 (L/h)/kg！
-C128683,PKUWKG,Yes,PP.PPORRESU / PP.PPSTRESU,L/kg,Liter per Kilogram,按体重(kg)归一化分布容积示例,PP Assumption 3c：按 kg 体重归一化 Vz/Vss。
-C172330,PKANMET,Yes,PP.PPANMETH,LINEAR TRAPEZOIDAL METHOD,Linear Trapezoidal Method,线性梯形法,正式提交值含 METHOD 后缀（勿简写为 LINEAR TRAPEZOIDAL）。
-C172330,PKANMET,Yes,PP.PPANMETH,LIN-LOG TRAPEZOIDAL METHOD,Linear-Logarithmic Trapezoidal Method,线性-对数梯形法,IG 3.4 PP 规范与 Example 2 使用；升段线性、降段对数。
-C172330,PKANMET,Yes,PP.PPANMETH,LINEAR UP LOG DOWN METHOD,Linear Up Log Down Method,上行线性下行对数法,Phoenix WinNonlin 常用梯形积分规则。
-C172330,PKANMET,Yes,PP.PPANMETH,LINEAR TRAPEZOIDAL - LOG INTERPOLATION METHOD,Linear Trapezoidal - Log Interpolation Method,线性梯形-对数插值法,NCI EVS C172330 官方正式提交值。
-C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,PLASMA,Plasma,血浆,PK 研究最常用样本类型。
-C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,SERUM,Serum,血清,生物药/单抗 PK 最常用样本类型。
-C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,BLOOD,Blood,全血/血液,C12434；如他克莫司等红细胞高分布药物（Whole Blood 仅同义词）。
-C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,URINE,Urine,尿液,尿排泄研究；常配区间 PCENDTC 与 PCEVLINT。
-C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,TISSUE,Tissue,组织,组织分布/活检浓度。
-C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,CEREBROSPINAL FLUID,Cerebrospinal Fluid,脑脊液,C12692；中枢神经系统药物常用（勿填同义词 CSF）。
-C78733,SPECCOND,Yes,PC.PCSPCCND,HEMOLYZED,Hemolyzed,溶血,IG 3.4 PC 规范示例；可能影响测定准确度。
-C78733,SPECCOND,Yes,PC.PCSPCCND,ICTERIC,Icteric,黄疸,IG 3.4 PC 规范示例。
-C78733,SPECCOND,Yes,PC.PCSPCCND,LIPEMIC,Lipemic,脂血,IG 3.4 PC 规范示例。
-C78733,SPECCOND,Yes,PC.PCSPCCND,CLOTTED,Clotted,凝血,常见异常样本状态。
-C85492,METHOD,Yes,PC.PCMETHOD,LC/MS/MS,Liquid Chromatography Tandem Mass Spectrometry,液相色谱-串联质谱,小分子生物分析金标准。
-C85492,METHOD,Yes,PC.PCMETHOD,HPLC/MS,High Performance Liquid Chromatography/Mass Spectrometry,高效液相色谱-质谱,IG 3.4 PC 规范示例。
-C85492,METHOD,Yes,PC.PCMETHOD,ELISA,Enzyme-Linked Immunosorbent Assay,酶联免疫吸附测定,大分子生物药 PK 常用（IG 3.4 示例）。
-C85492,METHOD,Yes,PC.PCMETHOD,ELECTROCHEMILUMINESCENCE IMMUNOASSAY,Electrochemiluminescence Immunoassay,电化学发光免疫分析,C111194；MSD 平台大分子 PK 常用（勿简写 ECLIA）。
+﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note
+C66734,DOMAIN,Yes,PC.DOMAIN,PC,Pharmacokinetics Concentrations,药代动力学浓度,PC 固定填 PC。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66734,DOMAIN,Yes,PP.DOMAIN,PP,Pharmacokinetics Parameters,药代动力学参数,PP 固定填 PP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C66789,ND,No,PC.PCSTAT / PP.PPSTAT,NOT DONE,Not Done,未完成/未计算,有结果时 *STAT 必须为空；*STAT=NOT DONE 时结果变量必须为空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C66742,NY,No,PC.PCDRVFL / PC.PCFAST,Y,Yes,是,PCDRVFL/PCLOBXFL 仅允许 Y 或空；PCFAST 允许 Y/N；严禁将 Y 用于 PCSPCUFL（仅允许 N 或空）！,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C66742,NY,No,PC.PCFAST / PC.PCSPCUFL,N,No,否,PCSPCUFL 样本不可用填 N、可用留空；严禁将 N 用于 PCDRVFL 或 PCLOBXFL。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,SCREENING,Screening,筛选期,高频阶段值，须与 SE.EPOCH / TA 一致。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,TREATMENT,Treatment,治疗期,高频阶段值，须与 SE.EPOCH / TA 一致。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,FOLLOW-UP,Follow-Up,随访期,高频阶段值，须与 SE.EPOCH / TA 一致。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+FDA_TCG_SEND,PCSTRESC_BLQ,N/A,PC.PCSTRESC,BLQ,Below Limit of Quantitation,低于定量限,注：FDA Study Data Technical Conformance Guide §4.1.3 中关于 PCSTRESC 填 BLQ（区分生物分析报告 BQL）、PCSTRESN 留空及 SUPPPC.PCCALCN 的说明位于 SEND 非临床部分，并非人用 SDTM 强制要求；临床项目按适用要求与事先约定执行并在 cSDRG 说明。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCALL,AUC All,给药至最后观测点药时曲线下面积,包括末次非零后可能的零值点（IG Ex1/Ex3）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCLST,AUC to Last Nonzero Conc,给药至末次可测浓度药时曲线下面积,最常用 AUC0-t（last），核心暴露终点。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCLSTD,AUC to Last Nonzero Conc Norm by Dose,剂量归一化 AUC0-t,单位须选 (PKUDMG) 或 (PKUDUG)。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCIFO,AUC Infinity Obs,实测外推至无穷远药时曲线下面积,AUC0-inf (obs)，核心暴露终点。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCIFOD,AUC Infinity Obs Norm by Dose,剂量归一化 AUC0-inf (obs),单位须选 (PKUDMG) 或 (PKUDUG)。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCIFP,AUC Infinity Pred,预测外推至无穷远药时曲线下面积,"AUC0-inf (pred)，用末端拟合 Clast,pred。",未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCIFPD,AUC Infinity Pred Norm by Dose,剂量归一化 AUC0-inf (pred),单位须选 (PKUDMG) 或 (PKUDUG)。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCINT,AUC from T1 to T2,分段药时曲线下面积（T1 至 T2）,必须配对填 PPSTINT 与 PPENINT（ISO 8601 duration）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCTAU,AUC Over Dosing Interval,稳态一个给药间隔内 AUC,多剂量稳态 AUCtau，常用于蓄积比计算。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCPEO,AUC %Extrapolation Obs,实测外推 AUC 百分比,评估 AUC0-inf 可靠性（通常 <20%），单位 %。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCPEP,AUC %Extrapolation Pred,预测外推 AUC 百分比,基于 AUCIFP 计算的外推占比，单位 %。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCPBEO,AUC %Back Extrapolation Obs,AUC 反向外推百分比（实测）,C85763；常用于静脉推注 C0 反向外推（预测用 AUCPBEP C85787），单位 %。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUMCLST,AUMC to Last Nonzero Conc,给药至末次可测浓度一阶矩曲线下面积,计算 MRT 的中间参数，单位 h^2*ng/mL 等。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUMCIFO,AUMC Infinity Obs,实测外推至无穷远一阶矩曲线下面积,"用于计算 MRTinf,obs。",未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CMAX,Max Conc,达峰浓度（最大实测浓度）,IG 3.4 规范示例常用值，核心峰暴露终点。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CMAXD,Max Conc Norm by Dose,剂量归一化达峰浓度,单位须选 (PKUDMG) 或 (PKUDUG)。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CMIN,Min Conc,最低实测浓度,常用于稳态给药间隔内谷暴露评估。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CTROUGH,Conc Trough,谷浓度,下一剂给药前（间隔末尾）浓度。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CAVG,Average Concentration,稳态平均浓度,等于 AUCTAU / tau。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CLST,Last Nonzero Conc,末次可测浓度,C85655；用于外推 AUCIFO 的实测末点浓度（勿写 CLAST）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,TMAX,Time of CMAX Observation,达峰时间,IG 3.4 规范示例常用值；并列最大值按 SAP 取首/末点。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,TLST,Time of Last Nonzero Conc,末次可测浓度时间,C85822；与 CLST 对应（勿写 TLAST）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,TLAG,Time Until First Nonzero Conc,滞后时间,口服吸收首次测得非零浓度前的时间点。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,LAMZ,Lambda z,末端消除速率常数,单位常为 /h。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,LAMZHL,Half-Life Lambda z,末端消除半衰期（t1/2）,ln(2)/Lambda z，IG 3.4 示例常用值。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,LAMZNPT,Number of Points for Lambda z,末端消除相回归点数,无量纲整数计数（至少通常 ≥3 点）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CLO,Total CL Obs,表观/实际总清除率（实测）,若同时用血浆+尿计算，PPSPEC 必须留空！,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,CLFO,Total CL Obs by F,血管外给药表观清除率 CL/F（实测）,口服等非静脉给药常用，IG Ex3 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,VZO,Vz Obs,末端相分布容积（实测）,静脉给药常用，IG Ex1 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,VZFO,Vz Obs by F,血管外给药表观分布容积 Vz/F（实测）,口服等非静脉给药常用，IG Ex3 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,VSSO,Vol Dist Steady State Obs,稳态分布容积 Vss（实测）,静脉给药稳态特征参数。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,MRTEVLST,MRT Extravasc to Last Nonzero Conc,血管外给药至末次可测点平均滞留时间,注：旧资料偶见 MRTLAST，正式 NCI EVS 区分血管外 MRTEVLST 、静脉推注 MRTIBLST 和静脉输注 MRTICLST。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,MRTIBLST,MRT IV Bolus to Last Nonzero Conc,静脉推注至末次可测点平均滞留时间,C121137；静滴用 MRTICLST（C181519），血管外用 MRTEVLST。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,RAAUC,Ratio AUC,AUC 比值 / 蓄积比,IG Ex2 Row 4-5 使用；PPANMETH 后协调描述分子/分母（如代谢物/原型），常无量纲。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,RACMAX,Ratio CMAX,Cmax 比值 / 蓄积比,多剂量稳态 vs 首次 Cmax 蓄积比，常无量纲。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PC.PCORRESU / PC.PCSTRESU / PP.PP*RESU,ng/mL,Nanogram per Milliliter,纳克/毫升,C67306；小分子血浆/尿液最常用（PKUNIT 中 ug/L 仅作同义词，注意与 UNIT 相反！）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PC.PCORRESU / PC.PCSTRESU / PP.PP*RESU,pg/mL,Picogram per Milliliter,皮克/毫升,超低浓度小分子/多肽常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PC.PCORRESU / PC.PCSTRESU / PP.PP*RESU,ug/mL,Microgram per Milliliter,微克/毫升,C64572；大分子抗体药常用（PKUNIT 中 mg/L 仅作同义词）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PC.PCORRESU / PC.PCSTRESU / PP.PP*RESU,mL,Milliliter,毫升,尿液体积（PCTESTCD=VOLUME）或小容积分布容积。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,h*ng/mL,Hour Times Nanogram per Milliliter,小时·纳克/毫升,C85624；AUC 常用（PKUNIT 中 h*ug/L 仅作同义词）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,h*ug/mL,Hour Times Microgram per Milliliter,小时·微克/毫升,C85615；大分子抗体 AUC 常用（PKUNIT 中 h*mg/L 仅作同义词）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,day*ug/mL,Day Times Microgram per Milliliter,天·微克/毫升,长半衰期生物药 AUC 常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,h,Hour,小时,TMAX、TLST、LAMZHL、MRT 常用（小写 h！勿用 H）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,min,Minute,分钟,极速吸收/消除药物时间参数。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,day,Day,天,单抗长半衰期常用时间单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,L,Liter,升,分布容积 VZO/VZFO/VSSO 常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,L/h,Liter per Hour,升/小时,清除率 CL/CLO/CLFO 常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,mL/min,Milliliter per Minute,毫升/分钟,肾清除率等常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,L/day,Liter per Day,升/天,大分子单抗清除率常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,/h,Per Hour,每小时（/h）,C66966；消除速率常数 LAMZ 常用（勿写 1/h）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C85494,PKUNIT,Yes,PP.PPORRESU / PP.PPSTRESU,%,Percent,百分比,AUCPEO/AUCPEP/AUCPBEO 等常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C128685,PKUDMG,Yes,PP.PPORRESU / PP.PPSTRESU,h*ng/mL/mg,Hour Times Nanogram per Milliliter per Milligram,按剂量(mg)归一化 AUC 单位示例,PP Assumption 3b：按 mg 剂量归一化必用 C128685（具体表达请核实项目锁定 CT 版本）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C128685,PKUDMG,Yes,PP.PPORRESU / PP.PPSTRESU,ng/mL/mg,Nanogram per Milliliter per Milligram,按剂量(mg)归一化 Cmax 单位示例,PP Assumption 3b：按 mg 剂量归一化 CMAXD 等。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C128686,PKUDUG,Yes,PP.PPORRESU / PP.PPSTRESU,day*ng/mL/ug,Day Times Nanogram per Milliliter per Microgram,按剂量(ug)归一化 AUC 单位示例,C112247；亦见 h*ng/mL/(ug/kg/day)（C105467），勿写非官方 h*ng/mL/ug。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C128684,PKUWG,Yes,PP.PPORRESU / PP.PPSTRESU,(L/h)/g,Liter per Hour per Gram,按体重(g)归一化清除率示例,C85658；注意官方带括号 (L/h)/g！,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C128683,PKUWKG,Yes,PP.PPORRESU / PP.PPSTRESU,(L/h)/kg,Liter per Hour per Kilogram,按体重(kg)归一化清除率示例,C73756；注意官方带括号 (L/h)/kg！,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C128683,PKUWKG,Yes,PP.PPORRESU / PP.PPSTRESU,L/kg,Liter per Kilogram,按体重(kg)归一化分布容积示例,PP Assumption 3c：按 kg 体重归一化 Vz/Vss。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C172330,PKANMET,Yes,PP.PPANMETH,LINEAR TRAPEZOIDAL METHOD,Linear Trapezoidal Method,线性梯形法,正式提交值含 METHOD 后缀（勿简写为 LINEAR TRAPEZOIDAL）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C172330,PKANMET,Yes,PP.PPANMETH,LIN-LOG TRAPEZOIDAL METHOD,Linear-Logarithmic Trapezoidal Method,线性-对数梯形法,IG 3.4 PP 规范与 Example 2 使用；升段线性、降段对数。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C172330,PKANMET,Yes,PP.PPANMETH,LINEAR UP LOG DOWN METHOD,Linear Up Log Down Method,上行线性下行对数法,Phoenix WinNonlin 常用梯形积分规则。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C172330,PKANMET,Yes,PP.PPANMETH,LINEAR TRAPEZOIDAL - LOG INTERPOLATION METHOD,Linear Trapezoidal - Log Interpolation Method,线性梯形-对数插值法,NCI EVS C172330 官方正式提交值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,PLASMA,Plasma,血浆,PK 研究最常用样本类型。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,SERUM,Serum,血清,生物药/单抗 PK 最常用样本类型。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,BLOOD,Blood,全血/血液,C12434；如他克莫司等红细胞高分布药物（Whole Blood 仅同义词）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,URINE,Urine,尿液,尿排泄研究；常配区间 PCENDTC 与 PCEVLINT。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,TISSUE,Tissue,组织,组织分布/活检浓度。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78734,SPECTYPE,Yes,PC.PCSPEC / PP.PPSPEC,CEREBROSPINAL FLUID,Cerebrospinal Fluid,脑脊液,C12692；中枢神经系统药物常用（勿填同义词 CSF）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+C78733,SPECCOND,Yes,PC.PCSPCCND,HEMOLYZED,Hemolyzed,溶血,IG 3.4 PC 规范示例；可能影响测定准确度。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78733,SPECCOND,Yes,PC.PCSPCCND,ICTERIC,Icteric,黄疸,IG 3.4 PC 规范示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78733,SPECCOND,Yes,PC.PCSPCCND,LIPEMIC,Lipemic,脂血,IG 3.4 PC 规范示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C78733,SPECCOND,Yes,PC.PCSPCCND,CLOTTED,Clotted,凝血,常见异常样本状态。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,PC.PCMETHOD,LC/MS/MS,Liquid Chromatography Tandem Mass Spectrometry,液相色谱-串联质谱,小分子生物分析金标准。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,PC.PCMETHOD,HPLC/MS,High Performance Liquid Chromatography/Mass Spectrometry,高效液相色谱-质谱,IG 3.4 PC 规范示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,PC.PCMETHOD,ELISA,Enzyme-Linked Immunosorbent Assay,酶联免疫吸附测定,大分子生物药 PK 常用（IG 3.4 示例）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+C85492,METHOD,Yes,PC.PCMETHOD,ELECTROCHEMILUMINESCENCE IMMUNOASSAY,Electrochemiluminescence Immunoassay,电化学发光免疫分析,C111194；MSD 平台大分子 PK 常用（勿简写 ECLIA）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对

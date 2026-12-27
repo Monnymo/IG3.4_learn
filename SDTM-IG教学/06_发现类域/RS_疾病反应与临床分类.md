@@ -160,7 +160,7 @@ updated: 2026-12-20
 | `RSENTPT` | End Reference Time Point | Char | | Timing | Perm | 终点参照点（如 `SCREEN`） |
 
 > [!tip] `RSCAT` vs `RSMETHOD` 区分口诀
-> **`RSCAT`** 回答“**依据哪套标准/工具判定的？**”（`RECIST 1.1`、`iRECIST`、`LUGANO`、`ECOG`、`CHILD-PUGH CLASSIFICATION`）；**`RSMETHOD`**（v3.4 新增，`C158113`/`QRSMTHOD`）回答“**用什么检查/评估方法得到本次结果的？**”（如可扩展填入 `CT SCAN`、`MRI` 或量表技术 `VISUAL ANALOG SCALE (100 MM)`）。切忌把 `RECIST 1.1` 写进 `RSMETHOD`！
+> **`RSCAT`** 回答“**依据哪套标准/工具判定的？**”（`RECIST 1.1`、`iRECIST`、`LUGANO`、`ECOG`、`CHILD-PUGH CLASSIFICATION`）；**`RSMETHOD`**（v3.4 新增，`C158113`/`QRSMTHOD`）回答“**用什么检查/评估方法得到本次结果的？**”（如可扩展填入 `CT SCAN`、`MRI` 或量表技术 `VISUAL ANALOG SCALE (100 MM)`）。切忌把 `RECIST 1.1` 写进 `RSMETHOD`！ `CT SCAN`、`MRI` 在 METHOD 中有预置值，在 2026-09-25 的 QRSMTHOD 中未预置。若用于绑定后者的 `RSMETHOD`，按锁定版本核查并在 Define-XML 标明扩展项（`ExtendedValue="Yes"`）。
 
 ---
 
@@ -215,23 +215,31 @@ updated: 2026-12-20
 | ABC-001-001 | 1 | | TRGRESP | Target Response | RECIST 1.1 | CT SCAN | PR | PR | | INVESTIGATOR | | | 40 | WEEK 6 | 2024-04-12 | 43 |
 | ABC-001-001 | 2 | | NTRGRESP | Non-target Response | RECIST 1.1 | MRI | CR | CR | | INVESTIGATOR | | | 40 | WEEK 6 | 2024-04-12 | 43 |
 | ABC-001-001 | 3 | A2 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PR | PR | | INVESTIGATOR | | | 40 | WEEK 6 | 2024-04-12 | 43 |
-| ABC-001-001 | 4 | A2 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PR | PR | ACE IMAGING | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y | 40 | WEEK 6 | 2024-04-12 | 43 |
+| ABC-001-001 | 4 | A2_BICR | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PR | PR | ACE IMAGING | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y | 40 | WEEK 6 | 2024-04-12 | 43 |
 | ABC-001-001 | 5 | | NEWLPROG | New Lesion Progression | RECIST 1.1 | CT SCAN | UNEQUIVOCAL | UNEQUIVOCAL | | INVESTIGATOR | | | 60 | WEEK 12 | 2024-05-24 | 85 |
 | ABC-001-001 | 6 | A3 | OVRLRESP | Overall Response | RECIST 1.1 | CT SCAN | PD | PD | | INVESTIGATOR | | | 60 | WEEK 12 | 2024-05-24 | 85 |
 
 ### 6.2 SAS 核心映射代码骨架（兼顾两个用例与 `SYMPTDTR` 特例）
+
+> **实跑核查**　先编译 [[06_日期时间与ISO8601]] §13.2 的 `%calc_sdtm_dy`。输入按研究和受试者合入 DM.RFSTDTC。
 
 ```sas
 /* 目的：合并肿瘤疗效与临床分类并执行关键边界控制 */
 data work.rs_onco;
     length STUDYID $20 DOMAIN $2 USUBJID $40 RSLNKGRP $40 RSTESTCD $8 RSTEST $40
            RSCAT $60 RSMETHOD $40 RSORRES RSSTRESC $200 RSNAM $100
-           RSEVAL RSEVALID $40 RSACPTFL $1 VISIT $40 RSDTC $20;
+           RSEVAL RSEVALID $40 RSACPTFL $1 VISIT $40 RSDTC $40 RSSTAT $8 RSORRESU RSSTRESU $40;
     set raw_rs_onco;
-    STUDYID = "ABC-001";
+    %calc_sdtm_dy(dtc=rsdtc,outdy=rsdy)
+    drop rfstdtc; /* source 为原始评估来源，INV 表示研究者 */
+    /* 输入表须含 STUDYID，保留源研究编号。 */
     DOMAIN  = "RS";
     /* 1. 症状性恶化特例：保留症状文本，标准结果置 PD */
-    if upcase(rstestcd) = "SYMPTDTR" then do;
+    if upcase(strip(rsstat))='NOT DONE' then do;
+        if cmiss(rsorres,rsstresc,rsstresn)<3 then put 'WARNING: 未做与结果冲突。' usubjid= rstestcd=;
+        call missing(rsorres,rsorresu,rsstresc,rsstresn,rsstresu);
+    end;
+    else if upcase(rstestcd) = "SYMPTDTR" and not missing(rsorres) then do;
         rscat    = "PROTOCOL DEFINED RESPONSE CRITERIA";
         rsstresc = "PD";
     end;
@@ -249,7 +257,7 @@ run;
 
 ## 7. 跨表勾稽与三域联动
 
-- **与 [[TR_肿瘤结果]]**：`TR.TRLNKGRP` = `RS.RSLNKGRP`（`RELREC` 数据集级链接）；`RS.RSMETHOD` 若填写影像方法，须与支撑它的 `TR.TRMETHOD` 一致。
+- **与 [[TR_肿瘤结果]]**：`TR.TRLNKGRP` = `RS.RSLNKGRP`（`RELREC` 数据集级链接，上例研究者评估组 `A2` 仅对应研究者 `RSSEQ=3` 的 1 条应答，独立评审组应使用独立的 `TR` 测量来源与组号如 `A2_BICR`，切勿把两者的评估共用同一组号直连出 `3×2=6` 对）；`RS.RSMETHOD` 若填写影像方法，须与支撑它的 `TR.TRMETHOD` 一致。
 - **与 [[TU_肿瘤识别]]**：通过 `TR` 间接串联；`TU` 的 `TULNKID` 不直接出现于 `RS.OVRLRESP`。
 - **与 [[CM_合并用药]] / [[PR_操作与程序]]**：既往/后续抗肿瘤治疗疗效通过 `RSLNKGRP` ↔ `CMLNKGRP`/`PRLNKGRP` 链接并登记 `RELREC`。
 - **与 [[LB_实验室检查]]**：多发性骨髓瘤（M 蛋白）、CLL 等需综合实验室值判定应答，以及 Child-Pugh 引用胆红素/白蛋白时，源值留在 LB，用 `RELREC` 链接。

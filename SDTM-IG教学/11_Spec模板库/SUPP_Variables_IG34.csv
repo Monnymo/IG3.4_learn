@@ -7,5 +7,5 @@
 6,SUPP--,QNAM,Qualifier Variable Name,Char,8,*,Topic,Req,Assigned,Standard,补充限定词短名（转置回父域时作列名）。硬约束：<=8 字符、字母开头、仅含字母/数字/下划线、不得与父域变量重名。v3.4 全局规范：除 DM 等少数例外外，建议以 2 字符域缩写开头；标准代码见 Appendix C1。
 7,SUPP--,QLABEL,Qualifier Variable Label,Char,40,,Synonym Qualifier,Req,Assigned,Standard,QNAM 对应的变量标签，<=40 字符。注意（Section 4.5.3.2）：>200 字符超长文本拆分时 QLABEL 不加数字后缀；多值分别存放时 QNAM 与 QLABEL 都必须唯一区分。
 8,SUPP--,QVAL,Data Value,Char,200,,Result Qualifier,Req,CRF / Derived / Assigned / eDT,Standard,补充限定词的实际值，始终存字符型且严禁为空（null）。提交前必须删除 QVAL 为空的记录。超 200 字符按 Section 4.5.3.2 拆分。
-9,SUPP--,QORIG,Origin,Char,20,,Record Qualifier,Req,Assigned,Standard,QVAL 的数据来源（见 Section 4.1.8 Origin Metadata），常见 CRF、eDT、Derived、Assigned。
+9,SUPP--,QORIG,Origin,Char,20,,Record Qualifier,Req,Assigned,Standard,QVAL 的数据来源。按 CDISC Known Issue，与 Define-XML v2.1 配合时应对齐 Origin Type（Collected / Derived / Assigned / Protocol），旧示例中的 CRF、eDT 采集内容应解释为 Collected（或保留作历史采集渠道说明）。
 10,SUPP--,QEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Exp,Assigned,Standard,评价者角色（C78735，如 ADJUDICATION COMMITTEE、SPONSOR、STATISTICIAN）。仅用于主观判定值；客观收集或算法推导值原则上留空。

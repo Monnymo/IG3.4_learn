@@ -1,0 +1,124 @@
+﻿源文件,源行,规则号,原文前135字符,复核说明
+AE_不良事件.md,401,SD0059,| `SD0002` / `SD0059`（Req 缺失） | `AETERM` 或 `AEDECOD` 缺失 | **真错，必改**。补齐原文与编码。 |,按目标引擎核实，命中不等于错用
+AE_不良事件.md,402,CT2001,| `CT2001` / `CT2002`（CT 不合法） | `AESEV`/`AEOUT`/`AEACN` 拼写错误或自造值 | **真错，必改**。核对 [[CT_事件类_AE与DS受控术语]]；仅可扩展表 `DEACNDEV` 允许合理扩展并在 Define 标,按目标引擎核实，命中不等于错用
+AE_不良事件.md,402,CT2002,| `CT2001` / `CT2002`（CT 不合法） | `AESEV`/`AEOUT`/`AEACN` 拼写错误或自造值 | **真错，必改**。核对 [[CT_事件类_AE与DS受控术语]]；仅可扩展表 `DEACNDEV` 允许合理扩展并在 Define 标,按目标引擎核实，命中不等于错用
+AE_不良事件.md,406,DD0001,| `SD0063` / `DD0001`（变量顺序/Label 不一致） | `SPDEVID` 等列顺序或 Label 与 IG 3.4 不符 | **真错，必改**。对照本文第 3.2 节修正。 |,按目标引擎核实，命中不等于错用
+AG_操作剂.md,416,SD0059,| `SD0059` / `CT2001`（`AGDOSU`/`AGROUTE`/`AGDOSFRM` 非 CT） | 自由文本未映射标准术语（如 `INHALATION`） | **真错，必改**；确属 Extensible 码表新增单位（如特殊生物测定单位），确认后,按目标引擎核实，命中不等于错用
+AG_操作剂.md,416,CT2001,| `SD0059` / `CT2001`（`AGDOSU`/`AGROUTE`/`AGDOSFRM` 非 CT） | 自由文本未映射标准术语（如 `INHALATION`） | **真错，必改**；确属 Extensible 码表新增单位（如特殊生物测定单位），确认后,按目标引擎核实，命中不等于错用
+AG_操作剂.md,417,SD1079,"| `SD1115` / `SD1079`（`AGSTAT=""NOT DONE""` 逻辑冲突） | 同时填了 `AGOCCUR` 或缺 `AGREASND` | **真错，必改**。未答时 `AGOCCUR` 必须为空且补 `AGREASND`。 |",按目标引擎核实，命中不等于错用
+AG_操作剂.md,418,DD0001,| `SD0063` / `DD0001`（变量 Role 与规范库不一致） | v3.3 沿用 `AGDOSFRQ` 为 `Variable Qualifier` | **真错，必改**。v3.4 中 `AGDOSFRQ` Role 必须为 **`Record Qua,按目标引擎核实，命中不等于错用
+AG_操作剂.md,420,SD0083,| `SD0083`（`USUBJID` 在 DM 找不到） | 孤儿受试者 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+BE_生物样本事件.md,400,SD0083,| `SD0083`（`USUBJID` 不在 DM 中） | `BE` 含未纳入 `DM` 的受试者或内部质控空白对照样 | **真错，必改**（剔除无受试者归属的空白质控样或补齐 `DM`）。 |,按目标引擎核实，命中不等于错用
+BE_生物样本事件.md,401,CT2001,| `CT2001` / `CT2002`（`BEDECOD`/`BELOC` 不在 CT） | 使用了旧版 PGx 术语、自造动词或拼写未对齐 `C124297`/`C74456` | 对齐当期 CT；若属可扩展表新增术语须在 Define-XML 中标明 `Exte,按目标引擎核实，命中不等于错用
+BE_生物样本事件.md,401,CT2002,| `CT2001` / `CT2002`（`BEDECOD`/`BELOC` 不在 CT） | 使用了旧版 PGx 术语、自造动词或拼写未对齐 `C124297`/`C74456` | 对齐当期 CT；若属可扩展表新增术语须在 Define-XML 中标明 `Exte,按目标引擎核实，命中不等于错用
+BS_生物样本发现.md,347,CT2001,| `CT2001` / `CT2002`（`BSSPEC` 不在 codelist 中） | 混合使用了 `SPECTYPE (C78734)` 与 `GENSMP (C111114)`（如 `rRNA`/`DNA` 与 `PLASMA`） | 核对项目锁定 CT 与,按目标引擎核实，命中不等于错用
+BS_生物样本发现.md,347,CT2002,| `CT2001` / `CT2002`（`BSSPEC` 不在 codelist 中） | 混合使用了 `SPECTYPE (C78734)` 与 `GENSMP (C111114)`（如 `rRNA`/`DNA` 与 `PLASMA`） | 核对项目锁定 CT 与,按目标引擎核实，命中不等于错用
+BS_生物样本发现.md,348,SD0083,| `SD0083`（`USUBJID` 不在 DM） | 样本来自未入 DM 的记录 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+BS_生物样本发现.md,349,DD0001,| `SD0063` / `DD0001`（`BSXFN`/`BSRUNID` 为非标列） | 照抄了 IG Example 1 中的 `BSXFN`/`BSRUNID` | 核对是否真正需要；若使用 `BSRUNID`，推荐移至 `SUPPBS`，或按 Define-,按目标引擎核实，命中不等于错用
+CE_临床事件.md,374,SD0083,| `SD0083`（`USUBJID` 不在 DM） | `CE` 含无 `DM` 记录受试者 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+CE_临床事件.md,375,CT2001,"| `CT2001` / `CT2002`（`CESEV` 不在 `(SEVRS)`） | 把 `GRADE 3` 等毒性分级误填入 `CESEV` | **真错，必改**：迁入 **`CETOXGR = ""3""`**，`CESEV` 留空或填 `MILD`/`MODE",按目标引擎核实，命中不等于错用
+CE_临床事件.md,375,CT2002,"| `CT2001` / `CT2002`（`CESEV` 不在 `(SEVRS)`） | 把 `GRADE 3` 等毒性分级误填入 `CESEV` | **真错，必改**：迁入 **`CETOXGR = ""3""`**，`CESEV` 留空或填 `MILD`/`MODE",按目标引擎核实，命中不等于错用
+CM_合并用药.md,447,SD0059,| `SD0059` / `CT2001`（`CMDOSU`/`CMDOSFRM`/`CMDOSFRQ`/`CMROUTE` 非 CT） | 自由文本未标准化 | **真错，必改**；确属 Extensible 码表合理扩展时在 Define-XML 声明。 |,按目标引擎核实，命中不等于错用
+CM_合并用药.md,447,CT2001,| `SD0059` / `CT2001`（`CMDOSU`/`CMDOSFRM`/`CMDOSFRQ`/`CMROUTE` 非 CT） | 自由文本未标准化 | **真错，必改**；确属 Extensible 码表合理扩展时在 Define-XML 声明。 |,按目标引擎核实，命中不等于错用
+CM_合并用药.md,449,DD0001,| `SD0063` / `DD0001`（变量 Role 与规范库不一致） | v3.3 沿用 `CMDOSFRQ`/`CMDOSRGM` 为 `Variable Qualifier` | **真错，必改**。v3.4 均改为 **`Record Qualifier`,按目标引擎核实，命中不等于错用
+CM_合并用药.md,451,SD0083,| `SD0083`（`USUBJID` 不在 DM） | 孤儿受试者 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+CO_评论.md,373,SD0083,| `SD0083`（`USUBJID` 不在 `DM` 中） | 包含未入 DM 的受试者评论 | **真错，必改**。补齐 DM 或检查筛选过滤。 |,按目标引擎核实，命中不等于错用
+CO_评论.md,376,DD0001,"| `SD0063` / `DD0001`（变量顺序或 Label 不符） | `RDOMAIN` 位置错误，或 `COVAL1..n` Label 未固定为 `""Comment""` | **真错，必改**。对照本文第 2.2 与 3.2 节逐字修正。 |",按目标引擎核实，命中不等于错用
+CO_评论.md,378,CT2001,| `CT2001` / `CT2003`（`COEVAL` / `COEVALID` 不在 CT 中） | 使用了旧版或自造评价者名称（如 `PI` 而非 `INVESTIGATOR`） | 若为拼写/简称：**真错，改为标准 Submission Value**；若,按目标引擎核实，命中不等于错用
+CP_细胞表型发现.md,465,CT2001,| `CT2001` / `CT2002`（`CPTESTCD`/`CPTEST`/`CPCAT`/`CELSTATE`/`UNIT` 不在 CT） | 自造短名、单位不在 `UNIT (C71620)` | 核对 C181171–C181175 与 C71620；若为,按目标引擎核实，命中不等于错用
+CP_细胞表型发现.md,465,CT2002,| `CT2001` / `CT2002`（`CPTESTCD`/`CPTEST`/`CPCAT`/`CELSTATE`/`UNIT` 不在 CT） | 自造短名、单位不在 `UNIT (C71620)` | 核对 C181171–C181175 与 C71620；若为,按目标引擎核实，命中不等于错用
+CP_细胞表型发现.md,467,DD0001,| `SD0063` / `DD0001`（`CPREPNUM` 未列入 CP 规范表） | 参照 Example 4/8 引入了 `CPREPNUM` | **合法扩展（SDTM v2.0 通用 Findings 变量）**；在 Define-XML 正常定义并 cS,按目标引擎核实，命中不等于错用
+CP_细胞表型发现.md,468,SD0083,| `SD0083` / `SD0070`（`USUBJID` 不在 DM / `CPDY=0`） | 关联失配或研究日公式错误 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+CV_心血管系统发现.md,326,SD0083,| `SD0003` / `SD0083`（主键重复 / 孤儿受试者） | ① 同一 `USUBJID+VISITNUM+CVTESTCD` 下有多个 `CVLOC` 却未填 `CVLOC` 或误判重复；② 漏交筛败者 `DM` | ① 补全 `CVLOC`/`CVLA,按目标引擎核实，命中不等于错用
+CV_心血管系统发现.md,327,CT2001,| `CT2001` / `CT2002`（`CVTESTCD`/`CVTEST` 不在 CT） | 自造 `EF`、`VALVE` 或擅自增删句点（如 `Cross-sec Diameter` vs `Cross-sec. Diameter`） | 逐字对齐 `(CV,按目标引擎核实，命中不等于错用
+CV_心血管系统发现.md,327,CT2002,| `CT2001` / `CT2002`（`CVTESTCD`/`CVTEST` 不在 CT） | 自造 `EF`、`VALVE` 或擅自增删句点（如 `Cross-sec Diameter` vs `Cross-sec. Diameter`） | 逐字对齐 `(CV,按目标引擎核实，命中不等于错用
+DM_人口学.md,206,CT2002,| | | | | | *(IG 占位词)* `MULTIPLE` | — | 多种族（多选） | ⚠️ **不在部分版本 `C74457` 中**，触发 P21 `CT2002`，属 IG 与 CT 已知冲突 |,按目标引擎核实，命中不等于错用
+DM_人口学.md,219,CT2002,> - **写 Spec 时务必核对项目锁定的 CT Excel**：若 `MULTIPLE` / `OTHER` 不在当期 `C74457` 里，切勿强行改代码去掉它们，应照 IG 3.4 填写 `MULTIPLE`/`OTHER`，并在 **cSDRG** 中说明 ,按目标引擎核实，命中不等于错用
+DM_人口学.md,632,CT2002,| `CT2002`（Value not found in non-extensible codelist） | `DM.RACE` 使用了 `OTHER` 或 `MULTIPLE` | **IG 与 CT 已知冲突（可解释 Warning）**。确认 `SUPPDM`,按目标引擎核实，命中不等于错用
+DM_人口学.md,633,SD0065,| `SD0065` / `SD0066`（`ARM`/`ARMCD` 不在 `TA` 中） | ① 拼写不一致；② 多阶段随机化截短代码 | ① 若属拼写问题：**真错，修复**。<br>② 若属 Assumption 4b 多阶段退出：**合法例外**，在 cSDR,按目标引擎核实，命中不等于错用
+DM_人口学.md,634,SD0083,| `SD0083`（`USUBJID` 在 DM 中找不到） | 子域包含未纳入 DM 的受试者 | **真错，必改**。补齐 DM 记录或核查过滤口径。 |,按目标引擎核实，命中不等于错用
+DM_人口学.md,635,SD1079,| `SD1079`（`RFSTDTC` 为空但有治疗数据） | `EX` 有给药记录却未正确关联 `RFSTDTC` | **真错，必改**。排查 `EX` 匹配及部分日期逻辑。 |,按目标引擎核实，命中不等于错用
+DM_人口学.md,636,SD1113,| `SD1113`（`RFXSTDTC`/`RFXENDTC` 与 `EX` 不一致） | `EXENDTC` 缺失未回退 `EXSTDTC`，或未过滤未给药记录 | **真错，必改**。对齐 `EX` 实际暴露极值。 |,按目标引擎核实，命中不等于错用
+DM_人口学.md,637,SD1226,| `SD1226` / `SD0059`（`AGE`/`AGEU` 不配对） | `AGE` 有值 `AGEU` 空，或 `AGE` 空 `AGEU` 有值 | **真错，必改**。严格保持两者同空或同非空。 |,按目标引擎核实，命中不等于错用
+DM_人口学.md,637,SD0059,| `SD1226` / `SD0059`（`AGE`/`AGEU` 不配对） | `AGE` 有值 `AGEU` 空，或 `AGE` 空 `AGEU` 有值 | **真错，必改**。严格保持两者同空或同非空。 |,按目标引擎核实，命中不等于错用
+DM_人口学.md,638,DD0001,| `SD0063` / `DD0001`（变量顺序或 Label 不一致） | 变量顺序（如 `COUNTRY` 位置）或英文 Label 与 IG/Define 不一致 | **真错，必改**。直接对照本文第 3.2 节逐字修正。 |,按目标引擎核实，命中不等于错用
+DS_处置.md,306,SD0059,| `SD0002` / `SD0059`（Req/Exp 缺失） | `DSTERM`/`DSDECOD` 或 `DSCAT`/`DSSTDTC`/`DSSTDY` 缺失 | **真错，必改**。注意筛败者 `RFSTDTC` 空导致 `DSSTDY` 空属合法，在 ,按目标引擎核实，命中不等于错用
+DS_处置.md,307,CT2001,| `CT2001` / `CT2002`（CT 不匹配） | `DSDECOD` 用了错误 codelist 或拼写过时 | **真错，必改**。核对 [[CT_事件类_AE与DS受控术语]] 与 `DS Codetable`。 |,按目标引擎核实，命中不等于错用
+DS_处置.md,307,CT2002,| `CT2001` / `CT2002`（CT 不匹配） | `DSDECOD` 用了错误 codelist 或拼写过时 | **真错，必改**。核对 [[CT_事件类_AE与DS受控术语]] 与 `DS Codetable`。 |,按目标引擎核实，命中不等于错用
+DS_处置.md,310,DD0001,| `SD0063` / `DD0001`（变量顺序/Core/Label 不一致） | `DSDY`/`DSSTDY` Core 仍沿用 v3.3 | **真错，必改**。对照本文第 3.2 节与 v3.4 Define 修正。 |,按目标引擎核实，命中不等于错用
+DV_方案偏离.md,338,DD0001,| `SD0063` / `DD0001`（变量 Label 不一致） | `DVENDY` Label 误用 v3.3 的 `Study Day of End of Observation` | **真错，必改**。逐字改为 `Study Day of End of ,按目标引擎核实，命中不等于错用
+DV_方案偏离.md,340,SD0083,| `SD0083`（`USUBJID` 不在 `DM` 中） | 包含未提交 `DM` 的受试者 | **真错，必改**。核查过滤条件与 `DM` 全集。 |,按目标引擎核实，命中不等于错用
+DV_方案偏离.md,344,CT2001,| `CT2001` / `CT2002`（`EPOCH` 不在码表） | `EPOCH` 拼写与 `C99079` 或 `TA.EPOCH` 不一致 | **真错，必改**。对齐 `TA.EPOCH`。 |,按目标引擎核实，命中不等于错用
+DV_方案偏离.md,344,CT2002,| `CT2001` / `CT2002`（`EPOCH` 不在码表） | `EPOCH` 拼写与 `C99079` 或 `TA.EPOCH` 不一致 | **真错，必改**。对齐 `TA.EPOCH`。 |,按目标引擎核实，命中不等于错用
+EC_按收集方式记录的暴露.md,340,CT2001,| `CT2001` / `CT2002`（`ECDOSFRQ`/`ECROUTE`/`ECDOSU` 非 CT 值） | `ECDOSFRQ` 填 `QW`/`Q2W`/`Q3W`/`Q4W`；`ECDOSU` 写 `MG`/`ml`/`mcg` | **真错，必改*,按目标引擎核实，命中不等于错用
+EC_按收集方式记录的暴露.md,340,CT2002,| `CT2001` / `CT2002`（`ECDOSFRQ`/`ECROUTE`/`ECDOSU` 非 CT 值） | `ECDOSFRQ` 填 `QW`/`Q2W`/`Q3W`/`Q4W`；`ECDOSU` 写 `MG`/`ml`/`mcg` | **真错，必改*,按目标引擎核实，命中不等于错用
+EG_心电图检查.md,295,CT2001,| `CT2001`/`CT2002`（`EGHRMEAN` 不在 CT） | 误写 `EGHRMEAN` | 改用官方 **`EGHRMN`**（`C71153`） |,按目标引擎核实，命中不等于错用
+EG_心电图检查.md,295,CT2002,| `CT2001`/`CT2002`（`EGHRMEAN` 不在 CT） | 误写 `EGHRMEAN` | 改用官方 **`EGHRMN`**（`C71153`） |,按目标引擎核实，命中不等于错用
+EG_心电图检查.md,296,CT2001,| `CT2001`（`LEAD 1`/`LEAD 2` 不在 `C90013`） | 照抄 IG Notes 举例用阿拉伯数字 | 改用罗马数字 **`LEAD I`、`LEAD II`** |,按目标引擎核实，命中不等于错用
+EG_心电图检查.md,297,CT2001,| `CT2001`（`12-LEAD STANDARD` 不在 `C71151`） | 多写了连字符 | 改为 **`12 LEAD STANDARD`** |,按目标引擎核实，命中不等于错用
+EG_心电图检查.md,298,DD0001,| `DD0001`（`EGBEATNO` Role 错） | 沿用 v3.3 写成 Variable Qualifier | v3.4 须改为 **`Identifier`** |,按目标引擎核实，命中不等于错用
+EX_暴露.md,292,SD1113,| `SD1113`（`DM.RFXSTDTC`/`RFXENDTC` 与 EX 不一致） | EX 漏过滤未给药记录、`EXENDTC` 空未回退 `EXSTDTC`、或部分日期比较出错 | **真错，必改**。按 `DM` 与 `EX` 统一口径重算。 |,按目标引擎核实，命中不等于错用
+EX_暴露.md,294,CT2001,| `CT2001` / `CT2002`（`EXDOSFRQ`/`EXROUTE`/`EXDOSFRM`/`EXDOSU` 不在 CT） | **高频踩雷**：`EXDOSFRQ` 填了 `QW`/`Q2W`/`Q3W`/`Q4W` 或同义词 `QS`（应为 `EVE,按目标引擎核实，命中不等于错用
+EX_暴露.md,294,CT2002,| `CT2001` / `CT2002`（`EXDOSFRQ`/`EXROUTE`/`EXDOSFRM`/`EXDOSU` 不在 CT） | **高频踩雷**：`EXDOSFRQ` 填了 `QW`/`Q2W`/`Q3W`/`Q4W` 或同义词 `QS`（应为 `EVE,按目标引擎核实，命中不等于错用
+FA_发现类About总论.md,350,SD0083,| `SD0083` / `FASEQ` 重复 | 拆分 `face.xpt`/`faae.xpt` 各自从 1 开始编号 | **真错，必改**。必须在 `USUBJID` 内跨所有拆分文件全局唯一编号。 |,按目标引擎核实，命中不等于错用
+FA_发现类About总论.md,355,CT2002,| `CT2002`（`FATESTCD` 不在通用 CT） | 使用了研究特定或治疗领域 CT 中尚未收录的短名 | **核查是否已在治疗领域 CT**；若属合法申办方扩展，需在 Define-XML 中标注并在 cSDRG 说明扩展依据。 |,按目标引擎核实，命中不等于错用
+GF_基因组学发现.md,427,CT2001,| `CT2001` / `CT2002`（`GFTESTCD`/`GFTSDTL`/`INHERTGF`/`SYMTYPGF`/`GENSMP`/`GFANMET`） | 自造短名、填错 `GFSPEC` 或 `GFINHERT` 少写 `VARIATION` | 核,按目标引擎核实，命中不等于错用
+GF_基因组学发现.md,427,CT2002,| `CT2001` / `CT2002`（`GFTESTCD`/`GFTSDTL`/`INHERTGF`/`SYMTYPGF`/`GENSMP`/`GFANMET`） | 自造短名、填错 `GFSPEC` 或 `GFINHERT` 少写 `VARIATION` | 核,按目标引擎核实，命中不等于错用
+GF_基因组学发现.md,430,SD0083,| `SD0083` / `SD0070`（`USUBJID` 不在 DM / `GFDY=0`） | 关联失配或研究日公式错误 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+HO_医疗接触.md,389,CT2001,| `CT2001` / `CT2002`（`HOENRTPT` 值违规） | 填了 `DURING/AFTER` 或拼写错误 | **真错，必改**。改为 `ONGOING` + `HOENTPT`。 |,按目标引擎核实，命中不等于错用
+HO_医疗接触.md,389,CT2002,| `CT2001` / `CT2002`（`HOENRTPT` 值违规） | 填了 `DURING/AFTER` 或拼写错误 | **真错，必改**。改为 `ONGOING` + `HOENTPT`。 |,按目标引擎核实，命中不等于错用
+IS_免疫原性样本评估.md,420,CT2001,| `CT2001` / `CT2002`（`ISTSTOPO` 非 `SCREEN`/`CONFIRM`/`QUANTIFY`） | `TSTOPOBJ` 是**非可扩展**封闭表 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+IS_免疫原性样本评估.md,420,CT2002,| `CT2001` / `CT2002`（`ISTSTOPO` 非 `SCREEN`/`CONFIRM`/`QUANTIFY`） | `TSTOPOBJ` 是**非可扩展**封闭表 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+IS_免疫原性样本评估.md,421,CT2001,| `CT2001`（`ISBDAGNT` 含自定义药物名） | ADA 药物名不在 `ISBDAGT (C181169)` 预置词中 | **合法扩展（Assumption 7a）**：在 Define-XML 作为 `ISBDAGT` 扩展值登记并在 cSDRG 声,按目标引擎核实，命中不等于错用
+LB_实验室检查.md,453,CT2001,"| `CT2001` / `CT2002`（`LBTESTCD`/`UNIT` 不在 CT） | 大小写不一致、自造缩写，或新检测项目暂无 CDISC CT | 可映射的必改；确属新检测/新单位时在 Define 标 `ExtendedValue=""Yes""`，并于 c",按目标引擎核实，命中不等于错用
+LB_实验室检查.md,453,CT2002,"| `CT2001` / `CT2002`（`LBTESTCD`/`UNIT` 不在 CT） | 大小写不一致、自造缩写，或新检测项目暂无 CDISC CT | 可映射的必改；确属新检测/新单位时在 Define 标 `ExtendedValue=""Yes""`，并于 c",按目标引擎核实，命中不等于错用
+MB_微生物学样本.md,418,CT2001,| `CT2001` / `CT2002`（术语不在代码表） | `MBORRES` 非目标鉴定菌名不在 `C85491`，或 `(MBFTSDTL)` 拼写偏差 | 优先映射到 `C85491` / `(MBFTSDTL)`；若为可扩展词表新增合理微生物名，核查 CT,按目标引擎核实，命中不等于错用
+MB_微生物学样本.md,418,CT2002,| `CT2001` / `CT2002`（术语不在代码表） | `MBORRES` 非目标鉴定菌名不在 `C85491`，或 `(MBFTSDTL)` 拼写偏差 | 优先映射到 `C85491` / `(MBFTSDTL)`；若为可扩展词表新增合理微生物名，核查 CT,按目标引擎核实，命中不等于错用
+MB_微生物学样本.md,420,SD0083,| `SD0083` / `RELREC` 悬空引用 | `MBLNKID`/`MBREFID` 在目标域找不到 | 核查 `MB`/`MS`/`BE`/`RELREC` 键一致性 |,按目标引擎核实，命中不等于错用
+MH_病史.md,404,CT2001,| `CT2001` / `CT2002`（`MHENRF`/`MHENRTPT` 违规） | 混用 `ONGOING` 与 `DURING/AFTER` | **真错，必改**。严格对照第 6 节区间 vs 时间点规则。 |,按目标引擎核实，命中不等于错用
+MH_病史.md,404,CT2002,| `CT2001` / `CT2002`（`MHENRF`/`MHENRTPT` 违规） | 混用 `ONGOING` 与 `DURING/AFTER` | **真错，必改**。严格对照第 6 节区间 vs 时间点规则。 |,按目标引擎核实，命中不等于错用
+MH_病史.md,406,SD0083,| `SD0083`（`USUBJID` 不在 `DM` 中） | 孤儿受试者 | **真错，必改**。补齐 `DM` 或修正过滤条件。 |,按目标引擎核实，命中不等于错用
+MK_肌肉骨骼系统发现.md,339,CT2001,| `CT2001` / `CT2002`（`MKTESTCD` 不在 `(MUSCTSCD)`） | 自造 `TENDER`/`SWELLING`/`JSN` 或误搜不存在的 `(MKTESTCD)` | 使用 `(MUSCTSCD)` 标准代码：`TNDRIND`/,按目标引擎核实，命中不等于错用
+MK_肌肉骨骼系统发现.md,339,CT2002,| `CT2001` / `CT2002`（`MKTESTCD` 不在 `(MUSCTSCD)`） | 自造 `TENDER`/`SWELLING`/`JSN` 或误搜不存在的 `(MKTESTCD)` | 使用 `(MUSCTSCD)` 标准代码：`TNDRIND`/,按目标引擎核实，命中不等于错用
+ML_餐食.md,389,SD0059,| `SD0059` / `CT2001`（`MLDOSU`/`MLDOSFRM` 非 CT） | 自由文本未映射标准术语 | **真错，必改**；确需扩展（`Extensible=Yes`）须在 Define-XML 声明。 |,按目标引擎核实，命中不等于错用
+ML_餐食.md,389,CT2001,| `SD0059` / `CT2001`（`MLDOSU`/`MLDOSFRM` 非 CT） | 自由文本未映射标准术语 | **真错，必改**；确需扩展（`Extensible=Yes`）须在 Define-XML 声明。 |,按目标引擎核实，命中不等于错用
+ML_餐食.md,390,SD1079,"| `SD1079` / `SD1115`（`MLSTAT=""NOT DONE""` 逻辑冲突） | 同时填 `MLOCCUR` 或缺 `MLREASND` | **真错，必改**。未答时 `MLOCCUR` 必空并补 `MLREASND`。 |",按目标引擎核实，命中不等于错用
+ML_餐食.md,392,DD0001,| `SD0063` / `DD0001`（借用 `MLDOSFRQ`/`MLDOSRGM` Role 不符） | Role 误标为 `Variable Qualifier` | **真错，必改**。按 Appendix E 6.1 标为 **`Record Quali,按目标引擎核实，命中不等于错用
+ML_餐食.md,393,SD0083,| `SD0083`（`USUBJID` 不在 DM） | 孤儿受试者 | **真错，必改**。 |,按目标引擎核实，命中不等于错用
+MS_微生物药敏.md,388,CT2001,| `CT2001` / `CT2002` | `MICROSUS` 结果未标准化为全拼（如留 `S`/`R`） | 标准化为 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT` |,按目标引擎核实，命中不等于错用
+MS_微生物药敏.md,388,CT2002,| `CT2001` / `CT2002` | `MICROSUS` 结果未标准化为全拼（如留 `S`/`R`） | 标准化为 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT` |,按目标引擎核实，命中不等于错用
+OE_眼科检查.md,424,CT2001,| `CT2001` / `CT2002`（`FOCID` 非法值） | `FOCID` 填了 `RIGHT`、`LEFT`、`RE`、`LE`、`BOTH` | `(OEFOCUS)` 为**封闭码表**，仅允许 `OD`/`OS`/`OU`。 |,按目标引擎核实，命中不等于错用
+OE_眼科检查.md,424,CT2002,| `CT2001` / `CT2002`（`FOCID` 非法值） | `FOCID` 填了 `RIGHT`、`LEFT`、`RE`、`LE`、`BOTH` | `(OEFOCUS)` 为**封闭码表**，仅允许 `OD`/`OS`/`OU`。 |,按目标引擎核实，命中不等于错用
+PC_药代动力学浓度.md,364,SD0083,| `SD0083`（主键重复） | 同一受试者同访视同 `PCTPTNUM` 存在血浆与尿液两条记录 | Primary Keys 未含 `PCSPEC` 属 IG 定义限制，确认业务键 `...+PCSPEC` 唯一并在 cSDRG 说明 |,按目标引擎核实，命中不等于错用
+PC_药代动力学浓度.md,365,CT2002,| `CT2002`（非 CT 值） | `PCORRESU`/`PCSTRESU`/`PCSPEC` 大小写或拼写不在锁定的 NCI CT 中 | 核对 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_,按目标引擎核实，命中不等于错用
+PC_药代动力学浓度.md,410,SD0083,> **答案**：同一 `STUDYID + USUBJID + PCTESTCD + PCSPEC` 下 `PCTPTNUM` 会冲突，且如果同一访视合并采集会直接触发主键重复（`SD0083`）；下游 `PP` 也无法区分这两条独立的药时曲线。,按目标引擎核实，命中不等于错用
+PE_体格检查.md,219,DD0001,| `DD0001`（`PELAT` Role 写成 `Result Qualifier`） | 误照抄 VS 的 Role | PE 中 `PELAT` Role 为 **`Variable Qualifier`** |,按目标引擎核实，命中不等于错用
+PP_药代动力学参数.md,319,SD0083,| `SD0083`（主键重复） | 同一曲线下多条 `AUCINT`（不同 `PPSTINT`/`PPENINT`）或不同 `PPSCAT` | Primary Keys 未含区间变量属 IG 定义限制，在 cSDRG 说明完整自然键含 `PPSTINT`/`PPEN,按目标引擎核实，命中不等于错用
+PP_药代动力学参数.md,321,CT2002,| `CT2002`（`PKPARMCD`/`PKUNIT`/`PKANMET` 不匹配） | 使用旧版 `MRTLAST`、大写 `H` 或缺 `METHOD` 后缀 | 对照 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_P,按目标引擎核实，命中不等于错用
+PR_操作与程序.md,382,CT2001,| `CT2001` / `SD0059`（`PRDECOD` 不在 `(PROCEDUR)` 中） | 改用外部词典但未在 Define 正确挂接 `ExternalCodeList` | 若用 `(PROCEDUR)` 拼错：**真错，必改**。若用外部词典：在 D,按目标引擎核实，命中不等于错用
+PR_操作与程序.md,382,SD0059,| `CT2001` / `SD0059`（`PRDECOD` 不在 `(PROCEDUR)` 中） | 改用外部词典但未在 Define 正确挂接 `ExternalCodeList` | 若用 `(PROCEDUR)` 拼错：**真错，必改**。若用外部词典：在 D,按目标引擎核实，命中不等于错用
+PR_操作与程序.md,383,DD0001,| `SD0063` / `DD0001`（`PRDOSFRQ`/`PRDOSRGM` Role 不符） | 误标 `Variable Qualifier` | **真错，必改**。v3.4 为 **`Record Qualifier`**。 |,按目标引擎核实，命中不等于错用
+RELREC_记录关系.md,305,CT2002,"| `RDOMAIN` 填入 4 字符 `FACM` 触发 `CT2002` | 数据集级关系指向拆分 `FA` 域 | **IG 允许（可解释）**。cSDRG 话术：*""Per SDTMIG v3.4 Section 4.1.7 Rule 8, 4-characte",按目标引擎核实，命中不等于错用
+RP_生殖系统发现.md,293,CT2001,| `CT2001` / `CT2002`（`RPTESTCD`/响应不在 CT） | 大小写不统一或未核对 RP Codetable | 逐字对齐项目锁定版 RP Codetable（修正 `Pre-Menopause` 等混写问题）。 |,按目标引擎核实，命中不等于错用
+RP_生殖系统发现.md,293,CT2002,| `CT2001` / `CT2002`（`RPTESTCD`/响应不在 CT） | 大小写不统一或未核对 RP Codetable | 逐字对齐项目锁定版 RP Codetable（修正 `Pre-Menopause` 等混写问题）。 |,按目标引擎核实，命中不等于错用
+SE_受试者元素.md,412,SD0065,| `SD1039` / `SD0065`（`ETCD` 不在 `TE` 中） | 拼写/大小写错误或漏建 `TE` 记录 | **真错，必改**。非 `UNPLAN` 的 `ETCD` 必须精确匹配 `TE.ETCD`。 |,按目标引擎核实，命中不等于错用
+SE_受试者元素.md,415,SD1079,| `SD1079`（`UNPLAN` 元素仍含 `TAETORD`/`ELEMENT`） | 违反 Assumption 4 & 6 | **真错，必改**。清空 `ELEMENT` 与 `TAETORD`，保留 `SEUPDES`。 |,按目标引擎核实，命中不等于错用
+SM_受试者疾病里程碑.md,363,SD0083,| `SD0083`（`USUBJID` 不在 `DM` 中） | 受试者不在 `DM` | **真错，必改**。核查受试者集合一致性。 |,按目标引擎核实，命中不等于错用
+SM_受试者疾病里程碑.md,367,DD0001,| `SD0063` / `DD0001`（变量顺序/Label 不符） | 与 IG 3.4 10 列物理顺序或官方 Label 不一致 | **真错，必改**。对照本文第 3 节逐字修正。 |,按目标引擎核实，命中不等于错用
+SR_皮肤反应.md,299,CT2002,| `CT2002`（`SRTESTCD` 无效） | 沿用过时短名（如 `RCTGRDE`/`INDURDIA`/`BLISTER`） | 核对最新 CDISC CT `(SRTESTCD)`（如 v3.4 示例 `REACTGR`/`IDRLDIAM`/`BLIST,按目标引擎核实，命中不等于错用
+SU_物质使用.md,343,DD0001,| `SD0063` / `DD0001`（`SUDOSFRQ` Role 冲突） | PDF p.130（`Variable Qualifier`）与 Appendix E 6.1（`Record Qualifier`）不一致 | 按目标 P21 规则库要求修正 De,按目标引擎核实，命中不等于错用
+SU_物质使用.md,344,SD0059,| `SD0059` / `CT2001`（`SUDOSU`/`SUDOSFRQ`/`SUDOSFRM` 非 CT） | 未映射标准 CT | 确认是否属可扩展码表新增值（如 `PACK`/`CUP`），否则修正为标准 CT。 |,按目标引擎核实，命中不等于错用
+SU_物质使用.md,344,CT2001,| `SD0059` / `CT2001`（`SUDOSU`/`SUDOSFRQ`/`SUDOSFRM` 非 CT） | 未映射标准 CT | 确认是否属可扩展码表新增值（如 `PACK`/`CUP`），否则修正为标准 CT。 |,按目标引擎核实，命中不等于错用
+SU_物质使用.md,345,SD1079,"| `SD1115` / `SD1079`（`SUSTAT=""NOT DONE""` 逻辑冲突） | 同时填 `SUOCCUR` 或缺 `SUREASND` | **真错，必改**。 |",按目标引擎核实，命中不等于错用
+SV_受试者访视.md,390,CT2002,| `CT2002`（`SVCNTMOD` 不在 `C171445` 中） | ① 略写为 `TELEPHONE`；② 申办方扩展新方式 | ① 略写：**真错，改为 `TELEPHONE CALL`**。<br>② 扩展：确认 `CNTMODE` 为 `Extensi,按目标引擎核实，命中不等于错用
+SV_受试者访视.md,391,SD0065,| `SD1032` / `SD0065`（`VISITNUM` 重复或不在 `TV`） | 计划外复用了计划编号，或未建 `SV` 计划外行 | **真错，必改**。计划外访视使用不冲突的小数编号。 |,按目标引擎核实，命中不等于错用
+SV_受试者访视.md,394,SD0059,| `SD0059`（`VISITDY` 出现在计划外访视） | 违反 Assumption 8 | **真错，必改**。清空计划外访视的 `VISITDY`。 |,按目标引擎核实，命中不等于错用
+SV_受试者访视.md,395,DD0001,| `SD0063` / `DD0001`（Role/Label 与 IG 不一致） | 沿用 v3.3 将 `SVUPDES` 标为 `Synonym Qualifier` | **真错，必改**。改为 `Record Qualifier`；`SVPRESP` 设为 ,按目标引擎核实，命中不等于错用
+TI_入排标准.md,262,CT2001,| 5 | `IECAT` 值不在 `(IECAT)` | CT2001/CT2002（值不在 `C66797`） | 只能填全大写 `INCLUSION` 或 `EXCLUSION` |,按目标引擎核实，命中不等于错用
+TI_入排标准.md,262,CT2002,| 5 | `IECAT` 值不在 `(IECAT)` | CT2001/CT2002（值不在 `C66797`） | 只能填全大写 `INCLUSION` 或 `EXCLUSION` |,按目标引擎核实，命中不等于错用
+TM_试验疾病里程碑.md,301,CT2002,| `CT2002`（`TMRPT` 不在 `(NY)`） | 填了 `YES`/`NO`/`1`/`0` 或空值 | **真错，必改**。统一改为 `Y` 或 `N`。 |,按目标引擎核实，命中不等于错用
+TS_试验汇总.md,285,CT2001,| 6 | 盲态写成 `BLIND`、期别写成 `PHASE`、频率写成 `DOSFREQ` | CT2001/CT2002 | 以 `C66738` 为准：**`TBLIND`**、**`TPHASE`**、**`DOSFRQ`** |,按目标引擎核实，命中不等于错用
+TS_试验汇总.md,285,CT2002,| 6 | 盲态写成 `BLIND`、期别写成 `PHASE`、频率写成 `DOSFREQ` | CT2001/CT2002 | 以 `C66738` 为准：**`TBLIND`**、**`TPHASE`**、**`DOSFRQ`** |,按目标引擎核实，命中不等于错用
+TV_试验访视.md,312,SD0065,| `SD0065` / `SD0066`（`TV.ARMCD`/`ARM` 不在 `TA`） | 拼写、大小写或空格与 `TA` 不一致 | **真错，必改**。直接 `left join TA` 同步取值。 |,按目标引擎核实，命中不等于错用
+VS_生命体征.md,275,CT2001,| `CT2001`/`CT2002`（单位大小写错误） | 体重磅写成 `lb`、脉率写 `bpm`、温度写 `°C` | 严格用 `C66770`：`LB`、`beats/min`、`C`、`F` |,按目标引擎核实，命中不等于错用
+VS_生命体征.md,275,CT2002,| `CT2001`/`CT2002`（单位大小写错误） | 体重磅写成 `lb`、脉率写 `bpm`、温度写 `°C` | 严格用 `C66770`：`LB`、`beats/min`、`C`、`F` |,按目标引擎核实，命中不等于错用

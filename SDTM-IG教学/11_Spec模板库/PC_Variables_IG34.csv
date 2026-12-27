@@ -11,14 +11,14 @@
 10,PC,PCCAT,Test Category,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,"记录大类。官方示例：""ANALYTE""（分析物浓度）、""SPECIMEN PROPERTY""（尿液/样本属性如体积、pH、比重）。"
 11,PC,PCSCAT,Test Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,对 PCCAT 的进一步细分（如 FREE / TOTAL）。
 12,PC,PCORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,eDT / CRF,Standard,"实验室原始报告结果（字符型原样保留，如 ""5.4""、""<0.1""、""<LLOQ""、""3500""）。"
-13,PC,PCORRESU,Original Units,Char,20,(PKUNIT),Variable Qualifier,Exp,eDT / CRF,Standard,PCORRES 的原始单位，绑可扩展码表 (PKUNIT)（C85494）；如 ng/mL、mg/L、mL。
-14,PC,PCSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / eDT,Standard,"标准格式/标准单位字符结果。数值结果须同时写入 PCSTRESN；FDA TCG 要求低于定量限结果填 ""BLQ""（或按项目约定保留 ""<0.1"" 并于 cSDRG 说明）。"
-15,PC,PCSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived,Standard,标准单位数值结果（复制自 PCSTRESC）。低于定量限（BLQ/<LLOQ）时必须留空，严禁填 0 或 LLOQ/2（插补值若需复算放 SUPPPC.PCCALCN 或 ADaM）。注意 Core 为 Exp！
+13,PC,PCORRESU,Original Units,Char,20,(PKUNIT),Variable Qualifier,Exp,eDT / CRF,Standard,PCORRES 的原始单位，绑可扩展码表 (PKUNIT)（C85494）；如 ng/mL、ug/mL、mL。
+14,PC,PCSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / eDT,Standard,"标准格式/标准单位字符结果。数值结果须同时写入 PCSTRESN。注：FDA Study Data Technical Conformance Guide §4.1.3 中关于填 ""BLQ""（区分生物分析报告 ""BQL""）的说明位于 SEND 非临床部分，并非人用 SDTM IG 3.4 强制要求；临床项目按适用监管要求与事先约定执行（可保留 ""<LLOQ"" 或映射为 ""BLQ""，并在 cSDRG 说明）。"
+15,PC,PCSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived,Standard,标准单位数值结果（复制自 PCSTRESC）。低于定量限（BLQ/<LLOQ）时留空，严禁填 0 或 LLOQ/2。注：FDA TCG §4.1.3 中关于在 SUPPPC.PCCALCN 提交统计插补值的说明位于 SEND 非临床部分；人用临床项目仅在事先约定或分析复算需要时采用，并在 cSDRG 说明。注意 Core 为 Exp！
 16,PC,PCSTRESU,Standard Units,Char,20,(PKUNIT),Variable Qualifier,Exp,Derived / Assigned,Standard,PCSTRESC/PCSTRESN 的标准单位，绑 (PKUNIT)（C85494）。须与 PCLLOQ/PCULOQ 单位一致。
 17,PC,PCSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,eDT / CRF,Standard,"未获得检测结果时填 ""NOT DONE""；若 PCORRES 有值则 PCSTAT 必须为空。"
 18,PC,PCREASND,Reason Test Not Done,Char,200,,Record Qualifier,Perm,eDT / CRF,Standard,"未完成原因，如 ""SPECIMEN LOST""、""INSUFFICIENT SAMPLE""，配合 PCSTAT=""NOT DONE"" 使用。"
 19,PC,PCNAM,Vendor Name,Char,100,,Record Qualifier,Exp,Protocol / eDT,Standard,提供检测结果的生物分析实验室或供应商名称/标识。Core 为 Exp，外部实验室检测必填。
-20,PC,PCSPEC,Specimen Material Type,Char,40,(SPECTYPE),Record Qualifier,Exp,eDT / CRF,Standard,样本基质类型，绑 (SPECTYPE)（C78734），如 PLASMA、SERUM、WHOLE BLOOD、URINE、TISSUE。
+20,PC,PCSPEC,Specimen Material Type,Char,40,(SPECTYPE),Record Qualifier,Exp,eDT / CRF,Standard,样本基质类型，绑 (SPECTYPE)（C78734），如 PLASMA、SERUM、BLOOD、URINE、TISSUE。
 21,PC,PCSPCCND,Specimen Condition,Char,40,(SPECCOND),Record Qualifier,Perm,eDT / CRF,Standard,样本状态描述，绑 (SPECCOND)（C78733），如 HEMOLYZED、ICTERIC、LIPEMIC。
 22,PC,PCMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Perm,eDT / Protocol,Standard,检测方法，绑 (METHOD)（C85492），如 LC/MS/MS、HPLC/MS、ELISA；粒度须足以区分研究内不同分析方法。
 23,PC,PCFAST,Fasting Status,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,采样时是否空腹，绑 (NY)（C66742），常用于餐食影响研究（FE）。
@@ -30,16 +30,16 @@
 29,PC,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / TV,Standard,计划访视研究日（相对 DM.RFSTDTC）。
 30,PC,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,采样所属 Element 在试验臂内的计划顺序（对应 TA.TAETORD）。
 31,PC,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,观察/采样时间对应的试验阶段，绑 (EPOCH)（C99079），与 SE.EPOCH 对齐。
-32,PC,PCDTC,Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,实际采样日期时间（ISO 8601）。无结束时间时为点采样时间；区间采样（如尿样）时为收集开始时间。
-33,PC,PCENDTC,End Date/Time of Specimen Collection,Char,20,ISO 8601 datetime or interval,Timing,Perm,CRF / eDT,Standard,区间采样结束日期时间。注：IG 规范表说明点采样时应留空，但 Example 1 尿液点采样填与 PCDTC 相同值以强调非区间；项目须全库统一口径。
+32,PC,PCDTC,Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,实际采样日期时间（ISO 8601）。无结束时间时为点采样时间；区间采样（如尿样）时为收集开始时间。
+33,PC,PCENDTC,End Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / eDT,Standard,区间采样结束日期时间。注：IG 规范表说明点采样时应留空，但 Example 1 尿液点采样填与 PCDTC 相同值以强调非区间；项目须全库统一口径。
 34,PC,PCDY,Actual Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,采样实际研究日（相对 DM.RFSTDTC，无第 0 天）。
 35,PC,PCENDY,Study Day of End of Observation,Num,8,,Timing,Perm,Derived,Standard,区间采样结束日对应的研究日（相对 DM.RFSTDTC，无第 0 天）。
 36,PC,PCTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"计划采样时间点名称，如 ""PREDOSE""、""1H30MIN""、""6H""、""24H""。"
 37,PC,PCTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned,Standard,PCTPT 的数值版本，用于排序（如 0、1.5、6、24）；在 PC Primary Keys 中。
 38,PC,PCELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned / Derived,Standard,"相对 PCTPTREF 的计划经过时长（ISO 8601 duration，负值代表参考点前，如 ""-PT15M""、""PT1H30M""、""PT6H""）；尿液区间采样指参考点至收集区间终点。"
 39,PC,PCTPTREF,Time Point Reference,Char,40,,Timing,Perm,Assigned / Protocol,Standard,"固定参考“零点”名称，如 ""DAY 1 DOSE""、""PREVIOUS DOSE""、""DAY 11 DOSE""。多周期曲线须取不同名称防 PCTPTNUM 撞车。"
-40,PC,PCRFTDTC,Date/Time of Reference Point,Char,20,ISO 8601 datetime or interval,Timing,Perm,Derived / EX,Standard,PCTPTREF 对应的实际日期时间（通常等于 EX.EXSTDTC）；须与 PP.PPRFTDTC 严格一致。
+40,PC,PCRFTDTC,Date/Time of Reference Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,Derived / EX,Standard,PCTPTREF 对应的实际日期时间（通常等于 EX.EXSTDTC）；须与 PP.PPRFTDTC 严格一致。
 41,PC,PCEVLINT,Evaluation Interval,Char,20,ISO 8601 duration or interval,Timing,Perm,Assigned / Protocol,Standard,"相对 PCTPT 的计划评估/采集区间（ISO 8601 duration），如尿样 0-6H 采集终点 PCTPT=6H 时 PCEVLINT=""-PT6H""。实际区间由 PCENDTC-PCDTC 计算。"
-41.1,PC,PCSPCUFL,Specimen Usability for the Test,Char,1,(NY),Record Qualifier,Perm,eDT,Optional (Findings Generic),"非 PC 标准规范表列！借自 SDTM v2.0 Findings 通用观察类（类似 LBSPCUFL/ISSPCUFL），标识样本是否不可用于测定；样本不可用时填 ""N""，样本可用时必须为空（null），严禁填 ""Y""，使用时须在 Define-XML 声明。"
-41.2,PC,PCLLOD,Lower Limit of Detection,Char,20,,Variable Qualifier,Perm,eDT / Lab Spec,Optional (6.3.5.1),非 PC 标准规范表列！借自 6.3.5.1 通用样本发现类，记录检测下限（LOD，字符型，与数值型 PCLLOQ 区分）。
-41.3,PC,PCLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Optional (6.3.5.1),"非 PC 标准规范表列！借自 6.3.5.1 通用样本发现类，标识 RFXSTDTC 之前最后一次非空观测（""Y"" 或空）。注：PC 规范表无 PCBLFL。"
+13.1,PC,PCLLOD,Lower Limit of Detection,Char,20,,Variable Qualifier,Perm,eDT / Lab Spec,Optional (6.3.5.1),非 PC 标准规范表列！借自 6.3.5.1 通用样本发现类，记录检测下限（LOD，字符型，与数值型 PCLLOQ 区分）。
+21.1,PC,PCSPCUFL,Specimen Usability for the Test,Char,1,(NY),Record Qualifier,Perm,eDT,Optional (Findings Generic),"非 PC 标准规范表列！借自 SDTM v2.0 Findings 通用观察类（类似 LBSPCUFL/ISSPCUFL），标识样本是否不可用于测定；样本不可用时填 ""N""，样本可用时必须为空（null），严禁填 ""Y""，使用时须在 Define-XML 声明。"
+22.1,PC,PCLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Optional (6.3.5.1),"非 PC 标准规范表列！借自 6.3.5.1 通用样本发现类，标识 RFXSTDTC 之前最后一次非空观测（""Y"" 或空）。注：PC 规范表无 PCBLFL。"

@@ -155,6 +155,11 @@ updated: 2026-12-20
 ## 7. Spec 撰写与 SAS 编程派生实战
 
 ```sas
+/* raw_pe 已合入受试者的 RFSTDTC，并包含原始状态、异常描述及编码列。 */
+data pe_pre pe_review;
+    length pestat $8 pereasnd peorres pestresc pebodsys $200;
+    set raw_pe;
+    call missing(pedy);
 /* 1. PEORRES 三态处理与 PESTRESC 同步规则 */
 if upcase(strip(pe_status)) = 'NOT DONE' then do;
     pestat   = 'NOT DONE';
@@ -175,15 +180,25 @@ else do;
 end;
 
 /* 2. 硬性校验：PEORRES 空则 PESTRESC 必空 */
-if missing(peorres) then call missing(pestresc);
+if missing(peorres) then do;
+    if not missing(pebodsys) or not missing(pestresc) then do;
+        put 'WARNING: 无原文但有编码，保留该行并核实来源。' usubjid=;
+        output pe_review;
+        delete;
+    end;
+    call missing(pestresc,pebodsys);
+end;
 
 /* 3. 研究日 PEDY（无第 0 天） */
-if lengthn(strip(pedtc)) >= 10 and lengthn(strip(rfstdtc)) >= 10 then do;
-    _pedt = input(substr(pedtc, 1, 10), yymmdd10.);
-    _rfdt = input(substr(rfstdtc, 1, 10), yymmdd10.);
+if index(strip(pedtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(pedtc)) and index(strip(rfstdtc), '/') = 0 and prxmatch('/^\d{4}-\d{2}-\d{2}(T\d{2}(:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?)?$/', strip(rfstdtc)) then do;
+    _pedt = input(substr(strip(pedtc), 1, 10), ?? yymmdd10.);
+    _rfdt = input(substr(strip(rfstdtc), 1, 10), ?? yymmdd10.);
     if not missing(_pedt) and not missing(_rfdt) then
         pedy = _pedt - _rfdt + (_pedt >= _rfdt);
 end;
+output pe_pre;
+drop _pedt _rfdt;
+run;
 ```
 
 **`SUPPPE` 临床意义映射模板（当 CRF 采集了 `PECLSIG` 时）**：
@@ -207,16 +222,16 @@ end;
 
 ## 9. 常见错误、Pinnacle 21 核查对照与 cSDRG 模板
 
-| P21 方向 / 常见错误 | 触发原因 | 修复方式 / cSDRG 话术 |
+| 检查点（编号与级别以目标 P21 规则库为准） | 触发原因 | 修复方式 / cSDRG 话术 |
 |---|---|---|
-| `SD0008` / 变量长度超限 | `PETESTCD = "EXTREMITIES"`（11 字符！） | 缩为 **`EXTREM`**（≤8 字符） |
-| `SD0002`（`PESTRESC` 缺失或空） | 未将 `PEORRES` 复制/编码至 `PESTRESC` | `PESTRESC` 是 `Exp`；未编码则复制 `PEORRES` |
+| 变量长度超限 | `PETESTCD = "EXTREMITIES"`（11 字符！） | 缩为 **`EXTREM`**（≤8 字符） |
+| `PESTRESC` 缺失或空（`SD0057` 仅检查 Exp 缺列，行值另查） | 未将 `PEORRES` 复制/编码至 `PESTRESC` | `PESTRESC` 是 `Exp`；未编码则复制 `PEORRES` |
 | `PEORRES` 空但 `PESTRESC` 非空 | 违背 IG 硬规则 | 两者同步置空 |
 | 正常写成 `WNL`/`NEGATIVE`/`未见异常` | 不符合 IG Notes | 固定统一填 **`NORMAL`** |
 | `PESTAT = NOT DONE` 仍有结果或填 `NORMAL` | 逻辑矛盾 | 未查时 `PEORRES`/`PESTRESC` 必空 |
 | `PE` 里强行添加 `PECLSIG` 或 `PEALL` 列 | 误以为是标准变量 | `PECLSIG` 移入 `SUPPPE`；合并一行用 `PETESTCD = PHYSEXAM` |
 | `PELOC` 写 `LEFT ARM` | 未拆侧别 | 拆为 `PELOC = ARM` + `PELAT = LEFT` |
-| `DD0001`（`PELAT` Role 写成 `Result Qualifier`） | 误照抄 VS 的 Role | PE 中 `PELAT` Role 为 **`Variable Qualifier`** |
+| 变量元数据检查点（`PELAT` Role 误写；具体规则号以目标 P21 规则库为准） | 误照抄 VS 的 Role | PE 中 `PELAT` Role 为 **`Variable Qualifier`** |
 
 **cSDRG 说明模板（`PE` 路线声明）**：
 > *"Physical examination data were collected by body system and submitted in the PE domain per SDTMIG v3.4 Section 6.3.8. Clinical significance assessments collected on the CRF were stored in SUPPPE (QNAM='PECLSIG'). Sponsor-defined PETESTCD/PETEST terms are documented in Define-XML."*
@@ -258,7 +273,7 @@ end;
 > 因为 `PETESTCD` 硬性限制 **≤ 8 个字符**，而 `EXTREMITIES` 有 11 个字符。应缩写为 `EXTREM`（`PETEST = "Extremities"`）。
 
 > [!question]- 题 4：IG 3.4 中 `PE.PELAT` 的 Role 和 `PE.PELOBXFL` 的 Core 与 `VS` 分别有何不同？
-> `PE.PELAT` Role 为 **`Variable Qualifier`**（`VS.VSLAT` 为 `Result Qualifier`）；`PE.PELOBXFL` Core 为 **`Perm`**（`VS.VSLOBXFL` 与 `EG.EGLOBXFL` 均为 `Exp`）。
+> `PE.PELAT` Role 为 **`Variable Qualifier`**（`VS.VSLAT` 已按 SDTMIG v3.4 官方勘误由原表 `Result Qualifier` 更正为 **`Record Qualifier`**）；`PE.PELOBXFL` Core 为 **`Perm`**（`VS.VSLOBXFL` 与 `EG.EGLOBXFL` 均为 `Exp`）。
 
 > [!question]- 题 5：什么是 IG 3.4 顶部推荐的 PE “CDASH Best Practice” 替代路线？
 > 基线/筛选期已存在的异常进 **`MH`**，基线后新发或加重的异常进 **`AE`/`CE`**，“体格检查是否完成、日期”进 **`PR`**，此时可不生成 `PE` 域。
