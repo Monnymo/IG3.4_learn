@@ -2,6 +2,7 @@
 1,MK,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库所有域取值必须完全一致。
 2,MK,DOMAIN,Domain Abbreviation,Char,2,MK,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""MK""。"
 3,MK,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 DM。
+3.1,MK,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Additional (Sec 4.1.9),IG 3.4 Section 4.1.9 (p.27-28) 自然键示例使用：如 ACME3000 标识不同成像设备型号（与 DI/DU 关联，并配合 SUPPMK.QNAM='MKHNDPOS' 构成自然键）。
 4,MK,MKSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number to ensure uniqueness of records within a dataset for a subject. May be any valid number (including decimals) and does not have to start at 1.
 5,MK,MKGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,Used to link together a block of related records within a subject in a domain.
 6,MK,MKREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Optional internal or external identifier such as lab specimen ID or a medical image.
@@ -41,4 +42,3 @@
 40,MK,MKELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to MKTPTREF (ISO 8601 duration, not a clock time)."
 41,MK,MKTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point referred to by MKELTM, MKTPTNUM, and MKTPT (e.g., PREVIOUS DOSE, PREVIOUS MEAL)."
 42,MK,MKRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time for a fixed reference time point defined by MKTPTREF.
-3.1,MK,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / Assigned,Additional (Sec 4.1.9),IG 3.4 Section 4.1.9 (p.27-28) 自然键示例使用：如 ACME3000 标识不同成像设备型号（与 DI/DU 关联，并配合 SUPPMK.QNAM='MKHNDPOS' 构成自然键）。

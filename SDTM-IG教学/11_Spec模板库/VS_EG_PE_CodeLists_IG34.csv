@@ -1,152 +1,152 @@
-﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note
-C66734,DOMAIN,Yes,VS.DOMAIN,VS,Vital Signs,生命体征,VS 固定取 VS。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66734,DOMAIN,Yes,EG.DOMAIN,EG,ECG Test Results,心电图检查,EG 固定取 EG。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66734,DOMAIN,Yes,PE.DOMAIN,PE,Physical Examination,体格检查,PE 固定取 PE。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66742,NY,No,VS/EG/PE flags & CLSIG,Y,Yes,是,标志变量（*LOBXFL/*BLFL/*DRVFL）仅允许 Y 或空；VSCLSIG/EGCLSIG 允许 Y、N 或空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66742,NY,No,VSCLSIG; EGCLSIG,N,No,否,不可用于 *LOBXFL/*BLFL/*DRVFL。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66789,ND,No,VSSTAT; EGSTAT; PESTAT,NOT DONE,Not Done,未完成/未做,唯一常用提交值；结果非空时 --STAT 必须为空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71148,POSITION,Yes,VSPOS; EGPOS,SUPINE,Supine,仰卧位,EG 最常用；体位性血压成对记录之一。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71148,POSITION,Yes,VSPOS; EGPOS,SITTING,Sitting,坐位,常规血压/脉搏最常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71148,POSITION,Yes,VSPOS; EGPOS,STANDING,Standing,立位,身高体重及体位性血压。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71148,POSITION,Yes,VSPOS; EGPOS,PRONE,Prone,俯卧位,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71148,POSITION,Yes,VSPOS; EGPOS,SEMI-RECUMBENT,Semi-Recumbent,半卧位,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71148,POSITION,Yes,VSPOS; EGPOS,LEFT LATERAL DECUBITUS,Left Lateral Decubitus,左侧卧位,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66741,VSTESTCD,Yes,VS.VSTESTCD,SYSBP,Systolic Blood Pressure,收缩压,常用单位 mmHg；与 DIABP 拆成两行。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,DIABP,Diastolic Blood Pressure,舒张压,常用单位 mmHg；与 SYSBP 拆成两行。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,MAP,Mean Arterial Pressure,平均动脉压,常用单位 mmHg；派生时标 VSDRVFL=Y。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,PULSEPR,Pulse Pressure,脉压差,C100945；常用单位 mmHg；SYSBP-DIABP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,PULSE,Pulse Rate,脉率/脉搏,常用单位 beats/min；床旁触诊/监护。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,HR,Heart Rate,心率,常用单位 beats/min；注意与 EG.EGHRMN 来源区分。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,RESP,Respiratory Rate,呼吸频率,常用单位 breaths/min。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,TEMP,Temperature,体温,常用单位 C / F；配合 VSLOC 记录部位。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,OXYSAT,Oxygen Saturation,血氧饱和度,常用单位 %（SpO2）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,O2FLOW,Oxygen Flow Rate,氧流量,非 C66741 官方预置项（ExtendedValue=Yes）；常用单位 L/min。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,HEIGHT,Height,身高,常用单位 cm / in / m。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,BODLNGTH,Body Length,身长（卧位）,C81298；常用单位 cm，婴幼儿常用。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,WEIGHT,Weight,体重,常用单位 kg / LB / g。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,BMI,Body Mass Index,体质指数,常用单位 kg/m2；派生时标 VSDRVFL=Y。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,BSA,Body Surface Area,体表面积,常用单位 m2；Define 注明公式。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,HDCIRC,Head Circumference,头围,C81255；常用单位 cm / in。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,WSTCIR,Waist Circumference,腰围,C100948；常用单位 cm / in。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,HIPCIR,Hip Circumference,臀围,常用单位 cm / in。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,WAISTHIP,Waist to Hip Ratio,腰臀比,C17651；无量纲比率（Decode 无连字符）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,CHESTCIR,Chest Circumference,胸围,C156606；常用单位 cm / in。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,MUARMCIR,Mid-Upper Arm Circumference,中上臂围,C124475；常用单位 cm / in（前臂围见 FARMCIR C100946）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66741,VSTESTCD,Yes,VS.VSTESTCD,FRMSIZE,Body Frame Size,体型框架大小,定性结果（如 SMALL/MEDIUM/LARGE）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,mmHg,Millimeter of Mercury,毫米汞柱,血压常用标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,beats/min,Beats per Minute,次/分（心跳）,注意全小写。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,breaths/min,Breaths per Minute,次/分（呼吸）,注意全小写。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,C,Degree Celsius,摄氏度,大写 C（无度符号）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,F,Degree Fahrenheit,华氏度,大写 F；常换算为 C。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,kg,Kilogram,千克,体重标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,g,Gram,克,新生儿/小动物常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,LB,Pound,磅,⚠️ 须大写 LB；换算 kg = LB * 0.453592。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,cm,Centimeter,厘米,身高/围度标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,m,Meter,米,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,mm,Millimeter,毫米,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,in,Inch,英寸,小写 in；换算 cm = in * 2.54。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,kg/m2,Kilogram per Square Meter,千克/平方米,BMI 标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,m2,Square Meter,平方米,BSA 标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,%,Percentage,百分比,血氧饱和度 OXYSAT。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66770,VSRESU,Yes,VSORRESU; VSSTRESU,L/min,Liters per Minute,升/分,非 VSRESU（C66770）官方预置项（属通用 UNIT C71620，使用须标 ExtendedValue=Yes）；氧流量 O2FLOW。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71153,EGTESTCD,Yes,EG.EGTESTCD,EGHRMN,ECG Mean Heart Rate,心电图平均心率,常用 beats/min；⚠️ 勿误写 EGHRMEAN。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,EGVRMN,ECG Mean Ventricular Rate,心电图平均心室率,C119263；常用 beats/min。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,EGARMN,ECG Mean Atrial Rate,心电图平均心房率,C119256；常用 beats/min。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,PRAG,"PR Interval, Aggregate",PR间期（综合）,常用 ms（s×1000）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QRSAG,"QRS Duration, Aggregate",QRS时限（综合）,常用 ms。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QTAG,"QT Interval, Aggregate",QT间期（综合）,常用 ms。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,RRAG,"RR Interval, Aggregate",RR间期（综合）,常用 ms。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QTCBAG,"QTcB Interval, Aggregate",QTcB间期（综合，Bazett）,QT/√RR（RR 单位 s）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QTCFAG,"QTcF Interval, Aggregate",QTcF间期（综合，Fridericia）,QT/∛RR（RR 单位 s）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QTCUNSAG,"QTc Corr Method Unspecified, Aggregate",QTc间期（综合，未指明公式）,C174285；尽量用具体公式码 QTCFAG/QTCBAG。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QTCIAG,"QTci Interval, Aggregate",QTci间期（个体化校正，综合）,非 C71153 官方预置项（ExtendedValue=Yes）；搭配 QT 域模型参数说明。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,JTAG,"JT Interval, Aggregate",JT间期（综合）,常用 ms。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,PRSB,"PR Interval, Single Beat",PR间期（单一心搏）,逐搏数据，配 EGBEATNO。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QRSSB,"QRS Duration, Single Beat",QRS时限（单一心搏）,逐搏数据，配 EGBEATNO。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QTSB,"QT Interval, Single Beat",QT间期（单一心搏）,逐搏数据，配 EGBEATNO。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,RRSM,"RR Interval, Single Measurement",RR间期（单次测量）,逐搏数据，第 1 搏无前导 R 波故无 RRSM。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,P_AXIS,P Wave Axis,P波电轴,C118164；常用 deg。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,QRS_AXIS,QRS Axis,QRS电轴,C118165；常用 deg。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,T_AXIS,T Wave Axis,T波电轴,C118166；常用 deg。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,INTP,Interpretation,整体解释,结果常用 (NORMABNM)：NORMAL/ABNORMAL。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,RHYNOS,Rhythm Not Otherwise Specified,心律（未另特指）,C111307；结果用 (EGSTRESC) C71150。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,SPRTARRY,Supraventricular Tachyarrhythmias,室上性快速心律失常,IG 3.4 Ex1 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,STSTWUW,"ST Segment, T wave, and U wave",ST段、T波及U波,IG 3.4 Ex1 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,CHYPTENL,Chamber Hypertrophy or Enlargement,心腔肥厚或扩大,IG 3.4 Ex1 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,AVCOND,Atrioventricular Conduction,房室传导,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71153,EGTESTCD,Yes,EG.EGTESTCD,TECHQUAL,Technical Quality,技术质量,IG 3.4 Ex1 示例；记录导联错置等质量问题。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71151,EGMETHOD,Yes,EG.EGMETHOD,12 LEAD STANDARD,12 Lead Standard,标准12导联心电图,⚠️ 空格无连字符！,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71151,EGMETHOD,Yes,EG.EGMETHOD,12 LEAD CONTINUOUS ECG,12 Lead Continuous ECG,连续12导联心电图,C123444。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71151,EGMETHOD,Yes,EG.EGMETHOD,HOLTER CONTINUOUS ECG RECORDING,Holter Continuous ECG Recording,动态心电图监测,C38064；Holter 测试项改用 (HETESTCD) C120523。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD I,Lead I,I导联,⚠️ 罗马数字！勿写 LEAD 1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD II,Lead II,II导联,最常用于间期测量。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD III,Lead III,III导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD aVR,Lead aVR,aVR导联,注意大小写 aVR。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD aVL,Lead aVL,aVL导联,注意大小写 aVL。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD aVF,Lead aVF,aVF导联,注意大小写 aVF。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V1,Lead V1,V1胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V2,Lead V2,V2胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V3,Lead V3,V3胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V4,Lead V4,V4胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V5,Lead V5,V5胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V6,Lead V6,V6胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C101834,NORMABNM,No,EG.EGSTRESC (INTP),NORMAL,Normal,正常,封闭代码表；INTP 最常用值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C101834,NORMABNM,No,EG.EGSTRESC (INTP),ABNORMAL,Abnormal,异常,封闭代码表；INTP 最常用值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C101834,NORMABNM,No,EG.EGSTRESC (INTP),INDETERMINATE,Indeterminate,不确定/无法判定,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,SINUS RHYTHM,Sinus Rhythm,窦性心律,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,SINUS BRADYCARDIA,Sinus Bradycardia,窦性心动过缓,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,SINUS TACHYCARDIA,Sinus Tachycardia,窦性心动过速,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,ATRIAL FIBRILLATION,Atrial Fibrillation,心房颤动,IG 3.4 Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,ATRIAL FLUTTER,Atrial Flutter,心房扑动,IG 3.4 Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,1ST DEGREE AV BLOCK,First Degree AV Block,一度房室传导阻滞,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,RIGHT BUNDLE BRANCH BLOCK,Right Bundle Branch Block,右束支传导阻滞,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,LEFT BUNDLE BRANCH BLOCK,Left Bundle Branch Block,左束支传导阻滞,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,LEFT VENTRICULAR HYPERTROPHY,Left Ventricular Hypertrophy,左心室肥厚,IG 3.4 Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,PROLONGED QT,Prolonged QT,QT间期延长,IG 3.4 Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71150,EGSTRESC,Yes,EG.EGSTRESC,NON-SPECIFIC ST-T CHANGES,Non-Specific ST-T Changes,非特异性ST-T改变,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C71620,UNIT,Yes,EGORRESU; EGSTRESU,ms,Millisecond,毫秒,C41140；EG 间期标准单位（msec 仅同义词）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EGORRESU; EGSTRESU,s,Second,秒,C42535；常见原始单位，换算 ms = s * 1000（sec 仅同义词）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EGORRESU; EGSTRESU,beats/min,Beats per Minute,次/分,心率单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EGORRESU; EGSTRESU,deg,Degree,度,电轴单位（如 P_AXIS/QRS_AXIS/T_AXIS）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EGORRESU; EGSTRESU,mV,Millivolt,毫伏,波幅测量单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C85492,METHOD,Yes,PE.PEMETHOD,PALPATION,Palpation,触诊,IG 3.4 PE 规范表举例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C85492,METHOD,Yes,PE.PEMETHOD,PERCUSSION,Percussion,叩诊,IG 3.4 PE 规范表举例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C85492,METHOD,Yes,PE.PEMETHOD,AUSCULTATION,Auscultation,听诊,心脏/肺部/腹部听诊。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C85492,METHOD,Yes,PE.PEMETHOD,VISUAL INSPECTION,Visual Inspection,视诊,核对锁定 CT 版本确认是 INSPECTION 还是 VISUAL INSPECTION。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C99073,LAT,Yes,VSLAT; PELAT,LEFT,Left,左侧,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99073,LAT,Yes,VSLAT; PELAT,RIGHT,Right,右侧,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99073,LAT,Yes,VSLAT; PELAT,BILATERAL,Bilateral,双侧,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C74456,LOC,Yes,VSLOC; PELOC,ARM,Arm,手臂,血压常见部位（配 VSLAT）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C74456,LOC,Yes,VSLOC; PELOC,SUBLINGUAL REGION,Sublingual Region,舌下区,IG 3.4 VS Ex1 口腔体温。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C74456,LOC,Yes,VSLOC; PELOC,FACE,Face,面部,IG 3.4 PE Ex1。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C74456,LOC,Yes,VSLOC; PELOC,HAND,Hand,手部,C32712；双侧配合 LAT=BILATERAL（IG PE Ex1 演示用 HANDS，正式提交以单数 HAND 为准）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C74456,LOC,Yes,VSLOC; PELOC,FINGER,Finger,手指,血氧饱和度常见部位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C78735,EVAL,Yes,EGEVAL; PEEVAL,INVESTIGATOR,Investigator,研究者,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C78735,EVAL,Yes,EGEVAL; PEEVAL,PRINCIPAL INVESTIGATOR,Principal Investigator,主要研究者,IG 3.4 EG Ex2。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C78735,EVAL,Yes,EGEVAL,CARDIOLOGIST,Cardiologist,心脏病学家,IG 3.4 EG Ex2。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C78735,EVAL,Yes,EGEVAL,ADJUDICATION COMMITTEE,Adjudication Committee,裁定委员会,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C78735,EVAL,Yes,EGEVAL,VENDOR,Vendor,供应商/中心实验室,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C96777,MEDEVAL,Yes,EGEVALID,RADIOLOGIST 1,Radiologist 1,阅片医师1,⚠️ MEDEVAL 为 C96777（非 C117745）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C96777,MEDEVAL,Yes,EGEVALID,RADIOLOGIST 2,Radiologist 2,阅片医师2,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C99079,EPOCH,Yes,VS/EG/PE.EPOCH,SCREENING,Screening,筛选期,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99079,EPOCH,Yes,VS/EG/PE.EPOCH,RUN-IN,Run-In,导入期,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99079,EPOCH,Yes,VS/EG/PE.EPOCH,TREATMENT,Treatment,治疗期,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99079,EPOCH,Yes,VS/EG/PE.EPOCH,FOLLOW-UP,Follow-Up,随访期,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,PHYSEXAM,Physical Examination,全身体格检查（合并单行）,IG 3.4 原文指定；无单一强制 NCI Codelist（概念 C83362）。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,GENAPP,General Appearance,一般状况,常用申办方自定义体系统词。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,HEAD,Head,头部,IG 3.4 PE Ex1。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,EYES,Eyes,眼部,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,ENT,Ear/Nose/Throat,耳鼻喉,IG 3.4 PE Ex1。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,HEENT,"Head, Eyes, Ears, Nose, Throat",头眼耳鼻喉,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,NECK,Neck,颈部,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,SKIN,Skin,皮肤,IG 3.4 PE Ex1。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,LYMPHNOD,Lymph Nodes,淋巴结,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,HEART,Heart,心脏,IG 3.4 PE Ex1（或 CARDIO）。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,LUNGS,Lungs,肺部,（或 RESP）。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,CHEST,Chest,胸部,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,ABDOMEN,Abdomen,腹部,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,MUSCSKEL,Musculoskeletal,肌肉骨骼,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,EXTREM,Extremities,四肢,⚠️ 勿超 8 字符（EXTREMITIES 超长！）。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,NEURO,Neurological,神经系统,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,RECTAL,Rectum,直肠,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-(Sponsor),PETESTCD,N/A,PE.PETESTCD,GENITO,Genitourinary,泌尿生殖系统,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note,CT_2024_09_27,CT_2026_03_27,Teaching_Use
+C66734,DOMAIN,Yes,VS.DOMAIN,VS,Vital Signs,生命体征,VS 固定取 VS。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66734,DOMAIN,Yes,EG.DOMAIN,EG,ECG Test Results,心电图检查,EG 固定取 EG。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66734,DOMAIN,Yes,PE.DOMAIN,PE,Physical Examination,体格检查,PE 固定取 PE。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66742,NY,No,VS/EG/PE flags & CLSIG,Y,Yes,是,标志变量（*LOBXFL/*BLFL/*DRVFL）仅允许 Y 或空；VSCLSIG/EGCLSIG 允许 Y、N 或空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66742,NY,No,VSCLSIG; EGCLSIG,N,No,否,不可用于 *LOBXFL/*BLFL/*DRVFL。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66789,ND,No,VSSTAT; EGSTAT; PESTAT,NOT DONE,Not Done,未完成/未做,唯一常用提交值；结果非空时 --STAT 必须为空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71148,POSITION,Yes,VSPOS; EGPOS,SUPINE,Supine,仰卧位,EG 最常用；体位性血压成对记录之一。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71148,POSITION,Yes,VSPOS; EGPOS,SITTING,Sitting,坐位,常规血压/脉搏最常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71148,POSITION,Yes,VSPOS; EGPOS,STANDING,Standing,立位,身高体重及体位性血压。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71148,POSITION,Yes,VSPOS; EGPOS,PRONE,Prone,俯卧位,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71148,POSITION,Yes,VSPOS; EGPOS,SEMI-RECUMBENT,Semi-Recumbent,半卧位,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71148,POSITION,Yes,VSPOS; EGPOS,LEFT LATERAL DECUBITUS,Left Lateral Decubitus,左侧卧位,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,SYSBP,Systolic Blood Pressure,收缩压,常用单位 mmHg；与 DIABP 拆成两行。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,DIABP,Diastolic Blood Pressure,舒张压,常用单位 mmHg；与 SYSBP 拆成两行。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,MAP,Mean Arterial Pressure,平均动脉压,常用单位 mmHg；派生时标 VSDRVFL=Y。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,PULSEPR,Pulse Pressure,脉压差,C100945；常用单位 mmHg；SYSBP-DIABP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,PULSE,Pulse Rate,脉率/脉搏,常用单位 beats/min；床旁触诊/监护。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,HR,Heart Rate,心率,常用单位 beats/min；注意与 EG.EGHRMN 来源区分。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,RESP,Respiratory Rate,呼吸频率,常用单位 breaths/min。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,TEMP,Temperature,体温,常用单位 C / F；配合 VSLOC 记录部位。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,OXYSAT,Oxygen Saturation,血氧饱和度,常用单位 %（SpO2）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,O2FLOW,Oxygen Flow Rate,氧流量,非 C66741 官方预置项（ExtendedValue=Yes）；常用单位 L/min。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,扩展示例
+C66741,VSTESTCD,Yes,VS.VSTESTCD,HEIGHT,Height,身高,常用单位 cm / in / m。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,BODLNGTH,Body Length,身长（卧位）,C81298；常用单位 cm，婴幼儿常用。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,WEIGHT,Weight,体重,常用单位 kg / LB / g。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,BMI,Body Mass Index,体质指数,常用单位 kg/m2；派生时标 VSDRVFL=Y。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,BSA,Body Surface Area,体表面积,常用单位 m2；Define 注明公式。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,HDCIRC,Head Circumference,头围,C81255；常用单位 cm / in。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,WSTCIR,Waist Circumference,腰围,C100948；常用单位 cm / in。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,HIPCIR,Hip Circumference,臀围,常用单位 cm / in。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,WAISTHIP,Waist to Hip Ratio,腰臀比,C17651；无量纲比率（Decode 无连字符）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,CHESTCIR,Chest Circumference,胸围,C156606；常用单位 cm / in。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,MUARMCIR,Mid-Upper Arm Circumference,中上臂围,C124475；常用单位 cm / in（前臂围见 FARMCIR C100946）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66741,VSTESTCD,Yes,VS.VSTESTCD,FRMSIZE,Body Frame Size,体型框架大小,定性结果（如 SMALL/MEDIUM/LARGE）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,mmHg,Millimeter of Mercury,毫米汞柱,血压常用标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,beats/min,Beats per Minute,次/分（心跳）,注意全小写。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,breaths/min,Breaths per Minute,次/分（呼吸）,注意全小写。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,C,Degree Celsius,摄氏度,大写 C（无度符号）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,F,Degree Fahrenheit,华氏度,大写 F；常换算为 C。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,kg,Kilogram,千克,体重标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,g,Gram,克,新生儿/小动物常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,LB,Pound,磅,⚠️ 须大写 LB；换算 kg = LB * 0.453592。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,cm,Centimeter,厘米,身高/围度标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,m,Meter,米,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,mm,Millimeter,毫米,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,in,Inch,英寸,小写 in；换算 cm = in * 2.54。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,kg/m2,Kilogram per Square Meter,千克/平方米,BMI 标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,m2,Square Meter,平方米,BSA 标准单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,%,Percentage,百分比,血氧饱和度 OXYSAT。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66770,VSRESU,Yes,VSORRESU; VSSTRESU,L/min,Liters per Minute,升/分,非 VSRESU（C66770）官方预置项（属通用 UNIT C71620，使用须标 ExtendedValue=Yes）；氧流量 O2FLOW。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,未命中,未命中,跨表扩展示例
+C71153,EGTESTCD,Yes,EG.EGTESTCD,EGHRMN,ECG Mean Heart Rate,心电图平均心率,常用 beats/min；⚠️ 勿误写 EGHRMEAN。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,EGVRMN,ECG Mean Ventricular Rate,心电图平均心室率,C119263；常用 beats/min。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,EGARMN,ECG Mean Atrial Rate,心电图平均心房率,C119256；常用 beats/min。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,PRAG,"PR Interval, Aggregate",PR间期（综合）,常用 ms（s×1000）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QRSAG,"QRS Duration, Aggregate",QRS时限（综合）,常用 ms。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QTAG,"QT Interval, Aggregate",QT间期（综合）,常用 ms。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,RRAG,"RR Interval, Aggregate",RR间期（综合）,常用 ms。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QTCBAG,"QTcB Interval, Aggregate",QTcB间期（综合，Bazett）,QT/√RR（RR 单位 s）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QTCFAG,"QTcF Interval, Aggregate",QTcF间期（综合，Fridericia）,QT/∛RR（RR 单位 s）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QTCUNSAG,"QTc Corr Method Unspecified, Aggregate",QTc间期（综合，未指明公式）,C174285；尽量用具体公式码 QTCFAG/QTCBAG。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QTCIAG,"QTci Interval, Aggregate",QTci间期（个体化校正，综合）,非 C71153 官方预置项（ExtendedValue=Yes）；搭配 QT 域模型参数说明。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,扩展示例
+C71153,EGTESTCD,Yes,EG.EGTESTCD,JTAG,"JT Interval, Aggregate",JT间期（综合）,常用 ms。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,PRSB,"PR Interval, Single Beat",PR间期（单一心搏）,逐搏数据，配 EGBEATNO。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QRSSB,"QRS Duration, Single Beat",QRS时限（单一心搏）,逐搏数据，配 EGBEATNO。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QTSB,"QT Interval, Single Beat",QT间期（单一心搏）,逐搏数据，配 EGBEATNO。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,RRSM,"RR Interval, Single Measurement",RR间期（单次测量）,逐搏数据，第 1 搏无前导 R 波故无 RRSM。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,P_AXIS,P Wave Axis,P波电轴,C118164；常用 deg。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,QRS_AXIS,QRS Axis,QRS电轴,C118165；常用 deg。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,T_AXIS,T Wave Axis,T波电轴,C118166；常用 deg。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,INTP,Interpretation,整体解释,结果常用 (NORMABNM)：NORMAL/ABNORMAL。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,RHYNOS,Rhythm Not Otherwise Specified,心律（未另特指）,C111307；结果用 (EGSTRESC) C71150。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,SPRTARRY,Supraventricular Tachyarrhythmias,室上性快速心律失常,IG 3.4 Ex1 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,STSTWUW,"ST Segment, T wave, and U wave",ST段、T波及U波,IG 3.4 Ex1 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,CHYPTENL,Chamber Hypertrophy or Enlargement,心腔肥厚或扩大,IG 3.4 Ex1 示例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,AVCOND,Atrioventricular Conduction,房室传导,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71153,EGTESTCD,Yes,EG.EGTESTCD,TECHQUAL,Technical Quality,技术质量,IG 3.4 Ex1 示例；记录导联错置等质量问题。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71151,EGMETHOD,Yes,EG.EGMETHOD,12 LEAD STANDARD,12 Lead Standard,标准12导联心电图,⚠️ 空格无连字符！,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71151,EGMETHOD,Yes,EG.EGMETHOD,12 LEAD CONTINUOUS ECG,12 Lead Continuous ECG,连续12导联心电图,C123444。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71151,EGMETHOD,Yes,EG.EGMETHOD,HOLTER CONTINUOUS ECG RECORDING,Holter Continuous ECG Recording,动态心电图监测,C38064；Holter 测试项改用 (HETESTCD) C120523。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD I,Lead I,I导联,⚠️ 罗马数字！勿写 LEAD 1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD II,Lead II,II导联,最常用于间期测量。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD III,Lead III,III导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD aVR,Lead aVR,aVR导联,注意大小写 aVR。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD aVL,Lead aVL,aVL导联,注意大小写 aVL。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD aVF,Lead aVF,aVF导联,注意大小写 aVF。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V1,Lead V1,V1胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V2,Lead V2,V2胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V3,Lead V3,V3胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V4,Lead V4,V4胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V5,Lead V5,V5胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C90013,EGLEAD,Yes,EG.EGLEAD,LEAD V6,Lead V6,V6胸导联,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C101834,NORMABNM,No,EG.EGSTRESC (INTP),NORMAL,Normal,正常,封闭代码表；INTP 最常用值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C101834,NORMABNM,No,EG.EGSTRESC (INTP),ABNORMAL,Abnormal,异常,封闭代码表；INTP 最常用值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C101834,NORMABNM,No,EG.EGSTRESC (INTP),INDETERMINATE,Indeterminate,不确定/无法判定,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,SINUS RHYTHM,Sinus Rhythm,窦性心律,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,SINUS BRADYCARDIA,Sinus Bradycardia,窦性心动过缓,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,SINUS TACHYCARDIA,Sinus Tachycardia,窦性心动过速,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,ATRIAL FIBRILLATION,Atrial Fibrillation,心房颤动,IG 3.4 Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,ATRIAL FLUTTER,Atrial Flutter,心房扑动,IG 3.4 Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,1ST DEGREE AV BLOCK,First Degree AV Block,一度房室传导阻滞,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,RIGHT BUNDLE BRANCH BLOCK,Right Bundle Branch Block,右束支传导阻滞,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,LEFT BUNDLE BRANCH BLOCK,Left Bundle Branch Block,左束支传导阻滞,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,LEFT VENTRICULAR HYPERTROPHY,Left Ventricular Hypertrophy,左心室肥厚,IG 3.4 Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,PROLONGED QT,Prolonged QT,QT间期延长,IG 3.4 Ex1。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71150,EGSTRESC,Yes,EG.EGSTRESC,NON-SPECIFIC ST-T CHANGES,Non-Specific ST-T Changes,非特异性ST-T改变,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EGORRESU; EGSTRESU,ms,Millisecond,毫秒,C41140；EG 间期标准单位（msec 仅同义词）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EGORRESU; EGSTRESU,s,Second,秒,C42535；常见原始单位，换算 ms = s * 1000（sec 仅同义词）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EGORRESU; EGSTRESU,beats/min,Beats per Minute,次/分,心率单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EGORRESU; EGSTRESU,deg,Degree,度,电轴单位（如 P_AXIS/QRS_AXIS/T_AXIS）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EGORRESU; EGSTRESU,mV,Millivolt,毫伏,波幅测量单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C85492,METHOD,Yes,PE.PEMETHOD,PALPATION,Palpation,触诊,IG 3.4 PE 规范表举例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C85492,METHOD,Yes,PE.PEMETHOD,PERCUSSION,Percussion,叩诊,IG 3.4 PE 规范表举例。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C85492,METHOD,Yes,PE.PEMETHOD,AUSCULTATION,Auscultation,听诊,心脏/肺部/腹部听诊。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C85492,METHOD,Yes,PE.PEMETHOD,VISUAL INSPECTION,Visual Inspection,视诊,核对锁定 CT 版本确认是 INSPECTION 还是 VISUAL INSPECTION。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,预置,版本差异待核
+C99073,LAT,Yes,VSLAT; PELAT,LEFT,Left,左侧,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99073,LAT,Yes,VSLAT; PELAT,RIGHT,Right,右侧,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99073,LAT,Yes,VSLAT; PELAT,BILATERAL,Bilateral,双侧,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C74456,LOC,Yes,VSLOC; PELOC,ARM,Arm,手臂,血压常见部位（配 VSLAT）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C74456,LOC,Yes,VSLOC; PELOC,SUBLINGUAL REGION,Sublingual Region,舌下区,IG 3.4 VS Ex1 口腔体温。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C74456,LOC,Yes,VSLOC; PELOC,FACE,Face,面部,IG 3.4 PE Ex1。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C74456,LOC,Yes,VSLOC; PELOC,HAND,Hand,手部,C32712；双侧配合 LAT=BILATERAL（IG PE Ex1 演示用 HANDS，正式提交以单数 HAND 为准）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C74456,LOC,Yes,VSLOC; PELOC,FINGER,Finger,手指,血氧饱和度常见部位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C78735,EVAL,Yes,EGEVAL; PEEVAL,INVESTIGATOR,Investigator,研究者,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C78735,EVAL,Yes,EGEVAL; PEEVAL,PRINCIPAL INVESTIGATOR,Principal Investigator,主要研究者,IG 3.4 EG Ex2。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C78735,EVAL,Yes,EGEVAL,CARDIOLOGIST,Cardiologist,心脏病学家,IG 3.4 EG Ex2。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C78735,EVAL,Yes,EGEVAL,ADJUDICATION COMMITTEE,Adjudication Committee,裁定委员会,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C78735,EVAL,Yes,EGEVAL,VENDOR,Vendor,供应商/中心实验室,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C96777,MEDEVAL,Yes,EGEVALID,RADIOLOGIST 1,Radiologist 1,阅片医师1,⚠️ MEDEVAL 为 C96777（非 C117745）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C96777,MEDEVAL,Yes,EGEVALID,RADIOLOGIST 2,Radiologist 2,阅片医师2,,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,VS/EG/PE.EPOCH,SCREENING,Screening,筛选期,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,VS/EG/PE.EPOCH,RUN-IN,Run-In,导入期,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,VS/EG/PE.EPOCH,TREATMENT,Treatment,治疗期,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,VS/EG/PE.EPOCH,FOLLOW-UP,Follow-Up,随访期,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,PHYSEXAM,Physical Examination,全身体格检查（合并单行）,IG 3.4 原文指定；无单一强制 NCI Codelist（概念 C83362）。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,GENAPP,General Appearance,一般状况,常用申办方自定义体系统词。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,HEAD,Head,头部,IG 3.4 PE Ex1。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,EYES,Eyes,眼部,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,ENT,Ear/Nose/Throat,耳鼻喉,IG 3.4 PE Ex1。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,HEENT,"Head, Eyes, Ears, Nose, Throat",头眼耳鼻喉,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,NECK,Neck,颈部,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,SKIN,Skin,皮肤,IG 3.4 PE Ex1。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,LYMPHNOD,Lymph Nodes,淋巴结,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,HEART,Heart,心脏,IG 3.4 PE Ex1（或 CARDIO）。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,LUNGS,Lungs,肺部,（或 RESP）。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,CHEST,Chest,胸部,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,ABDOMEN,Abdomen,腹部,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,MUSCSKEL,Musculoskeletal,肌肉骨骼,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,EXTREM,Extremities,四肢,⚠️ 勿超 8 字符（EXTREMITIES 超长！）。,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,NEURO,Neurological,神经系统,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,RECTAL,Rectum,直肠,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例
+(Sponsor),PETESTCD,N/A,PE.PETESTCD,GENITO,Genitourinary,泌尿生殖系统,,申办方自定义表，Extensible 不适用。导入时按工具约定映射。未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,申办方示例

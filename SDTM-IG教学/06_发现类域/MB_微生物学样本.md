@@ -359,12 +359,12 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 
 ### 10.2 高频 Pinnacle 21 提示与 cSDRG 话术
 
-| P21 提示方向（参考 ID） | 常见原因 | 处理与 cSDRG 说明模板 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见原因 | 处理与 cSDRG 说明模板 |
 | --- | --- | --- |
-| `SD0002` / `SD0057`（不在规范表中的变量） | 添加了 `NHOID`（真错）；或添加了 `SPDEVID`/`MBRESSCL`（原例表头印作 `MBRSLSCL`）/`MBENDTC`（合法追加） | `NHOID` **必删**；若使用 Ex2–Ex4 示范的 Findings 类变量（如 `MBRESSCL`、`SPDEVID`、`MBENDTC`），在 cSDRG 说明：*"Per SDTMIG v3.4 Section 6.3.5.7.3 Examples and SDTM v2.0 Findings class, [SPDEVID/MBRESSCL/MBENDTC] was included."*（注：原例表头印作 `MBRSLSCL`，实施推荐 `MBRESSCL`。） |
-| `SD0063`（Role/Label/Core 不符） | `MBTSTDTL` Role 错写或 `MBMETHOD` Core 错写 | 对照第 3.2 节逐字修正 |
+| 人工核查（通用观察类变量与域假设是否允许追加） | 添加了 `NHOID`（真错）；或添加了 `SPDEVID`/`MBRESSCL`（原例表头印作 `MBRSLSCL`）/`MBENDTC`（合法追加） | `NHOID` **必删**；若使用 Ex2–Ex4 示范的 Findings 类变量（如 `MBRESSCL`、`SPDEVID`、`MBENDTC`），在 cSDRG 说明：*"Per SDTMIG v3.4 Section 6.3.5.7.3 Examples and SDTM v2.0 Findings class, [SPDEVID/MBRESSCL/MBENDTC] was included."*（注：原例表头印作 `MBRSLSCL`，实施推荐 `MBRESSCL`。） |
+| 对照 IG 规范表人工复核Role、Label、Core | `MBTSTDTL` Role 错写或 `MBMETHOD` Core 错写 | 对照第 3.2 节逐字修正 |
 | `CT2002`（可扩展码表术语检查：`C85491`/`(MBFTSDTL)`；具体规则号与级别以目标 P21 规则库为准） | `MBORRES` 非目标鉴定菌名不在 `C85491`，或 `(MBFTSDTL)` 拼写偏差 | 优先映射到 `C85491` / `(MBFTSDTL)`；若为可扩展词表新增合理微生物名，核查 CT 版本并在 cSDRG 说明 |
-| `SD1077`（`MBSTAT` 与结果矛盾） | `NOT DONE` 记录存在非空结果 | **真错，必改** |
+| `SD1123`（`MBSTAT=NOT DONE` 却有 `MBORRES`） | `NOT DONE` 记录存在非空结果 | 回查实际检测情况。确未做则清除误带的原始和标准结果，确已做则纠正状态。 |
 | `RELREC` 引用完整性检查点（悬空引用；具体规则号以目标 P21 规则库为准） | `MBLNKID`/`MBREFID` 在目标域找不到 | 核查 `MB`/`MS`/`BE`/`RELREC` 键一致性 |
 
 ---

@@ -49,6 +49,7 @@
 48,CP,CPBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"基线标志；仅填 ""Y"" 或空。绑定 C66742。"
 49,CP,CPDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标志；仅填 ""Y"" 或空。实验室按 SOP 计算并报告的值视为 collected，本列留空（Assumption 3）。绑定 C66742。"
 50,CP,CPCLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF,Standard,研究者收集的临床意义判断（v3.4 晋升为标准 Findings 变量）。绑定 C66742。
+50.1,CP,CPREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,Vendor,Additional (Example 4 & 8),SDTM v2.0 通用 Findings 变量（--REPNUM），出现在官方 Example 4 与 Example 8 表头中，用于区分重复孔/复测（如 1、2），但未列入 CP 62 变量规范表；实务归属 Record Qualifier 区。
 51,CP,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Derived,Standard,临床访视数值编号，用于排序。
 52,CP,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,方案定义的临床访视名称。
 53,CP,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
@@ -61,4 +62,3 @@
 60,CP,CPELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,相对 CPTPTREF 的计划经过时间（ISO 8601 duration，如 -PT15M；注：原文 p.204 举的 T8H 缺前缀 P，正确应写 PT8H）。
 61,CP,CPTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,CPTPT/CPTPTNUM/CPELTM 所参照的固定参考点名称（如 PREVIOUS DOSE、PREVIOUS MEAL）。
 62,CP,CPRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,CPTPTREF 对应固定参考点的实际日期时间。
-50.1,CP,CPREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,Vendor,Additional (Example 4 & 8),SDTM v2.0 通用 Findings 变量（--REPNUM），出现在官方 Example 4 与 Example 8 表头中，用于区分重复孔/复测（如 1、2），但未列入 CP 62 变量规范表；实务归属 Record Qualifier 区。

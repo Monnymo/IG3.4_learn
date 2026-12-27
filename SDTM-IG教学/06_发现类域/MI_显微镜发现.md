@@ -165,9 +165,11 @@ MI（Microscopic Findings）属于 **Findings（发现类）→ Specimen-based F
 
 ### 4.2 标准 `SUPPMI` 限定词（IG Ex2 & Ex3）
 
+> 配合 Define-XML 2.1 时，直接采集的数据用 `QORIG=Collected`。CRF 页码或外部数据来源另记。推导和指派的值按实际来源区分。
+
 | `QNAM` | `QLABEL` | `IDVAR` | 示例 `QVAL` | `QORIG` | 适用场景 |
 | --- | --- | --- | --- | --- | --- |
-| **`MISCELOC`** | `Subcellular Location` | **`MIGRPID`** | `NUCLEUS`（细胞核）、`CYTOPLASM`（细胞质） | `CRF` | IHC 染色亚细胞定位（Ex2/Ex3 官方示范） |
+| **`MISCELOC`** | `Subcellular Location` | **`MIGRPID`** | `NUCLEUS`（细胞核）、`CYTOPLASM`（细胞质） | `Collected` | IHC 染色亚细胞定位（Ex2/Ex3 官方示范） |
 
 ---
 
@@ -222,6 +224,8 @@ Allred 总分 = 比例阳性分（0–5）+ 染色强度分（None=0, Weak=1, In
 | 2 | `1` | `ESTRCPT` | Estrogen Receptor | `ALLRED STAINING INTENSITY SCORE` | `STRONG` | `3` | 3 | |
 | 3 | `1` | `ESTRCPT` | Estrogen Receptor | `ALLRED TOTAL SCORE` | | `6` | 6 | `Y` |
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 **`suppmi.xpt`**：`IDVAR="MIGRPID"`, `IDVARVAL="1"`, `QNAM="MISCELOC"`, `QLABEL="Subcellular Location"`, `QVAL="NUCLEUS"`, `QORIG="CRF"`。
 
 ### Example 3：NKX2-1（TTF1）H-Score（0–300）+ `SUPPMI.MISCELOC`〔p.267〕
@@ -237,6 +241,8 @@ Allred 总分 = 比例阳性分（0–5）+ 染色强度分（None=0, Weak=1, In
 | 3 | `1` | `NKX2_1` | NK2 Homeobox 1 | `H SCORE STAINING INTENSITY 2+` | `35` | `%` | `35` | 35 | `%` | |
 | 4 | `1` | `NKX2_1` | NK2 Homeobox 1 | `H SCORE STAINING INTENSITY 3+` | `0` | `%` | `0` | 0 | `%` | |
 | 5 | `1` | `NKX2_1` | NK2 Homeobox 1 | `H SCORE TOTAL SCORE` | | | `110` | 110 | | `Y` |
+
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
 
 **`suppmi.xpt`**：`IDVAR="MIGRPID"`, `IDVARVAL="1"`, `QNAM="MISCELOC"`, `QLABEL="Subcellular Location"`, `QVAL="CYTOPLASM"`, `QORIG="CRF"`。
 
@@ -289,13 +295,13 @@ Allred 总分 = 比例阳性分（0–5）+ 染色强度分（None=0, Weak=1, In
 
 ### 10.2 高频 Pinnacle 21 提示与 cSDRG 话术
 
-| P21 提示方向（参考 ID） | 常见原因 | 处理与 cSDRG 说明模板 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见原因 | 处理与 cSDRG 说明模板 |
 | --- | --- | --- |
 | `SD0002`（`MISPEC` 缺失） | 从 LB 习惯漏填样本类型 | **真错，必改**（`MISPEC` 为 `Req`） |
-| `SD0063`（Role / Core 不一致） | `MITSTDTL` Role 错写、`MILOBXFL`/`MIBLFL` Core 颠倒 | 对照第 3.2 节逐字修正 |
+| 对照 IG 规范表人工复核Role、Core | `MITSTDTL` Role 错写、`MILOBXFL`/`MIBLFL` Core 颠倒 | 对照第 3.2 节逐字修正 |
 | `SD1075`（FDA 2508.1） | §6.3.5.8 假设 3 将 `--DRVFL` 列为通常不用 | §4.1.5 允许有依据的使用。第 266–267 页示例区分派生总分和原始分量。ABC-001 删除标志后总分行改报 SD0047，故本例只给派生总分赋 `Y`，在 Define 和 cSDRG 中解释。 |
-| `SD1076`（`MILOBXFL` 缺失） | `MILOBXFL` 为 `Exp` 但未生成或未解释 | 按 `RFXSTDTC` 派生；若全研究无暴露前组织样本，在 cSDRG 说明原因 |
-| `SD1077`（`MISTAT` 与结果矛盾） | `NOT DONE` 与 `MIORRES` 并存 | **真错，必改** |
+| `SD0057`（Exp 缺列）或 `SD1149`（Exp 整列为空） | `MILOBXFL` 未生成或无可标记记录 | 保留该列。核对 `RFXSTDTC` 和暴露前非缺失结果。若无符合条件的样本，在 Define-XML 说明。 |
+| `SD1123`（`MISTAT=NOT DONE` 却有 `MIORRES`） | `NOT DONE` 与 `MIORRES` 并存 | 回查实际检测情况。确未做则清除误带的原始和标准结果，确已做则纠正状态。 |
 
 ---
 

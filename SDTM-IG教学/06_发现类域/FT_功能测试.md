@@ -214,6 +214,8 @@ updated: 2026-12-20
 
 **`suppft.xpt`**
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG | QEVAL |
 |---|---|---|---|---|---|---|---|---|---|
 | STUDYX | FT | MS01-01 | FTGRPID | 1 | FTASSTDV | Assistance Device | CANE | CRF | INVESTIGATOR |
@@ -325,7 +327,7 @@ updated: 2026-12-20
 > 移除了 **`FTEVAL`**（变量数 39 → 38）。QRS Shared Assumption 8 明确规定 **`--EVAL` 和 `--EVALID` 严禁用于 SDTM QRS 数据建模**；如确需提交评价者信息，应放在 **`SUPPFT`** 中。
 
 > [!question]- 题 2：受试者完成“6 分钟步行试验”并用了一根手杖，这根手杖信息应该怎么建？为什么要给 6 行填同一个 `FTGRPID`？
-> 手杖作为测试条件放 **`SUPPFT`**（`QNAM = FTASSTDV`, `QLABEL = Assistance Device`, `QVAL = CANE`, `QORIG = CRF`）。给该次测试的 6 条距离记录赋同一个 `FTGRPID = 1`，`SUPPFT` 用 `IDVAR = FTGRPID`, `IDVARVAL = 1` 即可 **1 行关联全部 6 条**。
+> 手杖作为测试条件放 **`SUPPFT`**（`QNAM = FTASSTDV`, `QLABEL = Assistance Device`, `QVAL = CANE`, `QORIG = Collected`）。给该次测试的 6 条距离记录赋同一个 `FTGRPID = 1`，`SUPPFT` 用 `IDVAR = FTGRPID`, `IDVARVAL = 1` 即可 **1 行关联全部 6 条**。
 
 > [!question]- 题 3：SDTMIG v3.4 的 `FTMETHOD` 绑定哪个官方代码表？NCI Code 是多少？
 > 绑定可扩展代码表 **`(QRSMTHOD)`**，NCI Code 为 **`C158113`**（注意不是旧笔记里误写的 `(FTMETHOD)`）。

@@ -156,7 +156,7 @@ updated: 2026-12-20
 
 **`SUPPPE` 临床意义映射模板（当 CRF 采集了 `PECLSIG` 时）**：
 - `STUDYID`、`RDOMAIN = "PE"`、`USUBJID`、`IDVAR = "PESEQ"`、`IDVARVAL` 取 `PESEQ` 的字符表示
-- `QNAM = "PECLSIG"`、`QLABEL = "Clinically Significant"`、`QVAL = "Y"` 或 `"N"`、`QORIG = "CRF"`
+- `QNAM = "PECLSIG"`、`QLABEL = "Clinically Significant"`、`QVAL = "Y"` 或 `"N"`、`QORIG = "Collected"`
 
 ---
 

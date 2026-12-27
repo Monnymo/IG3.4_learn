@@ -306,15 +306,15 @@ IG 3.4 的 `CO` 只有 **Example 1**，共 8 行，一次性覆盖了受试者�
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 | --- | --- | --- |
 | 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | 包含未入 DM 的受试者评论 | **真错，必改**。补齐 DM 或检查筛选过滤。 |
-| `SD0077` / `SD1014`（`RDOMAIN`/`IDVAR`/`IDVARVAL` 无效或找不到父记录） | `IDVAR` 拼错、`IDVARVAL` 补零/带小数、父域未提交或受试者下无该父记录 | **真错，必改**。逐条做关联审计，确保 100% 命中父记录。 |
-| `SD0078`（`RDOMAIN`、`IDVAR`、`IDVARVAL` 不完整） | 只填了 `IDVAR` 没填 `IDVARVAL`，或 `RDOMAIN` 空却填了 `IDVAR` | **真错，必改**。严格对齐 Assumption 3 三种组合。 |
+| `SD0077`（引用的父记录无效） | `IDVAR` 拼错、`IDVARVAL` 补零/带小数、父域未提交或受试者下无该父记录 | **真错，必改**。逐条做关联审计，确保 100% 命中父记录。 |
+| 项目核查（父记录标识组合不完整） | 只填了 `IDVAR` 没填 `IDVARVAL`，或 `RDOMAIN` 空却填了 `IDVAR` | **真错，必改**。严格对齐 Assumption 3 三种组合。 |
 | 变量元数据检查点（变量顺序或 Label 与 IG 3.4 / Define-XML 不符；具体规则号以目标 P21 规则库为准） | `RDOMAIN` 位置错误，或 `COVAL1..n` Label 未固定为 `"Comment"` | **真错，必改**。对照本文第 2.2 与 3.2 节逐字修正。 |
-| `SD0061` / `SD1090`（重复 Key 记录） | 同一受试者多条评论的 `IDVAR`/`COREF`/`CODTC` 相同或均空（撞 IG 3.2.1 自然键） | **常见 Warning**：确认确为多条独立评论且 `COSEQ` 唯一后，在 cSDRG 说明：*"Multiple independent comments exist for the same subject with identical/null IDVAR, COREF, and CODTC; COSEQ ensures unique record identification."* |
+| `SD1152`（按 Define 所声明的键重复） | 多条独立评论在声明的键上取值相同 | 回查重复行，并核实 `COSEQ` 和 `KeySequence`。若确属独立评论，修正键定义并说明区分依据。 |
 | `CT2002`（可扩展码表术语检查：`COEVAL` / `COEVALID` 不在 CT 中；具体规则号与级别以目标 P21 规则库为准） | 使用了旧版或自造评价者名称（如 `PI` 而非 `INVESTIGATOR`） | 若为拼写/简称：**真错，改为标准 Submission Value**；若确属可扩展码表新角色，确认 CT 版本并注明。 |
-| `SD1042` / 长度提示（`COVAL` 超 200 字符） | SAS 导出 `COVAL` 长度 >200 而未拆分 | **真错，必改**。按 Assumption 4 拆分为 `COVAL` + `COVAL1..n`（每列 ≤200）。 |
+| 项目核查（评论长度） | `COVAL` 超出传输字段容量 | 按 CO 假设 4 拆为 `COVAL`、`COVAL1` 等。XPT v5 每列最多 200 字节，按提交编码检查，回拼确认内容完整。 |
 
 ---
 

@@ -122,7 +122,7 @@ related:
 | 11 | ★`ISTSTCND` | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | **v3.4 新增**。计划检测条件（**C181175**），如 `WITH STIMULATING AGENT` |
 | 12 | ★`ISCNDAGT` | Test Condition Agent | Char | | Record Qualifier | Perm | **v3.4 新增**。施加条件的试剂描述（如 `RSV-EPITOPE B`、`ESAT-6`） |
 | 13 | ★`ISBDAGNT` | Binding Agent | Char | `(MICROORG)(ISBDAGT)` | Variable Qualifier | Perm | **v3.4 新增**。与 `ISTEST` 实体结合的靶分子/抗原（Assumption 7，**C85491 / C181169**） |
-| 14 | ★`ISTSTOPO` | Test Operational Objective | Char | `(TSTOPOBJ)` | Variable Qualifier | Perm | **v3.4 新增**。IG 3.4 原列三值：`SCREEN`、`CONFIRM`、`QUANTIFY`（`C181170` 2024-09-27 与 2026-09-25 参考快照另含 `OVERALL SUBJECT STATUS`，22 字符；若启用须长度 ≥22 且按锁定 CT 确认，勿推断所有检测均可使用第 4 项） |
+| 14 | ★`ISTSTOPO` | Test Operational Objective | Char | `(TSTOPOBJ)` | Variable Qualifier | Perm | **v3.4 新增**。IG 3.4 原列三值：`SCREEN`、`CONFIRM`、`QUANTIFY`（`C181170` 2024-09-27 与 2026-03-27 参考快照另含 `OVERALL SUBJECT STATUS`，22 字符；若启用须长度 ≥22 且按锁定 CT 确认，勿推断所有检测均可使用第 4 项） |
 | 15 | ★`ISMSCBCE` | Molecule Secreted by Cells | Char | | Variable Qualifier | Perm | **v3.4 新增**。`ISTEST` 为分泌细胞时填被分泌分子（Ex 6–7） |
 | 16 | `ISTSTDTL` | Test Detail | Char | | Variable Qualifier | Perm | 进一步说明检测细节（如 `NEUTRALIZING TITER 50%`、`OPSONIZATION INDEX`、`STAINING PATTERN`、`RAST SCORE`） |
 | 17 | `ISCAT` | Category for Immunogenicity Test | Char | `*` | Grouping Qualifier | Perm | 疫苗推荐：`STUDY VACCINE-RELATED IMMUNOGENICITY` vs `NON-STUDY-RELATED IMMUNOGENICITY`（Assumption 9） |
@@ -186,7 +186,7 @@ related:
 |---|---|---|---|---|
 | `ISTESTCD` | `ISTESTCD` | `C120525` | Yes | `ADA_BAB`、`ADA_NAB`、`ADA_X`、`ADA_NX`、`MBIGGAB`、`ABSCCL`、`CYKSCCL`、`MBNAB`、`MBFAB`、`ATAB`、`ARIGEAB` |
 | `ISTEST` | `ISTEST` | `C120526` | Yes | `Binding Antidrug Antibody`、`Neutralizing Binding Antidrug Antibody`、`Cross-Reactive Binding Antidrug Antibody`、`Neutraliz Cross-React Bind Antidrug AB`、`Microbial-induced IgG Antibody`、`Antibody-secreting Cells`、`Cytokine-secreting Cells`、`Neutralizing Microbial-induced Antibody`、`Functional Microbial-induced Antibody`、`Autoantibody`、`Allergen-induced IgE Antibody` |
-| `ISTSTOPO` | `TSTOPOBJ` | `C181170` | **No（封闭）** | IG 3.4 原列 3 值：**`SCREEN`、`CONFIRM`、`QUANTIFY`**（Assumption 8）；2024-09-27 与 2026-09-25 参考 CT 快照另含 `OVERALL SUBJECT STATUS`（22 字符，长度若允许须 ≥22，且不得推断所有测试均可用） |
+| `ISTSTOPO` | `TSTOPOBJ` | `C181170` | **No（封闭）** | IG 3.4 原列 3 值：**`SCREEN`、`CONFIRM`、`QUANTIFY`**（Assumption 8）；2024-09-27 与 2026-03-27 参考 CT 快照另含 `OVERALL SUBJECT STATUS`（22 字符，长度若允许须 ≥22，且不得推断所有测试均可用） |
 | `ISTSTCND` | `TESTCOND` | `C181175` | Yes | `WITH STIMULATING AGENT`、`WITHOUT STIMULATING AGENT` |
 | `ISBDAGNT` | `ISBDAGT` / `MICROORG` | `C181169` / `C85491` | Yes | 自身抗原（`NUCLEAR AUTOANTIGENS`、`SJOGRENS SS-A60 ANTIGEN` 等）、过敏原（`DOG DANDER ANTIGEN`、`ANIMAL MIX ANTIGENS, MULTIPLE`）、微生物（`RESPIRATORY SYNCYTIAL VIRUS`）、ADA 药物名（扩展值） |
 | `ISSPEC` | `SPECTYPE` | `C78734` | Yes | `SERUM`、`PLASMA`、`WHOLE BLOOD`、`PERIPHERAL BLOOD MONONUCLEAR CELL`、`CSF` |
@@ -214,7 +214,7 @@ related:
    └─► Tier 3 定量/表征（ISTSTOPO = "QUANTIFY"） → 滴度 titer（如 50）；及/或 NAb 中和抗体检测
 ```
 
-- **三个核心键协同**：**`ISTEST`**（抗体类型，如 `ADA_BAB`/`ADA_NAB`）+ **`ISBDAGNT`**（结合靶药名/内源蛋白/表位）+ **`ISTSTOPO`**（封闭三值 `SCREEN`/`CONFIRM`/`QUANTIFY`）不仅表达检测流程层级，还是区分同一份血清多行记录的官方 Key！
+- **三个核心键协同**：**`ISTEST`**（抗体类型，如 `ADA_BAB`/`ADA_NAB`）+ **`ISBDAGNT`**（结合靶药名/内源蛋白/表位）+ **`ISTSTOPO`**（本例三层检测采用 `SCREEN`/`CONFIRM`/`QUANTIFY`）不仅表达检测流程层级，还是区分同一份血清多行记录的官方 Key！
 - **滴度标准化写法**：原值写 `"1:25"`、`"1:340"` 或 `"50"`（带单位 `titer`），标准化 **`ISSTRESC`/`ISSTRESN` 统一取稀释倒数数值**（如 `"25"`/`25`、`"340"`/`340`，见 Examples 5、8、10）。
 
 ### 5.2 疫苗免疫原性 `ISCAT` / `ISSCAT` 黄金准则（Assumption 9 & Example 5）
@@ -326,7 +326,7 @@ related:
 | 类别 | 典型错误 | 正确做法 |
 |---|---|---|
 | **样本可用性** | `ISSPCUFL` 填 `"Y"` | CDISC Notes 明确：**不可用填 `"N"`，可用留空**（严禁 `"Y"`） |
-| **操作目标** | `ISTSTOPO` 自造 `"TITRATION"`/`"TIER 3"`/`"NAB"` | 封闭代码表 `TSTOPOBJ (C181170)` 仅允许 **`SCREEN`、`CONFIRM`、`QUANTIFY`** |
+| **操作目标** | `ISTSTOPO` 自造 `"TITRATION"`/`"TIER 3"`/`"NAB"` | `TSTOPOBJ`（`C181170`）不可扩展。IG 假设 8 列出三值。以项目锁定的 CT 和实际目的选值，单次滴度定量参见第 233 页 `QUANTIFY`。仅在版本允许且确为受试者总体状态判定时考虑 `OVERALL SUBJECT STATUS`，并说明判定方法。 |
 | **Key 拼写** | Define-XML 的 Key 照抄原文笔误 `ISSCMBCL` | 正确变量名为 **`ISMSCBCE`** |
 | **边界错误** | 把 IFN-γ 血清浓度或 HIV 第四代 Ag/Ab 联检放进 IS | 分别归入 **`LB`**（Assumption 6）与 **`MB`**（Assumption 5） |
 | **混合过敏原** | 把多个动物过敏原用逗号堆在 `ISBDAGNT` 里 | 写 `"ANIMAL MIX ANTIGENS, MULTIPLE"`，单组分拆分进 **`SUPPIS`** |
@@ -336,13 +336,13 @@ related:
 
 ### 8.2 典型 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 模板
 
-| 典型 P21 提示方向 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 是真错吗？ / 处理与 cSDRG 话术 |
 |---|---|---|
 | `CT2001`（`ISTSTOPO` 不在 `TSTOPOBJ` 锁定值域内） | `TSTOPOBJ` (`C181170`) 是**非可扩展**封闭表（IG 3.4 原列三值；两版参考 CT 快照另含 `OVERALL SUBJECT STATUS`） | **真错，必改**（具体规则号与级别以目标 P21 规则库为准）。 |
 | `CT2002`（`ISBDAGNT` 含自定义药物名） | ADA 药物名不在可扩展词表 `ISBDAGT (C181169)` 预置词中 | **合法扩展（Assumption 7a）**：在 Define-XML 作为 `ISBDAGT` 扩展值登记并在 cSDRG 声明（可扩展词表对应提示常为 `CT2002`，具体规则号与级别按目标 P21 规则版本确认）。 |
-| `SD0003` / `SD0004`（参考范围/结果 `Exp` 列缺失） | 定性检测（无连续参考范围）留空了 `ISORNRLO`/`ISORNRHI`/`ISSTNRLO`/`ISSTNRHI`/`ISSTRESN` | **合理空值**（CDISC Notes 规定连续型才填范围）。在 cSDRG 注明：*"Reference range limits and ISSTRESN are null for qualitative immunogenicity records (e.g., SCREEN/CONFIRM)."* |
-| `SD0011` / `SD0012`（默认 Key 重复） | 同访视有多个刺激条件、`ISTSTDTL`、时间点或组号 | 核查业务键；若合理共存，cSDRG 解释：*"IS records sharing default keys are uniquely distinguished by ISTSTCND, ISCNDAGT, ISTSTDTL, ISGRPID, and ISTPTNUM."* |
-| `SD0063` / `ISSCMBCL` 不存在 | 误用 Section 3.2.1 原文笔误 | **真错，改为 `ISMSCBCE`**。 |
+| `SD0057`（Exp 缺列）和 `SD1149`（Exp 整列无值） | 定性检测可能没有数值结果或连续参考范围 | 缺列应补回。个别定性行的 `ISSTRESN` 或范围可空。整列空时核查是否漏映射，研究未收集则在 Define-XML 说明。 |
+| `SD1152`（Define 所声明的键重复） | 同访视有多个刺激条件、`ISTSTDTL`、时间点或组号 | 区分真实重复和键定义不全。核实检测条件、时间点和组号，必要时修订 `KeySequence`。 |
+| 人工核对变量名（`ISSCMBCL`） | 误用 Section 3.2.1 原文笔误 | **真错，改为 `ISMSCBCE`**。 |
 
 ---
 
@@ -380,8 +380,8 @@ related:
 > [!question]- 题 1：SDTMIG v3.4 Appendix E 明确指出 IS 域**新增了哪 6 个核心变量**？
 > **`ISBDAGNT`、`ISMSCBCE`、`ISTSTOPO`、`ISTSTCND`、`ISCNDAGT`、`NHOID`**。
 
-> [!question]- 题 2：`ISTSTOPO` 对应的代码表叫什么、是否可扩展？合法取值有哪几个？
-> 对应 **`TSTOPOBJ`（C181170）**，是**非可扩展封闭代码表（Non-extensible）**。IG 3.4 原文（Assumption 8）列示 3 个值：**`SCREEN`、`CONFIRM`、`QUANTIFY`**；此外 2024-09-27 与 2026-09-25 两版参考 CT 快照另含 `OVERALL SUBJECT STATUS`（22 字符），若项目锁定版本允许须确保列长度 ≥22 且不可推断所有检测均可用该第 4 项。
+> [!question]- 题 2：`ISTSTOPO` 对应的代码表叫什么、是否可扩展？IG 假设 8 与本章核对的 CT 版本有何区别？
+> 对应 **`TSTOPOBJ`（C181170）**，是**非可扩展封闭代码表（Non-extensible）**。IG 3.4 原文（Assumption 8）列示 3 个值：**`SCREEN`、`CONFIRM`、`QUANTIFY`**；此外 2024-09-27 与 2026-03-27 两版参考 CT 快照另含 `OVERALL SUBJECT STATUS`（22 字符），若项目锁定版本允许须确保列长度 ≥22 且不可推断所有检测均可用该第 4 项。
 
 > [!question]- 题 3：判断以下 4 项检测各自归属哪个域：① 血清 IFN-γ 蛋白浓度（pg/mL）；② T 细胞 ELISpot 的 IFN-γ 分泌细胞数（`SFC/10^6 PBMC`）；③ 第四代 HIV Ag/Ab 联合检测；④ 流式细胞术测的辅助 T 细胞内 IFN-γ。
 > ① → **`LB`**（Assumption 6）；② → **`IS`**（`CYKSCCL` + `ISMSCBCE`，Example 7）；③ → **`MB`**（Assumption 5 例外）；④ → **`CP`**（Assumption 4）。

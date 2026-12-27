@@ -25,8 +25,9 @@
 24,AE,AESOC,Primary System Organ Class,Char,200,MedDRA,Variable Qualifier,Exp,Derived,Standard,MedDRA 主 SOC（Primary SOC）文本；若分析采用主 SOC，则与 AEBODSYS 相同。仅适用于 MedDRA 编码提交。
 25,AE,AESOCCD,Primary System Organ Class Code,Num,8,MedDRA,Variable Qualifier,Exp,Derived,Standard,MedDRA 主 SOC 数字代码；若分析采用主 SOC，则与 AEBDSYCD 相同。仅适用于 MedDRA 编码提交。
 26,AE,AELOC,Location of Event,Char,100,(LOC),Record Qualifier,Perm,CRF,Standard,事件发生的解剖部位（如皮疹部位 ARM），关联 (LOC) C74456。
+26.1,AE,AELAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF,Additional (IG Ex5 / Model),IG 3.4 Example 5 借用的模型侧向性限定词（如 LEFT/RIGHT），不在 60 变量标准表中；置于 AELOC 之后。
 27,AE,AESEV,Severity/Intensity,Char,20,(AESEV),Record Qualifier,Perm,CRF,Standard,事件严重程度/强度（MILD/MODERATE/SEVERE，封闭 C66769）。注意与严重性 AESER 和 CTCAE 分级 AETOXGR 区分。
-28,AE,AESER,Serious Event,Char,1,(NY),Record Qualifier,Exp,CRF,Standard,"是否为严重不良事件（SAE），有效值 ""Y"" 或 ""N""（注意 Core 为 Exp，非 Req）。"
+28,AE,AESER,Serious Event,Char,1,(NY),Record Qualifier,Exp,CRF,Standard,严重性取 Y 或 N。Exp 必须保留列，缺值须回查，不得默认填 N。研究未收集时保留空列并在 Define-XML 说明。
 29,AE,AEACN,Action Taken with Study Treatment,Char,40,(ACN),Record Qualifier,Exp,CRF,Standard,仅记录因事件对试验治疗采取的行动（封闭 C66767）。对器械动作放 AEACNDEV，其他动作放 AEACNOTH（Assumption 6）。
 30,AE,AEACNOTH,Other Action Taken,Char,200,,Record Qualifier,Perm,CRF,Standard,与试验治疗剂量调整及器械无关的其他行动，通常为自由文本（如 TREATMENT UNBLINDED）。
 31,AE,AEACNDEV,Action Taken with Device,Char,100,(DEACNDEV),Record Qualifier,Perm,CRF,Standard,v3.4 新增。因事件对器械（试验用或辅助器械）采取的行动，关联可扩展代码表 (DEACNDEV) C111110。
@@ -51,14 +52,13 @@
 50,AE,AETOXGR,Standard Toxicity Grade,Char,20,*,Record Qualifier,Perm,CRF,Standard,"按 CTCAE 等标准毒性量表的分级；数字量表仅存数字（如 ""2"" 而非 ""Grade 2""）。须在 Define-XML 声明量表名称和版本。"
 51,AE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,事件开始时所在元素在臂内的计划顺序（基于 AESTDTC）。
 52,AE,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,事件开始所属试验阶段（基于 AESTDTC，而非 AEENDTC），关联 (EPOCH) C99079 及 TA.EPOCH。
+52.1,AE,AEDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 5b),IG 3.4 Assumption 5b 及 Example 3 允许按需添加的收集日期时间；置于 EPOCH 之后、AESTDTC 之前。
 53,AE,AESTDTC,Start Date/Time of Adverse Event,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,事件开始日期时间（ISO 8601），允许部分日期（严禁强行补全）。
-54,AE,AEENDTC,End Date/Time of Adverse Event,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,事件结束日期时间（ISO 8601）；未结束事件留空并配 AEENRF/AEENRTPT。
+54,AE,AEENDTC,End Date/Time of Adverse Event,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,实际结束日期时间（ISO 8601）。尚未结束时留空。结束日期缺失本身不能证明事件仍持续。
+54.1,AE,AEDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (Assumption 5b),IG 3.4 Example 3 允许按需添加的收集研究日（基于 AEDTC）；置于 AEENDTC 之后、AESTDY 之前。
 55,AE,AESTDY,Study Day of Start of Adverse Event,Num,8,,Timing,Perm,Derived,Standard,开始日相对 DM.RFSTDTC 的研究日（当天=1，前一天=-1，无第 0 天；部分日期为空）。
 56,AE,AEENDY,Study Day of End of Adverse Event,Num,8,,Timing,Perm,Derived,Standard,结束日相对 DM.RFSTDTC 的研究日（当天=1，前一天=-1，无第 0 天；部分日期为空）。
 57,AE,AEDUR,Duration of Adverse Event,Char,20,ISO 8601 duration,Timing,Perm,CRF,Standard,"仅在 CRF 直接收集持续时间且非由起止日期派生时使用（如 ""P1DT2H""）。"
-58,AE,AEENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,事件结束相对研究参考期（RFSTDTC~RFENDTC）的位置（持续中常填 AFTER）。
+58,AE,AEENRF,End Relative to Reference Period,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,相对整个 RFSTDTC 至 RFENDTC。仅在已知参考期前和期间均未结束时用 AFTER。若只知某次评估仍持续，使用 AEENRTPT=ONGOING 及 AEENTPT。
 59,AE,AEENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,事件结束相对 AEENTPT 指定参考时间点的位置（如 ONGOING）。
 60,AE,AEENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"AEENRTPT 所指向参考时间点的 ISO 8601 日期或文本描述（如 ""2003-12-25""、""VISIT 2""）。"
-26.1,AE,AELAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF,Additional (IG Ex5 / Model),IG 3.4 Example 5 借用的模型侧向性限定词（如 LEFT/RIGHT），不在 60 变量标准表中；置于 AELOC 之后。
-52.1,AE,AEDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 5b),IG 3.4 Assumption 5b 及 Example 3 允许按需添加的收集日期时间；置于 EPOCH 之后、AESTDTC 之前。
-54.1,AE,AEDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Additional (Assumption 5b),IG 3.4 Example 3 允许按需添加的收集研究日（基于 AEDTC）；置于 AEENDTC 之后、AESTDY 之前。

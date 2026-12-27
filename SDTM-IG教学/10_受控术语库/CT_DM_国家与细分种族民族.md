@@ -155,13 +155,15 @@ updated: 2026-12-20
 
 ### 2.1 Codelist 基本信息
 
+> 配合 Define-XML 2.1 时，直接采集的数据用 `QORIG=Collected`。CRF 页码或外部数据来源另记。推导和指派的值按实际来源区分。
+
 | 属性 | 值 |
 |---|---|
 | Codelist Name | `RACEC`（Collected Race / 细分收集种族） |
 | NCI Codelist Code | `C128689` |
 | Extensible | **Yes**（可扩展） |
 | 关联映射表 | **Racec-Ethnicc Codetable**（CDISC 官方发布：`https://www.cdisc.org/standards/terminology/controlled-terminology`） |
-| 典型存放位置 | `SUPPDM`：`QNAM = CRACEn`（如 `CRACE3`、`CRACE8`），`QLABEL = Collected Race n`，`QORIG = CRF` |
+| 典型存放位置 | `SUPPDM`：`QNAM = CRACEn`（如 `CRACE3`、`CRACE8`），`QLABEL = Collected Race n`，`QORIG = Collected` |
 | 与 `DM.RACE` 的关系 | `DM.RACE` 存放 FDA 五大标准高阶分类（单选）或 `MULTIPLE` / `OTHER` / `UNKNOWN` / `NOT REPORTED`；细分种族逐条存入 `SUPPDM` 的 `CRACEn`（见 SDTMIG v3.4 Assumptions 6 / 6a 及 Examples 4 & 6） |
 
 > [!note] 编号 `n` 的命名规则说明
@@ -235,8 +237,8 @@ updated: 2026-12-20
 |---|---|---|---|
 | 高阶种族 | `DM.RACE` | 统一映射为标准种族大类 | `ASIAN` |
 | 高阶族裔 | `DM.ETHNIC` | 依据 FDA 族裔口径（若收集且非拉美裔） | `NOT HISPANIC OR LATINO` |
-| 中国民族细分（第 1 项） | `SUPPDM` | `QNAM = ETHNIC1`、`QLABEL = Collected Ethnicity 1`、`QORIG = CRF` | `HAN CHINESE` / `MIAO` |
-| 中国民族细分（第 2 项，如有） | `SUPPDM` | `QNAM = ETHNIC2`、`QLABEL = Collected Ethnicity 2`、`QORIG = CRF` | `ZHUANG` |
+| 中国民族细分（第 1 项） | `SUPPDM` | `QNAM = ETHNIC1`、`QLABEL = Collected Ethnicity 1`、`QORIG = Collected` | `HAN CHINESE` / `MIAO` |
+| 中国民族细分（第 2 项，如有） | `SUPPDM` | `QNAM = ETHNIC2`、`QLABEL = Collected Ethnicity 2`、`QORIG = Collected` | `ZHUANG` |
 
 > [!important] 申办方元数据声明义务
 > - 上述 `ETHNIC1`、`ETHNIC2` 的具体取值（如 `HAN CHINESE`、`MIAO`、`ZHUANG`）**不在**封闭的 `(ETHNIC)`（`C66790`）代码表内。
@@ -309,7 +311,7 @@ updated: 2026-12-20
 | **基诺族** | `JINO` | `56` | |
 
 > [!note] 特殊情况处理提醒
-> - 如果受试者在“民族”栏填写了**无法归入上述 56 个民族的自由文本**（如“穿青人”“未定民族”“其他”），可在 `SUPPDM` 原样保留（`QORIG = CRF`）或在 Spec 中说明归类规则。
+> - 如果受试者在“民族”栏填写了**无法归入上述 56 个民族的自由文本**（如“穿青人”“未定民族”“其他”），可在 `SUPPDM` 原样保留（`QORIG = Collected`）或在 Spec 中说明归类规则。
 > - 如果在纯中国单国试验中受试者确实属于**俄罗斯族**或**哈萨克族**等，应注意其**高阶 `DM.RACE`** 究竟填 `ASIAN` 还是按受试者自报（自报原则优先），**切勿机械硬编码**所有中国中心受试者 `RACE = ASIAN` 而不核查外籍或自报其他种族受试者！
 
 ---

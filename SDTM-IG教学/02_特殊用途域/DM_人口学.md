@@ -235,14 +235,16 @@ updated: 2026-12-20
 
 `DM` 是一人一行，因此 `SUPPDM` 中 **`IDVAR` 与 `IDVARVAL` 均留空**。
 
+> 配合 Define-XML 2.1 时，直接采集的数据用 `QORIG=Collected`。CRF 页码或外部数据来源另记。推导和指派的值按实际来源区分。
+
 | `QNAM`（≤8 字符） | `QLABEL`（≤40 字符） | `QVAL` 取值规范 / CT | `QORIG` | 适用场景（IG 依据） |
 |---|---|---|---|---|
-| `RACE1`, `RACE2`… | `Race 1`, `Race 2`… | `(RACE)` `C74457` | `CRF` | 多选高阶种族（`DM.RACE = MULTIPLE` 或有主种族时存次种族，Ex4 / 4.2.8.3） |
-| `CRACE1`, `CRACEn` | `Collected Race 1`, `Collected Race n` | `(RACEC)` `C128689`（Extensible = Yes） | `CRF` | 细分种族（Ex4 / Ex6，见 [[CT_DM_国家与细分种族民族]]） |
-| `RACEOTH` | `Race, Other` | 自由文本（建议大写） | `CRF` | 选 `OTHER` 时的补充说明（Ex7 / 4.2.7.1） |
-| `RACEREAS` | `Race, Reason Details` | 自由文本 | `CRF` | 选 `UNKNOWN` 时收集的具体原因（Ex7） |
-| `ETHNIC1`, `ETHNIC2`… | `Collected Ethnicity 1`, `Collected Ethnicity 2`… | 外部/申办方自定义码表（如中国民族） | `CRF` | **中国民族（汉/苗/壮等）**细分（Ex5，见 [[CT_DM_国家与细分种族民族]]） |
-| `ORIGSITE` | `Original Site Identifier` | 中心编号（字符） | `CRF` / `Derived` | 受试者试验中途换中心时保留原中心（Assumption 2 示例，申办方自定义） |
+| `RACE1`, `RACE2`… | `Race 1`, `Race 2`… | `(RACE)` `C74457` | `Collected` | 多选高阶种族（`DM.RACE = MULTIPLE` 或有主种族时存次种族，Ex4 / 4.2.8.3） |
+| `CRACE1`, `CRACEn` | `Collected Race 1`, `Collected Race n` | `(RACEC)` `C128689`（Extensible = Yes） | `Collected` | 细分种族（Ex4 / Ex6，见 [[CT_DM_国家与细分种族民族]]） |
+| `RACEOTH` | `Race, Other` | 自由文本（建议大写） | `Collected` | 选 `OTHER` 时的补充说明（Ex7 / 4.2.7.1） |
+| `RACEREAS` | `Race, Reason Details` | 自由文本 | `Collected` | 选 `UNKNOWN` 时收集的具体原因（Ex7） |
+| `ETHNIC1`, `ETHNIC2`… | `Collected Ethnicity 1`, `Collected Ethnicity 2`… | 外部/申办方自定义码表（如中国民族） | `Collected` | **中国民族（汉/苗/壮等）**细分（Ex5，见 [[CT_DM_国家与细分种族民族]]） |
+| `ORIGSITE` | `Original Site Identifier` | 中心编号（字符） | `Collected` / `Derived` | 受试者试验中途换中心时保留原中心（Assumption 2 示例，申办方自定义） |
 
 👉 **完整 `(RACEC)` 细分种族表与中国 56 个民族英文拼写参考**：[[CT_DM_国家与细分种族民族]]
 
@@ -272,7 +274,7 @@ updated: 2026-12-20
 | **10a** | `RFSTDTC` ~ `RFENDTC` | **申办方自定义**的研究参考期。通常为首次/末次暴露；但若存在洗脱期或筛选期必需操作（如活检），可把入组日定为 `RFSTDTC`——此时全库 `--DY` 将以入组日而非首次给药日为 Day 1。 |
 | **10b** | `RFXSTDTC` ~ `RFXENDTC` | **不可自定义**！在所有干预性试验中固定表示首次与末次研究治疗暴露，确保审评员永远能定位真实用药区间。`RFXSTDTC` 应等于 `SE` 中**第一个治疗元素**的 `SESTDTC`；`RFXENDTC` 通常等于**最后一个治疗元素**的 `SEENDTC`。 |
 | **10c** | `RFCSTDTC` ~ `RFCENDTC` | **v3.4 新增**。仅用于方案规定了**激发剂（Challenge Agent）**诱发病情的试验，固定表示激发剂的首次/末次暴露（源自 [[AG_操作剂]] 域）。 |
-| **10d** | `RFICDTC` ~ `RFPENDTC` | **固定口径**，表示受试者**整个参与试验期间**（首次知情同意 → 最后一次参与事件/活动）。仅观察性无干预试验中才可能与 `RFSTDTC`~`RFENDTC` 重合。<br>• `RFICDTC`：与 `DS` 知情同意里程碑一致；多次知情取**最早一次**。<br>• `RFPENDTC`：对应提交锁库时数据库中该受试者**任何一条记录的最晚日期**（若为**期中分析**提交，可能早于该受试者最终出组日）。 |
+| **10d** | `RFICDTC` ~ `RFPENDTC` | **固定口径**，表示受试者**整个参与试验期间**（首次知情同意 → 最后一次参与事件/活动）。与 `RFSTDTC`~`RFENDTC` 重合的情况并不常见。无干预的观察性试验是一个例子。是否重合取决于研究参考期的定义和该受试者的实际起止日期。<br>• `RFICDTC`：与 `DS` 知情同意里程碑一致；多次知情取**最早一次**。<br>• `RFPENDTC`：对应提交锁库时数据库中该受试者**任何一条记录的最晚日期**（若为**期中分析**提交，可能早于该受试者最终出组日）。 |
 
 > [!warning] IG 3.4 原文 3 处著名笔误/勘误（写 Spec 时别被原文带偏！）
 > 1. **Assumption 9（p.66）**：原文示例误写为 `ARMNRS = "NOT TREATED"`，而官方 `(ARMNULRS)`（`C142179`）代码表及 Example 2 的正确 Submission Value 是 **`"ASSIGNED, NOT TREATED"`**。
@@ -448,6 +450,8 @@ CRF 勾选了几个种族大类？
 
 **`suppdm.xpt`**（针对 `ABC789-010-047`）
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
 |---|---|---|---|---|---|---|---|
 | DM | ABC789-010-047 | | | `RACE2` | Race 2 | `ASIAN` | CRF |
@@ -467,6 +471,8 @@ CRF 勾选了几个种族大类？
 
 **`suppdm.xpt`**
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
 |---|---|---|---|---|---|---|---|
 | DM | ABC789-010-045 | | | `ETHNIC1` | Collected Ethnicity 1 | `HAN CHINESE` | CRF |
@@ -485,6 +491,8 @@ CRF 勾选了几个种族大类？
 
 **`suppdm.xpt`**
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
 |---|---|---|---|---|---|---|---|
 | DM | ABC789-010-001 | | | `CRACE3` | Collected Race 3 | `JAPANESE` | CRF |
@@ -501,6 +509,8 @@ CRF 勾选了几个种族大类？
 | ABC789-010-048 | 010-048 | 33 | YEARS | M | `UNKNOWN` | `HISPANIC OR LATINO` |
 
 **`suppdm.xpt`**
+
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
 
 | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
 |---|---|---|---|---|---|---|---|

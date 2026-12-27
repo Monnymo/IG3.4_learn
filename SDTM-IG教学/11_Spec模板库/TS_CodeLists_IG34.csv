@@ -1,63 +1,63 @@
-﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note
-C66734,DOMAIN,Yes,TS.DOMAIN,TS,Trial Summary,试验汇总,TS 中固定只取 TS。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SDTIGVER,SDTM IG Version,SDTM 实施指南版本,FDA Desired (SD2280)；IG 3.4 填 3.4；勿误写为 9 字符 SDTMIGVER,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SDTMVER,SDTM Version,SDTM 模型版本,FDA Desired (SD2281)；IG 3.4 对应 2.0,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SSTDTC,Study Start Date,研究开始日期,FDA Required (SD2247)；ISO 8601（通常最早知情同意日）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SENDTC,Study End Date,研究结束日期,Cond (SD2248)；ISO 8601；进行中研究可用 TSVALNF=NAV,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TITLE,Trial Title,试验标题,必交；超 200 字符拆 TSVAL1..n，无 TSVALCD,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SPONSOR,Clinical Study Sponsor,临床试验申办方,常配 D-U-N-S NUMBER,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,REGID,Registry Identifier,试验注册号,可多条，如 ClinicalTrials.gov / EudraCT,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DCUTDTC,Data Cutoff Date,数据截止日期,ISO 8601；与 DCUTDESC 用 TSGRPID 配对,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DCUTDESC,Data Cutoff Description,数据截止说明,如 PRIMARY ANALYSIS、DATABASE LOCK,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,FCNTRY,Planned Country of Investigational Sites,计划研究中心国家,ISO 3166-1 Alpha-3；多国多行，覆盖 DM.COUNTRY,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,STYPE,Study Type,研究类型,FDA Required；绑定 C99077（如 INTERVENTIONAL）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TPHASE,Trial Phase Classification,试验期别分类,FDA Required；绑定 C66737；勿写 PHASE,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TTYPE,Trial Type,试验类型,绑定 C66739（如 EFFICACY/SAFETY），可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TINDTP,Trial Intent Type,试验意图类型,绑定 C66736（如 TREATMENT/PREVENTION）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INTMODEL,Intervention Model,干预模型,绑定 C99076（如 PARALLEL/CROSSOVER）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,RANDOM,Trial is Randomized,是否随机,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TBLIND,Trial Blinding Schema,试验盲态方案,FDA Required；绑定 C66735；勿写 BLIND,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TCNTRL,Control Type,对照类型,绑定 C66785（如 PLACEBO/ACTIVE/NONE）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,ADDON,Added on to Existing Treatments,是否叠加既有治疗,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,ADAPT,Adaptive Design,是否适应性设计,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,NARMS,Planned Number of Arms,计划试验臂数,必须与 TA 不同 ARMCD 数量一致,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,RANDQT,Randomization Quotient,随机分配比例,如 1:1 为 0.5，2:1 为 0.67,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,STRATFCT,Stratification Factor,分层因素,可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,STOPRULE,Study Stop Rules,研究停止规则,自由文本；无则可用 TSVALNF=NA,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,LENGTH,Trial Length,研究总时长,ISO 8601 Duration（如 P12M、P24W）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TRT,Investigational Therapy or Treatment,研究治疗/试验药物,FDA Required；常配 FDA UNII,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,CURTRT,Current Therapy or Treatment,当前背景治疗,叠加治疗研究常用，常配 FDA UNII,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INTTYPE,Intervention Type,干预类型,绑定 C99078（如 DRUG）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,PCLAS,Pharmacologic Class,药理分类,FDA Required；常配 MED-RT（C98768）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INDIC,Trial Disease/Condition Indication,试验适应证,FDA Required；常配 SNOMED；健康人 PK 可用 TSVALNF=NA,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TDIGRP,Diagnosis Group,诊断组（入组人群疾病）,常配 SNOMED，区别于 INDIC,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DOSE,Dose per Administration,单次给药剂量,多剂量用 TSGRPID 配对 DOSU/DOSFRQ/ROUTE,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DOSU,Dose Units,剂量单位,绑定 UNIT (C71620)，区分大小写,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DOSFRQ,Dosing Frequency,给药频率,勿误写为 DOSFREQ,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,ROUTE,Route of Administration,给药途径,绑定 ROUTE (C66729),未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,AGEMIN,Planned Minimum Age of Subjects,计划最小年龄,FDA Required；ISO 8601 时长（如 P18Y），无下限用 NINF,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,AGEMAX,Planned Maximum Age of Subjects,计划最大年龄,FDA Required；ISO 8601 时长，无上限用 TSVALNF=PINF,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SEXPOP,Sex of Participants,受试者性别范围,FDA Required；绑定 SEXPOP (C66732)，如 BOTH/M/F,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,HLTSUBJI,Healthy Subject Indicator,健康受试者标志,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,PLANSUB,Planned Number of Subjects,计划样本量,纯数字字符，无 TSVALCD,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,ACTSUB,Actual Number of Subjects,实际样本量,与 DM 实际受试者数口径对齐,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OBJPRIM,Trial Primary Objective,主要目的,超 200 字符拆 TSVAL1..n,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OBJSEC,Trial Secondary Objective,次要目的,可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OUTMSPRI,Primary Outcome Measure,主要终点,勿误写为 OUTMSPR/OUTMEAS；超 200 字符拆 TSVAL1..n,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OUTMSSEC,Secondary Outcome Measure,次要终点,可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OUTMSEXP,Exploratory Outcome Measure,探索性终点,可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NI,No information,无信息,层级 1：最笼统空值原因（默认）（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,INV,Invalid,无效,层级 2：值不在允许值域内（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,OTH,Other,其他,层级 3：实际值超出约束代码表（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,PINF,Positive infinity,正无穷,层级 4：常用，如 AGEMAX 无年龄上限（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NINF,Negative infinity,负无穷,层级 4：数值无下限（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,UNC,Unencoded,未编码,层级 3：未尝试编码（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,DER,Derived,须派生,层级 3：值需由表达式派生（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,UNK,Unknown,未知,层级 2：适用但未知（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,ASKU,Asked but unknown,询问但未知,层级 3：已询问/检索但不知（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NAV,Temporarily unavailable,暂不可用,层级 4：当前缺失但预期未来可得（如进行中研究 SENDTC）（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NASK,Not asked,未询问,层级 3：未曾收集/询问（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,QS,Sufficient quantity,足量,层级 3：非零但未定量（如基质）（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,TRC,Trace,微量,层级 3：大于零但过小无法定量（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,MSK,Masked,已遮蔽,层级 2：因安全/隐私原因未提供（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NA,Not applicable,不适用,层级 2：常用，如健康人 PK 研究的 INDIC（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
+﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note,CT_2024_09_27,CT_2026_03_27,Teaching_Use
+C66734,DOMAIN,Yes,TS.DOMAIN,TS,Trial Summary,试验汇总,TS 中固定只取 TS。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SDTIGVER,SDTM IG Version,SDTM 实施指南版本,FDA Desired (SD2280)；IG 3.4 填 3.4；勿误写为 9 字符 SDTMIGVER,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SDTMVER,SDTM Version,SDTM 模型版本,FDA Desired (SD2281)；IG 3.4 对应 2.0,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SSTDTC,Study Start Date,研究开始日期,FDA Required (SD2247)；ISO 8601（通常最早知情同意日）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SENDTC,Study End Date,研究结束日期,Cond (SD2248)；ISO 8601；进行中研究可用 TSVALNF=NAV,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TITLE,Trial Title,试验标题,必交；超 200 字符拆 TSVAL1..n，无 TSVALCD,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SPONSOR,Clinical Study Sponsor,临床试验申办方,常配 D-U-N-S NUMBER,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,REGID,Registry Identifier,试验注册号,可多条，如 ClinicalTrials.gov / EudraCT,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DCUTDTC,Data Cutoff Date,数据截止日期,ISO 8601；与 DCUTDESC 用 TSGRPID 配对,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DCUTDESC,Data Cutoff Description,数据截止说明,如 PRIMARY ANALYSIS、DATABASE LOCK,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,FCNTRY,Planned Country of Investigational Sites,计划研究中心国家,ISO 3166-1 Alpha-3；多国多行，覆盖 DM.COUNTRY,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,STYPE,Study Type,研究类型,FDA Required；绑定 C99077（如 INTERVENTIONAL）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TPHASE,Trial Phase Classification,试验期别分类,FDA Required；绑定 C66737；勿写 PHASE,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TTYPE,Trial Type,试验类型,绑定 C66739（如 EFFICACY/SAFETY），可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TINDTP,Trial Intent Type,试验意图类型,绑定 C66736（如 TREATMENT/PREVENTION）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INTMODEL,Intervention Model,干预模型,绑定 C99076（如 PARALLEL/CROSSOVER）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,RANDOM,Trial is Randomized,是否随机,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TBLIND,Trial Blinding Schema,试验盲态方案,FDA Required；绑定 C66735；勿写 BLIND,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TCNTRL,Control Type,对照类型,绑定 C66785（如 PLACEBO/ACTIVE/NONE）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,ADDON,Added on to Existing Treatments,是否叠加既有治疗,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,ADAPT,Adaptive Design,是否适应性设计,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,NARMS,Planned Number of Arms,计划试验臂数,必须与 TA 不同 ARMCD 数量一致,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,RANDQT,Randomization Quotient,随机分配比例,如 1:1 为 0.5，2:1 为 0.67,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,STRATFCT,Stratification Factor,分层因素,可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,STOPRULE,Study Stop Rules,研究停止规则,自由文本；无则可用 TSVALNF=NA,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,LENGTH,Trial Length,研究总时长,ISO 8601 Duration（如 P12M、P24W）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TRT,Investigational Therapy or Treatment,研究治疗/试验药物,FDA Required；常配 FDA UNII,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,CURTRT,Current Therapy or Treatment,当前背景治疗,叠加治疗研究常用，常配 FDA UNII,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INTTYPE,Intervention Type,干预类型,绑定 C99078（如 DRUG）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,PCLAS,Pharmacologic Class,药理分类,FDA Required；常配 MED-RT（C98768）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INDIC,Trial Disease/Condition Indication,试验适应证,FDA Required；常配 SNOMED；健康人 PK 可用 TSVALNF=NA,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TDIGRP,Diagnosis Group,诊断组（入组人群疾病）,常配 SNOMED，区别于 INDIC,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DOSE,Dose per Administration,单次给药剂量,多剂量用 TSGRPID 配对 DOSU/DOSFRQ/ROUTE,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DOSU,Dose Units,剂量单位,绑定 UNIT (C71620)，区分大小写,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DOSFRQ,Dosing Frequency,给药频率,勿误写为 DOSFREQ,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,ROUTE,Route of Administration,给药途径,绑定 ROUTE (C66729),未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,AGEMIN,Planned Minimum Age of Subjects,计划最小年龄,FDA Required；ISO 8601 时长（如 P18Y），无下限用 NINF,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,AGEMAX,Planned Maximum Age of Subjects,计划最大年龄,FDA Required；ISO 8601 时长，无上限用 TSVALNF=PINF,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,SEXPOP,Sex of Participants,受试者性别范围,FDA Required；绑定 SEXPOP (C66732)，如 BOTH/M/F,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,HLTSUBJI,Healthy Subject Indicator,健康受试者标志,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,PLANSUB,Planned Number of Subjects,计划样本量,纯数字字符，无 TSVALCD,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,ACTSUB,Actual Number of Subjects,实际样本量,与 DM 实际受试者数口径对齐,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OBJPRIM,Trial Primary Objective,主要目的,超 200 字符拆 TSVAL1..n,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OBJSEC,Trial Secondary Objective,次要目的,可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OUTMSPRI,Primary Outcome Measure,主要终点,勿误写为 OUTMSPR/OUTMEAS；超 200 字符拆 TSVAL1..n,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OUTMSSEC,Secondary Outcome Measure,次要终点,可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,OUTMSEXP,Exploratory Outcome Measure,探索性终点,可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NI,No information,无信息,层级 1：最笼统空值原因（默认）（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,INV,Invalid,无效,层级 2：值不在允许值域内（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,OTH,Other,其他,层级 3：实际值超出约束代码表（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,PINF,Positive infinity,正无穷,层级 4：常用，如 AGEMAX 无年龄上限（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NINF,Negative infinity,负无穷,层级 4：数值无下限（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,UNC,Unencoded,未编码,层级 3：未尝试编码（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,DER,Derived,须派生,层级 3：值需由表达式派生（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,UNK,Unknown,未知,层级 2：适用但未知（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,ASKU,Asked but unknown,询问但未知,层级 3：已询问/检索但不知（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NAV,Temporarily unavailable,暂不可用,层级 4：当前缺失但预期未来可得（如进行中研究 SENDTC）（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NASK,Not asked,未询问,层级 3：未曾收集/询问（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,QS,Sufficient quantity,足量,层级 3：非零但未定量（如基质）（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,TRC,Trace,微量,层级 3：大于零但过小无法定量（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,MSK,Masked,已遮蔽,层级 2：因安全/隐私原因未提供（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+OID: 2.16.840.1.113883.5.1008,ISO 21090 NullFlavor,No,TS.TSVALNF,NA,Not applicable,不适用,层级 2：常用，如健康人 PK 研究的 INDIC（仅 TSVAL 为空时使用；非 CDISC C66742/C127262）,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考

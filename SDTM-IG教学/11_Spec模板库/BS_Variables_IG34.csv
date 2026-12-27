@@ -22,6 +22,10 @@
 21,BS,BSSPEC,Specimen Type,Char,60,(SPECTYPE)(GENSMP),Record Qualifier,Perm,CRF / Vendor,Standard,被测样本类型（如 SERUM、PLASMA、URINE、SOFT TISSUE、rRNA）。遗传样本用 GENSMP (C111114)，SDTMIG 适配推荐用 SPECTYPE (C78734)。详见 Assumptions 2–4。
 22,BS,BSANTREG,Anatomical Region of Specimen,Char,60,*,Variable Qualifier,Perm,CRF / Vendor,Standard,组织/器官样本的具体解剖或生物学区域（如 CORTEX、MEDULLA、MUCOSA）。按 Assumption 4 适配 SDTMIG 时改用 BSLOC 并移除此列。
 23,BS,BSSPCCND,Specimen Condition,Char,60,(SPECCOND),Record Qualifier,Perm,Vendor / CRF,Standard,样本物理状况（如 HEMOLYZED、ICTERIC、LIPEMIC）。绑定 C78733。
+23.1,BS,BSLOC,Location Used for the Measurement,Char,60,(LOC),Record Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：取代 BSANTREG 的标准位置变量（同时 BSSPEC 改用 SPECTYPE C78734）。原区域细节可放 SUPPBS 修饰 BSLOC。
+23.2,BS,BSLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：侧别（修饰 BSLOC）。
+23.3,BS,BSDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：方向（修饰 BSLOC）。
+23.4,BS,BSPORTOT,Portion or Totality,Char,40,(PORTOT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：部分/整体（修饰 BSLOC）。
 24,BS,BSMETHOD,Method of Test or Examination,Char,60,(METHOD),Record Qualifier,Perm,Vendor / CRF,Standard,检测方法（如 SPECTROPHOTOMETRY、ELECTROPHORESIS）。绑定 C85492。
 25,BS,BSBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"基线标志；仅填 ""Y"" 或空。绑定 C66742。"
 26,BS,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,临床访视数值编号，用于排序（BS 中为 Exp）。
@@ -34,7 +38,3 @@
 33,BS,BSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,相对 BSTPTREF 的计划经过时间（ISO 8601 duration，如 -PT15M、PT24H）。
 34,BS,BSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,BSELTM/BSTPTNUM/BSTPT 所参照的固定时间点名称（如 PREVIOUS DOSE、PREVIOUS MEAL）。
 35,BS,BSRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,BSTPTREF 对应固定参考时间点的实际日期/时间。
-23.1,BS,BSLOC,Location Used for the Measurement,Char,60,(LOC),Record Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：取代 BSANTREG 的标准位置变量（同时 BSSPEC 改用 SPECTYPE C78734）。原区域细节可放 SUPPBS 修饰 BSLOC。
-23.2,BS,BSLAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：侧别（修饰 BSLOC）。
-23.3,BS,BSDIR,Directionality,Char,20,(DIR),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：方向（修饰 BSLOC）。
-23.4,BS,BSPORTOT,Portion or Totality,Char,40,(PORTOT),Variable Qualifier,Perm,CRF / Vendor,Additional (Assumption 4),SDTMIG 适配追加变量：部分/整体（修饰 BSLOC）。

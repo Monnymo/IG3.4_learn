@@ -170,11 +170,13 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 
 ### 4.2 `SUPPHO` 官方推荐 3 个 `QNAM`（Assumption 3 & 4，`IDVAR = HOSEQ`）
 
+> 配合 Define-XML 2.1 时，直接采集的数据用 `QORIG=Collected`。CRF 页码或外部数据来源另记。推导和指派的值按实际来源区分。
+
 | `QNAM` | `QLABEL` | 来源依据 | 含义与示例 `QVAL` | `QORIG` |
 |---|---|---|---|---|
-| **`HOINDC`** | `Indication` | Assumption 3a | 接触的**医学指征/疾病原因**（如 `CONGESTIVE HEART FAILURE`、`ATRIAL FIBRILLATION`、`STROKE`）。不能加为 `HO` 主表列（`--INDC` 属 Interventions 类） | `CRF` |
-| **`HOREAS`** | `Reason` | Assumption 3b | **非医学原因**（如 `REHABILITATION`、`ANNUAL CHECKUP`） | `CRF` |
-| **`HONAM`** | `Provider Name` | Assumption 4 | **医疗机构/提供者名称**（如 `GENERAL HOSPITAL`、`EMERSON HOSPITAL`、`ROOSEVELT HOSPITAL`）。不能加为 `HO` 主表列（`--NAM` 属 Findings 类） | `CRF` |
+| **`HOINDC`** | `Indication` | Assumption 3a | 接触的**医学指征/疾病原因**（如 `CONGESTIVE HEART FAILURE`、`ATRIAL FIBRILLATION`、`STROKE`）。不能加为 `HO` 主表列（`--INDC` 属 Interventions 类） | `Collected` |
+| **`HOREAS`** | `Reason` | Assumption 3b | **非医学原因**（如 `REHABILITATION`、`ANNUAL CHECKUP`） | `Collected` |
+| **`HONAM`** | `Provider Name` | Assumption 4 | **医疗机构/提供者名称**（如 `GENERAL HOSPITAL`、`EMERSON HOSPITAL`、`ROOSEVELT HOSPITAL`）。不能加为 `HO` 主表列（`--NAM` 属 Findings 类） | `Collected` |
 
 ---
 
@@ -236,6 +238,8 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 
 **`suppho.xpt`**
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 | Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG | QEVAL |
 |---:|---|---|---|---|---|---|---|---|---|---|
 | 1 | ABC | HO | ABC123101 | HOSEQ | 1 | HOINDC | Indication | CONGESTIVE HEART FAILURE | CRF | |
@@ -268,6 +272,8 @@ HO（Healthcare Encounters，医疗接触）是 Events 类中专门支持住院�
 | 11 | ABC | HO | ABC123102 | 4 | SKILLED NURSING FACILITY | FOLLOW-UP CARE | 2011-07-02 | | ONGOING | END OF STUDY |
 
 **`suppho.xpt`**
+
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
 
 | Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG | QEVAL |
 |---:|---|---|---|---|---|---|---|---|---|---|

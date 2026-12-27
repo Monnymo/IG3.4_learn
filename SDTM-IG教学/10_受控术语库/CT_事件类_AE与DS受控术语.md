@@ -70,8 +70,8 @@ updated: 2026-12-20
 | Submission Value | Decode | 中文含义 | 联动与避坑提醒 |
 |---|---|---|---|
 | `RECOVERED/RESOLVED` | Recovered/Resolved | 痊愈/缓解 | 通常有完整 `AEENDTC` |
-| `RECOVERING/RESOLVING` | Recovering/Resolving | 好转/缓解中 | 常伴 `AEENDTC` 为空、`AEENRF = AFTER` |
-| `NOT RECOVERED/NOT RESOLVED` | Not Recovered/Not Resolved | 未痊愈/未缓解 | 常伴 `AEENDTC` 为空、`AEENRF = AFTER` |
+| `RECOVERING/RESOLVING` | Recovering/Resolving | 好转/缓解中 | 单凭结局不能判定结束相对时间，须另查评估时点及参考期。 |
+| `NOT RECOVERED/NOT RESOLVED` | Not Recovered/Not Resolved | 未痊愈/未缓解 | 单凭结局不能判定结束相对时间，须另查评估时点及参考期。 |
 | `RECOVERED/RESOLVED WITH SEQUELAE` | Recovered/Resolved with Sequelae | 痊愈但有后遗症 | ⚠️ 官方拼写是 **`SEQUELAE`（单 `L`）**；IG 3.4 Example 5 误印为 `SEQUELLAE` |
 | `FATAL` | Fatal | 致命/死亡 | 须与 `AESDTH = Y`、`DS.DSDECOD = DEATH`、`DM.DTHDTC`/`DTHFL = Y` 一致 |
 | `UNKNOWN` | Unknown | 未知 | 无法判定结局 |
@@ -135,7 +135,7 @@ SDTMIG v3.4 新增 `AEACNDEV` 绑定此代码表（来自 SDTMIG-MD 体系，**�
 |---|---|---|---|---|
 | `LOC` | `C74456` | Yes | `ARM`、`LEG`、`HEAD`、`ABDOMEN`、`CHEST`、`BACK`、`HIP`、`ANKLE JOINT`、`INJECTION SITE` | 仅取项目锁定 CT 解剖部位词汇 |
 | `EPOCH` | `C99079` | Yes | `SCREENING`、`RUN-IN`、`TREATMENT`、`TREATMENT 1`、`TREATMENT 2`、`WASHOUT`、`FOLLOW-UP` | 须与 `TA.EPOCH` 集合完全一致；按事件/处置开始日判断 |
-| `STENRF` | `C66728` | No | `BEFORE`、`BEFORE/DURING`、`DURING`、`DURING/AFTER`、`AFTER`、`COINCIDENT`、`ONGOING`、`UNKNOWN` | ⚠️ 旧版 CT 曾用 `U`，SDTMIG v3.4 与现行 CT 统一用 `UNKNOWN`；见 IG Section 4.4.7：**`AEENRF` 仅允许 `BEFORE`/`DURING`/`AFTER` 等参考期相对值**（持续中常用 `AFTER`）；**`ONGOING` 仅用于 `AEENRTPT`** |
+| `STENRF` | `C66728` | No | `BEFORE`、`BEFORE/DURING`、`DURING`、`DURING/AFTER`、`AFTER`、`COINCIDENT`、`ONGOING`、`UNKNOWN` | ⚠️ 旧版 CT 曾用 `U`，SDTMIG v3.4 与现行 CT 统一用 `UNKNOWN`；见 IG Section 4.4.7：**`AEENRF` 仅允许 `BEFORE`/`DURING`/`AFTER` 等参考期相对值**（已知参考期前和期间均未结束才用 `AFTER`）；**`ONGOING` 仅用于 `AEENRTPT`** |
 
 ---
 

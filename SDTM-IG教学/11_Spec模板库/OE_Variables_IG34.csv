@@ -38,6 +38,7 @@
 37,OE,OEEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of evaluator (subjective results only; e.g., INDEPENDENT ASSESSOR, INVESTIGATOR, STUDY SUBJECT)."
 38,OE,OEEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,Vendor / Assigned,Standard,"Distinguishes multiple evaluators with the same role in OEEVAL (e.g., RADIOLOGIST1, RADIOLOGIST2)."
 39,OE,OEACPTFL,Accepted Record Flag,Char,1,(NY),Record Qualifier,Perm,Vendor / Assigned,Standard,"Identifies the accepted evaluation record by an independent assessor when >1 assessor evaluates. ""Y"" or null."
+39.1,OE,OECLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF / Investigator,Additional (Sec 4.5.5 / Ex1-3),SDTMIG v3.4 已将 --CLSIG 晋升为 Findings 通用标准变量（Appendix E p.454/456）；OE Ex1–Ex3（p.302–303）均直接放在 oe.xpt 主表中（勿再误放 SUPPOE）。
 40,OE,OEREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,CRF / Vendor,Standard,Incidence number of a test repeated within a given timeframe for the same test. 已纳入 OE 官方 Keys（p.19）。
 41,OE,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting."
 42,OE,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of a clinical encounter.
@@ -51,4 +52,3 @@
 50,OE,OEELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to OETPTREF (ISO 8601 duration, not clock time)."
 51,OE,OETPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Description of fixed reference point referred to by OETPT, OETPTNUM, and OEELTM. 已纳入 OE 官方 Keys（p.19）。"
 52,OE,OERFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,Date/time of the reference time point OETPTREF.
-39.1,OE,OECLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF / Investigator,Additional (Sec 4.5.5 / Ex1-3),SDTMIG v3.4 已将 --CLSIG 晋升为 Findings 通用标准变量（Appendix E p.454/456）；OE Ex1–Ex3（p.302–303）均直接放在 oe.xpt 主表中（勿再误放 SUPPOE）。

@@ -1,73 +1,73 @@
-﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note
-C66734,DOMAIN,Yes,AE.DOMAIN,AE,Adverse Events,不良事件,AE 域固定取值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66734,DOMAIN,Yes,DS.DOMAIN,DS,Disposition,处置,DS 域固定取值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66742,NY,No,AE.AESER / AES* / AEUNANT / AECONTRT,Y,Yes,是,所有 AE 的 (NY) 标志变量均允许 Y；AEPRESP 仅允许 Y 或空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66742,NY,No,AE.AESER / AES* / AEUNANT / AECONTRT,N,No,否,AEPRESP 严禁填 N（未预先列出留空）。AESER=N 时各 SAE 分项可全空或填 N。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66742,NY,No,AE.AESER / AES* / AEUNANT / AECONTRT,U,Unknown,未知,仅属 (NY) 全表值；IG Notes 对 AE 各标志均说明有效值为 Y 和 N。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66742,NY,No,AE.AESER / AES* / AEUNANT / AECONTRT,NA,Not Applicable,不适用,仅属 (NY) 全表值；IG Notes 对 AE 各标志均说明有效值为 Y 和 N。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66769,AESEV,No,AE.AESEV,MILD,Mild,轻度,封闭代码表，仅表示严重程度/强度，不等同于 SAE（AESER）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66769,AESEV,No,AE.AESEV,MODERATE,Moderate,中度,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66769,AESEV,No,AE.AESEV,SEVERE,Severe,重度,封闭代码表；勿与 SERIOUS（AESER=Y）混淆，勿填入 CTCAE Grade。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66768,OUT,No,AE.AEOUT,RECOVERED/RESOLVED,Recovered/Resolved,痊愈/缓解,封闭代码表；变量 AEOUT 对应代码表名为 OUT。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66768,OUT,No,AE.AEOUT,RECOVERING/RESOLVING,Recovering/Resolving,好转/缓解中,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66768,OUT,No,AE.AEOUT,NOT RECOVERED/NOT RESOLVED,Not Recovered/Not Resolved,未痊愈/未缓解,封闭代码表；常配 AEENDTC 为空及 AEENRF=AFTER。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66768,OUT,No,AE.AEOUT,RECOVERED/RESOLVED WITH SEQUELAE,Recovered/Resolved with Sequelae,痊愈但有后遗症,注意拼写是 SEQUELAE（单 L）；IG 3.4 Ex5 误印 SEQUELLAE。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66768,OUT,No,AE.AEOUT,FATAL,Fatal,致命/死亡,须与 AESDTH=Y、DS.DSDECOD=DEATH 及 DM.DTHDTC/DTHFL=Y 一致。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66768,OUT,No,AE.AEOUT,UNKNOWN,Unknown,未知,封闭代码表；结局无法判定。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66767,ACN,No,AE.AEACN,DOSE NOT CHANGED,Dose Not Changed,剂量未改变,封闭代码表；仅指对试验治疗采取的行动。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66767,ACN,No,AE.AEACN,DOSE REDUCED,Dose Reduced,剂量减少,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66767,ACN,No,AE.AEACN,DOSE INCREASED,Dose Increased,剂量增加,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66767,ACN,No,AE.AEACN,DOSE RATE REDUCED,Dose Rate Reduced,给药速率降低,如静脉输注滴速减慢。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66767,ACN,No,AE.AEACN,DRUG INTERRUPTED,Drug Interrupted,暂停用药,暂时停药（计划恢复），与永久停药 DRUG WITHDRAWN 区分。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66767,ACN,No,AE.AEACN,DRUG WITHDRAWN,Drug Withdrawn,永久停药,勿写成 DRUG STOPPED；与 DS 停药处置联动。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66767,ACN,No,AE.AEACN,NOT APPLICABLE,Not Applicable,不适用,如给药前事件或受试者未接受试验药。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66767,ACN,No,AE.AEACN,UNKNOWN,Unknown,未知,无法获知对试验治疗采取了何种行动。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C111110,DEACNDEV,Yes,AE.AEACNDEV,CALIBRATION,Calibration,校准,NCI EVS 基线官方项（C69187）；可扩展，请核对锁定 CT 版本。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C111110,DEACNDEV,Yes,AE.AEACNDEV,REMOVAL,Removal,移除/取出,NCI EVS 基线官方项（C61575）；IG Ex5/Ex6 亦演示了自定义表述。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C111110,DEACNDEV,Yes,AE.AEACNDEV,REPROGRAMMING,Reprogramming,重新编程,NCI EVS 基线官方项（C111306），如心脏起搏器参数重设。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,SCREENING,Screening,筛选期,必须源自 TA.EPOCH；AE 与 DS 均按各自 Start Date 判断。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,RUN-IN,Run-In,导入期,若方案含导入期（须在 TA 中定义）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,TREATMENT,Treatment,治疗期,多治疗期可为 TREATMENT 1 / TREATMENT 2。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,WASHOUT,Washout,洗脱期,交叉试验常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,FOLLOW-UP,Follow-Up,随访期,治疗后安全性/生存随访。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,BEFORE,Before,之前,相对参考期/参考点之前结束（不常用于持续中）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,BEFORE/DURING,Before/During,之前/期间,跨参考期开始前后（见 Section 4.4.7）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,DURING,During,期间,在参考期内结束（仅用于 AEENRF）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,DURING/AFTER,During/After,期间/之后,跨参考期结束前后（见 Section 4.4.7）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,AFTER,After,之后,持续中 AE 最常用（AEENDTC 为空时标明研究参考期结束时仍未结束）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,COINCIDENT,Coincident,同时,仅限 AEENRTPT 适用情境，核对 Section 4.4.7。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,ONGOING,Ongoing,持续中,仅用于 AEENRTPT（不可用于 AEENRF，详见 Section 4.4.7）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,UNKNOWN,Unknown,未知,SDTMIG v3.4 与现行 CT 统一用 UNKNOWN（C17998）；不要误填旧版同义词 U。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C74558,DSCAT,No,DS.DSCAT,DISPOSITION EVENT,Disposition Event,处置事件,封闭代码表（Extensible=No）；研究参与或研究治疗的完成/未完成结果，DSDECOD 取 NCOMPLT。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C74558,DSCAT,No,DS.DSCAT,PROTOCOL MILESTONE,Protocol Milestone,方案里程碑,封闭代码表（Extensible=No）；方案规定的时间点事件（知情、随机等），DSDECOD 取 PROTMLST。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C74558,DSCAT,No,DS.DSCAT,OTHER EVENT,Other Event,其他事件,封闭代码表（Extensible=No）；非方案驱动且不在其他域的重要事件（如揭盲），DSDECOD 取 OTHEVENT/申办方术语。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),COMPLETED,Completed,完成,C25250；完成该阶段或整项研究/治疗。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),ADVERSE EVENT,Adverse Event,不良事件,因不良事件终止；可配 RELREC 关联 AE。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),DEATH,Death,死亡,受试者死亡；须与 DM.DTHDTC/DTHFL=Y、DD、AE(AESDTH=Y) 对齐。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),LOST TO FOLLOW-UP,Lost to Follow-Up,失访,C48227；无法联系到受试者，注意与撤回知情区分。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),WITHDRAWAL BY SUBJECT,Withdrawal by Subject,受试者退出/撤回,C49634；较新 CDISC CT 标准首选术语（核对锁定版本是否含 WITHDREW CONSENT）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PHYSICIAN DECISION,Physician Decision,研究者/医生决定,C48250；IG Ex5/Ex6 亦示范使用。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PROTOCOL VIOLATION,Protocol Violation,违反方案,C142185；IG Ex1/Ex2 亦示范使用（与 PROTOCOL DEVIATION 按锁定 CT 区分）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PROTOCOL DEVIATION,Protocol Deviation,方案偏离,C50996；仅表示因偏离而终止研究/治疗（偏离事件本身放 DV 域）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),STUDY TERMINATED BY SPONSOR,Study Terminated by Sponsor,申办方终止研究,C49632；整项研究提前终止。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),SITE TERMINATED BY SPONSOR,Site Terminated by Sponsor,申办方终止中心,研究中心被关闭导致受试者提前结束。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),SCREEN FAILURE,Screen Failure,筛选失败,C49628；未满足入排标准；须与 DM.ARMNRS=SCREEN FAILURE 及 IE 域对齐。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),LACK OF EFFICACY,Lack of Efficacy,缺乏疗效,C48226；治疗未能达到预期疗效。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PROGRESSIVE DISEASE,Progressive Disease,疾病进展,C35571；肿瘤试验高频退出原因（IG Ex11 使用）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),NON-COMPLIANCE WITH STUDY DRUG,Non-Compliance with Study Drug,研究药物依从性不佳,C49631；未按要求用药。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PREGNANCY,Pregnancy,妊娠,C191656；受试者妊娠导致退出/停药（以锁定 CT 版本为准）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PARTNER PREGNANCY,Partner Pregnancy,伴侣妊娠,C191340；受试者伴侣妊娠（以锁定 CT 版本为准）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),TECHNICAL PROBLEMS,Technical Problems,技术问题,历史常用项；新版 CT 请核对是否映射为 Logistical Problem 等。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),FAILURE TO MEET RANDOMIZATION CRITERIA,Failure to Meet Randomization Criteria,未达随机标准,2026-09-25 参考版本已收录。核对具体未随机原因。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),OTHER,Other,其他,C66727（NCOMPLT）中 OTHER 在 2024-09-27 参考 CT 命中、在 2026-09-25 参考 CT 未命中，使用前须核对项目锁定 CT 版本；通常建议直接填具体标准原因，原文放 DSTERM。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),UNKNOWN,Unknown,未知,非 C66727 官方预置项，使用属申办方扩展值（Define-XML 须标 ExtendedValue=Yes）；无法确定未完成原因。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),INFORMED CONSENT OBTAINED,Informed Consent Obtained,已签署知情同意书,多次知情可多条；DM.RFICDTC 取最早一条。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),RANDOMIZED,Randomized,已随机化,随机通常发生在治疗开始前，EPOCH 常为 SCREENING。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),ENROLLED,Enrolled,已入组,非 C114118 官方内置项，可扩展（建议优先核对官方内置首选词 ENTERED INTO TRIAL）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),SCREENED,Screened,已筛选,非 C114118 官方内置项，可扩展（建议优先核对官方内置首选词 ELIGIBILITY CRITERIA MET 等）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),ASSIGNED,Assigned,已分配,非 C114118 官方内置项，可扩展，用于非随机分组试验（核对锁定 CT 版本）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C150811,OTHEVENT,Yes,DS.DSDECOD (DSCAT=OTHER EVENT),TREATMENT UNBLINDED,Treatment Unblinded,治疗揭盲,IG 3.4 Ex3 核心示例；维持盲态不是事件，不建记录。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-,DSSCAT (Sponsor/CDISC),Yes,DS.DSSCAT,STUDY PARTICIPATION,Study Participation,研究参与,DSCAT=DISPOSITION EVENT 时代表研究参与层面处置。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-,DSSCAT (Sponsor/CDISC),Yes,DS.DSSCAT,STUDY TREATMENT,Study Treatment,研究治疗（单药）,单药研究时通用；多药研究应填写具体药物名称（如 LEVOFLOXACIN）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-,FREE TEXT / *,N/A,AE.AEREL,NOT RELATED / UNLIKELY RELATED / POSSIBLY RELATED / RELATED,,不相关/可能无关/可能相关/相关（示例）,ICH E2A/E2B 示例，非强制 CT；同一研究必须统一词表并在 Define-XML 声明。【导入提醒：此行 Submission Value 合并了多个示例词，导入工具前须拆分为独立行。】,整组示例词，导入前须按单个 Submission Value 拆行；且 Target Variable 含 / 需拆开
-,FREE TEXT / *,N/A,AE.AERLDEV / AERLPRC / AERLPRT,NOT RELATED / UNLIKELY / POSSIBLE / PROBABLE / CAUSAL RELATIONSHIP,,器械/操作归因（EU MEDDEV 2.7/3 示例）,EU 遵循 MEDDEV 2.7/3；US 无强制 CT；IG Ex6 亦示范 ISO 14155。【导入提醒：此行 Submission Value 合并了多个示例词，导入工具前须拆分为独立行。】,整组示例词，导入前须按单个 Submission Value 拆行；且 Target Variable 含 / 需拆开
+﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note,CT_2024_09_27,CT_2026_03_27,Teaching_Use
+C66734,DOMAIN,Yes,AE.DOMAIN,AE,Adverse Events,不良事件,AE 域固定取值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66734,DOMAIN,Yes,DS.DOMAIN,DS,Disposition,处置,DS 域固定取值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66742,NY,No,AE.AESER / AES* / AEUNANT / AECONTRT,Y,Yes,是,所有 AE 的 (NY) 标志变量均允许 Y；AEPRESP 仅允许 Y 或空。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66742,NY,No,AE.AESER / AES* / AEUNANT / AECONTRT,N,No,否,AEPRESP 严禁填 N（未预先列出留空）。AESER=N 时各 SAE 分项可全空或填 N。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66742,NY,No,AE.AESER / AES* / AEUNANT / AECONTRT,U,Unknown,未知,仅属 (NY) 全表值；IG Notes 对 AE 各标志均说明有效值为 Y 和 N。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,变量禁用
+C66742,NY,No,AE.AESER / AES* / AEUNANT / AECONTRT,NA,Not Applicable,不适用,仅属 (NY) 全表值；IG Notes 对 AE 各标志均说明有效值为 Y 和 N。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,变量禁用
+C66769,AESEV,No,AE.AESEV,MILD,Mild,轻度,封闭代码表，仅表示严重程度/强度，不等同于 SAE（AESER）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66769,AESEV,No,AE.AESEV,MODERATE,Moderate,中度,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66769,AESEV,No,AE.AESEV,SEVERE,Severe,重度,封闭代码表；勿与 SERIOUS（AESER=Y）混淆，勿填入 CTCAE Grade。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66768,OUT,No,AE.AEOUT,RECOVERED/RESOLVED,Recovered/Resolved,痊愈/缓解,封闭代码表；变量 AEOUT 对应代码表名为 OUT。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66768,OUT,No,AE.AEOUT,RECOVERING/RESOLVING,Recovering/Resolving,好转/缓解中,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66768,OUT,No,AE.AEOUT,NOT RECOVERED/NOT RESOLVED,Not Recovered/Not Resolved,未痊愈/未缓解,单凭结局不能推定 AEENRF=AFTER，须核对时间证据。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66768,OUT,No,AE.AEOUT,RECOVERED/RESOLVED WITH SEQUELAE,Recovered/Resolved with Sequelae,痊愈但有后遗症,注意拼写是 SEQUELAE（单 L）；IG 3.4 Ex5 误印 SEQUELLAE。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66768,OUT,No,AE.AEOUT,FATAL,Fatal,致命/死亡,须与 AESDTH=Y、DS.DSDECOD=DEATH 及 DM.DTHDTC/DTHFL=Y 一致。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66768,OUT,No,AE.AEOUT,UNKNOWN,Unknown,未知,封闭代码表；结局无法判定。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66767,ACN,No,AE.AEACN,DOSE NOT CHANGED,Dose Not Changed,剂量未改变,封闭代码表；仅指对试验治疗采取的行动。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66767,ACN,No,AE.AEACN,DOSE REDUCED,Dose Reduced,剂量减少,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66767,ACN,No,AE.AEACN,DOSE INCREASED,Dose Increased,剂量增加,封闭代码表。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66767,ACN,No,AE.AEACN,DOSE RATE REDUCED,Dose Rate Reduced,给药速率降低,如静脉输注滴速减慢。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66767,ACN,No,AE.AEACN,DRUG INTERRUPTED,Drug Interrupted,暂停用药,暂时停药（计划恢复），与永久停药 DRUG WITHDRAWN 区分。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66767,ACN,No,AE.AEACN,DRUG WITHDRAWN,Drug Withdrawn,永久停药,勿写成 DRUG STOPPED；与 DS 停药处置联动。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66767,ACN,No,AE.AEACN,NOT APPLICABLE,Not Applicable,不适用,如给药前事件或受试者未接受试验药。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66767,ACN,No,AE.AEACN,UNKNOWN,Unknown,未知,无法获知对试验治疗采取了何种行动。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C111110,DEACNDEV,Yes,AE.AEACNDEV,CALIBRATION,Calibration,校准,NCI EVS 基线官方项（C69187）；可扩展，请核对锁定 CT 版本。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C111110,DEACNDEV,Yes,AE.AEACNDEV,REMOVAL,Removal,移除/取出,NCI EVS 基线官方项（C61575）；IG Ex5/Ex6 亦演示了自定义表述。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C111110,DEACNDEV,Yes,AE.AEACNDEV,REPROGRAMMING,Reprogramming,重新编程,NCI EVS 基线官方项（C111306），如心脏起搏器参数重设。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,SCREENING,Screening,筛选期,必须源自 TA.EPOCH；AE 与 DS 均按各自 Start Date 判断。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,RUN-IN,Run-In,导入期,若方案含导入期（须在 TA 中定义）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,TREATMENT,Treatment,治疗期,多治疗期可为 TREATMENT 1 / TREATMENT 2。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,WASHOUT,Washout,洗脱期,交叉试验常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C99079,EPOCH,Yes,AE.EPOCH / DS.EPOCH,FOLLOW-UP,Follow-Up,随访期,治疗后安全性/生存随访。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,BEFORE,Before,之前,相对参考期/参考点之前结束（不常用于持续中）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,BEFORE/DURING,Before/During,之前/期间,仅作词表参考。IG 3.4 第 43–44 页未将 BEFORE/DURING 列入 AEENRF 或 AEENRTPT 的允许值。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,变量禁用
+C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,DURING,During,期间,在参考期内结束（仅用于 AEENRF）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,DURING/AFTER,During/After,期间/之后,适用于 AEENRF，表示在参考期内或之后结束。不得用于 AEENRTPT。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,AFTER,After,之后,AEENRF 用 AFTER 须已知事件在参考期前和期间均未结束。AEENRTPT 若以采集当时为参照，仍持续用 ONGOING。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,COINCIDENT,Coincident,同时,仅限 AEENRTPT 适用情境，核对 Section 4.4.7。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,ONGOING,Ongoing,持续中,仅用于 AEENRTPT（不可用于 AEENRF，详见 Section 4.4.7）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,按变量筛选
+C66728,STENRF,No,AE.AEENRF / AE.AEENRTPT,UNKNOWN,Unknown,未知,SDTMIG v3.4 与现行 CT 统一用 UNKNOWN（C17998）；不要误填旧版同义词 U。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C74558,DSCAT,No,DS.DSCAT,DISPOSITION EVENT,Disposition Event,处置事件,封闭代码表（Extensible=No）；研究参与或研究治疗的完成/未完成结果，DSDECOD 取 NCOMPLT。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C74558,DSCAT,No,DS.DSCAT,PROTOCOL MILESTONE,Protocol Milestone,方案里程碑,封闭代码表（Extensible=No）；方案规定的时间点事件（知情、随机等），DSDECOD 取 PROTMLST。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C74558,DSCAT,No,DS.DSCAT,OTHER EVENT,Other Event,其他事件,封闭代码表（Extensible=No）；非方案驱动且不在其他域的重要事件（如揭盲），DSDECOD 取 OTHEVENT/申办方术语。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),COMPLETED,Completed,完成,C25250；完成该阶段或整项研究/治疗。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),ADVERSE EVENT,Adverse Event,不良事件,因不良事件终止；可配 RELREC 关联 AE。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),DEATH,Death,死亡,受试者死亡；须与 DM.DTHDTC/DTHFL=Y、DD、AE(AESDTH=Y) 对齐。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),LOST TO FOLLOW-UP,Lost to Follow-Up,失访,C48227；无法联系到受试者，注意与撤回知情区分。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),WITHDRAWAL BY SUBJECT,Withdrawal by Subject,受试者退出/撤回,C49634；较新 CDISC CT 标准首选术语（核对锁定版本是否含 WITHDREW CONSENT）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PHYSICIAN DECISION,Physician Decision,研究者/医生决定,C48250；IG Ex5/Ex6 亦示范使用。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PROTOCOL VIOLATION,Protocol Violation,违反方案,C142185；IG Ex1/Ex2 亦示范使用（与 PROTOCOL DEVIATION 按锁定 CT 区分）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PROTOCOL DEVIATION,Protocol Deviation,方案偏离,C50996；仅表示因偏离而终止研究/治疗（偏离事件本身放 DV 域）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),STUDY TERMINATED BY SPONSOR,Study Terminated by Sponsor,申办方终止研究,C49632；整项研究提前终止。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),SITE TERMINATED BY SPONSOR,Site Terminated by Sponsor,申办方终止中心,研究中心被关闭导致受试者提前结束。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),SCREEN FAILURE,Screen Failure,筛选失败,C49628；未满足入排标准；须与 DM.ARMNRS=SCREEN FAILURE 及 IE 域对齐。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),LACK OF EFFICACY,Lack of Efficacy,缺乏疗效,C48226；治疗未能达到预期疗效。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PROGRESSIVE DISEASE,Progressive Disease,疾病进展,C35571；肿瘤试验高频退出原因（IG Ex11 使用）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),NON-COMPLIANCE WITH STUDY DRUG,Non-Compliance with Study Drug,研究药物依从性不佳,C49631；未按要求用药。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PREGNANCY,Pregnancy,妊娠,C191656；受试者妊娠导致退出/停药（以锁定 CT 版本为准）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PARTNER PREGNANCY,Partner Pregnancy,伴侣妊娠,C191340；受试者伴侣妊娠（以锁定 CT 版本为准）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),TECHNICAL PROBLEMS,Technical Problems,技术问题,历史常用项；新版 CT 请核对是否映射为 Logistical Problem 等。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),FAILURE TO MEET RANDOMIZATION CRITERIA,Failure to Meet Randomization Criteria,未达随机标准,2026-09-25 参考版本已收录。核对具体未随机原因。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),OTHER,Other,其他,C66727（NCOMPLT）中 OTHER 在 2024-09-27 参考 CT 命中、在 2026-09-25 参考 CT 未命中，使用前须核对项目锁定 CT 版本；通常建议直接填具体标准原因，原文放 DSTERM。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,未命中,版本差异待核
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),UNKNOWN,Unknown,未知,非 C66727 官方预置项，使用属申办方扩展值（Define-XML 须标 ExtendedValue=Yes）；无法确定未完成原因。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,扩展示例
+C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),INFORMED CONSENT OBTAINED,Informed Consent Obtained,已签署知情同意书,多次知情可多条；DM.RFICDTC 取最早一条。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),RANDOMIZED,Randomized,已随机化,随机通常发生在治疗开始前，EPOCH 常为 SCREENING。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),ENROLLED,Enrolled,已入组,非 C114118 官方内置项，可扩展（建议优先核对官方内置首选词 ENTERED INTO TRIAL）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,扩展示例
+C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),SCREENED,Screened,已筛选,非 C114118 官方内置项，可扩展（建议优先核对官方内置首选词 ELIGIBILITY CRITERIA MET 等）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,扩展示例
+C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),ASSIGNED,Assigned,已分配,非 C114118 官方内置项，可扩展，用于非随机分组试验（核对锁定 CT 版本）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,扩展示例
+C150811,OTHEVENT,Yes,DS.DSDECOD (DSCAT=OTHER EVENT),TREATMENT UNBLINDED,Treatment Unblinded,治疗揭盲,IG 3.4 Ex3 核心示例；维持盲态不是事件，不建记录。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+,DSSCAT (Sponsor/CDISC),Yes,DS.DSSCAT,STUDY PARTICIPATION,Study Participation,研究参与,DSCAT=DISPOSITION EVENT 时代表研究参与层面处置。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+,DSSCAT (Sponsor/CDISC),Yes,DS.DSSCAT,STUDY TREATMENT,Study Treatment,研究治疗（单药）,单药研究时通用；多药研究应填写具体药物名称（如 LEVOFLOXACIN）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+,FREE TEXT / *,N/A,AE.AEREL,NOT RELATED / UNLIKELY RELATED / POSSIBLY RELATED / RELATED,,不相关/可能无关/可能相关/相关（示例）,ICH E2A/E2B 示例，非强制 CT；同一研究必须统一词表并在 Define-XML 声明。【导入提醒：此行 Submission Value 合并了多个示例词，导入工具前须拆分为独立行。】,整组示例词，导入前须按单个 Submission Value 拆行；且 Target Variable 含 / 需拆开,无可比编号,无可比编号,仅供参考
+,FREE TEXT / *,N/A,AE.AERLDEV / AERLPRC / AERLPRT,NOT RELATED / UNLIKELY / POSSIBLE / PROBABLE / CAUSAL RELATIONSHIP,,器械/操作归因（EU MEDDEV 2.7/3 示例）,EU 遵循 MEDDEV 2.7/3；US 无强制 CT；IG Ex6 亦示范 ISO 14155。【导入提醒：此行 Submission Value 合并了多个示例词，导入工具前须拆分为独立行。】,整组示例词，导入前须按单个 Submission Value 拆行；且 Target Variable 含 / 需拆开,无可比编号,无可比编号,仅供参考

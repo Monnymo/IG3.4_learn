@@ -3,6 +3,9 @@
 2,SE,DOMAIN,Domain Abbreviation,Char,2,SE,Identifier,Req,Assigned,Standard,"域两字符缩写，固定填 ""SE""。"
 3,SE,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,跨该产品所有研究及申报的全局唯一受试者编号；须与 DM.USUBJID 完全一致。
 4,SE,SESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,确保域内受试者记录唯一的序号；SE 要求更严——必须与实际时间顺序（SESTDTC 升序）严格一致（Assumption 5）。
+4.1,SE,SEGRPID,Group Identifier,Char,40,,Identifier,Perm,Assigned / Derived,Additional (Assumption 10),允许追加的 Identifier 变量：用于关联同一受试者内的元素记录组。插入位置：SESEQ 之后、ETCD 之前。
+4.2,SE,SEREFID,Reference Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 10),允许追加的 Identifier 变量：外部或内部参考标识。插入位置：Identifier 区末尾、ETCD 之前。
+4.3,SE,SESPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 10),允许追加的 Identifier 变量：申办方自定义标识。插入位置：Identifier 区末尾、ETCD 之前。
 5,SE,ETCD,Element Code,Char,8,*,Topic,Req,Derived / Assigned,Standard,"元素短代码（ELEMENT 的配套代码），限制 ≤8 字符（无特殊字符限制）；须对应 TE/TA 中的 ETCD。若实际经历的元素与计划差异大到视为新元素，填 ""UNPLAN""。"
 6,SE,ELEMENT,Description of Element,Char,40,*,Synonym Qualifier,Perm,Derived / Assigned,Standard,"元素完整名称，应与 TE.ELEMENT 一致。当 ETCD = ""UNPLAN"" 时必须留空。"
 7,SE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / Assigned,Standard,"该元素在受试者被分配 Arm 的计划序列中的顺序号（来自 TA.TAETORD，非实际顺序）。ETCD = ""UNPLAN""、不在所属 Arm 计划内或乱序的元素留空（Assumption 6）。"
@@ -11,8 +14,5 @@
 10,SE,SEENDTC,End Date/Time of Element,Char,40,ISO 8601 datetime or interval,Timing,Exp,Derived,Standard,元素实际结束日期时间。因元素之间无缝隙，前一行 SEENDTC 必须等于下一行 SESTDTC（Assumption 8）。
 11,SE,SESTDY,Study Day of Start of Element,Num,8,,Timing,Perm,Derived,Standard,v3.4 新增。元素开始研究日（相对 DM.RFSTDTC 计算，当天为 1，之前为负，无第 0 天；部分日期或 RFSTDTC 缺失时留空）。
 12,SE,SEENDY,Study Day of End of Element,Num,8,,Timing,Perm,Derived,Standard,v3.4 新增。元素结束研究日（相对 DM.RFSTDTC 计算，当天为 1，之前为负，无第 0 天；部分日期或 RFSTDTC 缺失时留空）。
-13,SE,SEUPDES,Description of Unplanned Element,Char,200,,Synonym Qualifier,Perm,Assigned / Derived,Standard,"仅当 ETCD = ""UNPLAN"" 时填写，描述受试者在计划外元素期间发生了什么（Assumption 4）。计划内元素留空。"
-4.1,SE,SEGRPID,Group Identifier,Char,40,,Identifier,Perm,Assigned / Derived,Additional (Assumption 10),允许追加的 Identifier 变量：用于关联同一受试者内的元素记录组。插入位置：SESEQ 之后、ETCD 之前。
-4.2,SE,SEREFID,Reference Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 10),允许追加的 Identifier 变量：外部或内部参考标识。插入位置：Identifier 区末尾、ETCD 之前。
-4.3,SE,SESPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 10),允许追加的 Identifier 变量：申办方自定义标识。插入位置：Identifier 区末尾、ETCD 之前。
 12.1,SE,SEDUR,Duration of Element,Char,20,ISO 8601 duration,Timing,Perm,CRF,Additional (Assumption 11b),谨慎追加：仅当元素持续时间为直接收集（非由起止日期派生）时才允许添加。插入位置：SEENDY 之后、SEUPDES 之前。
+13,SE,SEUPDES,Description of Unplanned Element,Char,200,,Synonym Qualifier,Perm,Assigned / Derived,Standard,"仅当 ETCD = ""UNPLAN"" 时填写，描述受试者在计划外元素期间发生了什么（Assumption 4）。计划内元素留空。"

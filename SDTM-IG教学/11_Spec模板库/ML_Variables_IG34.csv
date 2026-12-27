@@ -10,12 +10,16 @@
 9,ML,MLSCAT,Subcategory for Meal,Char,60,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,MLCAT 下的进一步细分。
 10,ML,MLPRESP,ML Pre-specified,Char,1,(NY),Variable Qualifier,Perm,Assigned / CRF,Standard,"是否预指定询问该餐食/食物。仅允许 ""Y"" 或空值（严禁填 ""N""）。"
 11,ML,MLOCCUR,ML Occurrence,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,"预指定餐食是否实际摄入（""Y""/""N""）。非预指定餐食必须为空。"
+11.1,ML,MLREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定餐食 MLOCCUR=Y/N 时的原因。
 12,ML,MLSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"表示预指定餐食问题未作答。仅允许 ""NOT DONE"" 或空值。"
 13,ML,MLREASND,Reason Meal Not Collected,Char,200,,Record Qualifier,Perm,CRF,Standard,"餐食信息未收集的原因，与 MLSTAT=""NOT DONE"" 配套使用。"
 14,ML,MLDOSE,Dose,Num,8,,Record Qualifier,Perm,CRF,Standard,摄入的 MLTRT 数量（数值型）。与 MLDOSTXT 互斥（MLDOSTXT 有值时不得填本列）。
 15,ML,MLDOSTXT,Dose Description,Char,40,,Record Qualifier,Perm,CRF,Standard,"文本/范围形式的摄入量描述（如 ""<1 per day""、""200-400""）。与 MLDOSE 互斥。"
 16,ML,MLDOSU,Dose Units,Char,40,(UNIT),Variable Qualifier,Perm,CRF,Standard,"MLDOSE、MLDOSTOT（若借用）或 MLDOSTXT 的单位（如 ""oz""、""g""、""mL""）。"
 17,ML,MLDOSFRM,Dose Form,Char,60,(FRM),Variable Qualifier,Perm,CRF,Standard,"食物形态/剂型（如 ""BAR, CHEWABLE""、""LIQUID""）。"
+17.1,ML,MLDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类；按 Appendix E 6.1 与 SDTM v2.0，Role 应为 Record Qualifier。
+17.2,ML,MLDOSTOT,Total Daily Dose,Num,8,,Record Qualifier,Perm,CRF,Additional (Interventions / Notes),按需借自 Interventions 通用类（MLDOSU Notes 已提及）；单位同 MLDOSU。
+17.3,ML,MLDOSRGM,Intended Dose Regimen,Char,200,,Record Qualifier,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类；按 Appendix E 6.1 与 SDTM v2.0，Role 应为 Record Qualifier。
 18,ML,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Assigned,Standard,临床访视编号（用于排序，数值型）。
 19,ML,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的访视名称。
 20,ML,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
@@ -33,11 +37,7 @@
 32,ML,MLELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned / CRF,Standard,相对计划参照点（MLTPTREF）的计划经过时间（ISO 8601 duration，非钟点时间）。
 33,ML,MLTPTREF,Time Point Reference,Char,60,,Timing,Perm,Assigned / CRF,Standard,MLELTM/MLTPTNUM/MLTPT 参照的固定时间点描述（如 PK 给药时间）。
 34,ML,MLRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,MLTPTREF 对应的具体参照日期时间（ISO 8601）。
+34.1,ML,MLEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / CRF,Additional (Example 1),"IG Example 1 实际借用：评估时间窗（如 ""-P1W"" 表示过去一周是否摄入某食物）。"
 35,ML,MIDS,Disease Milestone Instance Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,疾病里程碑实例名（须对应 TM 的 MIDSTYPE，受试者内唯一），仅与 RELMIDS 和 MIDSDTC 配套使用。
 36,ML,RELMIDS,Temporal Relation to Milestone Instance,Char,40,,Timing,Perm,CRF / Assigned,Standard,"餐食相对里程碑实例 MIDS 的时间关系（如 ""IMMEDIATELY BEFORE""、""LAST MEAL PRIOR TO""、""AT TIME OF""、""AFTER""）。"
 37,ML,MIDSDTC,Disease Milestone Instance Date/Time,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,MIDS 对应疾病里程碑实例的开始日期时间（ISO 8601）。
-11.1,ML,MLREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定餐食 MLOCCUR=Y/N 时的原因。
-17.1,ML,MLDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类；按 Appendix E 6.1 与 SDTM v2.0，Role 应为 Record Qualifier。
-17.2,ML,MLDOSTOT,Total Daily Dose,Num,8,,Record Qualifier,Perm,CRF,Additional (Interventions / Notes),按需借自 Interventions 通用类（MLDOSU Notes 已提及）；单位同 MLDOSU。
-17.3,ML,MLDOSRGM,Intended Dose Regimen,Char,200,,Record Qualifier,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类；按 Appendix E 6.1 与 SDTM v2.0，Role 应为 Record Qualifier。
-34.1,ML,MLEVLINT,Evaluation Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / CRF,Additional (Example 1),"IG Example 1 实际借用：评估时间窗（如 ""-P1W"" 表示过去一周是否摄入某食物）。"

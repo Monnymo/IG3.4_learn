@@ -29,9 +29,9 @@
 28,DM,ARMNRS,Reason Arm and/or Actual Arm is Null,Char,40,(ARMNULRS),Record Qualifier,Exp,Derived / Assigned,Standard,解释 ARM/ARMCD 和/或 ACTARM/ACTARMCD 为空的编码原因。两者均空时同一原因同时解释两者；两者均非空时必须为空。见 Assumption 4a。
 29,DM,ACTARMUD,Description of Unplanned Actual Arm,Char,200,,Record Qualifier,Exp,Derived / Assigned,Standard,"当受试者实际接受的治疗不属于任何计划试验臂（即 ARMNRS = ""UNPLANNED TREATMENT""）时，填写实际治疗的自由文本描述。"
 30,DM,COUNTRY,Country,Char,3,,Record Qualifier,Req,CRF / Assigned,Standard,研究中心所在国家/地区（非受试者国籍）。v3.4 规范表 CT 列已清空，CDISC Notes 规定：通常用 ISO 3166-1 Alpha-3；若监管机构另有要求（如 FDA），遵循监管要求。
-31,DM,DMDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,人口学资料收集日期时间（DM 中唯二的 Timing 变量之一）。
-32,DM,DMDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,收集日对应的整数研究日（基于 DMDTC 与 RFSTDTC 计算，无第 0 天）。
 30.1,DM,DMXFN,External File Name,Char,200,,Record Qualifier,Perm,Assigned / CRF,Additional (Assumption 8),允许追加变量（借自 Findings 类 --XFN），指向外部文件（如患者叙述）。插入位置：COUNTRY 之后、VISITNUM/DMDTC 之前。
 30.2,DM,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / CRF,Additional (Assumption 8),允许追加变量：人口学采集所属访视编号。插入位置：Record Qualifier 区（COUNTRY/DMXFN）之后、VISIT/DMDTC 之前。
 30.3,DM,VISIT,Visit Name,Char,40,*,Timing,Perm,Assigned / CRF,Additional (Assumption 8),允许追加变量：人口学采集所属访视名称。插入位置：VISITNUM 之后、VISITDY/DMDTC 之前。
 30.4,DM,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / CRF,Additional (Assumption 8),允许追加变量：计划访视研究日。插入位置：VISIT 之后、DMDTC 之前。
+31,DM,DMDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,人口学资料收集日期时间（DM 中唯二的 Timing 变量之一）。
+32,DM,DMDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,收集日对应的整数研究日（基于 DMDTC 与 RFSTDTC 计算，无第 0 天）。

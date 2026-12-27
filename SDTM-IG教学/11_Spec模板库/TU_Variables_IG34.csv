@@ -12,6 +12,7 @@
 11,TU,TUTEST,Tumor/Lesion ID Test Name,Char,40,(TUTEST),Synonym Qualifier,Req,CRF / Assigned,Standard,病灶识别测试全名（≤40字符），如 Tumor Identification、Tumor Split、Disease Recurrence Relative Location。必须与 TUTESTCD 成对。
 12,TU,TUORRES,Tumor/Lesion ID Result,Char,200,,Result Qualifier,Exp,CRF / eDT,Standard,识别分类原始结果（非数值尺寸）。如 TUTESTCD=TUMIDENT 时可为 TARGET、NON-TARGET、NEW、BENIGN ABNORMALITY 或 LOCATION OF INTEREST。
 13,TU,TUSTRESC,Tumor/Lesion ID Result Std. Format,Char,200,(TUIDRS),Result Qualifier,Exp,Derived / CRF,Standard,标准化分类结果，映射至 (TUIDRS)（C123650）提交值；关联规则见 CDISC Oncology Codetable。注意 TU 无 TUSTRESN。
+13.1,TU,TUSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / eDT,Additional (Assumption 9 Ex),按 Findings 通用规则可追加（IG v3.4 PDF p.349 METIND 示例使用），用于标记未完成评估（NOT DONE）。
 14,TU,TUNAM,Laboratory/Vendor Name,Char,100,,Record Qualifier,Perm,eDT / Assigned,Standard,执行病灶识别的中心影像供应商/实验室名称；仅研究者提供全部数据时可留空。
 15,TU,TULOC,Location of the Tumor/Lesion,Char,60,(LOC),Record Qualifier,Exp,CRF / eDT,Standard,病灶解剖部位（如 LIVER、LUNG、LYMPH NODE）。若部位被拆分为偏侧/方向/范围等字段，需结合 TULAT/TUDIR/TUPORTOT 共同表达。
 16,TU,TULAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF / eDT,Standard,解剖部位偏侧性限定词（LEFT、RIGHT、BILATERAL）。
@@ -30,4 +31,3 @@
 29,TU,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估日期时间所属的试验阶段（如 SCREENING、TREATMENT、FOLLOW-UP）。
 30,TU,TUDTC,Date/Time of Tumor/Lesion Identification,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,扫描/影像/体检的实际执行日期时间。注意：不是读片日期，也不是访视日期。
 31,TU,TUDY,Study Day of Tumor/Lesion Identification,Num,8,,Timing,Perm,Derived,Standard,扫描/影像/体检相对 DM.RFSTDTC 的整数研究日（无第 0 天）。
-13.1,TU,TUSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / eDT,Additional (Assumption 9 Ex),按 Findings 通用规则可追加（IG v3.4 PDF p.349 METIND 示例使用），用于标记未完成评估（NOT DONE）。

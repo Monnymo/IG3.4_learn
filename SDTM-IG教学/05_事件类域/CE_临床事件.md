@@ -256,6 +256,8 @@ CRF 预列 `Nausea`/`Vomit`/`Diarrhea`，另设 `Other, Specify` 手写栏（须
 
 **`suppce.xpt`**（骨折原因与是否有并发症）
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 | Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | ABC | CE | `ABC-US-701-002`* | `CESEQ` | 1 | `CECAUSE` | Cause of Event | `FALL` | CRF |

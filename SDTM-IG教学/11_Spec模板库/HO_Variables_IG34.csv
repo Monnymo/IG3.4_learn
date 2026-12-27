@@ -7,6 +7,7 @@
 6,HO,HOREFID,Reference ID,Char,40,,Identifier,Perm,CRF / External,Standard,内部或外部医疗接触标识（如住院病历号/结算单号）。
 7,HO,HOSPID,Sponsor-Defined Identifier,Char,20,,Identifier,Perm,CRF,Standard,申办方自定义标识，如 Healthcare Encounters CRF 页面行号。
 8,HO,HOTERM,Healthcare Encounter Term,Char,200,,Topic,Req,CRF,Standard,"医疗接触原文或预印术语（Topic）。Assumption 2：通常描述地点/场所（如 ""HOSPITAL""、""ICU""、""NURSING HOME""），而非 ""HOSPITALIZATION"" 或疾病原因。"
+8.1,HO,HOMODIFY,Modified Reported Term,Char,200,,Synonym Qualifier,Perm,Derived / Assigned,Additional (Notes / Assumption 5),可选追加 Events 类限定词：HODECOD 的 CDISC Notes 中引用了该变量；若允许修改 HOTERM 以便编码可追加，置于 HOTERM 与 HODECOD 之间。
 9,HO,HODECOD,Dictionary-Derived Term,Char,60,(HODECOD),Synonym Qualifier,Perm,Derived,Standard,词典或申办方派生的 HOTERM（或借用 HOMODIFY）标准描述。IG 3.4 规范表 CT 列标注 (HODECOD)（对应 CDISC CT C171444，按项目锁定 CT 版本核对）。
 10,HO,HOCAT,Category for Healthcare Encounter,Char,60,*,Grouping Qualifier,Perm,CRF / Assigned,Standard,"医疗接触大类。例：""INITIAL HOSPITALIZATION""、""REPEAT HOSPITALIZATION""、""FOLLOW-UP CARE""。"
 11,HO,HOSCAT,Subcategory for Healthcare Encounter,Char,60,*,Grouping Qualifier,Perm,CRF / Assigned,Standard,HOCAT 的进一步细分子类。
@@ -27,4 +28,3 @@
 26,HO,HOSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"HOSTRTPT 指向的参考时间点描述或 ISO 8601 日期时间。例：""2003-12-15""、""VISIT 1""。"
 27,HO,HOENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF,Standard,"结束相对 HOENTPT 参考时间点的位置（如 ""ONGOING""、""BEFORE""；禁填 ""DURING""/""DURING/AFTER""）。"
 28,HO,HOENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"HOENRTPT 指向的参考时间点描述或 ISO 8601 日期时间。例：""END OF STUDY""、""VISIT 2""。"
-8.1,HO,HOMODIFY,Modified Reported Term,Char,200,,Synonym Qualifier,Perm,Derived / Assigned,Additional (Notes / Assumption 5),可选追加 Events 类限定词：HODECOD 的 CDISC Notes 中引用了该变量；若允许修改 HOTERM 以便编码可追加，置于 HOTERM 与 HODECOD 之间。

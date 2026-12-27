@@ -339,13 +339,13 @@ SE 自身不引入专属复杂码表，仅依赖 2 个标准代码表及 [[TE_�
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `SD0085` / `SD0086`（相邻 Element 存在间隙或重叠） | 转换时间未做无缝隙对齐 | **真错，必改**。按 `SEENDTC(i) = SESTDTC(i+1)` 修正；确属未覆盖阶段改建 `UNPLAN`。 |
-| `SD0008` / `SD0002`（`SESTDTC` 缺失或非 ISO 8601） | 遗漏元素开始日期或格式不规范 | **真错，必改**。补齐 ISO 8601 开始日期（允许部分精度）。 |
+| 项目核查（相邻元素间隙或重叠） | 转换边界不一致或遗漏阶段 | 按受试者和实际时序核对前一元素结束与下一元素开始。回查原始记录与转换规则，勿为使两者相等而补造日期。 |
+| `SD0002`（`SESTDTC` 空值）或 `SD0003`（ISO 8601 格式错误） | 遗漏元素开始日期或格式不规范 | **真错，必改**。补齐 ISO 8601 开始日期（允许部分精度）。 |
 | 试验元素引用完整性检查点（`ETCD` 不在 `TE` 中；具体规则号以目标 P21 规则库为准） | 拼写/大小写错误或漏建 `TE` 记录 | **真错，必改**。非 `UNPLAN` 的 `ETCD` 必须精确匹配 `TE.ETCD`。 |
-| `SD0067`（`SESEQ` 与时间顺序不一致） | 仅按原始导入顺序编号 | **真错，必改**。按 `USUBJID, SESTDTC` 升序重算 `SESEQ`。 |
-| `SD1078`（`SEENDTC` 早于 `SESTDTC`） | 跨日/格式混用或源数据日期录入倒挂 | **真错，必改**。核查源数据与 `EX`/`DS` 日期。 |
+| 项目核查（`SESEQ` 与实际时序不一致） | 仅按原始导入顺序编号 | 按受试者及实际元素先后核查序号。同日或部分日期需结合转换证据确认。 |
+| 项目核查（结束早于开始） | 跨日/格式混用或源数据日期录入倒挂 | 按实际精度比较起止日期时间，部分日期不足以判定时回查来源。 |
 | `UNPLAN` 元素规则检查点（仍含 `TAETORD`/`ELEMENT`；具体规则号以目标 P21 规则库为准） | 违反 Assumption 4 & 6 | **真错，必改**。清空 `ELEMENT` 与 `TAETORD`，保留 `SEUPDES`。 |
 | *(cSDRG 说明场景)* 同日跨元素归属歧义 | 转换日期仅收集日期无时间（同 Example 2） | **非错，须在 cSDRG 与 Define-XML 声明**：*"Because transition dates were collected without time, observations occurring on transition dates were assigned to [Epoch/Element] per the algorithm documented in Define-XML (SE.SESTDTC / EPOCH Comments)."* |
 

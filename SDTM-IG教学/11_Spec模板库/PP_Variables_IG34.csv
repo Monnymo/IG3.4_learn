@@ -6,7 +6,7 @@
 5,PP,PPGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,将同一受试者的一组相关 PK 参数编组，用于与 PC.PCGRPID 在 RELREC 中建立数据集级或记录级关联；须区分分析物与参考时间点。
 6,PP,PPTESTCD,Parameter Short Name,Char,8,(PKPARMCD),Topic,Req,Derived / eDT,Standard,PK 参数短名，≤8 字符，不能数字开头，仅允许字母/数字/下划线；绑 (PKPARMCD)（C85839），如 AUCALL、AUCLST、AUCIFO、CMAX、TMAX、LAMZHL、CLFO、VZFO。
 7,PP,PPTEST,Parameter Name,Char,40,(PKPARM),Synonym Qualifier,Req,Derived / Assigned,Standard,PK 参数全名，≤40 字符；绑 (PKPARM)（C85493），与 PPTESTCD 一一对应。
-8,PP,PPCAT,Parameter Category,Char,40,*,Grouping Qualifier,Exp,Derived / Assigned,Standard,必须填入对应 PC 记录的 PCTEST（分析物全名），如 DRUG A PARENT。拼写与大小写须与 PC.PCTEST 完全一致，以便回溯曲线。
+8,PP,PPCAT,Parameter Category,Char,40,*,Grouping Qualifier,Exp,Derived / Assigned,Standard,应填对应 PC.PCTEST 的分析物名。项目宜统一拼写和大小写。按确认的分析物映射与曲线信息回溯来源，勿仅靠字符串连接。
 9,PP,PPSCAT,Parameter Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,"用于计算 PK 参数的模型类别，如 ""NON-COMPARTMENTAL""（非房室分析 NCA）、""COMPARTMENTAL""（房室模型）。"
 10,PP,PPORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Derived / eDT,Standard,原始计算结果（字符型）。PP 本身为派生数据集，若无原始报告可直接从分析输出映射。
 11,PP,PPORRESU,Original Units,Char,40,(PKUNIT); (PKUWG); (PKUWKG); (PKUDMG); (PKUDUG),Variable Qualifier,Exp,Derived / eDT,Standard,PPORRES 单位。按是否归一化选用 5 套码表之一：非归一化用 PKUNIT；按体重 g/kg 用 PKUWG/PKUWKG；按剂量 mg/ug 用 PKUDMG/PKUDUG。见 PP Assumption 3。
@@ -17,14 +17,14 @@
 16,PP,PPREASND,Reason Parameter Not Calculated,Char,200,,Record Qualifier,Perm,Derived / eDT,Standard,"参数未计算原因，如 ""INSUFFICIENT DATA""、""BLQ PROFILE""，配合 PPSTAT=""NOT DONE"" 使用。"
 17,PP,PPSPEC,Specimen Material Type,Char,40,(SPECTYPE),Record Qualifier,Exp,Derived / PC,Standard,计算参数所用的样本类型，绑 (SPECTYPE)（C78734）。若由多种样本共同计算（如血浆+尿计算肾清除率 CLR 或 CLO），PPSPEC 必须留空！
 18,PP,PPANMETH,Analysis Method,Char,60,(PKANMET),Record Qualifier,Perm,Derived / Assigned,Standard,"v3.4 新增！绑 (PKANMET)（C172330）。记录二次处理/公式算法，如 ""LIN-LOG TRAPEZOIDAL METHOD""；亦可用于后协调比值描述（如 ""DRUG METABOLITE 1 TO DRUG PARENT""）。"
+18.1,PP,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / PC,Additional (Key / IG Ex),非 PP 26 标准表列，但 SDTMIG v3.4 Section 3.2.1.1（ALL_Datasets）的 PP Primary Keys 含 VISITNUM 且 IG Ex1/Ex3 均使用！实际建模建议纳入并在 Define-XML 声明。
+18.2,PP,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / PC,Additional (IG Ex),非 PP 26 标准表列，IG Ex1/Ex3 与 VISITNUM 配套使用；纳入时须与 TV.VISIT 一致。
+18.3,PP,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / TV,Additional (Timing),非 PP 26 标准表列，按需与 VISITNUM/VISIT 配套纳入（遵循 Findings 通用 Timing 规则）。
 19,PP,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,参数所属 Element 在臂内的计划顺序（对应 TA.TAETORD）。
 20,PP,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,参数对应观察所属的试验阶段，绑 (EPOCH)（C99079）。
 21,PP,PPDTC,Date/Time of Parameter Calculations,Char,40,ISO 8601 datetime or interval,Timing,Perm,Derived / eDT,Standard,参数计算的名义日期时间（ISO 8601），并非采样日期或给药日期！
 22,PP,PPDY,Study Day of Parameter Calculations,Num,8,,Timing,Perm,Derived,Standard,参数计算日期相对 DM.RFSTDTC 的研究日（整数，无第 0 天）。
 23,PP,PPTPTREF,Time Point Reference,Char,40,,Timing,Perm,Derived / PC,Standard,"v3.4 新增！一组计划时间点的固定参考“零点”名称，如 ""DAY 1 DOSE""、""PREVIOUS DOSE""，应与对应 PC.PCTPTREF 一致。"
 24,PP,PPRFTDTC,Date/Time of Reference Point,Char,40,ISO 8601 datetime or interval,Timing,Exp,Derived / PC,Standard,计算该参数所用 PC 记录的参考时间点（ISO 8601）；必须严格等于对应 PC.PCRFTDTC！在 v3.4 PP Primary Keys 中。
-25,PP,PPSTINT,Planned Start of Assessment Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / Protocol,Standard,"计划评估区间起点（相对 PPRFTDTC 的 ISO 8601 duration，如 ""PT0M""、""PT24H""），仅用于分段参数如 AUCINT。"
-26,PP,PPENINT,Planned End of Assessment Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / Protocol,Standard,"计划评估区间终点（相对 PPRFTDTC 的 ISO 8601 duration，如 ""PT24H""、""PT48H""），与 PPSTINT 配对用于 AUCINT。"
-18.1,PP,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / PC,Additional (Key / IG Ex),非 PP 26 标准表列，但 SDTMIG v3.4 Section 3.2.1.1（ALL_Datasets）的 PP Primary Keys 含 VISITNUM 且 IG Ex1/Ex3 均使用！实际建模建议纳入并在 Define-XML 声明。
-18.2,PP,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / PC,Additional (IG Ex),非 PP 26 标准表列，IG Ex1/Ex3 与 VISITNUM 配套使用；纳入时须与 TV.VISIT 一致。
-18.3,PP,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / TV,Additional (Timing),非 PP 26 标准表列，按需与 VISITNUM/VISIT 配套纳入（遵循 Findings 通用 Timing 规则）。
+25,PP,PPSTINT,Planned Start of Assessment Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / Protocol,Standard,计划评估区间起点，用相对参照点的 ISO 8601 时长表示。适用于有计划窗口的参数，如分段 AUCINT 或限定 0–4 小时的 CMAX。无指定窗口时可留空。
+26,PP,PPENINT,Planned End of Assessment Interval,Char,20,ISO 8601 duration,Timing,Perm,Assigned / Protocol,Standard,计划评估区间终点，用相对参照点的 ISO 8601 时长表示。适用于有计划窗口的参数，如分段 AUCINT 或限定 0–4 小时的 CMAX。无指定窗口时可留空。

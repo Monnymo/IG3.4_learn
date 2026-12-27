@@ -63,7 +63,7 @@ flowchart LR
 | `define.pdf`（推荐） | `define.xml` 的可读 PDF 样式渲染版 | 与 `define.xml` 完全同源导出 | 工具自动生成 |
 | `acrf.pdf` | 注释版 CRF（标注每个采集字段去向及域/变量） | `Origin/@Type="Collected"` 的页码引用 | 数据管理 / 编程 |
 | `csdrg.pdf` | 临床研究数据审阅者指南（Clinical Study Data Reviewer's Guide） | P21 遗留差异、CT/词典版本、特殊约定 | 统计 / 编程 |
-| `ts.xpt` | 试验摘要数据集（含 `SDTIGVER`、`SDTMVER`、CT 版本、`INDIC`） | 与 `define.xml` `<def:Standards>` 及 cSDRG 一致 | 统计 / 编程 |
+| `ts.xpt` | 试验摘要数据集（按接收方要求核对 `SDTIGVER`、`SDTMVER`、`INDIC` 等参数） | 与 `define.xml` `<def:Standards>` 及 cSDRG 一致 | 统计 / 编程 |
 
 > 监管审阅者通常先读 **cSDRG + `define.xml`**，再下钻查验 `*.xpt`。说明书与实物不符，或版本声明互相打架，是最先被退回或发问的问题。
 
@@ -429,10 +429,10 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 |---:|---|---|---|---|
 | 1 | 数据集名/文件名 | `ae.xpt` / Dataset `AE` | `ItemGroupDef/@Name` & `def:leaf/@xlink:href` | 核查文件存在性与路径 |
 | 2 | 变量名 | XPT Variable Name | `ItemDef/@Name` | 变量未定义 / 多余 |
-| 3 | Variable Label | XPT Label（≤40 字符） | `ItemDef/Description/TranslatedText` | `SD0063` / 元数据差异 |
+| 3 | Variable Label | XPT Label（≤40 字符） | `ItemDef/Description/TranslatedText` | `SD1324`（Define 与 XPT 标签不同），另与 IG 人工比对 |
 | 4 | 数据类型 | Char / Num | `DataType`（`text`/`integer`/`float`） | **`SD0059`** |
 | 5 | 物理长度 | XPT Length（字节） | `ItemDef/@Length` | 长度不匹配 / 截断风险 |
-| 6 | 列物理顺序 | 数据集列序 | `ItemRef/@OrderNumber` | **`SD1079`** |
+| 6 | 列物理顺序 | 数据集列序 | `ItemRef/@OrderNumber` | `SD1079` 查域内变量顺序。另逐列核对 Define 与 XPT |
 | 7 | 主键 / 排序键 | 物理排序键 | `ItemRef/@KeySequence` | Key 重复 / 未按 Key 排序 |
 | 8 | 受控术语 | 实际取值（Submission Value） | `CodeListRef` + `CodeList` | **`CT2001` / `CT2002` / `DD0024`** |
 | 9 | 数据来源 | 采集/派生/外部转移 | `def:Origin`（`@Type` + `@Source`） | 来源与 aCRF/方法矛盾 |
@@ -468,25 +468,25 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 ### 4.2 高频规则核查对照表（真错必改 vs 已知 IG-CT 冲突可解释）
 
 > [!note] 规则号版本提示
-> 以下规则 ID、名称与典型级别仅供参考；不同 P21 引擎版本（FDA / PMDA / NMPA）与规则库更新可能调整规则号或严重级别，请以项目锁定的验证引擎输出为准。
+> 本表编号依据 Pinnacle 21 Community 的 FDA 2508.1 配置。规则号来自验证器。项目核查另列，具体级别与适用性以锁定配置及实际输出为准。
 
 | 规则 ID | 典型级别 | 规则核心含义（English Summary） | 判定性质 | 排查与修法 / cSDRG 处理指引 |
 |---|---|---|---|---|
-| **`CT2001`** | Error | `<Var> value not found in '<CL>' non-extensible codelist` | **多为真错必改**；极少数**已知 IG-CT 冲突可解释** | 查拼写、大小写、首尾空格、是否误存 Decode/中文，修正为官方 Submission Value。仅当确认属锁定版 CT 尚未收录 IG 3.4 新增术语或官方已知 IG-CT 同步冲突时，保留并在 cSDRG 引用官方依据解释 |
+| **`CT2001`** | Warning | `<Var> value not found in '<CL>' non-extensible codelist` | **多为真错必改**；极少数**已知 IG-CT 冲突可解释** | 查拼写、大小写、首尾空格、是否误存 Decode/中文，修正为官方 Submission Value。仅当确认属锁定版 CT 尚未收录 IG 3.4 新增术语或官方已知 IG-CT 同步冲突时，保留并在 cSDRG 引用官方依据解释 |
 | **`CT2002`** | Warning | `<Var> value not found in '<CL>' extensible codelist` | **先修后判；合理扩展可解释** | 优先映射至官方 CT 标准词条。若确属研究特殊单位/方式/分类且 CT 无对应词，加入 Define `CodeList` 并标记 **`def:ExtendedValue="Yes"`**，在 cSDRG 列明清单与理由 |
 | **`SD0059`** | Error / Warning | `Variable DataType in define.xml must match variable Type in dataset` | **真错必改** | 核对 SAS `Char/Num` 与 Define `text`/`integer`/`float` 是否一一对应；修改映射程序或重新生成 Define |
-| **`SD0063`** | Warning | `Variable Label in dataset should match variable label described in SDTMIG` | **真错必改；定制/40字符限制可解释** | 官方标准变量务必恢复为 IG 3.4 精确 Label（含大小写与斜杠）。若因 40 字符限制、多语言历史约定或明确业务定制保留修改，需在 cSDRG 逐条说明（注：部分新引擎版本已调整严格度） |
+| `SD1324` | 依配置 | Define.xml/dataset variable label mismatch | 核对元数据 | 比较 Define 与 XPT 的变量标签，按批准的定义统一。两处一致后仍须另与 IG 标准标签核对。 |
 | **`SD0065`** | Warning | `USUBJID/VISIT/VISITNUM values do not match SV domain data` | **多为真错必改；日志/非计划场景可解释** | 核对观测域与 `SV` 的 `VISITNUM`/`VISIT` 命名及编码是否错位、是否漏写已发生访视。对于非计划远程/补测/电话追踪或日志类记录未纳入 `SV` 的项目约定，须在 cSDRG 清晰解释原因 |
 | **`SD0083`** | Error | `Duplicate USUBJID in Demographics (DM)` | **真错必改（红线）** | `DM` 严守受试者级 **1 行/人** 结构。立刻排查原始数据重复录入或 `merge` 笛卡尔积发散，绝不允许带此 Error 提交 |
-| **`SD1079`** | Warning | `Variable is in wrong order within domain` | **真错必改** | 检查是否把 `EPOCH` 或 `Perm` 变量直接拼在了数据集末尾。按 **Identifiers → Topic → Qualifier → Timing** 严格重排并重生成 Define（见 [[04_变量角色与Core属性]]） |
-| **`SD1113`** | Error / Warning | `Missing Trial Elements (TE) dataset` | **真错必改** | 除豁免情况外，正式提交必须包含完整的试验设计域（`TA`/`TE`/`TV`/`TI`/`TS`）。补建 `TE` 并与 `SE`/`TA` 核对 `ETCD`/`ELEMENT` |
-| **`SD1226`** | Error / Warning | `Missing INDIC Trial Summary Parameter` | **真错必改** | 在 `ts.xpt` 中补齐 `TSPARMCD = "INDIC"`、`TSPARM = "Indication"`、`TSVAL = "<适应症>"`（如适用可配 `TSVALCD` / `TSVALNF`） |
+| **`SD1079`** | Warning | `Variable is in wrong order within domain` | **真错必改** | 检查是否把 `EPOCH` 或 `Perm` 变量直接拼在了数据集末尾。三大通用观察类按 **Identifiers → Topic → Qualifier → Timing** 及角色内模型顺序排列，其他域查对应规范表。同步更新 Define（见 [[04_变量角色与Core属性]]） |
+| **`SD1113`** | Error / Warning | `Missing Trial Elements (TE) dataset` | **真错必改** | 核对试验设计与接收方要求。应交而漏交时补建 `TE` 并与 `SE`/`TA` 核对 `ETCD`/`ELEMENT` |
+| 项目核查 | 依接收方要求 | Applicability of INDIC | 查提交要求 | 依据 IG 第 418 页 TS 假设 2 和接收方规则判断是否须提交 `INDIC`。需要提交但不适用时核对 `TSVALNF` 的使用条件。 |
 | **`DD0001`** | Error | `Define-XML schema/structure validation error` | **真错必改（红线）** | XML 非良构或违反 Define-XML 2.1 XSD（常见：未转义 `<`/`>`/`&`、标签未闭合、属性拼错、混入未声明 `nciodm:` 前缀、`def:leaf` 放错层级）。用 XML 编辑器按 XSD 验证修复后重跑 |
 | **`DD0024`** | Warning / Error | `Invalid Term in codelist '<Codelist Name>'` | **真错必改；偶见 IG-CT 限制冲突可解释** | 最常见：给 `DM.DTHFL`、`--BLFL`、`--PRESP` 等只允许 **`Y` 或空**的变量绑定了完整 `(NY)` 码表（含 `N`/`U`/`NA`）。应为该变量建立子集 Codelist（仅保留 `Y`）。若属 IG 与 P21 规则库对某枚举存在版本差，可在 cSDRG 说明 |
 | 结构与引用检查（编号以目标规则库为准） | Error / Warning | `Define-XML consistency / element occurrence mismatch` | **真错必改** | Define 元素出现次数/必需属性/交叉引用不一致（如 `ItemRef` 指向不存在的 `ItemOID`、重复 `OrderNumber`、缺失必需属性）。定位具体报错行，回到 Spec 修正并**重新生成** Define |
 
 > [!important] 区分“真错”与“可解释”的三步判定法
-> 1. **是否违反数据真实性或主键唯一性？**（如 `SD0083`、`SD0059`、`DD0001`、`SD1226`、`SD1113`）→ **100% 真错必改**。
+> 1. **是否有重复记录、元数据不符、结构错误或应交数据集缺失？** 分别核对 `SD0083`、`SD0059`、`DD0001`、`SD1113`，确认后修正。
 > 2. **是否属于标准格式/顺序疏漏？**（如 `SD1079`、普通大小写/空格导致的 `CT2001`、给 `--BLFL` 绑全量 `(NY)` 导致的 `DD0024`）→ **应当修复**，不要图省事堆进 cSDRG。
 > 3. **是否已穷尽标准映射，仍因业务现实、试验设计约定或官方 IG/CT/P21 已知滞后产生？**（如合理自定义词条 `CT2002`、已知 IG-CT 同步冲突、特殊日志访视 `SD0065`）→ **写入 cSDRG 并同步留痕 Define `CommentDef`**。
 
@@ -551,16 +551,16 @@ visit occurred. Scheduled visits are fully reconciled across SV and all observat
 This expected structural difference does not impact review or traceability.
 ```
 
-### 5.5 `SD0063`（Label 差异）与 `Exp` 变量全空/未收集说明
+### 5.5 `SD1324` 标签差异核查与 Exp 全空说明
 
-> 适用场景：变量保留标准列但未收集/全空（配合 `def:HasNoData="Yes"`），或变量 Label 经项目审慎定制。
+> `SD1324` 提示 Define 与 XPT 的标签不一致。先修正并重新核对。与 IG 标签有差异时另查依据。下方第一段用于记录修复结果，第二段仅用于确未采集的 Exp 列。
 
 ```text
-Rule SD0063 (<Dataset>.<Variable>):
-The variable label in <Dataset> ("<ACTUAL_LABEL>") differs slightly from the SDTMIG v3.4
-standard label ("<IG_LABEL>") due to <SAS 40-character limit / study-specific clarification
-for reviewer usability>. The variable definition and derivation logic remain fully aligned
-with SDTMIG v3.4 and are documented in define.xml.
+Rule SD1324 (<Dataset>.<Variable>)
+The label in <Dataset> was "<XPT_LABEL>".
+The corresponding label in define.xml was "<DEFINE_LABEL>".
+Both now use the approved label "<FINAL_LABEL>".
+The updated dataset and define.xml were checked together.
 
 Expected Variable with No Data (<Dataset>.<Variable>):
 Per SDTMIG v3.4, <Variable> is classified as an Expected variable and is therefore retained
@@ -594,12 +594,12 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 ### A. 数据集（`*.xpt`）层
 - [ ] 所有 `Req` 变量存在且 **100% 非空**；所有 `Exp` 变量有列（全空已在 Define 标 `def:HasNoData="Yes"` + 注释）。
 - [ ] `Perm` 变量严格遵守“收集了就建列（哪怕全空），没收集就不建列”（Section 4.1.5）。
-- [ ] 变量物理列序遵循 **Identifiers → Topic → Qualifier → Timing**，无 `SD1079`。
+- [ ] 三大通用观察类按 **Identifiers → Topic → Qualifier → Timing** 和角色内模型顺序排列。核查 `SD1079`，另确认各域实际列序与 Define 一致。
 - [ ] 所有 CT 值均存 `Submission Value`，无首尾空格、无大小写混用。
 - [ ] 日期时间均为合法 ISO 8601，部分日期未擅自补全；`--DY` 无 Day 0 且部分日期为空。
 - [ ] `DM` 无重复 `USUBJID`（无 `SD0083`）；跨域 `USUBJID` 一致；`--SEQ` 唯一且按 Key 排序。
 - [ ] `SUPP--` / `RELREC` / `POOLDEF` / `RELSPEC` 关联键有效且指向真实记录。
-- [ ] 试验设计域（`TA`/`TE`/`TV`/`TI`/`TS`）完整；`TS` 含 `SDTIGVER=3.4`、`SDTMVER=2.0`、`INDIC`（CT 与外部词典版本以 `define.xml` 与 `cSDRG` 为主声明位置）。
+- [ ] 核对适用的试验设计域是否齐全。按接收方要求确认 `TS` 中 `SDTIGVER=3.4`、`SDTMVER=2.0`、`INDIC` 的适用性与取值（CT 与外部词典版本以 `define.xml` 与 `cSDRG` 为主声明位置）。
 - [ ] 未误交已退役域 **`MO`**（v3.4 基准）。
 
 ### B. `define.xml`（2.1）与 `define.pdf` 层
@@ -613,7 +613,7 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 
 ### C. P21 校验与文档闭环层
 - [ ] P21 选定 **SDTM-IG 3.4**、正确 CT 日期与目标监管引擎，并加载对应外部词典。
-- [ ] 所有 **真错 Error / Warning 已清零**（重点：`SD0083`/`SD0059`/`DD0001`/`SD1113`/`SD1226` = 0）。
+- [ ] 所有 **真错 Error / Warning 已清零**（重点：`SD0083`/`SD0059`/`DD0001`/`SD1113` = 0）。
 - [ ] 所有遗留 Warning / 已知冲突 Notice 均在 **cSDRG** 中按“规则 ID + 受影响域/变量 + 原因 + 影响评估”逐条解释。
 - [ ] `ts.xpt`、`define.xml`、`acrf.pdf`、`csdrg.pdf` 四处版本声明、文件命名与交叉引用 **100% 统一**。
 

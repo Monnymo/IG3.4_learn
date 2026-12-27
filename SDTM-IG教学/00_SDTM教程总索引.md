@@ -233,15 +233,22 @@ updated: 2026-12-20
 | [[CT_DM_国家与细分种族民族]] | [[DM_人口学]] | `COUNTRY` ISO 3166-1 Alpha-3（65+ 国家/地区）、`(RACEC)` 细分种族、中国 56 个民族 `SUPPDM` 映射参考 |
 | [[CT_通用_基础受控术语]] | [[07_受控术语与编码]]（全库共享） | 11 大全库高频共享码表：`NY`、`ND`、`NRIND`、`EVAL`、`EPOCH`、`STENRF`、`LAT`、`DIR`、`PORTOT`、`LOC`、`UNIT` |
 | [[CT_TS_试验汇总参数]] | [[TS_试验汇总]] | 46 个 FDA/临床提交高频 `TSPARMCD`/`TSPARM` 参数清单 + ISO 21090 NullFlavor 15 项全表 |
-| [[CT_干预类_给药途径频次剂型]] | [[EX_暴露]]、[[EC_按收集方式记录的暴露]]、[[CM_合并用药]]、[[AG_操作剂]]、[[PR_操作与程序]] | NCI EVS 核实 `ROUTE`（29）、`FREQ`（29，含 `EVERY WEEK`/`EVERY 2 WEEKS` 避坑）、`FRM`（30）、剂量 `UNIT`、`BRDGMOOD` |
+| [[CT_干预类_给药途径频次剂型]] | [[EX_暴露]]、[[EC_按收集方式记录的暴露]]、[[CM_合并用药]]、[[AG_操作剂]]、[[PR_操作与程序]] | 对照 NCI EVS 讲解 `ROUTE`（29）、`FREQ`（29，含 `EVERY WEEK`/`EVERY 2 WEEKS` 避坑）、`FRM`（30）、剂量 `UNIT`、`BRDGMOOD` |
 | [[CT_事件类_AE与DS受控术语]] | [[AE_不良事件]]、[[DS_处置]] | `AESEV`、`OUT`、`ACN`、`DEACNDEV`、`DSCAT`、`NCOMPLT`、`PROTMLST`、`OTHEVENT` 等官方提交值 |
 | [[CT_LB_实验室检项与单位]] | [[LB_实验室检查]] | **115 项**唯一 `LB` 检验项目（另含 6 项 `IS` 与 4 项 `MB`（按单纯抗体检测计） 归属参考，及 6 项血/尿重列展示）、SI 单位换算、`LBSPEC`/`LBSPCCND`/`LBNRIND` 及 v3.4 新变量 CT |
-| [[CT_VS_EG_PE_体征心电体格]] | [[VS_生命体征]]、[[EG_心电图检查]]、[[PE_体格检查]] | NCI EVS 核实 `VSTESTCD`、`POSITION`、`EGTESTCD`（含 `EGHRMN`）、`EGLEAD`(`C90013`)、`EGSTRESC`(`C71150`)、`EGMETHOD`、`PETESTCD` |
-| [[CT_肿瘤与疗效_TU_TR_RS]] | [[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]] | NCI EVS 核实 `TUTESTCD`/`TUIDRS`/`TRTESTCD`/`ONCRSCAT`/`ONCRTSCD`/`ONCRSR`/`QRSMTHOD`/`MEDEVAL` 等 |
+| [[CT_VS_EG_PE_体征心电体格]] | [[VS_生命体征]]、[[EG_心电图检查]]、[[PE_体格检查]] | 对照 NCI EVS 讲解 `VSTESTCD`、`POSITION`、`EGTESTCD`（含 `EGHRMN`）、`EGLEAD`(`C90013`)、`EGSTRESC`(`C71150`)、`EGMETHOD`、`PETESTCD` |
+| [[CT_肿瘤与疗效_TU_TR_RS]] | [[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]] | 对照 NCI EVS 讲解 `TUTESTCD`/`TUIDRS`/`TRTESTCD`/`ONCRSCAT`/`ONCRTSCD`/`ONCRSR`/`QRSMTHOD`/`MEDEVAL` 等 |
 
-### 10.2 Spec 模板库（Excel 可直接复制 CSV）
+### 10.2 Spec 模板库与 CSV 导入
 
-> 采用 **UTF-8 with BOM** 编码，Windows Excel 双击零乱码，方便写 Spec 时整列复制粘贴。
+CSV 使用 UTF-8 BOM 编码。在 Excel 导入时，代码、术语和标识符按文本读取，`Order` 按数值读取。
+
+**变量表**　依据 `Scope`、`Core` 和域假设选列，保留适用的 Req 和 Exp，逐项判断 Perm 及追加变量。按 `Order` 数值升序排好后，按实际列序给 Define-XML 的 `OrderNumber` 从 1 连续编号。小数仅表示模板插入位置。例如选用 `AELAT` 时，顺序为 `AELOC → AELAT → AESEV`。最后核对实交数据集与 Define 的列序一致（IG 第 22 页）。
+
+**代码表**　10 份表含预置词、扩展示例、跨域参考、自由文本和变量禁用反例。先按目标变量拆分并筛选，再核对项目锁定的术语版本和变量子集（IG 第 36–37 页）。表末三列辅助筛选。
+
+- `CT_2024_09_27` 和 `CT_2026_03_27` 按该行首个 NCI 代码表编号，在相应版本主表中精确比对 `Submission Value`。结果分为预置、未命中、本版未见表和无可比编号。第二个表、配对名称及译文须另核。旧版备注保留作背景。
+- `Teaching_Use` 标出变量禁用、仅供参考、按变量筛选、扩展示例等用途。`DM.DTHFL=N` 虽在 `NY` 中，仍属变量禁用。`O2FLOW` 属教学扩展示例。`CT SCAN` 在其他表出现不代表它是 `RSMETHOD` 的预置值。未命中时先查版本、目标码表与同义词，再判断是否允许扩展。
 
 | CSV 文件 | 关联域 | 内容范围 |
 |---|---|---|
@@ -284,10 +291,10 @@ updated: 2026-12-20
 | [VS_Variables_IG34.csv](11_Spec模板库/VS_Variables_IG34.csv) | [[VS_生命体征]] | VS 38 标准变量（含 `VSTOX`/`VSTOXGR`/`VSCLSIG`）+ 4 追加 |
 | [EG_Variables_IG34.csv](11_Spec模板库/EG_Variables_IG34.csv) | [[EG_心电图检查]] | EG 44 标准变量（含 `EGCLSIG`/`EGBEATNO`）+ 3 追加 |
 | [PE_Variables_IG34.csv](11_Spec模板库/PE_Variables_IG34.csv) | [[PE_体格检查]] | PE 30 标准变量（无 `PECLSIG`/`PEALL`） |
-| [VS_EG_PE_CodeLists_IG34.csv](11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv) | [[VS_生命体征]]、[[EG_心电图检查]]、[[PE_体格检查]] | **151 条**经 NCI EVS 核实的 VS/EG/PE 高频 CT |
+| [VS_EG_PE_CodeLists_IG34.csv](11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv) | [[VS_生命体征]]、[[EG_心电图检查]]、[[PE_体格检查]] | **151 条**教学条目，涵盖 VS/EG/PE 高频 CT 和扩展示例（如 `O2FLOW`） |
 | [GF_Variables_IG34.csv](11_Spec模板库/GF_Variables_IG34.csv) | [[GF_基因组学发现]] | GF 57 标准变量（v3.4 全新域，替代 PGx `PF`） |
 | [IS_Variables_IG34.csv](11_Spec模板库/IS_Variables_IG34.csv) | [[IS_免疫原性样本评估]] | IS 54 标准变量（含 v3.4 新增 6 变量） |
-| [IS_CodeLists_IG34.csv](11_Spec模板库/IS_CodeLists_IG34.csv) | [[IS_免疫原性样本评估]] | **74 条**经 NCI EVS 核实的 IS 专用 CT（含 `TSTOPOBJ`/`ISBDAGT` 等） |
+| [IS_CodeLists_IG34.csv](11_Spec模板库/IS_CodeLists_IG34.csv) | [[IS_免疫原性样本评估]] | **74 条**教学条目，涵盖 IS 专用 CT（含 `TSTOPOBJ`/`ISBDAGT` 等，操作目标只展示 IG 所列三项） |
 | [MB_Variables_IG34.csv](11_Spec模板库/MB_Variables_IG34.csv) | [[MB_微生物学样本]] | MB 47 标准变量 + 3 案例追加 |
 | [MS_Variables_IG34.csv](11_Spec模板库/MS_Variables_IG34.csv) | [[MS_微生物药敏]] | MS 61 标准变量（含 `MSEVLINT`/`MSEVINTX`）+ 2 案例追加 |
 | [MI_Variables_IG34.csv](11_Spec模板库/MI_Variables_IG34.csv) | [[MI_显微镜发现]] | MI 37 标准变量（`MILOBXFL=Exp`/`MIBLFL=Perm` 纠偏）+ `MIDRVFL` |
@@ -297,7 +304,7 @@ updated: 2026-12-20
 | [TU_Variables_IG34.csv](11_Spec模板库/TU_Variables_IG34.csv) | [[TU_肿瘤识别]] | TU 31 标准变量 + `TUSTAT` |
 | [TR_Variables_IG34.csv](11_Spec模板库/TR_Variables_IG34.csv) | [[TR_肿瘤结果]] | TR 32 标准变量 |
 | [RS_Variables_IG34.csv](11_Spec模板库/RS_Variables_IG34.csv) | [[RS_疾病反应与临床分类]] | RS 46 标准变量（含 v3.4 `RSMETHOD`） |
-| [TU_TR_RS_CodeLists_IG34.csv](11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv) | [[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]] | **111 条**经 NCI EVS 核实的肿瘤/疗效专用 CT |
+| [TU_TR_RS_CodeLists_IG34.csv](11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv) | [[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]] | **111 条**教学条目，涵盖肿瘤/疗效专用 CT 和跨表参考（如 `CT SCAN`） |
 | [FT_Variables_IG34.csv](11_Spec模板库/FT_Variables_IG34.csv) | [[FT_功能测试]] | FT 38 标准变量（移除 `FTEVAL`） |
 | [QS_Variables_IG34.csv](11_Spec模板库/QS_Variables_IG34.csv) | [[QS_问卷]] | QS 35 标准变量（新增 `QSMETHOD`/`QSEVINTX`，移除 `QSEVAL`） |
 | [DA_Variables_IG34.csv](11_Spec模板库/DA_Variables_IG34.csv) | [[DA_药物计数]] | DA 27 标准变量（v3.4 `Product Accountability` + `DALNKID`/`DALNKGRP`） |

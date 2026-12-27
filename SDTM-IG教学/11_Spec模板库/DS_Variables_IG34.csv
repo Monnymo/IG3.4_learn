@@ -10,9 +10,9 @@
 9,DS,DSDECOD,Standardized Disposition Term,Char,60,(NCOMPLT)(PROTMLST)(OTHEVENT),Synonym Qualifier,Req,CRF / Derived,Standard,标准化处置术语。绑定的代码表取决于 DSCAT：DISPOSITION EVENT→NCOMPLT(C66727)；PROTOCOL MILESTONE→PROTMLST(C114118)；OTHER EVENT→OTHEVENT(C150811)/申办方术语。
 10,DS,DSCAT,Category for Disposition Event,Char,40,(DSCAT),Grouping Qualifier,Exp,Assigned / CRF,Standard,区分三类记录：DISPOSITION EVENT / PROTOCOL MILESTONE / OTHER EVENT（C74558）。与 DSDECOD 联动见官方 DS Codetable。
 11,DS,DSSCAT,Subcategory for Disposition Event,Char,60,(DSSCAT),Grouping Qualifier,Perm,Assigned / CRF,Standard,"DSCAT=DISPOSITION EVENT 时区分 ""STUDY PARTICIPATION"" 与 ""STUDY TREATMENT""（多药研究写具体药名）；亦可用于其他大类的细分。"
+11.1,DS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Additional (Assumption 6 / Ex11),IG 3.4 Example 11 借用的 Timing 变量，表示事件发生所在元素的计划顺序；置于 DSSCAT 之后、EPOCH 之前。
 12,DS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,CRF / Derived,Standard,事件发生所属试验阶段（按 DSSTDTC 判断，取值来自 TA.EPOCH 与 C99079）。
 13,DS,DSDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,处置观测信息的收集日期时间（ISO 8601），允许不同于 DSSTDTC（如死亡后数日获知）。
 14,DS,DSSTDTC,Start Date/Time of Disposition Event,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,处置事件/方案里程碑发生的日期时间（ISO 8601）。DS 为时间点事件，无 DSENDTC。
 15,DS,DSDY,Study Day of Collection,Num,8,,Timing,Perm,Derived,Standard,v3.4 Core 修正（原 v3.3 为 Exp→改为 Perm，与 DSDTC=Perm 一致）：收集日相对 DM.RFSTDTC 的研究日，无第 0 天。
 16,DS,DSSTDY,Study Day of Start of Disposition Event,Num,8,,Timing,Exp,Derived,Standard,v3.4 Core 修正（原 v3.3 为 Perm→改为 Exp，与 DSSTDTC=Exp 一致）：处置发生日相对 DM.RFSTDTC 的研究日，无第 0 天。
-11.1,DS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Additional (Assumption 6 / Ex11),IG 3.4 Example 11 借用的 Timing 变量，表示事件发生所在元素的计划顺序；置于 DSSCAT 之后、EPOCH 之前。

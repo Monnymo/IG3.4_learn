@@ -151,12 +151,14 @@ updated: 2026-12-20
 
 ### 4.2 `SUPPBE` 官方示例与常见补充限定词
 
+> 配合 Define-XML 2.1 时，直接采集的数据用 `QORIG=Collected`。CRF 页码或外部数据来源另记。推导和指派的值按实际来源区分。
+
 | `IDVAR` | `QNAM` | `QLABEL` | `QVAL` 示例 / CT | `QORIG` | 使用场景 |
 |---|---|---|---|---|---|
-| `BEREFID` | `BESPEC` | `Specimen Type` | `TISSUE` / `BLOOD` / `PLASMA` / `RNA` | `CRF` / `Collected` | **IG 3.4 官方 Ex1 & Ex2 标准写法**：为样本补充样本类型（与 `--SPEC` 一致） |
-| `BESEQ` | `BEFRZCYC` | `Freeze-Thaw Cycle Number` | `1`, `2`… | `Vendor` | 常见自定义：冻融次数记录 |
-| `BESEQ` | `BESTLOC` | `Storage Location` | `FREEZER-3 / RACK-A` | `Vendor` | 常见自定义：储存设备/货架位置（避免错填进 `BELOC`） |
-| `BESEQ` | `BETRANST` | `Transit Condition` | `DRY ICE` / `AMBIENT` | `Vendor` | 常见自定义：运输温控条件（若未作为 `BS` 测量提交） |
+| `BEREFID` | `BESPEC` | `Specimen Type` | `TISSUE` / `BLOOD` / `PLASMA` / `RNA` | `Collected` | **IG 3.4 官方 Ex1 & Ex2 标准写法**：为样本补充样本类型（与 `--SPEC` 一致） |
+| `BESEQ` | `BEFRZCYC` | `Freeze-Thaw Cycle Number` | `1`, `2`… | `Collected` | 常见自定义：冻融次数记录 |
+| `BESEQ` | `BESTLOC` | `Storage Location` | `FREEZER-3 / RACK-A` | `Collected` | 常见自定义：储存设备/货架位置（避免错填进 `BELOC`） |
+| `BESEQ` | `BETRANST` | `Transit Condition` | `DRY ICE` / `AMBIENT` | `Collected` | 常见自定义：运输温控条件（若未作为 `BS` 测量提交） |
 
 ---
 
@@ -216,6 +218,8 @@ updated: 2026-12-20
 
 **`suppbe.xpt`**（用 `IDVAR = BEREFID` 挂接样本类型）
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 | Row | STUDYID | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG | QEVAL |
 |---:|---|---|---|---|---|---|---|---|---|---|
 | 1 | ABC134 | BE | 43871 | `BEREFID` | `1148.267` | `BESPEC` | SPECIMEN TYPE | `TISSUE` | CRF | |
@@ -264,6 +268,8 @@ updated: 2026-12-20
 - **Rows 5–7（分装）**：依据 Assumption 2，`BEREFID` 均填**子样本 ID**（`298R1-1R1` / `R2` / `R3`）；Row 7 原文 `BETERM = "Aliquoted"` 归一到相同的 `BEDECOD = "ALIQUOTING"`，完美示范了 `BETERM` 保留原文、`BEDECOD` 统一编码。
 
 **`suppbe.xpt`**（前 2 行用 `(SPECTYPE)`，后 4 行用 `(GENSMP)`）
+
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
 
 | Row | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
 |---:|---|---|---|---|---|---|

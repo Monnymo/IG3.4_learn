@@ -45,6 +45,8 @@
 44,LB,LBTOX,Toxicity,Char,100,*,Variable Qualifier,Perm,Derived / Assigned,Standard,毒性描述（如依据 NCI CTCAE），须在 Define-XML 声明外部量表名称与版本。
 45,LB,LBTOXGR,Standard Toxicity Grade,Char,10,*,Record Qualifier,Perm,Derived / Assigned,Standard,"标准毒性分级；若来自数值量表仅写数字（如 ""2""，不写 ""Grade 2""）。外部量表版本须在 Define 声明。"
 46,LB,LBCLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF,Standard (v3.4 New),v3.4 晋升为标准变量。研究者基于临床判断评估本次结果是否有临床意义（Y/N/空），替代 v3.3 时代的 SUPPLB.LBCLSIG。
+46.1,LB,LBLLOQ,Lower Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT,Additional (Sec 6.3.5.1),可选借用自 Section 6.3.5.1 通用实验室发现域规范。检测定量下限（数值型，单位同 LBSTRESU）。
+46.2,LB,LBULOQ,Upper Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT,Additional (Sec 6.3.5.1),可选借用自 Section 6.3.5.1 通用实验室发现域规范。检测定量上限（数值型，单位同 LBSTRESU）。
 47,LB,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床访视数值编号，用于排序及主键。
 48,LB,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的访视名称。
 49,LB,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,相对 DM.RFSTDTC 的计划访视研究日。
@@ -61,5 +63,3 @@
 60,LB,LBRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,Derived / CRF,Standard,LBTPTREF 所指参考时间点的实际日期时间（ISO 8601）。
 61,LB,LBPTFL,Point in Time Flag,Char,1,(NY),Timing,Perm,Assigned / eDT,Standard (v3.4 New),"v3.4 新增。单时点采集标志（""Y"" 或空），辅助匹配 LOINC Time Aspect=""Pt""。当 LBPTFL=""Y"" 时 LBPDUR 必须为空！"
 62,LB,LBPDUR,Planned Duration,Char,20,ISO 8601 duration,Timing,Perm,Assigned / eDT,Standard (v3.4 New),"v3.4 新增。计划样本采集持续时长（ISO 8601 duration），如 24 小时尿填 ""PT24H""。与 LBPTFL=""Y"" 互斥。"
-46.1,LB,LBLLOQ,Lower Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT,Additional (Sec 6.3.5.1),可选借用自 Section 6.3.5.1 通用实验室发现域规范。检测定量下限（数值型，单位同 LBSTRESU）。
-46.2,LB,LBULOQ,Upper Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT,Additional (Sec 6.3.5.1),可选借用自 Section 6.3.5.1 通用实验室发现域规范。检测定量上限（数值型，单位同 LBSTRESU）。

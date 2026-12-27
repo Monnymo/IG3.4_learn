@@ -337,13 +337,13 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 
 ### 10.2 高频 Pinnacle 21 提示与 cSDRG 话术
 
-| P21 提示方向（参考 ID） | 常见原因 | 处理与 cSDRG 说明模板 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见原因 | 处理与 cSDRG 说明模板 |
 | --- | --- | --- |
-| `SD0002` / `SD0057`（非标准变量） | ① 保留了 v3.3 删除的 10 个变量；② 使用了 Ex1/Ex3 的 `SPDEVID`/`MSLNKGRP` | ① 删除 10 个遗留列；② 若使用 `SPDEVID`/`MSLNKGRP`，在 cSDRG 说明其取自 SDTM v2.0 通用观察类及 IG 3.4 Section 6.3.5.7.3 示例 |
-| `SD0063`（Core/CT 不匹配） | `MSDTC` 错写 `Exp`、`MSNRIND` 漏绑 `(NRIND)` | 对照第 3.2 节逐字修正 |
-| `SD1077`（`MSSTAT` 与结果矛盾） | `NOT DONE` 但 `MSORRES` 非空 | **真错，必改** |
+| 人工核查（通用观察类变量与域假设是否允许追加） | ① 保留了 v3.3 删除的 10 个变量；② 使用了 Ex1/Ex3 的 `SPDEVID`/`MSLNKGRP` | ① 删除 10 个遗留列；② 若使用 `SPDEVID`/`MSLNKGRP`，在 cSDRG 说明其取自 SDTM v2.0 通用观察类及 IG 3.4 Section 6.3.5.7.3 示例 |
+| 对照 IG 规范表人工复核Core 和 CT | `MSDTC` 错写 `Exp`、`MSNRIND` 漏绑 `(NRIND)` | 对照第 3.2 节逐字修正 |
+| `SD1123`（`MSSTAT=NOT DONE` 却有 `MSORRES`） | `NOT DONE` 但 `MSORRES` 非空 | 回查实际检测情况。确未做则清除误带的原始和标准结果，确已做则纠正状态。 |
 | `CT2002`（可扩展码表术语检查，具体规则号与级别以目标 P21 规则库为准） | `MICROSUS` 结果未标准化为全拼（如留 `S`/`R`） | 标准化为 `SUSCEPTIBLE`/`INTERMEDIATE`/`RESISTANT` |
-| `DD0032`（`QNAM` 超 8 字符） | 照抄原文 Ex3 的 `MSMEDTYPE`（9 字符） | 改为 `MSMEDTYP` |
+| `SD1022`（SUPPQUAL 的 `QNAM` 命名不合法，包括超过 8 字符） | 照抄原文 Ex3 的 `MSMEDTYPE`（9 字符） | 改为 `MSMEDTYP` |
 
 ---
 

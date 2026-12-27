@@ -14,6 +14,7 @@
 13,AG,AGSCAT,Subcategory for Agent,Char,60,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,操作剂大类下的细分。
 14,AG,AGPRESP,AG Pre-Specified,Char,1,(NY),Variable Qualifier,Perm,Assigned / CRF,Standard,"是否预指定询问该制剂。仅允许 ""Y"" 或空值（严禁填 ""N""）。"
 15,AG,AGOCCUR,AG Occurrence,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,"预指定制剂是否实际使用（""Y""/""N""）。非预指定制剂必须为空；预指定但未收集 Y/N 时留空并填 AGSTAT=""NOT DONE""。"
+15.1,AG,AGREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定操作剂 AGOCCUR 为 Y 或 N（如未给激发剂/支扩剂）时的原因。插入位置：AGOCCUR 之后、AGSTAT 之前。
 16,AG,AGSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"表示预指定制剂问题未作答。仅允许 ""NOT DONE"" 或空值。"
 17,AG,AGREASND,Reason Procedure Agent Not Collected,Char,200,,Record Qualifier,Perm,CRF,Standard,"操作剂信息未收集的原因，与 AGSTAT=""NOT DONE"" 配套使用。"
 18,AG,AGCLAS,Agent Class,Char,200,*,Variable Qualifier,Perm,Assigned / Derived,Standard,编码获得的制剂类别。多类别时遵循 IG Section 4.2.8.3（SUPPAG 或留空），勿单格堆砌分号。
@@ -24,11 +25,14 @@
 23,AG,AGDOSFRM,Dose Form,Char,60,(FRM),Variable Qualifier,Perm,CRF,Standard,"剂型（如 ""TABLET""、""AEROSOL""）。"
 24,AG,AGDOSFRQ,Dosing Frequency per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF,Standard,"给药频次（如 ""ONCE""）。v3.4 角色由 Variable Qualifier 正式变更为 Record Qualifier。"
 25,AG,AGROUTE,Route of Administration,Char,60,(ROUTE),Record Qualifier,Perm,CRF,Standard,"给药途径（如 ""ORAL""、""RESPIRATORY (INHALATION)""）。注：SDTMIG v3.4 原排印版 PDF p.93 误印为 Variable Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。"
+25.1,AG,AGLOC,Location of Dose Administration,Char,60,(LOC),Record Qualifier,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：给药/点刺部位（如皮肤过敏原点刺试验）。
+25.2,AG,AGLAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：侧别（如 LEFT/RIGHT，配合 AGLOC 使用）。
 26,AG,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,临床访视编号（用于排序）。本域为 Exp（Interventions 中少见，须与 SV/TV 一致）。
 27,AG,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的访视名称；可与 VISITNUM 和/或 VISITDY 并用。
 28,AG,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 29,AG,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,给药开始时所在试验元素在 Arm 中的计划顺序号（对照 TA）。
 30,AG,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,给药开始日期时间所处的试验阶段（对照 SE/TA，需绑定 EPOCH 码表）。
+30.1,AG,AGDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：操作剂评估/问询记录收集日期时间。
 31,AG,AGSTDTC,Start Date/Time of Agent,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,操作剂开始给药日期时间。本域为 Perm（但激发试验派生 DM.RFCSTDTC 时强烈建议收集）。
 32,AG,AGENDTC,End Date/Time of Agent,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,操作剂结束给药日期时间（激发试验派生 DM.RFCENDTC 时优先取 AGENDTC，缺失回退 AGSTDTC）。
 33,AG,AGSTDY,Study Day of Start of Agent,Num,8,,Timing,Perm,Derived,Standard,基于 DM.RFSTDTC 计算的给药开始研究日（无第 0 天；部分日期不计算）。
@@ -40,7 +44,3 @@
 39,AG,AGSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"AGSTRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2003-12-15""、""VISIT 1""）。"
 40,AG,AGENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,结束时间相对参照时点（AGENTPT）的前后关系；见 §4.4.7。
 41,AG,AGENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"AGENRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2003-12-25""、""VISIT 2""）。"
-15.1,AG,AGREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定操作剂 AGOCCUR 为 Y 或 N（如未给激发剂/支扩剂）时的原因。插入位置：AGOCCUR 之后、AGSTAT 之前。
-25.1,AG,AGLOC,Location of Dose Administration,Char,60,(LOC),Record Qualifier,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：给药/点刺部位（如皮肤过敏原点刺试验）。
-25.2,AG,AGLAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：侧别（如 LEFT/RIGHT，配合 AGLOC 使用）。
-30.1,AG,AGDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：操作剂评估/问询记录收集日期时间。

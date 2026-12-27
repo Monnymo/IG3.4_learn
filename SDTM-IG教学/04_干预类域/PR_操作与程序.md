@@ -188,6 +188,8 @@ IG 给出的五大典型程序类别（Assumption 1a–e）：
 
 IG Assumption 3 明确：**非医学指征的操作原因**（如“拍 X 光以确认是否存在骨折”）不得填 `PRINDC`，应放 `SUPPPR.PRREAS`（见 Appendix C1）。IG Section 4.5.3.2 Example 3（PDF p.56）还演示了 `PRREAS` 超过 200 字符时的标准拆分方式：
 
+> 下例保留旧写法 `QORIG=CRF`。配合 Define-XML 2.1 时，这些直接采集的值用 `Collected`。
+
 | RDOMAIN | USUBJID | IDVAR | IDVARVAL | QNAM | QLABEL | QVAL | QORIG |
 |---|---|---|---|---|---|---|---|
 | PR | 99-123 | PRSEQ | 4 | `PRREAS` | Reason | 前 ~200 字符（在词边界断开） | CRF |

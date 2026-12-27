@@ -201,7 +201,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 
 **公式**：$\text{Pack-Years} = \text{每日包数} \times \text{吸烟年数}$（1 包通常定义为 20 支）。
 - **最佳实践**：**派生计算归 `ADaM`（如 `ADSL` 的自定义衍生变量或 `ADSU`）**，不在 `SDTM SU` 中硬造 `PACKYR` 列！
-- **例外**：如果 **CRF 上直接收集了“包年数”数值**（作为原始收集字段，而非编程推算），应存入 **`SUPPSU`**（如 `QNAM="SUPACKYR"`、`QLABEL="Pack Years"`、`QORIG="CRF"`），同时在 `SU` 保留基础的 `SUDOSE`/`SUDOSU`/`SUDOSFRQ` 与起止时间供溯源。
+- **例外**：如果 **CRF 上直接收集了“包年数”数值**（作为原始收集字段，而非编程推算），应存入 **`SUPPSU`**（如 `QNAM="SUPACKYR"`、`QLABEL="Pack Years"`、`QORIG="Collected"`），同时在 `SU` 保留基础的 `SUDOSE`/`SUDOSU`/`SUDOSFRQ` 与起止时间供溯源。
 
 ---
 

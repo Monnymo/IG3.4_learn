@@ -191,15 +191,15 @@ updated: 2026-12-20
 | `COINCIDENT` | Coincident | 与……同时发生 | ❌ **禁止** | ✅ 允许（`--STRTPT` / `--ENRTPT`） |
 | `DURING` | During | 在……期间 | ✅ 允许 | ❌ **禁止** |
 | `DURING/AFTER` | During/After | 期间至之后 | ✅ 允许 | ❌ **禁止** |
-| `BEFORE/DURING` | Before/During | 之前至期间 | ⚠️ 以锁定 CT 为准 | ❌ **禁止** |
+| `BEFORE/DURING` | Before/During | 之前至期间 | IG 3.4 第 43 页未列为允许值 | ❌ **禁止** |
 | `AFTER` | After | 在……之后 | ✅ 允许（`--STRF` 罕见） | ⚠️ 仅当参考时点早于收集日时允许 |
 | `ONGOING` | Ongoing | 持续中（未结束） | ❌ **禁止** | ✅ 仅允许用于 **`--ENRTPT`** |
 | `UNKNOWN` | Unknown | 未知 | ✅ 允许 | ✅ 允许 |
 
 > [!warning] SDTMIG v3.4 两大高频必踩陷阱（IG 3.4 PDF p.43–44）
 > 1. **`UNKNOWN` vs `U`**：在 NCI 概念体系中 `Unknown`（`C17998`）在 `(NY)` 代码表中 Submission Value 为 `U`；但在 **SDTMIG v3.4 的 `(STENRF)`（`C66728`）规则与示例中，明确要求使用全拼 `"UNKNOWN"`**（**不要**误写成 `"U"`）。
-> 2. **区间变量与时点变量严格互斥**：
->    - `--STRF` / `--ENRF` 描述相对**研究参考区间**（`RFSTDTC` ~ `RFENDTC`）的关系：**严禁填写 `COINCIDENT` 或 `ONGOING`**！事件在参考期后仍未结束时，`--ENRF` 应写 `AFTER`（或更推荐改用 `--ENRTPT = "ONGOING"` + `--ENTPT` 锚定末次访视/评估日期）。
+> 2. **先确定参照对象，再选择变量和值。**
+>    - `--STRF`、`--ENRF` 以 `RFSTDTC` 至 `RFENDTC` 为参照，不填 `COINCIDENT` 或 `ONGOING`。已知事件在参考期前和期间均未结束，可用 `--ENRF=AFTER`。仅知某次评估仍持续时，使用 `--ENRTPT=ONGOING` 并在 `--ENTPT` 指明评估时点。
 >    - `--STRTPT` / `--ENRTPT` 描述相对**某个具体参考时间点**（`--STTPT` / `--ENTPT`）的关系：**严禁填写 `DURING` 或 `DURING/AFTER`**！
 
 ---

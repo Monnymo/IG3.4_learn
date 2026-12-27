@@ -240,7 +240,7 @@ ICH E3 要求在 CSR 中区分“重大方案偏离（Important / Major Protocol
 |---|---|---|---|---|---|---|---|
 | DV | ABC-001-001 | DVSEQ | 2 | DVIMPFL | Important Deviation Flag | Y | Assigned |
 | DV | ABC-001-001 | DVSEQ | 3 | DVIMPFL | Important Deviation Flag | Y | Assigned |
-| DV | ABC-001-001 | DVSEQ | 3 | DVACTN | Corrective Action Taken | SUBJECT DISCONTINUED PER PROTOCOL | CRF |
+| DV | ABC-001-001 | DVSEQ | 3 | DVACTN | Corrective Action Taken | SUBJECT DISCONTINUED PER PROTOCOL | Collected |
 
 ---
 

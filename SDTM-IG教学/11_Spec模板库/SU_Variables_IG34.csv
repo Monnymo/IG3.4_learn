@@ -12,6 +12,7 @@
 11,SU,SUSCAT,Subcategory for Substance Use,Char,60,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,"进一步分类（如 ""CIGARS""、""CIGARETTES""、""BEER""、""WINE""）。"
 12,SU,SUPRESP,SU Pre-Specified,Char,1,(NY),Variable Qualifier,Perm,Assigned / CRF,Standard,"是否预指定询问特定物质使用情况。仅允许 ""Y"" 或空值。"
 13,SU,SUOCCUR,SU Occurrence,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,"预指定物质是否使用（""Y""/""N""）。非预指定物质必须为空。"
+13.1,SU,SUREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定物质 SUOCCUR=Y/N 时的原因。
 14,SU,SUSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"预指定时表示未回答该问题；无预指定清单时表示整个物质使用未评估（""NOT DONE"" 或空）。"
 15,SU,SUREASND,Reason Substance Use Not Collected,Char,200,,Record Qualifier,Perm,CRF,Standard,"物质使用信息未收集的原因，与 SUSTAT=""NOT DONE"" 配套使用。"
 16,SU,SUCLAS,Substance Use Class,Char,200,*,Variable Qualifier,Perm,Assigned / Derived,Standard,编码获得的物质类别；多类别时遵循 IG §4.2.8.3 或省略 SUCLAS。
@@ -23,8 +24,12 @@
 22,SU,SUDOSFRQ,Use Frequency Per Interval,Char,40,(FREQ),Record Qualifier,Perm,CRF,Standard,"使用频次（Example 1 用 ""QD""）。注：SDTMIG v3.4 原排印版 PDF p.130 误印为 Variable Qualifier，已按 CDISC 官方 Errata 及 Appendix E 6.1 更正为 Record Qualifier。"
 23,SU,SUDOSTOT,Total Daily Consumption,Num,8,,Record Qualifier,Perm,CRF,Standard,按每日总量收集时使用（单位同 SUDOSU）；非日周期汇总值存 SUPPSU。
 24,SU,SUROUTE,Route of Administration,Char,60,(ROUTE),Record Qualifier,Perm,CRF,Standard,"摄入途径（如 ""ORAL""、""INTRAVENOUS""）。注：SDTMIG v3.4 原排印版 PDF p.130 误印为 Variable Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。"
+24.1,SU,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Assigned,Additional (Assumption 4b),若物质使用按访视重复收集（访视型），须添加 VISITNUM。
+24.2,SU,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Additional (Assumption 4b),配合 VISITNUM 按需添加的访视名称。
+24.3,SU,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Assigned,Additional (Assumption 4b),配合 VISITNUM 按需添加的计划访视研究日。
 25,SU,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,物质使用开始所在试验元素在 Arm 中的计划顺序号；入组前开始为空。
 26,SU,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,物质使用开始所属试验阶段；入组前开始为空。
+26.1,SU,SUDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类：物质使用问卷/记录收集日期时间。
 27,SU,SUSTDTC,Start Date/Time of Substance Use,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,物质使用开始日期时间（ISO 8601，允许部分日期不补全）。
 28,SU,SUENDTC,End Date/Time of Substance Use,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,"物质使用结束日期时间（ISO 8601，如戒烟年份 ""2003"" 不补全）。"
 29,SU,SUSTDY,Study Day of Start of Substance Use,Num,8,,Timing,Perm,Derived,Standard,SUSTDTC 相对 DM.RFSTDTC 的研究日（整数，无第 0 天；部分日期不计算）。
@@ -36,8 +41,3 @@
 35,SU,SUSTTPT,Start Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"SUSTRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2006-01-01""、""VISIT 1""）。"
 36,SU,SUENRTPT,End Relative to Reference Time Point,Char,20,(STENRF),Timing,Perm,CRF / Derived,Standard,"结束相对参照时点（SUENTPT）的前后关系（如 ""ONGOING""）；见 §4.4.7。"
 37,SU,SUENTPT,End Reference Time Point,Char,40,,Timing,Perm,CRF / Assigned,Standard,"SUENRTPT 指向的参照时点描述或 ISO 8601 日期（如 ""2006-01-01""、""VISIT 2""）。"
-13.1,SU,SUREASOC,Reason for Occur Value,Char,200,,Record Qualifier,Perm,CRF,Additional (SDTM v2.0 / IG §4.5.6),v3.4 晋升标准变量：预指定物质 SUOCCUR=Y/N 时的原因。
-24.1,SU,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Assigned,Additional (Assumption 4b),若物质使用按访视重复收集（访视型），须添加 VISITNUM。
-24.2,SU,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Additional (Assumption 4b),配合 VISITNUM 按需添加的访视名称。
-24.3,SU,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Assigned,Additional (Assumption 4b),配合 VISITNUM 按需添加的计划访视研究日。
-26.1,SU,SUDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (Interventions),按需借自 Interventions 通用类：物质使用问卷/记录收集日期时间。

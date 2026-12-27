@@ -262,7 +262,7 @@ updated: 2026-12-20
 |---|---|---|
 | [[DM_人口学]] | `STUDYID`, `USUBJID` | PC 中所有 `USUBJID` 必须在 `DM` 中存在；`PCDY`/`PCENDY` 基于 `DM.RFSTDTC` |
 | [[EX_暴露]] | `USUBJID`, `PCRFTDTC` ↔ `EXSTDTC` | 多剂量/单剂量 curves 的 `PCRFTDTC` 通常精确等于对应给药的 `EX.EXSTDTC`（若用输注结束时间 `EXENDTC` 作为零点须在 Define/cSDRG 写明） |
-| [[PP_药代动力学参数]] | `USUBJID`, `PCTEST`=`PPCAT`, `PCRFTDTC`=`PPRFTDTC`, `PCTPTREF`=`PPTPTREF` | 每条 PP 参数必须能回溯到对应的 PC 浓度曲线；若需显式指明剔除点，通过 `RELREC`（`PCGRPID`/`PCSEQ` ↔ `PPGRPID`/`PPSEQ`）关联 |
+| [[PP_药代动力学参数]] | 受试者或样本池、分析物（`PCTEST` 对应 `PPCAT`）、给药参照点、相关标本及周期（可涉及多种标本） | 按项目映射确认分析物与曲线。必要时用 `RELREC` 关联 `PCGRPID`/`PCSEQ` 与 `PPGRPID`/`PPSEQ`，明确实际纳入的浓度记录。 |
 | [[SV_受试者访视]] / [[TV_试验访视]] | `USUBJID`, `VISITNUM`, `VISIT` | 计划访视编号/名称须与 `TV`/`SV` 对齐 |
 | [[SE_受试者元素]] | `USUBJID`, `PCDTC` 落入 `[SESTDTC, SEENDTC]` | `EPOCH` 与 `TAETORD` 须与受试者实际所处 Element 一致 |
 | [[BE_生物样本事件]] / [[BS_生物样本发现]] / [[RELSPEC_相关样本_v3.4]] | `USUBJID`, `PCREFID` | 若研究使用生物样本追踪域，采血条码/分装母子样本 ID 须与 `PCREFID` 联动 |

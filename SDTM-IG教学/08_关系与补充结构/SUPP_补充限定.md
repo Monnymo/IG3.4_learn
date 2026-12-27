@@ -192,7 +192,7 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 | 1 | 1996001 | AE | 99-401 | AESEQ | 1 | AESOSP | Other Medically Important SAE | Spontaneous Abortion | CRF | |
 | 2 | 1996001 | AE | 99-401 | AESEQ | 1 | AETRTEM | Treatment Emergent Flag | N | Derived | |
 
-> 注：Row 1 的 `CRF` 忠实保留原示例历史写法（配合 Define-XML v2.1 应解释/映射为 `Collected`）；Row 2 的 `QEVAL` 原排印版印为 `SPONSOR`，**已按 CDISC SDTMIG v3.4 Official Errata 更正为空（null）**。
+> 本节示例保留 `QORIG=CRF` 的历史写法。配合 Define-XML 2.1 时，直接采集的数据用 `Collected`。本例第 2 行的 `QEVAL` 已按 CDISC 勘误由 `SPONSOR` 改为空。
 
 ### 7.2 IG Section 8.4.3 Example 2：`suppqs.xpt`（按 `QSCAT` 挂接问卷语言，p.434）
 
@@ -222,7 +222,7 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 | --- | --- |
 | **`Datasets`** | 按父域逐一声明 `SUPPDM`/`SUPPAE` 等；Class=`RELATIONSHIP`；Keys=`STUDYID, RDOMAIN, USUBJID, IDVAR, IDVARVAL, QNAM`。 |
 | **`Variables`** | 精确 10 列全 `Char`；`QNAM` 长 `8`、`QLABEL` 长 `40`、`QVAL` 长 `200`；顺序完全一致。 |
-| **`ValueLevel`（核心）** | **逐个 `QNAM`** 声明其 `QLABEL`、实际业务长度、数据类型、绑定 `CodeList`、`QORIG`（如 `CRF` 页码）及派生算法。 |
+| **`ValueLevel`（核心）** | **逐个 `QNAM`** 声明其 `QLABEL`、实际业务长度、数据类型、绑定 `CodeList`、`QORIG`（来源类型）、来源文档及页码及派生算法。 |
 | **`Methods`** | 写明超 200 字符拆分规则、非 `DM` 2 字符域前缀规则及 `QVAL` 去空规则。 |
 | **`CodeLists`** | `RDOMAIN` 绑定 `(DOMAIN)`、`QEVAL` 绑定 `(EVAL)`；各 `QNAM` 对应的业务 CT 在 `ValueLevel` 挂接。 |
 

@@ -268,13 +268,13 @@ IG 3.4 的 `SM` 只有 **Example 1**，演示一项糖尿病研究：关注两�
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 | --- | --- | --- |
-| `SD1248` / `SD1249`（`MIDSTYPE` 不在 `TM` 中 / 缺 `TM`） | `SM` 与 `TM` 未配套提交或取值不一致 | **真错，必改**。补交 `TM` 或修正 `MIDSTYPE` 精确匹配。 |
+| 项目核查（`MIDSTYPE` 与 `TM` 的对应关系） | `SM` 与 `TM` 未配套提交或取值不一致 | **真错，必改**。补交 `TM` 或修正 `MIDSTYPE` 精确匹配。 |
 | 受试者引用完整性检查点（`USUBJID` 不在 `DM` 中；具体规则号以目标 P21 规则库为准） | 受试者不在 `DM` | **真错，必改**。核查受试者集合一致性。 |
-| `SD0061` / `SD1090`（`MIDS` 在受试者内重复） | 违反官方 Key `STUDYID, USUBJID, MIDS` | **真错，必改**。可重复类型须加递增序号区分。 |
-| `SD1049` / `SD1050`（`SMSTDTC`/`SMENDTC` 为空或非 ISO 8601） | 漏填 `SMSTDTC` 或小时缺前导零（如 `T8:48`） | `SMSTDTC` 缺失或格式非法：**真错，必改**；`SMENDTC` 因未结束/Finding 无结束时间为空：**合法**，在 cSDRG 注明 *"SMENDTC is null for diagnosis findings and events without a recorded end date."* |
-| `SD1214` / `SD1215`（部分日期存在 `SMSTDY`/`SMENDY` 或缺失预期） | 部分日期误算研究日，或完整日期漏算研究日 | **真错，必改**。严格按 Assumption 3b/3d 执行。 |
+| 项目核查（受试者内 `MIDS` 重复）。若 Define 声明了此组合键，另查 `SD1152` | 违反官方 Key `STUDYID, USUBJID, MIDS` | **真错，必改**。可重复类型须加递增序号区分。 |
+| `SD0003`（ISO 8601 格式）。按假设 3a 另查 `SMSTDTC` 缺值 | 漏填 `SMSTDTC` 或小时缺前导零（如 `T8:48`） | `SMSTDTC` 缺失或格式非法：**真错，必改**；`SMENDTC` 因未结束/Finding 无结束时间为空：**合法**，在 cSDRG 注明 *"SMENDTC is null for diagnosis findings and events without a recorded end date."* |
+| `SD1089` / `SD1093`（研究日被补算），`SD1090` / `SD1094`（研究日计算有误） | 起止日期精度不足，或基准日、偏移量错误 | 按假设 3b、3d 复核，年月不足以计算研究日。完整日期另查是否漏算 `SMSTDY` 或 `SMENDY`。 |
 | 变量元数据检查点（变量顺序/Label 与 IG 3.4 / Define-XML 不符；具体规则号以目标 P21 规则库为准） | 与 IG 3.4 10 列物理顺序或官方 Label 不一致 | **真错，必改**。对照本文第 3 节逐字修正。 |
 
 ---

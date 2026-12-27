@@ -324,12 +324,12 @@ updated: 2026-12-20
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
 | `CT2002`（`SVCNTMOD` 不在 `C171445` 中） | ① 略写为 `TELEPHONE`；② 申办方扩展新方式 | ① 略写：**真错，改为 `TELEPHONE CALL`**。<br>② 扩展：确认 `CNTMODE` 为 `Extensible = Yes` 后在 Define-XML 标 `ExtendedValue="Yes"` 并在 cSDRG 说明。 |
 | 访视编号唯一性与 `TV` 对齐检查点（`VISITNUM` 重复或计划访视不在 `TV`；具体规则号以目标 P21 规则库为准） | 计划外复用了计划编号，或未建 `SV` 计划外行 | **真错，必改**。计划外访视须使用受试者内唯一且不与 `TV` 冲突的编号（如小数 `4.1`、`4.2`，不可无条件共用 `99`）。 |
-| `SD1078`（`SVENDTC` 早于 `SVSTDTC`） | 日期时间格式混用或源数据录反 | **真错，必改**。核查源域日期。 |
-| `SD0070` / `SD1114`（`SVSTDTC` 缺失） | ① 实际发生访视漏日期（真错）；② `SVOCCUR = "N"`（合法） | 核查是否属于 `SVPRESP="Y"` 且 `SVOCCUR="N"`；若误报在 cSDRG 引用 Assumption 4 & 16 说明。 |
+| 项目核查（结束早于开始） | 日期时间格式混用或源数据录反 | 按实际精度比较起止日期时间，部分日期不足以判定时回查来源。 |
+| 项目核查（`SVSTDTC` 为空） | 可能漏记日期，也可能是未发生的计划访视 | 按假设 4 和 16 核查 `SVPRESP`、`SVOCCUR` 和源记录。未发生的访视不补日期，已发生但缺日期时回查。 |
 | 计划外访视变量检查点（`VISITDY` 出现在计划外访视；具体规则号以目标 P21 规则库为准） | 违反 Assumption 8 | **真错，必改**。清空计划外访视的 `VISITDY`。 |
 | 变量元数据检查点（Role/Label 与 IG 3.4 / Define-XML 不一致；具体规则号以目标 P21 规则库为准） | 沿用 v3.3 将 `SVUPDES` 标为 `Synonym Qualifier` | **真错，必改**。改为 `Record Qualifier`；`SVPRESP` 设为 `Variable Qualifier`。 |
 

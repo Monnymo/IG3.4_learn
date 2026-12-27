@@ -12,11 +12,15 @@
 11,VS,VSPOS,Vital Signs Position of Subject,Char,40,(POSITION),Record Qualifier,Perm,CRF,Standard,测量时受试者体位；如 SUPINE、STANDING、SITTING。体位性血压必须区分。
 12,VS,VSORRES,Result or Finding in Original Units,Char,40,,Result Qualifier,Exp,CRF,Standard,原始采集结果（字符型），保留原始精度与单位体系。派生记录（VSDRVFL=Y）可空。
 13,VS,VSORRESU,Original Units,Char,20,(VSRESU),Variable Qualifier,Exp,CRF,Standard,VSORRES 对应的原始单位（C66770）；如 in、LB、F、mmHg、beats/min。
+13.1,VS,VSORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围下限。插入位置：VSORRESU 之后、VSORNRHI/VSSTRESC 之前。
+13.2,VS,VSORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围上限。插入位置：VSORNRLO 之后。
 14,VS,VSSTRESC,Character Result/Finding in Std Format,Char,40,,Result Qualifier,Exp,Derived / CRF,Standard,标准化格式或单位后的字符型结果（所有发现均存此列；定性结果同义词统一如 NEGATIVE）。
 15,VS,VSSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived,Standard,连续或数值型结果的标准单位数值版（从 VSSTRESC 转换）。定性结果留空。
 16,VS,VSSTRESU,Standard Units,Char,20,(VSRESU),Variable Qualifier,Exp,Derived / Assigned,Standard,VSSTRESC 与 VSSTRESN 对应的标准单位（C66770）。
+16.3,VS,VSNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Derived / CRF,Additional (Assumption 2),允许追加变量：相对参考范围的高低指示（如 HIGH、LOW、NORMAL）。
 17,VS,VSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"表示未测量；仅填 ""NOT DONE"" 或空。VSORRES 有值时必须为空。"
 18,VS,VSREASND,Reason Not Performed,Char,200,,Record Qualifier,Perm,CRF,Standard,未测量原因；与 VSSTAT='NOT DONE' 配套。如 SUBJECT REFUSED、BROKEN EQUIPMENT。
+18.1,VS,VSLOINC,LOINC Code,Char,20,LOINC,Record Qualifier,Perm,Assigned,Additional (Assumption 1),允许追加变量：使用 LOINC 映射生命体征项时添加；须在 Define-XML 声明外部词典名称与版本。按 SDTM v2.0 根变量 --LOINC，Role 为 Record Qualifier；若同时启用建议置于 VSREASND 之后、VSLOC 之前。
 19,VS,VSLOC,Location of Vital Signs Measurement,Char,40,(LOC),Record Qualifier,Perm,CRF,Standard,测量部位（C74456）；如血压填 ARM，口腔体温填 SUBLINGUAL REGION/ORAL CAVITY。
 20,VS,VSLAT,Laterality,Char,20,(LAT),Record Qualifier,Perm,CRF,Standard,偏侧性（C99073）：LEFT、RIGHT、BILATERAL。注：SDTMIG v3.4 原排印版 PDF p.359 误印为 Result Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier（与 PE.PELAT 仍为 Variable Qualifier 不同，切勿混改）。
 21,VS,VSLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"RFXSTDTC 之前最后一条非缺失结果标 ""Y""，其余为空。"
@@ -37,7 +41,3 @@
 36,VS,VSELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned,Standard,"相对 VSTPTREF 的计划经过时长（ISO 8601 Duration，如 ""-PT15M""、""PT8H""）；不是钟表时刻。"
 37,VS,VSTPTREF,Time Point Reference,Char,40,,Timing,Perm,Assigned,Standard,"VSELTM/VSTPTNUM/VSTPT 所指固定参考点名称，如 ""PREVIOUS DOSE""、""PREVIOUS MEAL""。"
 38,VS,VSRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,参考时点 VSTPTREF 的实际日期时间（ISO 8601）。
-13.1,VS,VSORNRLO,Reference Range Lower Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围下限。插入位置：VSORRESU 之后、VSORNRHI/VSSTRESC 之前。
-13.2,VS,VSORNRHI,Reference Range Upper Limit in Orig Unit,Char,40,,Variable Qualifier,Perm,CRF / Assigned,Additional (Assumption 2),允许追加变量：原始单位参考范围上限。插入位置：VSORNRLO 之后。
-16.3,VS,VSNRIND,Reference Range Indicator,Char,20,(NRIND),Variable Qualifier,Perm,Derived / CRF,Additional (Assumption 2),允许追加变量：相对参考范围的高低指示（如 HIGH、LOW、NORMAL）。
-18.1,VS,VSLOINC,LOINC Code,Char,20,LOINC,Record Qualifier,Perm,Assigned,Additional (Assumption 1),允许追加变量：使用 LOINC 映射生命体征项时添加；须在 Define-XML 声明外部词典名称与版本。按 SDTM v2.0 根变量 --LOINC，Role 为 Record Qualifier；若同时启用建议置于 VSREASND 之后、VSLOC 之前。

@@ -264,13 +264,13 @@ Arm A 在第 4 周访视，Arm B 在第 6 周访视；两臂均定义“疾病�
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
-| 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
 | 试验臂一致性检查点（`TV.ARMCD`/`ARM` 不在 `TA`；具体规则号以目标 P21 规则库为准） | 拼写、大小写或空格与 `TA` 不一致 | **真错，必改**。直接 `left join TA` 同步取值。 |
-| `SD0070` / `SD0071`（`VISIT` 与 `VISITNUM` 不一一对应） | TV 与 SV/LB/VS 等域的同一 `VISITNUM` 对应不同 `VISIT` | **真错，必改**。以 TV 为唯一权威源回刷各域 `VISIT`。 |
-| `SD1001` / `SD0002`（`TV.VISIT` 为空或缺失列） | 沿用旧版把 `VISIT` 当 `Perm` 处理 | **真错，必改**（v3.4 已强制 `VISIT` 为 `Req`）。 |
-| `SD0004` / 跨臂键冲突（`STUDYID+ARMCD+VISITNUM` 重复） | 同一臂内复用 `VISITNUM` | **真错，必改**。确保同臂内 `VISITNUM` 唯一。 |
-| `SD1090`（`VISITNUM` 出现在 SV 但不在 TV） | ① 合法非计划访视；② 漏建计划/条件访视 | ① 非计划访视：**正常（可解释）**，在 cSDRG 说明非计划访视编号规则（如 `99.xx`）；② 漏建则补齐 TV。 |
+| `SD0051` / `SD0052`（访视名与编号对应） | 同一编号对应不同名称或反向不一致 | 先核对方案、臂与访视定义。受试者域的计划访视与 TV 的名称和编号组合另查 `SD1023`。 |
+| `SD0056`（缺少 `TV.VISIT` 列）或 `SD0002`（已有列但值为空） | 沿用旧版把 `VISIT` 当 `Perm` 处理 | **真错，必改**（v3.4 已强制 `VISIT` 为 `Req`）。 |
+| 项目核查（臂内重复键）。若 Define 声明此键，另查 `SD1152` | 同一臂内复用 `VISITNUM` | **真错，必改**。确保同臂内 `VISITNUM` 唯一。 |
+| `SD1017`（SV 中计划访视的 `VISITNUM` 未匹配 TV） | 计划外访视误归为计划访视，或 TV 漏建计划访视 | ① 非计划访视：**正常（可解释）**，在 cSDRG 说明非计划访视编号规则（如 `99.xx`）；② 漏建则补齐 TV。 |
 | `TV.VISITDY` 与 `TVSTRL` 口径说明（非 Error） | 跨臂或链式依赖导致无固定 `VISITDY` | 在 cSDRG 说明：*"VISITDY was left blank for dynamic/contingent visits whose timing depends on prior visits or trigger events; scheduling rules are detailed in TVSTRL."* |
 
 ---

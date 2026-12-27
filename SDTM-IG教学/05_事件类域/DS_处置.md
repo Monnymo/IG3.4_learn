@@ -154,10 +154,12 @@ DS（Disposition，处置）通过 **`DSCAT`** 将受试者的时间点事件分
 
 `SUPPDS` 关联键：`RDOMAIN = "DS"`、`USUBJID`、`IDVAR = "DSSEQ"`、`IDVARVAL` 取 `DSSEQ` 的字符表示。
 
+> 配合 Define-XML 2.1 时，直接采集的数据用 `QORIG=Collected`。CRF 页码或外部数据来源另记。推导和指派的值按实际来源区分。
+
 | `QNAM`（≤8 字符） | `QLABEL`（≤40 字符） | `QVAL` 示例（IG 3.4 Assumption 5） | `QORIG` |
 |---|---|---|---|
-| `DSTERM1` | `Reported Term for Disposition Event 1` | `SUBJECT REFUSED FURTHER TREATMENT` | CRF |
-| `DSDECOD1` | `Standardized Disposition Term 1` | `WITHDREW CONSENT`（现代 CT 核对 `WITHDRAWAL BY SUBJECT`） | CRF / Derived |
+| `DSTERM1` | `Reported Term for Disposition Event 1` | `SUBJECT REFUSED FURTHER TREATMENT` | Collected |
+| `DSDECOD1` | `Standardized Disposition Term 1` | `WITHDREW CONSENT`（现代 CT 核对 `WITHDRAWAL BY SUBJECT`） | Collected / Derived |
 
 ---
 

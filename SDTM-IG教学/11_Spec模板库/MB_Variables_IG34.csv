@@ -2,6 +2,7 @@
 1,MB,STUDYID,Study Identifier,Char,20,,Identifier,Req,Protocol,Standard,Unique identifier for a study. 研究唯一编号；全库所有域取值必须完全一致。
 2,MB,DOMAIN,Domain Abbreviation,Char,2,MB,Identifier,Req,Assigned,Standard,"Two-character abbreviation for the domain. 固定填 ""MB""。"
 3,MB,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 DM。
+3.1,MB,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / CRF,Additional (Ex3),未列入 47 变量规范表，但在 Ex3 Row 3 示范表中使用：指向 DI 域的检测设备/试剂盒标识（如 HAIN GENOTYPE MTBDRplus）。
 4,MB,FOCID,Focus of Study-Specific Interest,Char,40,,Identifier,Perm,CRF / Assigned,Standard,Identification of a focus of study-specific interest on or within a subject or specimen as called out in the protocol. 值本身应具语义。
 5,MB,MBSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number to ensure uniqueness of records within a dataset for a subject. May be any valid number.
 6,MB,MBGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / Vendor,Standard,"Optional group identifier, used to link together a block of related records within a subject in a domain. 将同一菌的鉴定记录与培养特征记录编组（见 Assumption 1.c.iii）；不用于跨域关联。"
@@ -16,6 +17,7 @@
 15,MB,MBSCAT,Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned,Standard,Used to define a further categorization of MBCAT values.
 16,MB,MBORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,Vendor / CRF,Standard,"Result as originally received or collected. Examples: +3 MODERATE, +2 FEW, <10, KLEBSIELLA PNEUMONIAE, STREPTOCOCCUS PNEUMONIAE. 非目标鉴定时取 Microorganism Codelist (C85491)。"
 17,MB,MBORRESU,Original Units,Char,40,(UNIT),Variable Qualifier,Perm,Vendor / CRF,Standard,"Original unit for MBORRES (e.g., mcg/mL, CFU, CFU/mL, IU/mL)."
+17.1,MB,MBRESSCL,Result Scale,Char,20,(RSLSCLRS),Record Qualifier,Perm,Assigned / Vendor,Additional (Ex2-Ex4),实施示例按 SDTM v2.0 与 LB/CP 标准词干 --RESSCL 命名为 MBRESSCL（Role = Record Qualifier，词表 (RSLSCLRS)）。注：IG 3.4 MB Ex2–Ex4（PDF p.258、262、263）原文表头印作 MBRSLSCL，引用历史示例时须保留说明，实际建库请以项目锁定标准为准（未列作 CDISC 已公布勘误）。
 18,MB,MBSTRESC,Result or Finding in Standard Format,Char,200,,Result Qualifier,Exp,Derived,Standard,All findings copied or derived from MBORRES in standard format/units (character). Numeric results also stored in MBSTRESN.
 19,MB,MBSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,Used for continuous or numeric results in standard format; copied in numeric format from MBSTRESC. 定性或含 </> 字符结果留空。
 20,MB,MBSTRESU,Standard Units,Char,40,(UNIT),Variable Qualifier,Perm,Derived,Standard,Standardized units used for MBSTRESC and MBSTRESN.
@@ -40,12 +42,10 @@
 39,MB,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,Planned order of the element within the arm for the element in which the specimen collection occurred.
 40,MB,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,Epoch associated with the date/time at which the specimen was collected.
 41,MB,MBDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,Date/time of specimen collection（不是培养起止日期；培养起止放 BE.BESTDTC/BEENDTC）。
+41.1,MB,MBENDTC,End Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Additional (Ex4),未列入 47 变量规范表，但在 Ex4 示范表中使用：表示过夜混合痰等时段性样本的采集结束日期时间（MBDTC 为采集开始时间，非培养结束时间）。
 42,MB,MBDY,Study Day of Visit/Collection/Exam,Num,8,,Timing,Perm,Derived,Standard,"Study day of specimen collection, measured as integer days relative to DM.RFSTDTC（无第 0 天）。"
 43,MB,MBTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"Text description of time when specimen should be taken (e.g., Start, 5 min post)."
 44,MB,MBTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Protocol / Assigned,Standard,Numeric version of MBTPT used in sorting.
 45,MB,MBELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Protocol,Standard,"Planned elapsed time relative to MBTPTREF as ISO 8601 duration (e.g., -PT15M, PT8H)."
 46,MB,MBTPTREF,Time Point Reference,Char,40,,Timing,Perm,Protocol,Standard,"Name of the fixed reference point referred to by MBELTM, MBTPTNUM, and MBTPT (e.g., PREVIOUS DOSE)."
 47,MB,MBRFTDTC,Date/Time of Reference Time Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Derived,Standard,"Date/time for a fixed reference time point, MBTPTREF."
-3.1,MB,SPDEVID,Sponsor Device Identifier,Char,40,,Identifier,Perm,Vendor / CRF,Additional (Ex3),未列入 47 变量规范表，但在 Ex3 Row 3 示范表中使用：指向 DI 域的检测设备/试剂盒标识（如 HAIN GENOTYPE MTBDRplus）。
-17.1,MB,MBRESSCL,Result Scale,Char,20,(RSLSCLRS),Record Qualifier,Perm,Assigned / Vendor,Additional (Ex2-Ex4),实施示例按 SDTM v2.0 与 LB/CP 标准词干 --RESSCL 命名为 MBRESSCL（Role = Record Qualifier，词表 (RSLSCLRS)）。注：IG 3.4 MB Ex2–Ex4（PDF p.258、262、263）原文表头印作 MBRSLSCL，引用历史示例时须保留说明，实际建库请以项目锁定标准为准（未列作 CDISC 已公布勘误）。
-41.1,MB,MBENDTC,End Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF / Vendor,Additional (Ex4),未列入 47 变量规范表，但在 Ex4 示范表中使用：表示过夜混合痰等时段性样本的采集结束日期时间（MBDTC 为采集开始时间，非培养结束时间）。

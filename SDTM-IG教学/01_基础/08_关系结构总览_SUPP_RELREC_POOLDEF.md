@@ -181,7 +181,7 @@ SDTM **禁止在标准域中私自新增列**。所有非标准变量（NSV）�
 | 1996001 | AE | 99-401 | `AESEQ` | `1` | `AESOSP` | Other Medically Important SAE | Spontaneous Abortion | CRF | |
 | 1996001 | AE | 99-401 | `AESEQ` | `1` | `AETRTEM` | Treatment Emergent Flag | N | Derived | |
 
-> 注：Row 1 保留 PDF 原示例历史写法（配合 Define-XML 2.1 时 `CRF` 对应 `Collected`）；Row 2 的 `QEVAL` 在原排印版中曾印为 `SPONSOR`，**已按 CDISC SDTMIG v3.4 Official Errata 更正为空（null）**。
+> 本节示例保留 `QORIG=CRF` 的历史写法。配合 Define-XML 2.1 时，直接采集的数据用 `Collected`。本例第 2 行的 `QEVAL` 已按 CDISC 勘误由 `SPONSOR` 改为空。
 
 **IG 示例 2：`SUPPQS`（`IDVAR = QSCAT`，PDF p.434）**
 

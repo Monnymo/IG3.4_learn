@@ -181,11 +181,11 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 | 51 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | 事件开始时所在元素在臂内的计划顺序（按 `AESTDTC`）。 |
 | 52 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 事件开始所属试验阶段（**按 `AESTDTC`**，关联 `C99079`）。 |
 | 53 | `AESTDTC` | Start Date/Time of Adverse Event | Char | `ISO 8601 datetime or interval` | Timing | Exp | 开始日期时间（允许部分日期，严禁补全）。 |
-| 54 | `AEENDTC` | End Date/Time of Adverse Event | Char | `ISO 8601 datetime or interval` | Timing | Exp | 结束日期时间；持续中留空并配 `AEENRF` / `AEENRTPT`。 |
+| 54 | `AEENDTC` | End Date/Time of Adverse Event | Char | `ISO 8601 datetime or interval` | Timing | Exp | 结束日期时间。尚未结束时留空，按实际采集的参照期或参照点记录相对时间。 |
 | 55 | `AESTDY` | Study Day of Start of Adverse Event | **Num** | — | Timing | Perm | 开始研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
 | 56 | `AEENDY` | Study Day of End of Adverse Event | **Num** | — | Timing | Perm | 结束研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
 | 57 | `AEDUR` | Duration of Adverse Event | Char | `ISO 8601 duration` | Timing | Perm | 仅在 CRF 直接收集持续时间且非派生时使用（如 `"P1DT2H"`）。 |
-| 58 | `AEENRF` | End Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | 结束相对研究参考期位置（持续中常用 `AFTER`）。 |
+| 58 | `AEENRF` | End Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | 相对整个研究参考期。已知在参考期前和期间均未结束，才可用 `AFTER`。 |
 | 59 | `AEENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 结束相对 `AEENTPT` 位置（如 `ONGOING`）。 |
 | 60 | `AEENTPT` | End Reference Time Point | Char | — | Timing | Perm | `AEENRTPT` 所指参考时间点（如 `"2003-12-25"`、`"VISIT 2"`）。 |
 
@@ -202,21 +202,23 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 | 代码表 | NCI Code | Extensible | 绑定变量 | 高频避坑点 |
 |---|---|---|---|---|
 | `AESEV` | `C66769` | **No** | `AESEV` | 仅 `MILD`/`MODERATE`/`SEVERE`；勿塞 CTCAE 或误当 SAE |
-| `OUT` | `C66768` | **No** | `AEOUT` | `SEQUELAE` 单 `L`；`FATAL` 必对齐 `AESDTH`/`DS`/`DM` |
+| `OUT` | `C66768` | **No** | `AEOUT` | `RECOVERED/RESOLVED WITH SEQUELAE` 末词单 `L`；`FATAL` 必对齐 `AESDTH`/`DS`/`DM` |
 | `ACN` | `C66767` | **No** | `AEACN` | 含 `DOSE RATE REDUCED`、`DRUG INTERRUPTED`、`DRUG WITHDRAWN`（勿写 `DRUG STOPPED`） |
 | `DEACNDEV` | `C111110` | **Yes** | `AEACNDEV` | v3.4 新增；基线项 `CALIBRATION`/`REMOVAL`/`REPROGRAMMING`，扩展须标注 |
 | `NY` | `C66742` | **No** | `AESER`、`AES*`、`AEUNANT`、`AECONTRT`、`AEPRESP` | `AEPRESP` 仅限 `Y`/空；其余通常 `Y`/`N`（条件留空） |
-| `EPOCH` / `LOC` / `STENRF` | `C99079` / `C74456` / `C66728` | Yes / Yes / No | `EPOCH` / `AELOC` / `AEENRF`, `AEENRTPT` | `ONGOING` 仅用于 `AEENRTPT`；`AEENRF` 持续中用 `AFTER` |
+| `EPOCH` / `LOC` / `STENRF` | `C99079` / `C74456` / `C66728` | Yes / Yes / No | `EPOCH` / `AELOC` / `AEENRF`, `AEENRTPT` | `AEENRTPT=ONGOING` 需指明 `AEENTPT`。仅知访视时仍持续，不能据此填 `AEENRF=AFTER`。 |
 
 ### 4.2 `SUPPAE` 常用 `QNAM` / `QLABEL` 清单
 
 `SUPPAE` 关联键：`RDOMAIN = "AE"`、`USUBJID`、`IDVAR = "AESEQ"`、`IDVARVAL` 取 `AESEQ` 的字符表示。
 
+> 配合 Define-XML 2.1 时，直接采集的数据用 `QORIG=Collected`。CRF 页码或外部数据来源另记。推导和指派的值按实际来源区分。
+
 | `QNAM`（≤8 字符） | `QLABEL`（≤40 字符） | `QVAL` 取值 / 说明 | `QORIG` | 依据与提示 |
 |---|---|---|---|---|
-| `AESOSP` | `Other Medically Important SAE` | 自由文本（`AESMIE = Y` 的具体说明） | CRF | **IG 3.4 官方标准 `QNAM`**（Assumption 7c & Appendix C1） |
+| `AESOSP` | `Other Medically Important SAE` | 自由文本（`AESMIE = Y` 的具体说明） | Collected | **IG 3.4 官方标准 `QNAM`**（Assumption 7c & Appendix C1） |
 | `AETRTEM` | `Treatment Emergent Flag` | `Y`/`N`（按适用的接收方和项目规则） | Derived / Collected | **非 IG 标准变量**：推荐优先放 ADaM `ADAE.TRTEMFL`；若放 `SUPPAE` 须在 cSDRG 说明 |
-| `AEREAS` / 自定义 | 按项目 Define-XML 命名 | 如多段词典补充属性 | CRF / Derived | 严禁自造超过 8 字符的 `QNAM` |
+| `AEREAS` / 自定义 | 按项目 Define-XML 命名 | 如多段词典补充属性 | Collected / Derived | 严禁自造超过 8 字符的 `QNAM` |
 
 ---
 
@@ -228,7 +230,7 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 | **2a–d** | 术语与编码（**旧 2e 已删**） | • **2a**：`AETERM` 为 Topic、Req 必填原文。<br>• **2b**：`AEMODIFY` Perm，SOP 允许修改原文便于编码时填。<br>• **2c**：`AEDECOD` 为 Req（PT），须在 Define-XML `external codelist` 声明词典名称与版本。<br>• **2d**：`AEBODSYS` 为分析用 SOC，可不同于主 SOC，预期填充。<br>• **⚠️ v3.4 已删除旧 2e**：旧版说明已被 MedDRA 编码变量（`AELLT` 等）正式纳入所取代。 |
 | **3a–b** | `AECAT`/`AESCAT` 与 `AEGRPID` | • **3a**：`AECAT`/`AESCAT` 用于**预先定义**分类（如 AESI 专用页），勿与 `AEDECOD`/`AEBODSYS` 重复，不可用于事后标签（如“临床显著”）。<br>• **3b**：`AEGRPID` 将同一受试者下多条相关 AE 串为一组（遵循 §4.2.6）。 |
 | **4a–d** | 预列术语与“无 AE” | • **4a**：CRF 预列事件标 `AEPRESP = Y`（征集会影响发生率解释）。<br>• **4b**：需提交预列事件“未发生/未做”时，**放 [[FA_发现类About总论]]**（每个预列术语一行）；实际发生者在 AE 中同时建行且 `AEPRESP = Y`。<br>• **4c**：混合采集时预列标 `Y`、自发留空；全自发可省略 `AEPRESP`。<br>• **4d**：报告“无不良事件”时，**严禁在 AE 中建记录**。 |
-| **5a–b** | 相对时间与额外时间变量 | • **5a**：持续中事件相对 `DM.RFENDTC` 用 `AEENRF`；相对其他特定日期（如末次安全性随访）用 `AEENRTPT` + `AEENTPT`（遵循 §4.4.7）。<br>• **5b**：允许按需增加额外 Timing 变量（如 `AEDTC`）。 |
+| **5a–b** | 相对时间与额外时间变量 | **5a**　`AEENRF` 以 `RFSTDTC` 至 `RFENDTC` 为参照。若只知第 8 日仍持续，而参考期至第 29 日，填 `AEENRTPT=ONGOING` 并以 `AEENTPT` 指明第 8 日的评估时点。若是否仍持续未知，不能推定为持续。<br>**5b**　可按需增加其他 Timing 变量（如 `AEDTC`）。 |
 | **6a–b** | **★ v3.4 新增：Actions Taken** | • **6a**：`AECONTRT` 仅为 `Y`/`N`；具体合并/非研究治疗放 [[CM_合并用药]] 或 [[PR_操作与程序]]，并用 [[RELREC_记录关系]] 关联 AE。<br>• **6b**：其他动作三分流：**`AEACN`**（仅对试验治疗）、**`AEACNDEV`**（对器械）、**`AEACNOTH`**（不涉及试验治疗和器械）。 |
 | **7a–e** | 其他限定词与事件粒度 | • **7a**：先问 `AESER` 再勾分项 → `AESER = N` 时分项可全空，`AESER = Y` 至少一项为 `Y`；若逐项单独询问 → 分项全填，`AESER` 可派生。<br>• **7b**：`AESCAN`/`AESOD` 属 Legacy 标准，非 ICH E2A/E2B。<br>• **7c**：“其他医学重要严重事件”文本描述放 **`SUPPAE.AESOSP`**。<br>• **7d**：用 CTCAE 等标准量表时填 `AETOXGR`（多数项目二选一），Define-XML 声明量表与版本。<br>• **7e**：**事件粒度由申办方定义**——① 合并式（起止一行取最高级别/最终结局）；② 拆分式（严重度/因果性/严重性变化建新行，或用 FA 表达变化）；须在 Dataset 元数据写清。 |
 | **8** | `EPOCH` 与 `TAETORD` | 必须按事件**开始日 `AESTDTC`**（非 `AEENDTC`）判断；若同日切换精度不足以判定，须在 Define-XML 计算方法中写明假设。 |
@@ -282,7 +284,7 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 
 > [!warning] IG 3.4 原文 示例排印与一致性核查（写 Spec / 做校验别照抄！）
 > 1. **Example 5 Row 1（p.142）**：结束日误印为 `2014-04-26`，结合 `AESTDTC = 2018-04-21` 与 `AESTDY=5, AEENDY=10` 应为 **`2018-04-26`**。
-> 2. **Example 5 Row 2（p.142）**：`AEOUT` 误印为 `SEQUELLAE`（双 L），正确官方 `(OUT)` 值是 **`SEQUELAE`**（单 L）。
+> 2. **Example 5 Row 2（p.142）**：原文 `AEOUT` 的末词误印为 `SEQUELLAE`（双 L），正确官方 `(OUT)` 值是 **`RECOVERED/RESOLVED WITH SEQUELAE`**（末词单 L）。
 > 3. **Example 6 Row 2** 的结束日期印作 `2014-11-27`，早于开始日期。若年份应为 2018，则从 10 月 24 日到 11 月 27 日相差 34 天，按 `AESTDY=78` 推得 `AEENDY=112`，与原印 113 不一致。仅凭示例无法确定真实结束日期。
 > 4. **Example 5 Row 2** 从 2018-05-01 到 05-10 相差 9 天，按 `AESTDY=15` 推得 `AEENDY=24`，原印为 25。
 > 5. **Example 5 Row 1** 同时出现 `AESER=N` 和 `AEUNANT=Y`，与 p.136 仅适用于严重 AE 的说明冲突。应核查来源。
@@ -295,7 +297,7 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 | 2 | BACK PAIN FOR 6 HOURS | BACK PAIN | Back pain | MODERATE | N | DOSE REDUCED | PROBABLY RELATED | RECOVERED/RESOLVED | | | TREATMENT | 2005-10-13T13:05 | 2005-10-13T19:00 | 1 | 1 | |
 | 3 | PULMONARY EMBOLISM | | Pulmonary embolism | MODERATE | **Y** | DOSE REDUCED | PROBABLY NOT RELATED | RECOVERING/RESOLVING | **Y** | **Y** | TREATMENT | 2005-10-21 | | 9 | | **AFTER** |
 
-要点：Row 1 虽 `SEVERE` 但 `AESER=N`（严重度≠严重性）；Row 2 带精确时间，`AESTDY=1`；Row 3 `AESER=Y` 且 `AESHOSP=Y`、`AESLIFE=Y`，未结束用 `AEENRF=AFTER`。
+要点：Row 1 虽 `SEVERE` 但 `AESER=N`（严重度≠严重性）；Row 2 带精确时间，`AESTDY=1`；Row 3 `AESER=Y` 且 `AESHOSP=Y`、`AESLIFE=Y`，本例已知事件在参考期结束时仍持续，故用 `AEENRF=AFTER`。
 
 ### Example 2 & 3：征集性（`AEPRESP=Y`）与稀疏收集（`AEDTC`/`AEDY`）〔p.141〕
 
@@ -358,12 +360,12 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 
 | 类别 | 典型错误 | 正确做法 |
 |---|---|---|
-| **完整性** | 误把 `AESER` 当成唯一核心而漏填 `AEDECOD`/`AETERM` | `AETERM`、`AEDECOD` 均为 Req；`AESER` 为 Exp（不可漏填） |
+| **完整性** | 误把 `AESER` 当成唯一核心而漏填 `AEDECOD`/`AETERM` | `AETERM`、`AEDECOD` 为 Req。`AESER` 为 Exp，须保留列。个别记录可为空，严重性缺失应回查，不能默认填 `N`。研究未收集时保留空列并在 Define-XML 说明。 |
 | **禁忌** | 提交 `AETERM="NONE"`、或在 AE 放入 `AEOCCUR`/`AESTAT`/`AEREASND` | AE 仅存实际发生事件；未发生回答放 FA |
 | **严重性** | `AESER='Y'` 但所有 `AES*` 分项全空；或把 `AESEV='SEVERE'` 当 SAE | 两者概念独立；`AESER='Y'` 必至少一项分项为 `'Y'` |
 | **分级** | 把 CTCAE `"Grade 3"` 写进 `AESEV` 或 `AETOXGR`；把 ECOG 当分级 | `AETOXGR` 数字量表只存 `"3"`；ECOG 放临床量表域 |
-| **日期** | 部分日期强行补 `01`；`AESTDY` 出现 `0`；持续中强填数据截止日 | 保持部分 ISO 8601；无第 0 天；持续中留空 `AEENDTC` + 填 `AEENRF='AFTER'` |
-| **CT** | `AEACN='DRUG STOPPED'`；`AEOUT='SEQUELLAE'`；`AEREL` 中英混用 | 改用 `DRUG WITHDRAWN`、`SEQUELAE`（单 L）、全研究统一 `AEREL` |
+| **日期** | 部分日期强行补 `01`；`AESTDY` 出现 `0`；持续中强填数据截止日 | 保留部分日期，无第 0 天。仍持续时 `AEENDTC` 留空。只知某次评估仍持续，用 `AEENRTPT=ONGOING` 和 `AEENTPT`。确认参考期内及之前均未结束才用 `AEENRF=AFTER`。 |
+| **CT** | `AEACN='DRUG STOPPED'`；`AEOUT='RECOVERED/RESOLVED WITH SEQUELLAE'`；`AEREL` 中英混用 | 改用 `DRUG WITHDRAWN`、`RECOVERED/RESOLVED WITH SEQUELAE`（末词单 L）、全研究统一 `AEREL` |
 | **动作分工** | 把器械操作或揭盲塞进 `AEACN`；或自造 `AEACT` | 试验药→`AEACN`；器械→`AEACNDEV`；其他→`AEACNOTH` |
 | **死亡** | `AEOUT='FATAL'` 但 `AESDTH ≠ 'Y'`，或死亡日期与 DS/DM 矛盾 | 三域对齐，并在 cSDRG 说明信息收集日 vs 发生日差异 |
 | **MedDRA** | 混同 `AEBODSYS` 与 `AESOC`；Define 漏写或写错 MedDRA 版本 | 核对主 SOC 与分析 SOC；external codelist 版本与数据一致 |
@@ -433,7 +435,7 @@ MedDRA 编码提交涉及 **6 对共 12 个变量**（文本 + 数字代码）�
 > `AETOXGR = "3"`（数字量表只存数字，勿写 `"Grade 3"`），`AESEV` 通常留空（一般与 `AETOXGR` 二选一），`AESER = "N"`（分级高≠SAE）。须在 Define-XML `external codelist` 声明 CTCAE v5.0。
 
 > [!question]- 题 6：为什么 `AEOUT = "RECOVERED/RESOLVED WITH SEQUELAE"` 里不能照抄 IG 3.4 Example 5？另外 `AEBODSYS` 与 `AESOC` 一定相等吗？
-> IG 3.4 Example 5（p.142）存在拼写笔误 `SEQUELLAE`（双 L），正确官方 `(OUT)` 提交值是 **`SEQUELAE`**（单 L）。`AEBODSYS`（分析 SOC）与 `AESOC`（Primary SOC）**不一定相等**，仅在项目选用 Primary SOC 汇总时相同。
+> IG 3.4 Example 5（p.142）存在拼写笔误 `SEQUELLAE`（双 L），正确官方 `(OUT)` 提交值是 **`RECOVERED/RESOLVED WITH SEQUELAE`**（末词单 L）。`AEBODSYS`（分析 SOC）与 `AESOC`（Primary SOC）**不一定相等**，仅在项目选用 Primary SOC 汇总时相同。
 
 > [!question]- 题 7：受试者发生感染性休克，`AESTDTC = 2024-04-20`，`AEENDTC = 2024-04-22`，结局死亡。AE、DS、DM 之间必须对齐哪些字段？
 > AE：`AEOUT = "FATAL"`、`AESDTH = "Y"`、`AEENDTC = "2024-04-22"`；DS：`DSDECOD = "DEATH"`、`DSSTDTC = "2024-04-22"`（`DSDTC` 可晚几天）；DM：`DTHFL = "Y"`、`DTHDTC = "2024-04-22"`（死亡详情另进 [[DD_死亡详情]]）。

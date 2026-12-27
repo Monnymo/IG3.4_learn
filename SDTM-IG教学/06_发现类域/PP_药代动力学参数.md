@@ -48,7 +48,7 @@ updated: 2026-12-20
 > [!tip] 记住 `PP` 和 `PC` 主题变量的错位对应
 > `PC.PCTESTCD`/`PCTEST` = **分析物名**（如 `DRGA_PAR`/`Drug A Parent`）
 > `PP.PPTESTCD`/`PPTEST` = **PK 参数名**（如 `CMAX`/`Max Conc`）
-> `PP.PPCAT` = **分析物名**（必须等于对应 `PC.PCTEST`！）
+> `PP.PPCAT` 应填对应曲线的分析物名，取自 `PC.PCTEST`（IG 第 271 页）。项目宜统一拼写和大小写，便于核对。
 
 ---
 
@@ -239,7 +239,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 
 | 对照域 | 关联键 | 必须满足的一致性规则 |
 |---|---|---|
-| [[PC_药代动力学浓度]] | `USUBJID`, `PPCAT`=`PCTEST`, `PPRFTDTC`=`PCRFTDTC`, `PPTPTREF`=`PCTPTREF` | 每条 PP 曲线须能在 `PC` 中找到对应浓度记录；通过 `RELREC`（`PCGRPID`/`PCSEQ` ↔ `PPGRPID`/`PPSEQ`）文档化精确来源 |
+| [[PC_药代动力学浓度]] | 受试者或样本池、分析物（`PCTEST` 对应 `PPCAT`）、给药参照点、相关标本及周期（可涉及多种标本） | 按项目映射确认分析物与曲线。必要时用 `RELREC` 关联 `PCGRPID`/`PCSEQ` 与 `PPGRPID`/`PPSEQ`，明确实际纳入的浓度记录。 |
 | [[EX_暴露]] | `USUBJID`, `PPRFTDTC` ↔ `EXSTDTC` | 曲线参考零点通常对应给药时间；剂量归一化参数的分母剂量须与 `EX.EXDOSE` 一致 |
 | [[DM_人口学]] | `STUDYID`, `USUBJID` | 所有 `USUBJID` 必须在 `DM` 中存在；`PPDY` 基于 `DM.RFSTDTC` |
 | [[SUPP_补充限定]]（`SUPPPP`） | `IDVAR="PPSEQ"`, `IDVARVAL` | 稳态/单剂量条件（`PKCOND`）、权重、拟合指数数等共用属性放 `SUPPPP` |
@@ -251,18 +251,18 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 
 > **区分 SD1245 与 SD1282**　IG 3.4 第 272 页区分给药参照名称、参照时间和计划评估区间。第 273–274 页示例没有逐一展示所有可选字段。假设 5 允许追加适用的时间变量。能否增加 PPTPT、PPTPTNUM 或 PPELTM，取决于方案是否给参数本身定义了独立时点。
 >
-> ABC-001 两条 CMAX 都基于首次给药后 0–4 小时，PPSTINT 与 PPENINT 为 PT0H 和 PT4H。1、2、4 小时是 PC 的采样时点，不能把观察到峰值的 2 小时写成 CMAX 的计划时点。FDA 2508.1 在保留 PPTPTREF 时提示 SD1282，移除名称但保留 PPRFTDTC 时改报 SD1245。本例保留与 PC 一致的参照点，在 cSDRG 中说明。
+> 教学示例 ABC-001 假定方案指定了评估窗口。两条 CMAX 都基于首次给药后 0–4 小时，PPSTINT 与 PPENINT 为 PT0H 和 PT4H。1、2、4 小时是 PC 的采样时点，不能把观察到峰值的 2 小时写成 CMAX 的计划时点。FDA 2508.1 在保留 PPTPTREF 时提示 SD1282，移除名称但保留 PPRFTDTC 时改报 SD1245。本例保留与 PC 一致的参照点，在 cSDRG 中说明。
 
 ### 10.1 高频错误快速自查表
 
 | 编号 | 常见错误 | 正确做法 |
 |---|---|---|
-| 1 | `PPCAT` 与 `PC.PCTEST` 拼写/大小写不一致 | 直接从 `PC.PCTEST` 派生 `PPCAT` |
+| 1 | 仅按名称直接连接，因大小写差异漏配，或因同名误配 | 项目宜从统一的分析物字典生成 `PC.PCTEST` 和 `PPCAT`。历史名称不同须核实映射，再核对受试者、标本和给药参照点。 |
 | 2 | 仍按 v3.3 24 变量旧模板建表，遗漏 `PPANMETH`/`PPTPTREF` | 对齐 v3.4 26 变量规范（见第 3 节） |
 | 3 | `PPANMETH` 简写为 `LINEAR TRAPEZOIDAL`（缺 `METHOD`） | 使用 `C172330` 官方值（含 `METHOD` 后缀） |
 | 4 | 归一化参数误选 `PKUNIT` 或混用剂量/体重子码表 | 严格按 Assumption 3 对应 `PKUDMG`/`PKUDUG`/`PKUWG`/`PKUWKG` |
 | 5 | 血浆+尿计算的清除率仍硬填 `PPSPEC="PLASMA"` | 多样本综合计算参数必须将 `PPSPEC` 留空 |
-| 6 | 给 `CMAX`/`TMAX` 也填了 `PPSTINT`/`PPENINT` | 仅 `AUCINT` 等分段区间参数填写 |
+| 6 | 仅凭参数名决定是否填 `PPSTINT` 和 `PPENINT`，或用实测峰值时间代替计划边界 | 按方案和参数定义判断。分段 `AUCINT` 或限定窗口的 `CMAX` 可记录计划边界。整条曲线的 `CMAX`、`TMAX` 若无指定窗口，两列可留空。 |
 | 7 | `LAMZHL` 点数不足硬填 `0` | 填 `PPSTAT="NOT DONE"`、`PPREASND="INSUFFICIENT DATA"` |
 | 8 | `PPORRESU` 单位变了但 `PPSTRESN` 漏乘/多乘换算因子（类似 IG Ex3 勘误） | 建立自动化量纲交叉 QC 检查（如 `CMAX` 与 `PCSTRESN` 最大值量级核对） |
 
@@ -312,8 +312,8 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 > [!question]- 1. SDTMIG v3.4 相对 v3.3 在 `PP` 域新增了哪两个标准变量？分别属于什么 Role？
 > **答案**：新增了 **`PPANMETH`**（`Analysis Method`，**Record Qualifier**，Perm，绑 `PKANMET`/`C172330`）和 **`PPTPTREF`**（`Time Point Reference`，**Timing**，Perm）。`PP` 标准变量总数由 24 增至 **26 个**。
 
-> [!question]- 2. 为什么 `PP.PPCAT` 必须等于 `PC.PCTEST` 而不是 `PP.PPTESTCD`？
-> **答案**：因为 `PP` 的 Topic 变量 `PPTESTCD` 已经被 PK 参数名（如 `CMAX`、`AUCLST`）占用了，所以必须借助 `PPCAT` 标识“这个参数算的是哪个分析物”，并与 `PC.PCTEST` 严格一致才能回溯药时曲线。
+> [!question]- 2. `PPCAT` 与 `PPTESTCD` 各自标识什么？怎样回溯至 `PC`？
+> `PPTESTCD` 标识参数（如 `CMAX`），`PPCAT` 应填对应 `PC.PCTEST` 的分析物名。受控名称按术语来源保留大小写（第 4.3.2 节）。IG 未规定区分大小写的连接算法。即使名称完全相同，也要核对曲线归属和实际纳入的样本。
 
 > [!question]- 3. 计算肾清除率 `CLR` 或总清除率 `CLO` 时若同时使用了血浆浓度和尿药数据，`PPSPEC` 应该填什么？
 > **答案**：必须**留空（null）**！`PP` 规范明确规定当参数使用多种样本类型计算时 `PPSPEC` 留空，不能填 `"PLASMA; URINE"` 或只填 `"PLASMA"`。

@@ -207,7 +207,7 @@ updated: 2026-12-20
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 解释模板
 
-| 典型问题 / P21 提示方向 | 常见触发原因 | 真错？ / 处理方案与 cSDRG 话术 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 真错？ / 处理方案与 cSDRG 话术 |
 |---|---|---|
 | **把全部入排标准（含 `INCLUSION="Y"`、`EXCLUSION="N"`）都导入 `IE`** | 违反 Assumption 1 | **真错，必改**。仅保留未满足/被触发的条目；全部标准放在 `TI`。 |
 | **`IEORRES` 方向填反（入选填 `Y` / 排除填 `N`）** | 机械地将“未满足”全填成 `N` 或 `Y` | **真错，必改**。严格按 `IECAT` 区分：`INCLUSION→N`、`EXCLUSION→Y`。 |
@@ -215,7 +215,7 @@ updated: 2026-12-20
 | **`IETEST` 超 200 字符或被截断到 40 字符** | 误用 40 字符规则，或未在元数据记录全文 | **真错，必改**。≤200 字符完整保留；>200 字符填摘要并在 Define-XML/cSDRG 附完整原文。 |
 | **将随机后方案偏离（超窗/漏服）写入 `IE`** | 未区分 `IE` 与 `DV` 边界 | **真错，必改**。随机后偏离一律移入 `DV`。 |
 | **筛败者有 `IE` 记录但 `DM` 缺失** | 过滤掉了筛败受试者 | **真错，必改**。补齐 `DM` 记录（`ARMNRS="SCREEN FAILURE"`）。 |
-| **`SD0063`/变量 Label 或擅自增加 `IESTAT`/`IEREASON`** | 违反 Assumption 4 | **真错，必改**。`IE` 无 `--STAT`，额外信息进 `SUPPIE`。 |
+| 人工核查变量标签及 `IESTAT`、`IEREASON` 等额外列 | 标签与规范表不一致，或新增域假设 4 不允许的列 | 分别修正标签和变量。必要的补充限定信息按适用性放入 `SUPPIE`。 |
 
 > [!tip] 超 200 字符 cSDRG 常用英文说明模板
 > *"Per SDTMIG v3.4 Section 4.5.3.1 and Section 6.3.4 Assumption 3, inclusion/exclusion criteria text exceeding 200 characters was summarized in IE.IETEST (and TI.IETEST) with meaningful text up to 200 characters; the complete verbatim protocol text is provided in Define-XML / Appendix [X] of this cSDRG."*

@@ -359,13 +359,13 @@ LB 的 `LBORRES`、`LBSTRESC`、`LBSTRESN`、`LBSTRESU`、`LBRESSCL` 等高度�
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）提示与 cSDRG 解释模板
 
-| 典型提示方向 | 常见触发原因 | 标准处理 / cSDRG 说明模板 |
+| P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 标准处理 / cSDRG 说明模板 |
 |---|---|---|
-| `SD0003` / `SD0063`（键重复或变量顺序不符） | 漏掉 `LBSPEC`/`LBTPTNUM` 导致主键重复，或变量列序未按 62 列对齐 | **真错，必改**。核查重复采集是否应区分 `LBTPTNUM`/`LBTSTCND` 并重排物理列序。 |
+| `SD1152`（按 Define 键重复）和 `SD1079`（变量列序） | 未区分标本或采样时点，或追加变量位置有误 | 分别复核 `KeySequence` 和已选变量的实际顺序。未采用的 Perm 列无需为凑齐模板列数而加入。 |
 | `CT2002`（可扩展码表术语检查：`LBTESTCD`/`UNIT` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 大小写不一致、自造缩写，或新检测项目暂无 CDISC CT | 可映射的必改；确属新检测/新单位时在 Define 标 `ExtendedValue="Yes"`，并于 cSDRG 列出说明。 |
-| `SD1031` / `SD1030`（`LBSTRESC` 与 `LBSTRESN` 不一致） | `LBSTRESC` 为纯数值却漏填 `LBSTRESN`（如尿 pH），或带 `<` 却强塞数值 | **真错，必改**。纯数值必同步填 `LBSTRESN`；带 `<`/`>` 必置空 `LBSTRESN`。 |
-| `SD0046`（`LBSTAT="NOT DONE"` 与 `LBORRES` 冲突） | 未做记录误带结果或默认值 | **真错，必改**。清空 `LBORRES`/`LBSTRESC`/`LBSTRESN`。 |
-| `SD0062`（`LBNRIND` 口径不一致） | 未说明 `LBNRIND` 依据原范围还是标准范围 | 在 Define-XML `LBNRIND.Comments` 及 cSDRG 声明：*"LBNRIND was derived based on standardized reference ranges (LBSTNRLO/LBSTNRHI) for continuous tests and LBSTNRC for categorical tests."* |
+| `SD1122`（应填的 `LBSTRESN` 缺失）或 `SD1212`（与数值型 `LBSTRESC` 不一致） | `LBSTRESC` 为纯数值却漏填 `LBSTRESN`（如尿 pH），或带 `<` 却强塞数值 | **真错，必改**。纯数值必同步填 `LBSTRESN`；带 `<`/`>` 必置空 `LBSTRESN`。 |
+| `SD1123`（`LBSTAT=NOT DONE` 却有 `LBORRES`） | 未做记录误带结果或默认值 | 回查实际检测情况。确未做则清除误带的原始和标准结果，确已做则纠正状态。 |
+| 人工核查（`LBNRIND` 的参考范围依据） | 未说明 `LBNRIND` 依据原范围还是标准范围 | 在 Define-XML `LBNRIND.Comments` 及 cSDRG 声明：*"LBNRIND was derived based on standardized reference ranges (LBSTNRLO/LBSTNRHI) for continuous tests and LBSTNRC for categorical tests."* |
 
 ---
 

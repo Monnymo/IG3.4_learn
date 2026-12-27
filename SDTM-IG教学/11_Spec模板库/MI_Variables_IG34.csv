@@ -28,6 +28,7 @@
 27,MI,MIMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,Vendor / CRF,Standard,"Technique or type of staining used for slides (e.g., IHC, Crystal violet, Safranin, Trypan blue, Propidium iodide). 注意：IHC 归 MI 不归 CP！"
 28,MI,MILOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"Operationally derived indicator for last non-missing value prior to DM.RFXSTDTC (""Y"" or null). 注意 IG 3.4 MI 原表 Core 为 Exp！"
 29,MI,MIBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicator used to identify a baseline value (""Y"" or null). Retained for backward compatibility; authoritative baseline is in ADaM. 注意 IG 3.4 MI 原表 Core 为 Perm（非 Exp）！"
+29.1,MI,MIDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Additional (Ex2/Ex3),未列入 37 变量规范表（Assumption 3 提示 --DRVFL 一般不用），但在 Ex2（正确拼写 MIDRVFL）及 Ex3（表头误拼为 MIDRVL）中用于标记派生总分行（Allred/H-Score Total Score）。
 30,MI,MIEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of the person who provided the evaluation (e.g., PATHOLOGIST, PEER REVIEW, SPONSOR PATHOLOGIST)."
 31,MI,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting."
 32,MI,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of a clinical encounter.
@@ -36,4 +37,3 @@
 35,MI,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,Epoch associated with the date/time at which the specimen was collected.
 36,MI,MIDTC,Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / Vendor,Standard,"Date/time of specimen collection, in ISO 8601 format（非报告签发日期）。"
 37,MI,MIDY,Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,Study day of specimen collection in integer days relative to DM.RFSTDTC（无第 0 天）。
-29.1,MI,MIDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Additional (Ex2/Ex3),未列入 37 变量规范表（Assumption 3 提示 --DRVFL 一般不用），但在 Ex2（正确拼写 MIDRVFL）及 Ex3（表头误拼为 MIDRVL）中用于标记派生总分行（Allred/H-Score Total Score）。

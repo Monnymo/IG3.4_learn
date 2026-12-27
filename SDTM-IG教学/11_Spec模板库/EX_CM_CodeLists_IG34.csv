@@ -1,117 +1,117 @@
-﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note
-C66734,DOMAIN,Yes,EX.DOMAIN,EX,Exposure,暴露,EX 中固定只取 EX。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66734,DOMAIN,Yes,EC.DOMAIN,EC,Exposure as Collected,按收集方式记录的暴露,EC 中固定只取 EC。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C125923,BRDGMOOD,Yes,EC.ECMOOD,SCHEDULED,Scheduled,计划/预期,受试者级计划给药记录；一旦启用 ECMOOD，全表每行必填。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C125923,BRDGMOOD,Yes,EC.ECMOOD,PERFORMED,Performed,实际执行,受试者级实际给药记录（含未发生 ECOCCUR=N）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,ORAL,Oral,口服,最常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVENOUS,Intravenous,静脉内（通用）,勿填 IV。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVENOUS BOLUS,Intravenous Bolus,静脉推注,若方案明确区分快推与滴注。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVENOUS DRIP,Intravenous Drip,静脉滴注/输注,静脉缓慢输注常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,SUBCUTANEOUS,Subcutaneous,皮下,勿填 SC 或 SQ。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAMUSCULAR,Intramuscular,肌内,勿填 IM。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRADERMAL,Intradermal,皮内,疫苗/皮试常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,TOPICAL,Topical,局部外用,乳膏/软膏/洗剂等。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,TRANSDERMAL,Transdermal,透皮,贴剂常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,RESPIRATORY (INHALATION),Respiratory (Inhalation),经呼吸道吸入,⚠️ 注意官方提交值带括号！勿只填 INHALATION（以锁定 CT 版本为准）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,NASAL,Nasal,鼻腔给药,鼻喷剂/滴鼻液。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,OPHTHALMIC,Ophthalmic,眼部/滴眼,滴眼液/眼膏。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,AURICULAR (OTIC),Auricular (Otic),耳部/滴耳,⚠️ 注意官方提交值带括号！勿只填 OTIC。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,SUBLINGUAL,Sublingual,舌下,舌下含服。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,BUCCAL,Buccal,颊黏膜,颊含片。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,RECTAL,Rectal,直肠,栓剂/灌肠。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,VAGINAL,Vaginal,阴道,阴道栓/凝胶。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRATHECAL,Intrathecal,鞘内,肿瘤/中枢神经常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,EPIDURAL,Epidural,硬膜外,麻醉/镇痛常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAPERITONEAL,Intraperitoneal,腹腔内,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRA-ARTICULAR,Intra-articular,关节腔内,风湿/骨科常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVESICAL,Intravesical,膀胱灌注,泌尿肿瘤常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRALESIONAL,Intralesional,病灶内注射,溶瘤病毒/皮肤常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVAGINAL,Intravaginal,阴道内,核对锁定 CT 版本与 VAGINAL 区分。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVITREAL,Intravitreal,玻璃体内,眼科抗 VEGF 常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,ENTERAL,Enteral,肠内（鼻饲/胃管）,肠内营养/鼻饲/胃管途径（以项目锁定 CT 版本核对）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,PARENTERAL,Parenteral,胃肠外（未特指）,仅当无法细分 IV/IM/SC 时用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,OTHER,Other,其他,非 C66729 官方预置项，使用属扩展值（Define-XML 须标 ExtendedValue=Yes）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,UNKNOWN,Unknown,未知,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,ONCE,Once,单次/一次,单次给药。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,CONTINUOUS,Continuous,持续,持续输注/恒速泵入。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,PRN,As Needed,必要时/按需,合并用药常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QD,Every Day,每日一次,最常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,BID,Twice Daily,每日两次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,TID,Three Times Daily,每日三次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QID,Four Times Daily,每日四次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,5 TIMES PER DAY,Five Times Daily,每日五次,部分抗病毒/滴眼液常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QOD,Every Other Day,隔日一次,与 Q2D 为同义概念，注意 CT 版本首选值。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QH,Every Hour,每小时一次,C64510；⚠️ 勿写 Q1H。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q2H,Every 2 Hours,每 2 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q4H,Every 4 Hours,每 4 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q6H,Every 6 Hours,每 6 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q8H,Every 8 Hours,每 8 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q12H,Every 12 Hours,每 12 小时一次,注意与 BID 的时间间隔差异。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q24H,Every 24 Hours,每 24 小时一次,注意与 QD 的语境区分。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q48H,Every 48 Hours,每 48 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q72H,Every 72 Hours,每 72 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,EVERY WEEK,Every Week,每周一次,⚠️ 高频避坑！官方 Submission Value 是 EVERY WEEK（C67069），QS/QW 仅作同义词/临床缩写，勿直接填入。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,2 TIMES PER WEEK,Twice Weekly,每周两次,⚠️ 勿填 BIW。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,3 TIMES PER WEEK,Three Times Weekly,每周三次,⚠️ 勿填 TIW。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,EVERY 2 WEEKS,Every 2 Weeks,每 2 周一次,⚠️ 高频避坑！官方提交值为 EVERY 2 WEEKS（非 Q2W，C71127）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,EVERY 3 WEEKS,Every 3 Weeks,每 3 周一次,⚠️ 高频避坑！官方提交值为 EVERY 3 WEEKS（非 Q3W，C64535）；肿瘤免疫/化疗高频。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,EVERY 4 WEEKS,Every 4 Weeks,每 4 周一次,⚠️ 高频避坑！官方提交值为 EVERY 4 WEEKS（非 Q4W，C64529）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QM,Every Month,每月一次,C64498。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q2M,Every 2 Months,每 2 月一次,C64536。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q3M,Every 3 Months,每 3 月一次,C64537。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,AD LIBITUM,As Desired,随需/不限量,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,UNKNOWN,Unknown,未知,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,TABLET,Tablet,片剂,最常用口服固体制剂。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, COATED",Coated Tablet,包衣片,IG EX Example 6 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, FILM COATED",Film Coated Tablet,薄膜衣片,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, DELAYED RELEASE",Delayed Release Tablet,延迟释放片/肠溶片,"C42905；肠溶片对应此标准项（同义词 Tablet, Gastro-Resistant）。",未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, EXTENDED RELEASE",Extended Release Tablet,缓释片,IG EX Example 1 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, CHEWABLE",Chewable Tablet,咀嚼片,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, ORALLY DISINTEGRATING",Orally Disintegrating Tablet,口腔崩解片,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, EFFERVESCENT",Effervescent Tablet,泡腾片,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,CAPSULE,Capsule,胶囊剂,IG EX Example 6 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"CAPSULE, EXTENDED RELEASE",Extended Release Capsule,缓释胶囊,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"CAPSULE, SOFTGEL",Softgel Capsule,软胶囊,"C184506；勿写 CAPSULE, SOFT。",未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SOLUTION,Solution,溶液剂,IG EX Example 7 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SUSPENSION,Suspension,混悬剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,EMULSION,Emulsion,乳剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SYRUP,Syrup,糖浆剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,INJECTION,Injection,注射剂,IG EX Example 2 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"INJECTION, SOLUTION",Solution for Injection,注射液,核对锁定 CT 版本。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"INJECTION, SUSPENSION",Suspension for Injection,注射用混悬液,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"INJECTION, POWDER, FOR SOLUTION",Powder for Injection Solution,注射用无菌粉末（溶）,冻干粉针常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,POWDER,Powder,散剂/粉剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,GRANULE,Granule,颗粒剂,中药/儿科常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,CREAM,Cream,乳膏剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,OINTMENT,Ointment,软膏剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,GEL,Gel,凝胶剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,LOTION,Lotion,洗剂,IG EX/EC Notes 示例。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,PATCH,Patch,贴剂,透皮贴剂。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,AEROSOL,Aerosol,气雾剂,吸入常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SPRAY,Spray,喷雾剂,鼻喷/口腔喷雾。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SUPPOSITORY,Suppository,栓剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,UNKNOWN,Unknown,未知,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg,Milligram,毫克,严格区分大小写（勿写 MG）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,g,Gram,克,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,ug,Microgram,微克,CDISC 首选 ug（而非 mcg），严格小写。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,ng,Nanogram,纳克,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,mL,Milliliter,毫升,严格区分大小写（大写 L，勿写 ml）。EC 常见，EX 通常换算为 mg/kg 等。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,L,Liter,升,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg/kg,Milligram per Kilogram,毫克/千克体重,EX 常见方案单位（IG Ex2/Ex7）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,ug/kg,Microgram per Kilogram,微克/千克体重,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg/m2,Milligram per Meter Squared,毫克/平方米体表面积,肿瘤化疗高频方案单位（以锁定 CT 为准，部分版本为 mg/m^2 或 mg/m2）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,IU,International Unit,国际单位,胰岛素/生物制品/维生素常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,U,Unit,单位,生物活性单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,TABLET,Tablet,片（收集计数单位）,EC 常见；若方案单位为 mg 则不得直接放 EX.EXDOSU。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,CAPSULE,Capsule,粒/胶囊（收集计数单位）,EC 常见（IG Ex6）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,DROP,Drop,滴,滴眼液/滴耳液。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,PUFF,Puff,喷/吸,吸入气雾剂。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,g/L,Gram per Liter,克/升（等价 mg/mL 浓度单位）,C42576；C71620 中 mg/mL 仅作 g/L 同义词，标准提交须用 g/L（EC.ECPSTRGU 常见）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg/TABLET,Milligram per Tablet,毫克/片（制剂强度单位）,EC.ECPSTRGU 常见（IG Notes）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,ADVERSE EVENT,Adverse Event,不良事件（常见示例）,EXADJ 列标 *，ECADJ 无绑定 CT；项目应统一词表并在 Define 声明。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,DOSE LIMITING TOXICITY,Dose-Limiting Toxicity,剂量限制性毒性（示例）,IG EX/EC Example 7 原文示例（EC.ECADJ）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,INJECTION SITE REACTION,Injection Site Reaction,注射部位反应（示例）,IG EX/EC Example 7 原文示例（EX.EXADJ）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,REDUCED DUE TO TOXICITY,Reduced Due to Toxicity,因毒性减量（示例）,IG EX Example 4 原文示例。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,INCREASED DUE TO SUBOPTIMAL EFFICACY,Increased Due to Suboptimal Efficacy,因疗效不佳加量（示例）,IG EX Example 4 原文示例。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,WEIGHT CHANGE,Weight Change,体重变化（常见示例）,肿瘤/儿科常见调量原因。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
-,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,DOSING ERROR,Dosing Error,给药错误（常见示例）,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名
+﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note,CT_2024_09_27,CT_2026_03_27,Teaching_Use
+C66734,DOMAIN,Yes,EX.DOMAIN,EX,Exposure,暴露,EX 中固定只取 EX。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66734,DOMAIN,Yes,EC.DOMAIN,EC,Exposure as Collected,按收集方式记录的暴露,EC 中固定只取 EC。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C125923,BRDGMOOD,Yes,EC.ECMOOD,SCHEDULED,Scheduled,计划/预期,受试者级计划给药记录；一旦启用 ECMOOD，全表每行必填。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C125923,BRDGMOOD,Yes,EC.ECMOOD,PERFORMED,Performed,实际执行,受试者级实际给药记录（含未发生 ECOCCUR=N）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,ORAL,Oral,口服,最常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVENOUS,Intravenous,静脉内（通用）,勿填 IV。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVENOUS BOLUS,Intravenous Bolus,静脉推注,若方案明确区分快推与滴注。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVENOUS DRIP,Intravenous Drip,静脉滴注/输注,静脉缓慢输注常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,SUBCUTANEOUS,Subcutaneous,皮下,勿填 SC 或 SQ。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAMUSCULAR,Intramuscular,肌内,勿填 IM。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRADERMAL,Intradermal,皮内,疫苗/皮试常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,TOPICAL,Topical,局部外用,乳膏/软膏/洗剂等。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,TRANSDERMAL,Transdermal,透皮,贴剂常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,RESPIRATORY (INHALATION),Respiratory (Inhalation),经呼吸道吸入,⚠️ 注意官方提交值带括号！勿只填 INHALATION（以锁定 CT 版本为准）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,NASAL,Nasal,鼻腔给药,鼻喷剂/滴鼻液。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,OPHTHALMIC,Ophthalmic,眼部/滴眼,滴眼液/眼膏。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,AURICULAR (OTIC),Auricular (Otic),耳部/滴耳,⚠️ 注意官方提交值带括号！勿只填 OTIC。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,SUBLINGUAL,Sublingual,舌下,舌下含服。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,BUCCAL,Buccal,颊黏膜,颊含片。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,RECTAL,Rectal,直肠,栓剂/灌肠。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,VAGINAL,Vaginal,阴道,阴道栓/凝胶。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRATHECAL,Intrathecal,鞘内,肿瘤/中枢神经常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,EPIDURAL,Epidural,硬膜外,麻醉/镇痛常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAPERITONEAL,Intraperitoneal,腹腔内,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRA-ARTICULAR,Intra-articular,关节腔内,风湿/骨科常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVESICAL,Intravesical,膀胱灌注,泌尿肿瘤常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRALESIONAL,Intralesional,病灶内注射,溶瘤病毒/皮肤常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVAGINAL,Intravaginal,阴道内,核对锁定 CT 版本与 VAGINAL 区分。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,INTRAVITREAL,Intravitreal,玻璃体内,眼科抗 VEGF 常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,ENTERAL,Enteral,肠内（鼻饲/胃管）,肠内营养/鼻饲/胃管途径（以项目锁定 CT 版本核对）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,PARENTERAL,Parenteral,胃肠外（未特指）,仅当无法细分 IV/IM/SC 时用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,OTHER,Other,其他,非 C66729 官方预置项，使用属扩展值（Define-XML 须标 ExtendedValue=Yes）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,未命中,未命中,扩展示例
+C66729,ROUTE,Yes,EX/EC/CM/AG.--ROUTE,UNKNOWN,Unknown,未知,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,ONCE,Once,单次/一次,单次给药。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,CONTINUOUS,Continuous,持续,持续输注/恒速泵入。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,PRN,As Needed,必要时/按需,合并用药常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QD,Every Day,每日一次,最常用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,BID,Twice Daily,每日两次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,TID,Three Times Daily,每日三次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QID,Four Times Daily,每日四次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,5 TIMES PER DAY,Five Times Daily,每日五次,部分抗病毒/滴眼液常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QOD,Every Other Day,隔日一次,与 Q2D 为同义概念，注意 CT 版本首选值。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QH,Every Hour,每小时一次,C64510；⚠️ 勿写 Q1H。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q2H,Every 2 Hours,每 2 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q4H,Every 4 Hours,每 4 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q6H,Every 6 Hours,每 6 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q8H,Every 8 Hours,每 8 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q12H,Every 12 Hours,每 12 小时一次,注意与 BID 的时间间隔差异。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q24H,Every 24 Hours,每 24 小时一次,注意与 QD 的语境区分。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q48H,Every 48 Hours,每 48 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q72H,Every 72 Hours,每 72 小时一次,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,EVERY WEEK,Every Week,每周一次,⚠️ 高频避坑！官方 Submission Value 是 EVERY WEEK（C67069），QS/QW 仅作同义词/临床缩写，勿直接填入。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,2 TIMES PER WEEK,Twice Weekly,每周两次,⚠️ 勿填 BIW。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,3 TIMES PER WEEK,Three Times Weekly,每周三次,⚠️ 勿填 TIW。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,EVERY 2 WEEKS,Every 2 Weeks,每 2 周一次,⚠️ 高频避坑！官方提交值为 EVERY 2 WEEKS（非 Q2W，C71127）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,EVERY 3 WEEKS,Every 3 Weeks,每 3 周一次,⚠️ 高频避坑！官方提交值为 EVERY 3 WEEKS（非 Q3W，C64535）；肿瘤免疫/化疗高频。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,EVERY 4 WEEKS,Every 4 Weeks,每 4 周一次,⚠️ 高频避坑！官方提交值为 EVERY 4 WEEKS（非 Q4W，C64529）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,QM,Every Month,每月一次,C64498。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q2M,Every 2 Months,每 2 月一次,C64536。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,Q3M,Every 3 Months,每 3 月一次,C64537。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,AD LIBITUM,As Desired,随需/不限量,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71113,FREQ,Yes,EX/EC/CM.--DOSFRQ,UNKNOWN,Unknown,未知,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,TABLET,Tablet,片剂,最常用口服固体制剂。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, COATED",Coated Tablet,包衣片,IG EX Example 6 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, FILM COATED",Film Coated Tablet,薄膜衣片,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, DELAYED RELEASE",Delayed Release Tablet,延迟释放片/肠溶片,"C42905；肠溶片对应此标准项（同义词 Tablet, Gastro-Resistant）。",未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, EXTENDED RELEASE",Extended Release Tablet,缓释片,IG EX Example 1 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, CHEWABLE",Chewable Tablet,咀嚼片,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, ORALLY DISINTEGRATING",Orally Disintegrating Tablet,口腔崩解片,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"TABLET, EFFERVESCENT",Effervescent Tablet,泡腾片,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,CAPSULE,Capsule,胶囊剂,IG EX Example 6 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"CAPSULE, EXTENDED RELEASE",Extended Release Capsule,缓释胶囊,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"CAPSULE, SOFTGEL",Softgel Capsule,软胶囊,"C184506；勿写 CAPSULE, SOFT。",未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SOLUTION,Solution,溶液剂,IG EX Example 7 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SUSPENSION,Suspension,混悬剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,EMULSION,Emulsion,乳剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SYRUP,Syrup,糖浆剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,INJECTION,Injection,注射剂,IG EX Example 2 使用。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"INJECTION, SOLUTION",Solution for Injection,注射液,核对锁定 CT 版本。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"INJECTION, SUSPENSION",Suspension for Injection,注射用混悬液,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,"INJECTION, POWDER, FOR SOLUTION",Powder for Injection Solution,注射用无菌粉末（溶）,冻干粉针常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,POWDER,Powder,散剂/粉剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,GRANULE,Granule,颗粒剂,中药/儿科常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,CREAM,Cream,乳膏剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,OINTMENT,Ointment,软膏剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,GEL,Gel,凝胶剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,LOTION,Lotion,洗剂,IG EX/EC Notes 示例。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,PATCH,Patch,贴剂,透皮贴剂。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,AEROSOL,Aerosol,气雾剂,吸入常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SPRAY,Spray,喷雾剂,鼻喷/口腔喷雾。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,SUPPOSITORY,Suppository,栓剂,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66726,FRM,Yes,EX/EC/CM/ML.--DOSFRM,UNKNOWN,Unknown,未知,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg,Milligram,毫克,严格区分大小写（勿写 MG）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,g,Gram,克,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,ug,Microgram,微克,CDISC 首选 ug（而非 mcg），严格小写。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,ng,Nanogram,纳克,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,mL,Milliliter,毫升,严格区分大小写（大写 L，勿写 ml）。EC 常见，EX 通常换算为 mg/kg 等。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,L,Liter,升,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg/kg,Milligram per Kilogram,毫克/千克体重,EX 常见方案单位（IG Ex2/Ex7）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,ug/kg,Microgram per Kilogram,微克/千克体重,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg/m2,Milligram per Meter Squared,毫克/平方米体表面积,肿瘤化疗高频方案单位（以锁定 CT 为准，部分版本为 mg/m^2 或 mg/m2）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,IU,International Unit,国际单位,胰岛素/生物制品/维生素常见。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,U,Unit,单位,生物活性单位。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,TABLET,Tablet,片（收集计数单位）,EC 常见；若方案单位为 mg 则不得直接放 EX.EXDOSU。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,CAPSULE,Capsule,粒/胶囊（收集计数单位）,EC 常见（IG Ex6）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,DROP,Drop,滴,滴眼液/滴耳液。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,PUFF,Puff,喷/吸,吸入气雾剂。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,g/L,Gram per Liter,克/升（等价 mg/mL 浓度单位）,C42576；C71620 中 mg/mL 仅作 g/L 同义词，标准提交须用 g/L（EC.ECPSTRGU 常见）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg/TABLET,Milligram per Tablet,毫克/片（制剂强度单位）,EC.ECPSTRGU 常见（IG Notes）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,未命中,预置,版本差异待核
+,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,ADVERSE EVENT,Adverse Event,不良事件（常见示例）,EXADJ 列标 *，ECADJ 无绑定 CT；项目应统一词表并在 Define 声明。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
+,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,DOSE LIMITING TOXICITY,Dose-Limiting Toxicity,剂量限制性毒性（示例）,IG EX/EC Example 7 原文示例（EC.ECADJ）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
+,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,INJECTION SITE REACTION,Injection Site Reaction,注射部位反应（示例）,IG EX/EC Example 7 原文示例（EX.EXADJ）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
+,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,REDUCED DUE TO TOXICITY,Reduced Due to Toxicity,因毒性减量（示例）,IG EX Example 4 原文示例。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
+,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,INCREASED DUE TO SUBOPTIMAL EFFICACY,Increased Due to Suboptimal Efficacy,因疗效不佳加量（示例）,IG EX Example 4 原文示例。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
+,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,WEIGHT CHANGE,Weight Change,体重变化（常见示例）,肿瘤/儿科常见调量原因。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
+,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,DOSING ERROR,Dosing Error,给药错误（常见示例）,,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
