@@ -5,7 +5,7 @@
 4,OE,FOCID,Focus of Study-Specific Interest,Char,8,(OEFOCUS),Identifier,Perm,CRF / Assigned,Standard,"Identification of a focus of study-specific interest (e.g., OD, OS, OU). 不可扩展 codelist (OEFOCUS)；已纳入 OE 官方 Keys（p.19）。眼科研究及关联 AE/PR 均推荐使用。"
 5,OE,OESEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,Sequence number given to ensure uniqueness of subject records within a domain. May be any valid number.
 6,OE,OEGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,"Optional group identifier, used to link together a block of related records within a subject in a domain."
-7,OE,OELNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (one-to-one or one-to-many). 例：IG Ex3 通过 OELNKID 与 PR.PRLNKID 及 RELREC（ONE-to-MANY）关联 OCT 操作与结果。
+7,OE,OELNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,跨域单条记录链接标识。第 304 页原例在 MANY 端使用 OELNKID。新建一对多关系时，按第 1.5 节勘误评估 OELNKGRP。
 8,OE,OELNKGRP,Link Group,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (usually many-to-one). 注意 Label 为 Link Group（无 ID 后缀）。
 9,OE,OETESTCD,Short Name of Ophthalmic Test or Exam,Char,8,(OETESTCD),Topic,Req,Assigned / Vendor,Standard,"Short character value for OETEST (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: NUMLCOR, INTP, OEEXAM, COLOR, LENSSTAT, HYPERMIA, CUPDISC, EDEMA, THICK, EYDCOMGR."
 10,OE,OETEST,Name of Ophthalmic Test or Exam,Char,40,(OETEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,Long name for OETESTCD (<=40 chars). Example: Number of Letters Correct for OETESTCD = NUMLCOR.

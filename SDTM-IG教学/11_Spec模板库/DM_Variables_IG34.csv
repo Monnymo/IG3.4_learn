@@ -19,9 +19,9 @@
 18,DM,BRTHDTC,Date/Time of Birth,Char,40,ISO 8601 datetime or interval,Record Qualifier,Perm,CRF,Standard,受试者出生日期时间。涉及隐私合规，按当地法规决定是否收集/提交；见 Assumption 3。
 19,DM,AGE,Age,Num,8,,Record Qualifier,Exp,CRF / Derived,Standard,以 AGEU 表示的年龄（数值型）。可由 RFSTDTC 与 BRTHDTC 推算，也可取 CRF 直接收集值；因隐私限制 BRTHDTC 未必存在。
 20,DM,AGEU,Age Units,Char,10,(AGEU),Variable Qualifier,Exp,CRF / Derived,Standard,与 AGE 配对的年龄单位（YEARS/MONTHS/WEEKS/DAYS/HOURS）。AGE 有值时必有值；AGE 为空时必须为空。
-21,DM,SEX,Sex,Char,16,(SEX),Record Qualifier,Req,CRF,Standard,受试者性别。历史 CT 取 F/M/U/UNDIFFERENTIATED，2026-09-25 版将最后一项改为 INTERSEX，按项目锁定版本选择。封闭代码表，不可自造。
+21,DM,SEX,Sex,Char,16,(SEX),Record Qualifier,Req,CRF,Standard,受试者性别。2024-09-27 和 2026-03-27 版 SEX（C66731）均收录 F、M、U 和 INTERSEX。历史用语 UNDIFFERENTIATED 仅供对照。按项目锁定版本选值。
 22,DM,RACE,Race,Char,60,(RACE),Record Qualifier,Exp,CRF,Standard,受试者种族。参考 FDA 2016 指南；多选/其他/未知及细分种族详见 Assumption 6 / 6a（MULTIPLE/OTHER 详情存 SUPPDM）。
-23,DM,ETHNIC,Ethnicity,Char,30,(ETHNIC),Record Qualifier,Perm,CRF,Standard,受试者族裔。参考 FDA 2016 指南；封闭代码表（与 RACE 独立）。
+23,DM,ETHNIC,Ethnicity,Char,30,(ETHNIC),Record Qualifier,Perm,CRF,Standard,受试者族裔，与 RACE 独立。2024-09-27 版 ETHNIC（C66790）可扩展，项目取值范围应单独核对。
 24,DM,ARMCD,Planned Arm Code,Char,20,*,Record Qualifier,Exp,Derived / Assigned,Standard,计划试验臂代码，最长 20 字符（不受 TESTCD 字符规则限制）。未分组时为空且 ARMNRS 必填。除多阶段截短例外外，必须是 TA.ARMCD 中的值。
 25,DM,ARM,Description of Planned Arm,Char,200,*,Synonym Qualifier,Exp,Derived / Assigned,Standard,计划试验臂描述，与 ARMCD 严格一一对应。未分组时为空且 ARMNRS 必填。除多阶段截短例外外，必须是 TA.ARM 中的值。
 26,DM,ACTARMCD,Actual Arm Code,Char,20,*,Record Qualifier,Exp,Derived,Standard,实际试验臂代码，最长 20 字符（不受 TESTCD 字符规则限制）。未分组或实际治疗不属于任何计划臂时为空且 ARMNRS 必填。除多阶段截短例外外，必须是 TA.ARMCD 中的值。

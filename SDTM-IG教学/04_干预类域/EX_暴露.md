@@ -124,8 +124,8 @@ EX（Exposure）属于 **Interventions（干预类）** 域，专门记录受试
 | 5 | `EXGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者的一组相关记录绑定（如联合方案）。 |
 | 6 | `EXREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 内部/外部标识，如药盒号（kit number）、瓶签、药瓶 ID。 |
 | 7 | `EXSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号或数据库记录号）。 |
-| 8 | `EXLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联键（如 EC↔EX 一对一或多对一，配合 `RELREC`）。 |
-| 9 | `EXLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域分组关联键（多条 EC/VS ↔ 1 条 EX）。 |
+| 8 | `EXLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联中的单条 EX 记录标识。多条 EC 对应一条 EX 时，可用 `ECLNKGRP` 对 `EXLNKID`。 |
+| 9 | `EXLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 标识相关的一组 EX 记录。第 119 页原例在 ONE 端使用此列。新建关系按第 1.5 节勘误区分单条标识和组标识。 |
 | 10 | `EXTRT` | Name of Treatment | Char | `*` | **Topic** | **Req** | Derived / CRF | 方案规定试验治疗名称。**只写药名，不含剂量/剂型**（如 `"ASPIRIN"`）；安慰剂填 `"PLACEBO"`（`EXDOSE=0`）。 |
 | 11 | `EXCAT` | Category of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 治疗大类。官方示例：`"ACTIVE COMPARATOR"`。 |
 | 12 | `EXSCAT` | Subcategory of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `EXCAT` 下的进一步细分。 |
@@ -199,12 +199,14 @@ CRF 直接按方案单位 `mg` 收集，若建 EC 则完全重复，故**只交 
 | 官方案例 | 试验场景 | `ex.xpt` 核心示范 | 与 `EC` 关系 |
 |---|---|---|---|
 | **Ex 1**（p.111–112） | 双盲 2 片口服（Drug X 500mg ER vs Drug Z 250mg），受试者漏服 1 天 | `ABC1001`: 1000 mg `TABLET, EXTENDED RELEASE`；`ABC2001`: 500 mg `TABLET` 拆两段（`01-14~01-23`、`01-25~01-28`），**漏服日表现为缺口** | 1:1（`EXLNKID`） |
-| **Ex 2**（p.112–113） | 开放标签单次 3 部位皮下注射（共 15 mL × 20 mg/mL ÷ 100 kg = 3 mg/kg） | 3 条 EC 聚合成 **1 条 EX**：`3 mg/kg`、`ONCE`、`EXLOC="ABDOMEN"`（舍弃各部位不同的 `EXLAT`）；院内给药含 `VISITNUM=3` | MANY:1（`EXLNKID`） |
+| **Ex 2**（p.112–113） | 开放标签单次 3 部位皮下注射（共 15 mL × 20 mg/mL ÷ 100 kg = 3 mg/kg） | 3 条 EC 聚合成 **1 条 EX**：`3 mg/kg`、`ONCE`、`EXLOC="ABDOMEN"`（舍弃各部位不同的 `EXLAT`）；院内给药含 `VISITNUM=3` | 原例 `ECLNKID` 对 `EXLNKID`。按勘误新建多对一关系可用 `ECLNKGRP` 对 `EXLNKID`。 |
 | **Ex 3**（p.113） | 双盲三瓶（A=10mg, B=10mg, C=0mg），某日 B 漏服、次日 B 吃 2 片 | 合计活性成分按天切 4 段：`20 mg` (`01-14~20`) → `10 mg` (`01-21`) → `30 mg` (`01-22`) → `20 mg` (`01-23~28`) | 多对一（Define 说明） |
 | **Ex 5**（p.114–115） | 双盲早/晚分服（AM/PM），含安慰剂臂 | 保留 `EXTPT="AM"/"PM"`、`EXTPTNUM=1/2`；安慰剂行写 `EXTRT="PLACEBO"`、`EXDOSE=0` | 1:1（`EXLNKID`） |
 | **Ex 6**（p.115–117） | 双模拟单交叉试验（Drug A 20mg 胶囊 vs Drug B 30mg 包衣片，餐前 30 分钟） | 每日双行（活性药 + `PLACEBO 0 mg`），含 `EXTPT="30 MINUTES PRIOR"`、`EXELTM="-PT30M"`、`EXTPTREF="STD BREAKFAST"`；**⚠️ 官方勘误**：p.117 表中 `EXENDTC` 漏填，实操须复制 `EXSTDTC`！ | 1:1 |
-| **Ex 7**（p.117–119） | 静脉输注按 `mL` + 浓度收集、按 `mg/kg` 计算（体重 55 kg，V2 中断、V3 未给） | V1: `99×5.5÷55 = 9.9 mg/kg`；V2: `35×4.12÷55 = 2.6 mg/kg` + `EXADJ="Injection site reaction"`；V3 未发生**无 EX 行** | 1:1（`EXLNKID`）+ MANY:1（`EXLNKGRP`）关联 EC 与 VS |
+| **Ex 7**（p.117–119） | 静脉输注按 `mL` + 浓度收集、按 `mg/kg` 计算（体重 55 kg，V2 中断、V3 未给） | V1: `99×5.5÷55 = 9.9 mg/kg`；V2: `35×4.12÷55 = 2.6 mg/kg` + `EXADJ="Injection site reaction"`；V3 未发生**无 EX 行** | 原例的第 2 组关系在 ONE 端沿用 `EXLNKGRP`，新建时对照表后说明。 |
 | **Ex 8**（p.119–120） | 整段起止 + 例外偏差日（漏服 1 天、双倍 1 天） | 拆成 3 条**互不重叠**恒定区间：`100 mg` (`01-13~14`)、`200 mg` (`01-16`)、`100 mg` (`01-17~20`)；`01-15` 缺口 | 拆段去重叠（Define 说明） |
+
+> **原例与新建关系**　第 113、119 页是历史示例。若 EC 侧是一组记录，EX、VS 各有一条对应记录，可用 `ECLNKGRP` 对 `EXLNKID`、`VSLNKID`，同时核对与其他关系共用的标识。 使用 `--LNKID` 和 `--LNKGRP` 时，按[CDISC 第 1.5 节勘误](https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-4)区分单条记录（`ONE`）和记录组（`MANY`）。同步核对两端实际列、键值、`RELREC.IDVAR`、`RELTYPE` 及 Define 元数据。
 
 > [!warning] SDTMIG v3.4 原文印刷勘误（读原文别被迷惑）
 > 1. **p.104 `EXDOSU` CDISC Notes** 仍提到 `EXDOSTOT`，但 EX 规范表已无该变量。

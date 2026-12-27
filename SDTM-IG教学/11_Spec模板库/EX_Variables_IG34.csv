@@ -6,8 +6,8 @@
 5,EX,EXGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,将同一受试者的相关暴露记录绑为一组（如联合给药方案）。仅受试者内有效。
 6,EX,EXREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Assigned,Standard,内部或外部参考编号（如药盒号 kit number、瓶签、药瓶 ID）。
 7,EX,EXSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义引用号（如 CRF 预印行号或操作数据库记录 ID）。
-8,EX,EXLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨域关联键（常用于 EC↔EX 一对一/多对一关联，配合 RELREC 使用）。
-9,EX,EXLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨域分组关联键（如多条 EC/VS 与一条 EX 关联，配合 RELREC 使用）。
+8,EX,EXLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨域关联中的单条 EX 记录标识。多条 EC 对应一条 EX 时，可用 ECLNKGRP 对 EXLNKID。
+9,EX,EXLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,标识相关的一组 EX 记录。第 119 页原例在 ONE 端使用此列。新建关系按第 1.5 节勘误区分单条标识和组标识。
 10,EX,EXTRT,Name of Treatment,Char,200,*,Topic,Req,Derived / CRF,Standard,"方案规定试验治疗名称（不含剂量/剂型！如 ""ASPIRIN"" 而非 ""ASPIRIN 100MG TABLET""）。安慰剂填 ""PLACEBO""（EXDOSE=0）。"
 11,EX,EXCAT,Category of Treatment,Char,60,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,"治疗大类。官方示例：""ACTIVE COMPARATOR""。"
 12,EX,EXSCAT,Subcategory of Treatment,Char,60,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,EXCAT 下的进一步细分。

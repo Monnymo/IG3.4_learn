@@ -6,7 +6,7 @@
 5,EC,ECGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,将同一受试者的相关给药记录绑为一组（如一次访视的多瓶给药）。
 6,EC,ECREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Assigned,Standard,内部或外部参考编号（如药盒号 kit number、瓶签、药瓶 ID）。
 7,EC,ECSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,"申办方自定义引用号（如 CRF 预印行号或注射序号 ""INJ1""）。"
-8,EC,ECLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨域关联键（EC↔EX/VS 一对一或多对一关联，配合 RELREC 使用）。
+8,EC,ECLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨域关联中的单条 EC 记录标识。多条 EC 对应一条 EX 时，按第 1.5 节勘误用 ECLNKGRP 对 EXLNKID。
 9,EC,ECLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / Derived,Standard,跨域分组关联键（如同一访视的 SCHEDULED 与 PERFORMED 多条 EC 对应一条 EX）。
 10,EC,ECTRT,Name of Treatment,Char,200,*,Topic,Req,CRF,Standard,"受试者/给药者所知的治疗名称。盲态下填如 ""BOTTLE A""、""TABLET A"" 或 ""MASKED""；开放标签填真实药名。"
 11,EC,ECMOOD,Mood,Char,20,(BRDGMOOD),Record Qualifier,Perm,Assigned / CRF,Standard,"区分计划与实际：""SCHEDULED"" / ""PERFORMED""。一旦启用 ECMOOD，全表每一行都必须赋值（Assumption 3）；属于 Key 变量之一。"

@@ -241,10 +241,10 @@ updated: 2026-12-20
 | 中国民族细分（第 2 项，如有） | `SUPPDM` | `QNAM = ETHNIC2`、`QLABEL = Collected Ethnicity 2`、`QORIG = Collected` | `ZHUANG` |
 
 > [!important] 申办方元数据声明义务
-> - 上述 `ETHNIC1`、`ETHNIC2` 的具体取值（如 `HAN CHINESE`、`MIAO`、`ZHUANG`）**不在**封闭的 `(ETHNIC)`（`C66790`）代码表内。
+> - `ETHNIC1`、`ETHNIC2` 的细分民族值（如 `HAN CHINESE`、`MIAO`、`ZHUANG`）未列入 2024-09-27 版 `ETHNIC`（C66790）的预置词。该表可扩展，是否适用仍要看实际采集的概念。
 > - 在编写 Spec 与 **Define-XML** 时，必须：
 >   1. 将 `SUPPDM.QVAL`（限定于 `QNAM = ETHNIC1 / ETHNIC2`）配置 **Value-Level Metadata (VLM)**；
->   2. 声明其对应的是**申办方自定义或外部民族码表**（如 GB/T 3304《中国各民族名称的罗马字母拼写法和代码》或项目内部英文对照表），避免直接误挂 `(ETHNIC)`（`C66790`）导致 P21 报错！
+>   2. 依据采集内容和项目定义选择相应的民族码表并说明来源，避免将细分民族直接按 `DM.ETHNIC` 的分类编码。
 >   3. 若项目为**纯中国国内 NMPA 申报**且申办方 SOP 另有约定（如 `ETHNIC` 留空不收集拉美裔、或用 `SUPPDM` 的 `QNAM = NATION` / `ETHNICC` 存中文/英文民族），必须在 **cSDRG** 与 **Spec Methods** 中写明理由并保持全研究一致。
 
 ### 3.2 中国常用民族英文标准拼写参考表

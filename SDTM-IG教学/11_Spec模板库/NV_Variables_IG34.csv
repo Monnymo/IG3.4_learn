@@ -8,7 +8,7 @@
 6,NV,NVGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,Used to tie together a block of related records in a single domain for a subject. 例：IG Ex2 将同侧眼 VEP 各成分与 INTP 总体判读编为一组。
 7,NV,NVREFID,Reference ID,Char,40,,Identifier,Perm,CRF / Vendor,Standard,Internal or external procedure identifier. 例：IG Ex1 PET 检查号 1236/1237/1238。
 8,NV,NVSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Vendor,Standard,"Sponsor-defined reference number (e.g., line number from the Procedure or Test page)."
-9,NV,NVLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link a procedure to the assessment results over the course of the study. 例：IG Ex1 关联 PR.PRLNKID、AG.AGLNKID 及 DU.DULNKID。
+9,NV,NVLNKID,Link ID,Char,40,,Identifier,Perm,Assigned,Standard,标识跨域关联中的单条记录。第 297 页原例多条结果沿用 NVLNKID，新设计按第 1.5 节勘误核对 NVLNKGRP。
 10,NV,NVLNKGRP,Link Group,Char,40,,Identifier,Perm,Assigned,Standard,Identifier used to link related records across domains (usually many-to-one). 注意 Label 为 Link Group。
 11,NV,NVTESTCD,Short Name of Nervous System Test,Char,8,(NVTESTCD),Topic,Req,Assigned / Vendor,Standard,"Short name of the test (<=8 chars, letters/numbers/underscores, cannot start with a number). Examples: SUVR, N75LAT, P100LAT, N145LAT, P100AMP, INTP。"
 12,NV,NVTEST,Name of Nervous System Test,Char,40,(NVTEST),Synonym Qualifier,Req,Assigned / Vendor,Standard,"Verbatim name of the test or examination (<=40 chars). Examples: Standard Uptake Value Ratio, N75 Latency, P100 Latency, N145 Latency."

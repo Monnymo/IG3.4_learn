@@ -116,7 +116,7 @@ updated: 2026-12-20
 | 4 | `FOCID` | Focus of Study-Specific Interest | Char | `(OEFOCUS)` | Identifier | Perm | 不可扩展：`OD` / `OS` / `OU`；眼科研究强烈建议填并同步至关联 `AE`/`PR`（已入官方 Keys） |
 | 5 | `OESEQ` | Sequence Number | **Num** | | Identifier | **Req** | 受试者内唯一正数（原文：May be any valid number） |
 | 6 | `OEGRPID` | Group ID | Char | | Identifier | Perm | 域内编组 |
-| 7 | `OELNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 关联键（如 Ex3 对接 `PR.PRLNKID`） |
+| 7 | `OELNKID` | Link ID | Char | | Identifier | Perm | 跨域单条记录链接标识。第 304 页原例在 MANY 端使用 `OELNKID`。新建一对多关系时，按第 1.5 节勘误评估 `OELNKGRP`。 |
 | 8 | `OELNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一关联键（注意 Label 无 `ID` 后缀） |
 
 ### 3.2 主题与分组类（Topic / Synonym / Variable / Grouping Qualifier，5 个）
@@ -283,7 +283,7 @@ updated: 2026-12-20
 
 ### Example 3：黄斑 OCT 多评估者 + `PR` + `DI` + `RELREC` 联表（p.303–304）
 
-演示研究者检眼镜检查 vs 独立评估者 OCT 读片；**独立读片行的 `OEDTC` 填 OCT 图像采集日（`2012-04-25`），实际读片日（`2012-04-30`）放 `SUPPOE.OEEVLDTC`（`IDVAR="OELNKID"`）**。
+演示研究者检眼镜检查 vs 独立评估者 OCT 读片；**独立读片行的 `OEDTC` 填 OCT 图像采集日（`2012-04-25`），实际读片日（`2012-04-30`）放 `SUPPOE.OEEVLDTC`（原例用 `IDVAR="OELNKID"`）**。
 
 **`oe.xpt`**（`STUDYID="XYZ"`, `DOMAIN="OE"`, `USUBJID="XYZ-100-001"`, `VISITNUM=1`, `VISIT="SCREENING"`, `OEDTC="2012-04-25"`）
 
@@ -328,6 +328,8 @@ updated: 2026-12-20
 |---:|---|---|---|---|---|---|---|
 | 1 | XYZ | PR | | PRLNKID | | ONE | 13 |
 | 2 | XYZ | OE | | OELNKID | | MANY | 13 |
+
+> **原例与新建关系**　上表保留第 304 页的 `OELNKID`。新建一对多关系可用 `PRLNKID` 对 `OELNKGRP`。若同时改变 OE 的关联列，还要复核 `SUPPOE` 挂接的记录范围。 使用 `--LNKID` 和 `--LNKGRP` 时，按[CDISC 第 1.5 节勘误](https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-4)区分单条记录（`ONE`）和记录组（`MANY`）。同步核对两端实际列、键值、`RELREC.IDVAR`、`RELTYPE` 及 Define 元数据。
 
 ### Example 4：滴眼液舒适度 VAS + 眼部 `AE` 带 `FOCID`（p.304–305）
 
@@ -376,14 +378,14 @@ updated: 2026-12-20
 | 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
 | [[DM_人口学]] | `OE.USUBJID ⊆ DM.USUBJID`；`OEDY` 基于 `DM.RFSTDTC`（无 0）；`OELOBXFL` 基于 `DM.RFXSTDTC`。 |
-| [[PR_操作与程序]] | OCT/眼底照相操作放 `PR`，结果放 `OE`；`PR` 填 `FOCID`、`SPDEVID`、`PRLNKID`，与 `OE.OELNKID` 通过 `RELREC`（`ONE`-to-`MANY`）关联；无孤儿 `OELNKID`。 |
+| [[PR_操作与程序]] | 操作放 PR，结果放 OE。按需要记录 `FOCID`、`SPDEVID`。一条操作关联多条结果时可用 `PRLNKID` 对 `OELNKGRP`，逐组检查孤立记录。 |
 | [[DI_器械标识]] | OCT/裂隙灯/眼压计属性在 `DI`，`OE` 不硬加 `SPDEVID`，经 `PR.SPDEVID` 间接关联 `DI`。 |
 | [[AE_不良事件]] | 眼相关 AE 同步填 `FOCID`（`OD`/`OS`/`OU`）与 `AELOC`/`AELAT`，与 `OE` 语义一致；非眼部 AE `FOCID` 留空。 |
 | [[NV_神经系统发现]] | 视觉诱发电位 VEP（`N75LAT`/`P100LAT` 等）归 `NV`（`NVMETHOD="EEG"`），不进 `OE`。 |
 | [[SC_受试者特征]] | 固有不变的虹膜颜色归 `SC`；预期随药物变化的虹膜颜色归 `OE`（两域不同时重复）。 |
 | [[LB_实验室检查]] | 泪液/房水实验室标本检测归 `LB`。 |
 | [[SUPP_补充限定]] | `SUPPOE` 的 `RDOMAIN="OE"`；`IDVAR` 可为 `OESEQ`/`OELNKID`/`OECAT`，对应 `IDVARVAL` 必匹配主表；`OECLSIG` 放主表不放 `SUPPOE`。 |
-| [[RELREC_记录关系]] | `PR.PRLNKID (ONE) ↔ OE.OELNKID (MANY)` 时确认 `RELID` 与列名拼写正确（`IDVARVAL`）。 |
+| [[RELREC_记录关系]] | 按勘误设计 `PRLNKID`（ONE）与 `OELNKGRP`（MANY）时，两行共用 `RELID`。`IDVAR` 填各自的实际列名，数据集级关系的 `USUBJID` 和 `IDVARVAL` 留空。 |
 
 ---
 

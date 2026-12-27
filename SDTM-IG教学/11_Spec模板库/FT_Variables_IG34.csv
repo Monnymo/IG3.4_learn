@@ -17,14 +17,14 @@
 16,FT,FTSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,标准格式下的数值型结果，从 FTSTRESC 转为数值；定性条目留空。
 17,FT,FTSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,FTSTRESC 与 FTSTRESN 使用的标准单位。
 18,FT,FTSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Assigned,Standard,"表示测试未做或尝试了但未产生结果；仅允许为空或 ""NOT DONE""（与结果互斥）。"
-19,FT,FTREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Assigned,Standard,"未做/未产生结果原因，与 FTSTAT = ""NOT DONE"" 配套。v3.4 Section 4.5.1.2 例外：QRS 逻辑跳题亦须填本列。"
+19,FT,FTREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF / Assigned,Standard,对 FTSTAT=NOT DONE 的记录，填写明确收集的原因。QRS 有依据的逻辑跳题可按跳转规则说明。普通缺失不推断原因。
 20,FT,FTXFN,External File Path,Char,200,,Record Qualifier,Perm,Assigned / eDT,Standard,外部文件路径。QRS 通用 Assumption 10 列出 --XFN 一般不使用，启用前核对 supplement。
 21,FT,FTNAM,Vendor Name,Char,100,,Record Qualifier,Perm,Assigned / eDT,Standard,提供测试结果的供应商或实验室名称/标识。
 22,FT,FTMETHOD,Method of Test or Examination,Char,60,(QRSMTHOD),Record Qualifier,Perm,CRF / eDT,Standard,测试或检查方法，绑定可扩展代码表 (QRSMTHOD)（C158113）。注意 v3.4 已移除 FTEVAL，禁用 --EVAL/--EVALID。
 23,FT,FTLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"操作性派生标志：RFXSTDTC 之前最后一条非缺失记录填 ""Y""，否则为空。"
 24,FT,FTBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"申办方定义基线标志（""Y"" 或空）；仅为向后兼容保留，权威基线在 ADaM。"
 25,FT,FTDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标志（""Y"" 或空），用于申办方操作性派生的记录（如均值/派生小计总分）；供应商/研究者直报不标。"
-26,FT,FTREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,CRF / Derived,Standard,同一测试在给定时间窗内的重复次数编号；第 1 次填 1，第 2 次填 2，依此类推。
+26,FT,FTREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,CRF / Derived,Standard,同一测试在给定访视或时点内的重复编号。第 322 页假设 5 指明第一次填 1，第二次填 2，依此类推。按实际尝试核对编号，另查键唯一性。
 27,FT,VISITNUM,Visit Number,Num,8,,Timing,Exp,Protocol / Assigned,Standard,临床访视编号（数值版），用于排序。
 28,FT,VISIT,Visit Name,Char,40,,Timing,Perm,Protocol / Assigned,Standard,方案定义的临床访视名称。
 29,FT,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。

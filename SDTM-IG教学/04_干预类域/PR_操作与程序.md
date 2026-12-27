@@ -127,7 +127,7 @@ IG 给出的五大典型程序类别（Assumption 1a–e）：
 | 4 | `PRSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | **v3.4 Notes 更新**：确保域内受试者记录唯一，可为任意有效数字。 |
 | 5 | `PRGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 PR 域内相关记录绑成一组。 |
 | 6 | `PRSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 预印行号）。 |
-| 7 | `PRLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联键（如 `PR↔EG`/`MI`/`AG`）。 |
+| 7 | `PRLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域单条记录链接标识。例如一次 PR 操作关联多条 EG 结果时，按第 1.5 节勘误用 `PRLNKID` 对 `EGLNKGRP`。 |
 | 8 | `PRLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联组键（多对一）。 |
 | 9 | `PRTRT` | Reported Name of Procedure | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的操作名称；**长文本可保留混合大小写**（IG §4.2.4）。 |
 | 10 | `PRDECOD` | Standardized Procedure Name | Char | **`(PROCEDUR)`** | **Synonym Qualifier** | Perm | Assigned / Derived | **v3.4 新增绑定 `(PROCEDUR)`**！若不使用 `PROCEDUR` 而用外部词典，须在 Define-XML `ExternalCodeList` 声明词典名与版本；无对应值留空。 |
@@ -252,7 +252,7 @@ v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in exam
 
 ### Example 2：24 小时动态心电图 `PR + EG + RELREC` 三表联表〔IG p.128〕
 
-背景：Holter 监测**操作本身**放 `PR`；测出的最小/最大/平均心率放 `EG`；两者通过 `--LNKID` 在 `RELREC` 建立**数据集级一对多关系**（`USUBJID` 与 `IDVARVAL` 留空！）。
+背景：Holter 监测**操作本身**放 `PR`；测出的最小/最大/平均心率放 `EG`；第 128 页原例中两者通过 `--LNKID` 在 `RELREC` 建立**数据集级一对多关系**（`USUBJID` 与 `IDVARVAL` 留空！）。
 
 **`pr.xpt`**
 
@@ -274,6 +274,8 @@ v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in exam
 |---:|---|---|---|---|---|---|---|
 | 1 | ABC123 | PR | | PRLNKID | | ONE | 1 |
 | 2 | ABC123 | EG | | EGLNKID | | MANY | 1 |
+
+> **原例与新建关系**　上表保留原例的 `EGLNKID`。若一次操作对应多条 EG，新建关系可用 `PRLNKID`（ONE）与 `EGLNKGRP`（MANY）。 使用 `--LNKID` 和 `--LNKGRP` 时，按[CDISC 第 1.5 节勘误](https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-4)区分单条记录（`ONE`）和记录组（`MANY`）。同步核对两端实际列、键值、`RELREC.IDVAR`、`RELTYPE` 及 Define 元数据。
 
 ### Example 3：研究期放疗（剂量、单位、部位与偏侧性）〔IG p.128〕
 
@@ -306,7 +308,7 @@ v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in exam
 |---|---|
 | [[DM_人口学]] | `PR.USUBJID ⊆ DM.USUBJID`；`PRSTDY`/`PRENDY` 与 `DM.RFSTDTC` 对齐（无第 0 天）。 |
 | [[AG_操作剂]] | 检查中施用的制剂（造影剂/麻醉剂/支扩剂）在 **AG**，操作本身在 **PR**；核查双方 `--LNKID`/`RELREC` 及时间戳吻合。 |
-| [[EG_心电图检查]] / [[MI_显微镜发现]] / Findings | 操作结果在 Findings；若用 `RELREC` 关联（如 Example 2 `PRLNKID`↔`EGLNKID`），核查键值一一匹配且无孤儿关联。 |
+| [[EG_心电图检查]] / [[MI_显微镜发现]] / Findings | 按实际基数核查操作与结果。一条 PR 关联多条 EG 时可用 `PRLNKID` 对 `EGLNKGRP`。每组结果应能找到对应操作，并核查是否存在孤立记录。 |
 | [[AE_不良事件]] | 因 AE 实施的治疗性手术/操作，核查 `PR` 与 `AE` 起止时间合理性（必要时用 `RELREC` 关联）。 |
 | [[MH_病史]] | 核查入组前既往手术是否同时重复录入 `MH` 和 `PR`（须全研究口径统一）。 |
 | [[HO_医疗接触]] | 手术引起的住院/接触事件进 `HO`，避免把“住院”写成 `PR`。 |
@@ -390,8 +392,8 @@ v3.4 Appendix E 6.1.5 特别强调：*“More explanations were provided in exam
 > [!question]- 题 6：为什么在 IG v3.4 的 `PR` Example 1 和 Example 3 中，`PRTRT` 是混合大小写（如 `Wisdom Teeth Extraction`、`External beam radiation therapy`）？
 > 申办方将 CRF 的原始逐字操作文本视作**长文本（long text）**，依据 **Section 4.2.4**（Text Case in Submitted Data）保留了混合大小写。实际项目中应保持全表策略一致并在 cSDRG 说明。
 
-> [!question]- 题 7：当 `PR` 与 `EG`（Holter 监测）通过 `--LNKID` 建立**数据集级一对多关系**时，`relrec.xpt` 的 `USUBJID` 和 `IDVARVAL` 应该怎么填？
-> 均**留空**（见 Example 2）：`PR` 行填 `IDVAR="PRLNKID"`、`RELTYPE="ONE"`；`EG` 行填 `IDVAR="EGLNKID"`、`RELTYPE="MANY"`；两行共享相同 `RELID`。
+> [!question]- 题 7：一次 Holter 监测操作对应多条 EG 结果。建立数据集级关系时，`USUBJID`、`IDVARVAL` 和两端的 `IDVAR` 应如何填？
+> `USUBJID`、`IDVARVAL` 均留空，两行共用 `RELID`。按第 1.5 节勘误，PR 行用 `PRLNKID` 和 `ONE`，EG 行用 `EGLNKGRP` 和 `MANY`。第 128 页原例 EG 行仍写 `EGLNKID`。
 
 ---
 

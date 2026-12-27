@@ -400,7 +400,7 @@ updated: 2026-12-20
 | Example 1（脑组织采集/速冻/储存/解冻/运输 `BE+SUPPBE+BS+RELREC`） | 145–146 |
 | Example 2（血浆 cfRNA `BE+SUPPBE+BS+RELSPEC+RELREC`） | 146–148 |
 | `RELSPEC`（Section 8.8） / `BS`（Section 6.3.5.2） | 见 [[RELSPEC_相关样本_v3.4]] / [[BS_生物样本发现]] |
-| `Section 3.2.1`（BE Keys 表格，含 `BESDTC` 笔误） | 见 `ig34_sec1_4_appD.txt` |
+| `Section 3.2.1`（BE Keys 表格，含 `BESDTC` 笔误） | [IG 第 18 页](../../SDTMIG_v3.4.pdf#page=18) |
 | Appendix E（新增域清单与 6.2.2 修订历史） | 453, 455 |
 
 ### 12.2 进阶自测题（7 题，点击展开答案）

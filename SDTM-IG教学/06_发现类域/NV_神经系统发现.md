@@ -110,7 +110,7 @@ updated: 2026-12-20
 | 6 | `NVGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如 Ex2 同侧眼 VEP 各成分 + `INTP`） |
 | 7 | `NVREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部检查流水号（如 Ex1 PET 扫描号） |
 | 8 | `NVSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号） |
-| 9 | `NVLNKID` | Link ID | Char | | Identifier | Perm | 跨域链接键（Ex1 关联 `PRLNKID`/`AGLNKID`/`DULNKID`） |
+| 9 | `NVLNKID` | Link ID | Char | | Identifier | Perm | 标识跨域关联中的单条记录。第 297 页原例多条结果沿用 `NVLNKID`，新设计按第 1.5 节勘误核对 `NVLNKGRP`。 |
 | 10 | `NVLNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一链接组（Label 无 `ID` 后缀） |
 
 ### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，4 个）
@@ -199,7 +199,7 @@ updated: 2026-12-20
 
 ### Example 1：脑部 PET / PET-CT 的 SUVR（`NV` + `SUPPNV` + `RELREC` 三表联动）
 
-受试者分别接受 3 次 PET/PET-CT 扫描（`STUDYID="ABC123"`, `DOMAIN="NV"`, `VISITNUM=1`, `NVDTC="2012-05-22"`），`NVLNKID` 关联 `PR.PRLNKID`（扫描操作）与 `AG.AGLNKID`（放射性示踪剂）。
+受试者分别接受 3 次 PET/PET-CT 扫描（`STUDYID="ABC123"`, `DOMAIN="NV"`, `VISITNUM=1`, `NVDTC="2012-05-22"`），第 297 页原例用 `NVLNKID` 关联 `PR.PRLNKID`（扫描操作）与 `AG.AGLNKID`（放射性示踪剂）。
 
 **`nv.xpt`**（6 行全量）：
 
@@ -240,6 +240,8 @@ updated: 2026-12-20
 | 7 | ABC123 | NV | | NVLNKID | | MANY | 9 | 多条 `NV` 结果 ↔ 多条 `DU` 设备设置 |
 | 8 | ABC123 | DU | | DULNKID | | MANY | 9 | （同上） |
 
+> **原例与新建关系**　第 297 页历史表在 MANY 端仍用 `NVLNKID` 等。新建第 7、8 组关系时，单次扫描或注射可分别用 `PRLNKID`、`AGLNKID`，多条 NV 结果用 `NVLNKGRP`。第 9 组涉及两侧记录组，须另核实实际分组及设备端字段。 使用 `--LNKID` 和 `--LNKGRP` 时，按[CDISC 第 1.5 节勘误](https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-4)区分单条记录（`ONE`）和记录组（`MANY`）。同步核对两端实际列、键值、`RELREC.IDVAR`、`RELTYPE` 及 Define 元数据。
+
 ### Example 2：视觉诱发电位 VEP（10 行全量，含参考范围与总体判读，PDF p.297–298）
 
 视神经炎受试者 `MS01-01`（`STUDYID="MS123"`, `DOMAIN="NV"`, `SPDEVID="123"`, `NVCAT="VISUAL EVOKED POTENTIAL"`, `NVLOC="EYE"`, `NVMETHOD="EEG"`, `VISITNUM=1`, `NVDTC="2013-02-08"`）。判定标准为超出健康对照均值 ±3SD（存入借用列 `NVORNRLO`/`NVORNRHI`/`NVNRIND`）。
@@ -269,7 +271,7 @@ updated: 2026-12-20
 
 - **Datasets 表**：确认 Structure（多含 `per location`）与官方 Keys（`STUDYID, USUBJID, VISITNUM, NVTPTNUM, NVLOC, NVTESTCD`），有左右侧/前后方位或多次扫描时在 Define 中补充 `NVLAT`/`NVDIR`/`NVREFID` 作为 Natural Key；
 - **Variables 表**：复制 [NV_Variables_IG34.csv](../11_Spec模板库/NV_Variables_IG34.csv)，按需保留 `SPDEVID` 及 VEP 类参考范围 3 列（`NVORNRLO`/`NVORNRHI`/`NVNRIND`），核对 **`NVLOBXFL=Perm`**、**`NVDY=Perm`**、无 `NVPOS`；
-- **RELREC 设计**：若同时提交 `PR`（扫描操作）与 `AG`（示踪剂），务必核查 `NVLNKID` 在 `PR`/`AG` 中的存在性与一对多基数。
+- **RELREC 设计**　核对扫描、示踪剂注射和检查结果的实际关联粒度，逐组验证键值与两端记录数。不要只替换 `RELREC` 中的列名。
 
 > IG 原例的 `INTP` / `Interpretation` 在本次验证的 SDTM CT 2026-03-27 中未列入 NVTESTCD / NVTEST。使用该历史示例会触发 CT2002，项目中应核对适用版本及可扩展性，并记录采用该配对的理由。
 
@@ -280,8 +282,8 @@ updated: 2026-12-20
 | 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
 | [[DM_人口学]] | `NV.USUBJID ⊆ DM.USUBJID`；`NVDY` 基于 `DM.RFSTDTC`；`NVLOBXFL` 基于 `DM.RFXSTDTC`。 |
-| [[PR_操作与程序]] | EEG/EMG/PET/MRI 扫描操作在 `PR`，结果在 `NV`；通过 `NVLNKID = PRLNKID`（`RELREC` ONE:MANY）关联且日期一致。 |
-| [[AG_操作剂]] | PET 示踪剂注射在 `AG`，通过 `NVLNKID = AGLNKID` 关联以确定 `SUVR` 对应示踪剂/靶点。 |
+| [[PR_操作与程序]] | 扫描操作在 PR，结果在 NV。一条操作对应多条结果时可用 `PRLNKID` 对 `NVLNKGRP`，并核实采集日期。 |
+| [[AG_操作剂]] | PET 示踪剂注射在 AG。一条注射记录关联多条 NV 结果时可用 `AGLNKID` 对 `NVLNKGRP`，核对示踪剂和靶点。 |
 | [[DI_器械标识]] / `DO` / `DU` | 扫描仪/VEP 刺激器属性放器械域，`NV` 用 `SPDEVID` 指向 `DI`，必要时 `RELREC` 关联 `DU`。 |
 | [[EG_心电图检查]] | 严禁把 EEG 放 `EG` 或把 ECG 放 `NV`。 |
 | [[OE_眼科检查]] | 眼球解剖结构与视力放 `OE`；视神经电生理（VEP）放 `NV`。 |
@@ -348,7 +350,7 @@ updated: 2026-12-20
 > EEG → **`NV`**；ECG → **[[EG_心电图检查]]**；MMSE/MoCA → **[[QS_问卷]]**；脑脊液生化 → **[[LB_实验室检查]]**。
 
 > [!question]- 题 4：IG 3.4 `NV` Example 1 中，`SUVR` 的参考脑区（如 `CEREBELLUM`、`PONS`）和 PET 示踪剂给药信息分别放在哪里？
-> 参考脑区放 **`SUPPNV`**（`QNAM = "REFREG"`, `QLABEL = "Reference Region"`）；放射性示踪剂给药放 **[[AG_操作剂]]**；通过 `RELREC` 用 `NVLNKID` ↔ `PRLNKID` ↔ `AGLNKID` 关联。
+> 参考脑区放 **`SUPPNV`**（`QNAM = "REFREG"`, `QLABEL = "Reference Region"`）；放射性示踪剂给药放 **[[AG_操作剂]]**；第 297 页原例通过 `RELREC` 用 `NVLNKID` ↔ `PRLNKID` ↔ `AGLNKID` 关联。新建一对多关系时见第 1.5 节勘误，NV 组侧用 `NVLNKGRP`。
 
 > [!question]- 题 5：IG 3.4 `NV` Example 1（PDF p.296）`nv.xpt` 的第 2 行藏着一个印刷瑕疵，生产中应该怎么避免？
 > 第 2 行 `AD01-101` 的 `CINGULATE CORTEX POSTERIOR` 记录中，`NVORRES = 1.17`、`NVSTRESC = 1.17`，原文 **`NVSTRESN` 漏印为空**。实际生产必须填写 `NVSTRESN = 1.17`，并用自动化 QC 检查“数值型 `NVSTRESC` 必须同步有 `NVSTRESN`”。

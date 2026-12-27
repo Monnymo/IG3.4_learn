@@ -14,7 +14,7 @@ C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,STYPE,Study Type,�
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TPHASE,Trial Phase Classification,试验期别分类,FDA Required；绑定 C66737；勿写 PHASE,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TTYPE,Trial Type,试验类型,绑定 C66739（如 EFFICACY/SAFETY），可多条,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TINDTP,Trial Intent Type,试验意图类型,绑定 C66736（如 TREATMENT/PREVENTION）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INTMODEL,Intervention Model,干预模型,绑定 C99076（如 PARALLEL/CROSSOVER）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INTMODEL,Intervention Model,干预模型,绑定 INTMODEL（C99076）。平行设计 PARALLEL 对应 C82639，交叉设计 CROSS-OVER 对应 C82637。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,RANDOM,Trial is Randomized,是否随机,绑定 NY (C66742)：Y/N,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TBLIND,Trial Blinding Schema,试验盲态方案,FDA Required；绑定 C66735；勿写 BLIND,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TCNTRL,Control Type,对照类型,绑定 C66785（如 PLACEBO/ACTIVE/NONE）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量

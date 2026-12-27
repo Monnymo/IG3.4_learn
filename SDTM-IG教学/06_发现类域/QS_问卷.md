@@ -53,7 +53,7 @@ updated: 2026-12-20
 
 | 量表 | 典型结构 | 建模注意点 |
 |---|---|---|
-| `EQ-5D-5L` | 5 个维度题 + 1 个 EQ VAS | 维度题 `QSORRES` 存文字（decode），`QSSTRESC`/`QSSTRESN` 存 1～5；VAS 存 0～100；效用指数若后台派生标 `QSDRVFL = "Y"` |
+| `EQ-5D-5L` | 5 个维度题 + 1 个 EQ VAS | 维度题保留原始回答，按适用手册映射为 1～5 分。VAS 为 0～100。由标准回答变换得到的分析用效用指数按第 327 页假设 4 在 ADaM 中处理。 |
 | `SF-36` | 36 条目 → 8 维度分 → 2 总结分 | **三层结构**靠 `QSTESTCD` 与 `QSSCAT` 区分；操作性派生维度/总结分标 `QSDRVFL = "Y"` |
 | `HAMD-17` / `HAMD-21` | 17/21 条目（部分 0～4，部分 0～2） | 严格按手册转换标准分；版本差异尽量通过 `QSCAT` 区分（或 `QSGRPID`/Define Comments） |
 | `SWLS`（官方 Ex1） | 5 条 1～7 级李克特量表 | `QSORRES` 存 `Slightly agree` 等文字，`QSSTRESC`/`QSSTRESN` 存 `5` 等分值 |
@@ -131,7 +131,7 @@ QRS 数据集在实务和审评中**常规按单个工具（单个 `QSCAT`）拆
 | 14 | `QSSTRESN` | Numeric Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | `QSSTRESC` 的数值版本，存放全部数值型结果或分数。 |
 | 15 | `QSSTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `QSSTRESC`/`QSSTRESN` 的标准单位。 |
 | 16 | `QSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Assigned | 标记题目未做/未答（`NOT DONE`）；只要 `QSORRES` 有值就必须为空。 |
-| 17 | `QSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF / Assigned | 题目未答原因（如 `SUBJECT REFUSED`），与 `QSSTAT = "NOT DONE"` 配套；**QRS 逻辑跳题亦须填本列**（4.5.1.2 例外）。 |
+| 17 | `QSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF / Assigned | 对 `QSSTAT=NOT DONE` 的记录，填写明确收集的原因。QRS 有依据的逻辑跳题可按跳转规则说明。普通缺失不推断原因。 |
 | 18 | **`QSMETHOD`** | **Method of Test or Examination** | **Char** | **`(QRSMTHOD)`** | **Record Qualifier** | **Perm** | **CRF / eDT** | **⭐ v3.4 新增！** 测试或检查方法，绑定可扩展 **`(QRSMTHOD)`（`C158113`）**；官方 `qspi.xpt` 示例为 `VISUAL ANALOG SCALE (100 MM)`。 |
 | 19 | `QSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | 操作性派生标志：`RFXSTDTC` 之前最后一条非缺失记录标 `"Y"`，否则为空。 |
 | 20 | `QSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 申办方定义基线标志（`"Y"` 或空）；仅为向后兼容保留，权威基线在 ADaM。 |
@@ -203,8 +203,8 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 
 ### 5.2 v3.4 新增：Section 4.5.1.2 两条 QRS 监管例外（PDF p.52，Appendix E p.454）
 
-1. **保留 CRF 全部条目**：监管机构可能要求 `QS` 保留 **CRF 上的全部题目记录**（即使未显式问 Done/Not Done）；未答项填 `QSSTAT = "NOT DONE"`。
-2. **逻辑跳题须填 `QSREASND`**：对于因问卷跳转规则而未作答的条目（**QRS logically skipped items**），必须保留记录并在 `QSREASND` 填入跳题原因（如 `LOGICALLY SKIPPED` 或具体跳题说明）。
+1. **先判断是否建记录**　明确采集为未做的项目应有相应记录。对未明确采集完成状态的空白项，先核对是否适用 QRS 全条目要求。适用时保留全部条目，对未做项填 `QSSTAT=NOT DONE`。不能单凭空白判定为未做。
+2. **再判断未做原因**　普通未做记录只填明确收集的原因。对按问卷规则确认的逻辑跳题，建记录时可根据跳转依据在 `QSREASND` 中说明，如 `LOGICALLY SKIPPED`。仅观察到空白时不能推定为逻辑跳题。
 
 ### 5.3 官方 Example 1：生活满意度量表 `SWLS`〔IG p.328–329〕
 
@@ -237,25 +237,29 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 | **`CodeLists`** | 绑定 `(QSCAT)`、`(QRSMTHOD)` `C158113`、`(UNIT)`、`(ND)`、`(NY)`、`(EPOCH)` 及各量表专属 `QSTESTCD`/`QSTEST` codelist（锁定 CT 版本）。 |
 | **`ValueLevel`** | **重点**：① 为每个 `QSCAT` Comments 写明**版本号与评分规则**；② 同一变量同时含采集项与派生总分时，必须按 `QSTESTCD` 逐项拆开声明 **`Origin`**！ |
 
-**Section 4.1.8.2 混合 `Origin`（VLM）Spec 写法示范**：
+**值级元数据示例**　以下为条件示意。五级量表按 `EQ5D02TC`、`EQ5D02TN` 选题码和长名。`DEMO` 是单独的自编练习，用于演示来源不同的记录，见第 4.1.8.2 节。
 
 | Dataset | Variable | WhereClause（VLM 条件） | `Origin` | `QSDRVFL` | 备注 |
 |---|---|---|---|---|---|
-| `QS` | `QSORRES` | `QSTESTCD IN ('EQ5D0101'..'EQ5D0106')` | `Collected`（CRF/eDT） | 空 | 单题原始回答文字/VAS 数值 |
-| `QS` | `QSSTRESC` / `QSSTRESN` | `QSTESTCD IN ('EQ5D0101'..'EQ5D0105')` | `Derived` | 空 | 由原始文字按评分手册映射为 1～5 分 |
-| `QS` | `QSSTRESC` / `QSSTRESN` | `QSTESTCD = 'EQ5D01IX'`（后台派生总分/指数） | `Derived` | **`Y`** | 申办方操作性派生，`QSORRES` 可空 |
+| `QS` | `QSORRES` | `QSCAT='EQ-5D-5L'` 且 `QSTESTCD` 为 `EQ5D0201` 至 `EQ5D0206` | `Collected`（CRF/eDT） | 空 | 单题原始回答文字/VAS 数值 |
+| `QS` | `QSSTRESC` / `QSSTRESN` | `QSCAT='EQ-5D-5L'` 且 `QSTESTCD` 为 `EQ5D0201` 至 `EQ5D0205` | `Derived` | 空 | 由原始文字按评分手册映射为 1～5 分 |
+| `QS` | `QSSTRESC` / `QSSTRESN` | `QSCAT='DEMO'` 且 `QSTESTCD='DEMO01T'` | `Derived` | `Y` | 自编量表的操作性小计，按预定规则直接相加，见下表 |
 
-### 6.2 实战扩展案例（`EQ-5D-5L` + 派生总分 + `NOT DONE` / 逻辑跳题）
+### 6.2 五级量表节选与独立的自编问卷示例
+
+第 1–3 行仅展示 `EQ-5D-5L` 的两个维度和 VAS，未展示其他三个维度，不能据此求出效用指数。第 4–7 行属于另一份自编问卷。假设其手册规定两道必答题按原分数直接相加，另有一道条件追问题。项目要求保留全部条目，追问条件未满足。
 
 | USUBJID | QSSEQ | QSTESTCD | QSTEST | QSCAT | QSSCAT | QSORRES | QSSTRESC | QSSTRESN | QSMETHOD | QSEVINTX | QSDRVFL | QSSTAT | QSREASND | VISITNUM | QSDTC | QSDY |
 |---|---:|---|---|---|---|---|---|---:|---|---|---|---|---|---:|---|---:|
-| ABC-001-001 | 1 | EQ5D0101 | EQ5D01-Mobility | EQ-5D-5L | MOBILITY | No problems | 1 | 1 | | | | | | 2 | 2024-03-05 | 5 |
-| ABC-001-001 | 2 | EQ5D0102 | EQ5D01-Self-care | EQ-5D-5L | SELF-CARE | Slight problems | 2 | 2 | | | | | | 2 | 2024-03-05 | 5 |
-| ABC-001-001 | 3 | EQ5D0106 | EQ5D01-EQ VAS | EQ-5D-5L | GLOBAL HEALTH | 75 | 75 | 75 | VISUAL ANALOG SCALE (100 MM) | | | | | 2 | 2024-03-05 | 5 |
-| ABC-001-001 | 4 | EQ5D01IX | EQ5D01-Index Score | EQ-5D-5L | SUMMARY | | 0.85 | 0.85 | | | **Y** | | | 2 | 2024-03-05 | 5 |
-| ABC-001-001 | 5 | DEMO0102 | DEMO01-Follow-up Item | DEMO | DETAIL | | | | | PAST 7 DAYS | | **NOT DONE** | **LOGICALLY SKIPPED** | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 1 | EQ5D0201 | EQ5D02-Mobility | EQ-5D-5L | MOBILITY | No problems | 1 | 1 | | | | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 2 | EQ5D0202 | EQ5D02-Self-Care | EQ-5D-5L | SELF-CARE | Slight problems | 2 | 2 | | | | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 3 | EQ5D0206 | EQ5D02-EQ VAS Score | EQ-5D-5L | GLOBAL HEALTH | 75 | 75 | 75 | VISUAL ANALOG SCALE (100 MM) | | | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 4 | DEMO0101 | DEMO01-Item A | DEMO | CORE | 2 | 2 | 2 | | | | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 5 | DEMO0102 | DEMO01-Item B | DEMO | CORE | 1 | 1 | 1 | | | | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 6 | DEMO01T | DEMO01-Core Subtotal | DEMO | SUMMARY | | 3 | 3 | | | Y | | | 2 | 2024-03-05 | 5 |
+| ABC-001-001 | 7 | DEMO0103 | DEMO01-Follow-up Item | DEMO | DETAIL | | | | | PAST 7 DAYS | | **NOT DONE** | **LOGICALLY SKIPPED** | 2 | 2024-03-05 | 5 |
 
-> *注：示例行 3 展示 `(QRSMTHOD)` 官方 Submission Value 形式，行 4 展示后台派生总分（`QSDRVFL='Y'`、`QSORRES` 空，VLM `Origin=Derived`），行 5 展示逻辑跳题（`QSSTAT='NOT DONE'` + `QSREASND='LOGICALLY SKIPPED'`）与 `QSEVINTX`（无法/未用 ISO duration 时的文字回顾窗）。*
+> 第 3 行演示 `QRSMTHOD` 的 VAS 表达。第 6 行由申办方按手册计算 `2 + 1 = 3`，`QSDRVFL=Y`，`QSORRES` 留空。若小计由供应商直接回传，按采集结果处理。第 7 行按问卷逻辑跳过，文字回顾期记录在 `QSEVINTX`。自编条目的代码和名称仅供本例使用。
 
 ---
 
@@ -279,13 +283,13 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 2. **拆域时改坏 `DOMAIN` 或 `RDOMAIN`**：把 `qscg.xpt` 的 `DOMAIN` 写成 `QSCG`，或把 `suppqscg.xpt` 的 `RDOMAIN` 写成 `QSCG`（均必须保持 **`QS`**）。
 3. **`QSORRES` 直接存数字分值丢掉原始文字**：如李克特量表直接放 `5` 而不放 `Slightly agree`，无法核对转录与反向计分。
 4. **混合 `Origin` 未在 Define-XML 做 VLM 拆分**：单题为 `Collected`、总分为 `Derived`（`QSDRVFL = "Y"`），整列笼统填 `Collected` 会引发溯源质疑。
-5. **把未答/逻辑跳题填成 `0` 分或直接删行**：`0` 是最低有效分而非缺失；违反 Section 4.5.1.2 两条 QRS 监管例外。
-6. **`QSSTAT = "NOT DONE"` 却同时有结果，或 QRS 逻辑跳题漏填 `QSREASND`**（注：一般确认未做但未收集原因时通常留空 `QSREASND`，不可自造原因）。
+5. **将未答项统一填成 0 或删除**　零分须有计分依据。先核对完成状态及全条目要求，保留应提交的记录。
+6. **未做记录仍有结果或原因无依据**　`QSSTAT=NOT DONE` 时结果留空。区分明确收集的原因、逻辑跳题与原因未知。
 7. **把 `QSCAT` 留空或写法不统一**：Req 变量空值触发 Error；混用 `EQ5D`/`EQ-5D-5L`。
 8. **`QSTESTCD` 超 8 字符/不在专属 codelist；`QSTEST` 超 40 字符未截短**。
 9. **`QSMETHOD` 使用非 `(QRSMTHOD)` 受控词或误填评分方法**。
 10. **忽略反向计分题或量表版本/语言差异**：应在 cSDRG 记录所用 CT 版本、量表版本、施测语言与评分手册依据。
-11. **cSDRG 必写要点**：拆域清单（如 `QSCG`/`QSPI`/`QSSW` 均属于 `DOMAIN=QS`）、各量表 `QSCAT`/版本/语言/计分规则、单题 vs 派生总分的 `QSDRVFL` 与 VLM `Origin` 说明、CRF 全条目保留与逻辑跳题 `QSREASND` 策略、`QSMETHOD` 与 `QSEVINTX` 启用情况、以及 `QSEVAL` 已移除的说明。
+11. **cSDRG 必写要点**：拆域清单（如 `QSCG`/`QSPI`/`QSSW` 均属于 `DOMAIN=QS`）、各量表 `QSCAT`/版本/语言/计分规则、单题 vs 派生总分的 `QSDRVFL` 与 VLM `Origin` 说明、是否适用 CRF 全条目要求及逻辑跳题 `QSREASND` 策略、`QSMETHOD` 与 `QSEVINTX` 启用情况、以及 `QSEVAL` 已移除的说明。
 
 ---
 
@@ -300,7 +304,7 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 | **`QSLOBXFL` Core** | Perm | **Exp** | Define-XML Core 必改 `Exp` 并确保派生逻辑 |
 | **4.1.7.1 拆域示例** | 旧版示例 | 更新为 **`QSCG`/`QSPI`/`QSSW`** 与 **`SUPPQSCG`/`SUPPQSPI`/`SUPPQSSW`** | 按单 `QSCAT` 拆域，保持 `DOMAIN`/`RDOMAIN = "QS"` |
 | **4.1.8.2 混合 `Origin`** | 笼统描述 | 明确以 **QS** 举例：单题采集 + 总分派生须用 **VLM** 声明 `Origin` | Define-XML `ValueLevel` 分项标注 |
-| **4.5.1.2 监管例外** | 无 | **新增**：保留 CRF 全部条目；**逻辑跳题填 `QSREASND`** | ETL 保留跳过行并填 `QSREASND` |
+| **4.5.1.2 监管例外** | 无 | 监管机构可能要求保留全部条目。QRS 逻辑跳题是填写未做原因的例外。 | 确认适用要求。对于保留的跳题记录，按跳转依据填写 `QSREASND`。 |
 | **域级版本号 / ISO 格式** | 有 / `ISO 8601` | **取消域级版本** / 细化为 `datetime or interval`、`duration` | 更新 Define-XML 头与格式声明 |
 | **原文笔误提示** | — | `EPOCH` CDISC Notes 误印为 `physical exam finding` | Spec 中按 QS 实际含义表述 |
 
@@ -340,7 +344,7 @@ IG 明确指出：*There are no additional QS-specific assumptions; all are incl
 > **`QSORRES = "Slightly agree"`**（保留原始 decode 文字）、**`QSSTRESC = "5"`**、**`QSSTRESN = 5`**。切忌把 `5` 直接写进 `QSORRES` 丢掉原始回答文本。
 
 > [!question]- 题 6：第 3 题因为第 2 题选了“否”而按 CRF 跳转规则跳过（未显示给受试者），按 v3.4 Section 4.5.1.2 应该怎么处理？
-> 监管机构可能要求 QRS 保留 CRF 全部条目，且 **QRS 逻辑跳题须填 `QSREASND`**：因此保留第 3 题记录，`QSORRES`/`QSSTRESC`/`QSSTRESN` 留空，**`QSSTAT = "NOT DONE"`**，**`QSREASND = "LOGICALLY SKIPPED"`**（或项目约定的跳题说明）。
+> 先核对该研究的全条目要求。若须保留第 3 题，填 `QSSTAT=NOT DONE`，结果列留空。题目确因第 2 题答案跳过，可按规则填 `QSREASND=LOGICALLY SKIPPED`。第 52 页没有要求所有研究一律提交每个空白条目。
 
 > [!question]- 题 7：总分出现在 CRF 上由研究者手填，还是由中心供应商（vendor）直接回传，需要把 `QSDRVFL` 标成 `"Y"` 吗？
 > **不需要。** 按 QRS Shared Assumption 4b-i，CRF 上研究者手填的总分或来自中心供应商/vendor 的总分均视作采集数据（放 `QSORRES`），**`QSDRVFL` 必须留空**；只有**申办方操作性后台派生**的小计/总分才标 **`QSDRVFL = "Y"`**。

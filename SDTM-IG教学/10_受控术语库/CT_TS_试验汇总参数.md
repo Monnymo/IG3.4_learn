@@ -112,7 +112,7 @@ updated: 2026-12-20
 | **`TPHASE`** | Trial Phase Classification | `PHASE III TRIAL` | `C15602` / `CDISC CT` | **FDA Required** | 绑定 `(TPHASE)` (`C66737`)；不适用填 `TSVALNF = "NA"`；勿写成 `PHASE` |
 | **`TTYPE`** | Trial Type | `EFFICACY` / `SAFETY` | `C49666` / `C49667` / `CDISC CT` | **推荐/常用** | 绑定 `(TTYPE)` (`C66739`)；可多条 |
 | **`TINDTP`** | Trial Intent Type | `TREATMENT` | `C49656` / `CDISC CT` | **推荐/常用** | 绑定 `(TINDTP)` (`C66736`) |
-| **`INTMODEL`** | Intervention Model | `PARALLEL` / `CROSSOVER` | `C82639` / `CDISC CT` | **推荐/常用** | 绑定 `(INTMODEL)` (`C99076`)；与 `TA` 一致 |
+| **`INTMODEL`** | Intervention Model | `PARALLEL` / `CROSS-OVER` | `C82639` / `C82637`（依次对应），词典为 `CDISC CT` | **推荐/常用** | 绑定 `INTMODEL`（C99076），按设计选择一组值和编号 |
 | **`RANDOM`** | Trial is Randomized | `Y` / `N` | `C49488` / `C49487` / `CDISC CT` | **推荐/常用** | 绑定 `(NY)` (`C66742`) |
 | **`TBLIND`** | Trial Blinding Schema | `DOUBLE BLIND` / `OPEN LABEL` | `C15228` / `C49659` / `CDISC CT` | **FDA Required** | 绑定 `(TBLIND)` (`C66735`)；勿写成 `BLIND` |
 | **`TCNTRL`** | Control Type | `PLACEBO` / `ACTIVE` / `NONE` | `C49648` / `C49649` / `C41132` / `CDISC CT` | **推荐/常用** | 绑定 `(TCNTRL)` (`C66785`) |

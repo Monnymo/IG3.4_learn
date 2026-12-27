@@ -28,8 +28,8 @@
 18.1,MH,MHBDSYCD,Body System or Organ Class Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：分析用 SOC 代码（与 MHBODSYS 成对）。
 18.2,MH,MHSOC,Primary System Organ Class,Char,200,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 文本（采用主 SOC 分析时与 MHBODSYS 相同）。
 18.3,MH,MHSOCCD,Primary System Organ Class Code,Num,8,MedDRA,Variable Qualifier,Perm,Derived,Additional (MedDRA Hierarchy),可选追加 MedDRA 全层级变量：主 SOC 代码（数值型，与 MHSOC 成对）。
-19,MH,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,病史评估所在元素在试验臂内的计划顺序号。
-20,MH,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,IG 3.4 Notes：与病史事件开始日期时间关联的试验阶段（实际项目中筛选期收集常填 SCREENING，须在 Spec 明确口径）。
+19,MH,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,取病史评估所在元素在试验臂内的计划顺序。即使病史发生在参加研究前，仍可按实际评估时点判断本列。
+20,MH,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,取病史事件开始时的试验阶段。若多年前已确诊、筛选时才询问，MHDTC 记录采集时间，EPOCH 留空。无法确定阶段时不推填。见 IG 第 22、172 页。
 21,MH,MHDTC,Date/Time of History Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史观察信息的收集日期时间（ISO 8601）。
 22,MH,MHSTDTC,Start Date/Time of Medical History Event,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史事件开始日期时间（ISO 8601，允许部分日期如 YYYY 或 YYYY-MM）。
 23,MH,MHENDTC,End Date/Time of Medical History Event,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,病史事件结束日期时间（ISO 8601）；持续中可为空。

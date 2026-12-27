@@ -152,9 +152,9 @@ updated: 2026-12-20
 |  18 | `BRTHDTC`     | Date/Time of Birth                       | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Perm    | CRF                | 受试者出生日期时间。涉及隐私合规，按当地法规决定是否收集/提交；见 **Assumption 3**。                                                                              |
 |  19 | `AGE`         | Age                                      | **Num** | —                               | Record Qualifier       | Exp     | CRF / Derived      | 以 `AGEU` 表示的年龄（数值型）。可由 `RFSTDTC` 与 `BRTHDTC` 推算，也可取 CRF 直接收集值；因隐私限制 `BRTHDTC` 未必存在。                                              |
 |  20 | `AGEU`        | Age Units                                | Char    | `(AGEU)`                        | **Variable Qualifier** | Exp     | CRF / Derived      | 与 `AGE` 配对的年龄单位（`YEARS`/`MONTHS`/`WEEKS`/`DAYS`/`HOURS`）。`AGE` 有值时必有值；`AGE` 为空时必须为空。                                             |
-|  21 | `SEX`         | Sex                                      | Char    | `(SEX)`                         | Record Qualifier       | **Req** | CRF                | 受试者性别（`F`/`M`/`U`/`UNDIFFERENTIATED` 为历史写法，2026-09-25 对应 `INTERSEX`）。封闭代码表，不可自造。                                                                                |
+|  21 | `SEX`         | Sex                                      | Char    | `(SEX)`                         | Record Qualifier       | **Req** | CRF                | 受试者性别。2024-09-27 和 2026-03-27 版 `SEX`（C66731）均收录 `F`、`M`、`U` 和 `INTERSEX`。历史用语 `UNDIFFERENTIATED` 仅供对照。按项目锁定版本选值。 |
 |  22 | `RACE`        | Race                                     | Char    | `(RACE)`                        | Record Qualifier       | Exp     | CRF                | 受试者种族。参考 FDA 2016 指南²；多选/其他/未知及细分种族详见 **Assumption 6 / 6a** 与第 6.3 节。                                                            |
-|  23 | `ETHNIC`      | Ethnicity                                | Char    | `(ETHNIC)`                      | Record Qualifier       | Perm    | CRF                | 受试者族裔。参考 FDA 2016 指南²；封闭代码表（与 `RACE` 独立）。                                                                                        |
+|  23 | `ETHNIC`      | Ethnicity                                | Char    | `(ETHNIC)`                      | Record Qualifier       | Perm    | CRF                | 受试者族裔，与 `RACE` 独立。2024-09-27 版 `ETHNIC`（C66790）可扩展，项目取值范围应单独核对。 |
 |  24 | `ARMCD`       | Planned Arm Code                         | Char    | `*`                             | Record Qualifier       | Exp     | Derived / Assigned | 计划试验臂代码，**最长 20 字符**（不受 `TESTCD` 字符规则限制，便于交叉试验多阶段拼码如 `A-B-C-D-E-F-G`）。未分组时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARMCD` 中的值**。      |
 |  25 | `ARM`         | Description of Planned Arm               | Char    | `*`                             | **Synonym Qualifier**  | Exp     | Derived / Assigned | 计划试验臂描述，与 `ARMCD` 保持严格一一对应。未分组时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARM` 中的值**。                                                   |
 |  26 | `ACTARMCD`    | Actual Arm Code                          | Char    | `*`                             | Record Qualifier       | Exp     | Derived            | 实际试验臂代码，**最长 20 字符**（不受 `TESTCD` 字符规则限制）。未分组或实际治疗不属于任何计划臂时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARMCD` 中的值**。                      |
@@ -195,17 +195,17 @@ updated: 2026-12-20
 | 4 | `SEX` | `C66731` | **No** | `SEX` | `F` | Female | 女性 | 勿写成 `Female`、`女` |
 | | | | | | `M` | Male | 男性 | 勿写成 `Male`、`男` |
 | | | | | | `U` | Unknown | 未知 | 仅在确实不知性别时使用 |
-| | | | | | `UNDIFFERENTIATED` | Undifferentiated | 未分化/双性 | 历史版本用语。2026-09-25 的 SEX（C66731）将同一概念 C45908 列为 `INTERSEX`。按项目锁定版本选值。 |
-| 5 | `RACE` | `C74457` | **No** | `RACE` | `AMERICAN INDIAN OR ALASKA NATIVE` | American Indian or Alaska Native | 美洲印第安人或阿拉斯加原住民 | FDA 五大标准类别之一 |
+| | | | | | `UNDIFFERENTIATED` | Undifferentiated | 未分化/双性 | 仅供历史对照。2024-09-27 和 2026-03-27 版中 C45908 的提交值均为 `INTERSEX`。 |
+| 5 | `RACE` | `C74457` | **Yes**（2024-09-27） | `RACE` | `AMERICAN INDIAN OR ALASKA NATIVE` | American Indian or Alaska Native | 美洲印第安人或阿拉斯加原住民 | FDA 五大标准类别之一 |
 | | | | | | `ASIAN` | Asian | 亚洲人 | 中国受试者通常归此类 |
 | | | | | | `BLACK OR AFRICAN AMERICAN` | Black or African American | 黑人或非裔美国人 | |
 | | | | | | `NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER` | Native Hawaiian or Other Pacific Islander | 夏威夷原住民或其他太平洋岛民 | ⚠️ 末尾**没有 `S`**（IG 原文 Ex1 有笔误） |
 | | | | | | `WHITE` | White | 白人 | 勿填 `CAUCASIAN` |
 | | | | | | `NOT REPORTED` | Not Reported | 未报告/拒答 | |
 | | | | | | `UNKNOWN` | Unknown | 未知 | 如难民、收养、无从得知（IG 3.4 新增说明） |
-| | | | | | *(IG 占位词)* `MULTIPLE` | — | 多种族（多选） | ⚠️ **在部分 CT 快照中未解析**，若锁定版 `C74457`（非可扩展）不含该词，可能触发 `CT2001`（具体规则号与级别以目标 P21 规则库为准） |
-| | | | | | *(IG 占位词)* `OTHER` | — | 其他种族 | ⚠️ **同上**；自由文本须进 `SUPPDM.RACEOTH` |
-| 6 | `ETHNIC` | `C66790` | **No** | `ETHNIC` | `HISPANIC OR LATINO` | Hispanic or Latino | 西班牙裔或拉丁裔 | 与 `RACE` 独立，勿混填 |
+| | | | | | *(IG 占位词)* `MULTIPLE` | — | 多种族（多选） | 多选且未指定主要种族时按 IG 第 66 页填写。2024-09-27 版未列为预置词。 |
+| | | | | | `OTHER` | Other | 其他种族 | 2024-09-27 版预置词（C17649）。选择其他且未映射到具体类别时使用，本例附文存 `SUPPDM.RACEOTH`。 |
+| 6 | `ETHNIC` | `C66790` | **Yes**（2024-09-27） | `ETHNIC` | `HISPANIC OR LATINO` | Hispanic or Latino | 西班牙裔或拉丁裔 | 与 `RACE` 独立，勿混填 |
 | | | | | | `NOT HISPANIC OR LATINO` | Not Hispanic or Latino | 非西班牙裔或拉丁裔 | |
 | | | | | | `NOT REPORTED` | Not Reported | 未报告/拒答 | |
 | | | | | | `UNKNOWN` | Unknown | 未知 | |
@@ -214,9 +214,9 @@ updated: 2026-12-20
 | | | | | | `ASSIGNED, NOT TREATED` | Assigned, Not Treated | 已分配未治疗 | 注意**有逗号+空格**！有 `ARM*` 无 `ACTARM*` |
 | | | | | | `UNPLANNED TREATMENT` | Unplanned Treatment | 接受计划外治疗 | 实际治疗不匹配任何 `TA` 臂；**`ACTARMUD` 必填** |
 
-> [!tip] 关于 `(RACE)` `C74457` 与 `MULTIPLE`/`OTHER` 的版本提醒
-> - 不同年度发布的 CDISC CT 版本对 `C74457` 的维护略有调整（如历史上 `Extensible = No`，且 `OTHER` / `MULTIPLE` 不在官方封闭词表内；而在 `SDTMIG` 的文本规定与部分旧版 CT 中又允许 `OTHER`、`MULTIPLE`）。
-> - **写 Spec 时务必核对项目锁定的 CT Excel**：若 `MULTIPLE` / `OTHER` 不在当期 `C74457` 里，切勿强行改代码去掉它们，应照 IG 3.4 填写 `MULTIPLE`/`OTHER`，并在 **cSDRG** 中说明触发不可扩展码表术语提示（如 `CT2001`，具体规则号与级别以目标 P21 规则库为准）为已知 IG-CT 差异。
+> [!tip] 区分码表可扩展性、预置词和研究取值范围
+> - SDTM CT 2024-03-29、2024-09-27、2025-03-28、2025-09-26 四版的 `RACE`（C74457）和 `ETHNIC`（C66790）均可扩展。四版 `RACE` 均收录 `OTHER`，均未列出 `MULTIPLE`。2026-03-27 版 SDTM ODM 中未见这两张表，不能据此推断该版的属性。
+> - 第 66 页假设 6 规定，多选且指定主要种族时，`DM.RACE` 填主要种族，其他种族放入 `SUPPDM`。多选且没有指定主要种族时填 `MULTIPLE`，分项放入 `SUPPDM`。编写 Spec 时说明实际所用术语版本、项目子集和扩展依据。
 
 ### 4.2 `COUNTRY` 常用高频速查（全量 65+ 国家/地区见外链文档）
 
@@ -354,7 +354,7 @@ CRF 勾选了几个种族大类？
 └─ 1 个
     ├─ 属于 FDA 五大标准类别 → 直接填 DM.RACE（如有细分值，同步放 SUPPDM.CRACEn）
     └─ 勾选 "Other" + 手写自由文本（IG Section 4.2.7.1 三种策略）
-        ├─ 策略 1（保持封闭 CT，最推荐）：DM.RACE = OTHER；原文放 SUPPDM.RACEOTH
+        ├─ 策略 1（保留选项）  DM.RACE = OTHER，原文放 SUPPDM.RACEOTH
         ├─ 策略 2（可归类且申办方决定映射）：DM.RACE = 归类后的标准值；原文仍保留于 SUPPDM.RACEOTH
         └─ 策略 3（纯自由文本不控 CT）：一般不用于 DM.RACE（DM.RACE 要求绑定 CT）
 ```
@@ -544,8 +544,8 @@ CRF 勾选了几个种族大类？
 | **`Datasets`** | Dataset=`DM`、Label=`Demographics`、Class=`SPECIAL PURPOSE`、Structure=`One record per subject`、Keys=`STUDYID, USUBJID`、Repeating=`No`。 |
 | **`Variables`** | 32 列物理顺序严丝合缝（`COUNTRY` 在第 30 位）；`AGE`/`DMDY` 为 `Num` 其余全 `Char`；Core（Req 7 / Exp 17 / Perm 8）与 Role（尤其 `SUBJID`=Topic、`AGEU`=Variable Qualifier、`INVNAM`/`ARM`/`ACTARM`=Synonym Qualifier、10 个日期=Record Qualifier）逐列对齐。 |
 | **`Methods`** | 写明 **`USUBJID` 首次分配及跨试验同人沿用规则**、**`RFSTDTC`/`RFENDTC` 申办方定义**、**`RFXSTDTC`/`RFXENDTC` 推导与回退规则**、**`RFPENDTC` 纳入/排除域清单**、**`AGE` 来源与周岁公式**、**`ARM*`/`ACTARM*`/`ARMNRS` 判定逻辑**、**`DMDY` 算法**。 |
-| **`CodeLists`** | 绑定 `(NY)`/`(AGEU)`/`(SEX)`/`(RACE)`/`(ETHNIC)`/`(ARMNULRS)` 及 `COUNTRY`（ISO 3166-1 Alpha-3）；明确写出 **`DTHFL` 仅限 `Y`/空**、`AGEU`/`SEX`/`ETHNIC`/`NY` 为 `Extensible=No`。 |
-| **`ValueLevel`（`SUPPDM`）** | 若生成 `SUPPDM`，逐一定义每个 `QNAM`（如 `RACEOTH`、`RACE1..n`、`CRACE1..n`、`ETHNIC1..n`）的 `QLABEL`、`QORIG`、长度及对应的 `CodeList`（避免 `ETHNIC1` 误挂封闭 `(ETHNIC)`）。 |
+| **`CodeLists`** | 绑定 `NY`、`AGEU`、`SEX`、`RACE`、`ETHNIC`、`ARMNULRS` 以及 `COUNTRY` 的国家码。以 2024-09-27 为例，`AGEU`、`SEX`、`NY` 不可扩展，`RACE`、`ETHNIC` 可扩展。另注明 `DTHFL` 仅填 Y 或空。 |
+| **`ValueLevel`（`SUPPDM`）** | 若生成 `SUPPDM`，逐一定义每个 `QNAM`（如 `RACEOTH`、`RACE1..n`、`CRACE1..n`、`ETHNIC1..n`）的 `QLABEL`、`QORIG`、长度及对应的 `CodeList`（细分民族项目按实际采集的概念选表，见 `ETHNIC1` 的取值定义）。 |
 
 ### 8.2 核心变量标准派生逻辑、边界条件与 Spec Methods 参考写法
 
@@ -614,7 +614,7 @@ CRF 勾选了几个种族大类？
 
 | 典型 P21 提示方向（参考 ID） | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `CT2001`（非可扩展码表值未命中；具体规则号与级别以目标 P21 规则库为准） | `DM.RACE` 使用了 `OTHER` 或 `MULTIPLE` | **IG 与 CT 已知冲突（可解释 Warning）**。确认 `SUPPDM` 已正确存放 `RACEOTH` / `RACE1..n` 后，在 cSDRG 写明：*"Per SDTMIG v3.4 Section 5.2 Assumption 6, 'MULTIPLE' / 'OTHER' was populated in DM.RACE with individual race values/free text stored in SUPPDM."* |
+| 版本及取值核查 | 把 `OTHER` 和 `MULTIPLE` 一律判成封闭码表错误 | 先查实际词表版本和变量映射。以 2024-09-27 为例，`OTHER` 已收录。`MULTIPLE` 按假设 6 核实是否多选、是否指定主要种族及 `SUPPDM` 分项。根据实际校验结果说明差异。 |
 | 试验臂一致性检查点（`ARM`/`ARMCD` 不在 `TA` 中；具体规则号与级别以目标 P21 规则库为准） | ① 拼写不一致；② 多阶段随机化截短代码 | ① 若属拼写问题：**真错，修复**。<br>② 若属 Assumption 4b 多阶段退出：**合法例外**，在 cSDRG 引用 Section 5.2 Assumption 4b 说明截短规则。 |
 | 受试者引用完整性检查点（子域 `USUBJID` 在 DM 中找不到；注：P21 经典规则中 `SD0083` 指 DM 内 `USUBJID` 重复，具体规则号以目标规则库为准） | 子域包含未纳入 DM 的受试者 | **真错，必改**。补齐 DM 记录或核查过滤口径。 |
 | `RFSTDTC` 与治疗数据一致性检查点（`RFSTDTC` 为空但有治疗数据；具体规则号以目标 P21 规则库为准） | `EX` 有给药记录却未正确关联 `RFSTDTC` | **真错，必改**。排查 `EX` 匹配及部分日期逻辑。 |

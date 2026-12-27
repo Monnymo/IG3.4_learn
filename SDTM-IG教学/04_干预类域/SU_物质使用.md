@@ -136,8 +136,8 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | 22 | `SUDOSFRQ` | Use Frequency Per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 频次（Example 1 用 `"QD"`）。*注：PDF p.130 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 与 Appendix E 6.1 更正为 `Record Qualifier`。* |
 | 23 | `SUDOSTOT` | Total Daily Consumption | **Num** | — | Record Qualifier | Perm | CRF | 每日总量（单位同 `SUDOSU`）；非日周期汇总值存 `SUPPSU`。 |
 | 24 | `SUROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：PDF p.130 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
-| 25 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 开始所在元素的计划顺序号；入组前开始为空。 |
-| 26 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 开始所属试验阶段；入组前开始为空。 |
+| 25 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 取物质使用开始时所在元素在试验臂内的计划序号。参加研究前已开始者留空。筛选期属于研究参与期，按 SE、TA 核对，不能仅凭早于 `RFSTDTC` 判空。 |
+| 26 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 取物质使用开始时的试验阶段。若开始于筛选期，可按实际阶段填 `SCREENING`。参加研究前已开始或无法确定阶段时留空。 |
 | 27 | `SUSTDTC` | Start Date/Time of Substance Use | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 开始日期时间（ISO 8601，允许部分日期不补全）。 |
 | 28 | `SUENDTC` | End Date/Time of Substance Use | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 结束日期时间（ISO 8601，如戒烟年份 `"2003"`）。 |
 | 29 | `SUSTDY` | Study Day of Start of Substance Use | **Num** | — | Timing | Perm | Derived | 相对 `DM.RFSTDTC` 的开始研究日（无第 0 天）。 |

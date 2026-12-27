@@ -70,7 +70,7 @@ updated: 2026-12-20
 
 **SDTMIG v3.4 的核心架构革新**是把原本分散在 `PB` 中的**基因符号、染色体、外显子/亚区、参考序列、基因组参考版本、公开变异编号、遗传性**直接内建为 **`GF` 域的标准 `Perm` 变量**（PDF pp. 221–222），彻底消除维护两张表（`PB` + `PF`）的冗余与断链风险！
 
-| 原 `PB` / `PF` 承载的概念 | v3.4 目标域 | **v3.4 官方标准变量名** | 官方 Label & 格式/示例（核自 `GF.txt`） | Core |
+| 原 `PB` / `PF` 承载的概念 | v3.4 目标域 | **v3.4 官方标准变量名** | 官方 Label、格式及示例（GF 规范表[第 221 页](../../SDTMIG_v3.4.pdf#page=221)、[第 222 页](../../SDTMIG_v3.4.pdf#page=222)） | Core |
 |---|---|---|---|---|
 | **基因/基因组符号** | [[GF_基因组学发现]] | **`GFSYM`** | `Genomic Symbol`（人类基因须取自 HGNC `www.genenames.org`；`GFTESTCD`/`GFTEST` **禁止**包含基因名！） | Perm |
 | **符号实体类型** | [[GF_基因组学发现]] | **`GFSYMTYP`** | `Genomic Symbol Type`；CT `(SYMTYPGF)` | Perm |

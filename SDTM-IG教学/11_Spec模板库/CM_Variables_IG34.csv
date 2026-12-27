@@ -30,8 +30,8 @@
 26,CM,CMROUTE,Route of Administration,Char,60,(ROUTE),Variable Qualifier,Perm,CRF,Standard,"给药途径（如 ""ORAL""、""INTRAVENOUS""）。注：SDTMIG v3.4 Final PDF 规范表（p.99）标为 Variable Qualifier。"
 27,CM,CMADJ,Reason for Dose Adjustment,Char,200,,Record Qualifier,Perm,CRF,Standard,"剂量调整原因。官方示例：""ADVERSE EVENT""、""INSUFFICIENT RESPONSE""、""NON-MEDICAL REASON""。"
 28,CM,CMRSDISC,Reason the Intervention Was Discontinued,Char,200,,Record Qualifier,Perm,CRF,Standard,停药原因。同一治疗跨多条连续记录时，仅填在时间上最后一条记录。
-29,CM,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,用药开始所在元素在 Arm 中的计划顺序；入组前开始的用药留空。
-30,CM,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,用药开始日期时间所属的试验阶段；入组前开始的用药留空。
+29,CM,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,取用药开始时所在元素在试验臂内的计划序号。参加研究前已开始者留空。筛选期属于研究参与期，按 SE、TA 核对，不能仅凭早于 RFSTDTC 判空。
+30,CM,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,取用药开始时的试验阶段。若开始于筛选期，可按实际阶段填 SCREENING。参加研究前已开始或无法确定阶段时留空。
 30.1,CM,CMDTC,Date/Time of Collection,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Additional (IG Example 5),官方案例 Example 5 使用：用药问询/收集日期时间。
 31,CM,CMSTDTC,Start Date/Time of Medication,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,用药开始日期时间（ISO 8601；部分日期不补全）。
 32,CM,CMENDTC,End Date/Time of Medication,Char,40,ISO 8601 datetime or interval,Timing,Perm,CRF,Standard,用药结束日期时间（ISO 8601；未知或仍在用可空，配合 CMENRF/CMENRTPT）。

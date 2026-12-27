@@ -1,9 +1,9 @@
 ﻿Codelist Code,Codelist Name,Extensible,Target Variable,Submission Value,Decode,Chinese Meaning,Variable Constraint / Notes,CT_Version_And_Import_Note,CT_2024_09_27,CT_2026_03_27,Teaching_Use
 C66734,DOMAIN,Yes,DM.DOMAIN,DM,Demographics,人口学,DM 中固定只取 DM（其余值见其他域）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66742,NY,No,DM.DTHFL,Y,Yes,是,DTHFL 仅允许 Y 或空值！即使死亡日期未知，只要确认死亡也必须填 Y。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
-C66742,NY,No,DM.DTHFL,N,No,否,仅属 (NY) 码表全表成员，不适用于 DM.DTHFL（DTHFL 仅允许 Y 或空值）；导入变量子集时应剔除此行。,非 DM.DTHFL 允许子集；未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，请回查 IG 与项目锁定 CT）,预置,预置,变量禁用
-C66742,NY,No,DM.DTHFL,U,Unknown,未知,仅属 (NY) 码表全表成员，不适用于 DM.DTHFL（DTHFL 仅允许 Y 或空值）；导入变量子集时应剔除此行。,非 DM.DTHFL 允许子集；未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，请回查 IG 与项目锁定 CT）,预置,预置,变量禁用
-C66742,NY,No,DM.DTHFL,NA,Not Applicable,不适用,仅属 (NY) 码表全表成员，不适用于 DM.DTHFL（DTHFL 仅允许 Y 或空值）；导入变量子集时应剔除此行。,非 DM.DTHFL 允许子集；未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，请回查 IG 与项目锁定 CT）,预置,预置,变量禁用
+C66742,NY,No,DM.DTHFL,N,No,否,仅属 (NY) 码表全表成员，不适用于 DM.DTHFL（DTHFL 仅允许 Y 或空值）；导入变量子集时应剔除此行。,不属于 DM.DTHFL 的允许子集。按 IG 仅填 Y 或空。,预置,预置,变量禁用
+C66742,NY,No,DM.DTHFL,U,Unknown,未知,仅属 (NY) 码表全表成员，不适用于 DM.DTHFL（DTHFL 仅允许 Y 或空值）；导入变量子集时应剔除此行。,不属于 DM.DTHFL 的允许子集。按 IG 仅填 Y 或空。,预置,预置,变量禁用
+C66742,NY,No,DM.DTHFL,NA,Not Applicable,不适用,仅属 (NY) 码表全表成员，不适用于 DM.DTHFL（DTHFL 仅允许 Y 或空值）；导入变量子集时应剔除此行。,不属于 DM.DTHFL 的允许子集。按 IG 仅填 Y 或空。,预置,预置,变量禁用
 C66781,AGEU,No,DM.AGEU,YEARS,Years,岁/年,最常用；勿写成单数 YEAR。AGE 空则 AGEU 必空。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66781,AGEU,No,DM.AGEU,MONTHS,Months,月,婴幼儿常用。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66781,AGEU,No,DM.AGEU,WEEKS,Weeks,周,新生儿常用。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
@@ -12,20 +12,20 @@ C66781,AGEU,No,DM.AGEU,HOURS,Hours,小时,极早期新生儿。,未锁定统一 
 C66731,SEX,No,DM.SEX,F,Female,女性,勿写成 Female 或 女。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66731,SEX,No,DM.SEX,M,Male,男性,勿写成 Male 或 男。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66731,SEX,No,DM.SEX,U,Unknown,未知,仅在确实不知性别时使用。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
-C66731,SEX,No,DM.SEX,UNDIFFERENTIATED,Undifferentiated,未分化/双性,IG 3.4 出版期 CT 为 UNDIFFERENTIATED；新版 NCI EVS CT 已将 C45908 更新为 INTERSEX，建库按项目锁定 CT 版本为准。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,仅供参考
-C74457,RACE,No,DM.RACE,AMERICAN INDIAN OR ALASKA NATIVE,American Indian or Alaska Native,美洲印第安人或阿拉斯加原住民,FDA 五大标准类别之一。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C74457,RACE,No,DM.RACE,ASIAN,Asian,亚洲人,中国受试者通常归此类。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C74457,RACE,No,DM.RACE,BLACK OR AFRICAN AMERICAN,Black or African American,黑人或非裔美国人,FDA 五大标准类别之一。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C74457,RACE,No,DM.RACE,NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER,Native Hawaiian or Other Pacific Islander,夏威夷原住民或其他太平洋岛民,注意末尾无 S（IG 3.4 Example 1 Row 6 误印为 ISLANDERS）。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C74457,RACE,No,DM.RACE,WHITE,White,白人,勿填 CAUCASIAN。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C74457,RACE,No,DM.RACE,NOT REPORTED,Not Reported,未报告/拒答,受试者拒答或未报告。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C74457,RACE,No,DM.RACE,UNKNOWN,Unknown,未知,如难民、收养、无从得知（IG 3.4 新增说明）；原因可存 SUPPDM.RACEREAS。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C74457 (IG Special),RACE,No,DM.RACE,MULTIPLE,Multiple,多种族（IG 占位词）,IG 3.4 DM 特殊取值（非封闭表 C74457 官方成员），在部分 CT 版本中可能触发不可扩展码表规则 CT2001（具体规则号与级别按目标校验引擎和锁定 CT 确认，并在 cSDRG 说明）；分项存 SUPPDM.RACE1..n。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,未命中,本版未见表,版本差异待核
-C74457 (IG Special),RACE,No,DM.RACE,OTHER,Other,其他种族（IG 占位词）,IG 3.4 DM 特殊取值（非封闭表 C74457 官方成员），在部分 CT 版本中可能触发不可扩展码表规则 CT2001（具体规则号与级别按目标校验引擎和锁定 CT 确认，并在 cSDRG 说明）；原文存 SUPPDM.RACEOTH。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C66790,ETHNIC,No,DM.ETHNIC,HISPANIC OR LATINO,Hispanic or Latino,西班牙裔或拉丁裔,与 RACE 独立，勿混填。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C66790,ETHNIC,No,DM.ETHNIC,NOT HISPANIC OR LATINO,Not Hispanic or Latino,非西班牙裔或拉丁裔,与 RACE 独立，勿混填。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C66790,ETHNIC,No,DM.ETHNIC,NOT REPORTED,Not Reported,未报告/拒答,受试者拒答或未报告。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
-C66790,ETHNIC,No,DM.ETHNIC,UNKNOWN,Unknown,未知,族裔未知。,未锁定统一 CT 版本（C74457/C66790 在 2026-09-25 SDTM ODM 快照未解析，仍以 IG p.63 与项目锁定 CT 为准）,预置,本版未见表,版本差异待核
+C66731,SEX,No,DM.SEX,UNDIFFERENTIATED,Undifferentiated,未分化/双性,历史用语，仅供对照。2024-09-27 和 2026-03-27 版 SEX 中 C45908 的提交值均为 INTERSEX。按项目锁定版本选值。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,仅供参考
+C74457,RACE,Yes,DM.RACE,AMERICAN INDIAN OR ALASKA NATIVE,American Indian or Alaska Native,美洲印第安人或阿拉斯加原住民,FDA 五大标准类别之一。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C74457,RACE,Yes,DM.RACE,ASIAN,Asian,亚洲人,中国受试者通常归此类。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C74457,RACE,Yes,DM.RACE,BLACK OR AFRICAN AMERICAN,Black or African American,黑人或非裔美国人,FDA 五大标准类别之一。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C74457,RACE,Yes,DM.RACE,NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER,Native Hawaiian or Other Pacific Islander,夏威夷原住民或其他太平洋岛民,注意末尾无 S（IG 3.4 Example 1 Row 6 误印为 ISLANDERS）。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C74457,RACE,Yes,DM.RACE,WHITE,White,白人,勿填 CAUCASIAN。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C74457,RACE,Yes,DM.RACE,NOT REPORTED,Not Reported,未报告/拒答,受试者拒答或未报告。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C74457,RACE,Yes,DM.RACE,UNKNOWN,Unknown,未知,如难民、收养、无从得知（IG 3.4 新增说明）；原因可存 SUPPDM.RACEREAS。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C74457 (IG Special),RACE,Yes,DM.RACE,MULTIPLE,Multiple,多种族（IG 占位词）,IG 第 66 页规定多选且未指定主要种族时填 MULTIPLE，各项存入 SUPPDM。2024-09-27 版 RACE 未将其列为预置词。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,未命中,本版未见表,版本差异待核
+C74457,RACE,Yes,DM.RACE,OTHER,Other,其他种族（IG 占位词）,2024-09-27 版 RACE 已收录 OTHER（C17649）。选择其他且未另行归类时使用，本例的附文放入 SUPPDM.RACEOTH。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C66790,ETHNIC,Yes,DM.ETHNIC,HISPANIC OR LATINO,Hispanic or Latino,西班牙裔或拉丁裔,与 RACE 独立，勿混填。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C66790,ETHNIC,Yes,DM.ETHNIC,NOT HISPANIC OR LATINO,Not Hispanic or Latino,非西班牙裔或拉丁裔,与 RACE 独立，勿混填。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C66790,ETHNIC,Yes,DM.ETHNIC,NOT REPORTED,Not Reported,未报告/拒答,受试者拒答或未报告。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
+C66790,ETHNIC,Yes,DM.ETHNIC,UNKNOWN,Unknown,未知,族裔未知。,Extensible 按 2024-09-27 版。2026-03-27 版 SDTM ODM 中未见此表。实际使用须核对项目锁定版本及变量子集。,预置,本版未见表,版本差异待核
 C142179,ARMNULRS,Yes,DM.ARMNRS,SCREEN FAILURE,Screen Failure,筛选失败,未达入排标准，未分组、未治疗（ARM*/ACTARM* 全空）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C142179,ARMNULRS,Yes,DM.ARMNRS,NOT ASSIGNED,Not Assigned,未分配试验臂,通过筛选（如进入 Run-in）但未分组退出，未治疗（ARM*/ACTARM* 全空）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C142179,ARMNULRS,Yes,DM.ARMNRS,"ASSIGNED, NOT TREATED","Assigned, Not Treated",已分配未治疗,注意有逗号+空格！有 ARM* 无 ACTARM*（IG Assumption 9 误印为 NOT TREATED）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量

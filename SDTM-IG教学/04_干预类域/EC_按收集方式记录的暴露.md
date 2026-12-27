@@ -117,7 +117,7 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 | 5 | `ECGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者的一组相关记录绑定。 |
 | 6 | `ECREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 药盒号（kit number）、瓶签、药瓶 ID 等。 |
 | 7 | `ECSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号、`"INJ1"`）。 |
-| 8 | `ECLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联键（EC↔EX/VS 一对一或多对一）。 |
+| 8 | `ECLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联中的单条 EC 记录标识。多条 EC 对应一条 EX 时，按第 1.5 节勘误用 `ECLNKGRP` 对 `EXLNKID`。 |
 | 9 | `ECLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域分组关联键（如同一访视 `SCHEDULED`+`PERFORMED` ↔ 1 条 EX）。 |
 | 10 | `ECTRT` | Name of Treatment | Char | `*` | **Topic** | **Req** | CRF | 受试者/给药者所知的治疗名；盲态下填 `"BOTTLE A"`/`"MASKED"`。 |
 | 11 | `ECMOOD` | Mood | Char | `(BRDGMOOD)` | Record Qualifier | Perm | Assigned / CRF | `"SCHEDULED"` 或 `"PERFORMED"`；一旦启用则全表必填。 |
@@ -218,6 +218,8 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 **转换后的 `ex.xpt`（1 行）**：`EXLNKID="V3"`、`EXDOSE=3`、`EXDOSU="mg/kg"`、`EXLOC="ABDOMEN"`（舍弃各异的 `EXLAT`）。（注：原文 EC 填 `ABDOMINAL CAVITY`、EX 填 `ABDOMEN`，实操建议统一有效 `(LOC)` 值。）
 **`relrec.xpt`**：`EC.ECLNKID` (**`MANY`**) ↔ `EX.EXLNKID` (**`ONE`**)，`RELID = 1`。
 
+> **原例与新建关系**　第 113 页原例的 3 条 EC 在 MANY 端沿用 `ECLNKID`。按勘误新建时，可为这 3 条记录分配同一个 `ECLNKGRP`，对应一条 EX 的 `EXLNKID`。 使用 `--LNKID` 和 `--LNKGRP` 时，按[CDISC 第 1.5 节勘误](https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-4)区分单条记录（`ONE`）和记录组（`MANY`）。同步核对两端实际列、键值、`RELREC.IDVAR`、`RELTYPE` 及 Define 元数据。
+
 ### 6.3 Example 3：双盲三瓶复合组合 + 某日少服/加服〔p.113〕
 
 `ABC4001` 每日同时吃 A/B/C 三瓶各 1 片；`01-21` 漏吃 B 瓶，`01-22` 补吃/误吃 B 瓶 2 片。揭盲：A=10 mg、B=10 mg、C=安慰剂 0 mg。
@@ -260,6 +262,8 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 - **`relrec.xpt`**：
   - `RELID = 1`：`EC.ECLNKID (ONE)` ↔ `EX.EXLNKID (ONE)` ↔ `VS.VSLNKID (ONE)`（关联实际执行记录与体重）；
   - `RELID = 2`：`EC.ECLNKGRP (MANY)` ↔ `EX.EXLNKGRP (ONE)` ↔ `VS.VSLNKGRP (ONE)`（关联计划+实际全部 EC 记录与 EX/VS）。
+
+> **第 119 页原例说明**　`RELID=2` 中两处 ONE 端沿用 `--LNKGRP`。若重新设计，EC 组用 `ECLNKGRP`，单条 EX、VS 分别评估 `EXLNKID` 和 `VSLNKID`。同时检查 `RELID=1` 的键值能否兼容，不能只改列名。
 
 > [!warning] 原文勘误提示（Ex 7, p.118–119）
 > ① p.118 说明误印 *"Scheduled dose is represented in mg/mL"*，实际表内为 `mg/kg`；② p.119 `ex.xpt` 中 `EXENDTC` 误印为开始时间 `10:00`/`11:00`（应保留真实结束 `10:45`/`11:20`）；③ p.119 `relrec.xpt` 的 `Row` 号乱序打印为 `1,2,6,3,4,6`。

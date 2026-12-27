@@ -15,7 +15,7 @@
 14,QS,QSSTRESN,Numeric Finding in Standard Units,Num,8,,Result Qualifier,Perm,Derived,Standard,QSSTRESC 的数值版，存放全部数值型结果或分数。
 15,QS,QSSTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,QSSTRESC/QSSTRESN 的标准单位。
 16,QS,QSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Assigned,Standard,"标记题目未做或未答（""NOT DONE""）；只要 QSORRES 有值就必须为空。"
-17,QS,QSREASND,Reason Not Performed,Char,200,,Record Qualifier,Perm,CRF / Assigned,Standard,"题目未答原因（如 SUBJECT REFUSED），与 QSSTAT = ""NOT DONE"" 配套。v3.4 Section 4.5.1.2 例外：QRS 逻辑跳题亦须填本列。"
+17,QS,QSREASND,Reason Not Performed,Char,200,,Record Qualifier,Perm,CRF / Assigned,Standard,对 QSSTAT=NOT DONE 的记录，填写明确收集的原因。QRS 有依据的逻辑跳题可按跳转规则说明。普通缺失不推断原因。
 18,QS,QSMETHOD,Method of Test or Examination,Char,60,(QRSMTHOD),Record Qualifier,Perm,CRF / eDT,Standard,v3.4 新增！测试或检查方法，绑定可扩展代码表 (QRSMTHOD)（C158113），官方 qspi.xpt 示例为 VISUAL ANALOG SCALE (100 MM)。
 19,QS,QSLOBXFL,Last Observation Before Exposure Flag,Char,1,(NY),Record Qualifier,Exp,Derived,Standard,"操作性派生标志：RFXSTDTC 之前最后一条非缺失记录填 ""Y""，否则为空（Core 为 Exp）。"
 20,QS,QSBLFL,Baseline Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"基线标志（""Y"" 或空）；仅为向后兼容保留，权威基线在 ADaM。"

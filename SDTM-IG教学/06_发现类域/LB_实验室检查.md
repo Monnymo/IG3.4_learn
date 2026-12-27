@@ -226,12 +226,16 @@ related:
 ### 6.2 供应商汇总值 `LBCOLSRT` vs 申办方派生 `LBDRVFL`（IG Example 1 Rows 4–5）
 
 ```text
-这是一条均值 / 最大值 / 汇总记录吗？
-├─ 是外部中心实验室 / 供应商计算并直接上报给我们的？
-│   └─ LBCOLSRT = "MEAN, ARITHMETIC"  ｜  LBDRVFL = (空)  ｜  LBORRES = (按收到值填或空)
-└─ 是申办方 / CRO 在生成 SDTM 时用单条记录自行计算的？
-    └─ LBDRVFL  = "Y"                 ｜  LBCOLSRT = (空) ｜  LBORRES = (空), 值放 LBSTRESC/LBSTRESN
+汇总结果由谁产生？
+├─ 中心实验室或供应商按其流程计算并直接上报 → 按采集结果处理，LBDRVFL 留空。
+│   ├─ 上报算术平均值 → LBCOLSRT = "MEAN, ARITHMETIC"
+│   ├─ 上报最大值 → LBCOLSRT = "MAXIMUM"
+│   └─ 其他汇总方式 → 按实际定义核对 COLSTYP，未知时先查来源。
+└─ 申办方或其代理在生成 SDTM 时根据原始记录自行派生
+    └─ LBDRVFL = "Y"，LBCOLSRT 和 LBORRES 留空，结果放 LBSTRESC，数值结果同时填 LBSTRESN。
 ```
+
+第 245–247 页的供应商恰好上报了均值，申办方计算了最大值。填写 `LBCOLSRT` 时看实际汇总方法。按 `COLSTYP`（C177908），算术平均值对应 C53319，最大值对应 C25564。
 
 ### 6.3 整组未做检查 `LBALL`（Section 4.5.1.2）
 

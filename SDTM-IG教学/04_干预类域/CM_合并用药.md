@@ -133,8 +133,8 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 | 26 | `CMROUTE` | Route of Administration | Char | `(ROUTE)` | **Variable Qualifier** | Perm | CRF | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：SDTMIG v3.4 Final PDF 规范表（p.99）标为 Variable Qualifier。* |
 | 27 | `CMADJ` | Reason for Dose Adjustment | Char | — | Record Qualifier | Perm | CRF | 剂量调整原因。官方示例：`"ADVERSE EVENT"`、`"INSUFFICIENT RESPONSE"`、`"NON-MEDICAL REASON"`。 |
 | 28 | `CMRSDISC` | Reason the Intervention Was Discontinued | Char | — | Record Qualifier | Perm | CRF | 停药原因。同一治疗跨多条连续记录时，**仅填在时间上最后一条记录**。 |
-| 29 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 用药开始所在元素在 Arm 中的计划顺序；入组前开始的用药留空。 |
-| 30 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 用药开始日期时间所属的试验阶段；入组前开始的用药留空。 |
+| 29 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 取用药开始时所在元素在试验臂内的计划序号。参加研究前已开始者留空。筛选期属于研究参与期，按 SE、TA 核对，不能仅凭早于 `RFSTDTC` 判空。 |
+| 30 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 取用药开始时的试验阶段。若开始于筛选期，可按实际阶段填 `SCREENING`。参加研究前已开始或无法确定阶段时留空。 |
 | 31 | `CMSTDTC` | Start Date/Time of Medication | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 用药开始日期时间（ISO 8601）。 |
 | 32 | `CMENDTC` | End Date/Time of Medication | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 用药结束日期时间（ISO 8601；未知或仍在用可空）。 |
 | 33 | `CMSTDY` | Study Day of Start of Medication | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的用药开始研究日（无第 0 天）。 |
@@ -174,7 +174,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 | `FRM` | `C66726` | `CMDOSFRM` | `TABLET`、`CAPSULE`、`LOTION`、`INJECTION` | 与单位区分 |
 | `FREQ` | `C71113` | `CMDOSFRQ` | `QD`、`BID`、`Q12H`、`PRN`、`ONCE` | v3.4 Role = `Record Qualifier` |
 | `ROUTE` | `C66729` | `CMROUTE` | `ORAL`、`INTRAVENOUS`、`SUBCUTANEOUS` | 按锁定 CT 版本填写 |
-| `EPOCH` | `C99079` | `EPOCH` | `SCREENING`、`TREATMENT`、`FOLLOW-UP` | **入组前开始的药必须为空** |
+| `EPOCH` | `C99079` | `EPOCH` | `SCREENING`、`TREATMENT`、`FOLLOW-UP` | 按用药开始时间判断。筛选期属于研究参与期，见 IG 第 22、99 页。 |
 | `STENRF` | `C66728` | `CMSTRF`、`CMENRF`、`CMSTRTPT`、`CMENRTPT` | `BEFORE`、`DURING`、`AFTER`、`ONGOING` 等 | `PRIOR`、`CONTINUING` 是采集措辞，需按参照对象映射。`ONGOING` 仅用于 `CMENRTPT`，见第 4.4.7 节。 |
 
 ### 4.2 WHO Drug 编码全流程与超长字符串规则
@@ -321,7 +321,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 
 | 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
-| [[DM_人口学]] | `CM.USUBJID ⊆ DM.USUBJID`；`CMSTDY`/`CMENDY` 严格对齐 `DM.RFSTDTC`；入组前开始（`CMSTDTC < RFSTDTC`）的用药 `EPOCH`/`TAETORD` 为空。 |
+| [[DM_人口学]] | `CM.USUBJID ⊆ DM.USUBJID`。`CMSTDY`、`CMENDY` 以 `DM.RFSTDTC` 为参考。若 3 月 1 日开始筛选、4 日开始用药、8 日为参考日，`CMSTDY=-4`，`EPOCH` 仍可为 `SCREENING`。`TAETORD` 按所在计划元素确定。 |
 | [[EX_暴露]] / [[EC_按收集方式记录的暴露]] | 严查试验治疗是否误入 CM（重复计入 EX 与 CM）；如方案含相同通用名背景治疗，需有明确来源/角色区分。 |
 | [[AG_操作剂]] | 治疗目的进 CM，操作目的进 AG（参见 AG Example 2 中 `cm.xpt` 的 `RV1` 联表）。 |
 | [[AE_不良事件]] | 因 AE 启动的合并用药（`AE.AECONTRT="Y"` 时，审阅员会期待 CM 中找到对应 `CMINDC` 或 `RELREC` 关联记录；且用药日期应合理衔接 AE 起止日期）。 |
@@ -348,7 +348,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 | **预指定** | 在 CM 生成 `CMTRT="ANY CONCOMITANT MEDICATION?"` | IG §4.5.7 明令禁止（无意义的“是否有任何用药”总开关问题） |
 | **业务** | `CMRSDISC` 填在多段连续记录的每一行 | 仅填在时间上**最后一条记录** |
 | **业务** | `CMCAT` 与 `CMCLAS` 混用；`CMINDC` 与 `CMREASND` 混用 | `CMCAT`=业务分类；`CMCLAS`=药理分类；`CMINDC`=适应症；`CMREASND`=未答原因 |
-| **时间** | 入组前开始的药填了 `EPOCH`/`TAETORD`；部分日期强行补 `01`；`CMSTDY=0` | 既往用药 `EPOCH`/`TAETORD` 留空；保留部分日期；无第 0 天 |
+| **时间** | 按负研究日清空阶段和元素序号，给部分日期补 `01`，或出现 `CMSTDY=0` | 核实用药是否早于参加研究。保留日期精度，不能确定阶段时不推填。研究日无第 0 天。 |
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 

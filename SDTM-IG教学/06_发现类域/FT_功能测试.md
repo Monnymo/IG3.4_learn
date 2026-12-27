@@ -26,7 +26,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 FT Spec 的单点参考手册（无需再翻 IG 3.4）
 > - FT 装的是“**让受试者当场执行一套有名称、独立、基于任务的标准化测试，并客观测量其表现**”——覆盖**活动能力（mobility）、精细操作/灵活性（dexterity）或认知能力（cognitive ability）**（如 6 分钟步行试验、Timed 25-Foot Walk、9-Hole Peg Test、TUG、Hauser Ambulation Index、SDMT/MoCA 等任务型测评）。
-> - 它归属 **QRS（Questionnaires, Ratings, and Scales，Section 6.3.9）** 家族，与 [[QS_问卷]]（主观/问卷）和 [[RS_疾病反应与临床分类]]（疾病反应/临床分类）共同遵守 **10 条通用 QRS Assumptions**（尤其 **v3.4 移除 `FTEVAL`、禁用 `--EVAL`/`--EVALID`**）以及 **Section 4.5.1.2 两条 QRS 监管例外**（保留 CRF 全部条目 + 逻辑跳题填 `FTREASND`）。
+> - 它归属 **QRS（Questionnaires, Ratings, and Scales，Section 6.3.9）** 家族，与 [[QS_问卷]]（主观/问卷）和 [[RS_疾病反应与临床分类]]（疾病反应/临床分类）共同遵守 **10 条通用 QRS Assumptions**（尤其 **v3.4 移除 `FTEVAL`、禁用 `--EVAL`/`--EVALID`**）以及 **Section 4.5.1.2 两条 QRS 监管例外**（可能要求保留全部条目，逻辑跳题可按规则说明原因）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.9 & 6.3.9.1（PDF 第 318–324 页）** 及引用章节（3.2.1 / 4.1.8.2 / 4.5.1.2 / Appendix E）的全部元数据、**38 个标准变量逐字规范**（`FTMETHOD` 绑定 `(QRSMTHOD)` `C158113`）、**CT 摘要**、**FT 专属与 QRS 共享 Assumptions**、**官方案例（6 分钟步行试验 + `SUPPFT`）**、**Spec 要点与 P21/cSDRG 指南**。
 > - Excel 可直接复制粘贴的 Spec 模板：[FT_Variables_IG34.csv](../11_Spec模板库/FT_Variables_IG34.csv)（38 标准变量，UTF-8 with BOM）。
 
@@ -113,14 +113,14 @@ updated: 2026-12-20
 | 16 | `FTSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准格式下的数值型结果，从 `FTSTRESC` 转为数值；定性条目留空。 |
 | 17 | `FTSTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `FTSTRESC` 与 `FTSTRESN` 使用的标准单位。 |
 | 18 | `FTSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Assigned | 测试未做或**尝试了但未产生结果**；仅允许为空或 `"NOT DONE"`。 |
-| 19 | `FTREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF / Assigned | 未做/未产生结果的原因，与 `FTSTAT = "NOT DONE"` 配合；**QRS 逻辑跳题亦须填本列**（4.5.1.2 例外）。 |
+| 19 | `FTREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF / Assigned | 对 `FTSTAT=NOT DONE` 的记录，填写明确收集的原因。QRS 有依据的逻辑跳题可按跳转规则说明。普通缺失不推断原因。 |
 | 20 | `FTXFN` | External File Path | Char | — | Record Qualifier | Perm | Assigned / eDT | 外部文件路径（如原始记录/视频）。⚠️ 通用 QRS Assump 10 列出 `--XFN` 一般不使用，启用前核对 supplement。 |
 | 21 | `FTNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / eDT | 提供测试结果的供应商或实验室名称/标识。 |
 | 22 | `FTMETHOD` | Method of Test or Examination | Char | **`(QRSMTHOD)`** | Record Qualifier | Perm | CRF / eDT | 测试或检查方法，绑定可扩展代码表 `(QRSMTHOD)`（`C158113`）。 |
 | 23 | `FTLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | 操作性派生标志：标记 `RFXSTDTC` 之前最后一个非缺失结果（`"Y"` 或空）。 |
 | 24 | `FTBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 申办方定义基线标志（`"Y"` 或空）；仅为向后兼容保留，权威基线在 ADaM。 |
 | 25 | `FTDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空），用于申办方操作性派生的记录（如均值、操作派生小计/总分）。 |
-| 26 | `FTREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | CRF / Derived | 同一测试在指定时间窗内的重复次数编号；第一次为 `1`，第二次为 `2`，依此类推。 |
+| 26 | `FTREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | CRF / Derived | 同一测试在给定访视或时点内的重复编号。第 322 页假设 5 指明第一次填 1，第二次填 2，依此类推。按实际尝试核对编号，另查键唯一性。 |
 | 27 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | Protocol / Assigned | 临床访视编号（数值版），用于排序。 |
 | 28 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Protocol / Assigned | 方案定义的临床访视名称。 |
 | 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日（整数）。 |
@@ -194,8 +194,8 @@ updated: 2026-12-20
 ### 5.3 v3.4 新增：Section 4.5.1.2 两条 QRS 监管例外（PDF p.52，Appendix E p.454）
 
 > [!warning] 写 FT Spec 最容易漏掉的两条监管例外！
-> 1. **保留 CRF 全部条目记录**：一般发现类域若 CRF 缺失且未显式采集 `Yes/No` 或 `Done/Not Done`，**不建**缺失记录；但 **QRS 数据集（`FT`、`QS`、临床分类 `RS`）为例外**——监管机构可能要求保留 CRF 上的**全部条目记录**（未做/未完成项填 `FTSTAT = "NOT DONE"`）。
-> 2. **逻辑跳题须填 `FTREASND`**：一般发现类域仅在 CRF 显式收集原因时才填 `--REASND`；但 **QRS 的逻辑跳题（logically skipped items）为例外**——必须填充 `FTREASND`（如 `LOGICALLY SKIPPED` 或按项目/监管约定说明跳过依据）。
+> 1. **先判断是否建记录**　明确采集为未做的项目应有相应记录。对未明确采集完成状态的空白项，先核对是否适用 QRS 全条目要求。适用时保留全部条目，对未做项填 `FTSTAT=NOT DONE`。不能单凭空白判定为未做。
+> 2. **再判断未做原因**　普通未做记录只填明确收集的原因。对按问卷规则确认的逻辑跳题，建记录时可根据跳转依据在 `FTREASND` 中说明，如 `LOGICALLY SKIPPED`。仅观察到空白时不能推定为逻辑跳题。
 
 ### 5.4 官方 Example 1：6 分钟步行试验（`SIX MINUTE WALK`）+ `SUPPFT`〔IG p.323–324〕
 
@@ -239,7 +239,7 @@ updated: 2026-12-20
 
 ### 6.2 实战扩展案例（T25FW 重复试验 + `NOT DONE` + 逻辑跳题 `FTREASND`）
 
-设 `RFSTDTC = RFXSTDTC = 2024-03-01`；`VISITNUM = 1` 基线（`FTDY = -2`），`VISITNUM = 5` 第 24 周（`FTDY = 169`）。
+设 `RFSTDTC = RFXSTDTC = 2024-03-01`；`VISITNUM = 1` 基线（`FTDY = -2`），`VISITNUM = 5` 第 24 周（`FTDY = 169`）。 本练习假设项目要求保留全部条目，第 6 行有明确的跳转依据。
 
 | USUBJID | FTSEQ | FTCAT | FTTESTCD | FTTEST | FTORRES | FTORRESU | FTSTRESC | FTSTRESN | FTSTRESU | FTSTAT | FTREASND | FTREPNUM | FTLOBXFL | VISITNUM | VISIT | FTDTC | FTDY |
 |---|---:|---|---|---|---|---|---|---:|---|---|---|---:|---|---:|---|---|---:|
@@ -254,7 +254,7 @@ updated: 2026-12-20
 
 ### 6.3 历史示例和受控术语版本
 
-> 上文 `25 FOOT WALK`、`W250101` 属于历史示例写法。在 SDTM CT 2026-03-27 下，若确认量表和题项为 Timed 25-Foot Walk 对应的计时项，先将 `FTCAT`、`FTTESTCD`、`FTTEST` 分别映射为 `T25FW`、`T25FW101`、`T25FW1-Time to Complete 25-Foot Walk`（后两者均对应 C115817）。
+> **原例与术语映射**　上表保留历史名称。若确认使用 Timed 25-Foot Walk，按 SDTM CT 2024-09-27 和 2026-03-27 将 `FTCAT` 映射为 `T25FW`。计时项 `W250101` 对应 `T25FW101` / `T25FW1-Time to Complete 25-Foot Walk`（C115817）。第 3、6 行的 `W25F0102` 对应 `T25FW102` / `T25FW1-More Than Two Attempts`（C115818）。
 
 > 时间单位按 `UNIT` 映射。来源 `sec` 写作 `s`（C42535），如 5.2 秒记录为 5.2 s。计数项目应另核对单位。
 
@@ -283,14 +283,14 @@ updated: 2026-12-20
 2. **`FTCAT` 为空或写法不统一**：Req 缺失触发 Error；同测试混写 `25 FOOT WALK`/`25-FOOT WALK` 会拆散分析。
 3. **`FTTESTCD`/`FTTEST` 不符合 QRS CT**：自创超 8 字符、以数字开头、含连字符/空格，或 `FTTEST` >40 字符未截短。
 4. **`FTMETHOD` 绑定错代码表名**：仍写旧称 `(FTMETHOD)` 而非 `(QRSMTHOD)`（`C158113`）。
-5. **重复试验漏填 `FTREPNUM` 或从 0 开始/跳号**：引发重复主键警告（如 P21 Duplicate records），且无法区分第 1/2 次。
-6. **删除未做项或漏填逻辑跳题 `FTREASND`**：违反 Section 4.5.1.2 两条 QRS 监管例外。
+5. **混淆重复编号与键唯一性**　第 322 页假设 5 要求按实际尝试次序编号。出现 0 或跳号时核对原始尝试及缺失记录。若编号为 1、3，需查第 2 次的情况，但这两个值本身没有重复。另按 Define 中的实际键检查重复。若漏掉用于区分重复测量的字段，编号为 1、2 也可能出现键冲突。
+6. **未做和空白混淆**　核对明确记录的未做项和适用的全条目要求。依据已采集原因或确认的跳转逻辑填写 `FTREASND`。
 7. **`FTSTAT = "NOT DONE"` 与结果共存**：互斥错误；未做时 `FTORRES`/`FTSTRESC`/`FTSTRESN` 必须全空。
 8. **将测试条件硬加为自定义列**：辅助器具、协助情况、环境干扰须放 `SUPPFT`。
 9. **`FTLOBXFL` 同组出现多个 `Y`**。核对分组粒度、末条选择、旧标志清空和回并键。按 `FTREPNUM` 分组时各组可各有一个 `Y`。
 10. **`FTDY` 出现 `0` 或部分日期强算；`FTDTC` 非 ISO 8601**：严格遵循无第 0 天规则。
 11. **与 `QS`/`MK` 混淆**：把自评问卷放 FT，或未核查 QRS supplement 盲目归域。
-12. **cSDRG 必写要点**：说明每套功能测试的 `FTCAT` 名称与版本、是否采用 CDISC 官方 QRS supplement 及 CT 版本、CRF 全条目保留与逻辑跳题 `FTREASND` 规则、重复试验 `FTREPNUM` 约定、`SUPPFT` 中测试条件/辅助器具/评价者记录方式、以及 **Define-XML VLM 混合 `Origin`**（如存在采集项与操作派生总分并存）。
+12. **cSDRG 必写要点**：说明每套功能测试的 `FTCAT` 名称与版本、是否采用 CDISC 官方 QRS supplement 及 CT 版本、是否适用 CRF 全条目要求及逻辑跳题 `FTREASND` 规则、重复试验 `FTREPNUM` 约定、`SUPPFT` 中测试条件/辅助器具/评价者记录方式、以及 **Define-XML VLM 混合 `Origin`**（如存在采集项与操作派生总分并存）。
 
 ---
 
@@ -301,7 +301,7 @@ updated: 2026-12-20
 | **变量总数** | 39 个（含 `FTEVAL`） | **38 个**（**移除 `FTEVAL`**） | 删除 `FTEVAL` 列及正文引用；评价者确有需要改放 `SUPPFT` |
 | **禁用评价者** | 部分实践误填 `FTEVAL` | **QRS Assump 8 明令禁用 `--EVAL`/`--EVALID`** | 全面排查并清理 `FTEVAL`/`FTEVALID` |
 | **`FTMETHOD` CT** | 旧版表述 | 明确绑定可扩展 **`(QRSMTHOD)`（`C158113`）** | 更新 Define-XML codelist 引用与名称 |
-| **4.5.1.2 QRS 监管例外** | 无此两条明文例外 | **新增**：监管可能要求保留 CRF 全条目；**逻辑跳题须填 `FTREASND`** | 调整 ETL 不丢弃跳过行并补填 `FTREASND` |
+| **4.5.1.2 QRS 监管例外** | 无此两条明文例外 | 监管机构可能要求保留全部条目。QRS 逻辑跳题是填写未做原因的例外。 | 确认适用要求。对于保留的跳题记录，按跳转依据填写 `FTREASND`。 |
 | **ISO 格式描述** | 笼统 `ISO 8601` | 细化为 `ISO 8601 datetime or interval` / `ISO 8601 duration` | 更新 Spec 与 Define-XML 格式说明 |
 | **域级版本号** | 有 | **取消**（Appendix E p.453） | Define-XML 声明 `SDTIGVER = 3.4` / `SDTMVER = 2.0` |
 | **Section 3.2.1 笔误提示** | — | Key 表中 `TESTCD` 漏写前缀 `FT` | Spec 仍按 `FTTESTCD`（并按需补充 `FTCAT`/`FTREPNUM`）填写 |
@@ -335,13 +335,13 @@ updated: 2026-12-20
 > 绑定可扩展代码表 **`(QRSMTHOD)`**，NCI Code 为 **`C158113`**（注意不是旧笔记里误写的 `(FTMETHOD)`）。
 
 > [!question]- 题 4：Section 4.5.1.2 在 v3.4 中新增了哪两条针对 QRS 的监管例外？
-> ① 监管机构可能要求 QRS 数据集（`FT`、`QS`、临床分类 `RS`）保留 **CRF 上的全部条目记录**（即使未显式问 Done/Not Done）；② **QRS 逻辑跳题（logically skipped items）须填充 `FTREASND`**。
+> 监管机构可能要求 QRS 保留全部 CRF 条目。对于保留的逻辑跳题记录，可按确认的跳转规则说明原因。普通空白不能直接推成跳题。
 
 > [!question]- 题 5：独立握力计测得的握力和“9-Hole Peg Test”分别应该放在哪个域？
 > 常规独立握力计测得的握力按 IG 放 **[[MK_肌肉骨骼系统发现]]**（除非该握力属于某个有 QRS CT 的标准化功能测试组合，按 QRS supplement 进 FT）；**9-Hole Peg Test** 是典型的标准化精细操作功能测试，放 **FT**。
 
 > [!question]- 题 6：同一访视同一时点做了 2 次 Timed 25-Foot Walk，能只靠 `FTSEQ` 区分吗？应该用哪个变量？
-> **不能。** `FTSEQ` 只是行号；应使用 **`FTREPNUM`**（第一次填 `1`，第二次填 `2`，从 1 开始连续编号），分析取最快值/均值及 `FTLOBXFL` 分组都依赖它。
+> `FTSEQ` 能标识记录，但不表达第几次尝试。按第 322 页假设 5，第一次填 `FTREPNUM=1`，第二次填 `FTREPNUM=2`。重复编号在约定的访视或时点内核查。另核对能区分这些记录的实际键。
 
 > [!question]- 题 7：FT 规范表中包含 `FTPOS` 和 `FTXFN`，但为什么 QRS Shared Assumption 10 又说它们一般不使用？
 > 这是规范表与通用 QRS 假设之间的提醒：SDTMIG 保留了部分 Findings 通用变量以维持模型兼容，但对于 QRS 绝大多数标准工具，这 17 个限定词（含 `--POS`、`--XFN`、`--LOC` 等）一般不使用；**是否启用须以该工具的 CDISC QRS supplement 为准**。

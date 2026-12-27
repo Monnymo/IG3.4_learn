@@ -5,7 +5,7 @@
 4,PR,PRSEQ,Sequence Number,Num,8,,Identifier,Req,Derived,Standard,域内受试者级唯一序号。v3.4 CDISC Notes 更新：确保域内受试者记录唯一，可为任意有效数字。
 5,PR,PRGRPID,Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,将同一受试者在 PR 域内的相关记录绑成一组。
 6,PR,PRSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,CRF / Assigned,Standard,申办方自定义引用号（如 CRF 预印行号或数据库记录号）。
-7,PR,PRLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,跨域关联键（常用于 PR↔EG/MI/AG 一对一或一对多关联，见 Example 2）。
+7,PR,PRLNKID,Link ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,跨域单条记录链接标识。例如一次 PR 操作关联多条 EG 结果时，按第 1.5 节勘误用 PRLNKID 对 EGLNKGRP。
 8,PR,PRLNKGRP,Link Group ID,Char,40,,Identifier,Perm,Assigned / CRF,Standard,跨域关联组键，常用于多对一关系。
 9,PR,PRTRT,Reported Name of Procedure,Char,200,,Topic,Req,CRF,Standard,CRF 预印或收集的操作原始名称。v3.4 Example 1 & 3 说明：若视为长文本可保留混合大小写（见 IG §4.2.4）。
 10,PR,PRDECOD,Standardized Procedure Name,Char,200,(PROCEDUR),Synonym Qualifier,Perm,Assigned / Derived,Standard,v3.4 新增绑定 (PROCEDUR) 代码表（Appendix E 6.1.5）。若未使用 PROCEDUR 而用外部词典，须在 Define-XML ExternalCodeList 声明词典名与版本；无对应值则留空。
