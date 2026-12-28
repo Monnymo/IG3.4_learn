@@ -281,7 +281,7 @@ updated: 2026-12-20
 | **`DAORRES` 存为数值型或 `0` 被误置空** | 直接映射原始数值或把零次当成缺失 | **真错，必改**。`DAORRES` 必须为 `Char`；计数为 0 须存 `"0"`。 |
 | **`UNIT` 大小写错误（如 `ML` 替代 `mL`、`TABLETS` 替代 `TABLET`）** | 将混合大小写的术语统一转为大写 | **真错，必改**。`(UNIT)`（`C71620`）大小写敏感，保留 CT 原貌。 |
 | **`DATESTCD` 使用非标 `DISAMT` 或超出 8 字符** | 沿用早期旧示例或自造缩写 | **真错，必改**。使用 `C78732` 官方 Submission Value（`DISPAMT`/`RETAMT` 等）。 |
-| **`DASTAT = "NOT DONE"` 同时有 `DAORRES` 或空 `DAREASND`** | 未做互斥清空处理 | **真错，必改**。`NOT DONE` 时清空结果/单位并填 `DAREASND`。 |
+| `DASTAT="NOT DONE"` 同时有盘点结果 | 核对原始盘点记录 | 明确未做时结果与单位留空。仅在明确采集原因时填 `DAREASND`，否则留空（§4.5.1.2）。 |
 | **`DALNKID`/`DALNKGRP` 与 `EX`/`EC` 失配，或误放容器号** | 把 `DAGRPID`/`DAREFID` 逻辑混用到 `DALNK*` | **真错，必改**。确认链接双方 `--LNKID`/`--LNKGRP` 精确一致并在 Define 说明语义。 |
 | **器械移交数据放进 `DA`** | 未区分药物/产品与医疗器械 | **真错，必改**。器械移交须放 SDTMIG-MD 的 `DT` 域（Assumption 1a）。 |
 | **Primary Key 重复警告（如同日同 `DATESTCD` 多瓶发放）** | 同一受试者同日发放 Bottle A 与 Bottle B（均 `DISPAMT`） | **常见合理警告**。§3.2.1 官方默认键未含 `DASPID`/`DASCAT`/`DAGRPID`，可在 cSDRG 说明：*"Multiple records exist per STUDYID/USUBJID/DATESTCD/DADTC due to multiple containers dispensed on the same date, uniquely identified by DASPID/DASCAT and DASEQ."* |

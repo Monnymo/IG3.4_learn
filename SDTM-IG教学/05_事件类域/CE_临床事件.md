@@ -191,7 +191,7 @@ updated: 2026-12-20
 | 自发报告事件发生（含 `Other, Specify`） | *(空)* | *(空)* | *(空)* | 按实际收集填写 |
 | 预设事件**发生** | `Y` | `Y` | *(空)* | 按实际收集填写 |
 | 预设事件**未发生** | `Y` | `N` | *(空)* | **留空**（无事件故无日期/严重程度） |
-| 预设事件**未询问/无回答** | `Y` | *(空)* | `NOT DONE` | 留空；原因放 `CEREASND` |
+| 预设事件**未询问/无回答** | `Y` | *(空)* | `NOT DONE` | 留空。已收集的未答原因放 `CEREASND`，未收集则留空。 |
 
 ### 6.2 易混变量辨析
 
@@ -344,7 +344,7 @@ CRF 预列 `Nausea`/`Vomit`/`Diarrhea`，另设 `Other, Specify` 手写栏（须
 | 受试者引用完整性检查点（`USUBJID` 不在 `DM`；具体规则号以目标 P21 规则库为准） | `CE` 含无 `DM` 记录受试者 | **真错，必改**。 |
 | `CT2001`（非可扩展码表术语检查：`CESEV` 不在 `(SEVRS)`；具体规则号与级别以目标 P21 规则库为准） | 把 `GRADE 3` 等毒性分级误填入 `CESEV` | **真错，必改**：迁入 **`CETOXGR = "3"`**，`CESEV` 留空或填 `MILD`/`MODERATE`/`SEVERE`。 |
 | `CEENDTC < CESTDTC` | 起止日期倒置 | **真错，必改**。 |
-| `CEOCCUR` 与 `CESTAT` 互斥违规 | 两者同时非空，或 `CESTAT='NOT DONE'` 缺 `CEREASND` | **真错，必改**。 |
+| `CEOCCUR` 与 `CESTAT` 互斥违规 | 两者同时非空 | 预指定未答时 `CEPRESP="Y"`、`CESTAT="NOT DONE"`、`CEOCCUR` 留空，按已采原因填 `CEREASND`。明确答未发生时 `CEOCCUR="N"`，状态及未答原因均留空。 |
 | External Codelist 未声明 | 使用了 `CEDECOD`/`CETOXGR` 但 Define-XML 未挂外部词典/量表版本 | **真错，必改**；在 Define-XML 与 cSDRG 写明 MedDRA / CTCAE 版本。 |
 
 ---

@@ -330,7 +330,7 @@ updated: 2026-12-20
 | 单位换算时只改 `REORRES` 忘了改 `REORREF` | 实测 `L`、预计值 `mL` 导致量纲不匹配 | `REORRESU` 是 `REORRES` 与 `REORREF` 的**共同单位**，换算必同步。 |
 | `SPDEVID` 在 `DI` 中找不到 | 孤儿设备号或漏交 `DI` | 提交 `di.xpt`（必要时附 `du.xpt`）并核对 ID 精确一致。 |
 | `SUPPRE` 的 `QNAM` 缺 `RE` 前缀 | 照抄 IG Ex2 正文笔误（`BRESFL`/`IRESFL`/`IREEA2`） | 统一使用 `REBRESFL`/`REIRESFL`/`REIRREA1`/`REIRREA2`。 |
-| `RESTAT="NOT DONE"` 但有结果 | 未做与结果未互斥 | 清空结果列，填 `RESTAT="NOT DONE"` + `REREASND`。 |
+| `RESTAT="NOT DONE"` 但有结果 | 未做与结果未互斥 | 有结果时状态留空。确认未做时结果留空，只有明确采到原因才填 `REREASND`。 |
 
 > **cSDRG 常用说明模板**：
 > *"Per SDTMIG v3.4 Section 6.3.6 and 6.3.7.7, respiratory physiological and morphological findings are submitted in `RE` (the `MO` domain has been decommissioned). Predicted spirometry reference values are stored in `REORREF`/`RESTREFC`/`RESTREFN`, while percent predicted tests (`FEV1PP`, `FVCPP`) are submitted as standalone records with null `REORREF`. Spirometer and peak flow meter identifiers (`SPDEVID`) link to `DI` and `DU` (reference equations). Bronchodilator reversibility assessments link to `AG` and `CM` via `RELREC`."*

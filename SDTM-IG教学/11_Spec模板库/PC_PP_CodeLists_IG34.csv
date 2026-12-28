@@ -7,7 +7,7 @@ C66742,NY,No,PC.PCFAST / PC.PCSPCUFL,N,No,否,PCSPCUFL 样本不可用填 N、�
 C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,SCREENING,Screening,筛选期,高频阶段值，须与 SE.EPOCH / TA 一致。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,TREATMENT,Treatment,治疗期,高频阶段值，须与 SE.EPOCH / TA 一致。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C99079,EPOCH,Yes,PC.EPOCH / PP.EPOCH,FOLLOW-UP,Follow-Up,随访期,高频阶段值，须与 SE.EPOCH / TA 一致。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
-FDA_TCG_SEND,PCSTRESC_BLQ,N/A,PC.PCSTRESC,BLQ,Below Limit of Quantitation,低于定量限,注：FDA Study Data Technical Conformance Guide §4.1.3 中关于 PCSTRESC 填 BLQ（区分生物分析报告 BQL）、PCSTRESN 留空及 SUPPPC.PCCALCN 的说明位于 SEND 非临床部分，并非人用 SDTM 强制要求；临床项目按适用要求与事先约定执行并在 cSDRG 说明。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
+FDA_TCG_SEND,PCSTRESC_BLQ,N/A,PC.PCSTRESC,BLQ,Below Limit of Quantitation,低于定量限,仅供辨认定性文字。人用临床数据若原报告只有 BLQ 或 BQL，按实验室定义及项目映射处理。若为 <0.1 等具体界限，PCSTRESC 保留比较符和标准单位下的界限，PCSTRESN 留空。统计插补仅在 ADaM 进行。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,无可比编号,无可比编号,仅供参考
 C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCALL,AUC All,给药至最后观测点药时曲线下面积,包括末次非零后可能的零值点（IG Ex1/Ex3）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCLST,AUC to Last Nonzero Conc,给药至末次可测浓度药时曲线下面积,最常用 AUC0-t（last），核心暴露终点。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C85839 / C85493,PKPARMCD / PKPARM,Yes,PP.PPTESTCD / PP.PPTEST,AUCLSTD,AUC to Last Nonzero Conc Norm by Dose,剂量归一化 AUC0-t,单位须选 (PKUDMG) 或 (PKUDUG)。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量

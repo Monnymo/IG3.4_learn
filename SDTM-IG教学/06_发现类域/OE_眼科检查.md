@@ -398,7 +398,7 @@ updated: 2026-12-20
 | 主键重复 / `OESEQ` 重复 | 重复测眼压漏填 `OEREPNUM`，或按眼分别从 1 起编 `OESEQ`（如原文 Ex4 笔误） | 受试者内 `OESEQ` 全局唯一；同窗重复测量填 `OEREPNUM=1,2,3`。 |
 | 把 `OECLSIG` 放 `SUPPOE` 或错写 `IDVARAL` | 沿用旧版 v3.3 习惯或照抄 IG Ex3 原文笔误 | v3.4 **`OECLSIG` 直接放 `oe.xpt` 主表**；`RELREC` 变量名必为 `IDVARVAL`。 |
 | 把 VEP 放进 `OE` 或固定虹膜色双域重复 | 按“器官=眼”粗暴分域 | VEP → `NV`；固定虹膜颜色 → `SC`。 |
-| `OESTAT="NOT DONE"` 但有结果 | 未做检查却填结果或漏写 `OEREASND` | 未做时清空所有结果变量，填 `OESTAT="NOT DONE"` + `OEREASND`。 |
+| `OESTAT="NOT DONE"` 但有结果 | 核对检查是否实际完成 | 有结果时 `OESTAT` 留空。明确未做时结果留空，只有明确采集原因时才填 `OEREASND`（§4.5.1.2）。 |
 | 定性结果误填 `OESTRESN` / 漏填 `OESTRESC` | 把 `PHAKIC`/`NORMAL` 转数值，或忘写标准列 | `OESTRESC` 必有值；`OESTRESN` 列必须存在（`Exp`），定性行留空。 |
 | `OEDY` 缺列或出现 `0` / `OEXFN` 填流水号 | 误将 `OEDY` 当 `Perm` 或混淆 `OEXFN` 与 `OEREFID` | `OEDY` 在 `OE` 为 **`Exp`**，公式须加 `(_oedt >= _rfdt)`；`OEXFN` 只放外部图像文件路径。 |
 

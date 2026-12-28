@@ -13,8 +13,8 @@
 12,PC,PCORRES,Result or Finding in Original Units,Char,200,,Result Qualifier,Exp,eDT / CRF,Standard,"实验室原始报告结果（字符型原样保留，如 ""5.4""、""<0.1""、""<LLOQ""、""3500""）。"
 13,PC,PCORRESU,Original Units,Char,20,(PKUNIT),Variable Qualifier,Exp,eDT / CRF,Standard,PCORRES 的原始单位，绑可扩展码表 (PKUNIT)（C85494）；如 ng/mL、ug/mL、mL。
 13.1,PC,PCLLOD,Lower Limit of Detection,Char,20,,Variable Qualifier,Perm,eDT / Lab Spec,Optional (6.3.5.1),非 PC 标准规范表列！借自 6.3.5.1 通用样本发现类，记录检测下限（LOD，字符型，与数值型 PCLLOQ 区分）。
-14,PC,PCSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / eDT,Standard,"标准格式/标准单位字符结果。数值结果须同时写入 PCSTRESN。注：FDA Study Data Technical Conformance Guide §4.1.3 中关于填 ""BLQ""（区分生物分析报告 ""BQL""）的说明位于 SEND 非临床部分，并非人用 SDTM IG 3.4 强制要求；临床项目按适用监管要求与事先约定执行（可保留 ""<LLOQ"" 或映射为 ""BLQ""，并在 cSDRG 说明）。"
-15,PC,PCSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived,Standard,标准单位数值结果（复制自 PCSTRESC）。低于定量限（BLQ/<LLOQ）时留空，严禁填 0 或 LLOQ/2。注：FDA TCG §4.1.3 中关于在 SUPPPC.PCCALCN 提交统计插补值的说明位于 SEND 非临床部分；人用临床项目仅在事先约定或分析复算需要时采用，并在 cSDRG 说明。注意 Core 为 Exp！
+14,PC,PCSTRESC,Character Result/Finding in Std Format,Char,200,,Result Qualifier,Exp,Derived / eDT,Standard,标准字符结果。对 <0.1、>20 等保留比较符，换算单位时同步换算界限。只有定性文字时按有依据的映射处理，不推测数值。见 IG §4.5.1.1。
+15,PC,PCSTRESN,Numeric Result/Finding in Standard Units,Num,8,,Result Qualifier,Exp,Derived,Standard,可直接数值化的标准结果由 PCSTRESC 转为数值。带比较符或仅有定性文字时留空。用于统计的数值插补只在 ADaM 中按分析计划实施。
 16,PC,PCSTRESU,Standard Units,Char,20,(PKUNIT),Variable Qualifier,Exp,Derived / Assigned,Standard,PCSTRESC/PCSTRESN 的标准单位，绑 (PKUNIT)（C85494）。须与 PCLLOQ/PCULOQ 单位一致。
 17,PC,PCSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,eDT / CRF,Standard,"未获得检测结果时填 ""NOT DONE""；若 PCORRES 有值则 PCSTAT 必须为空。"
 18,PC,PCREASND,Reason Test Not Done,Char,200,,Record Qualifier,Perm,eDT / CRF,Standard,"未完成原因，如 ""SPECIMEN LOST""、""INSUFFICIENT SAMPLE""，配合 PCSTAT=""NOT DONE"" 使用。"

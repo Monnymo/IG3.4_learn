@@ -173,7 +173,7 @@ IG Assumption 5 允许按需从 Interventions 通用观察类添加 Identifier�
 |---|---|---|---|---|
 | `DOMAIN` | `C66734` | `DOMAIN` | `AG` | 固定填 `"AG"` |
 | `NY` | `C66742` | `AGPRESP`、`AGOCCUR` | `Y`、`N` | **`AGPRESP` 仅 `Y` 或空**；`AGOCCUR` 仅预指定项填 `Y`/`N`，非预指定必须为空 |
-| `ND` | — | `AGSTAT` | `NOT DONE` | 仅 `"NOT DONE"` 或空值；非空时须配 `AGREASND` |
+| `ND` | — | `AGSTAT` | `NOT DONE` | 预指定问题未答时 `AGOCCUR` 留空，只有采到未答原因时才填 `AGREASND`。 |
 | `UNIT` | `C71620` | `AGDOSU` | `mg`、`ng`、`mg/kg`、`mL`、`PUFF`、`SQ-u/mL` | 须核对项目锁定 CT 版本 |
 | `FRM` | `C66726` | `AGDOSFRM` | `AEROSOL`、`TABLET`、`INJECTION` | 与 `AGDOSU` 区分（剂型 vs 单位） |
 | `FREQ` | `C71113` | `AGDOSFRQ` | `ONCE` | 操作剂最常见为 `ONCE` |
@@ -338,7 +338,7 @@ SDTMIG v3.4 在 **[[DM_人口学]]（Section 5.2, Assumption 10c, PDF p.63 & p.6
 | **主题** | `AGTRT` 写成 `"ALBUTEROL 2 PUFF"` | 拆为 `AGTRT="ALBUTEROL"`、`AGDOSE=2`、`AGDOSU="PUFF"`、`AGDOSFRM="AEROSOL"` |
 | **结构** | 一次 BAC 4 个递增剂量压缩成 1 行 | 每剂一行，`AGSEQ` 递增，用 `AGSPID`/`AGGRPID` 绑定 |
 | **必填/Exp** | `AGTRT` 为空；漏建 `VISITNUM` 列 | `AGTRT` 为 Req；**`VISITNUM` 在 AG 是 Exp，务必保留** |
-| **预指定** | 非预指定制剂填了 `AGOCCUR`；`AGSTAT="NOT DONE"` 缺 `AGREASND` | 非预指定 `AGOCCUR` 必空；未作答时 `AGOCCUR` 空、`AGSTAT="NOT DONE"` + `AGREASND` |
+| **预指定** | 非预指定制剂填了 `AGOCCUR`，或未答却标为 `N` | 非预指定时 `AGOCCUR` 留空。预指定未答时 `AGPRESP="Y"`、`AGOCCUR` 空、`AGSTAT="NOT DONE"`，未采原因时 `AGREASND` 留空。 |
 | **联动** | 激发试验未过滤造影剂直接算 `DM.RFCSTDTC` | 严格限定激发剂（如 `AGCAT="CHALLENGE AGENT"`）且排除 `AGOCCUR="N"` / `NOT DONE` |
 | **时间** | `AGENDTC < AGSTDTC`；`AGSTDY` 出现 0；强行补全部分日期 | 起止逻辑正确；无第 0 天；保留部分日期且不算 `--DY` |
 | **CT** | `AGROUTE="INHALATION"` | 按 `(ROUTE)` 标准填 `"RESPIRATORY (INHALATION)"` |
@@ -408,7 +408,7 @@ SDTMIG v3.4 在 **[[DM_人口学]]（Section 5.2, Assumption 10c, PDF p.63 & p.6
 
 > [!question]- 题 7：受试者因急性感染取消了预指定的支气管激发试验（问到了，确定没给激发剂，且记录了取消原因）和“漏问没答”两种情况，分别怎么填？
 > ① **明确没给且有原因**：`AGPRESP = "Y"`、`AGOCCUR = "N"`、原因放入借用的 **`AGREASOC`**（v3.4 晋升标准变量），`AGSTAT` 留空。  
-> ② **问题没回答**：`AGPRESP = "Y"`、`AGOCCUR` 留空、**`AGSTAT = "NOT DONE"`**、原因放入 **`AGREASND`**。
+> ② **问题没回答**：`AGPRESP = "Y"`、`AGOCCUR` 留空、**`AGSTAT = "NOT DONE"`**、已采到的未答原因放入 **`AGREASND`**，未采到则留空。
 
 ---
 

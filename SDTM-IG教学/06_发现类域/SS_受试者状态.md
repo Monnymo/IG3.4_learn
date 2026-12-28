@@ -32,7 +32,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 SS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SS 是 **Findings（发现类）** 域，专门存放“**为判断是否发生变化而周期性评估的受试者一般状态**”（最典型即肿瘤/长期随访研究的**生存状态 `SURVSTAT`**：`ALIVE` / `DEAD` / `UNKNOWN`）。
-> - **核心铁律（Assumption 1 & §4.5.8 长期随访）**：SS **只存“状态问题 + 状态回答 + 评估日期”**，**严禁塞入细节**！一旦评估结果为 `DEAD`，死亡日期/标志必须同步落入 [[DM_人口学]]（`DTHDTC`/`DTHFL`），研究退出/终末处置必须落入 [[DS_处置]]，死因细节落入 [[DD_死亡详情]]，需要跨表显式联动时使用 [[RELREC_记录关系]]。
+> - **状态与死亡详情（Assumption 1、§4.5.8）**　SS 记录状态问题、回答与评估日期。确认死亡时在 [[DM_人口学]] 填 `DTHFL="Y"`，死亡日期按采集精度填 `DTHDTC`，完全未知则留空。终末处置进 [[DS_处置]]，死因详情进 [[DD_死亡详情]]，需要显式关联时使用 [[RELREC_记录关系]]。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.11（PDF 第 342–344 页）** 与 **Section 4.5.8（PDF 第 58–59 页，Accounting for Long-term Follow-up）** 的全部元数据、**22 个标准变量逐字规范**、CT 摘要、**4 条 Assumptions**、**官方生存随访案例**、**P21/cSDRG 对照**。
 > - Excel 可直接复制粘贴的 Spec 模板：[SS_Variables_IG34.csv](../11_Spec模板库/SS_Variables_IG34.csv)（22 个标准变量，UTF-8 with BOM）。
 
@@ -154,7 +154,7 @@ updated: 2026-12-20
 
 ### 5.1 官方 4 条 Assumptions 逐条精讲（PDF p.343–344）
 
-1. **Assumption 1（不存细节）**：即使某项后续数据收集是由 SS 的回答触发的，关于受试者状态的**情形细节也必须存入各自专属域**。例如生存状态为 `"DEAD"` 时，**死亡日期必须存入 `DM`**，**终末处置记录必须存入 `DS`**。SS 中**仅**保存：状态评估日期（`SSDTC`）、状态问题（`SSTESTCD`/`SSTEST`）、状态回答（`SSORRES`/`SSSTRESC`）。
+1. **Assumption 1（不存细节）**：即使某项后续数据收集是由 SS 的回答触发的，关于受试者状态的**情形细节也必须存入各自专属域**。例如生存状态为 `"DEAD"` 时，已知的死亡日期存入 `DM`，完全未知时保留死亡标志并将日期留空，**终末处置记录必须存入 `DS`**。SS 中**仅**保存：状态评估日期（`SSDTC`）、状态问题（`SSTESTCD`/`SSTEST`）、状态回答（`SSORRES`/`SSSTRESC`）。
 2. **Assumption 2（`RELREC` 关联）**：可用 [[RELREC_记录关系]] 将 SS 中的评估记录与由此状态结果触发收集的其他域记录关联起来。
 3. **Assumption 3 / 3a（独立 CT 与 `SS Codetable`）**：测试项与响应值有独立 codelist；映射关系见官方 `SS Codetable`。
 4. **Assumption 4（一般不使用的 Findings 限定词，共 26 个）**：可追加任意 Identifier、Timing 或 Findings 限定词，但以下变量**一般不使用**：
@@ -169,7 +169,7 @@ updated: 2026-12-20
 | 1 | 随访期间报告的合并用药 | [[CM_合并用药]] | 按话题归域，不放 SS |
 | 2 | 生存状态评估（如 `SURVSTAT`） | **`SS`** | 记录 `ALIVE`/`DEAD`/`UNKNOWN` 及评估日 `SSDTC` |
 | 3 | 阶段终止与全研究终止处置 | [[DS_处置]] | **全研究终止（Overall study conclusion）发生在所有联系停止时！** 若分“治疗期 + 长期随访期”两个 Epoch，受试者死亡时在 DS 可有 **3 条处置记录**：①治疗期 Epoch 终止；②随访期 Epoch 终止；③全研究 Overall Study Conclusion 终止 |
-| 4 | 确认死亡（`SURVSTAT = DEAD`） | [[DM_人口学]] | **必须**同步赋值 `DM.DTHDTC`（实际死亡日）与 `DM.DTHFL = "Y"` |
+| 4 | 确认死亡（`SURVSTAT = DEAD`） | [[DM_人口学]] | `DTHFL="Y"`。`DTHDTC` 按实际采集精度填写，日期完全未知时留空（DM 变量表，第 63 页）。 |
 | 5 | 长期随访阶段与计划访视定义 | [[TA_试验臂]]、[[TE_试验元素]]、[[TV_试验访视]] | 在试验设计域中把 LTFU 表示为独立的 Element/Epoch 及计划电话随访 |
 | 6 | 实际电话接触与阶段轨迹 | [[SV_受试者访视]]、[[SE_受试者元素]] | 与 TV/TE 定义保持一致（v3.4 中 `SV` 还新增 `SVCNTMOD` 标明电话等接触方式） |
 
@@ -184,8 +184,8 @@ updated: 2026-12-20
 ### 6.2 `SSDTC` ≠ `DM.DTHDTC`
 电话随访常在受试者去世数天或数周后才联系到家属获知死讯：
 - `SS.SSDTC` = **电话随访/确认获知的评估日期**（如 `2010-09-06`）；
-- `DM.DTHDTC` = **实际死亡日期**（可能早于 `SSDTC`，如 `2010-08-29`）；
-- 在 ADaM 生存分析（`ADTTE` OS）中，死亡事件日期锚点取 **`DM.DTHDTC`**，而不是 `SS.SSDTC`！
+- `DM.DTHDTC` 记录实际死亡日期，可能早于 `SSDTC`。例如仅知 2010 年 8 月时填 `2010-08`，完全未知时留空，两种情况下均保留 `DTHFL="Y"`。
+- 不能用状态评估日补填死亡日期。分析中对不完整日期的处理依分析计划执行。
 
 ---
 
@@ -229,7 +229,7 @@ updated: 2026-12-20
 | 1 | `SSSTRESC="DEAD"` 但 `DM.DTHFL` 为空或 `DM.DTHDTC` 缺失 | 跨表死亡一致性 | 核查源数据，同步补齐 DM 死亡字段 |
 | 2 | 把 `DM.DTHDTC` 直接赋成 `SS.SSDTC` | 语义错误 | 区分“实际死亡日期”与“随访获知评估日” |
 | 3 | 把死因、住院经过塞进 `SS` | 违反 Assumption 1 | 移入 [[DD_死亡详情]] / [[HO_医疗接触]] / [[AE_不良事件]] |
-| 4 | 用 `SSORRES="UNKNOWN"` 代替失访未联系 | 删失/分析偏差 | 改为 `SSSTAT="NOT DONE"` + `SSREASND` |
+| 4 | 用 `SSORRES="UNKNOWN"` 代替失访未联系 | 删失/分析偏差 | 明确未评估时填 `SSSTAT="NOT DONE"`，按已采原因填 `SSREASND` |
 | 5 | `SSSTAT="NOT DONE"` 且 `SSORRES` 非空 | 逻辑冲突 | 置空结果变量 |
 | 6 | 忽略 `SSSTRESC`、`VISITNUM` 或 `SSDTC`（均为 `Exp`） | 缺失预期变量 | 核实并在 Spec 与 ETL 补齐 |
 | 7 | `SSTESTCD`/`SSSTRESC` 不在 CT 或硬编码未经核实的缩写 | CT 校验报错 | 查对锁定版 CT 与 `SS Codetable` |
@@ -275,10 +275,10 @@ updated: 2026-12-20
 > **答案**：SS 评估的是一般分类状态（如 `ALIVE`/`DEAD`/`UNKNOWN`），不涉及数值化结果与单位；IG Assumption 4 将这些变量列为一般不使用。
 
 > [!question]- Q3：当受试者在随访中被确认为 `DEAD` 时，SS 应该存哪些信息？不能存哪些信息？
-> **答案**：SS **只存**：状态问题（`SURVSTAT`/`Survival Status`）、回答（`DEAD`）与评估/获知日期（`SSDTC`）。**不能存**死亡日期本身（去 `DM.DTHDTC` + `DTHFL="Y"`）、终末处置（去 `DS`）以及死因/尸检细节（去 `DD`/`PR`/`MI`）。
+> **答案**　SS 保存状态问题、回答和评估日期。确认死亡时在 DM 填 `DTHFL="Y"`，已知的死亡日期填入 `DTHDTC`，完全未知时该日期留空。终末处置进 DS，死因及尸检详情按内容归入 DD、PR 或 MI。
 
 > [!question]- Q4：`SS.SSDTC` 和 `DM.DTHDTC` 一定相等吗？生存分析 OS 应以哪个日期为事件锚点？
-> **答案**：**不一定相等！** `SSDTC` 是电话随访或获知死讯的评估日期，`DTHDTC` 是受试者实际死亡日期（常早于 `SSDTC`）。OS 生存分析事件锚点应取 **`DM.DTHDTC`**。
+> **答案**　两者可以不同。`SSDTC` 是评估日期，`DTHDTC` 是实际死亡日期。即使死亡日完全未知也应填 `DTHFL="Y"`，此时 `DTHDTC` 留空，不从 `SSDTC` 推算。
 
 > [!question]- Q5：长期随访电话联系不上受试者（失访），应该写 `SSORRES="UNKNOWN"` 还是 `SSSTAT="NOT DONE"`？
 > **答案**：**写 `SSSTAT="NOT DONE"`** 并填写 `SSREASND`（如 `"LOST TO FOLLOW-UP"`），且结果列置空。`UNKNOWN` 仅用于“确实执行了评估但状态结果不明”。

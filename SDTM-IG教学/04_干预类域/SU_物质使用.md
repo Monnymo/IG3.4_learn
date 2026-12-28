@@ -193,7 +193,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | **当前吸烟**（如 2 包/天） | ✅ 建 | 均空（或 `SUPRESP=Y`, `SUOCCUR=Y`） | 均空（若知开始日期则填 `SUSTDTC`） | `SUSTTPT=评估日`, `SUSTRTPT=BEFORE`, `SUENTPT=评估日`, `SUENRTPT=ONGOING` |
 | **既往吸烟**（如 2003 戒烟） | ✅ 建 | 均空（或 `SUPRESP=Y`, `SUOCCUR=Y`） | **`SUENDTC="2003"`**（部分日期不补全） | `SUSTTPT=评估日`, `SUSTRTPT=BEFORE`；**`SUENTPT`/`SUENRTPT` 留空** |
 | **从不吸烟** | 可不建，**或**建阴性行 | 若建：`SUPRESP=Y`, **`SUOCCUR="N"`** | 均空 | 均空（剂量/频次也均空） |
-| **未收集/未作答** | ✅ 建议建 | **`SUSTAT="NOT DONE"`** + `SUREASND`（`SUOCCUR` 空） | 均空 | 均空 |
+| **未收集/未作答** | ✅ 建议建 | **`SUSTAT="NOT DONE"`**，`SUOCCUR` 留空，已采到原因时填 `SUREASND` | 均空 | 均空 |
 
 > **黄金原则**：**能用绝对日期就用绝对日期；不知绝对日期才用相对时点兜底**。切勿同时填 `SUENDTC="2003"` 又填 `SUENRTPT="ONGOING"`。
 
@@ -262,7 +262,7 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 | 类别 | 典型错误 | 正确做法 |
 |---|---|---|
 | **分域** | 把尼古丁贴片（戒烟药）写进 SU；把咖啡写进 ML | 治疗药 → [[CM_合并用药]]；含咖啡因饮料 → SU |
-| **状态混淆** | 把“未评估/没问到”写成 `SUOCCUR="N"` | 应 `SUSTAT="NOT DONE"` + `SUREASND`；`SUOCCUR="N"` 代表确定没用 |
+| **状态混淆** | 把“未评估/没问到”写成 `SUOCCUR="N"` | 预指定问题未答时填 `SUSTAT="NOT DONE"`，未采到原因则 `SUREASND` 留空。只有明确回答未使用才填 `SUOCCUR="N"` |
 | **相对时点** | 填了 `SUSTRTPT` 却缺 `SUSTTPT`；或既有 `SUENDTC="2003"` 又填 `SUENRTPT="ONGOING"` | 相对时点成对填写；已知绝对结束日期时不填 `SUENRTPT`/`SUENTPT` |
 | **CT** | `SUDOSFRQ` 填自由文本 `"PER DAY"` 替代 `QD`；`SUDOSFRM` 当自由文本 | 按 `(FREQ)`/`(FRM)` 映射标准 CT（如 `QD`、`LIQUID`） |
 | **角色** | 忽视 `SUDOSFRQ` 在 PDF 正文与 Appendix E 的差异 | 跑锁定 P21 核验并按规则库对齐，必要时在 cSDRG 说明 |

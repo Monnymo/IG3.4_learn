@@ -69,8 +69,8 @@ VS 属于 **Findings（发现类）** 域，定义：*包含血压、体温、�
 | 配套数据集 | `SUPPVS`（`suppvs.xpt`） | 有非标补充字段时生成 |
 | 标准变量总数 | **38 个** | **Req 6 / Exp 8 / Perm 24**；**Char 31 / Num 7**（`VSSEQ, VSSTRESN, VISITNUM, VISITDY, TAETORD, VSDY, VSTPTNUM`） |
 
-> [!warning] VS 没有标准 `VSALL` 变量
-> 部分旧版 EDC/CDASH 表单设计了“是否测量了生命体征（`VSALL`）”总开关，但 **SDTMIG v3.4 规范表中不存在 `VSALL`**。若整个访视生命体征均未测量，应按各指标建 `VSSTAT = NOT DONE`（配 `VSREASND`），或按项目 SOP 处理；**严禁在 `vs.xpt` 中私自增加 `VSALL` 列**。
+> [!important] `VSALL` 是 `VSTESTCD` 的取值，不要在 `vs.xpt` 新建同名列
+> 若明确记录某次访视的生命体征全部未测，可逐项建未做记录，也可提交一行 `VSTESTCD="VSALL"`、`VSTEST="Vital Signs"`、`VSSTAT="NOT DONE"`，结果留空。仅在采到原因时填 `VSREASND`。普通空白不能据此补行。见 §4.5.1.2 第 52 页和 §4.5.1.3 Example 3 第 7 行（第 54 页）。
 
 ---
 
@@ -224,7 +224,7 @@ VS 涉及的核心代码表已汇总至 [[CT_VS_EG_PE_体征心电体格]] 及 [
 | 血压写成 `154/84` 一行 | 违背竖表结构 | 必须拆为 `SYSBP` 与 `DIABP` 两行 |
 | Exp 缺列或未按适用条件填值（`SD0057` 仅检查 Exp 缺列，行值另查） | 漏掉 `VSORRESU`/`VSSTRESC`/`VSSTRESN`/`VSSTRESU`/`VSLOBXFL` | VS 结果五件套与 `VSLOBXFL` 全为 `Exp`，列须存在且按规填值 |
 | `CT2002`（可扩展码表单位检查；具体规则号与级别以目标 P21 规则库为准） | 体重磅写成 `lb`、脉率写 `bpm`、温度写 `°C` | 严格用 `C66770`：`LB`、`beats/min`、`C`、`F` |
-| `VSSTAT = NOT DONE` 仍有结果 | 未做与结果互斥 | `NOT DONE` 时结果五件套必须全空，且配 `VSREASND` |
+| `VSSTAT = NOT DONE` 仍有结果 | 未做与结果互斥 | 确认未做时结果和单位留空。只有明确采到原因才填 `VSREASND`，没有采到时留空。 |
 | `VSTOXGR` 填 `"Grade 2"` | 不符合 IG Notes | 数值分级仅填 `"2"`，Define-XML 声明外部量表及版本 |
 | `VSLOBXFL` 出现多条 `Y` | 卧立位血压未按 `VSPOS` 明确分组 | 核对 Methods 分组键；每组暴露前仅最后一条标 `Y` |
 | `VSDY` 出现 `0` 或部分日期强算 | 日期公式错 | 补 `(dt >= rfdt)`；部分日期留空 |
@@ -284,7 +284,7 @@ VS 涉及的核心代码表已汇总至 [[CT_VS_EG_PE_体征心电体格]] 及 [
 > `VSDRVFL = "Y"`；`VSORRES` **可以为空**，计算值写入 `VSSTRESC` 与 `VSSTRESN`，单位 `kg/m2`，并在 Define-XML 中注明计算公式。
 
 > [!question]- 题 8：某访视受试者拒绝测量体重，应该直接删除这行，还是保留？
-> **必须保留该行**：结果五件套全部留空，`VSSTAT = "NOT DONE"`，`VSREASND = "SUBJECT REFUSED"`，以便审阅者区分“未安排”和“安排了但未测”。
+> 若明确记录受试者拒测体重，保留该行，结果与单位留空，填 `VSSTAT="NOT DONE"` 和 `VSREASND="SUBJECT REFUSED"`。若只确认未测，未收集原因，则 `VSREASND` 留空。
 
 ---
 

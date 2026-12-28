@@ -68,7 +68,7 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 | --- | --- | --- |
 | Dataset Name | `SUPP--`（如 `SUPPAE`、`SUPPDM`） | 一父域一表；超 8 位 `APFA` 域用 `SQ--` |
 | Filename | `supp--.xpt` | SAS Transport V5 文件名小写 |
-| Dataset Label | `Supplemental Qualifiers for [domain name]` | 如 `Supplemental Qualifiers for Adverse Events`（≤40 字符） |
+| Dataset Label | `Supplemental Qualifiers for [domain name]` | 原文第 432 页给出描述格式。展开为 `Supplemental Qualifiers for Adverse Events` 共 42 个字符（含空格）。若项目要求不超过 40 个字符，可用 `Supplemental Qualifiers for AE`（30 个字符），与 Define 中的描述保持一致。 |
 | Class | `RELATIONSHIP` | 特殊用途关系结构（IG 结构代码常称 `SUPPQUAL`） |
 | Structure | `One record per supplemental qualifier per related parent domain record(s)` | **Section 3.2.1 p.20 & Section 8.4.1 p.432 原文** |
 | Purpose | `Tabulation` | 制表数据集 |

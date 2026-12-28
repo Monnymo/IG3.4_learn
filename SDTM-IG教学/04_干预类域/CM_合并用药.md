@@ -169,7 +169,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 |---|---|---|---|---|
 | `DOMAIN` | `C66734` | `DOMAIN` | `CM` | 固定填 `"CM"` |
 | `NY` | `C66742` | `CMPRESP`、`CMOCCUR` | `Y`、`N` | **`CMPRESP` 仅 `Y`/空**；非预指定 `CMOCCUR` 必空 |
-| `ND` | — | `CMSTAT` | `NOT DONE` | 非空必配 `CMREASND`，且 `CMOCCUR` 必空 |
+| `ND` | — | `CMSTAT` | `NOT DONE` | 预指定问题未答时 `CMOCCUR` 留空，只有采到未答原因时才填 `CMREASND`。 |
 | `UNIT` | `C71620` | `CMDOSU` | `mg`、`ng`、`mg/kg`、`mL`、`TABLET` | `CMDOSE`/`CMDOSTOT`/`CMDOSTXT` 共用 |
 | `FRM` | `C66726` | `CMDOSFRM` | `TABLET`、`CAPSULE`、`LOTION`、`INJECTION` | 与单位区分 |
 | `FREQ` | `C71113` | `CMDOSFRQ` | `QD`、`BID`、`Q12H`、`PRN`、`ONCE` | v3.4 Role = `Record Qualifier` |
@@ -198,7 +198,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 |---|---|---|
 | **1** | **数据集结构粒度** | `1 record per medication intervention episode, constant-dosing interval, or prespecified medication assessment per subject`。提交粒度可不同于采集粒度：常见按“方案变化新建一行”或“合并汇总为范围/最高剂量”（前提是满足评估需求）。 |
 | **2** | **描述、编码与超 200 字符** | ① `CMTRT` 为 Req，仅放药名（或预指定药组描述），**严禁含剂量/剂型**（`"ASPIRIN 100MG TABLET"` 须拆分）。<br>② 允许改写原文编码时用 `CMMODIFY`。<br>③ `CMDECOD` 须在 Define-XML `ExternalCodeList` 声明词典与版本。<br>④ **2d**：WHODrug `CMDECOD` >200 字符时，按 **§4.5.3.2** 拆至 `SUPPCM`，**拆分点为分号而非空格**。 |
-| **3** | **预指定四件套** | `CMPRESP="Y"` 标识预指定；`CMOCCUR="Y"/"N"` 标识是否发生。**非预指定药 `CMOCCUR` 必空**；全为自由文本采集时可不建 `CMPRESP`/`CMOCCUR` 列。预指定未答时，`CMOCCUR` 留空、`CMSTAT="NOT DONE"`，`CMREASND` 写原因。 |
+| **3** | **预指定四件套** | `CMPRESP="Y"` 标识预指定；`CMOCCUR="Y"/"N"` 标识是否发生。**非预指定药 `CMOCCUR` 必空**；全为自由文本采集时可不建 `CMPRESP`/`CMOCCUR` 列。预指定未答时，`CMOCCUR` 留空、`CMSTAT="NOT DONE"`，如已采集未答原因，填入 `CMREASND`。 |
 | **4** | **相对时点表示长期用药** | 如受试者多年来持续使用避孕药：`CMSTDTC` 存已知起始（可为部分日期），`CMENDTC` 留空，同时设置 **`CMENTPT = "2007-04-30"`（评估日期）**、**`CMENRTPT = "ONGOING"`**。 |
 | **5** | **一般不用的通用变量** | 允许借用任意 Identifier/Timing/Interventions Qualifier，但 **`--MOOD`** 和 **`--LOT`** 一般不在 CM 中使用。 |
 
@@ -214,7 +214,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 │   └─ CMPRESP = 空  |  CMOCCUR = 空  |  CMSTAT = 空  |  CMREASND = 空  |  CMREASOC = 空
 └─ CRF 预指定（CMPRESP = "Y"）
     ├─ 问题没回答 / 漏问 / 拒答
-    │   └─ CMOCCUR = 空  |  CMSTAT = "NOT DONE"  |  CMREASND = 未答原因（如 "Subject declined"）
+    │   └─ CMOCCUR = 空  |  CMSTAT = "NOT DONE"  |  CMREASND = 已收集的未答原因（未收集则留空）
     ├─ 回答了“没用”
     │   └─ CMOCCUR = "N" |  CMSTAT = 空  |  CMREASND = 空  |  CMREASOC = 未用原因（如收集）
     └─ 回答了“用了”
@@ -344,7 +344,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 | **编码** | 多 ATC 类别用分号拼在 `CMCLAS` 一格内 | 按 §4.2.8.3 拆分 `SUPPCM` 或省略 |
 | **分域** | 试验药或造影剂/检查支扩剂混进 CM | 分别迁至 `EX` / `AG` |
 | **互斥** | `CMDOSE` 与 `CMDOSTXT` 同时有值 | 官方明文互斥，二选一 |
-| **预指定** | 非预指定药填了 `CMOCCUR`；`CMSTAT="NOT DONE"` 仍填 `CMOCCUR` 或缺 `CMREASND` | 严格按第 6 节决策树填写 |
+| **预指定** | 非预指定药填了 `CMOCCUR`；`CMSTAT="NOT DONE"` 仍填 `CMOCCUR` 或已采集未答原因却漏填 `CMREASND` | 严格按第 6 节决策树填写 |
 | **预指定** | 在 CM 生成 `CMTRT="ANY CONCOMITANT MEDICATION?"` | IG §4.5.7 明令禁止（无意义的“是否有任何用药”总开关问题） |
 | **业务** | `CMRSDISC` 填在多段连续记录的每一行 | 仅填在时间上**最后一条记录** |
 | **业务** | `CMCAT` 与 `CMCLAS` 混用；`CMINDC` 与 `CMREASND` 混用 | `CMCAT`=业务分类；`CMCLAS`=药理分类；`CMINDC`=适应症；`CMREASND`=未答原因 |
@@ -358,7 +358,7 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 | `CMDOSE` 与 `CMDOSTXT` 同时有值 | 数值与文本描述重复填充 | **真错，必改**。二选一保留。 |
 | `CMENDTC` 早于 `CMSTDTC` | 录入倒置 | **真错，必改**。核实源数据并提 Query。 |
 | `CT2002`（可扩展码表术语检查：`CMDOSU`/`CMDOSFRM`/`CMDOSFRQ`/`CMROUTE` 非 CT；具体规则号与级别以目标 P21 规则库为准） | 自由文本未标准化 | **真错，必改**；确属 Extensible 码表合理扩展时在 Define-XML 声明。 |
-| `CMSTAT="NOT DONE"` 冲突 | `CMOCCUR` 非空或缺 `CMREASND` | **真错，必改**。 |
+| `CMSTAT="NOT DONE"` 冲突 | 同时填了 `CMOCCUR` | 预指定问题未答时 `CMPRESP="Y"`、`CMOCCUR` 留空。明确回答未用药时填 `CMOCCUR="N"`，`CMSTAT` 留空。未采到未答原因时 `CMREASND` 可空。 |
 | 变量元数据检查点（变量 Role 与 IG 3.4 / Define-XML 不一致；具体规则号以目标 P21 规则库为准） | v3.3 沿用 `CMDOSFRQ`/`CMDOSRGM` 为 `Variable Qualifier` | **真错，必改**。v3.4 均改为 **`Record Qualifier`**。 |
 | `CMDECOD` 词典未声明 | Define-XML 漏配 WHODrug `ExternalCodeList` | **真错，必改**。 |
 | 受试者引用完整性检查点（`USUBJID` 不在 `DM`；具体规则号以目标 P21 规则库为准） | 孤儿受试者 | **真错，必改**。 |

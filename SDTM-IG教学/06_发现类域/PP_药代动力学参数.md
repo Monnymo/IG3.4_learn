@@ -126,7 +126,7 @@ IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISIT
 
 ### 4.1 `PP` 直接绑定的官方代码表
 
-完整 **35 个高频 `PKPARMCD`/`PKPARM` 参数**（含 `AUCLST`、`AUCIFO`、`AUCIFP`、`AUCIFOD`、`AUCLSTD`、`AUCINT`、`AUCTAU`、`AUCPEO`、`AUCPEP`、`AUCPBEO`、`AUMCLST`、`AUMCIFO`、`CMAX`、`CMAXD`、`CMIN`、`CTROUGH`、`CAVG`、`CLST`、`TMAX`、`TLST`、`TLAG`、`LAMZ`、`LAMZHL`、`LAMZNPT`、`CLO`、`CLFO`、`VZO`、`VZFO`、`VSSO`、`MRTEVLST`、`MRTIBLST`、`RAAUC`、`RACMAX`）与全量单位/方法值均已收录于 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)。
+[PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv) 收录 **35 个常用 `PKPARMCD`/`PKPARM` 参数**、五类单位示例（`PKUNIT` 16 条、`PKUDMG` 2 条、`PKUDUG` 1 条、`PKUWG` 1 条、`PKUWKG` 2 条）及 4 个 `PKANMET` 方法值。单位仅为教学子集。例如 `mL/h` 在 SDTM CT 2024-09-27 与 2026-03-27 的 `PKUNIT` 中均有收录，配套 CSV 未列。正式选值时按假设 3 选择码表，再核对项目锁定版本。
 
 | 目标变量 | Codelist Name | NCI C-Code | 可扩展 | 核心要点 |
 |---|---|---|---|---|
@@ -172,7 +172,7 @@ IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISIT
 - **`PPSCAT`** 回答“**哪类模型**”：`NON-COMPARTMENTAL`（或 `NCA`）、`COMPARTMENTAL`。
 - **`PPANMETH`（🆕 v3.4）** 回答“**具体算法/公式**”：
   1. 梯形积分方法：`LIN-LOG TRAPEZOIDAL METHOD`、`LINEAR TRAPEZOIDAL METHOD`、`LINEAR UP LOG DOWN METHOD`；
-  2. **后协调表达比值（Post-coordination）**（IG Example 2 Row 4–5 经典用法）：不用在 `PPTEST` 里堆砌超长的 `"Ratio AUC of Drug Metabolite 1 to Drug Parent"`，只需填 **`PPTESTCD="RAAUC"`、`PPTEST="Ratio AUC"`**，同时用 **`PPANMETH="DRUG METABOLITE 1 TO DRUG PARENT"`** 说明分子与分母！
+  2. **比值的后协调表达**（IG Example 2，第 273–274 页）。用 `PPTESTCD="RAAUC"`、`PPTEST="Ratio AUC"` 标识参数，`PPANMETH="DRUG METABOLITE 1 TO DRUG PARENT"` 表示代谢物 1 为分子、原型药为分母。按该方向复算时请看第 7.1 节的原表核对说明。
 
 ### 6.2 难点二：`PPTPTREF` 与 `PPRFTDTC` 配对 + 多样本 `PPSPEC` 留空规则
 
@@ -209,16 +209,18 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 | Ex1 R1 | 1 | DAY1_PAR | TMAX | Time of CMAX | DRUG A PARENT | | 1.87 | h | 1.87 | 1.87 | `H`* | PLASMA | | DAY 1 | 2001-03-01 | 2001-02-01T08:00 | | |
 | Ex1 R6 | 6 | DAY1_PAR | CLO | Total CL Obs | DRUG A PARENT | | 1.68 | L/h | 1.68 | 1.68 | L/h | *(空)* | | DAY 1 | 2001-03-01 | 2001-02-01T08:00 | | |
 | Ex2 R1 | 1 | — | AUCINT | AUC from T1 to T2 | DRUG PARENT | NCA | 154.1 | h*ng/L | 154.1 | 154.1 | h*ng/L | PLASMA | LIN-LOG TRAPEZOIDAL METHOD | | | 2001-02-01T12:00 | | |
-| Ex2 R4 | 4 | — | RAAUC | Ratio AUC | DRUG METABOLITE 1 | NCA | 1.07 | | 1.07 | 1.07 | | PLASMA | DRUG METABOLITE 1 TO DRUG PARENT | | | 2001-02-01T12:00 | | |
+| Ex2 R4（原表值，见下方复算） | 4 | — | RAAUC | Ratio AUC | DRUG METABOLITE 1 | NCA | 1.07 | | 1.07 | 1.07 | | PLASMA | DRUG METABOLITE 1 TO DRUG PARENT | | | 2001-02-01T12:00 | | |
 | Ex3 R4 | 4 | DRUGA_DAY1 | AUCINT | AUC from T1 to T2 | DRUG A PARENT | | 43.6 | h*ng/mL | 43.6 | 43.6 | h*ng/mL | PLASMA | | DAY 1 | 2001-02-25 | 2001-02-01T08:00 | `PT0M` | `PT24H` |
 | Ex3 R13 | 20 | DRUGA_DAY14 | AUCINT | AUC from T1 to T2 | DRUG A PARENT | | 2.78 | h*ng/mL | 2.78 | 2.78 | h*ng/mL | PLASMA | | DAY 14 | 2001-02-25 | 2001-02-15T08:00 | `PT24H` | `PT48H` |
 
-> [!warning] IG 3.4 原书 PP 章节排版勘误清单（千万别照抄！）
+> [!warning] PP 示例核读与复算提示（保留原表数值，区分原文与教学复算）
 > 1. **Example 1（p.273）**：Row 1/4 的 `PPSTRESU` 误印为大写 `H`（标准值为小写 `h`）。
 >    原例的 `Time of CMAX` 为历史写法。按 SDTM CT 2024-09-27 和 2026-03-27，`PPTESTCD=TMAX` 对应 `PPTEST=Time of CMAX Observation`（C70919）。
 > 2. **Example 2（p.274）**：表头误印 `PPRFID`（应为 `PPREFID`）和 `PPNOMDY`（v3.4 规范表无此变量）；且 Row 6–7 `PPSEQ` 重新从 `1、2` 编号（与 Row 1–2 冲突！）。
-> 3. **Example 3（p.275）**：Row 6 `VZFO` `PPORRES=256 L` 却误印 `PPSTRESC=256000`、`PPSTRESU=L`；Row 7 `CLFO` `PPORRES=20.2 L/hr` 却误印 `PPSTRESC=20200`、`PPSTRESU=L/h`（数值乘了 1000 但标准单位忘了换算为 mL！）。
-> 4. **Section 6.3.5.9.3 `PC-PP` 关联表（p.276–278）**：`PC` 表多印了 `PCBLFL`（PC 规范表无此列）；`PP` 表 Row 1–6 的 `PPTESTCD` 错列印成 `TMAX`/`CMAX`/`AUC`/`OTHER`；Method A Row 3 把 `PC` 的 `IDVAR` 误印成 `PPGRPID`（应为 `PCGRPID`）；Method B Row 13/26 把 `PP` 的 `RDOMAIN` 误印成 `PC`（应为 `PP`），Row 26 `IDVARVAL` 和 `RELID` 也错拷了 Day 1 的值。
+>    **比值复算**　原表第 4 行为 `1.07`。第 273 页明确分子为代谢物 1，分母为原型药。若按第 274 页第 2、1 行给出的同单位 AUC 并假设积分区间相同，`144.5 / 154.1 ≈ 0.94`。反向相除 `154.1 / 144.5 ≈ 1.07`。表中未展示完整计算输入，实际项目应核对积分区间、源数据及算法，不要根据这个数值倒置分子与分母。
+> 3. **Example 3（第 275 页）**　按 `PPSTRESC`、`PPSTRESN`、`PPSTRESU` 的顺序，原表第 6 行 `VZFO` 为 `("256000", 256, "L")`，第 7 行 `CLFO` 为 `("20200", 20.2, "L/h")`。两行的字符结果与数值结果均不一致。按第 272 页变量定义，若沿用 L、L/h，可分别填 `("256", 256, "L")`、`("20.2", 20.2, "L/h")`。若改用 mL、mL/h，两列均须换算。仅凭原表无法确定作者原拟使用哪组单位。
+> 4. **PC 与 PP 的关联（§6.3.5.9.3，第 276–278 页）**　原表将 4 个示例的 `--GRPID` 并列，实际提交只用适用的一列。第 277 页第 1–6 行 `PPGRPID (Example 4)` 依次为 `TMAX`、`CMAX`、`AUC`、`OTHER`、`OTHER`、`OTHER`。右侧 `PPTESTCD` 依次为 `TMAX`、`CMAX`、`AUCALL`、`LAMZHL`、`VZO`、`CLO`。读取时按表头分列。
+>    **关联字段核对**　PC 示例含专表未列的 `PCBLFL`，适用性见 PC 讲义。Method A 第 3 行关联 PC 应用 `PCGRPID`。Method B 第 13、26 行按说明应关联 PP，使用 `RDOMAIN=PP`。第 26 行核对第 8 天的 `IDVARVAL=DY8DRGX` 和 `RELID=2`。
 
 ---
 
@@ -265,7 +267,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 | 5 | 血浆+尿计算的清除率仍硬填 `PPSPEC="PLASMA"` | 多样本综合计算参数必须将 `PPSPEC` 留空 |
 | 6 | 仅凭参数名决定是否填 `PPSTINT` 和 `PPENINT`，或用实测峰值时间代替计划边界 | 按方案和参数定义判断。分段 `AUCINT` 或限定窗口的 `CMAX` 可记录计划边界。整条曲线的 `CMAX`、`TMAX` 若无指定窗口，两列可留空。 |
 | 7 | `LAMZHL` 点数不足硬填 `0` | 填 `PPSTAT="NOT DONE"`、`PPREASND="INSUFFICIENT DATA"` |
-| 8 | `PPORRESU` 单位变了但 `PPSTRESN` 漏乘/多乘换算因子（类似 IG Ex3 勘误） | 建立自动化量纲交叉 QC 检查（如 `CMAX` 与 `PCSTRESN` 最大值量级核对） |
+| 8 | 标准字符值与数值不一致，或单位换算遗漏 | 对可数值化的结果先核对 `PPSTRESC` 与 `PPSTRESN` 的数值，再按 `PPORRESU` 和 `PPSTRESU` 复算换算因子。清除率等复合单位要保留时间分母。 |
 
 ### 10.2 高频 Pinnacle 21（SDTMIG 3.4）核查提示与 cSDRG 说明模板
 
@@ -320,7 +322,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 > **答案**：必须**留空（null）**！`PP` 规范明确规定当参数使用多种样本类型计算时 `PPSPEC` 留空，不能填 `"PLASMA; URINE"` 或只填 `"PLASMA"`。
 
 > [!question]- 4. 用 `PPANMETH` 后协调表达“代谢物 1 与原型药的 AUC 比值”时，`PPTESTCD`、`PPTEST`、`PPANMETH`、`PPSTRESU` 分别怎么填？
-> **答案**：`PPTESTCD="RAAUC"`、`PPTEST="Ratio AUC"`、`PPANMETH="DRUG METABOLITE 1 TO DRUG PARENT"`、`PPSTRESU` 留空（无量纲）。
+> **答案**：`PPTESTCD="RAAUC"`、`PPTEST="Ratio AUC"`、`PPANMETH="DRUG METABOLITE 1 TO DRUG PARENT"`、`PPSTRESU` 留空（无量纲）。 代谢物 1 作分子，原型药作分母。按原表所列 AUC 且假定积分区间相同，复算约为 `0.94`，与原表 `1.07` 不一致，见第 7.1 节。
 
 > [!question]- 5. 按剂量 mg 归一化的 `AUCLSTD` 和按体重 kg 归一化的 `CLFO`，分别必须从哪个 NCI EVS 单位子码表取值？
 > **答案**：按剂量 **mg** 归一化用 **`PKUDMG`（`C128685`）**；按体重 **kg** 归一化用 **`PKUWKG`（`C128683`）**。详见 `PP` Assumption 3。

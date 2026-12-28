@@ -43,7 +43,7 @@ TR 属于 **Findings（发现类）** 域，承载对 TU 已识别肿瘤/病灶/
 | 靶病灶直径/长径/短径/面积/体积（`DIAMETER`/`LDIAM`/`LPERP`/`AREA`/`VOLUME`） | 病灶的位置（肝/肺）、偏侧性、靶/非靶/新病灶身份 → [[TU_肿瘤识别]] |
 | 非靶病灶、新病灶及淋巴结的定性状态（`TUMSTATE`：`PRESENT`/`ABSENT`/`EQUIVOCAL`/`UNEQUIVOCAL`） | 靶/非靶/总体疗效判断（CR/PR/SD/PD/NE）→ [[RS_疾病反应与临床分类]] |
 | **CRF/BICR 直接采集或传输**的汇总值（`SUMDIAM`、`SUMNLNLD`、`LNSTATE`、`ACNSD`、`PCBSD`、`PCNSD`） | **未采集、需由申办方派生**的 SLD、较基线/最低值变化率 → ADaM `ADTR` |
-| 扫描未做/病灶无法评估状态（`TRSTAT = NOT DONE` + `TRREASND`） | 影像检查操作参数/造影剂 → [[PR_操作与程序]]（用 `RELREC` 关联） |
+| 扫描未做/病灶无法评估状态（`TRSTAT = NOT DONE`，仅在明确采到原因时填 `TRREASND`） | 影像检查操作参数/造影剂 → [[PR_操作与程序]]（用 `RELREC` 关联） |
 | 介入研究病灶结果（`LESSCIND`、`LESRVIND`） | M 蛋白、ctDNA、PSA 等实验室指标 → [[LB_实验室检查]] |
 
 > [!important] 为什么 TR 里没有 `TRLOC`？

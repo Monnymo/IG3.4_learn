@@ -350,7 +350,8 @@ Extensible = **Yes**。注意 `LBSPEC` 是 LB 域 **Primary Key** 之一！
 | 正常性 | `WNL`、`NORM`、`NORMAL` | `NORMAL` | 正常 | 留空 |
 | 正常性 | `ABN`、`ABNORMAL` | `ABNORMAL` | 异常 | 留空 |
 | 灰区/不确定 | `EQUIVOCAL`、`BORDERLINE`、`INDETERMINATE` | 原词全大写 | 可疑 / 临界 / 不确定 | 留空 |
-| 低于检出限 | `<0.1`、`BLQ`、`NOT DETECTED` | `<0.1` 或 `NOT DETECTED` | 低于检出限 / 未检出 | **留空**（配合 `LBLLOD`） |
+| 带比较符的数值 | `<0.1` | 同单位保留 `<0.1`，换单位时换算界限并保留比较符 | 低于给定界限 | 留空 |
+| 定性文字 | `BLQ`、`NOT DETECTED` | 按实验室定义分别标准化，不能直接互换 | 低于定量限与未检出含义不同，区分 `--LLOQ` 与 `LBLLOD`（第 196、243 页） | 留空 |
 
 ---
 

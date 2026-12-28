@@ -81,7 +81,7 @@ updated: 2026-12-20
 | 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全研究唯一标识，与 TA、DM、TS、SE 完全一致。 |
 | 2 | `DOMAIN` | Domain Abbreviation | Char | `TE` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 固定填 `"TE"`。 |
 | 3 | `ETCD` | Element Code | Char | `*` | **Topic** | **Req** | Assigned | **限长 8 字符**，无特殊字符限制。编程用短代码，不要求符合变量名规则。⚠️ **`TE`（及 `SE`）中为 `Topic`**，`TA` 中才是 `Record Qualifier`。 |
-| 4 | `ELEMENT` | Description of Element | Char | `*` | Synonym Qualifier | **Req** | Assigned / Protocol | `The name of the element.` 描述本段目的，**不得引用具体臂或 Epoch**。与 `TA.ELEMENT` 逐字一致。 |
+| 4 | `ELEMENT` | Description of Element | Char | `*` | Synonym Qualifier | **Req** | Assigned / Protocol | 描述元素目的，与 `TA.ELEMENT` 一致。跨臂复用时名称不得引用臂，跨阶段复用时名称不得引用阶段。 |
 | 5 | `TESTRL` | Rule for Start of Element | Char | — | **Rule** | **Req** | Protocol | `Describes condition for beginning element.` 描述标志进入本元素的可采集事件（用于派生 `SE.SESTDTC`）。v3.4 Role 为 **`Rule`**。 |
 | 6 | `TEENRL` | Rule for End of Element | Char | — | **Rule** | Perm² | Protocol | `Describes condition for ending element. Either TEENRL or TEDUR must be present for each element.` **只写何时应离开，不写下一步去哪**。v3.4 Role 为 **`Rule`**。 |
 | 7 | `TEDUR` | Planned Duration of Element | Char | `ISO 8601 duration` | **Timing** | Perm² | Protocol | `Planned duration of element in ISO 8601 format. Used when the rule for ending the element is applied after a fixed duration.` 如 `P7D`、`P14D`、`P12W`。 |
@@ -103,8 +103,8 @@ updated: 2026-12-20
 | **5** | 主动 vs 被动起点 | 治疗元素起点是“**主动的（active）**”（未给药就不进入，不论延迟多久）；洗脱/随访等非治疗元素起点是“**被动的（passive）**”（只要末剂已给且不再续给，进入不可避免）。 |
 | **6** | **事件必须可采集** | `TESTRL` 所描述事件的日期/时间将被用于填充 `SE.SESTDTC`，因此**该事件日期/时间必须在 CRF 中被采集**（或可从其他域可靠推算）。 |
 | **7** | 试验首个元素 | 作为臂内第 1 个元素的 `TESTRL` 即定义“试验开始”（Trial Entry），IG 示例统一用 **`Informed consent`**（签署知情同意）。 |
-| **8** | **臂中性（arm-neutral）** | `TESTRL` 不得引用具体臂；若元素跨多臂出现，`ELEMENT` 也绝不可引用任何臂名。 |
-| **9** | **阶段中性（epoch-neutral）** | `TESTRL` 不得引用具体 Epoch；若元素跨多个 Epoch 出现，`ELEMENT` 也绝不可引用具体 Epoch 名。 |
+| **8** | **臂中性（arm-neutral）** | `TESTRL` 宜避免引用具体臂。同一元素出现在多个臂时，`ELEMENT` 不得引用任何臂名。 |
+| **9** | **阶段中性（epoch-neutral）** | `TESTRL` 宜避免引用具体阶段。同一元素出现在多个阶段时，`ELEMENT` 不得引用任何阶段名。 |
 | **10** | **盲态试验标准措辞** | 分离“盲态可见部分”与“揭盲才知部分”，推荐句式：**`"First dose of study drug for a treatment epoch, where study drug is X."`** |
 | **11** | 结束规则的本质 | 某元素的**实际**结束由下一个元素的**开始**决定；因此 `TEENRL` 写的是“**应当/计划**在何种条件下结束”，不是实际发生机制。 |
 | **12** | 至少一个结束规则 | **`TEENRL` 与 `TEDUR` 至少填一个**，也可以两个都填。 |
@@ -142,7 +142,7 @@ updated: 2026-12-20
 | EX2 | TE | REST | Rest | 48 hrs after last dose of preceding treatment Epoch | 1 week after start of Element | P7D |
 | EX2 | TE | FU | Follow-up | 48 hrs after last dose of third treatment Epoch | 3 weeks after start of Element | P21D |
 
-> 要点：TA 有 21 行，TE 仅 **6 行**；`REST` 只定义 1 次，`TESTRL` 用“前一个治疗 Epoch 末剂后 48 小时”实现复用。
+> 例 2 中 TA 有 21 行，TE 仅 6 行。`REST` 用“前一个治疗阶段末剂后 48 小时”实现复用。原书第 405 页的 `FU` 起始规则明确引用第三个治疗阶段。核对时应看该规则是否适合此元素的全部使用场景，不能仅凭出现阶段序号就判错。
 
 ### Example 3：对应 TA Example 4（周期性化疗，混合固定/非固定时长）
 
@@ -232,7 +232,7 @@ updated: 2026-12-20
 | `TEENRL` 与 `TEDUR` 同时为空 | 漏写可变时长元素的结束条件 | **真错，必改**。固定时长填 `TEDUR`，可变时长填 `TEENRL`（两者也可并存）。 |
 | `TEDUR` 非 ISO 8601 duration | 写成 `12 weeks`、`84 days`、`12周` | **真错，必改**。改为 `P12W` 或 `P84D`（全库统一周/天口径）。 |
 | `TESTRL` 为空或不可采集 | 写成“研究者认为合适”等无日期事件 | **真错，必改**。绑定 CRF 实际采集日期事件（否则 `SE` 无法派生）。 |
-| `ELEMENT`/`TESTRL` 引用具体臂或 Epoch | 如 `"Drug A Arm"`、`"Treatment 1 First Dose"` | **真错，必改**。保持 arm-neutral、epoch-neutral，否则无法跨臂复用。 |
+| `ELEMENT` 或 `TESTRL` 引用了具体臂或阶段 | 先按 `ETCD` 在 TA 核查复用范围 | 跨臂复用的名称去掉臂名，跨阶段复用的名称去掉阶段名。起始规则宜用中性措辞，逐处核实是否适用（第 404 页假设 8、9）。 |
 | `TEENRL` 写成去向 | 如 `"Go to Follow-up"` | **真错，必改**。仅写离开条件；去向归 `TA.TABRANCH`/`TATRANS`/`TAETORD`。 |
 | 同规则拆分或异规则复用 | 12 周和 24 周共用同一个 `ETCD` | **真错，必改**。起止规则不同必须拆为不同元素（Assumption 15）。 |
 | 在 `TE` 中误加 `EPOCH` 或 `UNPLAN` | 混淆 `TE` 与 `TA`/`SE` | **真错，必改**。`EPOCH` 放 `TA`，`UNPLAN` 只放 `SE`。 |

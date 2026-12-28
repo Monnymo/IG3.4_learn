@@ -291,7 +291,7 @@ SDTMIG v3.4 新增了 Section 6.3.7.1（PDF p.285–286）通用形态学/生理
 | 主键唯一性与受试者引用检查点（主键重复 / 孤儿受试者；具体规则号以目标 P21 规则库为准） | ① 同一 `USUBJID+VISITNUM+CVTESTCD` 下有多个 `CVLOC` 却未填 `CVLOC` 或误判重复；② 漏交筛败者 `DM` | ① 补全 `CVLOC`/`CVLAT` 并说明 Natural Key 含 `CVLOC`；② 补齐 `DM`。 |
 | `CT2002`（可扩展码表术语检查：`CVTESTCD`/`CVTEST` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 自造 `EF`、`VALVE` 或擅自增删句点（如 `Cross-sec Diameter` vs `Cross-sec. Diameter`） | 逐字对齐 `(CVTESTCD)`/`(CVTEST)`；确属可扩展码表新增项则在 Define 与 cSDRG 声明。 |
 | 把 `EG`/`VS`/`LB` 指标放进 `CV` | 把心电图左室肥厚、血压、BNP 塞入 `CV` | 按“电/床/血/影/操”五分法迁移至对应域。 |
-| `CVSTAT="NOT DONE"` 但结果非空 | 状态与结果未互斥，或图像质量不合格直接删行 | 未做时清空 `CVORRES`/`CVSTRESC`/`CVSTRESN`，填 `CVSTAT="NOT DONE"` + `CVREASND`。 |
+| `CVSTAT="NOT DONE"` 但结果非空 | 状态与结果未互斥，或图像质量不合格直接删行 | 未做时清空 `CVORRES`/`CVSTRESC`/`CVSTRESN`，填 `CVSTAT="NOT DONE"`，仅在明确采到原因时填 `CVREASND`。 |
 | 定性结果误填 `CVSTRESN` / 漏填 `CVSTRESC` | 把 `Y`/`N` 留空标准列，或产生数值转换警告 | 所有有效结果必有 `CVSTRESC`；仅纯数值结果填 `CVSTRESN`/`CVSTRESU`。 |
 | 对照 IG 规范表人工复核变量标签，列顺序另查 | 沿用通用表 Label（如把 `CVDTC` 写成 `Date/Time of Collection` 或把 `CVLNKGRP` 写成 `Link Group ID`） | 严格对照第 3 节与 CSV 修正为 `Date/Time of Test`、`Link Group`。 |
 | `CVEVALID` 有值但 `CVEVAL` 空 | 仅填 `RADIOLOGIST1` 未填角色 `RADIOLOGIST` | `CVEVAL` 与 `CVEVALID` 必须成对出现。 |

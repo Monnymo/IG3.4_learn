@@ -184,7 +184,7 @@ ML（Meal Data）定义：*An interventions domain that contains information des
 |---|---|---|---|---|
 | `DOMAIN` (`C66734`) | `DOMAIN` | Yes | `ML` | 固定 `"ML"` |
 | `NY` (`C66742`) | `MLPRESP`、`MLOCCUR` | **No** | `MLPRESP`: `"Y"`/空；`MLOCCUR`: `"Y"`/`"N"` | `MLPRESP` **严禁填 `"N"`**；非预指定 `MLOCCUR` 必空 |
-| `ND` | `MLSTAT` | **No** | `"NOT DONE"` 或空 | 与 `MLREASND` 成对；`NOT DONE` 时 `MLOCCUR` 必空 |
+| `ND` | `MLSTAT` | **No** | `"NOT DONE"` 或空 | 预指定问题未答时 `MLOCCUR` 留空，只有采到未答原因时才填 `MLREASND`。 |
 | `UNIT` (`C71620`) | `MLDOSU` | Yes | `oz`、`g`、`mL`、`kcal` | 区分大小写（`oz` 不是 `OZ`），须与 CT 一致 |
 | `FRM` (`C66726`) | `MLDOSFRM` | Yes | `BAR, CHEWABLE`、`LIQUID`、`SOLID` | 别把 `LIQUID` 放进 `MLDOSU` |
 | `EPOCH` (`C99079`) | `EPOCH` | Yes | `SCREENING`、`TREATMENT`、`FOLLOW-UP` | 须与 `SE`/`TA` 定义一致 |

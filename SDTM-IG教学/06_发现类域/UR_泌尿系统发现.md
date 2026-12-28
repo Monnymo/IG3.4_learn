@@ -281,7 +281,7 @@ related:
 2. **变量核验**　参照 [UR_Variables_IG34.csv](../11_Spec模板库/UR_Variables_IG34.csv) 核对标准列。对 `URSPEC`、`URSPCUFL` 及 `SPDEVID` 逐项说明用途。参考范围相关变量通常不用。
 3. **代码表核验**：在 Define-XML 的 Codelist 中将 `URTESTCD`/`URTEST` 对应到 **`(URNSTSCD)` / `(URNSTS)`**（或核对当期 CT 最新名称），确保 `RNLANUM`、`RNLVNUM`、`BLDFLRT` 等取值均已登记。
 4. **成对器官主键核验**：对肾脏、输尿管等成对结构，强制要求源端采集/映射 `URLAT`（`LEFT`/`RIGHT`/`BILATERAL`），避免官方 Keys 冲突。
-5. **未做记录与 `URLOBXFL`**：检查未执行时保留一行 `URSTAT="NOT DONE"` + `URREASND`；派生 `URLOBXFL` 时剔除 `URSTAT="NOT DONE"` 或空结果记录。
+5. **未做记录与 `URLOBXFL`**：明确记录检查未执行时填 `URSTAT="NOT DONE"`，仅在采到原因时填 `URREASND`；派生 `URLOBXFL` 时剔除 `URSTAT="NOT DONE"` 或空结果记录。
 
 > 确定 `URLOBXFL` 前先核对观测和首次暴露的时间精度。同日缺少时刻时，须另有证据确认先后。
 
@@ -320,7 +320,7 @@ related:
 | 6 | 把尿常规/血肌酐/eGFR 塞进 `UR` | 审阅质询 / 域归属错误 | 标本化验全部迁移至 [[LB_实验室检查]] |
 | 7 | `URSTRESC` 为空，或定性结果（`Y`/`N`）误入 `URSTRESN` | Missing Exp variable / Type mismatch | `URSTRESC` 必填；数值才填入 `URSTRESN` |
 | 8 | `URORRESU`/`URSTRESU` 单位换算错误或缺失 | Unit inconsistency | 例：`12.6 cm` 换算为 `126 mm`；定性结果留空单位 |
-| 9 | `URSTAT="NOT DONE"` 同时存在结果值，或漏填 `URREASND` | Inconsistent STAT / REASND | 未执行记录清空结果列，填写真实未做原因 |
+| 9 | `URSTAT="NOT DONE"` 同时存在结果值 | 检查状态与结果冲突 | 核实未做后结果留空。仅填已明确采集的 `URREASND`，未采原因时留空（§4.5.1.2）。 |
 | 10 | `URREFID` 填入本地/外部影像文件路径 | 规范性问题 | `URREFID` 仅存业务 ID 或 UUID |
 | 11 | v3.4 项目仍同时提交 `mo.xpt` | Domain MO not valid in SDTMIG 3.4 | 按 [[MO_形态学]] 迁移表将泌尿形态学迁入 `UR` 并删除 `mo.xpt` |
 | 12 | 忽略 `URDY` 规则出现第 0 天或对不完整日期硬算 | Invalid Study Day | 按 `URDT - RFSTDT + (URDT >= RFSTDT)` 计算，不完整日期留空 |

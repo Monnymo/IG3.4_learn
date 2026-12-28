@@ -282,16 +282,16 @@ related:
 
 ### Example 2：给药前后定时尿液采集（Timing 五件套）〔p.247〕
 
-| LBSEQ | LBTESTCD | LBORRES | LBSTRESN | LBDTC | LBENDTC | LBTPT | LBTPTNUM | LBELTM | LBTPTREF | LBRFTDTC |
-|---:|---|---|---|---|---|---|---:|---|---|---|
-| 1 | `GLUC` | `7 mg/dL` | `0.39 mmol/L` | `1999-06-19T04:00` | `1999-06-19T07:45` | `Pre-dose` | 1 | **`-PT15M`** | `Dosing` | `1999-06-19T08:00` |
-| 2 | `GLUC` | `11 mg/dL` | `0.61 mmol/L` | `1999-06-19T08:00` | `1999-06-19T16:00` | `0-8 hours after dosing` | 2 | **`PT8H`** | `Dosing` | `1999-06-19T08:00` |
-| 3 | `GLUC` | `9 mg/dL` | `0.5 mmol/L` | `1999-06-19T16:00` | `1999-06-20T00:00` | `8-16 hours after dosing` | 3 | **`PT16H`** | `Dosing` | `1999-06-19T08:00` |
+| LBSEQ | LBTESTCD | LBORRES | LBORRESU | LBSTRESC | LBSTRESN | LBSTRESU | LBDTC | LBENDTC | LBTPT | LBTPTNUM | LBELTM | LBTPTREF | LBRFTDTC |
+|---:|---|---|---|---|---:|---|---|---|---|---:|---|---|---|
+| 1 | `GLUC` | `7` | `mg/dL` | `0.39` | 0.39 | `mmol/L` | `1999-06-19T04:00` | `1999-06-19T07:45` | `Pre-dose` | 1 | **`-PT15M`** | `Dosing` | `1999-06-19T08:00` |
+| 2 | `GLUC` | `11` | `mg/dL` | `0.61` | 0.61 | `mmol/L` | `1999-06-19T08:00` | `1999-06-19T16:00` | `0-8 hours after dosing` | 2 | **`PT8H`** | `Dosing` | `1999-06-19T08:00` |
+| 3 | `GLUC` | `9` | `mg/dL` | `0.5` | 0.5 | `mmol/L` | `1999-06-19T16:00` | `1999-06-20T00:00` | `8-16 hours after dosing` | 3 | **`PT16H`** | `Dosing` | `1999-06-19T08:00` |
 
 ### Example 3：妊娠试验阴性标准化与男性未做记录〔p.247〕
 
 - **女性 `ABC-001-001`**：`LBTESTCD="HCG"`, `LBTEST="Choriogonadotropin Beta"`, `LBORRES="-"`, **`LBSTRESC="NEGATIVE"`**, `LBSPEC="URINE"`, `LBLOBXFL="Y"`。
-- **男性 `ABC-001-002`**：`LBTESTCD="HCG"`, `LBORRES=""`, `LBSTRESC=""`, **`LBSTAT="NOT DONE"`**, **`LBREASND="NOT APPLICABLE (SUBJECT MALE)"`**。
+- **男性 `ABC-001-002`**：`LBTESTCD="HCG"`, `LBORRES=""`, `LBSTRESC=""`, **`LBSTAT="NOT DONE"`**, **`LBREASND="NOT APPLICABLE (SUBJECT MALE)"`**。 本例已明确记录妊娠试验未执行及其原因，申办者选择保留该行。
 
 ### Example 4：毒理“筛查 → 确认 → 定量”三步链（`LBTSTOPO`，p.248）
 
@@ -330,7 +330,7 @@ LB 的 `LBORRES`、`LBSTRESC`、`LBSTRESN`、`LBSTRESU`、`LBRESSCL` 等高度�
 
 | 关联域 | 关键勾稽规则（QC 必查） |
 |---|---|
-| [[DM_人口学]] | `LB.USUBJID ⊆ DM.USUBJID`；`LBDY`/`LBENDY` 相对 `DM.RFSTDTC`（无 0）；`LBLOBXFL` 相对 `DM.RFXSTDTC`；男性 `HCG` 如建记录应为 `NOT DONE`。 |
+| [[DM_人口学]] | `LB.USUBJID ⊆ DM.USUBJID`；`LBDY`/`LBENDY` 相对 `DM.RFSTDTC`（无 0）；`LBLOBXFL` 相对 `DM.RFXSTDTC`；`HCG` 按实际检测情况核对。有结果时保留结果，明确未做时填 `LBSTAT="NOT DONE"`，仅填已采到的原因。不能仅凭性别推断状态或原因。 |
 | [[EX_暴露]] | 给药前后时间窗与 `LBTPTREF`/`LBRFTDTC` 核对；`LBLOBXFL` 不得晚于首次暴露 `EXSTDTC`。 |
 | [[AE_不良事件]] | 严重实验室异常若记入 AE（如“ALT 升高”），可用 [[RELREC_记录关系]] 关联；AE 的 `AESEV` 不塞入 LB。 |
 | [[BE_生物样本事件]] / [[BS_生物样本发现]] | 同一份样本通过 `LBREFID` 与 `BEREFID`/`BSREFID` 经 [[RELSPEC_相关样本_v3.4]] 关联。 |
