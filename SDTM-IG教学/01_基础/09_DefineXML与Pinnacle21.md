@@ -24,6 +24,8 @@ updated: 2026-12-20
 
 # 09 Define-XML 与 Pinnacle 21 校验
 
+> IG 对照　[IG 第 17 页](../../SDTMIG_v3.4.pdf#page=17)、[IG 第 22 页](../../SDTMIG_v3.4.pdf#page=22)、[IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [Define 2.1 XSD](../../SDTMIG_v3.4_来源文件/XSD/cdisc-define-2.1/define2-1-0.xsd) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+
 > [!summary] 一句话与手册定位（Define-XML 2.1 × SDTMIG v3.4 × SDTM v2.0）
 > - **数据集是事实，Define-XML 是事实的机器可读说明书，Pinnacle 21（P21）核验“事实、标准、说明书”三方一致性，cSDRG 解释无法清零的合理差异。**
 > - 本篇为**「编写 Spec → 生成 Define-XML 2.1 → P21 校验（SDTMIG 3.4）→ 撰写 cSDRG」完整闭环实战手册**，涵盖 Define-XML 2.1 相比 2.0 的关键升级、分步 XML 示例与依赖说明、P21 高频规则核查对照表、英文 cSDRG 标准说明话术模板、提交包最终 QC Checklist 及 8 道自测题。
@@ -51,7 +53,7 @@ flowchart LR
 
 > [!tip] 三条工程铁律
 > 1. **先锁 Spec，再写程序与 Define**：Spec 是单一事实来源（SSOT）；若后期改 Spec，程序、独立 QC、Define 与 aCRF 必须联动重跑。
-> 2. **Define 必须由工具从 Spec 自动生成，严禁纯手改**：手改极易遗漏 `OrderNumber`、`Length`、`KeySequence` 或 `WhereClauseDef` 引用，引发连环 `DD` 校验错误。
+> 2. **维护一致的元数据来源**。建议从受控 Spec 生成 Define。修改后核对元素顺序、OID 引用和数据集实物，再做 XSD 与适用规则校验。
 > 3. **P21 要“逐域增量跑”，不要等到锁库前一天**：每完成一批域就跑一次 P21，早期发现 `SD0059`、`SD1079`、`CT2001` 的修复成本最低。
 
 ### 1.2 提交包元数据交付件矩阵
@@ -75,7 +77,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 | 升级维度 | Define-XML 2.0（旧） | Define-XML 2.1（当前基准） | 实战影响与注意点 |
 |---|---|---|---|
-| **标准声明（`def:Standards`）** | 仅在 `MetaDataVersion` 上写 `@def:StandardName` 与 `@def:StandardVersion`，整个文件只能声明一套标准 | 新增 **`<def:Standards>`** 容器与多个 **`<def:Standard>`** 子元素（区分 `Type="IG"` 与 `Type="CT"`，CT 可带 `PublishingSet="SDTM"`）；在 `ItemGroupDef` / `CodeList` 上用 **`def:StandardOID`** 精确关联 | SDTMIG 3.4 项目可同时精确声明 **`SDTMIG 3.4`**、**`SDTM 2.0`** 与**具体发布日期的 CDISC CT**，支持混合标准（如多域或定制域） |
+| **标准声明（`def:Standards`）** | 仅在 `MetaDataVersion` 上写 `@def:StandardName` 与 `@def:StandardVersion`，整个文件只能声明一套标准 | 新增 **`<def:Standards>`** 容器与多个 **`<def:Standard>`** 子元素（区分 `Type="IG"` 与 `Type="CT"`，CT 可带 `PublishingSet="SDTM"`）；在 `ItemGroupDef` / `CodeList` 上用 **`def:StandardOID`** 精确关联 | 本例声明 SDTMIG 3.4 和实际锁定的 CDISC CT。对应的 SDTM 2.0 基础模型可在描述和 cSDRG 中交代。 |
 | **来源拆分（`def:Origin`）** | 仅用单一 `@Type`（如 `CRF`、`eDT`、`Derived`、`Assigned`、`Protocol`、`Predecessor`） | 拆分为 **`@Type`**（如何产生）+ **`@Source`**（谁/何系统提供）；2.0 的 `CRF`/`eDT` 统一升级为 **`Type="Collected"`** 搭配 `@Source` | 按 Define-XML v2.1 §4.3.2.1，SDTM 中 `Collected`/`Derived`/`Assigned`/`Protocol` 的 **`Source` 均为必填**（唯独 `Predecessor` 不填 `Source`）；混合来源仍须在 **VLM** 中拆分（见 [[04_变量角色与Core属性]]） |
 | **无数据与非标准标记** | 空数据集或预期但无数据的变量无原生布尔标记，仅靠文字注释 | 新增 **`def:HasNoData="Yes"`**（可用在 `ItemGroupDef` 与 `ItemRef`）和 **`def:IsNonStandard="Yes"`**（标注自定义域/非标准变量） | 对收集了但全空的 `Exp`/`Perm` 变量或空表，配合 `def:CommentOID` 显式告知审阅者 |
 | **注释系统（`def:CommentDef`）** | 已有 `def:CommentDef` / `def:CommentOID` | 扩展挂载范围，可直接挂载到 `def:Standard`、`def:WhereClauseDef`、`ItemGroupDef`、`ItemRef`、`ItemDef`、`CodeList` | 解释 `Exp` 空列原因、CT 扩展/冲突背景、特殊衍生规则 |
@@ -117,7 +119,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 |---|---|
 | AE 变量定义 | `IT.AE.STUDYID`、`IT.AE.DOMAIN`、`IT.AE.USUBJID`、`IT.AE.AESEQ`、`IT.AE.AETERM`、`IT.AE.AEDECOD`、`IT.AE.AESTDTC`、`IT.AE.AEENDTC` |
 | 值级条件引用的变量 | `IT.LB.LBTESTCD`、`IT.LB.LBSPEC`、`IT.SUPPDM.QNAM` |
-| 代码表与注释 | `CL.AESEV`、`CL.QUALRES`、`COM.STD.SDTM20` |
+| 代码表 | `CL.AESEV`、`CL.QUALRES` |
 
 还须完整描述实际提交的各域、变量、来源和外部文件。在最终 Define 中验证每个引用都能定位到相应定义，按 XSD 校验并与数据集逐列比对。
 
@@ -154,12 +156,6 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
                       Type="IG"
                       Status="Final"
                       Version="3.4"/>
-        <def:Standard OID="STD.SDTM.2.0"
-                      Name="SDTM"
-                      Type="IG"
-                      Status="Final"
-                      Version="2.0"
-                      def:CommentOID="COM.STD.SDTM20"/>
         <def:Standard OID="STD.CT.SDTM"
                       Name="CDISC/NCI"
                       Type="CT"
@@ -184,7 +180,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 </ODM>
 ```
 
-> **提示**：`<def:Standard>` 中的 `CT Version` 应填写项目**实际锁定**的发布日期（如 `YYYY-MM-DD`），并与 `cSDRG` 及 P21 校验配置完全一致（CDISC `C66738` 无 9 字符 `SDTMCTVER`，若内部 SOP 要求写入 `ts.xpt` 须采用 ≤8 字符合规扩展代码）。
+> **标准版本**　按 [Define CT 第 14 页](../../SDTMIG_v3.4_来源文件/DefineCT_2026-03-27.pdf#page=14)、[Define CT 第 16 页](../../SDTMIG_v3.4_来源文件/DefineCT_2026-03-27.pdf#page=16) 的标准名和类型声明 IG 及 CT。SDTM 2.0 是基础模型，不另写成 `Name="SDTM" Type="IG"`。CT 发布日期应与已锁定版本、cSDRG 和校验配置一致。`SDTMCTVER` 不是 C66738 的标准短码，也超过 8 字符。只有 TS 确实采用合规的对应参数时才交叉核对。
 
 ### 3.2 `ItemGroupDef`（数据集定义示例：`AE`）
 
@@ -202,20 +198,21 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   <Description>
     <TranslatedText xml:lang="en">Adverse Events</TranslatedText>
   </Description>
-  <def:Class Name="EVENTS"/>
-  <ItemRef ItemOID="IT.AE.STUDYID" OrderNumber="1" Mandatory="Yes" KeySequence="1"/>
-  <ItemRef ItemOID="IT.AE.DOMAIN"  OrderNumber="2" Mandatory="Yes"/>
-  <ItemRef ItemOID="IT.AE.USUBJID" OrderNumber="3" Mandatory="Yes" KeySequence="2"/>
-  <ItemRef ItemOID="IT.AE.AESEQ"   OrderNumber="4" Mandatory="Yes" KeySequence="3"
+  <ItemRef ItemOID="IT.AE.STUDYID" Role="Identifier" OrderNumber="1" Mandatory="Yes" KeySequence="1"/>
+  <ItemRef ItemOID="IT.AE.DOMAIN"  Role="Identifier" OrderNumber="2" Mandatory="Yes"/>
+  <ItemRef ItemOID="IT.AE.USUBJID" Role="Identifier" OrderNumber="3" Mandatory="Yes" KeySequence="2"/>
+  <ItemRef ItemOID="IT.AE.AESEQ"   Role="Identifier" OrderNumber="4" Mandatory="Yes" KeySequence="3"
            MethodOID="MT.AE.AESEQ"/>
-  <ItemRef ItemOID="IT.AE.AETERM"  OrderNumber="5" Mandatory="Yes"/>
-  <ItemRef ItemOID="IT.AE.AEDECOD" OrderNumber="6" Mandatory="Yes"/>
-  <ItemRef ItemOID="IT.AE.AESEV"   OrderNumber="7" Mandatory="No"/>
-  <ItemRef ItemOID="IT.AE.AESTDTC" OrderNumber="8" Mandatory="No"/>
-  <ItemRef ItemOID="IT.AE.AEENDTC" OrderNumber="9" Mandatory="No"
+  <ItemRef ItemOID="IT.AE.AETERM"  Role="Topic" OrderNumber="5" Mandatory="Yes"/>
+  <ItemRef ItemOID="IT.AE.AEDECOD" Role="Synonym Qualifier" OrderNumber="6" Mandatory="Yes"/>
+  <ItemRef ItemOID="IT.AE.AESEV"   Role="Record Qualifier" OrderNumber="7" Mandatory="No"/>
+  <ItemRef ItemOID="IT.AE.AESTDTC" Role="Timing" OrderNumber="8" Mandatory="No"/>
+  <ItemRef ItemOID="IT.AE.AEENDTC" Role="Timing" OrderNumber="9" Mandatory="No"
            def:HasNoData="Yes"/>
-  <ItemRef ItemOID="IT.AE.AESTDY"  OrderNumber="10" Mandatory="No"
+  <ItemRef ItemOID="IT.AE.AESTDY"  Role="Timing" OrderNumber="10" Mandatory="No"
            MethodOID="MT.AE.AESTDY"/>
+  <def:Class Name="EVENTS"/>
+
   <!-- 数据集文件通过 def:ArchiveLocationID 关联到对应的 leaf。 -->
   <def:leaf ID="LF.AE" xlink:href="ae.xpt">
     <def:title>ae.xpt</def:title>
@@ -226,7 +223,11 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 > 此处仅示范 AE 的部分列和引用。`AESTDY` 的来源包括 `AE.AESTDTC` 与 `DM.RFSTDTC`。实交时按 AE 规范表保留全部 Req、Exp 列及适用的 Perm 列，按物理列序重新编号。`def:Class` 描述数据集类别，`def:ArchiveLocationID` 引用本例的 `LF.AE`。
 
+> **结构核对**　先排 `Description`、`ItemRef` 和适用的 `Alias`，再排 `def:Class`、`def:leaf`。`Role` 是 `ItemRef` 的可选原生属性，本例显式展示，勿加 `def:`。见 [ODM 第 531、1590–1593 行](../../SDTMIG_v3.4_来源文件/XSD/cdisc-odm-1.3.2/ODM1-3-2-foundation.xsd)、[Define 扩展第 77–81 行](../../SDTMIG_v3.4_来源文件/XSD/cdisc-define-2.1/define-extension.xsd)。XSD 通过后仍须核查本章列出的 13 个省略引用目标。
+
 ### 3.3 `ItemDef`（涵盖 Collected、Derived 与挂 VLM 三类典型变量）
+
+本例 AESEV 使用 MILD、MODERATE、SEVERE，最长 8 个 ASCII 字符，见 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36)、[SDTM CT 2026-03-27 第 81 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=81)。AESTDY 示例的 `Length="8"` 不能仅凭 XPT 数值存储宽度推算，需核对项目采用的 Define 规范、适用的数值长度约定及生成工具。
 
 ```xml
 <!-- 类型 1：原始采集变量（Define 2.1 必须拆分 Type 与 Source，并挂 aCRF 页码） -->
@@ -234,7 +235,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
          Name="AESEV"
          SASFieldName="AESEV"
          DataType="text"
-         Length="20">
+         Length="8">
   <Description>
     <TranslatedText xml:lang="en">Severity/Intensity</TranslatedText>
   </Description>
@@ -414,7 +415,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 <def:CommentDef OID="COM.STD.CT">
   <Description>
     <TranslatedText xml:lang="en">
-      CDISC SDTM Controlled Terminology release 2024-09-27 was used consistently across all SDTM domains and matches TS.
+      CDISC SDTM Controlled Terminology release 2024-09-27 was used for these SDTM datasets.
     </TranslatedText>
   </Description>
 </def:CommentDef>
@@ -444,9 +445,9 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 |---:|---|---|---|---|
 | 1 | 数据集名/文件名 | `ae.xpt` / Dataset `AE` | `ItemGroupDef/@Name` & `def:leaf/@xlink:href` | 核查文件存在性与路径 |
 | 2 | 变量名 | XPT Variable Name | `ItemDef/@Name` | 变量未定义 / 多余 |
-| 3 | Variable Label | XPT Label（≤40 字符） | `ItemDef/Description/TranslatedText` | `SD1324`（Define 与 XPT 标签不同），另与 IG 人工比对 |
+| 3 | Variable Label | XPT V5 Label（≤40 字节） | `ItemDef/Description/TranslatedText` | `SD1324`（Define 与 XPT 标签不同），另与 IG 人工比对 |
 | 4 | 数据类型 | Char / Num | `DataType`（`text`/`integer`/`float`） | **`SD0059`** |
-| 5 | 物理长度 | XPT Length（字节） | `ItemDef/@Length` | 长度不匹配 / 截断风险 |
+| 5 | 长度 | 核对字符字段的实际编码与容量 | `ItemDef/@Length` | 字符型按适用长度规则核对。数值型分开检查存储宽度和元数据定义，不能按相同数字直接推断。 |
 | 6 | 列物理顺序 | 数据集列序 | `ItemRef/@OrderNumber` | `SD1079` 查域内变量顺序。另逐列核对 Define 与 XPT |
 | 7 | 主键 / 排序键 | 物理排序键 | `ItemRef/@KeySequence` | Key 重复 / 未按 Key 排序 |
 | 8 | 受控术语 | 实际取值（Submission Value） | `CodeListRef` + `CodeList` | **`CT2001` / `CT2002` / `DD0024`** |
@@ -475,7 +476,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 1. **Standard / IG**：选择 **SDTM-IG 3.4**（切勿误选 3.3）。
 2. **Engine / Profile**：按申报机构选择 **FDA / PMDA / NMPA** 对应引擎版本（不同引擎严重级别可能存在 Error / Warning 差异）。
-3. **CDISC CT 版本**：精确匹配 `ts.xpt` 与 `define.xml` `<def:Standard Type="CT">` 声明的发布日期。
+3. **CDISC CT 版本**　核对项目锁定日期、`define.xml` 中 CT 的 `Version`、cSDRG 和校验配置。TS 中仅核对确实存在且含义相同的参数。
 4. **Define.xml**：传入 **Define-XML 2.1** 文件，同步开启 Define 一致性检查。
 5. **外部词典**：在 P21 中挂载项目锁定的 **MedDRA / WHODrug / SNOMED / LOINC** 词典文件，否则词典校验会被跳过或报提示。
 6. **v3.4 专属变化**：确认规则集支持 **`GF` / `CP` / `BE` / `BS` / `RELSPEC`** 新增域；**退役的 `MO`** 不再按现役域提交（参见 [[10_版本差异_v3.3与v3.4]]）。
@@ -513,7 +514,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 ### 5.1 标准与词典版本声明（Section 2 / 3）
 
-> 适用场景：声明 SDTMIG 3.4、SDTM 2.0、Define-XML 2.1、CT 与外部词典锁定版本，与 `ts.xpt` 和 `define.xml` `<def:Standards>` 呼应。
+> 在 cSDRG 中说明 SDTMIG 3.4、SDTM 2.0、Define-XML 2.1、锁定 CT 与外部词典版本，分别核对 Define 中的 IG、CT 声明和 TS 中适用的参数。
 
 ```text
 The SDTM datasets for Study <STUDYID> were prepared in accordance with CDISC SDTMIG v3.4
@@ -621,11 +622,11 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 
 ### B. `define.xml`（2.1）与 `define.pdf` 层
 - [ ] 通过 Define-XML 2.1 官方 XSD Schema 校验（**`DD0001` = 0**）。
-- [ ] `<def:Standards>` 准确声明 `SDTMIG 3.4`、`SDTM 2.0` 与锁定 CT 发布日期，数据集/码表通过 `def:StandardOID` 关联。
+- [ ] `def:Standards` 中声明所用 IG 和 CT，数据集及代码表按适用性引用 `def:StandardOID`。SDTM 2.0 基础模型另在描述中交代。
 - [ ] 所有变量 `def:Origin` 按 Define-XML 2.1 §4.3.2.1 正确拆分 `@Type` 与 `@Source`（除 `Predecessor` 外 `@Source` 必填）；源自 CRF/ePRO 表单页的 `Collected` 标注 aCRF 页码（`Vendor` 电子传输不一律要求 aCRF 页码）。
 - [ ] Findings 结果列、`SUPP--.QVAL`、`TS.TSVAL` 及混合 Origin 变量均已建立完整 `def:ValueListDef` + `def:WhereClauseDef`。
 - [ ] `CodeList` 准确挂 `<Alias Context="nci:ExtCodeID"/>`；仅在可扩展码表的自定义词条上标 `def:ExtendedValue="Yes"`；标志类变量（如 `DTHFL`/`--BLFL`）使用仅含 `Y` 的子集码表（无 `DD0024`）。
-- [ ] 与 `*.xpt` 的变量名、Label、DataType、Length、`OrderNumber`、`KeySequence` 100% 一致。
+- [ ] 核对 XPT 的变量名、标签、类型、容量和物理顺序。按实际自然键检查 `KeySequence`，核对 `OrderNumber` 与最终列序。
 - [ ] `define.pdf` 由最终版 `define.xml` 导出，可正常打开且样式链接无断链。
 
 ### C. P21 校验与文档闭环层
@@ -639,7 +640,7 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 ## 8. 自测题（点击展开答案）
 
 > [!question]- 题 1：Define-XML 2.1 中如何声明 `SDTMIG 3.4`、`SDTM 2.0` 和锁定版 CT？与 2.0 有什么本质区别？
-> Define-XML 2.0 仅在 `MetaDataVersion` 上写单一的 `@def:StandardName` / `@def:StandardVersion`；而 **Define-XML 2.1** 在 `<MetaDataVersion>` 下新增 **`<def:Standards>`** 容器，可并列声明多个 **`<def:Standard>`**（分别设置 `Name="SDTMIG" Version="3.4" Type="IG"`、`Name="SDTM" Version="2.0" Type="IG"` 以及带 `PublishingSet="SDTM"` 的 `Type="CT"` 条目），再由 `ItemGroupDef` 和 `CodeList` 通过 **`def:StandardOID`** 精确引用。
+> 2.0 在 `MetaDataVersion` 上声明标准。2.1 用 `def:Standards` 分别列出 `Name="SDTMIG" Version="3.4" Type="IG"` 和 `Name="CDISC/NCI" PublishingSet="SDTM" Type="CT"`，CT 的 Version 为锁定发布日期。基础模型 SDTM 2.0 在描述中交代。
 
 > [!question]- 题 2：在 Define-XML 2.1 中，原 2.0 的 `Origin Type="CRF"` 和 `Origin Type="eDT"` 应该怎么改写？
 > 2.1 将 `def:Origin` 拆分为 **`@Type`**（如何产生）和 **`@Source`**（谁/何系统提供）。原 `CRF` 改写为 `Type="Collected"` 搭配 `Source="Investigator"`（或患者自报 `Source="Subject"`）并挂 `def:DocumentRef` 指向 aCRF 页码；原 `eDT`（如中心实验室）改写为 `Type="Collected"` 搭配 `Source="Vendor"`。

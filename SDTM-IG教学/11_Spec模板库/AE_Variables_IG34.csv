@@ -26,7 +26,7 @@
 25,AE,AESOCCD,Primary System Organ Class Code,Num,8,MedDRA,Variable Qualifier,Exp,Derived,Standard,MedDRA 主 SOC 数字代码；若分析采用主 SOC，则与 AEBDSYCD 相同。仅适用于 MedDRA 编码提交。
 26,AE,AELOC,Location of Event,Char,100,(LOC),Record Qualifier,Perm,CRF,Standard,事件发生的解剖部位（如皮疹部位 ARM），关联 (LOC) C74456。
 26.1,AE,AELAT,Laterality,Char,20,(LAT),Variable Qualifier,Perm,CRF,Additional (IG Ex5 / Model),IG 3.4 Example 5 借用的模型侧向性限定词（如 LEFT/RIGHT），不在 60 变量标准表中；置于 AELOC 之后。
-27,AE,AESEV,Severity/Intensity,Char,20,(AESEV),Record Qualifier,Perm,CRF,Standard,事件严重程度/强度（MILD/MODERATE/SEVERE，封闭 C66769）。注意与严重性 AESER 和 CTCAE 分级 AETOXGR 区分。
+27,AE,AESEV,Severity/Intensity,Char,8,(AESEV),Record Qualifier,Perm,CRF,Standard,示例用 MILD、MODERATE、SEVERE，最长 8 个 ASCII 字符（C66769）。与严重性 AESER 和毒性分级 AETOXGR 区分。
 28,AE,AESER,Serious Event,Char,1,(NY),Record Qualifier,Exp,CRF,Standard,严重性取 Y 或 N。Exp 必须保留列，缺值须回查，不得默认填 N。研究未收集时保留空列并在 Define-XML 说明。
 29,AE,AEACN,Action Taken with Study Treatment,Char,40,(ACN),Record Qualifier,Exp,CRF,Standard,仅记录因事件对试验治疗采取的行动（封闭 C66767）。对器械动作放 AEACNDEV，其他动作放 AEACNOTH（Assumption 6）。
 30,AE,AEACNOTH,Other Action Taken,Char,200,,Record Qualifier,Perm,CRF,Standard,与试验治疗剂量调整及器械无关的其他行动，通常为自由文本（如 TREATMENT UNBLINDED）。

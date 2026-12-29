@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # CO 评论（Comments）
 
+> 域规范表 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 CO Spec 的单点参考手册（无需再翻 IG 3.4）
 > - CO 是专门存放**非结构化、主动填报自由文本评论**的特殊用途域（Special Purpose），通过 `RDOMAIN` / `IDVAR` / `IDVARVAL` 实现**受试者级、域级、记录/记录组级**三层挂接。
 > - 本文档完整收录 **SDTMIG v3.4 Section 5.1（PDF 第 60–62 页）** 及引用章节（3.2.1 / 4.5.3 / 8.5 / Appendix E p.454）的全部元数据、**13 个标准变量逐字规范**、**受控术语速查**、**6 条官方 Assumptions（含 SDTM vs SDTMIG 结构差异与 `COVAL1..n` 拆分规则）**、**官方 Example 1 全部 8 行精编解读**、**Spec 要点与 P21 核查对照**。
@@ -113,19 +116,19 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 官方 CDISC Notes 原文要点与中文细则 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | Unique identifier for a study. 研究唯一编号，全库所有域取值必须一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `CO` | Identifier | **Req** | Assigned | Two-character abbreviation for the domain. 本域两字符缩写，固定填 `"CO"`。 |
-| 3 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Record Qualifier | Perm | Assigned / Derived | Two-character abbreviation for the domain of the parent record(s). Null for comments collected on a general comments or additional information CRF page. 父记录所在域代码；受试者级评论留空，严禁填 `CO`。 |
-| 4 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 跨研究唯一受试者标识，必须与 `DM.USUBJID` 一致。 |
-| 5 | `COSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | Sequence Number given to ensure uniqueness of subject records within a domain. May be any valid number. 同一受试者内唯一的评论序号（通常从 1 递增）。 |
-| 6 | `IDVAR` | Identifying Variable | Char | `*` | Record Qualifier | Perm | Assigned / Derived | Identifying variable in the parent dataset that identifies the record(s) to which the comment applies. Examples `AESEQ` or `CMGRPID`. Used only when individual comments are related to domain records. Null for comments collected on separate CRFs. 须为父域真实列名。 |
-| 7 | `IDVARVAL` | Identifying Variable Value | Char | — | Record Qualifier | Perm | Derived | Value of identifying variable of the parent record(s). Used only when individual comments are related to domain records. Null for comments collected on separate CRFs. **字符型**，与 `IDVAR` 成对出现。 |
-| 8 | `COREF` | Comment Reference | Char | — | Record Qualifier | Perm | CRF / Assigned | Sponsor-defined reference associated with the comment. May be the CRF page number (e.g., `650`), or a module name (e.g., `DEMOG`), or a combination of information that identifies the reference (e.g. `650-VITALS-VISIT 2`). 仅作来源参考说明，非 join 键。 |
-| 9 | `COVAL` | Comment | Char | — | **Topic** | **Req** | CRF | The text of the comment. Text over 200 characters can be added to additional columns `COVAL1`-`COVALn`. *（原文笔误写 See Assumption 3，实际见 Assumption 4。）* |
-| 10 | `COEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | Role of the person who provided the evaluation. Used only for results that are subjective (e.g., assigned by a person or a group). Example: `"INVESTIGATOR"`. |
-| 11 | `COEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | **Variable Qualifier** | Perm | CRF / Assigned | Used to distinguish multiple evaluators with the same role recorded in `--EVAL`. Examples: `"RADIOLOGIST"`, `"RADIOLOGIST 1"`, `"RADIOLOGIST 2"`. *（PDF p.60 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* |
-| 12 | `CODTC` | Date/Time of Comment | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | Date/time of comment on dedicated comment form. Should be null if this is a child record of another domain or if comment date was not collected. |
-| 13 | `CODY` | Study Day of Comment | **Num** | — | **Timing** | Perm | Derived | Study day of the comment, in integer days. The algorithm for calculations must be relative to the sponsor-defined `RFSTDTC` variable in the Demographics (`DM`) domain. |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | Unique identifier for a study. 研究唯一编号，全库所有域取值必须一致。 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `CO` | Identifier | **Req** | Assigned | Two-character abbreviation for the domain. 本域两字符缩写，固定填 `"CO"`。 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 3 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Record Qualifier | Perm | Assigned / Derived | Two-character abbreviation for the domain of the parent record(s). Null for comments collected on a general comments or additional information CRF page. 父记录所在域代码；受试者级评论留空，严禁填 `CO`。 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 4 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 跨研究唯一受试者标识，必须与 `DM.USUBJID` 一致。 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 5 | `COSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | Sequence Number given to ensure uniqueness of subject records within a domain. May be any valid number. 同一受试者内唯一的评论序号（通常从 1 递增）。 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 6 | `IDVAR` | Identifying Variable | Char | `*` | Record Qualifier | Perm | Assigned / Derived | Identifying variable in the parent dataset that identifies the record(s) to which the comment applies. Examples `AESEQ` or `CMGRPID`. Used only when individual comments are related to domain records. Null for comments collected on separate CRFs. 须为父域真实列名。 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 7 | `IDVARVAL` | Identifying Variable Value | Char | — | Record Qualifier | Perm | Derived | Value of identifying variable of the parent record(s). Used only when individual comments are related to domain records. Null for comments collected on separate CRFs. **字符型**，与 `IDVAR` 成对出现。 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 8 | `COREF` | Comment Reference | Char | — | Record Qualifier | Perm | CRF / Assigned | Sponsor-defined reference associated with the comment. May be the CRF page number (e.g., `650`), or a module name (e.g., `DEMOG`), or a combination of information that identifies the reference (e.g. `650-VITALS-VISIT 2`). 仅作来源参考说明，非 join 键。 [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 9 | `COVAL` | Comment | Char | — | **Topic** | **Req** | CRF | The text of the comment. Text over 200 characters can be added to additional columns `COVAL1`-`COVALn`. *（原文笔误写 See Assumption 3，实际见 Assumption 4。）* [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 10 | `COEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | Role of the person who provided the evaluation. Used only for results that are subjective (e.g., assigned by a person or a group). Example: `"INVESTIGATOR"`. [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 11 | `COEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | **Variable Qualifier** | Perm | CRF / Assigned | Used to distinguish multiple evaluators with the same role recorded in `--EVAL`. Examples: `"RADIOLOGIST"`, `"RADIOLOGIST 1"`, `"RADIOLOGIST 2"`. *（PDF p.60 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 12 | `CODTC` | Date/Time of Comment | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | Date/time of comment on dedicated comment form. Should be null if this is a child record of another domain or if comment date was not collected. [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
+| 13 | `CODY` | Study Day of Comment | **Num** | — | **Timing** | Perm | Derived | Study day of the comment, in integer days. The algorithm for calculations must be relative to the sponsor-defined `RFSTDTC` variable in the Demographics (`DM`) domain. [IG 第 60 页](../../SDTMIG_v3.4.pdf#page=60) |
 
 > **IG 原文表注说明**：
 > - ¹ **`*` 号**表示可能受控术语约束（`IDVAR` 须取父域真实变量名）；**圆括号 `(CODELIST)`** 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为日期格式标准。
@@ -170,9 +173,11 @@ updated: 2026-12-20
 > 原文明确说明：*“CODTC should be null because the timing of the parent record(s) is inherited by the comment record.”* 如果在子记录评论上再填日期，容易与父记录的 `--STDTC`/`--DTC` 产生时间线冲突。
 
 ### Assumption 4：超 200 字符的 `COVAL1..COVALn` 拆分规则（结合 Section 4.5.3 p.56）
+
+> **中文与传输容量**　[IG 第 28 页](../../SDTMIG_v3.4.pdf#page=28)、[IG 第 55 页](../../SDTMIG_v3.4.pdf#page=55)–56 用字符数描述标签和文本。输出 XPT V5 时另按交付编码校验字节容量。标签字段 40 字节，字符值每列至多 [200 字节](../../SDTMIG_v3.4_来源文件/SAS_KB0041592.html)。UTF-8 中常用汉字通常占 3 字节，部分字符占 4 字节。按完整字符和语义边界拆分，核对每段字节数和回拼结果。见 [SAS XPT 布局 第 5 页](../../SDTMIG_v3.4_来源文件/SAS_XPT.pdf#page=5)–6、[FDA TCG 第 21 页](../../SDTMIG_v3.4_来源文件/FDA_TCG.pdf#page=21)。
 - 与一般观察类域（超 200 字符需把后续文本塞入 `SUPP--`）不同，**CO 拥有专属横向拆分规则**：
-  - 前 200 字符放 `COVAL`；
-  - 第 201–400 字符放 `COVAL1`；
+  - 首段写入 `COVAL`。按完整字符拆分，XPT V5 每段至多 200 字节。
+  - 第二段写入 `COVAL1`。优先在词或语义边界断开，不能按固定字符位置硬切。
   - 再往后依次放 `COVAL2`、`COVAL3`……直到全部放完。
 - **Section 4.5.3 补充的两条强制规范**：
   1. **单词边界断开**：拆分时应在单词之间（between words）截断以保持可读性（因此 `COVAL` 实际长度可能略小于 200 字符，如 195 字符，切勿硬劈单词！）；

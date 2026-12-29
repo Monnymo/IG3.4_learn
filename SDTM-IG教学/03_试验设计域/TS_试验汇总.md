@@ -26,6 +26,9 @@ updated: 2026-12-20
 
 # TS 试验汇总（Trial Summary）
 
+> 域规范表 [IG 第 417 页](../../SDTMIG_v3.4.pdf#page=417) 至 [IG 第 418 页](../../SDTMIG_v3.4.pdf#page=418) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TS 是整个研究的**“结构化简历”**，用 **`TSPARMCD` / `TSPARM` / `TSVAL`** 三件套逐行描述研究标题、期别、设计、盲态、臂数、药物、剂量、适应证、起止日期、版本声明等**研究级特征**（无 `USUBJID`）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 7.4.2 & 7.4.2.1（PDF pp. 417–425）** 及 Appendix E 的全部元数据、**11 个标准变量逐字规范**、**`TSVAL` 超 200 字符拆分规则（`TSVAL1..n`，Label 固定 `"Parameter Value"`）**、**ISO 21090 NullFlavor 完整 15 项层级表**、**`TSVALCD`/`TSVCDREF`/`TSVCDVER` 外部编码规则**、**旧 `Appendix C1` 移除说明**、**官方 4 个示例精粹** 与 **FDA/P21 核查清单**。
@@ -56,7 +59,7 @@ updated: 2026-12-20
 > [!important] 权威来源迁移（Appendix E，PDF pp. 458–459）
 > SDTMIG v3.4 **已正式移除旧版 `Appendix C1: Trial Summary Codes`**（当前 `Appendix C1` 已变为原 `C2` 的 *Supplemental Qualifiers Name Codes*）。
 > **现在去哪里查合法 `TSPARMCD` / `TSPARM` 及其值域关联？**
-> 1. **NCI EVS CDISC Controlled Terminology**：`https://www.cancer.gov/research/resources/terminology/cdisc`
+> 1. **NCI EVS CDISC Controlled Terminology**：`https://www.cdisc.org/standards/terminology/controlled-terminology`
 >    - **`TSPARMCD`** Codelist：`C66738`（Extensible = Yes）
 >    - **`TSPARM`** Codelist：`C67152`（Extensible = Yes）
 > 2. **CDISC TS Codetable**（参数与 `TSVAL` 代码表的映射关系）：`https://www.cdisc.org/standards/terminology/controlled-terminology`
@@ -92,17 +95,17 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | 建议长度 | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---:|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | 20 | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | 2 | `TS` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"TS"`。 |
-| 3 | `TSSEQ` | Sequence Number | **Num** | 8 | — | Identifier | **Req** | Derived / Assigned | 序号，确保**同一 `TSPARMCD` 参数内记录唯一**，允许同参数有多条记录。 |
-| 4 | `TSGRPID` | Group ID | Char | 20 | — | Identifier | Perm | Assigned | 组标识：将语义相关的一组记录绑定在一起（如分阶段 `PHASE 1B` / `PHASE 3`，或配对 `DOSE`+`DOSFRQ`+`DOSU`+`ROUTE`）。TS 无受试者，可跨任意块分组。 |
-| 5 | `TSPARMCD` | Trial Summary Parameter Short Name | Char | 8 | `(TSPARMCD)` (`C66738`) | **Topic** | **Req** | Assigned | 参数短名（与 `TSPARM` 一一对应）。**上限 8 字符**，无特殊字符硬性限制但应简洁大写。可扩展，新增项须在元数据解释。 |
-| 6 | `TSPARM` | Trial Summary Parameter | Char | 40 | `(TSPARM)` (`C67152`) | **Synonym Qualifier** | **Req** | Assigned | 参数全名。**上限 40 字符**，须与 `TSPARMCD` 严格一一对应。 |
-| 7 | `TSVAL` | Parameter Value | Char | 200 | `*` | **Result Qualifier** | **Exp** | Protocol / Assigned / Derived | 参数值。可为文本、数值、ISO 8601 日期时间或时长。**仅当 `TSVALNF` 有值时才可为空**。超 200 字符按规则拆分到 `TSVAL1`–`TSVALn`（见 §4.1）。 |
-| 8 | `TSVALNF` | Parameter Value Null Flavor | Char | 4 | `ISO 21090 NullFlavor` | **Result Qualifier** | Perm | Assigned | 空值原因（见 §4.2）。**仅当 `TSVAL` 为空时填写**；`TSVAL` 有值时必须为空。 |
-| 9 | `TSVALCD` | Parameter Value Code | Char | 40 | `*` | **Result Qualifier** | **Exp** | Assigned | `TSVAL` 对应术语的编码（如 `"Y"` 的 `"C49488"`、Gabapentin 的 `"6CW7F3G59X"`）。**长度允许超过 8 字符**以容纳外部编码。无 CT 时必须为空。 |
-| 10 | `TSVCDREF` | Name of the Reference Terminology | Char | 40 | `(DICTNAM)` (`C66788`) | **Result Qualifier** | **Exp** | Assigned | `TSVALCD` 所属参考术语系统名称（如 `CDISC CT`、`SNOMED`、`UNII`、`ISO 3166`、`MED-RT`、`D-U-N-S NUMBER`、`ClinicalTrials.gov`）。 |
-| 11 | `TSVCDVER` | Version of the Reference Terminology | Char | 20 | — | **Result Qualifier** | **Exp** | Assigned | 参考术语系统版本号（如 CDISC CT 的 `"2021-12-17"`、SNOMED 的 `"2017-03"`）；不适用时可空。 |
+| 1 | `STUDYID` | Study Identifier | Char | 20 | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 [IG 第 417 页](../../SDTMIG_v3.4.pdf#page=417) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | 2 | `TS` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"TS"`。 [IG 第 417 页](../../SDTMIG_v3.4.pdf#page=417) |
+| 3 | `TSSEQ` | Sequence Number | **Num** | 8 | — | Identifier | **Req** | Derived / Assigned | 序号，确保**同一 `TSPARMCD` 参数内记录唯一**，允许同参数有多条记录。 [IG 第 417 页](../../SDTMIG_v3.4.pdf#page=417) |
+| 4 | `TSGRPID` | Group ID | Char | 20 | — | Identifier | Perm | Assigned | 组标识：将语义相关的一组记录绑定在一起（如分阶段 `PHASE 1B` / `PHASE 3`，或配对 `DOSE`+`DOSFRQ`+`DOSU`+`ROUTE`）。TS 无受试者，可跨任意块分组。 [IG 第 417 页](../../SDTMIG_v3.4.pdf#page=417) |
+| 5 | `TSPARMCD` | Trial Summary Parameter Short Name | Char | 8 | `(TSPARMCD)` (`C66738`) | **Topic** | **Req** | Assigned | 参数短名（与 `TSPARM` 一一对应）。**上限 8 字符**，无特殊字符硬性限制但应简洁大写。可扩展，新增项须在元数据解释。 [IG 第 417 页](../../SDTMIG_v3.4.pdf#page=417) |
+| 6 | `TSPARM` | Trial Summary Parameter | Char | 40 | `(TSPARM)` (`C67152`) | **Synonym Qualifier** | **Req** | Assigned | 参数全名。**上限 40 字符**，须与 `TSPARMCD` 严格一一对应。 [IG 第 417 页](../../SDTMIG_v3.4.pdf#page=417) |
+| 7 | `TSVAL` | Parameter Value | Char | 200 | `*` | **Result Qualifier** | **Exp** | Protocol / Assigned / Derived | 参数值。可为文本、数值、ISO 8601 日期时间或时长。**仅当 `TSVALNF` 有值时才可为空**。超 200 字符按规则拆分到 `TSVAL1`–`TSVALn`（见 §4.1）。 [IG 第 417 页](../../SDTMIG_v3.4.pdf#page=417) |
+| 8 | `TSVALNF` | Parameter Value Null Flavor | Char | 4 | `ISO 21090 NullFlavor` | **Result Qualifier** | Perm | Assigned | 空值原因（见 §4.2）。**仅当 `TSVAL` 为空时填写**；`TSVAL` 有值时必须为空。 [IG 第 418 页](../../SDTMIG_v3.4.pdf#page=418) |
+| 9 | `TSVALCD` | Parameter Value Code | Char | 40 | `*` | **Result Qualifier** | **Exp** | Assigned | `TSVAL` 对应术语的编码（如 `"Y"` 的 `"C49488"`、Gabapentin 的 `"6CW7F3G59X"`）。**长度允许超过 8 字符**以容纳外部编码。无 CT 时必须为空。 [IG 第 418 页](../../SDTMIG_v3.4.pdf#page=418) |
+| 10 | `TSVCDREF` | Name of the Reference Terminology | Char | 40 | `(DICTNAM)` (`C66788`) | **Result Qualifier** | **Exp** | Assigned | `TSVALCD` 所属参考术语系统名称（如 `CDISC CT`、`SNOMED`、`UNII`、`ISO 3166`、`MED-RT`、`D-U-N-S NUMBER`、`ClinicalTrials.gov`）。 [IG 第 418 页](../../SDTMIG_v3.4.pdf#page=418) |
+| 11 | `TSVCDVER` | Version of the Reference Terminology | Char | 20 | — | **Result Qualifier** | **Exp** | Assigned | 参考术语系统版本号（如 CDISC CT 的 `"2021-12-17"`、SNOMED 的 `"2017-03"`）；不适用时可空。 [IG 第 418 页](../../SDTMIG_v3.4.pdf#page=418) |
 
 > ¹ 注：IG 3.4 中 `TSVAL` 的 `CDISC Notes` 写 *"See Assumption 8"*，实为 **Assumption 4** 讲述 >200 字符拆分（Assumption 8 讲的是 `TSVAL` 与代码表映射）。此外 IG 3.4 中 TS **没有 `TSLOC` 变量**，切勿自行加列。
 
@@ -124,7 +127,7 @@ updated: 2026-12-20
 > [!warning] 两个最容易踩的坑（务必牢记！）
 > 1. **互斥铁律**：`TSVAL` 为空 ⇔ `TSVALNF` 必填；`TSVAL` 有值 ⇔ `TSVALNF` **必须为空**。且当 `TSVAL` 为空时，**`TSVALCD`、`TSVCDREF`、`TSVCDVER` 也必须全为空**！
 > 2. **CT 本身已含“UNKNOWN”/“NOT APPLICABLE”时（Assumption 11）**：如果某个参数的 `TSVAL` 代码表本身包含 `UNKNOWN` 或 `NOT APPLICABLE`（如药物剂型代码表），**必须填进 `TSVAL`，而 `TSVALNF` 留空**！
-> 3. **C-Code 辟谣与 IG 勘误**：
+> 3. **C-Code 辟谣与 IG 原文核对**：
 >    - **ISO 21090 `NullFlavor Enumeration`** 属于 **HL7 外部标准**（OID: `2.16.840.1.113883.5.1008`），**并非** CDISC 原生 `C66742`（`C66742` 是 **`NY`** 是否代码表！）或 `C127262`（`C127262` 是 **`SETTING`** 环境场所代码表！）。Pinnacle 21 等校验工具会内置扩展表校验 `TSVALNF`。
 >    - IG 3.4 PDF p.424 正文误称 *"14 terms"*，但紧随其后的官方表格**实际列出了 15 个枚举值**（且有一句 *"supersedes Appendix C1, Supplemental Qualifiers Name Codes"* 属历史文字笔误残留，不要被误导）。
 
@@ -178,7 +181,7 @@ updated: 2026-12-20
 - **与 [[TA_试验臂]]（强关联）**：`NARMS` 必须等于 `TA` 中不同 `ARMCD` 的个数；`RANDOM`、`TBLIND`、`INTMODEL`、`TCNTRL` 必须与 `TA` 的 `TABRANCH` 与臂设计一致。
 - **与 [[TE_试验元素]]**：`TRT` 对应治疗元素，`LENGTH` 应与各元素计划时长匹配。
 - **与 [[TI_入排标准]]**：`AGEMIN`/`AGEMAX`、`SEXPOP`、`HLTSUBJI` 必须与 `TI` 的入排条件一致。
-- **与 [[DM_人口学]]**：`ACTSUB` 需与 `DM` 实际受试者数口径一致（通常在 cSDRG 写明是随机人数还是入组人数）；`FCNTRY` 需覆盖 `DM.COUNTRY` 中出现的全部国家；按 [FDA 技术指南](https://www.fda.gov/media/153632/download#page=27)，临床研究 `SSTDTC` 取已入组受试者中最早的知情同意日期。先核实入组人群，再核对 `DM.RFICDTC`，避免选入仅筛选而未入组者。
+- **与 [[DM_人口学]]**：`ACTSUB` 需与 `DM` 实际受试者数口径一致（通常在 cSDRG 写明是随机人数还是入组人数）；`FCNTRY` 需覆盖 `DM.COUNTRY` 中出现的全部国家；按 [FDA 技术指南 第 27 页](../../SDTMIG_v3.4_来源文件/FDA_TCG.pdf#page=27)，临床研究 `SSTDTC` 取已入组受试者中最早的知情同意日期。先核实入组人群，再核对 `DM.RFICDTC`，避免选入仅筛选而未入组者。
 - **与 [[EX_暴露]]**：`DOSE`、`DOSU`、`DOSFRQ`、`ROUTE` 是计划方案摘要；`EX` 是实际暴露。
 - **与 [[SV_受试者访视]]**：`SENDTC` 常与末例受试者末次访视日呼应（若期中提交尚无结束日期，则 `TSVAL` 留空、`TSVALNF = "NAV"` 或按 FDA 要求处理）。
 
@@ -242,7 +245,10 @@ updated: 2026-12-20
 
 ### 联合模拟研究的核对方法
 
-先把 TS 与方案、TA 和 DM 对齐。ABC-001 模拟方案设 2 臂、计划随机 4 人。6 人签署同意，其中 2 人筛选失败，故 `PLANSUB=4`、`ACTSUB=4`、`NARMS=2`。按入组清单取得 `SSTDTC=2024-02-20`，最终参与结束日为 `SENDTC=2024-03-28`。截止日期和截止说明共用 `TSGRPID=CUT1`。
+> **FDA 适用范围**　CDER、CBER 的临床研究应按研究启动日、申请类型及目录脚注判断适用版本。[FDA 目录 v11.1](../../SDTMIG_v3.4_来源文件/FDA_Catalog.xlsx) 的 Submission Data Standards 第 29、34 行列出 3.3 和 3.4。3.4 开始支持日为 2023-12-13，适用的要求起始日为 2025-03-15，不据此断定所有研究只能用 3.4。见 [联邦公报 第 1 页](../../SDTMIG_v3.4_来源文件/FDA_FR.pdf#page=1)–2。适用模块中，1734 核查 TS 及研究开始日期，1736 核查所需数据集和 Define。见 [FDA TRC 第 10 页](../../SDTMIG_v3.4_来源文件/FDA_TRCA.pdf#page=10)。
+
+> [!example] 项目演练 · 人数、日期及分组仅用于本例
+> 先把 TS 与方案、TA 和 DM 对齐。ABC-001 示例方案设 2 臂、计划随机 4 人。6 人签署同意，其中 2 人筛选失败，故 `PLANSUB=4`、`ACTSUB=4`、`NARMS=2`。按入组清单取得 `SSTDTC=2024-02-20`，最终参与结束日为 `SENDTC=2024-03-28`。截止日期和截止说明共用 `TSGRPID=CUT1`。
 
 本例试验意图 `TINDTP=TREATMENT`，试验类型 `TTYPE=SAFETY`。两者含义不同。`TRT` 和 `PCLAS` 分别对应 UNII 和 MED-RT，版本按所用术语资料填写。FDA 2508.1 会对版本缺失提示 SD1260。`FCNTRY` 的值用三字母国家码，当前 DICTNAM 中对应的词典名为 `ISO 3166`。教学模拟没有真实登记，单独注明不适用。正式研究须核对注册平台和登记号。
 
@@ -254,7 +260,7 @@ updated: 2026-12-20
 | 2 | 缺 `SSTDTC` / `SENDTC` 或非 ISO 8601 | FDA 2508.1 缺行分别为 SD2232 / SD2233，格式错误分别为 SD2247 / SD2248 | 严格 `YYYY-MM-DD`；未完成研究 `SENDTC` 按规定用 `TSVALNF` |
 | 3 | `TSVAL` 与 `TSVALNF` 同时有值或同时为空 | 违反互斥约束 | 二选一互斥；`TSVAL` 空时 `TSVALCD`/`TSVCDREF`/`TSVCDVER` 也必空 |
 | 4 | `TSVALNF` 自造 `NONE`/`MISSING` 或错引 `C66742` | 不在 ISO 21090 NullFlavor 中 | 用 `PINF`/`NA`/`UNK`/`NAV` 等标准值（OID `2.16.840.1.113883.5.1008`） |
-| 5 | `TSVAL` 超 200 字符未拆，或 `TSVAL1` Label 加了数字 | Define/XPT 校验失败 | 拆成 `TSVAL1..n`，Label 全部固定 `"Parameter Value"` |
+| 5 | `TSVAL` 超 200 字符未拆，或 `TSVAL1` Label 加了数字 | Define/XPT 校验失败 | 拆成 `TSVAL1..n`，Label 全部固定 `"Parameter Value"` XPT V5 还须按编码校验每列 [200 字节](../../SDTMIG_v3.4_来源文件/SAS_KB0041592.html)的上限。[FDA TCG 第 21 页](../../SDTMIG_v3.4_来源文件/FDA_TCG.pdf#page=21) |
 | 6 | 盲态写成 `BLIND`、期别写成 `PHASE`、频率写成 `DOSFREQ` | `CT2002`（可扩展码表 `C66738`，具体规则号与级别以目标 P21 规则库为准） | 以 `C66738` 为准：**`TBLIND`**、**`TPHASE`**、**`DOSFRQ`** |
 | 7 | `AGEMIN`/`AGEMAX`/`LENGTH` 未用 ISO 8601 时长 | 写 `18` / `70 years` | 改为 `P18Y`、`P70Y`、`P12M`；无上限用 `TSVALNF="PINF"` |
 | 8 | 有 `TSVALCD` 却缺 `TSVCDREF`（或反之自由文本乱填代码） | 编码三件套不一致 | `TITLE`/`PLANSUB` 留空；CT/UNII/SNOMED 填全 `TSVALCD`+`TSVCDREF` |

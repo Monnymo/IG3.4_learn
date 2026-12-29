@@ -34,6 +34,9 @@ related:
 
 # LB 实验室检查（Laboratory Test Results）
 
+> 域规范表 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) 至 [IG 第 245 页](../../SDTMIG_v3.4.pdf#page=245) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 LB Spec 的单点权威参考手册（无需再翻 IG 3.4）
 > - LB 是临床试验数据量最大、最核心的 **Findings（发现类）** 域之一，也是“**原值 / 标准字符值 / 标准数值**”三件套与 **LOINC 映射元数据** 的标杆范本。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.6（PDF p.241–248）** 及通用规范 **Section 6.3.5.1（p.194–196）**、**Section 4.5.1 / 4.5.5**、**Appendix E（p.457）** 的全部元数据、**62 个标准变量逐字规范**、**8 条 Assumptions**、**5 个官方案例**、**P21 核查与 cSDRG 模板**。
@@ -112,74 +115,74 @@ related:
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | 中文释义与 IG 3.4 CDISC Notes 核心细则 |
 |---:|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | 研究唯一编号。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `LB` | Identifier | **Req** | 固定填 `"LB"`（拆文件也不变）。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | 全局唯一受试者编号，必须存在于 DM。 |
-| 4 | `LBSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | 域内受试者记录唯一序号。 |
-| 5 | `LBGRPID` | Group ID | Char | — | Identifier | Perm | 关联同一组相关记录（如 Ex1 均值+原始记录；Ex4 筛查→确认→定量）。 |
-| 6 | `LBREFID` | Specimen ID | Char | — | Identifier | Perm | 样本唯一 ID（用于关联 [[RELSPEC_相关样本_v3.4]] / [[BE_生物样本事件]] / [[BS_生物样本发现]]）。 |
-| 7 | `LBSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义号（如 CRF 行号）。 |
-| 8 | `LBTESTCD` | Lab Test or Examination Short Name | Char | `(LBTESTCD)` | **Topic** | **Req** | 检验短名（`C65047`），≤8 字符，不可数字开头。**v3.4 更新了 Label**。 |
-| 9 | `LBTEST` | Lab Test or Examination Name | Char | `(LBTEST)` | Synonym Qualifier | **Req** | 检验长名（`C67154`），≤40 字符，与 `LBTESTCD` 一一对应。 |
-| 10 | `LBTSTCND` ★ | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | **v3.4 新增**。检测系统施加在样本上的计划条件（`C181175`），如 `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`。 |
-| 11 | `LBBDAGNT` ★ | Binding Agent | Char | — | Variable Qualifier | Perm | **v3.4 新增**。与 `LBTEST` 实体存在结合关系的结合剂名（非方法限定词，见 Example 5）。 |
-| 12 | `LBTSTOPO` ★ | Test Operational Objective | Char | `(TSTOPOBJ)` | Variable Qualifier | Perm | **v3.4 新增**。操作层面检测目的（`C181170`），如 `SCREEN`、`CONFIRM`、`QUANTIFY`（见 Example 4）。 |
-| 13 | `LBCAT` | Category for Lab Test | Char | `*` | Grouping Qualifier | Exp | 检验大类（如 `HEMATOLOGY`、`CHEMISTRY`、`URINALYSIS`、`COAGULATION`）。 |
-| 14 | `LBSCAT` | Subcategory for Lab Test | Char | `*` | Grouping Qualifier | Perm | 检验细分（如 `DIFFERENTIAL`、`LIVER FUNCTION`、`ELECTROLYTES`）。 |
-| 15 | `LBORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | 原始采集结果（字符型，保留 `<`、`>`、`-`、`MODERATE` 等原样）。 |
-| 16 | `LBORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Exp | 原单位（`C71620`）。数学等价单位必须选官方 Submission Value（如 `g/L`）。 |
-| 17 | `LBRESSCL` ★ | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | **v3.4 新增**。原始结果量表（`C177910`）：`QUANTITATIVE`/`ORDINAL`/`NOMINAL`/`NARRATIVE`。⚠️ **Appendix E 误印为 `LBRSLSCL`**。 |
-| 18 | `LBRESTYP` ★ | Result Type | Char | `(RESTYPRS)` | Record Qualifier | Perm | **v3.4 新增**。原始结果属性类型（`C179588`），如 `MASS CONCENTRATION`、`NUMBER FRACTION`。 |
-| 19 | `LBCOLSRT` ★ | Collected Summary Result Type | Char | `(COLSTYP)` | **Variable Qualifier** | Perm | 采集/供应商上报的汇总类型（`C177908`），如 `MEAN, ARITHMETIC`。与 `LBDRVFL` 区分！*（PDF p.242 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* |
-| 20 | `LBORNRLO` | Reference Range Lower Limit in Orig Unit | Char | — | Variable Qualifier | Exp | 原单位参考范围下限（字符型）；仅连续型结果填。 |
-| 21 | `LBORNRHI` | Reference Range Upper Limit in Orig Unit | Char | — | Variable Qualifier | Exp | 原单位参考范围上限（允许 `"<200"` 等符号）；仅连续型结果填。 |
-| 22 | `LBLLOD` ★ | Lower Limit of Detection | Char | — | Variable Qualifier | Perm | **v3.4 新增**。最低检出限（按原始接收形式记录，如 `"Detection limit <=0.01 ng/mL"`）。 |
-| 23 | `LBSTRESC` | Character Result/Finding in Std Format | Char | `(LBSTRESC)` | Result Qualifier | Exp | 标准格式/单位的字符结果（**Exp 必填**）。带 `<`/`>` 时保留于本列。 |
-| 24 | `LBSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Exp | 标准单位数值结果；**仅纯数值填入**，定性及 `<`/`>` 结果必须留空。 |
-| 25 | `LBSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Exp | 标准单位（`C71620`），同一检验项目全库统一。 |
-| 26 | `LBSTNRLO` | Reference Range Lower Limit-Std Units | **Num** | — | Variable Qualifier | Exp | 标准单位参考范围下限（纯数值）；仅连续型结果填。 |
-| 27 | `LBSTNRHI` | Reference Range Upper Limit-Std Units | **Num** | — | Variable Qualifier | Exp | 标准单位参考范围上限（纯数值，无 `<`）；仅连续型结果填。 |
-| 28 | `LBSTNRC` | Reference Range for Char Rslt-Std Units | Char | — | Variable Qualifier | Perm | 定性/有序结果的正常范围（如 `"NEGATIVE to TRACE"`）；用它时四数值参考范围列须为空。 |
-| 29 | `LBNRIND` | Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Exp | 相对参考范围位置（`C78736`）。须在 Define 说明比对原范围还是标准范围。**非临床意义**！ |
-| 30 | `LBSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 仅未完成时填 `"NOT DONE"`；有 `LBORRES` 时必须为空。 |
-| 31 | `LBREASND` | Reason Test Not Done | Char | — | Record Qualifier | Perm | 与 `LBSTAT="NOT DONE"` 配套记录未检测原因。 |
-| 32 | `LBNAM` | Vendor Name | Char | — | Record Qualifier | Perm | 执行检测的实验室或供应商名称。 |
-| 33 | `LBLOINC` | LOINC Code | Char | `LOINC` | **Record Qualifier** | Perm | LOINC 编码；外部词典名与版本在 Define-XML 声明。*（PDF p.243 原印 `Synonym Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。）* |
-| 34 | `LBSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | 样本类型（`C78734`），如 `SERUM`、`PLASMA`、`BLOOD`、`URINE`。**主键之一**。 |
-| 35 | `LBSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | 样本状态（`C78733`），如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC`。 |
-| 36 | `LBSPCUFL` ↺ | Specimen Usability for the Test | Char | `(NY)` | Record Qualifier | Perm | **v3.4 重新纳入**。⚠️ **原文硬约束**：**样本不可用填 `"N"`，样本可用必须为空（null）**！严禁填 `"Y"`。 |
-| 37 | `LBMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检测实验方法（`C85492`），如 `ELECTROPHORESIS`、`DIPSTICK MEASUREMENT METHOD`、`AUTOMATED COUNT`。 |
-| 38 | `LBANMETH` ↺ | Analysis Method | Char | `(LBANMET)` | Record Qualifier | Perm | **v3.4 重新纳入**。用于复杂/汇总结果的**二次处理/计算公式**（`C160922`），如计算 eGFR 的 `CKD-EPI CREATININE FORMULA`/`MDRD 4 VARIABLE FORMULA`。 |
-| 39 | `LBTMTHSN` ★ | Test Method Sensitivity | Char | `(TSTMTHSN)` | Record Qualifier | Perm | **v3.4 新增**。检测方法灵敏度分级（`C179589`），如 hs-CRP 的 `HIGH SENSITIVITY`。 |
-| 40 | `LBLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | `RFXSTDTC` 前最后一条非缺失观测标志，仅 `"Y"` 或空。 |
-| 41 | `LBBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 基线标志（仅 `"Y"` 或空）；仅为向后兼容保留，正式基线在 ADaM。 |
-| 42 | `LBFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | 空腹状态（示例 `"Y"`、`"N"`）。 |
-| 43 | `LBDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生标志（仅 `"Y"` 或空）。**实验室算的值算 Collected，留空！** 仅申办方派生记录填 `"Y"`。 |
-| 44 | `LBTOX` | Toxicity | Char | `*` | Variable Qualifier | Perm | 毒性描述（外部量表如 NCI CTCAE，须在 Define 声明版本）。 |
-| 45 | `LBTOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | 毒性分级（数值量表只写数字如 `"2"`，不写 `"Grade 2"`）。 |
-| 46 | `LBCLSIG` ★ | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | **v3.4 晋升标准变量**。研究者判断临床意义（`"Y"`/`"N"`/空），替代 v3.3 时代的 `SUPPLB.LBCLSIG`。 |
-| 47 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | 临床访视数值编号，**主键之一**。 |
-| 48 | `VISIT` | Visit Name | Char | — | Timing | Perm | 访视名称。 |
-| 49 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | 计划研究日（相对 `DM.RFSTDTC`）。 |
-| 50 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | 对应元素在臂内的计划顺序号。 |
-| 51 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 所属研究时期（`C99079`）。 |
-| 52 | `LBDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | Exp | 样本采集开始/时点日期时间。 |
-| 53 | `LBENDTC` | End Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | 样本采集结束时间（如 24 小时尿）。 |
-| 54 | `LBDY` | Study Day of Specimen Collection | **Num** | — | Timing | Perm | 采集研究日（相对 `RFSTDTC`，无第 0 天）。 |
-| 55 | `LBENDY` | Study Day of End of Observation | **Num** | — | Timing | Perm | 采集结束研究日（无第 0 天）。 |
-| 56 | `LBTPT` | Planned Time Point Name | Char | — | Timing | Perm | 计划时间点名（如 `"Pre-dose"`、`"0-8 hours after dosing"`）。 |
-| 57 | `LBTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | `LBTPT` 的数值排序号，**主键之一**。 |
-| 58 | `LBELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `LBTPTREF` 的计划经过时间（如 `"-PT15M"`、`"PT8H"`）。 |
-| 59 | `LBTPTREF` | Time Point Reference | Char | — | Timing | Perm | 固定参考点名（如 `"Dosing"`），**主键之一**。 |
-| 60 | `LBRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间。 |
-| 61 | `LBPTFL` ★ | Point in Time Flag | Char | `(NY)` | Timing | Perm | **v3.4 新增**。单时点采集标志（`"Y"` 或空），辅助匹配 LOINC `Time Aspect="Pt"`。**若为 `"Y"` 则 `LBPDUR` 必空！** |
-| 62 | `LBPDUR` ★ | Planned Duration | Char | `ISO 8601 duration` | Timing | Perm | **v3.4 新增**。计划采集持续时长（如 24 小时尿填 `"PT24H"`）。与 `LBPTFL="Y"` 互斥。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | 研究唯一编号。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `LB` | Identifier | **Req** | 固定填 `"LB"`（拆文件也不变）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | 全局唯一受试者编号，必须存在于 DM。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 4 | `LBSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | 域内受试者记录唯一序号。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 5 | `LBGRPID` | Group ID | Char | — | Identifier | Perm | 关联同一组相关记录（如 Ex1 均值+原始记录；Ex4 筛查→确认→定量）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 6 | `LBREFID` | Specimen ID | Char | — | Identifier | Perm | 样本唯一 ID（用于关联 [[RELSPEC_相关样本_v3.4]] / [[BE_生物样本事件]] / [[BS_生物样本发现]]）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 7 | `LBSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义号（如 CRF 行号）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 8 | `LBTESTCD` | Lab Test or Examination Short Name | Char | `(LBTESTCD)` | **Topic** | **Req** | 检验短名（`C65047`），≤8 字符，不可数字开头。**v3.4 更新了 Label**。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 9 | `LBTEST` | Lab Test or Examination Name | Char | `(LBTEST)` | Synonym Qualifier | **Req** | 检验长名（`C67154`），≤40 字符，与 `LBTESTCD` 一一对应。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 10 | `LBTSTCND` ★ | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | **v3.4 新增**。检测系统施加在样本上的计划条件（`C181175`），如 `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 11 | `LBBDAGNT` ★ | Binding Agent | Char | — | Variable Qualifier | Perm | **v3.4 新增**。与 `LBTEST` 实体存在结合关系的结合剂名（非方法限定词，见 Example 5）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 12 | `LBTSTOPO` ★ | Test Operational Objective | Char | `(TSTOPOBJ)` | Variable Qualifier | Perm | **v3.4 新增**。操作层面检测目的（`C181170`），如 `SCREEN`、`CONFIRM`、`QUANTIFY`（见 Example 4）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 13 | `LBCAT` | Category for Lab Test | Char | `*` | Grouping Qualifier | Exp | 检验大类（如 `HEMATOLOGY`、`CHEMISTRY`、`URINALYSIS`、`COAGULATION`）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 14 | `LBSCAT` | Subcategory for Lab Test | Char | `*` | Grouping Qualifier | Perm | 检验细分（如 `DIFFERENTIAL`、`LIVER FUNCTION`、`ELECTROLYTES`）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 15 | `LBORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | 原始采集结果（字符型，保留 `<`、`>`、`-`、`MODERATE` 等原样）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 16 | `LBORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Exp | 原单位（`C71620`）。数学等价单位必须选官方 Submission Value（如 `g/L`）。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 17 | `LBRESSCL` ★ | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | **v3.4 新增**。原始结果量表（`C177910`）：`QUANTITATIVE`/`ORDINAL`/`NOMINAL`/`NARRATIVE`。⚠️ **Appendix E 误印为 `LBRSLSCL`**。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 18 | `LBRESTYP` ★ | Result Type | Char | `(RESTYPRS)` | Record Qualifier | Perm | **v3.4 新增**。原始结果属性类型（`C179588`），如 `MASS CONCENTRATION`、`NUMBER FRACTION`。 [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) |
+| 19 | `LBCOLSRT` ★ | Collected Summary Result Type | Char | `(COLSTYP)` | **Variable Qualifier** | Perm | 采集/供应商上报的汇总类型（`C177908`），如 `MEAN, ARITHMETIC`。与 `LBDRVFL` 区分！*（PDF p.242 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* [IG 第 242 页](../../SDTMIG_v3.4.pdf#page=242) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 20 | `LBORNRLO` | Reference Range Lower Limit in Orig Unit | Char | — | Variable Qualifier | Exp | 原单位参考范围下限（字符型）；仅连续型结果填。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 21 | `LBORNRHI` | Reference Range Upper Limit in Orig Unit | Char | — | Variable Qualifier | Exp | 原单位参考范围上限（允许 `"<200"` 等符号）；仅连续型结果填。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 22 | `LBLLOD` ★ | Lower Limit of Detection | Char | — | Variable Qualifier | Perm | **v3.4 新增**。最低检出限（按原始接收形式记录，如 `"Detection limit <=0.01 ng/mL"`）。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 23 | `LBSTRESC` | Character Result/Finding in Std Format | Char | `(LBSTRESC)` | Result Qualifier | Exp | 标准格式/单位的字符结果（**Exp 必填**）。带 `<`/`>` 时保留于本列。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 24 | `LBSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Exp | 标准单位数值结果；**仅纯数值填入**，定性及 `<`/`>` 结果必须留空。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 25 | `LBSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Exp | 标准单位（`C71620`）。同一可比检测按预设单位标准化。质量浓度和催化活性浓度不能按同一因子转换。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 26 | `LBSTNRLO` | Reference Range Lower Limit-Std Units | **Num** | — | Variable Qualifier | Exp | 标准单位参考范围下限（纯数值）；仅连续型结果填。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 27 | `LBSTNRHI` | Reference Range Upper Limit-Std Units | **Num** | — | Variable Qualifier | Exp | 标准单位参考范围上限（纯数值，无 `<`）；仅连续型结果填。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 28 | `LBSTNRC` | Reference Range for Char Rslt-Std Units | Char | — | Variable Qualifier | Perm | 定性/有序结果的正常范围（如 `"NEGATIVE to TRACE"`）；用它时四数值参考范围列须为空。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 29 | `LBNRIND` | Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Exp | 相对参考范围位置（`C78736`）。须在 Define 说明比对原范围还是标准范围。**非临床意义**！ [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 30 | `LBSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 仅未完成时填 `"NOT DONE"`；有 `LBORRES` 时必须为空。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 31 | `LBREASND` | Reason Test Not Done | Char | — | Record Qualifier | Perm | 与 `LBSTAT="NOT DONE"` 配套记录未检测原因。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 32 | `LBNAM` | Vendor Name | Char | — | Record Qualifier | Perm | 执行检测的实验室或供应商名称。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 33 | `LBLOINC` | LOINC Code | Char | `LOINC` | **Record Qualifier** | Perm | LOINC 编码；外部词典名与版本在 Define-XML 声明。*（PDF p.243 原印 `Synonym Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。）* [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 34 | `LBSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | 样本类型（`C78734`），如 `SERUM`、`PLASMA`、`BLOOD`、`URINE`。**主键之一**。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 35 | `LBSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | 样本状态（`C78733`），如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC`。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 36 | `LBSPCUFL` ↺ | Specimen Usability for the Test | Char | `(NY)` | Record Qualifier | Perm | **v3.4 重新纳入**。⚠️ **原文硬约束**：**样本不可用填 `"N"`，样本可用必须为空（null）**！严禁填 `"Y"`。 [IG 第 243 页](../../SDTMIG_v3.4.pdf#page=243) |
+| 37 | `LBMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检测实验方法（`C85492`），如 `ELECTROPHORESIS`、`DIPSTICK MEASUREMENT METHOD`、`AUTOMATED COUNT`。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 38 | `LBANMETH` ↺ | Analysis Method | Char | `(LBANMET)` | Record Qualifier | Perm | **v3.4 重新纳入**。用于复杂/汇总结果的**二次处理/计算公式**（`C160922`），如计算 eGFR 的 `CKD-EPI CREATININE FORMULA`/`MDRD 4 VARIABLE FORMULA`。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 39 | `LBTMTHSN` ★ | Test Method Sensitivity | Char | `(TSTMTHSN)` | Record Qualifier | Perm | **v3.4 新增**。检测方法灵敏度分级（`C179589`），如 hs-CRP 的 `HIGH SENSITIVITY`。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 40 | `LBLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | `RFXSTDTC` 前最后一条非缺失观测标志，仅 `"Y"` 或空。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 41 | `LBBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 基线标志（仅 `"Y"` 或空）；仅为向后兼容保留，正式基线在 ADaM。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 42 | `LBFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | 空腹状态（示例 `"Y"`、`"N"`）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 43 | `LBDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生标志（仅 `"Y"` 或空）。**实验室算的值算 Collected，留空！** 仅申办方派生记录填 `"Y"`。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 44 | `LBTOX` | Toxicity | Char | `*` | Variable Qualifier | Perm | 毒性描述（外部量表如 NCI CTCAE，须在 Define 声明版本）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 45 | `LBTOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | 毒性分级（数值量表只写数字如 `"2"`，不写 `"Grade 2"`）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 46 | `LBCLSIG` ★ | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | **v3.4 晋升标准变量**。研究者判断临床意义（`"Y"`/`"N"`/空），替代 v3.3 时代的 `SUPPLB.LBCLSIG`。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 47 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | 临床访视数值编号，**主键之一**。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 48 | `VISIT` | Visit Name | Char | — | Timing | Perm | 访视名称。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 49 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | 计划研究日（相对 `DM.RFSTDTC`）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 50 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | 对应元素在臂内的计划顺序号。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 51 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 所属研究时期（`C99079`）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 52 | `LBDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | Exp | 样本采集开始/时点日期时间。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 53 | `LBENDTC` | End Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | 样本采集结束时间（如 24 小时尿）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 54 | `LBDY` | Study Day of Specimen Collection | **Num** | — | Timing | Perm | 采集研究日（相对 `RFSTDTC`，无第 0 天）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 55 | `LBENDY` | Study Day of End of Observation | **Num** | — | Timing | Perm | 采集结束研究日（无第 0 天）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 56 | `LBTPT` | Planned Time Point Name | Char | — | Timing | Perm | 计划时间点名（如 `"Pre-dose"`、`"0-8 hours after dosing"`）。 [IG 第 244 页](../../SDTMIG_v3.4.pdf#page=244) |
+| 57 | `LBTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | `LBTPT` 的数值排序号，**主键之一**。 [IG 第 245 页](../../SDTMIG_v3.4.pdf#page=245) |
+| 58 | `LBELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `LBTPTREF` 的计划经过时间（如 `"-PT15M"`、`"PT8H"`）。 [IG 第 245 页](../../SDTMIG_v3.4.pdf#page=245) |
+| 59 | `LBTPTREF` | Time Point Reference | Char | — | Timing | Perm | 固定参考点名（如 `"Dosing"`），**主键之一**。 [IG 第 245 页](../../SDTMIG_v3.4.pdf#page=245) |
+| 60 | `LBRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间。 [IG 第 245 页](../../SDTMIG_v3.4.pdf#page=245) |
+| 61 | `LBPTFL` ★ | Point in Time Flag | Char | `(NY)` | Timing | Perm | **v3.4 新增**。单时点采集标志（`"Y"` 或空），辅助匹配 LOINC `Time Aspect="Pt"`。**若为 `"Y"` 则 `LBPDUR` 必空！** [IG 第 245 页](../../SDTMIG_v3.4.pdf#page=245) |
+| 62 | `LBPDUR` ★ | Planned Duration | Char | `ISO 8601 duration` | Timing | Perm | **v3.4 新增**。计划采集持续时长（如 24 小时尿填 `"PT24H"`）。与 `LBPTFL="Y"` 互斥。 [IG 第 245 页](../../SDTMIG_v3.4.pdf#page=245) |
 
 ---
 
 ## 4. 受控术语与核心代码表摘要（详见配套库）
 
-> 按样本重列后共 **131 行**（115 个 LB 检项、10 个跨域参考项及 6 行重复展示）。CSV 另含 23 条 SPECTYPE、32 条 UNIT，详见：**[[CT_LB_实验室检项与单位]]**（或打开 [LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv) 直接复制）。
+> 讲义按标本和 CKMB 测量量纲重列后共 **132 行**（115 个 LB 检项、10 个跨域参考项、6 行按标本重列、1 行按量纲重列）。CSV 的 CKMB 条目合并说明，另含 23 条 SPECTYPE、32 条 UNIT。见 [[CT_LB_实验室检项与单位]]。
 
 **写 LB CodeLists 最关键的 5 个易错点**：
 1. **`LBTESTCD` / `LBTEST` 严格配对**：如 `ALT` 配 `Alanine Aminotransferase`（严禁自造 `SGPT`）；绝对值 `NEUT`（`10^9/L`）vs 百分比 `NEUTLE`（`%`）。
@@ -221,7 +224,7 @@ related:
 | 低于检出限 / 未检出 | `<0.1` | `mg/L` | `<0.1` | *(空)* | `mg/L` | `0.1 mg/L` | `LBSTRESN` 必须为空；不可硬填 `0` 或 `0.05`！ |
 | 超过上限 `>` | `>10000` | `10^6/L` | `>10000` | *(空)* | `10^6/L` | | 同上，保留 `>` 符号，`LBSTRESN` 为空 |
 | 定性 / 半定量 | `-` / `NEG` | | `NEGATIVE` | *(空)* | | | 标准化同义词；参考范围写 `LBSTNRC` |
-| 原参考上限带 `<`（胆固醇） | `229` | `mg/dL` | `229` | `229` | `mg/dL` | | `LBORNRHI = "<200"`，但 `LBSTNRHI = 199`（Num，须在 Define 说明规则） |
+| 原参考上限带 `<`（胆固醇） | `229` | `mg/dL` | `229` | `229` | `mg/dL` | | 原上限 `<200`，本例 `LBSTNRHI=199`。[IG 第 247 页](../../SDTMIG_v3.4.pdf#page=247) 允许其他处理。若可测到 199.5，直接与 199 比较会误判偏高。直接用 ≤200 又会误收 200。保留开区间语义，按精度制定规则并在 Define 说明。 |
 
 ### 6.2 供应商汇总值 `LBCOLSRT` vs 申办方派生 `LBDRVFL`（IG Example 1 Rows 4–5）
 
@@ -343,9 +346,10 @@ LB 的 `LBORRES`、`LBSTRESC`、`LBSTRESN`、`LBSTRESU`、`LBRESSCL` 等高度�
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
-**同一检测的两套单位**　按 [FDA 数据技术一致性指南的 LB 与 LC 小节](https://www.fda.gov/media/153632/download#page=26)核对接收方是否需要常规单位域 LC。FDA 2508.1 可在有 LB 但没有 LC 时提示 SD1485。LC 属自定义域，沿用 LB 的结构、检测与采样键，域前缀改为 LC，保留原始结果和单位。结果、数值上下限和单位都要同步转换，在 Define 中写明转换和舍入规则。
+**同一检测的两套单位**　按 [FDA 数据技术一致性指南的 LB 与 LC 小节 第 26 页](../../SDTMIG_v3.4_来源文件/FDA_TCG.pdf#page=26)核对接收方是否需要常规单位域 LC。FDA 2508.1 可在有 LB 但没有 LC 时提示 SD1485。LC 属自定义域，沿用 LB 的结构、检测与采样键，域前缀改为 LC，保留原始结果和单位。结果、数值上下限和单位都要同步转换，在 Define 中写明转换和舍入规则。
 
-本模拟例的血清葡萄糖从 `5 mmol/L` 转为 `90.1 mg/dL`。常规单位数值和字符结果分别为 `90.1` 和 `"90.1"`。若 LCSTRESC 沿用原结果的 3 字节长度，可能被截为 `90.`。按转换后的全体值确定列宽，并检查数值与字符结果一致。比较符结果须另走字符逻辑。
+> [!example] 项目演练 · 以下数值与处理条件仅用于本例
+> 示例中，血清葡萄糖从 `5 mmol/L` 转为 `90.1 mg/dL`。常规单位数值和字符结果分别为 `90.1` 和 `"90.1"`。本例将常规单位结果放在 LC 域。若 LCSTRESC 沿用原结果的 3 字节长度，可能被截为 `90.`。按转换后的全体值确定列宽，并检查数值与字符结果一致。比较符结果须另走字符逻辑。
 
 ### 10.1 高频错误快速自查表
 
@@ -366,7 +370,7 @@ LB 的 `LBORRES`、`LBSTRESC`、`LBSTRESN`、`LBSTRESU`、`LBRESSCL` 等高度�
 | P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 标准处理 / cSDRG 说明模板 |
 |---|---|---|
 | `SD1152`（按 Define 键重复）和 `SD1079`（变量列序） | 未区分标本或采样时点，或追加变量位置有误 | 分别复核 `KeySequence` 和已选变量的实际顺序。未采用的 Perm 列无需为凑齐模板列数而加入。 |
-| `CT2002`（可扩展码表术语检查：`LBTESTCD`/`UNIT` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 大小写不一致、自造缩写，或新检测项目暂无 CDISC CT | 可映射的必改；确属新检测/新单位时在 Define 标 `ExtendedValue="Yes"`，并于 cSDRG 列出说明。 |
+| `CT2002`（可扩展码表术语检查：`LBTESTCD`/`UNIT` 不在 CT；具体规则号与级别以目标 P21 规则库为准） | 大小写不一致、自造缩写，或新检测项目暂无 CDISC CT | 可映射的必改；确属新检测/新单位时在 Define 标 `def:ExtendedValue="Yes"`，并于 cSDRG 列出说明。 |
 | `SD1122`（应填的 `LBSTRESN` 缺失）或 `SD1212`（与数值型 `LBSTRESC` 不一致） | `LBSTRESC` 为纯数值却漏填 `LBSTRESN`（如尿 pH），或带 `<` 却强塞数值 | **真错，必改**。纯数值必同步填 `LBSTRESN`；带 `<`/`>` 必置空 `LBSTRESN`。 |
 | `SD1123`（`LBSTAT=NOT DONE` 却有 `LBORRES`） | 未做记录误带结果或默认值 | 回查实际检测情况。确未做则清除误带的原始和标准结果，确已做则纠正状态。 |
 | 人工核查（`LBNRIND` 的参考范围依据） | 未说明 `LBNRIND` 依据原范围还是标准范围 | 在 Define-XML `LBNRIND.Comments` 及 cSDRG 声明：*"LBNRIND was derived based on standardized reference ranges (LBSTNRLO/LBSTNRHI) for continuous tests and LBSTNRC for categorical tests."* |
@@ -443,7 +447,7 @@ LB 的 `LBORRES`、`LBSTRESC`、`LBSTRESN`、`LBSTRESU`、`LBRESSCL` 等高度�
 
 ## 相关笔记
 
-- [[CT_LB_实验室检项与单位]]（配套重磅速查库：131 行检项展示与单位换算）
+- [[CT_LB_实验室检项与单位]]（配套重磅速查库：132 行检项展示与单位换算）
 - [[00_SDTM教程总索引]]
 - [[03_域的分类与数据集结构]]
 - [[04_变量角色与Core属性]]

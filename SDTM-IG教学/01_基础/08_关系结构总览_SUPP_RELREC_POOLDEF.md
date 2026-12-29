@@ -34,6 +34,8 @@ related:
 
 # 08 关系结构总览：SUPP、RELREC、CO、POOLDEF、RELSUB、RELSPEC
 
+> IG 对照　[IG 第 16 页](../../SDTMIG_v3.4.pdf#page=16)、[IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429)、[IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432)、[IG 第 438 页](../../SDTMIG_v3.4.pdf#page=438)、[IG 第 439 页](../../SDTMIG_v3.4.pdf#page=439) · [来源索引](../../SDTMIG_v3.4_来源索引.md)
+
 > [!summary] 本篇定位：写 Spec 关系建模必查手册（完整对标 IG 3.4 Section 8.1–8.8，PDF p.427–440，外加 SDTM v2.0 `POOLDEF`）
 > - 先问清数据本质：**是域内分组、非标准变量值、自由文本注释、记录/数据集关系、受试者池、受试者亲属关系，还是样本衍生谱系？**
 > - **纠偏旧版遗漏与偏差**：
@@ -171,7 +173,9 @@ SDTM **禁止在标准域中私自新增列**。所有非标准变量（NSV）�
 - **前 6 列唯一性铁律**：`STUDYID + RDOMAIN + USUBJID + IDVAR + IDVARVAL + QNAM` 的组合必须全局唯一！若两人（如研究者与独立裁定委员会）均给出“治疗期出现标志”，**不得共用同一个 `QNAM`**，须拆为不同 `QNAM`（如 `AETRTEMI`、`AETRTEMA`），避免转置回父表时覆盖丢数。
 - **`SUPPDM` 例外**：`DM` 一人一行，故 `SUPPDM` 的 `IDVAR` 与 `IDVARVAL` 均留空。
 - **支持分组键作 `IDVAR`**：除了 `--SEQ`，还可用 `--GRPID` 或类别变量（如 `QSCAT`）一次挂靠多条父记录。
-- **超 200 字符长文本拆分（Section 4.5.3.2，PDF p.55）**：前 200 字符留在父域原变量（单词边界拆分）；后续每 200 字符写入 `SUPP--`，`QNAM` 追加 1 位数字后缀（如 `MHTERM1`、`MHTERM2`；原名满 8 位时替换末位，如 `AEACNOTH` → `AEACNOT1`），**`QLABEL` 保持原变量 Label 不加数字后缀**。
+- **超过 200 字符的文本（§4.5.3.2）**　父域标准变量保留首段，续段按规则写入 `SUPP--`。非标准限定词从首段起即在 `SUPP--`。续段 QNAM 加序号，原名满 8 字符时替换末位。拆分同一文本的 QLABEL 不加数字。
+
+> **中文与传输容量**　[IG 第 28 页](../../SDTMIG_v3.4.pdf#page=28)、[IG 第 55 页](../../SDTMIG_v3.4.pdf#page=55)–56 用字符数描述标签和文本。输出 XPT V5 时另按交付编码校验字节容量。标签字段 40 字节，字符值每列至多 [200 字节](../../SDTMIG_v3.4_来源文件/SAS_KB0041592.html)。UTF-8 中常用汉字通常占 3 字节，部分字符占 4 字节。按完整字符和语义边界拆分，核对每段字节数和回拼结果。见 [SAS XPT 布局 第 5 页](../../SDTMIG_v3.4_来源文件/SAS_XPT.pdf#page=5)–6、[FDA TCG 第 21 页](../../SDTMIG_v3.4_来源文件/FDA_TCG.pdf#page=21)。
 - **Appendix C1 标准 `QNAM`**：`AESOSP`（Other Medically Important SAE，适用 `AE`）、`AETRTEM`（Treatment Emergent Flag，适用 `AE`）、`--REAS`（Reason，用于非医学适应症原因，如 `PRREAS`）。
 
 **IG 示例 1：`SUPPAE`（`IDVAR = AESEQ`，PDF p.433）**

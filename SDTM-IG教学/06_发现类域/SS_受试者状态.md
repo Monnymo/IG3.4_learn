@@ -30,6 +30,9 @@ updated: 2026-12-20
 
 # SS 受试者状态（Subject Status）
 
+> 域规范表 [IG 第 342 页](../../SDTMIG_v3.4.pdf#page=342) 至 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 SS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SS 是 **Findings（发现类）** 域，专门存放“**为判断是否发生变化而周期性评估的受试者一般状态**”（最典型即肿瘤/长期随访研究的**生存状态 `SURVSTAT`**：`ALIVE` / `DEAD` / `UNKNOWN`）。
 > - **状态与死亡详情（Assumption 1、§4.5.8）**　SS 记录状态问题、回答与评估日期。确认死亡时在 [[DM_人口学]] 填 `DTHFL="Y"`，死亡日期按采集精度填 `DTHDTC`，完全未知则留空。终末处置进 [[DS_处置]]，死因详情进 [[DD_死亡详情]]，需要显式关联时使用 [[RELREC_记录关系]]。
@@ -106,28 +109,28 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `SS` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"SS"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM`。 |
-| 4 | `SSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
-| 5 | `SSGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将同一受试者内一组相关状态记录串联（如同一次随访多个状态问题）。 |
-| 6 | `SSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | Assigned / CRF | 申办方参考编号（IG 示例：操作或检查页行号）。 |
-| 7 | `SSTESTCD` | Status Short Name | Char | `(SSTESTCD)` | **Topic** | **Req** | Assigned / CRF | 状态评估短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。IG 示例：`"SURVSTAT"`。 |
-| 8 | `SSTEST` | Status Name | Char | `(SSTEST)` | **Synonym Qualifier** | **Req** | Assigned / CRF | 状态评估全名，≤40 字符，与 `SSTESTCD` 一一对应。IG 示例：`"Survival Status"`。 |
-| 9 | `SSCAT` | Category for Assessment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 跨受试者对观察记录分类。 |
-| 10 | `SSSCAT` | Subcategory for Assessment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `SSCAT` 的进一步细分。 |
-| 11 | `SSORRES` | Result or Finding Original Result | Char | — | Result Qualifier | **Exp** | CRF | 原始收集的状态评估结果（注意 Label 中无 `in`）。例：`"ALIVE"`、`"DEAD"`。 |
-| 12 | `SSSTRESC` | Character Result/Finding in Std Format | Char | `(SSTATRS)` | Result Qualifier | **Exp** | Derived / CRF | 从 `SSORRES` 复制或标准化的字符结果；绑定 `(SSTATRS)` 代码表。 |
-| 13 | `SSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示该状态评估未执行（`"NOT DONE"`）；`SSORRES` 有值时必须为空。 |
-| 14 | `SSREASND` | Reason Assessment Not Performed | Char | — | Record Qualifier | Perm | CRF | 未评估原因（如 `"Subject refused"`），与 `SSSTAT="NOT DONE"` 配套。 |
-| 15 | `SSEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | 提供主观评价的人员/机构角色；采集/派生客观记录应为空。IG 示例：`"CAREGIVER"`、`"ADJUDICATION COMMITTEE"`、`"FRIEND"`。 |
-| 16 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | Assigned / CRF | 临床接触/访视编号（含电话随访编号），数值型用于排序。 |
-| 17 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | 方案定义的访视名称（如 `"MONTH 1"`）。 |
-| 18 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日。 |
-| 19 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 所属 Element 在试验臂内的计划顺序号。 |
-| 20 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估开始日期所属试验阶段（如 `"FOLLOW-UP"`）。 |
-| 21 | `SSDTC` | Date/Time of Assessment | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF | 状态评估日期时间（ISO 8601，v3.4 细化标注）；如电话随访日。 |
-| 22 | `SSDY` | Study Day of Assessment | **Num** | — | **Timing** | Perm | Derived | 评估日相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天；部分日期不计算）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域完全一致。 [IG 第 342 页](../../SDTMIG_v3.4.pdf#page=342) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SS` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"SS"`。 [IG 第 342 页](../../SDTMIG_v3.4.pdf#page=342) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM`。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 4 | `SSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 5 | `SSGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将同一受试者内一组相关状态记录串联（如同一次随访多个状态问题）。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 6 | `SSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | Assigned / CRF | 申办方参考编号（IG 示例：操作或检查页行号）。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 7 | `SSTESTCD` | Status Short Name | Char | `(SSTESTCD)` | **Topic** | **Req** | Assigned / CRF | 状态评估短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。IG 示例：`"SURVSTAT"`。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 8 | `SSTEST` | Status Name | Char | `(SSTEST)` | **Synonym Qualifier** | **Req** | Assigned / CRF | 状态评估全名，≤40 字符，与 `SSTESTCD` 一一对应。IG 示例：`"Survival Status"`。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 9 | `SSCAT` | Category for Assessment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 跨受试者对观察记录分类。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 10 | `SSSCAT` | Subcategory for Assessment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `SSCAT` 的进一步细分。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 11 | `SSORRES` | Result or Finding Original Result | Char | — | Result Qualifier | **Exp** | CRF | 原始收集的状态评估结果（注意 Label 中无 `in`）。例：`"ALIVE"`、`"DEAD"`。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 12 | `SSSTRESC` | Character Result/Finding in Std Format | Char | `(SSTATRS)` | Result Qualifier | **Exp** | Derived / CRF | 从 `SSORRES` 复制或标准化的字符结果；绑定 `(SSTATRS)` 代码表。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 13 | `SSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示该状态评估未执行（`"NOT DONE"`）；`SSORRES` 有值时必须为空。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 14 | `SSREASND` | Reason Assessment Not Performed | Char | — | Record Qualifier | Perm | CRF | 未评估原因（如 `"Subject refused"`），与 `SSSTAT="NOT DONE"` 配套。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 15 | `SSEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | 提供主观评价的人员/机构角色；采集/派生客观记录应为空。IG 示例：`"CAREGIVER"`、`"ADJUDICATION COMMITTEE"`、`"FRIEND"`。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 16 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | Assigned / CRF | 临床接触/访视编号（含电话随访编号），数值型用于排序。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 17 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | 方案定义的访视名称（如 `"MONTH 1"`）。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 18 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 19 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 所属 Element 在试验臂内的计划顺序号。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 20 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估开始日期所属试验阶段（如 `"FOLLOW-UP"`）。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 21 | `SSDTC` | Date/Time of Assessment | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF | 状态评估日期时间（ISO 8601，v3.4 细化标注）；如电话随访日。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
+| 22 | `SSDY` | Study Day of Assessment | **Num** | — | **Timing** | Perm | Derived | 评估日相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天；部分日期不计算）。 [IG 第 343 页](../../SDTMIG_v3.4.pdf#page=343) |
 
 > **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为 v3.4 细化格式标注。
 

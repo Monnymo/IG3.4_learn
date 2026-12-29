@@ -32,6 +32,8 @@ created: 2026-12-06
 
 # DI 器械标识（Device Identifiers）
 
+> IG 对照　[IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) · [来源索引](../../SDTMIG_v3.4_来源索引.md)
+
 > [!summary] 定位：外部标准引用与 v3.4 联动指南（非 v3.4 主 IG 63 域成员）
 > - **重要定性**：**`DI` 不属于 SDTMIG v3.4 主 IG 的 63 个标准域**。Section 9.1（PDF p. 441）仅提供指向 **`SDTMIG-MD`**（医疗器械实施指南）的外部引用。**因此本知识库不虚构 v3.4 主 IG 的 `DI_Variables_IG34.csv`。**
 > - **但在 v3.4 主 IG 中高频登场**：`AE`（**新增 7 个器械变量**）、`BE`、`BS`、`EG`、`GF`、`RE` 等规范表，以及 `MK`、`NV`、`OE`、`PR`、`MB`、`MS`、`AG` 等示例大量通过 **`SPDEVID`** 关联 `DI`。

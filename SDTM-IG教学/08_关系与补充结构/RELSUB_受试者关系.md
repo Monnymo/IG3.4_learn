@@ -23,6 +23,9 @@ updated: 2026-12-20
 
 # RELSUB 受试者关系（Related Subjects）
 
+> 域规范表 [IG 第 438 页](../../SDTMIG_v3.4.pdf#page=438) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 RELSUB Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RELSUB` 记录“**研究受试者与研究受试者之间**”收集到的亲属或关联关系；**每段关系必须双向成对写 2 行**（A→B 一行、B→A 一行，各自从自身视角填写 `SREL`）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 8.7（PDF 第 437–439 页）**、**Section 3.2.1（p.20）** 及 **Appendix E（p.453）** 的全部元数据、**精确 5 个标准变量逐字规范**、**8 条 Assumptions**、**官方案例 `HEM021` 6 行精编**、**P21/cSDRG 对照**。
@@ -110,13 +113,15 @@ updated: 2026-12-20
 
 ### 3.1 官方物理顺序 5 变量逐字规范表（IG 3.4 p.438）
 
+> **Define 2.1**　采集数据使用 `Type="Collected"`，按真实来源另填适用的 `Source` 并关联采集文档。CRF、eDT 为渠道提示。按实际过程选取来源，不能照搬候选组合。见 [Define CT 第 12 页](../../SDTMIG_v3.4_来源文件/DefineCT_2026-03-27.pdf#page=12)、[勘误阅读版第 3 页](../../SDTMIG_v3.4_官方勘误.pdf#page=3)。
+
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | CDISC Notes 原文要点与中文释义 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；与 `DM` 及全库所有域完全一致。 |
-| 2 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Exp | Derived | 跨产品所有研究与申报的全局唯一受试者 ID。**`USUBJID` 或 `POOLID` 必须有且仅有一个有值。** |
-| 3 | `POOLID` | Pool Identifier | Char | — | Identifier | Perm | Assigned | 受试者池标识。**若填写 `POOLID`，必须存在覆盖池内每个成员的 `POOLDEF` 记录，且该行 `USUBJID` 必须为空。** |
-| 4 | `RSUBJID` | Related Subject or Pool Identifier | Char | — | Identifier | **Req** | CRF / Derived | 相关受试者或相关池的标识，每行必填；填入相关受试者的 `USUBJID` 或相关池的 `POOLID`。 |
-| 5 | `SREL` | Subject Relationship | Char | `(RELSUB)` | Record Qualifier | **Req** | CRF | 描述主体（`USUBJID` 或 `POOLID`）相对于相关对象（`RSUBJID`）的关系。对应 CDISC CT 代码表 **`RELSUB`（`C100130`）**。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；与 `DM` 及全库所有域完全一致。 [IG 第 438 页](../../SDTMIG_v3.4.pdf#page=438) |
+| 2 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Exp | Derived | 跨产品所有研究与申报的全局唯一受试者 ID。**`USUBJID` 或 `POOLID` 必须有且仅有一个有值。** [IG 第 438 页](../../SDTMIG_v3.4.pdf#page=438) |
+| 3 | `POOLID` | Pool Identifier | Char | — | Identifier | Perm | Assigned | 受试者池标识。**若填写 `POOLID`，必须存在覆盖池内每个成员的 `POOLDEF` 记录，且该行 `USUBJID` 必须为空。** [IG 第 438 页](../../SDTMIG_v3.4.pdf#page=438) |
+| 4 | `RSUBJID` | Related Subject or Pool Identifier | Char | — | Identifier | **Req** | Collected / Derived | 相关受试者或相关池的标识，每行必填；填入相关受试者的 `USUBJID` 或相关池的 `POOLID`。 [IG 第 438 页](../../SDTMIG_v3.4.pdf#page=438) |
+| 5 | `SREL` | Subject Relationship | Char | `(RELSUB)` | Record Qualifier | **Req** | Collected | 描述主体（`USUBJID` 或 `POOLID`）相对于相关对象（`RSUBJID`）的关系。对应 CDISC CT 代码表 **`RELSUB`（`C100130`）**。 [IG 第 438 页](../../SDTMIG_v3.4.pdf#page=438) |
 
 > ¹ 在 IG 规范表中，括号 `(...)` 表示绑定 CDISC/NCI 受控术语代码表（Codelist）。
 

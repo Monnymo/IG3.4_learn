@@ -25,6 +25,9 @@ updated: 2026-12-20
 
 # TV 试验访视（Trial Visits）
 
+> 域规范表 [IG 第 407 页](../../SDTMIG_v3.4.pdf#page=407) 至 [IG 第 408 页](../../SDTMIG_v3.4.pdf#page=408) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TV Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TV 是试验设计模型中的**“访视时刻表”**：按 **“每条计划臂 × 每个计划访视”** 展开，不含任何受试者数据与实际日期，只定义访视编号、名称、计划研究日和起止规则。
 > - 本文档完整收录 **SDTMIG v3.4 Section 7.3.1 & 7.3.1.1（PDF 第 407–410 页）** 及 **Appendix E（PDF p.453, 458）** 的全部元数据、**9 个标准变量逐字规范**（含 v3.4 **`TV.VISIT` 升级为 `Req`**）、**6 条 Assumptions**、**7.3.1.1 全部 4 大议题（TV Issues）**、**官方 Example 1 两套表格 + 扩展示例**、与 `SV`/`DS`/`TA`/`TE`/`TM` 的联动勾稽及 P21/cSDRG 话术。
@@ -77,15 +80,15 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 官方 CDISC Notes 完整细则与中文说明 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全库所有域取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `TV` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 每行固定填 `"TV"`（勿写 `TVISIT`）。 |
-| 3 | `VISITNUM` | Visit Number | **Num** | — | **Topic** | **Req** | Protocol / Assigned | `Clinical encounter number. Numeric version of VISIT, used for sorting.` TV 的 Topic；数值型用于排序。**TV 中的取值集合即为计划访视的有效集合**。 |
-| 4 | `VISIT` | Visit Name | Char | — | **Synonym Qualifier** | **Req** | Protocol | **`IG 3.4 变更为 Req`**：`Description of clinical encounter. This is often defined in the protocol. Used in addition to VISITNUM and/or VISITDY as a text description of the clinical encounter.` 同 `VISITNUM` 在受试者域中须逐字一致。 |
-| 5 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | `Planned study day of VISIT. Due to its sequential nature, used for sorting.` 相对 `RFSTDTC` 计算（Day 1 起，**无 Day 0**）；非固定日可留空。 |
-| 6 | `ARMCD` | Planned Arm Code | Char | `*` | Record Qualifier | Exp | Protocol / Assigned | 1. **最长 20 字符**，无特殊字符限制（兼容 7 周期交叉试验拼码如 `A-B-C-D-E-F-G`）；2. **若各臂访视时点相同，`ARMCD` 应全部留空**；若不同则所有行必填（源自 `TA.ARMCD`）。 |
-| 7 | `ARM` | Description of Planned Arm | Char | `*` | **Synonym Qualifier** | Perm | Protocol / Assigned | 1. `Name given to an arm or treatment group.` 2. 若访视时点与臂无关，则 `ARM` 应留空；非空时须与 `TA.ARM` 及 `ARMCD` 一一对应。 |
-| 8 | `TVSTRL` | Visit Start Rule | Char | — | **Rule** | **Req** | Protocol | `Rule describing when the visit starts, in relation to the sequence of elements.` 尽量贴近方案原文措辞。 |
-| 9 | `TVENRL` | Visit End Rule | Char | — | **Rule** | Perm | Protocol | `Rule describing when the visit ends, in relation to the sequence of elements.` **留空有明确语义：访视在开始当天结束**。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全库所有域取值必须完全一致。 [IG 第 407 页](../../SDTMIG_v3.4.pdf#page=407) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `TV` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 每行固定填 `"TV"`（勿写 `TVISIT`）。 [IG 第 407 页](../../SDTMIG_v3.4.pdf#page=407) |
+| 3 | `VISITNUM` | Visit Number | **Num** | — | **Topic** | **Req** | Protocol / Assigned | `Clinical encounter number. Numeric version of VISIT, used for sorting.` TV 的 Topic；数值型用于排序。**TV 中的取值集合即为计划访视的有效集合**。 [IG 第 407 页](../../SDTMIG_v3.4.pdf#page=407) |
+| 4 | `VISIT` | Visit Name | Char | — | **Synonym Qualifier** | **Req** | Protocol | **`IG 3.4 变更为 Req`**：`Description of clinical encounter. This is often defined in the protocol. Used in addition to VISITNUM and/or VISITDY as a text description of the clinical encounter.` 同 `VISITNUM` 在受试者域中须逐字一致。 [IG 第 407 页](../../SDTMIG_v3.4.pdf#page=407) |
+| 5 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | `Planned study day of VISIT. Due to its sequential nature, used for sorting.` 相对 `RFSTDTC` 计算（Day 1 起，**无 Day 0**）；非固定日可留空。 [IG 第 407 页](../../SDTMIG_v3.4.pdf#page=407) |
+| 6 | `ARMCD` | Planned Arm Code | Char | `*` | Record Qualifier | Exp | Protocol / Assigned | 1. **最长 20 字符**，无特殊字符限制（兼容 7 周期交叉试验拼码如 `A-B-C-D-E-F-G`）；2. **若各臂访视时点相同，`ARMCD` 应全部留空**；若不同则所有行必填（源自 `TA.ARMCD`）。 [IG 第 408 页](../../SDTMIG_v3.4.pdf#page=408) |
+| 7 | `ARM` | Description of Planned Arm | Char | `*` | **Synonym Qualifier** | Perm | Protocol / Assigned | 1. `Name given to an arm or treatment group.` 2. 若访视时点与臂无关，则 `ARM` 应留空；非空时须与 `TA.ARM` 及 `ARMCD` 一一对应。 [IG 第 408 页](../../SDTMIG_v3.4.pdf#page=408) |
+| 8 | `TVSTRL` | Visit Start Rule | Char | — | **Rule** | **Req** | Protocol | `Rule describing when the visit starts, in relation to the sequence of elements.` 尽量贴近方案原文措辞。 [IG 第 408 页](../../SDTMIG_v3.4.pdf#page=408) |
+| 9 | `TVENRL` | Visit End Rule | Char | — | **Rule** | Perm | Protocol | `Rule describing when the visit ends, in relation to the sequence of elements.` **留空有明确语义：访视在开始当天结束**。 [IG 第 408 页](../../SDTMIG_v3.4.pdf#page=408) |
 
 > **IG 原文表注说明**：¹ `*` 表示该变量可能受受控术语约束（此处 `ARMCD`/`ARM` 取值受 [[TA_试验臂]] 约束）。
 

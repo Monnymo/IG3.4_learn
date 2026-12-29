@@ -24,6 +24,9 @@ updated: 2026-12-20
 
 # CT_VS_EG_PE 生命体征、心电图与体格检查受控术语库
 
+> 取值原则 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [SDTM CT 2026-03-27 第 1 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md)
+> 未单列版本的补充查表链接以 2026-03-27 为参照。项目示例、译名与换算须按实际来源核对。
+
 > [!summary] 使用说明
 > - 本文档是 [[VS_生命体征]]、[[EG_心电图检查]]、[[PE_体格检查]] 三个发现类核心域的配套受控术语（CT）与常用值速查手册。
 > - **适用范围**：
@@ -32,7 +35,7 @@ updated: 2026-12-20
 >   3. **PE 域**：常用体系统 `PETESTCD`/`PETEST`（申办方自定义参考，**无单一强制官方 Codelist**）、`(METHOD)`（`C85492`）、`(LOC)`（`C74456`）、`(LAT)`（`C99073`）。
 >   4. **通用配套表**：`(UNIT)`（`C71620`）、`(ND)`（`C66789`）、`(NY)`（`C66742`）、`(EVAL)`（`C78735`）、`(MEDEVAL)`（`C96777`）、`(EPOCH)`（`C99079`）。
 > - Excel 可直接导入的合并码表：[VS_EG_PE_CodeLists_IG34.csv](../11_Spec模板库/VS_EG_PE_CodeLists_IG34.csv)（UTF-8 with BOM）。
-> - **权威版本提醒**：所有 NCI C-Code 与提交值均已按 NCI EVS / CDISC SDTM CT 核对；具体申报项目**必须**以项目锁定的 **CDISC CT 发布版本**（NCI EVS: `https://www.cancer.gov/research/resources/terminology/cdisc`）及 **VS / ECG Codetable** 为准。
+> - **权威版本提醒**：所有 NCI C-Code 与提交值均已按 NCI EVS / CDISC SDTM CT 核对；具体申报项目**必须**以项目锁定的 **CDISC CT 发布版本**（NCI EVS: `https://www.cdisc.org/standards/terminology/controlled-terminology`）及 **VS / ECG Codetable** 为准。
 
 返回：[[VS_生命体征]] ｜ [[EG_心电图检查]] ｜ [[PE_体格检查]] ｜ 通用基础CT：[[CT_通用_基础受控术语]] ｜ 总索引：[[00_SDTM教程总索引]]
 
@@ -48,29 +51,29 @@ updated: 2026-12-20
 
 | 适用域 | Codelist Name | NCI C-Code | Extensible | 绑定变量 | 用途说明 |
 |---|---|---|---|---|---|
-| VS | `VSTESTCD` | `C66741` | Yes | `VSTESTCD` | 生命体征测试短名（≤8 字符） |
-| VS | `VSTEST` | `C67153` | Yes | `VSTEST` | 生命体征测试全名（≤40 字符） |
-| VS | `VSRESU` | `C66770` | Yes | `VSORRESU`、`VSSTRESU` | 生命体征结果单位 |
-| VS / EG | `POSITION` | `C71148` | Yes | `VSPOS`、`EGPOS` | 测量时受试者体位 |
-| EG | `EGTESTCD` | `C71153` | Yes | `EGTESTCD` | 常规 10 秒心电图测试短名 |
-| EG | `EGTEST` | `C71152` | Yes | `EGTEST` | 常规 10 秒心电图测试全名 |
-| EG | `HETESTCD` | `C120523` | Yes | `EGTESTCD`（Holter） | 动态心电图（Holter）测试短名 |
-| EG | `HETEST` | `C120524` | Yes | `EGTEST`（Holter） | 动态心电图（Holter）测试全名 |
-| EG | `EGSTRESC` | `C71150` | Yes | `EGSTRESC`（常规异常） | 常规 10 秒心电图异常/节律结果 |
-| EG | `HESTRESC` | `C120522` | Yes | `EGSTRESC`（Holter 异常） | Holter 心电图异常/发现结果 |
-| EG | `NORMABNM` | `C101834` | **No** | `EGSTRESC`（`INTP`） | 正常/异常封闭结果词表 |
-| EG | `EGMETHOD` | `C71151` | Yes | `EGMETHOD` | 心电图检查方法 |
-| EG | `EGLEAD` | `C90013` | Yes | `EGLEAD` | 心电图测量导联 |
+| VS | `VSTESTCD` | `C66741` | Yes | `VSTESTCD` | 生命体征测试短名（≤8 字符） [SDTM CT 2026-03-27 第 1691 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1691) |
+| VS | `VSTEST` | `C67153` | Yes | `VSTEST` | 生命体征测试全名（≤40 字符） [SDTM CT 2026-03-27 第 1689 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1689) |
+| VS | `VSRESU` | `C66770` | Yes | `VSORRESU`、`VSSTRESU` | 生命体征结果单位 [SDTM CT 2026-03-27 第 1688 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1688) |
+| VS / EG | `POSITION` | `C71148` | Yes | `VSPOS`、`EGPOS` | 测量时受试者体位 [SDTM CT 2026-03-27 第 1308 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1308) |
+| EG | `EGTESTCD` | `C71153` | Yes | `EGTESTCD` | 常规 10 秒心电图测试短名 [SDTM CT 2026-03-27 第 510 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=510) |
+| EG | `EGTEST` | `C71152` | Yes | `EGTEST` | 常规 10 秒心电图测试全名 [SDTM CT 2026-03-27 第 507 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=507) |
+| EG | `HETESTCD` | `C120523` | Yes | `EGTESTCD`（Holter） | 动态心电图（Holter）测试短名 [SDTM CT 2026-03-27 第 797 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=797) |
+| EG | `HETEST` | `C120524` | Yes | `EGTEST`（Holter） | 动态心电图（Holter）测试全名 [SDTM CT 2026-03-27 第 796 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=796) |
+| EG | `EGSTRESC` | `C71150` | Yes | `EGSTRESC`（常规异常） | 常规 10 秒心电图异常/节律结果 [SDTM CT 2026-03-27 第 502 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=502) |
+| EG | `HESTRESC` | `C120522` | Yes | `EGSTRESC`（Holter 异常） | Holter 心电图异常/发现结果 [SDTM CT 2026-03-27 第 791 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=791) |
+| EG | `NORMABNM` | `C101834` | **No** | `EGSTRESC`（`INTP`） | 正常/异常封闭结果词表 [SDTM CT 2026-03-27 第 1128 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1128) |
+| EG | `EGMETHOD` | `C71151` | Yes | `EGMETHOD` | 心电图检查方法 [SDTM CT 2026-03-27 第 499 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=499) |
+| EG | `EGLEAD` | `C90013` | Yes | `EGLEAD` | 心电图测量导联 [SDTM CT 2026-03-27 第 498 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=498) |
 | PE | *(无固定官方表)* | *概念 `C83362`* | N/A（申办方定义） | `PETESTCD`、`PETEST` | IG 标 `*`；申办方按方案自定义 |
-| PE | `METHOD` | `C85492` | Yes | `PEMETHOD` | 检查手法（触/叩/听/视诊） |
-| VS / PE | `LOC` | `C74456` | Yes | `VSLOC`、`PELOC` | 解剖部位 |
-| VS / PE | `LAT` | `C99073` | Yes | `VSLAT`、`PELAT` | 偏侧性（左/右/双侧） |
-| EG / PE | `UNIT` | `C71620` | Yes | `EGORRESU`、`EGSTRESU`、`PEORRESU` | 通用测量单位 |
-| VS / EG / PE | `ND` | `C66789` | **No** | `VSSTAT`、`EGSTAT`、`PESTAT` | 未完成标志（`NOT DONE`） |
-| VS / EG / PE | `NY` | `C66742` | **No** | `*LOBXFL`、`*BLFL`、`*DRVFL`、`*CLSIG` | 是/否标志 |
-| EG / PE | `EVAL` | `C78735` | Yes | `EGEVAL`、`PEEVAL` | 评估者角色 |
-| EG | `MEDEVAL` | `C96777` | Yes | `EGEVALID` | 医学评估者编号区分 |
-| VS / EG / PE | `EPOCH` | `C99079` | Yes | `EPOCH` | 试验阶段 |
+| PE | `METHOD` | `C85492` | Yes | `PEMETHOD` | 检查手法（触/叩/听/视诊） [SDTM CT 2026-03-27 第 1026 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1026) |
+| VS / PE | `LOC` | `C74456` | Yes | `VSLOC`、`PELOC` | 解剖部位 [SDTM CT 2026-03-27 第 967 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=967) |
+| VS / PE | `LAT` | `C99073` | Yes | `VSLAT`、`PELAT` | 偏侧性（左/右/双侧） [SDTM CT 2026-03-27 第 880 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=880) |
+| EG / PE | `UNIT` | `C71620` | Yes | `EGORRESU`、`EGSTRESU`、`PEORRESU` | 通用测量单位 [SDTM CT 2026-03-27 第 1647 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1647) |
+| VS / EG / PE | `ND` | `C66789` | **No** | `VSSTAT`、`EGSTAT`、`PESTAT` | 未完成标志（`NOT DONE`） [SDTM CT 2026-03-27 第 1123 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1123) |
+| VS / EG / PE | `NY` | `C66742` | **No** | `*LOBXFL`、`*BLFL`、`*DRVFL`、`*CLSIG` | 是/否标志 [SDTM CT 2026-03-27 第 1152 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1152) |
+| EG / PE | `EVAL` | `C78735` | Yes | `EGEVAL`、`PEEVAL` | 评估者角色 [SDTM CT 2026-03-27 第 572 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=572) |
+| EG | `MEDEVAL` | `C96777` | Yes | `EGEVALID` | 医学评估者编号区分 [SDTM CT 2026-03-27 第 1021 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1021) |
+| VS / EG / PE | `EPOCH` | `C99079` | Yes | `EPOCH` | 试验阶段 [SDTM CT 2026-03-27 第 558 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=558) |
 
 ---
 
@@ -89,7 +92,7 @@ updated: 2026-12-20
 | `RESP` | `Respiratory Rate` | 呼吸频率 | `breaths/min` | 全小写单位 |
 | `TEMP` | `Temperature` | 体温 | `C` / `F` | 配合 `VSLOC`（如 `SUBLINGUAL REGION`） |
 | `OXYSAT` | `Oxygen Saturation` | 血氧饱和度 | `%` | SpO2，常见部位 `FINGER` |
-| `O2FLOW` | `Oxygen Flow Rate` | 氧流量 | `L/min` | 吸氧流速（⚠️ 非标准核心 VS 项，核对项目锁定 CT / 扩展值） |
+| **非预置示例** `O2FLOW` | `Oxygen Flow Rate` | 氧流量 | `L/min` | 按 VSTESTCD、VSTEST、VSRESU 分别核对。不能因 `L/min` 在 UNIT 出现就直接用于 VS。 |
 | `HEIGHT` | `Height` | 身高 | `cm` / `in` / `m` | 站立测量（`STANDING`） |
 | `BODLNGTH` | `Body Length` | 身长（卧位） | `cm` / `in` | `C81298`；婴幼儿仰卧位身长 |
 | `WEIGHT` | `Weight` | 体重 | `kg` / `LB` / `g` | 注意磅为大写 `LB` |
@@ -125,7 +128,7 @@ updated: 2026-12-20
 | `kg/m2` | Kilogram per Square Meter | 千克/平方米 | 基准（BMI） | 无上标 `²` |
 | `m2` | Square Meter | 平方米 | 基准（BSA） | 无上标 `²` |
 | `%` | Percentage | 百分比 | 基准（SpO2） | |
-| `L/min` | Liters per Minute | 升/分 | 基准（氧流量） | `L/min` 在 UNIT 中，未列入 2026-09-25 的 VSRESU。绑定 C66770 时核对锁定版本，必要时声明扩展。 |
+| `L/min` | Liters per Minute | 升/分 | 基准（氧流量） | `L/min` 在 UNIT 中，未列入 2026-09-25 的 VSRESU。绑定 C66770 时核对锁定版本，必要时声明扩展。 [SDTM CT 2026-09-25 第 1709 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1709) [SDTM CT 2026-09-25 第 1675 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1675) |
 
 ### 2.3 `(POSITION)` `C71148` 常用体位（VS 与 EG 共用）
 
@@ -156,7 +159,7 @@ updated: 2026-12-20
 | `QTCBAG` | `QTcB Interval, Aggregate` | QTcB间期（Bazett） | `INTERVAL` | `ms` | `QT / √RR`（RR 单位 `s`） |
 | `QTCFAG` | `QTcF Interval, Aggregate` | QTcF间期（Fridericia） | `INTERVAL` | `ms` | `QT / ∛RR`（RR 单位 `s`） |
 | `QTCUNSAG` | `QTc Corr Method Unspecified, Aggregate` | QTc间期（未指明公式） | `INTERVAL` | `ms` | `C174285`；推荐改用 `QTCFAG`/`QTCBAG` |
-| `QTCIAG` | `QTci Interval, Aggregate` | QTci间期（个体化校正） | `INTERVAL` | `ms` | 非 `C71153` 官方预置项（`ExtendedValue=Yes`）；搭配 QT 校正模型域说明 |
+| **非预置示例** `QTCIAG` | `QTci Interval, Aggregate` | QTci间期（个体化校正） | `INTERVAL` | `ms` | 非 `C71153` 官方预置项（`def:ExtendedValue="Yes"`）；搭配 QT 校正模型域说明 |
 | `JTAG` | `JT Interval, Aggregate` | JT间期（综合） | `INTERVAL` | `ms` | |
 | `PRSB` | `PR Interval, Single Beat` | PR间期（单一心搏） | `INTERVAL` | `ms` | 逐搏数据，配 `EGBEATNO` |
 | `QRSSB` | `QRS Duration, Single Beat` | QRS时限（单一心搏） | `INTERVAL` | `ms` | 逐搏数据，配 `EGBEATNO` |

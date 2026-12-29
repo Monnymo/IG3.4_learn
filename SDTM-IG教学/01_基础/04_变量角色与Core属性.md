@@ -24,6 +24,8 @@ updated: 2026-12-20
 
 # 04 变量角色与 Core 属性
 
+> IG 对照　[IG 第 11 页](../../SDTMIG_v3.4.pdf#page=11)、[IG 第 22 页](../../SDTMIG_v3.4.pdf#page=22) · [来源索引](../../SDTMIG_v3.4_来源索引.md)
+
 > [!summary] 本篇定位：写 `Variables` Spec 必查的 Role / Core / Origin / EPOCH 铁律（对标 IG 3.4 Section 2.1, 2.5, 4.1.3–4.1.5, 4.1.8）
 > - **Role** 决定变量在观测中“干什么”以及物理排列顺序；**Core** 决定“必须不必须有列、能不能空”。
 > - **纠偏旧版两处错误**：① `SUBJID`（DM）是 **`Topic`** 不是 Identifier；② `SITEID`（DM）是 **`Record Qualifier`** 不是 Identifier；③ `EPOCH`/`VISITNUM`/`VISIT`/`VISITDY` 均**无域前缀**（绝不是 `--EPOCH`）。

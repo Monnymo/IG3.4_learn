@@ -25,6 +25,9 @@ updated: 2026-12-20
 
 # VS 生命体征（Vital Signs）
 
+> 域规范表 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) 至 [IG 第 360 页](../../SDTMIG_v3.4.pdf#page=360) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 VS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - VS 装的是**每次访视床旁量出的基本生理数字**（血压、脉搏、心率、体温、呼吸、血氧、身高、体重、BMI、BSA 等）：**纵向竖表，收缩压与舒张压必须拆成两行**，绝不能写成 `120/80`。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.13（PDF 第 358–361 页）** 全部元数据、**38 个标准变量逐字规范**（含 `VSTOX`/`VSTOXGR`/`VSCLSIG` 与 4 个允许追加变量）、**4 条 Assumptions**、**官方案例 Example 1（全 13 行）**、**Spec 要点与 P21/cSDRG 核查对照**。
@@ -82,44 +85,44 @@ VS 属于 **Findings（发现类）** 域，定义：*包含血压、体温、�
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 核实细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `VS` | Identifier | **Req** | Assigned | 固定填 `"VS"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 |
-| 4 | `VSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，任意有效数字。 |
-| 5 | `VSGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将同一受试者内相关记录串成一组（如同时点血压+脉搏）。 |
-| 6 | `VSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 行号。 |
-| 7 | `VSTESTCD` | Vital Signs Test Short Name | Char | `(VSTESTCD)` | **Topic** | **Req** | Assigned / CRF | 短名（≤8 字符，不可数字开头，仅字母/数字/下划线）；`C66741`。 |
-| 8 | `VSTEST` | Vital Signs Test Name | Char | `(VSTEST)` | Synonym Qualifier | **Req** | Assigned / CRF | 全名（≤40 字符），与 `VSTESTCD` 一一对应；`C67153`。 |
-| 9 | `VSCAT` | Category for Vital Signs | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 生命体征记录大类。 |
-| 10 | `VSSCAT` | Subcategory for Vital Signs | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 对 `VSCAT` 的进一步细分。 |
-| 11 | `VSPOS` | Vital Signs Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | CRF | 体位（`C71148`）：`SUPINE`/`STANDING`/`SITTING` 等。 |
-| 12 | `VSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | CRF | 原始采集结果（字符型），保留原始精度与单位。 |
-| 13 | `VSORRESU` | Original Units | Char | `(VSRESU)` | Variable Qualifier | Exp | CRF | 原始单位（`C66770`）；如 `in`、`LB`、`beats/min`、`F`。 |
-| 14 | `VSSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / CRF | 标准格式/单位的字符结果（所有发现均存此列；定性词统一如 `NEGATIVE`）。 |
-| 15 | `VSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Exp | Derived | 数值型结果的标准单位数值版（从 `VSSTRESC` 转换）。 |
-| 16 | `VSSTRESU` | Standard Units | Char | `(VSRESU)` | Variable Qualifier | Exp | Derived / Assigned | 标准单位（`C66770`）；供 `VSSTRESC`/`VSSTRESN` 共用。 |
-| 17 | `VSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 仅填 `NOT DONE` 或空。`VSORRES` 非空时必空。 |
-| 18 | `VSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF | 未测量原因，与 `VSSTAT = NOT DONE` 配套。 |
-| 19 | `VSLOC` | Location of Vital Signs Measurement | Char | `(LOC)` | Record Qualifier | Perm | CRF | 测量部位（`C74456`）；如血压填 `ARM`、舌下体温 `SUBLINGUAL REGION`。 |
-| 20 | `VSLAT` | Laterality | Char | `(LAT)` | **Record Qualifier** | Perm | CRF | 偏侧性（`C99073`）：`RIGHT`/`LEFT`/`BILATERAL`。*注：PDF p.359 原印 `Result Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`（与 `PE.PELAT` 仍为 `Variable Qualifier` 不同）。* |
-| 21 | `VSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`，其余空。 |
-| 22 | `VSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；权威分析基线在 ADaM。 |
-| 23 | `VSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标 `Y`（均值、BMI/BSA 等）；此时 `VSORRES` 可空，派生值放 `VSSTRESC`/`VSSTRESN`。 |
-| 24 | `VSTOX` | Toxicity | Char | `*` | **Variable Qualifier** | Perm | CRF / Assigned | 由 `VSTOXGR` 量化的毒性描述。须在 Define-XML 用 external codelist 声明量表名称与版本。 |
-| 25 | `VSTOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CRF / Derived | 标准毒性分级（如 NCI CTCAE）。**数值量表只填数字（如 `"2"`，勿填 `"Grade 2"`）**；须在 Define-XML 声明量表与版本。 |
-| 26 | `VSCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF | 采集到的临床意义判断（`Y`/`N`/空），详见 **Section 4.5.5**；区分于正常范围异常与毒性分级。 |
-| 27 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，用于排序，须与 [[SV_受试者访视]]/[[TV_试验访视]] 对齐。 |
-| 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的访视名称。 |
-| 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 基于 `DM.RFSTDTC` 的计划访视日（整数）。 |
-| 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 测量所属元素在臂内的计划顺序。 |
-| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）：`SCREENING`/`TREATMENT`/`FOLLOW-UP` 等。 |
-| 32 | `VSDTC` | Date/Time of Measurements | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF | 实际测量日期时间（ISO 8601）；仅有日期时不补 `T00:00`。 |
-| 33 | `VSDY` | Study Day of Vital Signs | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 |
-| 34 | `VSTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时点名，如 `START`、`5 MIN POST`。 |
-| 35 | `VSTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned | `VSTPT` 的数值排序版。 |
-| 36 | `VSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned | 相对 `VSTPTREF` 的计划经过**时长**（如 `-PT15M`、`PT8H`），不是钟表时刻。 |
-| 37 | `VSTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned | 参考点名称，如 `PREVIOUS DOSE`、`PREVIOUS MEAL`。 |
-| 38 | `VSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `VSTPTREF` 的实际日期时间（ISO 8601）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `VS` | Identifier | **Req** | Assigned | 固定填 `"VS"`。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 4 | `VSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，任意有效数字。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 5 | `VSGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将同一受试者内相关记录串成一组（如同时点血压+脉搏）。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 6 | `VSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 行号。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 7 | `VSTESTCD` | Vital Signs Test Short Name | Char | `(VSTESTCD)` | **Topic** | **Req** | Assigned / CRF | 短名（≤8 字符，不可数字开头，仅字母/数字/下划线）；`C66741`。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 8 | `VSTEST` | Vital Signs Test Name | Char | `(VSTEST)` | Synonym Qualifier | **Req** | Assigned / CRF | 全名（≤40 字符），与 `VSTESTCD` 一一对应；`C67153`。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 9 | `VSCAT` | Category for Vital Signs | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 生命体征记录大类。 [IG 第 358 页](../../SDTMIG_v3.4.pdf#page=358) |
+| 10 | `VSSCAT` | Subcategory for Vital Signs | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 对 `VSCAT` 的进一步细分。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 11 | `VSPOS` | Vital Signs Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | CRF | 体位（`C71148`）：`SUPINE`/`STANDING`/`SITTING` 等。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 12 | `VSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | CRF | 原始采集结果（字符型），保留原始精度与单位。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 13 | `VSORRESU` | Original Units | Char | `(VSRESU)` | Variable Qualifier | Exp | CRF | 原始单位（`C66770`）；如 `in`、`LB`、`beats/min`、`F`。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 14 | `VSSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / CRF | 标准格式/单位的字符结果（所有发现均存此列；定性词统一如 `NEGATIVE`）。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 15 | `VSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Exp | Derived | 数值型结果的标准单位数值版（从 `VSSTRESC` 转换）。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 16 | `VSSTRESU` | Standard Units | Char | `(VSRESU)` | Variable Qualifier | Exp | Derived / Assigned | 标准单位（`C66770`）；供 `VSSTRESC`/`VSSTRESN` 共用。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 17 | `VSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 仅填 `NOT DONE` 或空。`VSORRES` 非空时必空。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 18 | `VSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF | 未测量原因，与 `VSSTAT = NOT DONE` 配套。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 19 | `VSLOC` | Location of Vital Signs Measurement | Char | `(LOC)` | Record Qualifier | Perm | CRF | 测量部位（`C74456`）；如血压填 `ARM`、舌下体温 `SUBLINGUAL REGION`。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 20 | `VSLAT` | Laterality | Char | `(LAT)` | **Record Qualifier** | Perm | CRF | 偏侧性（`C99073`）：`RIGHT`/`LEFT`/`BILATERAL`。*注：PDF p.359 原印 `Result Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`（与 `PE.PELAT` 仍为 `Variable Qualifier` 不同）。* [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 21 | `VSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`，其余空。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 22 | `VSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；权威分析基线在 ADaM。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 23 | `VSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标 `Y`（均值、BMI/BSA 等）；此时 `VSORRES` 可空，派生值放 `VSSTRESC`/`VSSTRESN`。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 24 | `VSTOX` | Toxicity | Char | `*` | **Variable Qualifier** | Perm | CRF / Assigned | 由 `VSTOXGR` 量化的毒性描述。须在 Define-XML 用 external codelist 声明量表名称与版本。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 25 | `VSTOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CRF / Derived | 标准毒性分级（如 NCI CTCAE）。**数值量表只填数字（如 `"2"`，勿填 `"Grade 2"`）**；须在 Define-XML 声明量表与版本。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 26 | `VSCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF | 采集到的临床意义判断（`Y`/`N`/空），详见 **Section 4.5.5**；区分于正常范围异常与毒性分级。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 27 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，用于排序，须与 [[SV_受试者访视]]/[[TV_试验访视]] 对齐。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的访视名称。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 基于 `DM.RFSTDTC` 的计划访视日（整数）。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 测量所属元素在臂内的计划顺序。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）：`SCREENING`/`TREATMENT`/`FOLLOW-UP` 等。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 32 | `VSDTC` | Date/Time of Measurements | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF | 实际测量日期时间（ISO 8601）；仅有日期时不补 `T00:00`。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 33 | `VSDY` | Study Day of Vital Signs | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 34 | `VSTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时点名，如 `START`、`5 MIN POST`。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 35 | `VSTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned | `VSTPT` 的数值排序版。 [IG 第 360 页](../../SDTMIG_v3.4.pdf#page=360) |
+| 36 | `VSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned | 相对 `VSTPTREF` 的计划经过**时长**（如 `-PT15M`、`PT8H`），不是钟表时刻。 [IG 第 360 页](../../SDTMIG_v3.4.pdf#page=360) |
+| 37 | `VSTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned | 参考点名称，如 `PREVIOUS DOSE`、`PREVIOUS MEAL`。 [IG 第 360 页](../../SDTMIG_v3.4.pdf#page=360) |
+| 38 | `VSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `VSTPTREF` 的实际日期时间（ISO 8601）。 [IG 第 360 页](../../SDTMIG_v3.4.pdf#page=360) |
 
 > ¹ 表注：`*` 表示可能受控术语约束；括号 `(CODELIST)` 表示直接绑定 CDISC/NCI 代码表。注意：**VS 结果五件套 `VSORRES`/`VSORRESU`/`VSSTRESC`/`VSSTRESN`/`VSSTRESU` 全都是 `Exp`**（不像 EG 只有 `EGORRES`/`EGSTRESC` 是 `Exp`）。
 

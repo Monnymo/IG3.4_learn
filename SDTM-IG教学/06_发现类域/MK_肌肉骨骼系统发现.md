@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # MK 肌肉骨骼系统发现（Musculoskeletal System Findings）
 
+> 域规范表 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) 至 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 MK Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `MK` 是 **SDTMIG v3.4 Section 6.3.7.3（PDF p.290–294）** 定义的身体系统发现域，承载**肌肉、肌腱、韧带、骨、关节及相关组织**的**生理学与形态学发现**（如 68/66 关节压痛肿胀计数、X 线 Sharp/Genant 关节间隙狭窄/骨侵蚀评分、握力、活动度、骨密度）。
 > - **v3.4 两大要点**：① `MO` 域正式退役（p.285），非肿瘤性肌肉骨骼形态学 + 生理学发现统一归入 `MK`；② **Section 4.1.9（PDF p.26–28）** 专门用 `MK` 示范了 **Natural Key 演进与 `QNAM.MKHNDPOS` 补充限定词入键**的经典范式！
@@ -99,69 +102,69 @@ updated: 2026-12-20
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `MK` | Identifier | **Req** | 固定填 `MK` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `MK` | Identifier | **Req** | 固定填 `MK` [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
 | *3.1* | *`SPDEVID`* | *Sponsor Device Identifier* | *Char* | | *Identifier* | *Perm* | *Additional（Sec 4.1.9, p.27–28 自然键示例使用）：如 `ACME3000` 标识成像设备型号* |
-| 4 | `MKSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；允许小数且不必从 1 开始 |
-| 5 | `MKGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如同一次评估的关节记录） |
-| 6 | `MKREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部标识，如医学影像号 |
-| 7 | `MKSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号） |
-| 8 | `MKLNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 链接键 |
-| 9 | `MKLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域多对一链接组（★ Label 含 `ID`） |
+| 4 | `MKSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；允许小数且不必从 1 开始 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 5 | `MKGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如同一次评估的关节记录） [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 6 | `MKREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部标识，如医学影像号 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 7 | `MKSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号） [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 8 | `MKLNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 链接键 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 9 | `MKLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域多对一链接组（★ Label 含 `ID`） [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
 
 ### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，4 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 10 | `MKTESTCD` | Short Name of Musculoskeletal Test | Char | `(MUSCTSCD)` | Topic | **Req** | ≤8 字符，字母/数字/下划线，不以数字开头；如 `TNDRIND`、`SWLLIND`、`SGJSNSCR`、`SGBESCR` |
-| 11 | `MKTEST` | Name of Musculoskeletal Test | Char | `(MUSCTS)` | Synonym Qualifier | **Req** | ≤40 字符，与 `MKTESTCD` 一一对应 |
-| 12 | `MKCAT` | Category for Musculoskeletal Test | Char | `*` | Grouping Qualifier | Perm | 大类；如 `SWOLLEN/TENDER JOINT ASSESSMENT` |
-| 13 | `MKSCAT` | Subcategory for Musculoskeletal Test | Char | `*` | Grouping Qualifier | Perm | 对 `MKCAT` 的进一步细分 |
+| 10 | `MKTESTCD` | Short Name of Musculoskeletal Test | Char | `(MUSCTSCD)` | Topic | **Req** | ≤8 字符，字母/数字/下划线，不以数字开头；如 `TNDRIND`、`SWLLIND`、`SGJSNSCR`、`SGBESCR` [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 11 | `MKTEST` | Name of Musculoskeletal Test | Char | `(MUSCTS)` | Synonym Qualifier | **Req** | ≤40 字符，与 `MKTESTCD` 一一对应 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 12 | `MKCAT` | Category for Musculoskeletal Test | Char | `*` | Grouping Qualifier | Perm | 大类；如 `SWOLLEN/TENDER JOINT ASSESSMENT` [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 13 | `MKSCAT` | Subcategory for Musculoskeletal Test | Char | `*` | Grouping Qualifier | Perm | 对 `MKCAT` 的进一步细分 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
 
 ### 3.3 结果与限定类（Result / Record / Variable Qualifier，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 14 | `MKPOS` | Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | 体位（`SUPINE`、`STANDING`、`SITTING`） |
-| 15 | `MKORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始结果（如 `Y`/`N` 或文字分级描述） |
-| 16 | `MKORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `MKORRES` 原始单位；定性/评分无量纲时留空 |
-| 17 | `MKSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果（如 `2`、`2.5`、`Y`）；规范表 CT 列为空 |
-| 18 | `MKSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 数值版；**`0` 是有效分值（NORMAL）**，定性 `Y`/`N` 留空 |
-| 19 | `MKSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位（如 `kg`、`degrees`） |
-| 20 | `MKSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
-| 21 | `MKREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（如 `JOINT NOT EVALUABLE`、`INADEQUATE IMAGE QUALITY`）；未采集时允许为空 |
-| 22 | `MKLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | **Exp** | ★ 具体关节/部位（`INTERPHALANGEAL JOINT 1`、`SHOULDER JOINT`）；**Exp + 官方 Key** |
-| 23 | `MKLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 偏侧性（`RIGHT`、`LEFT`、`BILATERAL`）；★ **纳入官方 Key** |
-| 24 | `MKDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向性（`ANTERIOR`、`LOWER`、`PROXIMAL`） |
-| 25 | `MKMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（`PHYSICAL EXAMINATION`、`X-RAY`、`MRI`、`CT SCAN`） |
+| 14 | `MKPOS` | Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | 体位（`SUPINE`、`STANDING`、`SITTING`） [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 15 | `MKORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始结果（如 `Y`/`N` 或文字分级描述） [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 16 | `MKORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `MKORRES` 原始单位；定性/评分无量纲时留空 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 17 | `MKSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果（如 `2`、`2.5`、`Y`）；规范表 CT 列为空 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 18 | `MKSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 数值版；**`0` 是有效分值（NORMAL）**，定性 `Y`/`N` 留空 [IG 第 290 页](../../SDTMIG_v3.4.pdf#page=290) |
+| 19 | `MKSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位（如 `kg`、`degrees`） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 20 | `MKSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 21 | `MKREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（如 `JOINT NOT EVALUABLE`、`INADEQUATE IMAGE QUALITY`）；未采集时允许为空 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 22 | `MKLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | **Exp** | ★ 具体关节/部位（`INTERPHALANGEAL JOINT 1`、`SHOULDER JOINT`）；**Exp + 官方 Key** [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 23 | `MKLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 偏侧性（`RIGHT`、`LEFT`、`BILATERAL`）；★ **纳入官方 Key** [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 24 | `MKDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向性（`ANTERIOR`、`LOWER`、`PROXIMAL`） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 25 | `MKMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（`PHYSICAL EXAMINATION`、`X-RAY`、`MRI`、`CT SCAN`） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
 
 ### 3.4 标志与评估者类（Record / Variable Qualifier，5 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 26 | `MKLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | 暴露前最后非缺失观测标 `Y`（按关节+侧别分组！） |
-| 27 | `MKBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容；权威分析基线在 ADaM |
-| 28 | `MKDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志，`Y` 或空 |
-| 29 | `MKEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评价者角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） |
-| 30 | `MKEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 多读片人区分（`RADIOLOGIST1`、`READER 1`）；填则必有 `MKEVAL` |
+| 26 | `MKLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | 暴露前最后非缺失观测标 `Y`（按关节+侧别分组！） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 27 | `MKBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容；权威分析基线在 ADaM [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 28 | `MKDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志，`Y` 或空 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 29 | `MKEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评价者角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 30 | `MKEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 多读片人区分（`RADIOLOGIST1`、`READER 1`）；填则必有 `MKEVAL` [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
 
 ### 3.5 时间类（Timing，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 31 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 |
-| 32 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 |
-| 33 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（整数） |
-| 34 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属元素在臂内计划顺序 |
-| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 试验阶段 |
-| 36 | `MKDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 实际采集/检查日期时间 |
-| 37 | `MKDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 整数研究日，无 0（★ 专表为 Perm） |
-| 38 | `MKTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称 |
-| 39 | `MKTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时点编号 |
-| 40 | `MKELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点计划经过时长（ISO duration） |
-| 41 | `MKTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（如 `PREVIOUS DOSE`） |
-| 42 | `MKRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 |
+| 31 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 32 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 33 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（整数） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 34 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属元素在臂内计划顺序 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 试验阶段 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 36 | `MKDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 实际采集/检查日期时间 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 37 | `MKDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 整数研究日，无 0（★ 专表为 Perm） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 38 | `MKTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 39 | `MKTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时点编号 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 40 | `MKELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点计划经过时长（ISO duration） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 41 | `MKTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（如 `PREVIOUS DOSE`） [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
+| 42 | `MKRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 [IG 第 291 页](../../SDTMIG_v3.4.pdf#page=291) |
 
 ---
 

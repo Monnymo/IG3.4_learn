@@ -26,6 +26,9 @@ updated: 2026-12-20
 
 # SC 受试者特征（Subject Characteristics）
 
+> 域规范表 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) 至 [IG 第 341 页](../../SDTMIG_v3.4.pdf#page=341) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 SC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SC 是 [[DM_人口学]] 的“**扩展补集**”，基于 **Findings（发现类）** 通用观察类构建，承载**其他域未收集的、与受试者本人相关的宽泛或社会经济特征**（如国籍来源、婚姻状况、教育程度、学生身份、估计胎龄、静息非变动的虹膜颜色等）。
 > - **v3.4 重大范围扩展**：**Section 1.3（PDF p.8）明列 SC 支持随时间多次收集！** 结构由 v3.3 的“每受试者每特征一行”正式变更为 **`One record per characteristic per visit per subject.`**，新增 **`VISITNUM`、`VISIT`、`VISITDY`** 三个 Timing 变量，Primary Keys 扩展为 **`STUDYID, USUBJID, SCTESTCD, VISITNUM`**，并新增 **Example 2（多次估计胎龄，追加 `SCMETHOD`）** 与 **Example 3（多年研究每年重复收集婚姻状况与学生身份）**。
@@ -103,30 +106,30 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `SC` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"SC"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM`。 |
-| 4 | `SCSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
-| 5 | `SCGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 把同一受试者的一组相关记录串起来（如多选特征拆分或同类题组）。 |
-| 6 | `SCSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | Assigned / CRF | 申办方参考编号（可为 CRF 预印行号或运营数据库标识）。 |
-| 7 | `SCTESTCD` | Subject Characteristic Short Name | Char | `(SCTESTCD)` | **Topic** | **Req** | Assigned / CRF | 特征短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。IG 示例：`"MARISTAT"`、`"NATORIG"`（Ex2/Ex3 另有 `"EGESTAGE"`、`"STDNTIND"`）。 |
-| 8 | `SCTEST` | Subject Characteristic | Char | `(SCTEST)` | **Synonym Qualifier** | **Req** | Assigned / CRF | 特征全名，≤40 字符，与 `SCTESTCD` 一一对应。IG 示例：`"Marital Status"`、`"National Origin"`。 |
-| 9 | `SCCAT` | Category for Subject Characteristic | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 特征大类（如 `"PREGNANCY-RELATED FINDINGS"`、`"SOCIOECONOMIC"`）。 |
-| 10 | `SCSCAT` | Subcategory for Subject Characteristic | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `SCCAT` 的进一步细分。 |
-| 11 | `SCORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | CRF | 原始收集的受试者特征结果（原样保留写法，如 `"UNITED STATES"`）。 |
-| 12 | `SCORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `SCORRES` 的原始单位（数值型特征如 `"DAYS"` 才填；分类特征留空）。 |
-| 13 | `SCSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived / CRF | 从 `SCORRES` 复制或标准化后的字符结果（如 `"USA"`、`NONE`/`NEG`/`NEGATIVE` → `"NEGATIVE"`）；数值结果也须同步存为字符形式。 |
-| 14 | `SCSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型特征的标准数值结果（如胎龄 `100`）；从 `SCSTRESC` 复制为数值型。 |
-| 15 | `SCSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived / CRF | 配合 `SCSTRESC`/`SCSTRESN` 的标准单位（如 `"DAYS"`）。 |
-| 16 | `SCSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示该测量/评估未执行（`"NOT DONE"`）；`SCORRES` 有值时必须为空。 |
-| 17 | `SCREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF | 未获得结果的原因（如 `"Subject refused"`），与 `SCSTAT="NOT DONE"` 配套。 |
-| 18 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：访视编号（数值型，用于排序；计划外可用小数如 `13.1`）。 |
-| 19 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：方案定义的访视名称，须与 [[TV_试验访视]]/[[SV_受试者访视]] 一致。 |
-| 20 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | **v3.4 新增**：基于 `DM.RFSTDTC` 的计划访视研究日（计划外访视留空）。 |
-| 21 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 所属 Element 在受试者试验臂内的计划顺序号。 |
-| 22 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估/收集开始日期所属的试验阶段（须与 `TA`/`SE` 匹配）。 |
-| 23 | `SCDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 收集日期时间（ISO 8601，v3.4 细化标注）；实务强烈建议填写。 |
-| 24 | `SCDY` | Study Day of Examination | **Num** | — | **Timing** | Perm | Derived | 收集日相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天；部分日期不计算）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域完全一致。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SC` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"SC"`。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM`。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 4 | `SCSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 5 | `SCGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 把同一受试者的一组相关记录串起来（如多选特征拆分或同类题组）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 6 | `SCSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | Assigned / CRF | 申办方参考编号（可为 CRF 预印行号或运营数据库标识）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 7 | `SCTESTCD` | Subject Characteristic Short Name | Char | `(SCTESTCD)` | **Topic** | **Req** | Assigned / CRF | 特征短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。IG 示例：`"MARISTAT"`、`"NATORIG"`（Ex2/Ex3 另有 `"EGESTAGE"`、`"STDNTIND"`）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 8 | `SCTEST` | Subject Characteristic | Char | `(SCTEST)` | **Synonym Qualifier** | **Req** | Assigned / CRF | 特征全名，≤40 字符，与 `SCTESTCD` 一一对应。IG 示例：`"Marital Status"`、`"National Origin"`。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 9 | `SCCAT` | Category for Subject Characteristic | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 特征大类（如 `"PREGNANCY-RELATED FINDINGS"`、`"SOCIOECONOMIC"`）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 10 | `SCSCAT` | Subcategory for Subject Characteristic | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `SCCAT` 的进一步细分。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 11 | `SCORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | CRF | 原始收集的受试者特征结果（原样保留写法，如 `"UNITED STATES"`）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 12 | `SCORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `SCORRES` 的原始单位（数值型特征如 `"DAYS"` 才填；分类特征留空）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 13 | `SCSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived / CRF | 从 `SCORRES` 复制或标准化后的字符结果（如 `"USA"`、`NONE`/`NEG`/`NEGATIVE` → `"NEGATIVE"`）；数值结果也须同步存为字符形式。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 14 | `SCSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型特征的标准数值结果（如胎龄 `100`）；从 `SCSTRESC` 复制为数值型。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 15 | `SCSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived / CRF | 配合 `SCSTRESC`/`SCSTRESN` 的标准单位（如 `"DAYS"`）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 16 | `SCSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示该测量/评估未执行（`"NOT DONE"`）；`SCORRES` 有值时必须为空。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 17 | `SCREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF | 未获得结果的原因（如 `"Subject refused"`），与 `SCSTAT="NOT DONE"` 配套。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 18 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：访视编号（数值型，用于排序；计划外可用小数如 `13.1`）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 19 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：方案定义的访视名称，须与 [[TV_试验访视]]/[[SV_受试者访视]] 一致。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 20 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | **v3.4 新增**：基于 `DM.RFSTDTC` 的计划访视研究日（计划外访视留空）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 21 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 所属 Element 在受试者试验臂内的计划顺序号。 [IG 第 341 页](../../SDTMIG_v3.4.pdf#page=341) |
+| 22 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估/收集开始日期所属的试验阶段（须与 `TA`/`SE` 匹配）。 [IG 第 341 页](../../SDTMIG_v3.4.pdf#page=341) |
+| 23 | `SCDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 收集日期时间（ISO 8601，v3.4 细化标注）；实务强烈建议填写。 [IG 第 341 页](../../SDTMIG_v3.4.pdf#page=341) |
+| 24 | `SCDY` | Study Day of Examination | **Num** | — | **Timing** | Perm | Derived | 收集日相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天；部分日期不计算）。 [IG 第 341 页](../../SDTMIG_v3.4.pdf#page=341) |
 
 > **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为 v3.4 细化格式标注。
 > **官方 Example 2 追加变量提示**：`SCMETHOD`（Label: `Method of Test or Examination`，Char，CT: `(METHOD)`，Role: Record Qualifier，Core: Perm）——插入位置在 `SCREASND` 之后、`VISITNUM` 之前（按 Record Qualifier 区在 Timing 区之前的顺序规则）。

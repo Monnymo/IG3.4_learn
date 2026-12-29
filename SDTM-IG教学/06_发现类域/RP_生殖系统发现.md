@@ -29,6 +29,9 @@ updated: 2026-12-20
 
 # RP 生殖系统发现（Reproductive System Findings）
 
+> 域规范表 [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) 至 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 RP Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RP` 是 **SDTMIG v3.4 Section 6.3.7.6（PDF p.305–307）** 定义的身体系统发现域，承载**男性与女性生殖系统**的**生理学与形态学发现**（生育潜能 `CHILDPOT`、研究期间是否妊娠 `PREGST`、孕产次/流产次、绝经状态/年龄、初潮年龄、避孕方式 `BCMETHOD`、Tanner 分期、末次月经日期 `LMPSTDTC` 等）。
 > - **v3.4 关键特点**：① `MO`（Morphology）正式退役（Section 6.3.6, p.285），生殖系统形态学与生理学发现统一归 `RP`；② `RP` 仅 **36 个标准变量**（身体系统域中最精简！），**不含 `RPLOC`/`RPLAT`/`RPMETHOD`/`RPSPEC`**，但**独有 `RPDUR`**（如 `BCMETHOD` 持续时长 `P3Y`）；③ **`RPLOBXFL` 与 `RPDY` 在专表中均为 `Perm`**（不同于通用表 6.3.7.1！）；④ **Assumption 2 明文划界**：避孕药与促排卵等生殖相关药物进 **`CM`**，血/尿 HCG 妊娠试验进 **`LB`**！
@@ -107,62 +110,62 @@ updated: 2026-12-20
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `RP` | Identifier | **Req** | 固定填 `RP`（★ 已入官方 Keys） |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
-| 4 | `RPSEQ` | Sequence Number | **Num** | | Identifier | **Req** | 受试者内唯一数值（可含小数、不必从 1 开始） |
-| 5 | `RPGRPID` | Group ID | Char | | Identifier | Perm | 域内编组 |
-| 6 | `RPREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部编号（如标本号、影像 UUID） |
-| 7 | `RPSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 预印行号） |
-| 8 | `RPLNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 关联键 |
-| 9 | `RPLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域多对一关联键（★ Label 含 `ID` 后缀） |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `RP` | Identifier | **Req** | 固定填 `RP`（★ 已入官方 Keys） [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 4 | `RPSEQ` | Sequence Number | **Num** | | Identifier | **Req** | 受试者内唯一数值（可含小数、不必从 1 开始） [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 5 | `RPGRPID` | Group ID | Char | | Identifier | Perm | 域内编组 [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 6 | `RPREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部编号（如标本号、影像 UUID） [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 7 | `RPSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 预印行号） [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 8 | `RPLNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 关联键 [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 9 | `RPLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域多对一关联键（★ Label 含 `ID` 后缀） [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
 
 ### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，4 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 10 | `RPTESTCD` | Short Name of Reproductive Test | Char | `(RPTESTCD)` | Topic | **Req** | ≤8 字符；如 `CHILDPOT`、`BCMETHOD`、`MENARAGE`、`PREGST`、`LMPSTDTC`（须查 RP Codetable） |
-| 11 | `RPTEST` | Name of Reproductive Test | Char | `(RPTEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `RPTESTCD` 一一对应 |
-| 12 | `RPCAT` | Category for Reproductive Test | Char | | Grouping Qualifier | Perm | 规范表 CT 列为空（Notes 写暂无既往典型用例，项目可按生殖状态/历史/避孕/青春期自定义分组） |
-| 13 | `RPSCAT` | Subcategory for Reproductive Test | Char | | Grouping Qualifier | Perm | 进一步细分（如 `FEMALE`/`MALE`） |
+| 10 | `RPTESTCD` | Short Name of Reproductive Test | Char | `(RPTESTCD)` | Topic | **Req** | ≤8 字符；如 `CHILDPOT`、`BCMETHOD`、`MENARAGE`、`PREGST`、`LMPSTDTC`（须查 RP Codetable） [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 11 | `RPTEST` | Name of Reproductive Test | Char | `(RPTEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `RPTESTCD` 一一对应 [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 12 | `RPCAT` | Category for Reproductive Test | Char | | Grouping Qualifier | Perm | 规范表 CT 列为空（Notes 写暂无既往典型用例，项目可按生殖状态/历史/避孕/青春期自定义分组） [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 13 | `RPSCAT` | Subcategory for Reproductive Test | Char | | Grouping Qualifier | Perm | 进一步细分（如 `FEMALE`/`MALE`） [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
 
 ### 3.3 结果类（Result / Variable Qualifier，5 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 14 | `RPORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（`120`、`<1`、`POS`、`Y`、`N`）；日期型结果（如末次月经）也以 ISO 8601 放此列 |
-| 15 | `RPORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `RPORRES` 单位（如 `YEARS`、`in`、`LB`、`kg/L`）；定性/计数/分期留空 |
-| 16 | `RPSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果（如 `NONE`/`NEG`/`NEGATIVE` 统一为 `NEGATIVE`）；数值结果同步写 `RPSTRESN` |
-| 17 | `RPSTRESN` | Numeric Result/Finding in Standard Units | **Num** | | Result Qualifier | Perm | 标准化数值结果（定性/日期型结果留空） |
-| 18 | `RPSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准化单位（如 `YEARS`、`mol/L`） |
+| 14 | `RPORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（`120`、`<1`、`POS`、`Y`、`N`）；日期型结果（如末次月经）也以 ISO 8601 放此列 [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 15 | `RPORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `RPORRES` 单位（如 `YEARS`、`in`、`LB`、`kg/L`）；定性/计数/分期留空 [IG 第 305 页](../../SDTMIG_v3.4.pdf#page=305) |
+| 16 | `RPSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果（如 `NONE`/`NEG`/`NEGATIVE` 统一为 `NEGATIVE`）；数值结果同步写 `RPSTRESN` [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 17 | `RPSTRESN` | Numeric Result/Finding in Standard Units | **Num** | | Result Qualifier | Perm | 标准化数值结果（定性/日期型结果留空） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 18 | `RPSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准化单位（如 `YEARS`、`mol/L`） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
 
 ### 3.4 记录限定类（Record Qualifier，5 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 19 | `RPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
-| 20 | `RPREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因，与 `RPSTAT="NOT DONE"` 配套 |
-| 21 | `RPLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空（★ 专表为 `Perm`） |
-| 22 | `RPBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM |
-| 23 | `RPDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志；为 `Y` 时 `RPORRES` 可空 |
+| 19 | `RPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 20 | `RPREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因，与 `RPSTAT="NOT DONE"` 配套 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 21 | `RPLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空（★ 专表为 `Perm`） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 22 | `RPBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 23 | `RPDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志；为 `Y` 时 `RPORRES` 可空 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
 
 ### 3.5 时间类（Timing，13 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 24 | `VISITNUM` | Visit Number | **Num** | | Timing | **Exp** | 访视编号（排序用；已入官方 Keys） |
-| 25 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
-| 26 | `VISITDY` | Planned Study Day of Visit | **Num** | | Timing | Perm | 计划访视日（整数） |
-| 27 | `TAETORD` | Planned Order of Element within Arm | **Num** | | Timing | Perm | 评估所属元素在臂内的计划顺序 |
-| 28 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 |
-| 29 | `RPDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 本次评估/问诊的实际日期时间（**勿放末次月经日期**） |
-| 30 | `RPDY` | Study Day of Visit/Collection/Exam | **Num** | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 `Perm`） |
-| 31 | `RPDUR` | Duration | Char | `ISO 8601 duration` | Timing | Perm | ★ 仅用于 CRF 直接采集的持续时长（**不可由日期差反推**）；Ex1 用于 `BCMETHOD` 持续 `P3Y` |
-| 32 | `RPTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称 |
-| 33 | `RPTPTNUM` | Planned Time Point Number | **Num** | | Timing | Perm | 计划时点编号（排序用） |
-| 34 | `RPELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `RPTPTREF` 的计划经过时长（非时刻） |
-| 35 | `RPTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`） |
-| 36 | `RPRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际日期时间 |
+| 24 | `VISITNUM` | Visit Number | **Num** | | Timing | **Exp** | 访视编号（排序用；已入官方 Keys） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 25 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 26 | `VISITDY` | Planned Study Day of Visit | **Num** | | Timing | Perm | 计划访视日（整数） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 27 | `TAETORD` | Planned Order of Element within Arm | **Num** | | Timing | Perm | 评估所属元素在臂内的计划顺序 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 28 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 29 | `RPDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 本次评估/问诊的实际日期时间（**勿放末次月经日期**） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 30 | `RPDY` | Study Day of Visit/Collection/Exam | **Num** | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 `Perm`） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 31 | `RPDUR` | Duration | Char | `ISO 8601 duration` | Timing | Perm | ★ 仅用于 CRF 直接采集的持续时长（**不可由日期差反推**）；Ex1 用于 `BCMETHOD` 持续 `P3Y` [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 32 | `RPTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 33 | `RPTPTNUM` | Planned Time Point Number | **Num** | | Timing | Perm | 计划时点编号（排序用） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 34 | `RPELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `RPTPTREF` 的计划经过时长（非时刻） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 35 | `RPTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`） [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
+| 36 | `RPRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际日期时间 [IG 第 306 页](../../SDTMIG_v3.4.pdf#page=306) |
 
 > [!note] 明确通常不使用的 Findings 通用限定变量（Assumption 4, p.307）
 > `--MODIFY`、`--BODSYS`、`--LOINC`、`--SPCCND`、`--FAST`、`--TOX`、`--TOXGR`、`--SEV`。

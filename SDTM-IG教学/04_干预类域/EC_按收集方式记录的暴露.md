@@ -29,6 +29,9 @@ updated: 2026-12-20
 
 # EC 按收集方式记录的暴露（Exposure as Collected）
 
+> 域规范表 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) 至 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 EC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - EC 是**方案规定试验治疗**的“原始收集收据”：CRF 上怎么记（片数、粒数、`mL`、浓度、盲态瓶号、`SCHEDULED` 计划 vs `PERFORMED` 实际、漏服原因），EC 就按原样怎么存，**不负责换算成方案单位**。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.3.2（PDF 第 107–110 页）**、**§6.1.3.3 全部联动 Examples 1–8（第 111–120 页）** 与 **Appendix E（第 455 页）** 的全部元数据、**45 个标准变量逐字规范**、**Assumptions 1–7**、**EC→EX 经典转换实战与 P21/cSDRG 对照**。
@@ -110,51 +113,51 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `EC` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"EC"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，须与 `DM.USUBJID` 一致。 |
-| 4 | `ECSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字。 |
-| 5 | `ECGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者的一组相关记录绑定。 |
-| 6 | `ECREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 药盒号（kit number）、瓶签、药瓶 ID 等。 |
-| 7 | `ECSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号、`"INJ1"`）。 |
-| 8 | `ECLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联中的单条 EC 记录标识。多条 EC 对应一条 EX 时，按第 1.5 节勘误用 `ECLNKGRP` 对 `EXLNKID`。 |
-| 9 | `ECLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域分组关联键（如同一访视 `SCHEDULED`+`PERFORMED` ↔ 1 条 EX）。 |
-| 10 | `ECTRT` | Name of Treatment | Char | `*` | **Topic** | **Req** | CRF | 受试者/给药者所知的治疗名；盲态下填 `"BOTTLE A"`/`"MASKED"`。 |
-| 11 | `ECMOOD` | Mood | Char | `(BRDGMOOD)` | Record Qualifier | Perm | Assigned / CRF | `"SCHEDULED"` 或 `"PERFORMED"`；一旦启用则全表必填。 |
-| 12 | `ECCAT` | Category of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 收集记录大类（如 Ex8 `"EXCEPTION DOSE"`）。 |
-| 13 | `ECSCAT` | Subcategory of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `ECCAT` 下的进一步细分。 |
-| 14 | `ECPRESP` | Pre-Specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned / CRF | 是否预指定；仅填 `"Y"` 或空（禁填 `"N"`）。 |
-| 15 | `ECOCCUR` | Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 是否实际给药。未服/漏服/错过填 **`"N"`**；`SCHEDULED` 一般不用。 |
-| 16 | **`ECREASOC`** | **Reason for Occur Value** | Char | — | **Record Qualifier** | Perm | CRF | **v3.4 新增晋升标准变量！** 解释 `ECOCCUR` 的原因（如 `ECOCCUR="N"` 时填 `"PATIENT MISTAKE"`、`"PERSONAL REASON"`）。无官方绑定 CT。 |
-| 17 | `ECDOSE` | Dose | **Num** | — | Record Qualifier | **Exp** | CRF | 收集单位数值剂量；与 `ECDOSTXT` 互斥。**`ECOCCUR="N"` 时严禁填 `0`**（留空或按需填应给正数）。 |
-| 18 | `ECDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 非数值/范围剂量（如 `"200-400"`）；与 `ECDOSE` 互斥。 |
-| 19 | `ECDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | **Exp** | CRF | 收集单位（如 `"TABLET"`、`"CAPSULE"`、`"mL"`、`"mg/kg"`）。 |
-| 20 | `ECDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | **Exp** | CRF / Protocol | 剂型（如 `"TABLET"`、`"LOTION"`、`"TABLET, COATED"`）。 |
-| 21 | `ECDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF / Protocol | 给药频次（如 `"Q2H"`、`"QD"`、`"BID"`）。**v3.4 改为 Record Qualifier**。 |
-| 22 | `ECDOSTOT` | Total Daily Dose | **Num** | — | Record Qualifier | Perm | CRF | 每日总量（单位同 `ECDOSU`）；IG 提示拟弃用。 |
-| 23 | `ECDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | Protocol / CRF | 计划方案描述（如 `"TWO WEEKS ON"`, `"TWO WEEKS OFF"`）。**v3.4 改为 Record Qualifier**。 |
-| 24 | `ECROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF / Protocol | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：PDF p.108 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
-| 25 | `ECLOT` | Lot Number | Char | — | Record Qualifier | Perm | CRF / Assigned | 产品批号。 |
-| 26 | `ECLOC` | Location of Dose Administration | Char | `(LOC)` | Record Qualifier | Perm | CRF | 给药解剖部位（如 `"ARM"`、`"LIP"`）。 |
-| 27 | `ECLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 侧别（如 `"LEFT"`、`"RIGHT"`）。 |
-| 28 | `ECDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF | 方向（如 `"ANTERIOR"`、`"LOWER"`、`"PROXIMAL"`、`"UPPER"`）。 |
-| 29 | `ECPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | CRF | 解剖分布范围（如 `"ENTIRE"`、`"SINGLE"`、`"SEGMENT"`）。 |
-| 30 | `ECFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF | 是否空腹给药（`"Y"`/`"N"`）。 |
-| 31 | `ECPSTRG` | Pharmaceutical Strength | **Num** | — | Record Qualifier | Perm | CRF / Protocol | 制剂强度/浓度数值（如 `5.5`、`4.12`）。 |
-| 32 | `ECPSTRGU` | Pharmaceutical Strength Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF / Protocol | 制剂强度或浓度单位，如 `g/L`。第 108 页所举 `mg/TABLET` 在 2026-03-27 版 UNIT 中可查，2024-09-27 版未收录。 |
-| 33 | `ECADJ` | Reason for Dose Adjustment | Char | — | Record Qualifier | Perm | CRF | 剂量调整原因（注意 PDF p.108 原表 CT 列为空，而 `EXADJ` 标 `*`）。勿与 `ECREASOC` 混淆。 |
-| 34 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 给药开始所在 Element 在 Arm 中的计划顺序。 |
-| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（如 `"RUN-IN"`、`"TREATMENT"`）。 |
-| 36 | `ECSTDTC` | Start Date/Time of Treatment | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | CRF | 开始日期时间。 |
-| 37 | `ECENDTC` | End Date/Time of Treatment | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | CRF | 结束日期时间；时点给药**复制 `ECSTDTC`**。 |
-| 38 | `ECSTDY` | Study Day of Start of Treatment | **Num** | — | Timing | Perm | Derived | 开始研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
-| 39 | `ECENDY` | Study Day of End of Treatment | **Num** | — | Timing | Perm | Derived | 结束研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
-| 40 | `ECDUR` | Duration of Treatment | Char | `ISO 8601 duration` | Timing | Perm | CRF | 仅 CRF 直接收集持续时间时填；不推算。 |
-| 41 | `ECTPT` | Planned Time Point Name | Char | — | Timing | Perm | Protocol / CRF | 计划时间点名称（如 `"AM"`、`"PM"`、`"30 MINUTES PRIOR"`）。 |
-| 42 | `ECTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / Protocol | `ECTPT` 数值版排序键。 |
-| 43 | `ECELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Protocol | 相对 `ECTPTREF` 的计划经过时间（如 `"-PT30M"`）。 |
-| 44 | `ECTPTREF` | Time Point Reference | Char | — | Timing | Perm | Protocol | 参照时点名称（如 `"PREVIOUS DOSE"`、`"STD BREAKFAST"`）。 |
-| 45 | `ECRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `ECTPTREF` 对应的具体日期时间。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `EC` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"EC"`。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，须与 `DM.USUBJID` 一致。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 4 | `ECSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 5 | `ECGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者的一组相关记录绑定。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 6 | `ECREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 药盒号（kit number）、瓶签、药瓶 ID 等。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 7 | `ECSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号、`"INJ1"`）。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 8 | `ECLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联中的单条 EC 记录标识。多条 EC 对应一条 EX 时，按第 1.5 节勘误用 `ECLNKGRP` 对 `EXLNKID`。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 9 | `ECLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域分组关联键（如同一访视 `SCHEDULED`+`PERFORMED` ↔ 1 条 EX）。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 10 | `ECTRT` | Name of Treatment | Char | `*` | **Topic** | **Req** | CRF | 受试者/给药者所知的治疗名；盲态下填 `"BOTTLE A"`/`"MASKED"`。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 11 | `ECMOOD` | Mood | Char | `(BRDGMOOD)` | Record Qualifier | Perm | Assigned / CRF | `"SCHEDULED"` 或 `"PERFORMED"`；一旦启用则全表必填。 [IG 第 107 页](../../SDTMIG_v3.4.pdf#page=107) |
+| 12 | `ECCAT` | Category of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 收集记录大类（如 Ex8 `"EXCEPTION DOSE"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 13 | `ECSCAT` | Subcategory of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `ECCAT` 下的进一步细分。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 14 | `ECPRESP` | Pre-Specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned / CRF | 是否预指定；仅填 `"Y"` 或空（禁填 `"N"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 15 | `ECOCCUR` | Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 是否实际给药。未服/漏服/错过填 **`"N"`**；`SCHEDULED` 一般不用。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 16 | **`ECREASOC`** | **Reason for Occur Value** | Char | — | **Record Qualifier** | Perm | CRF | **v3.4 新增晋升标准变量！** 解释 `ECOCCUR` 的原因（如 `ECOCCUR="N"` 时填 `"PATIENT MISTAKE"`、`"PERSONAL REASON"`）。无官方绑定 CT。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 17 | `ECDOSE` | Dose | **Num** | — | Record Qualifier | **Exp** | CRF | 收集单位数值剂量；与 `ECDOSTXT` 互斥。**`ECOCCUR="N"` 时严禁填 `0`**（留空或按需填应给正数）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 18 | `ECDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 非数值/范围剂量（如 `"200-400"`）；与 `ECDOSE` 互斥。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 19 | `ECDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | **Exp** | CRF | 收集单位（如 `"TABLET"`、`"CAPSULE"`、`"mL"`、`"mg/kg"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 20 | `ECDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | **Exp** | CRF / Protocol | 剂型（如 `"TABLET"`、`"LOTION"`、`"TABLET, COATED"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 21 | `ECDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF / Protocol | 给药频次（如 `"Q2H"`、`"QD"`、`"BID"`）。**v3.4 改为 Record Qualifier**。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 22 | `ECDOSTOT` | Total Daily Dose | **Num** | — | Record Qualifier | Perm | CRF | 每日总量（单位同 `ECDOSU`）；IG 提示拟弃用。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 23 | `ECDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | Protocol / CRF | 计划方案描述（如 `"TWO WEEKS ON"`, `"TWO WEEKS OFF"`）。**v3.4 改为 Record Qualifier**。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 24 | `ECROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF / Protocol | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：PDF p.108 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 25 | `ECLOT` | Lot Number | Char | — | Record Qualifier | Perm | CRF / Assigned | 产品批号。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 26 | `ECLOC` | Location of Dose Administration | Char | `(LOC)` | Record Qualifier | Perm | CRF | 给药解剖部位（如 `"ARM"`、`"LIP"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 27 | `ECLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 侧别（如 `"LEFT"`、`"RIGHT"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 28 | `ECDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF | 方向（如 `"ANTERIOR"`、`"LOWER"`、`"PROXIMAL"`、`"UPPER"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 29 | `ECPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | CRF | 解剖分布范围（如 `"ENTIRE"`、`"SINGLE"`、`"SEGMENT"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 30 | `ECFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF | 是否空腹给药（`"Y"`/`"N"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 31 | `ECPSTRG` | Pharmaceutical Strength | **Num** | — | Record Qualifier | Perm | CRF / Protocol | 制剂强度/浓度数值（如 `5.5`、`4.12`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 32 | `ECPSTRGU` | Pharmaceutical Strength Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF / Protocol | 制剂强度或浓度单位，如 `g/L`。第 108 页所举 `mg/TABLET` 在 2026-03-27 版 UNIT 中可查，2024-09-27 版未收录。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 33 | `ECADJ` | Reason for Dose Adjustment | Char | — | Record Qualifier | Perm | CRF | 剂量调整原因（注意 PDF p.108 原表 CT 列为空，而 `EXADJ` 标 `*`）。勿与 `ECREASOC` 混淆。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 34 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 给药开始所在 Element 在 Arm 中的计划顺序。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（如 `"RUN-IN"`、`"TREATMENT"`）。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 36 | `ECSTDTC` | Start Date/Time of Treatment | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | CRF | 开始日期时间。 [IG 第 108 页](../../SDTMIG_v3.4.pdf#page=108) |
+| 37 | `ECENDTC` | End Date/Time of Treatment | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | CRF | 结束日期时间；时点给药**复制 `ECSTDTC`**。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
+| 38 | `ECSTDY` | Study Day of Start of Treatment | **Num** | — | Timing | Perm | Derived | 开始研究日（相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
+| 39 | `ECENDY` | Study Day of End of Treatment | **Num** | — | Timing | Perm | Derived | 结束研究日（相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
+| 40 | `ECDUR` | Duration of Treatment | Char | `ISO 8601 duration` | Timing | Perm | CRF | 仅 CRF 直接收集持续时间时填；不推算。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
+| 41 | `ECTPT` | Planned Time Point Name | Char | — | Timing | Perm | Protocol / CRF | 计划时间点名称（如 `"AM"`、`"PM"`、`"30 MINUTES PRIOR"`）。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
+| 42 | `ECTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / Protocol | `ECTPT` 数值版排序键。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
+| 43 | `ECELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Protocol | 相对 `ECTPTREF` 的计划经过时间（如 `"-PT30M"`）。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
+| 44 | `ECTPTREF` | Time Point Reference | Char | — | Timing | Perm | Protocol | 参照时点名称（如 `"PREVIOUS DOSE"`、`"STD BREAKFAST"`）。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
+| 45 | `ECRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `ECTPTREF` 对应的具体日期时间。 [IG 第 109 页](../../SDTMIG_v3.4.pdf#page=109) |
 
 > ¹ `*` 表示可能受控术语；括号 `(CODELIST)` 对应官方代码表，详见 [[CT_干预类_给药途径频次剂型]] 与 [[CT_通用_基础受控术语]]。
 
@@ -265,7 +268,7 @@ EC（Exposure as Collected）属于 **Interventions（干预类）** 域，与 [
 
 > **第 119 页原例说明**　`RELID=2` 中两处 ONE 端沿用 `--LNKGRP`。若重新设计，EC 组用 `ECLNKGRP`，单条 EX、VS 分别评估 `EXLNKID` 和 `VSLNKID`。同时检查 `RELID=1` 的键值能否兼容，不能只改列名。
 
-> [!warning] 原文勘误提示（Ex 7, p.118–119）
+> [!warning] 原文疑点核对提示（Ex 7, p.118–119）
 > ① p.118 说明误印 *"Scheduled dose is represented in mg/mL"*，实际表内为 `mg/kg`；② p.119 `ex.xpt` 中 `EXENDTC` 误印为开始时间 `10:00`/`11:00`（应保留真实结束 `10:45`/`11:20`）；③ p.119 `relrec.xpt` 的 `Row` 号乱序打印为 `1,2,6,3,4,6`。
 
 ### 6.7 Example 8：整段起止 + 例外偏差日拆段〔p.119–120〕

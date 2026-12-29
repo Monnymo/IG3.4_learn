@@ -24,6 +24,9 @@ updated: 2026-12-20
 
 # TR 肿瘤结果（Tumor/Lesion Results）
 
+> 域规范表 [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) 至 [IG 第 352 页](../../SDTMIG_v3.4.pdf#page=352) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TR 只装“**已经在 [[TU_肿瘤识别]] 里登记过的病灶，在各次评估时量出来多大 / 现在是什么状态**”。它**不装解剖位置**（在 TU），**不装综合疗效判断 CR/PR/SD/PD**（在 [[RS_疾病反应与临床分类]]）。
 > - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.12.2 & 6.3.12.3（PDF 第 350–358 页）** 的全部元数据、**32 个标准变量逐字规范**、**8 条 Assumptions**（含 **`TOO SMALL TO MEASURE` → `5 mm` 官方例外**、**禁止派生未采集汇总项**）、**RECIST 1.1 官方 Ex2 & Ex3（含 BICR 与 `RELREC`）**、**Spec 要点与 P21/cSDRG 指南**。
@@ -63,7 +66,7 @@ TR 属于 **Findings（发现类）** 域，承载对 TU 已识别肿瘤/病灶/
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | 同一受试者有多条记录 |
 | IsReferenceData | `No` | 受试者级数据 |
-| Primary Keys | `STUDYID, USUBJID, TRTESTCD, TREVALID, VISITNUM` | IG §3.2.1（p.19）官方 Keys；项目实务 Natural Key 通常补充 `TRLNKID` 与 `TREVAL` |
+| Primary Keys | `STUDYID, USUBJID, TRTESTCD, TREVALID, VISITNUM` | IG §3.2.1（p.19）官方 Keys；项目实务 Natural Key 通常补充 `TRLNKID` 与 `TREVAL` 按实际评估者、记录粒度及唯一性确定 KeySequence，勿机械照抄概览键。见 [IG 第 21 页](../../SDTMIG_v3.4.pdf#page=21)。 |
 | 配套数据集 | `SUPPTR`（`supptr.xpt`）、`RELREC`（`relrec.xpt`） | `RELREC` 声明 TR–TU 与 TR–RS 关系 |
 | 标准变量总数 | **32 个** | **Req 6 / Exp 11 / Perm 15**；**Char 26 / Num 6**（`TRSEQ`, `TRSTRESN`, `VISITNUM`, `VISITDY`, `TAETORD`, `TRDY` 为 Num） |
 | 版本声明 | `SDTIGVER = 3.4`、`SDTMVER = 2.0` | Define-XML 头声明（v3.4 已取消域级版本号） |
@@ -78,58 +81,58 @@ TR 属于 **Findings（发现类）** 域，承载对 TU 已识别肿瘤/病灶/
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识符，全库一致 |
-| `DOMAIN` | Domain Abbreviation | Char | `TR` | Identifier | Req | 固定填 `TR` |
-| `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者编号 |
-| `TRSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号 |
-| `TRGRPID` | Group ID | Char | | Identifier | Perm | 组标识（IG Ex2/Ex3 用 `TARGET`、`NON-TARGET`、`NEW`） |
-| `TRREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部引用号 |
-| `TRSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号 |
-| `TRLNKID` | Link ID | Char | | Identifier | Exp | **一对一/多对一**链接到 `TU.TULNKID`；**汇总行**（如 `SUMDIAM`）通常为空 |
-| `TRLNKGRP` | Link Group | Char | | Identifier | Perm | **分组**链接参与同一次 RS 评估的所有测量记录（如 `A1`/`A2`/`A3`），对应 `RS.RSLNKGRP` |
+| `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识符，全库一致 [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
+| `DOMAIN` | Domain Abbreviation | Char | `TR` | Identifier | Req | 固定填 `TR` [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
+| `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者编号 [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
+| `TRSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号 [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
+| `TRGRPID` | Group ID | Char | | Identifier | Perm | 组标识（IG Ex2/Ex3 用 `TARGET`、`NON-TARGET`、`NEW`） [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
+| `TRREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部引用号 [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
+| `TRSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号 [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
+| `TRLNKID` | Link ID | Char | | Identifier | Exp | **一对一/多对一**链接到 `TU.TULNKID`；**汇总行**（如 `SUMDIAM`）通常为空 [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
+| `TRLNKGRP` | Link Group | Char | | Identifier | Perm | **分组**链接参与同一次 RS 评估的所有测量记录（如 `A1`/`A2`/`A3`），对应 `RS.RSLNKGRP` [IG 第 350 页](../../SDTMIG_v3.4.pdf#page=350) |
 
 ### 3.2 主题类（Topic / Synonym Qualifier，2 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `TRTESTCD` | Tumor/Lesion Assessment Short Name | Char | `(TRTESTCD)` | Topic | Req | ≤8 字符；如 `DIAMETER`、`LDIAM`、`LPERP`、`TUMSTATE`、`SUMDIAM`、`LESSCIND` |
-| `TRTEST` | Tumor/Lesion Assessment Test Name | Char | `(TRTEST)` | Synonym Qualifier | Req | ≤40 字符；如 `Diameter`、`Longest Diameter`、`Tumor State`、`Sum of Diameter` |
+| `TRTESTCD` | Tumor/Lesion Assessment Short Name | Char | `(TRTESTCD)` | Topic | Req | ≤8 字符；如 `DIAMETER`、`LDIAM`、`LPERP`、`TUMSTATE`、`SUMDIAM`、`LESSCIND` [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRTEST` | Tumor/Lesion Assessment Test Name | Char | `(TRTEST)` | Synonym Qualifier | Req | ≤40 字符；如 `Diameter`、`Longest Diameter`、`Tumor State`、`Sum of Diameter` [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
 
 ### 3.3 结果类（Result / Variable Qualifier，7 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `TRORRES` | Result or Finding in Original Units | Char | | Result Qualifier | Exp | 原始采集结果；RECIST 例外：`TOO SMALL TO MEASURE` 保留原样并映 `TRSTRESN = 5` |
-| `TRORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Exp | 原始单位（如 `mm`、`cm`、`%`）；定性项留空 |
-| `TRSTRESC` | Character Result/Finding in Std Format | Char | `(TRPROPRS)` | Result Qualifier | Exp | 标准化字符结果（数值转标准单位字符；定性映射至 `TRPROPRS` `C124309`） |
-| `TRSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Exp | 标准化数值结果（定性项留空） |
-| `TRSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Exp | `TRSTRESN` 对应的标准单位（如 `mm`、`%`） |
-| `TRSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未测量/未做填 `NOT DONE`；与 `TRORRES` 互斥 |
-| `TRREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（如 `SCAN NOT PERFORMED`、`NOT ASSESSABLE: POOR IMAGEQUALITY`） |
+| `TRORRES` | Result or Finding in Original Units | Char | | Result Qualifier | Exp | 原始采集结果；RECIST 例外：`TOO SMALL TO MEASURE` 保留原样并映 `TRSTRESN = 5` [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Exp | 原始单位（如 `mm`、`cm`、`%`）；定性项留空 [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRSTRESC` | Character Result/Finding in Std Format | Char | `(TRPROPRS)` | Result Qualifier | Exp | 标准化字符结果（数值转标准单位字符；定性映射至 `TRPROPRS` `C124309`） [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Exp | 标准化数值结果（定性项留空） [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Exp | `TRSTRESN` 对应的标准单位（如 `mm`、`%`） [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未测量/未做填 `NOT DONE`；与 `TRORRES` 互斥 [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（如 `SCAN NOT PERFORMED`、`NOT ASSESSABLE: POOR IMAGEQUALITY`） [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
 
 ### 3.4 检查限定类（Record / Variable Qualifier，7 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `TRNAM` | Laboratory/Vendor Name | Char | | Record Qualifier | Perm | 执行测量的影像中心/供应商名称 |
-| `TRMETHOD` | Method Used to Identify the Tumor/Lesion | Char | `(METHOD)` | Record Qualifier | Exp | ⚠️ **官方勘误**：IG v3.4 原文 Label 仍印作 `Identify`，其 Notes 正文为 *measure*；取值如 `CT SCAN`、`MRI`、`PET SCAN` |
-| `TRLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | `RFXSTDTC` 前最后一条非缺失记录填 `Y` |
-| `TRBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅为向后兼容保留；权威基线在 ADaM |
-| `TREVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Exp | 评估者角色（`INVESTIGATOR`、`INDEPENDENT ASSESSOR`、`ADJUDICATION COMMITTEE`） |
-| `TREVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同角色多评价人（如 `RADIOLOGIST 1`）；有值时 `TREVAL` 必填 |
-| `TRACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 被独立评审采纳的记录标 `Y`；**严禁申办方派生** |
+| `TRNAM` | Laboratory/Vendor Name | Char | | Record Qualifier | Perm | 执行测量的影像中心/供应商名称 [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRMETHOD` | Method Used to Identify the Tumor/Lesion | Char | `(METHOD)` | Record Qualifier | Exp | ⚠️ **官方勘误**：IG v3.4 原文 Label 仍印作 `Identify`，其 Notes 正文为 *measure*；取值如 `CT SCAN`、`MRI`、`PET SCAN` [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | `RFXSTDTC` 前最后一条非缺失记录填 `Y` [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅为向后兼容保留；权威基线在 ADaM [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TREVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Exp | 评估者角色（`INVESTIGATOR`、`INDEPENDENT ASSESSOR`、`ADJUDICATION COMMITTEE`） [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TREVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同角色多评价人（如 `RADIOLOGIST 1`）；有值时 `TREVAL` 必填 [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 被独立评审采纳的记录标 `Y`；**严禁申办方派生** [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
 
 ### 3.5 访视与时间类（Timing，7 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号 |
-| `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
-| `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日 |
-| `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | ⚠️ **官方勘误**：IG PDF p.351 将本行与 `EPOCH` 的 Notes 印反，按本义实现 |
-| `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段（同上，IG Notes 印反） |
-| `TRDTC` | Date/Time of Tumor/Lesion Measurement | Char | ISO 8601 datetime or interval | Timing | Exp | 扫描/影像/体检的实际执行日期（非读片日、非访视日） |
-| `TRDY` | Study Day of Tumor/Lesion Measurement | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的整数研究日，无第 0 天 |
+| `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号 [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日 [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | ⚠️ **官方勘误**：IG PDF p.351 将本行与 `EPOCH` 的 Notes 印反，按本义实现 [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段（同上，IG Notes 印反） [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRDTC` | Date/Time of Tumor/Lesion Measurement | Char | ISO 8601 datetime or interval | Timing | Exp | 扫描/影像/体检的实际执行日期（非读片日、非访视日） [IG 第 351 页](../../SDTMIG_v3.4.pdf#page=351) |
+| `TRDY` | Study Day of Tumor/Lesion Measurement | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的整数研究日，无第 0 天 [IG 第 352 页](../../SDTMIG_v3.4.pdf#page=352) |
 
 ---
 

@@ -4,7 +4,7 @@
 3,DM,USUBJID,Unique Subject Identifier,Char,40,,Identifier,Req,Derived,Standard,同一产品相关试验中不同人不得共用编号；已知同一受试者参加多项试验时必须沿用同一 USUBJID（§4.2.3 例：由 ACME01 进入 ACME14 仍沿用 ACME01-05-001，不得仅因不同试验 SUBJID 相同就推定同人）。首次分配常用 STUDYID-SITEID-SUBJID 拼接，所有域必须使用同一值。
 4,DM,SUBJID,Subject Identifier for the Study,Char,20,,Topic,Req,CRF,Standard,研究内唯一受试者编号（通常即 CRF 编号）。必须存字符型以保留前导零。
 5,DM,RFSTDTC,Subject Reference Start Date/Time,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,受试者参考起始日期时间，用于计算全库 --DY。通常为首次研究治疗暴露时间；何时可空或替代定义见 Assumption 9 & 10a。
-6,DM,RFENDTC,Subject Reference End Date/Time,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,受试者参考结束日期时间。通常为判定结束试验的时间（常等于末次暴露时间）。所有随机化受试者必填；筛败或未分组者为空。
+6,DM,RFENDTC,Subject Reference End Date/Time,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,所有随机化受试者均要求 RFENDTC，包括随机未给药者。用实际参考结束时间，筛败或未分组者为空。另核 P21 FDA 2508.1 SD1366。
 7,DM,RFXSTDTC,Date/Time of First Study Treatment,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,首次接受任何方案规定治疗/疗法的日期时间，固定等于最早的 EXSTDTC（不可自定义）。见 Assumption 10b。
 8,DM,RFXENDTC,Date/Time of Last Study Treatment,Char,40,ISO 8601 datetime or interval,Record Qualifier,Exp,Derived,Standard,末次接受任何方案规定治疗/疗法的日期时间，固定等于最晚的 EXENDTC（若 EXENDTC 未收集或缺失，则回退取最晚的 EXSTDTC）。
 9,DM,RFCSTDTC,Date/Time of First Challenge Agent Admin,Char,40,ISO 8601 datetime or interval,Record Qualifier,Perm,Derived,Standard,v3.4 新增。仅当方案规定使用激发剂（Challenge Agent）诱发病情时使用；固定等于激发剂记录中最早的 AGSTDTC。见 Assumption 10c。
@@ -21,7 +21,7 @@
 20,DM,AGEU,Age Units,Char,10,(AGEU),Variable Qualifier,Exp,CRF / Derived,Standard,与 AGE 配对的年龄单位（YEARS/MONTHS/WEEKS/DAYS/HOURS）。AGE 有值时必有值；AGE 为空时必须为空。
 21,DM,SEX,Sex,Char,16,(SEX),Record Qualifier,Req,CRF,Standard,受试者性别。2024-09-27 和 2026-03-27 版 SEX（C66731）均收录 F、M、U 和 INTERSEX。历史用语 UNDIFFERENTIATED 仅供对照。按项目锁定版本选值。
 22,DM,RACE,Race,Char,60,(RACE),Record Qualifier,Exp,CRF,Standard,受试者种族。参考 FDA 2016 指南；多选/其他/未知及细分种族详见 Assumption 6 / 6a（MULTIPLE/OTHER 详情存 SUPPDM）。
-23,DM,ETHNIC,Ethnicity,Char,30,(ETHNIC),Record Qualifier,Perm,CRF,Standard,受试者族裔，与 RACE 独立。2024-09-27 版 ETHNIC（C66790）可扩展，项目取值范围应单独核对。
+23,DM,ETHNIC,Ethnicity,Char,30,(ETHNIC),Record Qualifier,Perm,CRF,Standard,受试者族裔，与 RACE 独立。NCI 2024-09-27 ETHNIC（C66790）不可扩展，见该版第 493 页。
 24,DM,ARMCD,Planned Arm Code,Char,20,*,Record Qualifier,Exp,Derived / Assigned,Standard,计划试验臂代码，最长 20 字符（不受 TESTCD 字符规则限制）。未分组时为空且 ARMNRS 必填。除多阶段截短例外外，必须是 TA.ARMCD 中的值。
 25,DM,ARM,Description of Planned Arm,Char,200,*,Synonym Qualifier,Exp,Derived / Assigned,Standard,计划试验臂描述，与 ARMCD 严格一一对应。未分组时为空且 ARMNRS 必填。除多阶段截短例外外，必须是 TA.ARM 中的值。
 26,DM,ACTARMCD,Actual Arm Code,Char,20,*,Record Qualifier,Exp,Derived,Standard,实际试验臂代码，最长 20 字符（不受 TESTCD 字符规则限制）。未分组或实际治疗不属于任何计划臂时为空且 ARMNRS 必填。除多阶段截短例外外，必须是 TA.ARMCD 中的值。

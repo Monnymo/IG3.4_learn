@@ -30,6 +30,9 @@ related:
 
 # BS 生物样本发现（Biospecimen Findings）
 
+> 域规范表 [IG 第 196 页](../../SDTMIG_v3.4.pdf#page=196) 至 [IG 第 198 页](../../SDTMIG_v3.4.pdf#page=198) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 BS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **BS（Biospecimen Findings）** 是 **SDTMIG v3.4 自临时规范 SDTMIG-PGx（2015-05-26 发布，即将退役）正式并入主 IG** 的 Findings 域，记录**生物样本本身的属性、质量、纯度、完整性与处理特征测量值**（如体积、细胞活率、溶血程度、A260/A280、A260/A230、28S/18S、RIN/DIN）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.2（PDF 第 196–199 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**35 个标准变量逐字规范**（含 Assumption 4 适配 SDTMIG 可添加的 4 个解剖位置变量）、**CT 摘要**、**5 条 Assumptions**、**官方案例 Example 1 + 实战扩展示例**、**Spec 要点**、**`BSREFID` 跨域联动**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照（含移除 Maycox 文献引用与 Row 5）** 与 **8 道折叠自测题**。
@@ -114,41 +117,41 @@ related:
 
 |   # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-|   1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
-|   2 | `DOMAIN` | Domain Abbreviation | Char | `BS` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"BS"`。 |
-|   3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 [[DM_人口学]]。 |
-|   4 | `SPDEVID` | Sponsor Device Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方定义的设备编号（测量涉及设备时填；勿作样本 ID）。 |
-|   5 | `BSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号；可为任意有效数字（含小数），不必从 1 开始。 |
-|   6 | `BSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 关联同一受试者内一组相关 BS 记录（如同一质控面板）。 |
-|   7 | `BSREFID` | Reference ID | Char | — | Identifier | **Exp** | Vendor / CRF | **核心样本关联键**（如实验室样本 ID）；须与 BE/RELSPEC/GF/CP/LB 对齐。 |
-|   8 | `BSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方自定义编号（如 CRF 行号、LIMS 流水号、条码号）。 |
-|   9 | `BSTESTCD` | Biospecimen Test Short Name | Char | `(BSTESTCD)` | **Topic** | **Req** | Assigned / Vendor | 短名（≤8 字符，**不能以数字开头**，如 `VOLUME`、`RIN`、`I28S18S`）。 |
-|  10 | `BSTEST` | Biospecimen Test Name | Char | `(BSTEST)` | Synonym Qualifier | **Req** | Assigned / Vendor | 长名（≤40 字符，如 `Volume`、`RNA Integrity Number`），与 `BSTESTCD` 一一对应。 |
-|  11 | `BSCAT` | Category for Biospecimen Test | Char | — | Grouping Qualifier | **Exp** | Assigned | 检测大类，原文示例：`MEASUREMENT`、`QUALITY`、`QUALITY CONTROL`。 |
-|  12 | `BSSCAT` | Subcategory for Biospecimen Test | Char | — | Grouping Qualifier | Perm | Assigned | `BSCAT` 的进一步细分。 |
-|  13 | `BSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始收集/接收结果（字符型，不做单位换算）。 |
-|  14 | `BSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | Vendor / CRF | 原单位（如 `mg`、`mL`）；无量纲比值（如 A260/A280、RIN）可留空。 |
-|  15 | `BSSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式/单位后的字符结果；所有结果均须存放，数值同时存 `BSSTRESN`。 |
-|  16 | `BSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | **Exp** | Derived | 标准单位下的数值结果（由 `BSSTRESC` 复制为数值）；纯文字结果留空。 |
-|  17 | `BSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | Derived | `BSSTRESC`/`BSSTRESN` 的标准单位；无量纲比值可留空。 |
-|  18 | `BSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 未完成状态：仅允许空值或 `"NOT DONE"`（与结果互斥）。 |
-|  19 | `BSREASND` | Reason Test Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未完成原因，仅在 `BSSTAT = "NOT DONE"` 时填写。 |
-|  20 | `BSNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / Vendor | 提供检测结果的供应商/实验室名称或标识（原文 CT 列为空）。 |
-|  21 | `BSSPEC` | Specimen Type | Char | `(SPECTYPE)(GENSMP)` | Record Qualifier | Perm | CRF / Vendor | 被测样本类型（如 `SERUM`、`PLASMA`、`URINE`、`SOFT TISSUE`、`rRNA`）。详见 Assumptions 2–4。 |
-|  22 | `BSANTREG` | Anatomical Region of Specimen | Char | `*` | Variable Qualifier | Perm | CRF / Vendor | 组织/器官样本的具体解剖或生物学区域（如 `CORTEX`、`MEDULLA`、`MUCOSA`）。按 Assumption 4 适配 SDTMIG 时改用 `BSLOC` 并移除此列。 |
-|  23 | `BSSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本物理状况（如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC`）。 |
-|  24 | `BSMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检测方法（如 `SPECTROPHOTOMETRY`、`ELECTROPHORESIS`）。 |
-|  25 | `BSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志；仅填 `"Y"` 或空。 |
-|  26 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 临床访视数值编号，用于排序（BS 中为 Exp）。 |
-|  27 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案定义的临床访视名称。 |
-|  28 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / TV | 计划访视研究日（整数）。 |
-|  29 | `BSDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集日期/时间**（非 QC 检测日期！），用于与 BE/GF/LB 对齐。 |
-|  30 | `BSDY` | Study Day of Specimen Collection | **Num** | — | **Timing** | Perm | Derived | 样本采集日相对 `DM.RFSTDTC` 的整数研究日（无第 0 天）。 |
-|  31 | `BSTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 方案规定的计划时间点文本描述（如 `PRE-FREEZE`、`POST-THAW`）。 |
-|  32 | `BSTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Assigned / Protocol | `BSTPT` 的数值排序版本。 |
-|  33 | `BSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `BSTPTREF` 的计划经过时间（ISO 8601 duration，如 `-PT15M`、`PT24H`）。 |
-|  34 | `BSTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | `BSELTM`/`BSTPTNUM`/`BSTPT` 所参照的固定时间点名称（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 |
-|  35 | `BSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `BSTPTREF` 对应固定参考时间点的实际日期/时间。 |
+|   1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 [IG 第 196 页](../../SDTMIG_v3.4.pdf#page=196) |
+|   2 | `DOMAIN` | Domain Abbreviation | Char | `BS` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"BS"`。 [IG 第 196 页](../../SDTMIG_v3.4.pdf#page=196) |
+|   3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 [[DM_人口学]]。 [IG 第 196 页](../../SDTMIG_v3.4.pdf#page=196) |
+|   4 | `SPDEVID` | Sponsor Device Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方定义的设备编号（测量涉及设备时填；勿作样本 ID）。 [IG 第 196 页](../../SDTMIG_v3.4.pdf#page=196) |
+|   5 | `BSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号；可为任意有效数字（含小数），不必从 1 开始。 [IG 第 196 页](../../SDTMIG_v3.4.pdf#page=196) |
+|   6 | `BSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 关联同一受试者内一组相关 BS 记录（如同一质控面板）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|   7 | `BSREFID` | Reference ID | Char | — | Identifier | **Exp** | Vendor / CRF | **核心样本关联键**（如实验室样本 ID）；须与 BE/RELSPEC/GF/CP/LB 对齐。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|   8 | `BSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方自定义编号（如 CRF 行号、LIMS 流水号、条码号）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|   9 | `BSTESTCD` | Biospecimen Test Short Name | Char | `(BSTESTCD)` | **Topic** | **Req** | Assigned / Vendor | 短名（≤8 字符，**不能以数字开头**，如 `VOLUME`、`RIN`、`I28S18S`）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  10 | `BSTEST` | Biospecimen Test Name | Char | `(BSTEST)` | Synonym Qualifier | **Req** | Assigned / Vendor | 长名（≤40 字符，如 `Volume`、`RNA Integrity Number`），与 `BSTESTCD` 一一对应。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  11 | `BSCAT` | Category for Biospecimen Test | Char | — | Grouping Qualifier | **Exp** | Assigned | 检测大类，原文示例：`MEASUREMENT`、`QUALITY`、`QUALITY CONTROL`。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  12 | `BSSCAT` | Subcategory for Biospecimen Test | Char | — | Grouping Qualifier | Perm | Assigned | `BSCAT` 的进一步细分。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  13 | `BSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始收集/接收结果（字符型，不做单位换算）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  14 | `BSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | Vendor / CRF | 原单位（如 `mg`、`mL`）；无量纲比值（如 A260/A280、RIN）可留空。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  15 | `BSSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式/单位后的字符结果；所有结果均须存放，数值同时存 `BSSTRESN`。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  16 | `BSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | **Exp** | Derived | 标准单位下的数值结果（由 `BSSTRESC` 复制为数值）；纯文字结果留空。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  17 | `BSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | Derived | `BSSTRESC`/`BSSTRESN` 的标准单位；无量纲比值可留空。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  18 | `BSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 未完成状态：仅允许空值或 `"NOT DONE"`（与结果互斥）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  19 | `BSREASND` | Reason Test Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未完成原因，仅在 `BSSTAT = "NOT DONE"` 时填写。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  20 | `BSNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / Vendor | 提供检测结果的供应商/实验室名称或标识（原文 CT 列为空）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  21 | `BSSPEC` | Specimen Type | Char | `(SPECTYPE)(GENSMP)` | Record Qualifier | Perm | CRF / Vendor | 被测样本类型（如 `SERUM`、`PLASMA`、`URINE`、`SOFT TISSUE`、`rRNA`）。详见 Assumptions 2–4。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  22 | `BSANTREG` | Anatomical Region of Specimen | Char | `*` | Variable Qualifier | Perm | CRF / Vendor | 组织/器官样本的具体解剖或生物学区域（如 `CORTEX`、`MEDULLA`、`MUCOSA`）。按 Assumption 4 适配 SDTMIG 时改用 `BSLOC` 并移除此列。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  23 | `BSSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本物理状况（如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC`）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  24 | `BSMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检测方法（如 `SPECTROPHOTOMETRY`、`ELECTROPHORESIS`）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  25 | `BSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志；仅填 `"Y"` 或空。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  26 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 临床访视数值编号，用于排序（BS 中为 Exp）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  27 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案定义的临床访视名称。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  28 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / TV | 计划访视研究日（整数）。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  29 | `BSDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集日期/时间**（非 QC 检测日期！），用于与 BE/GF/LB 对齐。 [IG 第 197 页](../../SDTMIG_v3.4.pdf#page=197) |
+|  30 | `BSDY` | Study Day of Specimen Collection | **Num** | — | **Timing** | Perm | Derived | 样本采集日相对 `DM.RFSTDTC` 的整数研究日（无第 0 天）。 [IG 第 198 页](../../SDTMIG_v3.4.pdf#page=198) |
+|  31 | `BSTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 方案规定的计划时间点文本描述（如 `PRE-FREEZE`、`POST-THAW`）。 [IG 第 198 页](../../SDTMIG_v3.4.pdf#page=198) |
+|  32 | `BSTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Assigned / Protocol | `BSTPT` 的数值排序版本。 [IG 第 198 页](../../SDTMIG_v3.4.pdf#page=198) |
+|  33 | `BSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `BSTPTREF` 的计划经过时间（ISO 8601 duration，如 `-PT15M`、`PT24H`）。 [IG 第 198 页](../../SDTMIG_v3.4.pdf#page=198) |
+|  34 | `BSTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | `BSELTM`/`BSTPTNUM`/`BSTPT` 所参照的固定时间点名称（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 [IG 第 198 页](../../SDTMIG_v3.4.pdf#page=198) |
+|  35 | `BSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `BSTPTREF` 对应固定参考时间点的实际日期/时间。 [IG 第 198 页](../../SDTMIG_v3.4.pdf#page=198) |
 
 > **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；圆括号 `(CODELIST)` 表示直接绑定 CDISC/NCI 代码表；`BS` 为固定字面量。
 

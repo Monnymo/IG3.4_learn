@@ -29,6 +29,9 @@ updated: 2026-12-20
 
 # OE 眼科检查（Ophthalmic Examinations）
 
+> 域规范表 [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) 至 [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 OE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `OE` 是 **SDTMIG v3.4 Section 6.3.7.5（PDF p.298–305）** 定义的身体系统发现域，承载测量**眼部健康与视觉状态**的检查与发现（视力、眼压、裂隙灯、眼底、OCT、角膜/晶状体/虹膜/黄斑检查、眼部舒适度等）。
 > - **v3.4 关键变化**：① `MO`（Morphology）域在 SDTMIG v3.4 正式退役（Section 6.3.6, p.285），**眼部形态学 + 生理学发现统一归入 `OE`**；② **`--CLSIG` 已晋升为 Findings 通用标准变量**（Section 4.5.5, Appendix E p.454/456），因此 **`OECLSIG` 直接放在 `oe.xpt` 主表**（IG Ex1–Ex3），不再误放 `SUPPOE`；③ 移除各域独立 `Domain Version` 编号（Appendix E, p.453）。
@@ -110,79 +113,79 @@ updated: 2026-12-20
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `OE` | Identifier | **Req** | 固定填 `OE` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
-| 4 | `FOCID` | Focus of Study-Specific Interest | Char | `(OEFOCUS)` | Identifier | Perm | 不可扩展：`OD` / `OS` / `OU`；眼科研究强烈建议填并同步至关联 `AE`/`PR`（已入官方 Keys） |
-| 5 | `OESEQ` | Sequence Number | **Num** | | Identifier | **Req** | 受试者内唯一正数（原文：May be any valid number） |
-| 6 | `OEGRPID` | Group ID | Char | | Identifier | Perm | 域内编组 |
-| 7 | `OELNKID` | Link ID | Char | | Identifier | Perm | 跨域单条记录链接标识。第 304 页原例在 MANY 端使用 `OELNKID`。新建一对多关系时，按第 1.5 节勘误评估 `OELNKGRP`。 |
-| 8 | `OELNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一关联键（注意 Label 无 `ID` 后缀） |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `OE` | Identifier | **Req** | 固定填 `OE` [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 4 | `FOCID` | Focus of Study-Specific Interest | Char | `(OEFOCUS)` | Identifier | Perm | 不可扩展：`OD` / `OS` / `OU`；眼科研究强烈建议填并同步至关联 `AE`/`PR`（已入官方 Keys） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 5 | `OESEQ` | Sequence Number | **Num** | | Identifier | **Req** | 受试者内唯一正数（原文：May be any valid number） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 6 | `OEGRPID` | Group ID | Char | | Identifier | Perm | 域内编组 [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 7 | `OELNKID` | Link ID | Char | | Identifier | Perm | 跨域单条记录链接标识。第 304 页原例在 MANY 端使用 `OELNKID`。新建一对多关系时，按第 1.5 节勘误评估 `OELNKGRP`。 [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 8 | `OELNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一关联键（注意 Label 无 `ID` 后缀） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
 
 ### 3.2 主题与分组类（Topic / Synonym / Variable / Grouping Qualifier，5 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 9 | `OETESTCD` | Short Name of Ophthalmic Test or Exam | Char | `(OETESTCD)` | Topic | **Req** | ≤8 字符，仅字母/数字/下划线，不以数字开头（如 `NUMLCOR`、`INTP`、`CUPDISC`、`THICK`） |
-| 10 | `OETEST` | Name of Ophthalmic Test or Exam | Char | `(OETEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `OETESTCD` 一一对应 |
-| 11 | `OETSTDTL` | Ophthalmic Test or Exam Detail | Char | `*` | Variable Qualifier | Perm | 对 `OETESTCD`/`OETEST` 的进一步细节描述（已入官方 Keys） |
-| 12 | `OECAT` | Category for Ophthalmic Test or Exam | Char | `*` | Grouping Qualifier | Perm | 检查大类（如 `VISUAL ACUITY`、`CONTRAST SENSITIVITY`、`OCULAR COMFORT`） |
-| 13 | `OESCAT` | Subcategory for Ophthalmic Test or Exam | Char | `*` | Grouping Qualifier | Perm | 细分小类（如 `HIGH CONTRAST`、`LOW CONTRAST`） |
+| 9 | `OETESTCD` | Short Name of Ophthalmic Test or Exam | Char | `(OETESTCD)` | Topic | **Req** | ≤8 字符，仅字母/数字/下划线，不以数字开头（如 `NUMLCOR`、`INTP`、`CUPDISC`、`THICK`） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 10 | `OETEST` | Name of Ophthalmic Test or Exam | Char | `(OETEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `OETESTCD` 一一对应 [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 11 | `OETSTDTL` | Ophthalmic Test or Exam Detail | Char | `*` | Variable Qualifier | Perm | 对 `OETESTCD`/`OETEST` 的进一步细节描述（已入官方 Keys） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 12 | `OECAT` | Category for Ophthalmic Test or Exam | Char | `*` | Grouping Qualifier | Perm | 检查大类（如 `VISUAL ACUITY`、`CONTRAST SENSITIVITY`、`OCULAR COMFORT`） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 13 | `OESCAT` | Subcategory for Ophthalmic Test or Exam | Char | `*` | Grouping Qualifier | Perm | 细分小类（如 `HIGH CONTRAST`、`LOW CONTRAST`） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
 
 ### 3.3 结果与正常范围类（Result / Variable Qualifier，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 14 | `OEORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（如 `120`、`NORMAL`、`RED SPOT VISIBLE`） |
-| 15 | `OEORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 原始单位（如 `mm`、`um`、`mmHg`、`RATIO`）；★ `Exp` |
-| 16 | `OEORNRLO` | Normal Range Lower Limit-Original Units | Char | | Variable Qualifier | Perm | 原始单位下正常范围下限（Char） |
-| 17 | `OEORNRHI` | Normal Range Upper Limit-Original Units | Char | | Variable Qualifier | Perm | 原始单位下正常范围上限（Char） |
-| 18 | `OESTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；所有有效结果必填 |
-| 19 | `OESTRESN` | Numeric Result/Finding in Standard Units | **Num** | | Result Qualifier | **Exp** | 标准化数值结果；★ `Exp`（定性结果留空，但列须存在） |
-| 20 | `OESTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 标准化单位；★ `Exp` |
-| 21 | `OESTNRLO` | Normal Range Lower Limit-Standard Units | **Num** | | Variable Qualifier | Perm | 标准单位下正常范围下限（Num） |
-| 22 | `OESTNRHI` | Normal Range Upper Limit-Standard Units | **Num** | | Variable Qualifier | Perm | 标准单位下正常范围上限（Num） |
-| 23 | `OESTNRC` | Normal Range for Character Results | Char | | Variable Qualifier | Perm | 字符/等级结果的正常范围（如 `Negative to Trace`） |
-| 24 | `OENRIND` | Normal/Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | 超范围指示（如 `Y`/`N`、`HIGH`/`LOW`、`NORMAL`/`ABNORMAL`） |
-| 25 | `OERESCAT` | Result Category | Char | | Variable Qualifier | Perm | 结果分类（如 `POSITIVE`/`NEGATIVE`）；有正常范围时**不替代** `OENRIND` |
+| 14 | `OEORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（如 `120`、`NORMAL`、`RED SPOT VISIBLE`） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 15 | `OEORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 原始单位（如 `mm`、`um`、`mmHg`、`RATIO`）；★ `Exp` [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 16 | `OEORNRLO` | Normal Range Lower Limit-Original Units | Char | | Variable Qualifier | Perm | 原始单位下正常范围下限（Char） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 17 | `OEORNRHI` | Normal Range Upper Limit-Original Units | Char | | Variable Qualifier | Perm | 原始单位下正常范围上限（Char） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 18 | `OESTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；所有有效结果必填 [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 19 | `OESTRESN` | Numeric Result/Finding in Standard Units | **Num** | | Result Qualifier | **Exp** | 标准化数值结果；★ `Exp`（定性结果留空，但列须存在） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 20 | `OESTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 标准化单位；★ `Exp` [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 21 | `OESTNRLO` | Normal Range Lower Limit-Standard Units | **Num** | | Variable Qualifier | Perm | 标准单位下正常范围下限（Num） [IG 第 299 页](../../SDTMIG_v3.4.pdf#page=299) |
+| 22 | `OESTNRHI` | Normal Range Upper Limit-Standard Units | **Num** | | Variable Qualifier | Perm | 标准单位下正常范围上限（Num） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 23 | `OESTNRC` | Normal Range for Character Results | Char | | Variable Qualifier | Perm | 字符/等级结果的正常范围（如 `Negative to Trace`） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 24 | `OENRIND` | Normal/Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | 超范围指示（如 `Y`/`N`、`HIGH`/`LOW`、`NORMAL`/`ABNORMAL`） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 25 | `OERESCAT` | Result Category | Char | | Variable Qualifier | Perm | 结果分类（如 `POSITIVE`/`NEGATIVE`）；有正常范围时**不替代** `OENRIND` [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
 
 ### 3.4 记录限定、部位、方法与评估者类（Record / Variable Qualifier，15 个 + 追加 `OECLSIG`）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 26 | `OESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
-| 27 | `OEREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因，与 `OESTAT="NOT DONE"` 配套 |
-| 28 | `OEXFN` | External File Path | Char | | Record Qualifier | Perm | 外部文件路径（如视网膜 OCT 图像文件），**不是**检查流水号 |
-| 29 | `OELOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | **Exp** | 解剖部位（如 `EYE`、`RETINA`、`CORNEA`、`LENS`、`CONJUNCTIVA`、`IRIS`、`MACULA`、`OPTIC DISC`）；★ `Exp` + Keys |
-| 30 | `OELAT` | Laterality | Char | `(LAT)` | Variable Qualifier | **Exp** | 侧别（`RIGHT`、`LEFT`、`BILATERAL`）；★ `Exp` + Keys |
-| 31 | `OEDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方位（`ANTERIOR`、`LOWER`、`PROXIMAL`、`MULTIPLE`）；已入官方 Keys；多方位见 Ex1 `SUPPOE` |
-| 32 | `OEPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | 整体/部分分布（`ENTIRE`、`SINGLE`、`SEGMENT`、`MANY`） |
-| 33 | `OEMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | **Exp** | 检查方法（如 `ETDRS EYE CHART`、`SLIT LAMP`、`OPHTHALMOSCOPY`、`OPTICAL COHERENCE TOMOGRAPHY`）；★ `Exp` + Keys |
-| 34 | `OELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空 |
-| 35 | `OEBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM |
-| 36 | `OEDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志（如均值），填 `Y` 或空 |
-| 37 | `OEEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读评价者角色（`INDEPENDENT ASSESSOR`、`INVESTIGATOR`、`STUDY SUBJECT`） |
-| 38 | `OEEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同角色多评估者（`RADIOLOGIST1`、`RADIOLOGIST2`） |
-| 39 | `OEACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 多评估者时标记被独立评估者接受的记录（`Y` 或空） |
+| 26 | `OESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 27 | `OEREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因，与 `OESTAT="NOT DONE"` 配套 [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 28 | `OEXFN` | External File Path | Char | | Record Qualifier | Perm | 外部文件路径（如视网膜 OCT 图像文件），**不是**检查流水号 [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 29 | `OELOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | **Exp** | 解剖部位（如 `EYE`、`RETINA`、`CORNEA`、`LENS`、`CONJUNCTIVA`、`IRIS`、`MACULA`、`OPTIC DISC`）；★ `Exp` + Keys [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 30 | `OELAT` | Laterality | Char | `(LAT)` | Variable Qualifier | **Exp** | 侧别（`RIGHT`、`LEFT`、`BILATERAL`）；★ `Exp` + Keys [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 31 | `OEDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方位（`ANTERIOR`、`LOWER`、`PROXIMAL`、`MULTIPLE`）；已入官方 Keys；多方位见 Ex1 `SUPPOE` [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 32 | `OEPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | 整体/部分分布（`ENTIRE`、`SINGLE`、`SEGMENT`、`MANY`） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 33 | `OEMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | **Exp** | 检查方法（如 `ETDRS EYE CHART`、`SLIT LAMP`、`OPHTHALMOSCOPY`、`OPTICAL COHERENCE TOMOGRAPHY`）；★ `Exp` + Keys [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 34 | `OELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空 [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 35 | `OEBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 36 | `OEDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志（如均值），填 `Y` 或空 [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 37 | `OEEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读评价者角色（`INDEPENDENT ASSESSOR`、`INVESTIGATOR`、`STUDY SUBJECT`） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 38 | `OEEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同角色多评估者（`RADIOLOGIST1`、`RADIOLOGIST2`） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 39 | `OEACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 多评估者时标记被独立评估者接受的记录（`Y` 或空） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
 | *39.1* | *`OECLSIG`* | *Clinically Significant, Collected* | *Char* | *`(NY)`* | *Record Qualifier* | *Perm* | *Additional（v3.4 Section 4.5.5 晋升 + Ex1–Ex3 主表直接收录）：直接放在 `oe.xpt` 主表，勿误放 `SUPPOE`* |
-| 40 | `OEREPNUM` | Repetition Number | **Num** | | Record Qualifier | Perm | 同一时间窗内重复测量序号（如连续测 3 次眼压）；已入官方 Keys |
+| 40 | `OEREPNUM` | Repetition Number | **Num** | | Record Qualifier | Perm | 同一时间窗内重复测量序号（如连续测 3 次眼压）；已入官方 Keys [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
 
 ### 3.5 时间类（Timing，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 41 | `VISITNUM` | Visit Number | **Num** | | Timing | **Exp** | 访视编号（排序用） |
-| 42 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
-| 43 | `VISITDY` | Planned Study Day of Visit | **Num** | | Timing | Perm | 计划访视日（相对 `DM.RFSTDTC`） |
-| 44 | `TAETORD` | Planned Order of Element within Arm | **Num** | | Timing | Perm | 评估所属元素在臂内的计划顺序 |
-| 45 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 |
-| 46 | `OEDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/采集日期时间（Ex3 中独立读片行填 OCT 图像采集日，读片日期放 `SUPPOE.OEEVLDTC`）；已入官方 Keys |
-| 47 | `OEDY` | Study Day of Visit/Collection/Exam | **Num** | | Timing | **Exp** | 相对 `DM.RFSTDTC` 整数研究日，无 0；★ `Exp`（不同于 `CV`/`MK`/`NV`/`RE`/`RP`） |
-| 48 | `OETPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（如 `UPON INSTILLATION`、`1 MINUTE POST-INSTILLATION`） |
-| 49 | `OETPTNUM` | Planned Time Point Number | **Num** | | Timing | Perm | 计划时点编号（排序用）；已入官方 Keys |
-| 50 | `OEELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时长（ISO 8601 duration，非钟表时刻） |
-| 51 | `OETPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述；已入官方 Keys |
-| 52 | `OERFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际日期时间 |
+| 41 | `VISITNUM` | Visit Number | **Num** | | Timing | **Exp** | 访视编号（排序用） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 42 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 43 | `VISITDY` | Planned Study Day of Visit | **Num** | | Timing | Perm | 计划访视日（相对 `DM.RFSTDTC`） [IG 第 300 页](../../SDTMIG_v3.4.pdf#page=300) |
+| 44 | `TAETORD` | Planned Order of Element within Arm | **Num** | | Timing | Perm | 评估所属元素在臂内的计划顺序 [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
+| 45 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
+| 46 | `OEDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/采集日期时间（Ex3 中独立读片行填 OCT 图像采集日，读片日期放 `SUPPOE.OEEVLDTC`）；已入官方 Keys [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
+| 47 | `OEDY` | Study Day of Visit/Collection/Exam | **Num** | | Timing | **Exp** | 相对 `DM.RFSTDTC` 整数研究日，无 0；★ `Exp`（不同于 `CV`/`MK`/`NV`/`RE`/`RP`） [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
+| 48 | `OETPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（如 `UPON INSTILLATION`、`1 MINUTE POST-INSTILLATION`） [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
+| 49 | `OETPTNUM` | Planned Time Point Number | **Num** | | Timing | Perm | 计划时点编号（排序用）；已入官方 Keys [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
+| 50 | `OEELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时长（ISO 8601 duration，非钟表时刻） [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
+| 51 | `OETPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述；已入官方 Keys [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
+| 52 | `OERFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际日期时间 [IG 第 301 页](../../SDTMIG_v3.4.pdf#page=301) |
 
 > [!note] 明确通常不使用的 Findings 通用限定变量（Assumption 3, p.301）
 > `--MODIFY`, `--NSPCES`, `--POS`, `--BODSYS`, `--ORREF`, `--STREFC`, `--STREFN`, `--CHRON`, `--DISTR`, `--ANTREG`, `--LEAD`, `--FAST`, `--TOX`, `--TOXGR`, `--LLOQ`, `--ULOQ`（注意 `OE` 用正常范围变量，**不使用** `--ORREF`/`--STREFC`/`--STREFN`）。
@@ -333,7 +336,7 @@ updated: 2026-12-20
 
 ### Example 4：滴眼液舒适度 VAS + 眼部 `AE` 带 `FOCID`（p.304–305）
 
-> **IG 原文勘误提示**：① Ex4 `oe.xpt` 原文把 `OECAT` 拼错为 `"OCCULAR COMFORT"`（多一个 `C`），规范表 p.299 正确拼写为 **`"OCULAR COMFORT"`**；② 原文 Row 3–4 的 `OESEQ` 从 1 重新起编且日期为 `2011-05-01`（与 `OD` 冲突），实际项目必须保证**受试者内 `OESEQ` 全局唯一**（本表按原貌标注供对照）。
+> **IG 原文疑点核对提示**：① Ex4 `oe.xpt` 原文把 `OECAT` 拼错为 `"OCCULAR COMFORT"`（多一个 `C`），规范表 p.299 正确拼写为 **`"OCULAR COMFORT"`**；② 原文 Row 3–4 的 `OESEQ` 从 1 重新起编且日期为 `2011-05-01`（与 `OD` 冲突），实际项目必须保证**受试者内 `OESEQ` 全局唯一**（本表按原貌标注供对照）。
 
 **`oe.xpt`**（`STUDYID="XYZ"`, `DOMAIN="OE"`, `USUBJID="XYZ-100-0001"`, `VISITNUM=1`, `VISIT="VISIT 1"`）
 

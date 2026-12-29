@@ -28,6 +28,9 @@ updated: 2026-12-20
 
 # MS 微生物药敏（Microbiology Susceptibility）
 
+> 域规范表 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) 至 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 MS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - MS 是 [[MB_微生物学样本]] 的域对子域（Domain Pair），**只承载药物敏感性试验结果**：回答“**MB 里查到的那个菌，对某种药是敏感（S）/中介（I）/耐药（R），MIC 或抑菌圈直径是多少**”。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.7.2（PDF p.252–256）** 与 **3 个 MB/MS 联动官方案例（PDF p.256–263）**，逐字核对 **61 个标准变量 + 2 个官方案例追加变量**（另讨论旧模板的 10 个差异项及 `MSEVLINT`/`MSEVINTX`）。
@@ -103,67 +106,67 @@ MS（Microbiology Susceptibility）属于 **Findings（发现类）→ Specimen-
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 要点 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `MS` | Identifier | **Req** | Assigned | 固定填 `"MS"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 DM。 |
-| 4 | `NHOID` | Non-host Organism ID | Char | — | Identifier | Perm | Assigned / Vendor | 申办方定义的非宿主生物标识；仅在生物是 TEST 对象时填（如 `A/California/7/2009 (H1N1)`、`ENTEROCOCCUS FAECALIS`）；不可作结果限定词；可关联 `OI.NHOID`。 |
-| 5 | `MSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号（可含小数）。 |
-| 6 | `MSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 域内编组（如 Ex1/Ex2 将定量 `MIC`/`DIAZOINH` 与定性 `MICROSUS` 解释绑成一组）。v3.2 为 `Exp`，v3.3 降为 `Perm`。 |
-| 7 | `MSREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 培养物/分离株 ID；关联 `MB.MBREFID`/`BE.BEREFID`/`RELSPEC.REFID`。 |
-| 8 | `MSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方参考编号（CRF 行号或数据库 ID）。 |
-| 9 | `MSLNKID` | Link ID | Char | — | Identifier | Perm | Assigned | 跨域关联 ID（如 Ex3 连接 `BE.BELNKID`，或连接 `GF` 耐药突变记录）。 |
-| 10 | `MSTESTCD` | Short Name of Assessment | Char | `(MSTESTCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，字母/数字/下划线，不以数字开头。例：`MIC`、`MICROSUS`、`DIAZOINH`。 |
-| 11 | `MSTEST` | Name of Assessment | Char | `(MSTEST)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符。例：`Minimum Inhibitory Concentration`、`Microbial Susceptibility`。 |
-| 12 | `MSAGENT` | Agent Name | Char | — | **Record Qualifier** | **Exp** | Vendor / Protocol | 被测试药物名（表型或基因型）。例：`Penicillin`、研究药物名。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Variable Qualifier` 更正为 **`Record Qualifier`**。） |
-| 13 | `MSCONC` | Agent Concentration | **Num** | — | Variable Qualifier | Perm | Vendor / Protocol | `MSAGENT` 的预设数值浓度（**仅定性表型药敏填**；定量及基因型 NAAT 留空）。 |
-| 14 | `MSCONCU` | Agent Concentration Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / Protocol | `MSCONC` 的单位（如 `mg/L`）。 |
-| 15 | `MSTSTDTL` | Measurement, Test or Examination Detail | Char | — | Variable Qualifier | Perm | Assigned / Vendor | 对 `MSTESTCD`/`MSTEST` 的进一步说明。 |
-| 16 | `MSCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned | `MSTEST` 记录大类。 |
-| 17 | `MSSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MSCAT` 的再细分。 |
-| 18 | `MSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始药敏结果（S/I/R 或 MIC/抑菌圈直径）。 |
-| 19 | `MSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MSORRES` 的单位（如 `mg/L`、`mm`）。 |
-| 20 | `MSSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式字符结果（如 `NONE`/`NEG` → `NEGATIVE`）。数值同时存 `MSSTRESN`。 |
-| 21 | `MSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型标准结果（从 `MSSTRESC` 复制）。定性 S/I/R 或 `<=0.25` 留空。 |
-| 22 | `MSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MSSTRESC`/`MSSTRESN` 标准单位（如 `mol/L`）。 |
-| 23 | `MSNRIND` | Normal/Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | Derived / Vendor | 超参考范围指示（`Y`/`N`/`HIGH`/`LOW`/`NORMAL`/`ABNORMAL`）。⚠️ IG 3.4 原表绑定 **`(NRIND)`**。 |
-| 24 | `MSRESCAT` | Result Category | Char | `(MSRESCAT)` | Variable Qualifier | Perm | Assigned / Vendor | v3.2 曾用于将数值 MIC 分类为 S/I/R；**v3.3 起明确不再用于此目的**，Core 由 `Exp` 改为 `Perm`。 |
-| 25 | `MSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | `"NOT DONE"` 或空。 |
-| 26 | `MSREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MSSTAT="NOT DONE"` 配套。 |
-| 27 | `MSXFN` | External File Path | Char | — | Record Qualifier | Perm | Vendor / Assigned | 外部文件（如原始药敏报告）文件名/路径。 |
-| 28 | `MSNAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 出结果的实验室/供应商名称或编号。 |
-| 29 | `MSLOINC` | LOINC Code | Char | — | **Record Qualifier** | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Synonym Qualifier` 更正为 **`Record Qualifier`**。） |
-| 30 | `MSSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型（如 `SPUTUM`、`LAVAGE FLUID`）。 |
-| 31 | `MSSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本状态（如 `CLOUDY`）。 |
-| 32 | `MSLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 相关解剖部位（如 `STOMACH`）。 |
-| 33 | `MSLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF / Vendor | 侧别（`RIGHT`/`LEFT`/`BILATERAL`）。 |
-| 34 | `MSDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF / Vendor | 方向（`ANTERIOR`/`LOWER`/`PROXIMAL`）。 |
-| 35 | `MSMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 试验方法（如 `EPSILOMETER`、`MACRO BROTH DILUTION`、`DISK DIFFUSION`、`ANTIBIOTIC AGAR SCREEN`、`NUCLEIC ACID AMPLIFICATION TEST`）。 |
-| 36 | `MSANMETH` | Analysis Method | Char | — | Record Qualifier | Perm | Vendor / Assigned | 二次分析/汇总处理方法（不同于 `MSMETHOD`）。 |
-| 37 | `MSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | `DM.RFXSTDTC` 之前最后一次非缺失观测（`"Y"` 或空）。 |
-| 38 | `MSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志（`"Y"` 或空）；统计基线以 ADaM 为准。 |
-| 39 | `MSFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF / Vendor | `"Y"`/`"N"`/`"U"` 或空。 |
-| 40 | `MSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空）。 |
-| 41 | `MSEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 主观评估者角色（如 `ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`MICROSCOPIST`）。 |
-| 42 | `MSEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | CRF / Vendor | 区分同角色的多个评估者（如 `RADIOLOGIST1`、`RADIOLOGIST2`）。 |
-| 43 | `MSACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | Derived / Assigned | 多评估者时标记被接受记录（`"Y"` 或空）。 |
-| 44 | `MSLLOQ` | Lower Limit of Quantitation | **Num** | — | Variable Qualifier | Perm | Vendor | 定量下限（单位同 `MSSTRESU`）。 |
-| 45 | `MSULOQ` | Upper Limit of Quantitation | **Num** | — | Variable Qualifier | Perm | Vendor | 定量上限（单位同 `MSSTRESU`）。 |
-| 46 | `MSREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | Vendor / Derived | 同一时间窗内重复测定序号。 |
-| 47 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 访视编号（数值型，排序用）。 |
-| 48 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案访视名。 |
-| 49 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | TV / Derived | 计划访视研究日。 |
-| 50 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 样本采集所在元素在臂内的计划顺序。 |
-| 51 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 样本采集所属试验阶段。 |
-| 52 | `MSDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Vendor | 样本采集日期时间（⚠️ **MS 中为 Perm**，仍建议填）。 |
-| 53 | `MSDY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的实际研究日（无 0）。 |
-| 54 | `MSDUR` | Duration | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | CRF 收集的持续时间（非派生）。 |
-| 55 | `MSTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 计划时间点名称。 |
-| 56 | `MSTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | `MSTPT` 的数值排序版。 |
-| 57 | `MSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `MSTPTREF` 的计划经过时间。 |
-| 58 | `MSTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | 固定参考时间点名（如 `PREVIOUS DOSE`）。 |
-| 59 | `MSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `MSTPTREF` 对应的实际日期时间。 |
-| 60 | `MSEVLINT` | Evaluation Interval | Char | `ISO 8601 duration or interval` | **Timing** | Perm | CRF / Protocol | 评估区间（ISO 8601 duration/interval，如 `-P2M` 表示过去 2 个月）。 |
-| 61 | `MSEVINTX` | Evaluation Interval Text | Char | — | **Timing** | Perm | CRF | 无法用 ISO 8601 表达的评估区间文字（如 `LIFETIME`、`LAST NIGHT`、`RECENTLY`）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `MS` | Identifier | **Req** | Assigned | 固定填 `"MS"`。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 DM。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 4 | `NHOID` | Non-host Organism ID | Char | — | Identifier | Perm | Assigned / Vendor | 申办方定义的非宿主生物标识；仅在生物是 TEST 对象时填（如 `A/California/7/2009 (H1N1)`、`ENTEROCOCCUS FAECALIS`）；不可作结果限定词；可关联 `OI.NHOID`。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 5 | `MSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号（可含小数）。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 6 | `MSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 域内编组（如 Ex1/Ex2 将定量 `MIC`/`DIAZOINH` 与定性 `MICROSUS` 解释绑成一组）。v3.2 为 `Exp`，v3.3 降为 `Perm`。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 7 | `MSREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 培养物/分离株 ID；关联 `MB.MBREFID`/`BE.BEREFID`/`RELSPEC.REFID`。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 8 | `MSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方参考编号（CRF 行号或数据库 ID）。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 9 | `MSLNKID` | Link ID | Char | — | Identifier | Perm | Assigned | 跨域关联 ID（如 Ex3 连接 `BE.BELNKID`，或连接 `GF` 耐药突变记录）。 [IG 第 252 页](../../SDTMIG_v3.4.pdf#page=252) |
+| 10 | `MSTESTCD` | Short Name of Assessment | Char | `(MSTESTCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，字母/数字/下划线，不以数字开头。例：`MIC`、`MICROSUS`、`DIAZOINH`。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 11 | `MSTEST` | Name of Assessment | Char | `(MSTEST)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符。例：`Minimum Inhibitory Concentration`、`Microbial Susceptibility`。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 12 | `MSAGENT` | Agent Name | Char | — | **Record Qualifier** | **Exp** | Vendor / Protocol | 被测试药物名（表型或基因型）。例：`Penicillin`、研究药物名。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Variable Qualifier` 更正为 **`Record Qualifier`**。） [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 13 | `MSCONC` | Agent Concentration | **Num** | — | Variable Qualifier | Perm | Vendor / Protocol | `MSAGENT` 的预设数值浓度（**仅定性表型药敏填**；定量及基因型 NAAT 留空）。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 14 | `MSCONCU` | Agent Concentration Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / Protocol | `MSCONC` 的单位（如 `mg/L`）。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 15 | `MSTSTDTL` | Measurement, Test or Examination Detail | Char | — | Variable Qualifier | Perm | Assigned / Vendor | 对 `MSTESTCD`/`MSTEST` 的进一步说明。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 16 | `MSCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned | `MSTEST` 记录大类。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 17 | `MSSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MSCAT` 的再细分。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 18 | `MSORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始药敏结果（S/I/R 或 MIC/抑菌圈直径）。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 19 | `MSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MSORRES` 的单位（如 `mg/L`、`mm`）。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 20 | `MSSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式字符结果（如 `NONE`/`NEG` → `NEGATIVE`）。数值同时存 `MSSTRESN`。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 21 | `MSSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型标准结果（从 `MSSTRESC` 复制）。定性 S/I/R 或 `<=0.25` 留空。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 22 | `MSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MSSTRESC`/`MSSTRESN` 标准单位（如 `mol/L`）。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 23 | `MSNRIND` | Normal/Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | Derived / Vendor | 超参考范围指示（`Y`/`N`/`HIGH`/`LOW`/`NORMAL`/`ABNORMAL`）。⚠️ IG 3.4 原表绑定 **`(NRIND)`**。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 24 | `MSRESCAT` | Result Category | Char | `(MSRESCAT)` | Variable Qualifier | Perm | Assigned / Vendor | v3.2 曾用于将数值 MIC 分类为 S/I/R；**v3.3 起明确不再用于此目的**，Core 由 `Exp` 改为 `Perm`。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 25 | `MSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | `"NOT DONE"` 或空。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 26 | `MSREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MSSTAT="NOT DONE"` 配套。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 27 | `MSXFN` | External File Path | Char | — | Record Qualifier | Perm | Vendor / Assigned | 外部文件（如原始药敏报告）文件名/路径。 [IG 第 253 页](../../SDTMIG_v3.4.pdf#page=253) |
+| 28 | `MSNAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 出结果的实验室/供应商名称或编号。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 29 | `MSLOINC` | LOINC Code | Char | — | **Record Qualifier** | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Synonym Qualifier` 更正为 **`Record Qualifier`**。） [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 30 | `MSSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型（如 `SPUTUM`、`LAVAGE FLUID`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 31 | `MSSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本状态（如 `CLOUDY`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 32 | `MSLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 相关解剖部位（如 `STOMACH`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 33 | `MSLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF / Vendor | 侧别（`RIGHT`/`LEFT`/`BILATERAL`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 34 | `MSDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF / Vendor | 方向（`ANTERIOR`/`LOWER`/`PROXIMAL`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 35 | `MSMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 试验方法（如 `EPSILOMETER`、`MACRO BROTH DILUTION`、`DISK DIFFUSION`、`ANTIBIOTIC AGAR SCREEN`、`NUCLEIC ACID AMPLIFICATION TEST`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 36 | `MSANMETH` | Analysis Method | Char | — | Record Qualifier | Perm | Vendor / Assigned | 二次分析/汇总处理方法（不同于 `MSMETHOD`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 37 | `MSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | `DM.RFXSTDTC` 之前最后一次非缺失观测（`"Y"` 或空）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 38 | `MSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志（`"Y"` 或空）；统计基线以 ADaM 为准。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 39 | `MSFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF / Vendor | `"Y"`/`"N"`/`"U"` 或空。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 40 | `MSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 41 | `MSEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 主观评估者角色（如 `ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`MICROSCOPIST`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 42 | `MSEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | CRF / Vendor | 区分同角色的多个评估者（如 `RADIOLOGIST1`、`RADIOLOGIST2`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 43 | `MSACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | Derived / Assigned | 多评估者时标记被接受记录（`"Y"` 或空）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 44 | `MSLLOQ` | Lower Limit of Quantitation | **Num** | — | Variable Qualifier | Perm | Vendor | 定量下限（单位同 `MSSTRESU`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 45 | `MSULOQ` | Upper Limit of Quantitation | **Num** | — | Variable Qualifier | Perm | Vendor | 定量上限（单位同 `MSSTRESU`）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 46 | `MSREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | Vendor / Derived | 同一时间窗内重复测定序号。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 47 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 访视编号（数值型，排序用）。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 48 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案访视名。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 49 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | TV / Derived | 计划访视研究日。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 50 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 样本采集所在元素在臂内的计划顺序。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 51 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 样本采集所属试验阶段。 [IG 第 254 页](../../SDTMIG_v3.4.pdf#page=254) |
+| 52 | `MSDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Vendor | 样本采集日期时间（⚠️ **MS 中为 Perm**，仍建议填）。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 53 | `MSDY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的实际研究日（无 0）。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 54 | `MSDUR` | Duration | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | CRF 收集的持续时间（非派生）。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 55 | `MSTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 计划时间点名称。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 56 | `MSTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | `MSTPT` 的数值排序版。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 57 | `MSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `MSTPTREF` 的计划经过时间。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 58 | `MSTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | 固定参考时间点名（如 `PREVIOUS DOSE`）。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 59 | `MSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `MSTPTREF` 对应的实际日期时间。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 60 | `MSEVLINT` | Evaluation Interval | Char | `ISO 8601 duration or interval` | **Timing** | Perm | CRF / Protocol | 评估区间（ISO 8601 duration/interval，如 `-P2M` 表示过去 2 个月）。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
+| 61 | `MSEVINTX` | Evaluation Interval Text | Char | — | **Timing** | Perm | CRF | 无法用 ISO 8601 表达的评估区间文字（如 `LIFETIME`、`LAST NIGHT`、`RECENTLY`）。 [IG 第 255 页](../../SDTMIG_v3.4.pdf#page=255) |
 
 ### 3.3 官方案例 Ex1 & Ex3 实际使用、但未列入 61 变量规范表的追加变量
 

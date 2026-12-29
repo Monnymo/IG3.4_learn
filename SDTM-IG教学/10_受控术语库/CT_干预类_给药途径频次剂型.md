@@ -30,6 +30,9 @@ updated: 2026-12-20
 
 # CT_干预类 给药途径、频次、剂型与剂量单位受控术语库
 
+> 取值原则 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [SDTM CT 2026-03-27 第 1 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md)
+> 未单列版本的补充查表链接以 2026-03-27 为参照。项目示例、译名与换算须按实际来源核对。
+
 > [!summary] 使用说明
 > - 本文档是 [[EX_暴露]]、[[EC_按收集方式记录的暴露]]、[[CM_合并用药]] 与 [[AG_操作剂]] 等干预类域的配套受控术语库，集中收录临床试验高频使用的 6 类术语参考表：
 >   1. **`ROUTE`**（`C66729`，给药途径，29 项高频术语）
@@ -50,11 +53,11 @@ updated: 2026-12-20
 
 | Codelist 名称 | 中文名称 | NCI C-Code | Extensible | 典型绑定变量 | 高频避坑 |
 |---|---|---|:---:|---|---|
-| **`ROUTE`** | 给药途径 | `C66729` | **Yes** | `--ROUTE` | 吸入用 `RESPIRATORY (INHALATION)`、耳用用 `AURICULAR (OTIC)`；勿写 `IV`/`SC`/`IM` |
-| **`FREQ`** | 给药频次 | `C71113` | **Yes** | `--DOSFRQ` | **最大坑**：每周一次是 **`EVERY WEEK`**（`QS`/`QW` 仅作同义词/临床缩写，勿直接填入）！每 2/3/4 周是 **`EVERY 2/3/4 WEEKS`**（不是 `Q2W/Q3W/Q4W`）！ |
-| **`FRM`** | 药物剂型 | `C66726` | **Yes** | `--DOSFRM` | 缓释/包衣用逗号+空格（如 `TABLET, EXTENDED RELEASE`） |
-| **`UNIT`** | 计量单位（剂量高频子集） | `C71620` | **Yes** | `--DOSU`、`--PSTRGU` | **严格区分大小写**（`mg` ≠ `MG`、`mL` ≠ `ml`、`ug` 非 `mcg`） |
-| **`BRDGMOOD`** | 活动状态（Mood） | `C125923` | **Yes** | `ECMOOD` | 仅填 `SCHEDULED` / `PERFORMED`；启用后全表每行必填 |
+| **`ROUTE`** | 给药途径 | `C66729` | **Yes** | `--ROUTE` | 吸入用 `RESPIRATORY (INHALATION)`、耳用用 `AURICULAR (OTIC)`；勿写 `IV`/`SC`/`IM` [SDTM CT 2026-03-27 第 1432 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1432) |
+| **`FREQ`** | 给药频次 | `C71113` | **Yes** | `--DOSFRQ` | **最大坑**：每周一次是 **`EVERY WEEK`**（`QS`/`QW` 仅作同义词/临床缩写，勿直接填入）！每 2/3/4 周是 **`EVERY 2/3/4 WEEKS`**（不是 `Q2W/Q3W/Q4W`）！ [SDTM CT 2026-03-27 第 677 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=677) |
+| **`FRM`** | 药物剂型 | `C66726` | **Yes** | `--DOSFRM` | 缓释/包衣用逗号+空格（如 `TABLET, EXTENDED RELEASE`） [SDTM CT 2026-03-27 第 678 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=678) |
+| **`UNIT`** | 计量单位（剂量高频子集） | `C71620` | **Yes** | `--DOSU`、`--PSTRGU` | **严格区分大小写**（`mg` ≠ `MG`、`mL` ≠ `ml`、`ug` 非 `mcg`） [SDTM CT 2026-03-27 第 1647 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1647) |
+| **`BRDGMOOD`** | 活动状态（Mood） | `C125923` | **Yes** | `ECMOOD` | 仅填 `SCHEDULED` / `PERFORMED`；启用后全表每行必填 [SDTM CT 2026-03-27 第 203 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=203) |
 | **`EXADJ` / `ECADJ`** | 剂量调整原因 | *无官方绑定* | — | `EXADJ`（`*`）、`ECADJ` | 勿与未给药原因 **`ECREASOC`** 混淆！ |
 
 ---
@@ -93,7 +96,7 @@ updated: 2026-12-20
 | `INTRAVITREAL` | Intravitreal | 玻璃体内 | 眼科抗 VEGF 常见 |
 | `ENTERAL` | Enteral | 肠内（鼻饲/胃管） | 核对锁定 CT 版本具体拼写 |
 | `PARENTERAL` | Parenteral | 胃肠外（未特指） | 仅无法细分 IV/IM/SC 时使用 |
-| `OTHER` | Other | 其他 | 2026-09-25 的 ROUTE 未预置，若按扩展值使用须在 Define-XML 中标注。 |
+| `OTHER` | Other | 其他 | 2026-09-25 的 ROUTE 未预置，若按扩展值使用须在 Define-XML 中标注。 [SDTM CT 2026-09-25 第 1454 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1454) |
 | `UNKNOWN` | Unknown | 未知 | |
 
 ---

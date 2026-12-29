@@ -28,6 +28,9 @@ updated: 2026-12-20
 
 # ML 餐食（Meal Data）
 
+> 域规范表 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) 至 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 ML Spec 的单点参考手册（无需再翻 IG 3.4）
 > - ML 是干预类（Interventions）中的餐食**“兜底域”**，记录受试者**吃了什么食物/营养品、吃了多少、什么时候吃的**——既用于临床事件的诱因回溯（如低血糖前一餐、疑似 DILI 前一周食物排查），也用于**食物效应/PK 餐食设计**（与 `EX`/`PC` 时间对齐）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.4（PDF 第 121–124 页）** 及联动章节（`DM` / `EX.EXFAST` / `TM` / `SM` / `FA` / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要与 `SUPPML`/`FA` 营养补充建模**、**3 条官方 Assumptions**、**2 个官方案例**、**Spec 要点与 P21/cSDRG 对照**。
@@ -124,43 +127,43 @@ ML（Meal Data）定义：*An interventions domain that contains information des
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `ML` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"ML"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 |
-| 4 | `MLSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
-| 5 | `MLGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 ML 域内相关记录绑成一组（如同一顿餐的多种食物）。 |
-| 6 | `MLSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 预印行号、数据库记录号）。 |
-| 7 | `MLTRT` | Name of Meal | Char | `*` | **Topic** | **Req** | CRF | CRF 预印或收集的食物产品原始名称（仅写食物名，不含份量/单位）。 |
-| 8 | `MLCAT` | Category for Meal | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 餐食大类，用于定义 `MLTRT` 分组。 |
-| 9 | `MLSCAT` | Subcategory for Meal | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `MLCAT` 的进一步细分。 |
-| 10 | `MLPRESP` | ML Pre-specified | Char | `(NY)` | Variable Qualifier | Perm | Assigned / CRF | 特定餐食是否在 CRF 上预指定。仅取 `"Y"` 或空。 |
-| 11 | `MLOCCUR` | ML Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 当主动询问某预指定餐食是否发生时，记录 `"Y"`/`"N"`。 |
-| 12 | `MLSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 预指定餐食问题未作答时填 `"NOT DONE"`，否则留空。 |
-| 13 | `MLREASND` | Reason Meal Not Collected | Char | — | Record Qualifier | Perm | CRF | 未收集餐食发生回答的原因，与 `MLSTAT="NOT DONE"` 配套。 |
-| 14 | `MLDOSE` | Dose | **Num** | — | Record Qualifier | Perm | CRF | 摄入 `MLTRT` 的数量（数值型）。`MLDOSTXT` 有值时不填。 |
-| 15 | `MLDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围形式摄入量（如 `"<1 per day"`、`"200-400"`）。`MLDOSE` 有值时不填。 |
-| 16 | `MLDOSU` | Dose Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `MLDOSE`、`MLDOSTOT`（若借用）或 `MLDOSTXT` 的单位。 |
-| 17 | `MLDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 食物形态/剂型（如 `"BAR, CHEWABLE"`）。 |
-| 18 | `VISITNUM` | Visit Number | **Num** | — | Timing | Perm | CRF / Assigned | 临床访视编号（用于排序）。 |
-| 19 | `VISIT` | Visit Name | Char | — | Timing | Perm | CRF / Assigned | 方案定义的访视名称。 |
-| 20 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Derived / Assigned | 计划访视研究日（整数）。 |
-| 21 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 进餐开始所在试验元素在 Arm 中的计划顺序号。 |
-| 22 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 与进餐开始日期时间相关的试验阶段。 |
-| 23 | `MLDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 餐食信息**收集**日期时间（ISO 8601），**≠ 进餐时间**。 |
-| 24 | `MLSTDTC` | Start Date/Time of Meal | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 进餐开始日期时间（ISO 8601）。 |
-| 25 | `MLENDTC` | End Date/Time of Meal | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 进餐结束日期时间（ISO 8601）。**仅收集开始时间时留空，不得复制**。 |
-| 26 | `MLDY` | Study Day of Visit/Collection/Exam | **Num** | — | Timing | Perm | Derived | `MLDTC` 相对 `DM.RFSTDTC` 的实际研究日（整数，无第 0 天）。 |
-| 27 | `MLSTDY` | Study Day of Start of Meal | **Num** | — | Timing | Perm | Derived | `MLSTDTC` 相对 `DM.RFSTDTC` 的实际研究日（整数，无第 0 天）。 |
-| 28 | `MLENDY` | Study Day of End of Meal | **Num** | — | Timing | Perm | Derived | `MLENDTC` 相对 `DM.RFSTDTC` 的实际研究日（整数，无第 0 天）。 |
-| 29 | `MLDUR` | Duration of Meal | Char | `ISO 8601 duration` | Timing | Perm | CRF | CRF 直接收集的进餐时长；不得由起止日期推算。 |
-| 30 | `MLTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的计划时间点描述（配合 `MLTPTNUM`/`MLTPTREF`）。 |
-| 31 | `MLTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / CRF | `MLTPT` 的数值版本，用于排序。 |
-| 32 | `MLELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned / CRF | 相对参照点（`MLTPTREF`）的计划经过时间（非钟点时间）。 |
-| 33 | `MLTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned / CRF | `MLELTM`/`MLTPTNUM`/`MLTPT` 参照的固定时间点描述。 |
-| 34 | `MLRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `MLTPTREF` 对应的具体日期时间（ISO 8601）。 |
-| 35 | `MIDS` | Disease Milestone Instance Name | Char | — | Timing | Perm | CRF / Assigned | 疾病里程碑实例名（须对应 `TM.MIDSTYPE`，受试者内唯一），仅与 `RELMIDS`、`MIDSDTC` 联用。 |
-| 36 | `RELMIDS` | Temporal Relation to Milestone Instance | Char | — | Timing | Perm | CRF / Assigned | 餐食相对 `MIDS` 的时间关系（如 `"IMMEDIATELY BEFORE"`、`"LAST MEAL PRIOR TO"`、`"AT TIME OF"`、`"AFTER"`）。 |
-| 37 | `MIDSDTC` | Disease Milestone Instance Date/Time | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `MIDS` 对应里程碑实例的开始日期时间（ISO 8601）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `ML` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"ML"`。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 4 | `MLSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 5 | `MLGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 ML 域内相关记录绑成一组（如同一顿餐的多种食物）。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 6 | `MLSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 预印行号、数据库记录号）。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 7 | `MLTRT` | Name of Meal | Char | `*` | **Topic** | **Req** | CRF | CRF 预印或收集的食物产品原始名称（仅写食物名，不含份量/单位）。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 8 | `MLCAT` | Category for Meal | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 餐食大类，用于定义 `MLTRT` 分组。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 9 | `MLSCAT` | Subcategory for Meal | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `MLCAT` 的进一步细分。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 10 | `MLPRESP` | ML Pre-specified | Char | `(NY)` | Variable Qualifier | Perm | Assigned / CRF | 特定餐食是否在 CRF 上预指定。仅取 `"Y"` 或空。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 11 | `MLOCCUR` | ML Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 当主动询问某预指定餐食是否发生时，记录 `"Y"`/`"N"`。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 12 | `MLSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 预指定餐食问题未作答时填 `"NOT DONE"`，否则留空。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 13 | `MLREASND` | Reason Meal Not Collected | Char | — | Record Qualifier | Perm | CRF | 未收集餐食发生回答的原因，与 `MLSTAT="NOT DONE"` 配套。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 14 | `MLDOSE` | Dose | **Num** | — | Record Qualifier | Perm | CRF | 摄入 `MLTRT` 的数量（数值型）。`MLDOSTXT` 有值时不填。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 15 | `MLDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围形式摄入量（如 `"<1 per day"`、`"200-400"`）。`MLDOSE` 有值时不填。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 16 | `MLDOSU` | Dose Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `MLDOSE`、`MLDOSTOT`（若借用）或 `MLDOSTXT` 的单位。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 17 | `MLDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 食物形态/剂型（如 `"BAR, CHEWABLE"`）。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 18 | `VISITNUM` | Visit Number | **Num** | — | Timing | Perm | CRF / Assigned | 临床访视编号（用于排序）。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 19 | `VISIT` | Visit Name | Char | — | Timing | Perm | CRF / Assigned | 方案定义的访视名称。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 20 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Derived / Assigned | 计划访视研究日（整数）。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 21 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 进餐开始所在试验元素在 Arm 中的计划顺序号。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 22 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 与进餐开始日期时间相关的试验阶段。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 23 | `MLDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 餐食信息**收集**日期时间（ISO 8601），**≠ 进餐时间**。 [IG 第 121 页](../../SDTMIG_v3.4.pdf#page=121) |
+| 24 | `MLSTDTC` | Start Date/Time of Meal | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 进餐开始日期时间（ISO 8601）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 25 | `MLENDTC` | End Date/Time of Meal | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 进餐结束日期时间（ISO 8601）。**仅收集开始时间时留空，不得复制**。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 26 | `MLDY` | Study Day of Visit/Collection/Exam | **Num** | — | Timing | Perm | Derived | `MLDTC` 相对 `DM.RFSTDTC` 的实际研究日（整数，无第 0 天）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 27 | `MLSTDY` | Study Day of Start of Meal | **Num** | — | Timing | Perm | Derived | `MLSTDTC` 相对 `DM.RFSTDTC` 的实际研究日（整数，无第 0 天）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 28 | `MLENDY` | Study Day of End of Meal | **Num** | — | Timing | Perm | Derived | `MLENDTC` 相对 `DM.RFSTDTC` 的实际研究日（整数，无第 0 天）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 29 | `MLDUR` | Duration of Meal | Char | `ISO 8601 duration` | Timing | Perm | CRF | CRF 直接收集的进餐时长；不得由起止日期推算。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 30 | `MLTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的计划时间点描述（配合 `MLTPTNUM`/`MLTPTREF`）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 31 | `MLTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / CRF | `MLTPT` 的数值版本，用于排序。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 32 | `MLELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned / CRF | 相对参照点（`MLTPTREF`）的计划经过时间（非钟点时间）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 33 | `MLTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned / CRF | `MLELTM`/`MLTPTNUM`/`MLTPT` 参照的固定时间点描述。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 34 | `MLRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `MLTPTREF` 对应的具体日期时间（ISO 8601）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 35 | `MIDS` | Disease Milestone Instance Name | Char | — | Timing | Perm | CRF / Assigned | 疾病里程碑实例名（须对应 `TM.MIDSTYPE`，受试者内唯一），仅与 `RELMIDS`、`MIDSDTC` 联用。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 36 | `RELMIDS` | Temporal Relation to Milestone Instance | Char | — | Timing | Perm | CRF / Assigned | 餐食相对 `MIDS` 的时间关系（如 `"IMMEDIATELY BEFORE"`、`"LAST MEAL PRIOR TO"`、`"AT TIME OF"`、`"AFTER"`）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
+| 37 | `MIDSDTC` | Disease Milestone Instance Date/Time | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `MIDS` 对应里程碑实例的开始日期时间（ISO 8601）。 [IG 第 122 页](../../SDTMIG_v3.4.pdf#page=122) |
 
 > **IG 原文表注说明**：¹ `*` 表示可能受控术语约束（如申办方自定义分类或食物词表）；圆括号 `(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；`ML` 为固定字面量。
 

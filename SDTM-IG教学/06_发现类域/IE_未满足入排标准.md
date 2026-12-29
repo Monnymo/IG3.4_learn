@@ -22,6 +22,9 @@ updated: 2026-12-20
 
 # IE 未满足入排标准（Inclusion/Exclusion Criteria Not Met）
 
+> 域规范表 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 IE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - IE 是受试者入组资格判定时的**“错题本”**——**仅记录受试者未满足的那几条入排标准**，绝不抄录全部标准；全部入排标准的完整清单放在试验设计域 [[TI_入排标准]]（“考卷”）。
 > - **两大官方特例必背**：① **`IETEST` 上限 200 字符**（通用 `--TEST` 40 字符规则的官方例外，见 IG §4.5.3.1）；② **`IEORRES` / `IESTRESC` 方向须结合 `IECAT`**：**入选未满足填 `"N"`，排除被触发填 `"Y"`**。
@@ -74,24 +77,24 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `IE` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"IE"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨研究/申报唯一受试者编号；须存在于 `DM`（含筛败者）。 |
-| 4 | `IESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
-| 5 | `IESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用编号，例如 CRF 上的入排标准编号。 |
-| 6 | `IETESTCD` | Inclusion/Exclusion Criterion Short Name | Char | `*` | **Topic** | **Req** | Assigned / CRF | 标准短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"IN01"`、`"EX01"`；须与 `TI.IETESTCD` 严格一致。 |
-| 7 | `IETEST` | Inclusion/Exclusion Criterion | Char | — | **Synonym Qualifier** | **Req** | Protocol / CRF | 未满足标准的原文描述。**40 字符通用规则的官方例外：上限 200 字符**；超 200 字符放有意义摘要，全文放研究元数据。 |
-| 8 | `IECAT` | Inclusion/Exclusion Category | Char | `(IECAT)` | Grouping Qualifier | **Req** | Assigned / CRF | 入选/排除大类，封闭代码表：`INCLUSION` / `EXCLUSION`。 |
-| 9 | `IESCAT` | Inclusion/Exclusion Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 进一步分类（如子研究标准、主要/次要例外 `MAJOR` / `MINOR`）。 |
-| 10 | `IEORRES` | I/E Criterion Original Result | Char | `(NY)` | Result Qualifier | **Req** | CRF | 原始回答：**入选未满足填 `N`，排除被触发填 `Y`**。 |
-| 11 | `IESTRESC` | I/E Criterion Result in Std Format | Char | `(NY)` | Result Qualifier | **Req** | Derived / CRF | 标准格式回答（通常与 `IEORRES` 一致，为 `Y` 或 `N`）。 |
-| 12 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | Assigned / CRF | 判定发生时的访视编号，用于排序。 |
-| 13 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | 方案定义的访视名称。 |
-| 14 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日。 |
-| 15 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在 Element 在臂内的计划顺序。 |
-| 16 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 判定日期对应的试验阶段（通常为筛选期）。 |
-| 17 | `IEDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 入排标准收集/判定日期时间（ISO 8601）。 |
-| 18 | `IEDY` | Study Day of Collection | **Num** | — | **Timing** | Perm | Derived | 收集研究日（整数，相对 `DM.RFSTDTC`，无第 0 天；筛选期通常为负）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `IE` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"IE"`。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨研究/申报唯一受试者编号；须存在于 `DM`（含筛败者）。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 4 | `IESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 5 | `IESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用编号，例如 CRF 上的入排标准编号。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 6 | `IETESTCD` | Inclusion/Exclusion Criterion Short Name | Char | `*` | **Topic** | **Req** | Assigned / CRF | 标准短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"IN01"`、`"EX01"`；须与 `TI.IETESTCD` 严格一致。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 7 | `IETEST` | Inclusion/Exclusion Criterion | Char | — | **Synonym Qualifier** | **Req** | Protocol / CRF | 未满足标准的原文描述。**40 字符通用规则的官方例外：上限 200 字符**；超 200 字符放有意义摘要，全文放研究元数据。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 8 | `IECAT` | Inclusion/Exclusion Category | Char | `(IECAT)` | Grouping Qualifier | **Req** | Assigned / CRF | 入选/排除大类，封闭代码表：`INCLUSION` / `EXCLUSION`。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 9 | `IESCAT` | Inclusion/Exclusion Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 进一步分类（如子研究标准、主要/次要例外 `MAJOR` / `MINOR`）。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 10 | `IEORRES` | I/E Criterion Original Result | Char | `(NY)` | Result Qualifier | **Req** | CRF | 原始回答：**入选未满足填 `N`，排除被触发填 `Y`**。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 11 | `IESTRESC` | I/E Criterion Result in Std Format | Char | `(NY)` | Result Qualifier | **Req** | Derived / CRF | 标准格式回答（通常与 `IEORRES` 一致，为 `Y` 或 `N`）。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 12 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | Assigned / CRF | 判定发生时的访视编号，用于排序。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 13 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | 方案定义的访视名称。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 14 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 15 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在 Element 在臂内的计划顺序。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 16 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 判定日期对应的试验阶段（通常为筛选期）。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 17 | `IEDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 入排标准收集/判定日期时间（ISO 8601）。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
+| 18 | `IEDY` | Study Day of Collection | **Num** | — | **Timing** | Perm | Derived | 收集研究日（整数，相对 `DM.RFSTDTC`，无第 0 天；筛选期通常为负）。 [IG 第 193 页](../../SDTMIG_v3.4.pdf#page=193) |
 
 > **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；注意 `IE` 中 **9 个 Req 变量无一为 Exp**（`VISIT*`/`IEDTC`/`IEDY` 全部为 `Perm`）。
 

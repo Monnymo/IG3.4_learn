@@ -25,6 +25,9 @@ updated: 2026-12-20
 
 # CE 临床事件（Clinical Events）
 
+> 域规范表 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) 至 [IG 第 150 页](../../SDTMIG_v3.4.pdf#page=150) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 CE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - CE 收录**“方案定义有临床意义、但不归类为不良事件（AE）的临床事件”**——如所研究疾病本身的症状、疗效终点事件、疫苗试验的特定体征/症状、研究期发生的非 AE 骨折事件等。
 > - **v3.4 三大重要变化**：① **新增 `CETOXGR`**（`Perm`，标准毒性分级，数值量表只填数字如 `"2"`）；② **新增 Example 3 骨折事件**（旧版放在 `FA` Example 4，现迁至 `MH + CE + PR + RELREC`）；③ 修订 Examples 1 与 2 提升清晰度。
@@ -99,38 +102,38 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `CE` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"CE"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM.USUBJID`。 |
-| 4 | `CESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一记录序号，可为任意有效数字。 |
-| 5 | `CEGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将同一受试者在本域内的一组相关记录串联在一起（如 Ex3 骨折与并发症）。 |
-| 6 | `CEREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Vendor | 内部或外部参考编号（如实验室标本 ID、ECG 波形或医学影像 UUID）。 |
-| 7 | `CESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义标识符（如 Ex3 中 `CE1`/`CE2`/`CE3`）。 |
-| 8 | `CETERM` | Reported Term for the Clinical Event | Char | — | **Topic** | **Req** | CRF | 医学状况或临床事件的报告术语，通常预印于 CRF。 |
-| 9 | `CEDECOD` | Dictionary-Derived Term | Char | `*` | Synonym Qualifier | Perm | Derived / Assigned | 临床事件的受控术语/词典派生术语。须在 Define-XML 用 `external codelist` 声明词典名称与版本。 |
-| 10 | `CECAT` | Category for the Clinical Event | Char | `*` | Grouping Qualifier | Perm | Assigned | 用于定义一组相关记录的大类。 |
-| 11 | `CESCAT` | Subcategory for the Clinical Event | Char | `*` | Grouping Qualifier | Perm | Assigned | 对状况或事件的进一步细分类别。 |
-| 12 | `CEPRESP` | Clinical Event Pre-specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned | 标识 `CETERM` 事件是否预先设定。预设事件填 `"Y"`；自发报告事件留空。 |
-| 13 | `CEOCCUR` | Clinical Event Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 用于征集特定事件是否发生。自发报告事件留空。 |
-| 14 | `CESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示预设清单中的问题未被回答（取值 `"NOT DONE"` 或空）。 |
-| 15 | `CEREASND` | Reason Clinical Event Not Collected | Char | — | Record Qualifier | Perm | CRF | 描述未收集临床事件数据的原因，与 `CESTAT="NOT DONE"` 配套使用。 |
-| 16 | `CEBODSYS` | Body System or Organ Class | Char | `*` | Record Qualifier | Perm | Derived / Assigned | 词典派生的系统器官分类（SOC，如 MedDRA）。多轴词典下填申办方分析汇总表使用的 SOC（未必是主 SOC）。 |
-| 17 | `CESEV` | Severity/Intensity | Char | `(SEVRS)` | Record Qualifier | Perm | CRF | 事件的严重程度或强度。示例：`"MILD"`, `"MODERATE"`, `"SEVERE"`。 |
-| 18 | `CETOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CRF | **v3.4 新增**。按标准毒性分级表（如 CTCAE v3.0/v5.0）评定的毒性等级。须在元数据中声明量表名称与版本；**若为数值量表，仅填数字（如 `"2"`，不要填 `"Grade 2"`）**。 |
-| 19 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 临床事件开始所在元素在试验臂内的计划顺序号。 |
-| 20 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 与临床事件开始日期时间关联的试验阶段。 |
-| 21 | `CEDTC` | Date/Time of Event Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件观测信息的收集日期时间（ISO 8601）。 |
-| 22 | `CESTDTC` | Start Date/Time of Clinical Event | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件开始日期时间（ISO 8601，允许部分日期）。 |
-| 23 | `CEENDTC` | End Date/Time of Clinical Event | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件结束日期时间（ISO 8601）。 |
-| 24 | `CEDY` | Study Day of Event Collection | **Num** | — | **Timing** | Perm | Derived | 收集日相对 `DM.RFSTDTC` 的整数研究日（全库公式须一致，无第 0 天）。 |
-| 25 | `CESTDY` | Study Day of Start of Event | **Num** | — | **Timing** | Perm | Derived | 开始日相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 |
-| 26 | `CEENDY` | Study Day of End of Event | **Num** | — | **Timing** | Perm | Derived | 结束日相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 |
-| 27 | `CESTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对研究参考期（`DM.RFSTDTC`–`RFENDTC`）的位置；见 Section 4.4.7。 |
-| 28 | `CEENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对研究参考期的位置；见 Section 4.4.7。 |
-| 29 | `CESTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对 `CESTTPT` 指定参考时间点的前后位置；见 Section 4.4.7。 |
-| 30 | `CESTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CESTRTPT` 指向的参考时间点（如 `"2003-12-15"`, `"VISIT 1"`）。 |
-| 31 | `CEENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对 `CEENTPT` 指定参考时间点的前后位置；见 Section 4.4.7。 |
-| 32 | `CEENTPT` | End Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CEENRTPT` 指向的参考时间点（如 `"2003-12-25"`, `"VISIT 2"`）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `CE` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"CE"`。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM.USUBJID`。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 4 | `CESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一记录序号，可为任意有效数字。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 5 | `CEGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将同一受试者在本域内的一组相关记录串联在一起（如 Ex3 骨折与并发症）。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 6 | `CEREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Vendor | 内部或外部参考编号（如实验室标本 ID、ECG 波形或医学影像 UUID）。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 7 | `CESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义标识符（如 Ex3 中 `CE1`/`CE2`/`CE3`）。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 8 | `CETERM` | Reported Term for the Clinical Event | Char | — | **Topic** | **Req** | CRF | 医学状况或临床事件的报告术语，通常预印于 CRF。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 9 | `CEDECOD` | Dictionary-Derived Term | Char | `*` | Synonym Qualifier | Perm | Derived / Assigned | 临床事件的受控术语/词典派生术语。须在 Define-XML 用 `external codelist` 声明词典名称与版本。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 10 | `CECAT` | Category for the Clinical Event | Char | `*` | Grouping Qualifier | Perm | Assigned | 用于定义一组相关记录的大类。 [IG 第 148 页](../../SDTMIG_v3.4.pdf#page=148) |
+| 11 | `CESCAT` | Subcategory for the Clinical Event | Char | `*` | Grouping Qualifier | Perm | Assigned | 对状况或事件的进一步细分类别。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 12 | `CEPRESP` | Clinical Event Pre-specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned | 标识 `CETERM` 事件是否预先设定。预设事件填 `"Y"`；自发报告事件留空。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 13 | `CEOCCUR` | Clinical Event Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 用于征集特定事件是否发生。自发报告事件留空。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 14 | `CESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示预设清单中的问题未被回答（取值 `"NOT DONE"` 或空）。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 15 | `CEREASND` | Reason Clinical Event Not Collected | Char | — | Record Qualifier | Perm | CRF | 描述未收集临床事件数据的原因，与 `CESTAT="NOT DONE"` 配套使用。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 16 | `CEBODSYS` | Body System or Organ Class | Char | `*` | Record Qualifier | Perm | Derived / Assigned | 词典派生的系统器官分类（SOC，如 MedDRA）。多轴词典下填申办方分析汇总表使用的 SOC（未必是主 SOC）。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 17 | `CESEV` | Severity/Intensity | Char | `(SEVRS)` | Record Qualifier | Perm | CRF | 事件的严重程度或强度。示例：`"MILD"`, `"MODERATE"`, `"SEVERE"`。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 18 | `CETOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CRF | **v3.4 新增**。按标准毒性分级表（如 CTCAE v3.0/v5.0）评定的毒性等级。须在元数据中声明量表名称与版本；**若为数值量表，仅填数字（如 `"2"`，不要填 `"Grade 2"`）**。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 19 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 临床事件开始所在元素在试验臂内的计划顺序号。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 20 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 与临床事件开始日期时间关联的试验阶段。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 21 | `CEDTC` | Date/Time of Event Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件观测信息的收集日期时间（ISO 8601）。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 22 | `CESTDTC` | Start Date/Time of Clinical Event | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件开始日期时间（ISO 8601，允许部分日期）。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 23 | `CEENDTC` | End Date/Time of Clinical Event | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 临床事件结束日期时间（ISO 8601）。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 24 | `CEDY` | Study Day of Event Collection | **Num** | — | **Timing** | Perm | Derived | 收集日相对 `DM.RFSTDTC` 的整数研究日（全库公式须一致，无第 0 天）。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 25 | `CESTDY` | Study Day of Start of Event | **Num** | — | **Timing** | Perm | Derived | 开始日相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 26 | `CEENDY` | Study Day of End of Event | **Num** | — | **Timing** | Perm | Derived | 结束日相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 27 | `CESTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对研究参考期（`DM.RFSTDTC`–`RFENDTC`）的位置；见 Section 4.4.7。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 28 | `CEENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对研究参考期的位置；见 Section 4.4.7。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 29 | `CESTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对 `CESTTPT` 指定参考时间点的前后位置；见 Section 4.4.7。 [IG 第 149 页](../../SDTMIG_v3.4.pdf#page=149) |
+| 30 | `CESTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CESTRTPT` 指向的参考时间点（如 `"2003-12-15"`, `"VISIT 1"`）。 [IG 第 150 页](../../SDTMIG_v3.4.pdf#page=150) |
+| 31 | `CEENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对 `CEENTPT` 指定参考时间点的前后位置；见 Section 4.4.7。 [IG 第 150 页](../../SDTMIG_v3.4.pdf#page=150) |
+| 32 | `CEENTPT` | End Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CEENRTPT` 指向的参考时间点（如 `"2003-12-25"`, `"VISIT 2"`）。 [IG 第 150 页](../../SDTMIG_v3.4.pdf#page=150) |
 
 > **IG 原文表注说明**：
 > - ¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示直接绑定 CDISC/NCI 官方代码表（注：v3.4 规范表中 `CESEV` 明确标注为 **`(SEVRS)`**）。

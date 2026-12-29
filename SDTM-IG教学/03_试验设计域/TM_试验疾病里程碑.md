@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # TM 试验疾病里程碑（Trial Disease Milestones）
 
+> 域规范表 [IG 第 415 页](../../SDTMIG_v3.4.pdf#page=415) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TM Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TM 是整个试验的**“疾病里程碑词典”**：**每种会触发数据收集的疾病里程碑类型一行**，写清类型名（`MIDSTYPE`）、可判定定义（`TMDEF`）及同一受试者能否重复发生（`TMRPT`）。不含任何受试者数据与日期。
 > - 本文档完整收录 **SDTMIG v3.4 Section 7.3.3（PDF 第 415 页）**、**Section 5.4 SM 联动规范（PDF 第 84–86 页）** 及 **Appendix E（PDF p.453, 458）** 的全部元数据、**5 个全 `Req` 字符变量逐字规范**（含 **v3.4 核心变更：`TM.TMDEF` Role 从 `Rule` 改为 `Variable Qualifier`**）、`(NY)` 封闭码表硬约束、**2 条 Assumptions**、**官方糖尿病示例及 `SM`+`MH`+`CE` 全链路联动还原**与 P21/cSDRG 话术。
@@ -87,11 +90,11 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 官方 CDISC Notes 完整细则与中文说明 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全库所有域取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `TM` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain, which must be TM.` 固定大写 `"TM"`。 |
-| 3 | `MIDSTYPE` | Disease Milestone Type | Char | — | **Topic** | **Req** | Protocol / Assigned | `The type of disease milestone. Example: "HYPOGLYCEMIC EVENT".` 无标准 CT（申办方自定义）；TM 内唯一且须与 `SM.MIDSTYPE` **逐字一致**。 |
-| 4 | `TMDEF` | Disease Milestone Definition | Char | — | **`Variable Qualifier`** | **Req** | Protocol | **`IG 3.4 关键变更`**：Role 从 `Rule` 改为 **`Variable Qualifier`**（修饰 `MIDSTYPE`，Appendix E p.458）。须写清可判定的阈值与边界条件。 |
-| 5 | `TMRPT` | Disease Milestone Repetition Indicator | Char | `(NY)` | Record Qualifier | **Req** | Protocol / Assigned | `Indicates whether this is a disease milestone that can occur only once ("N") or a type of disease milestone that can occur multiple times ("Y").` |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全库所有域取值必须完全一致。 [IG 第 415 页](../../SDTMIG_v3.4.pdf#page=415) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `TM` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain, which must be TM.` 固定大写 `"TM"`。 [IG 第 415 页](../../SDTMIG_v3.4.pdf#page=415) |
+| 3 | `MIDSTYPE` | Disease Milestone Type | Char | — | **Topic** | **Req** | Protocol / Assigned | `The type of disease milestone. Example: "HYPOGLYCEMIC EVENT".` 无标准 CT（申办方自定义）；TM 内唯一且须与 `SM.MIDSTYPE` **逐字一致**。 [IG 第 415 页](../../SDTMIG_v3.4.pdf#page=415) |
+| 4 | `TMDEF` | Disease Milestone Definition | Char | — | **`Variable Qualifier`** | **Req** | Protocol | **`IG 3.4 关键变更`**：Role 从 `Rule` 改为 **`Variable Qualifier`**（修饰 `MIDSTYPE`，Appendix E p.458）。须写清可判定的阈值与边界条件。 [IG 第 415 页](../../SDTMIG_v3.4.pdf#page=415) |
+| 5 | `TMRPT` | Disease Milestone Repetition Indicator | Char | `(NY)` | Record Qualifier | **Req** | Protocol / Assigned | `Indicates whether this is a disease milestone that can occur only once ("N") or a type of disease milestone that can occur multiple times ("Y").` [IG 第 415 页](../../SDTMIG_v3.4.pdf#page=415) |
 
 > **IG 原文表注说明**：¹ `(NY)` 表示直接绑定 CDISC/NCI 官方封闭代码表 `C66742`。
 

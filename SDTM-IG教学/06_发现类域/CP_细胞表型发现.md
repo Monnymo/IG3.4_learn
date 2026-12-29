@@ -33,9 +33,12 @@ related:
 
 # CP 细胞表型发现（Cell Phenotype Findings）
 
+> 域规范表 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) 至 [IG 第 204 页](../../SDTMIG_v3.4.pdf#page=204) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 CP Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **CP（Cell Phenotype Findings）** 是 **SDTMIG v3.4 全新引入** 的 Findings 域，专门存放**游离组织样本（全血、体液、骨髓穿刺液）或单细胞/颗粒悬液**中，基于**标志物表达**对细胞表型、谱系、亚群、细胞状态与功能进行表征的检测结果（如流式细胞术免疫表型、单标志物定量表达 `MdFI`/`MESF`、细胞功能活化、靶点/受体占用率）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.3（PDF 第 199–220 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**62 个标准变量逐字规范**（含官方 Example 4/8 追加使用的 `CPREPNUM`）、**17 组 CT 摘要**、**10 条 Assumptions（含标记字符串 8 条格式铁律与原文勘误）**、**设门/亚群/受体占用专题剖析**、**9 个官方案例导览与精选实录**、**Spec 要点**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 与 **8 道折叠自测题**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.3（PDF 第 199–220 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**62 个标准变量逐字规范**（含官方 Example 4/8 追加使用的 `CPREPNUM`）、**17 组 CT 摘要**、**10 条 Assumptions（含标记字符串 8 条格式铁律与原文疑点核对）**、**设门/亚群/受体占用专题剖析**、**9 个官方案例导览与精选实录**、**Spec 要点**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 与 **8 道折叠自测题**。
 > - Excel 可直接复制粘贴的 Spec 模板：[CP_Variables_IG34.csv](../11_Spec模板库/CP_Variables_IG34.csv)（UTF-8 with BOM，62 标准变量 + `CPREPNUM` 扩展变量）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]、[[RELSPEC_相关样本_v3.4]]、[[GF_基因组学发现]]、[[IS_免疫原性样本评估]]、[[MI_显微镜发现]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -121,68 +124,68 @@ related:
 
 |   # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-|   1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
-|   2 | `DOMAIN` | Domain Abbreviation | Char | `CP` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"CP"`。 |
-|   3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 [[DM_人口学]]。 |
-|   4 | `CPSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号；可为任意有效数字。 |
-|   5 | `CPGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 将同一受试者在 CP 内的一组相关记录串联（如比值与其分子/分母行）。 |
-|   6 | `CPREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 内部或外部样本标识；建议与 BS/BE/RELSPEC 对齐。 |
-|   7 | `CPSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方自定义编号（如 CRF 实验室页行号、LIMS 流水号）。 |
-|   8 | `CPLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联记录标识（一对一或一对多），配合 [[RELREC_记录关系]] 使用。 |
-|   9 | `CPLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联记录组标识（通常为多对一），配合 [[RELREC_记录关系]] 使用。 |
-|  10 | `CPTESTCD` | Test or Examination Short Name | Char | `(CPTESTCD)` | **Topic** | **Req** | Assigned / Vendor | 短名（≤8 字符，**不得以数字开头**，仅限字母/数字/下划线，如 `MONO`、`MNS`）。 |
-|  11 | `CPTEST` | Name of Measurement, Test or Examination | Char | `(CPTEST)` | Synonym Qualifier | **Req** | Assigned / Vendor | 长名（≤40 字符）。填科学界公认的细胞群名称（而非 `CD4` 等通俗名）。当使用 `CPSBMRKS`/`CPCELSTA`/`CPCSMRKS` 细分时必须加 **`"Sub"`** 后缀（如 `Monocytes Sub`）。 |
-|  12 | `CPSBMRKS` | Sublineage Marker String | Char | — | Variable Qualifier | Perm | Vendor / Assigned | 定义未命名**亚谱系**的补充标记串（如 `CCR2+CD16-`），配合 `CPTEST`（带 `Sub`）使用。 |
-|  13 | `CPCELSTA` | Cell State | Char | `(CELSTATE)` | Variable Qualifier | Perm | Vendor / Assigned | 细胞功能/生物状态（如 `ACTIVATED`、`PROLIFERATING`、`APOPTOTIC`、`VIABLE`、`NON-VIABLE`）。多状态用分号分隔（如 `"VIABLE; APOPTOTIC"`）；**与 `CPCSMRKS` 严格成对出现**。 |
-|  14 | `CPCSMRKS` | Cell State Marker String | Char | — | Variable Qualifier | Perm | Vendor / Assigned | 判定 `CPCELSTA` 所用标记串（如 `Ki67+`、`7AAD-ANXV+`）；**与 `CPCELSTA` 严格成对出现**。 |
-|  15 | `CPTSTCND` | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | Vendor / CRF | 检测时施加的可变实验条件（如 `WITH STIMULATING AGENT`、`WITHOUT STIMULATING AGENT`、`SATURATED CONDITION WITH BINDING AGENT`）。 |
-|  16 | `CPCNDAGT` | Test Condition Agent | Char | — | Record Qualifier | Perm | Vendor / CRF | 施加 `CPTSTCND` 所用具体试剂（如 `PMA`、`IONOMYCIN`、`MACROPHAGE INFLAMMATORY PROTEIN 1BETA`）。 |
-|  17 | `CPBDAGNT` | Binding Agent | Char | — | **Variable Qualifier** | Perm | Vendor / CRF | 与 `CPTEST` 实体结合的物质（治疗性抗体、探针抗体、同型对照 `IGG1 ISOTYPE`、`CDxx BINDING MOLECULE`）。*注：PDF p.201 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。拼写无 `N`。* |
-|  18 | `CPABCLID` | Antibody Clone Identifier | Char | — | Record Qualifier | Perm | Vendor / CRF | 赋予 `CPBDAGNT` 特异性的抗体克隆号（如 `HA5`、`2D4`）。 |
-|  19 | `CPMRKSTR` | Marker String | Char | — | Record Qualifier | **Exp** | Vendor / Assigned | **CP 唯一新增 `Exp` 变量！** 实验室操作定义检测的完整标志物组合（含亚谱系/状态/活率标志物）。遵循 Assumption 8。 |
-|  20 | `CPGATE` | Gate | Char | — | Record Qualifier | Perm | Vendor / Assigned | 申办方/实验室定义的门名称（如 `LEUK`、`LYM`、`BLym Naive`、`MONOCYTES`）。 |
-|  21 | `CPGATDEF` | Gate Definition | Char | — | Record Qualifier | Perm | Vendor / Assigned | 按顺序排列的设门参数定义，各子门之间以竖线 **`\|`** 分隔（如 `FSC+SSC+\|CD45+\|CD19+`）。*注：拼写无中间 `E`。* |
-|  22 | `CPSPTSTD` | Sponsor Test Description | Char | — | Record Qualifier | Perm | Vendor / Assigned | 结构化的申办方/实验室字典级检测全称描述（非随意自由文本），常用于单标志物表达补足靶细胞群名。 |
-|  23 | `CPCAT` | Category | Char | `(CPCAT)` | Grouping Qualifier | Perm | Assigned | 检测大类：`IMMUNOPHENOTYPING`、`CELL FUNCTION`、`TARGET ENGAGEMENT`。 |
-|  24 | `CPSCAT` | Subcategory | Char | — | Grouping Qualifier | Perm | Assigned | `CPCAT` 进一步细分（如 `B CELL ACTIVATION`、`RECEPTOR OCCUPANCY`）。 |
-|  25 | `CPTSTPNL` | Test Panel | Char | — | Grouping Qualifier | Perm | Assigned / Vendor | 归组同一检测面板（panel）的多项检测，可与 `CPGRPID` 协同。 |
-|  26 | `CPORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始接收/收集的结果（字符型，不做单位换算）。 |
-|  27 | `CPORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（如 `10^6/L`、`%`、`MESF`、`MdFI`、`Events`）。 |
-|  28 | `CPRESSCL` | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | Assigned / Vendor | 结果测量尺度（`QUANTITATIVE`、`ORDINAL`、`NOMINAL`、`NARRATIVE` 等）。 |
-|  29 | `CPRESTYP` | Result Type | Char | `(RESTYPRS)` | Record Qualifier | Perm | Assigned / Vendor | 物理量类型（`NUMBER CONCENTRATION`、`NUMBER FRACTION`、`RATIO`、`FLUORESCENCE INTENSITY`、`NUMBER`）。 |
-|  30 | `CPCOLSRT` | Collected Summary Result Type | Char | `(COLSTYP)` | **Variable Qualifier** | Perm | Vendor / CRF | 供应商/CRF 直接报告的汇总结果类型（如 `MEAN`、`MEDIAN`）；申办方自算汇总应放 ADaM。*（PDF p.202 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* |
-|  31 | `CPORNRLO` | Reference Range Lower Limit in Orig Unit | Char | — | Variable Qualifier | Perm | Vendor | 原单位参考范围下限（仅连续型结果填写）。 |
-|  32 | `CPORNRHI` | Reference Range Upper Limit in Orig Unit | Char | — | Variable Qualifier | Perm | Vendor | 原单位参考范围上限（仅连续型结果填写）。 |
-|  33 | `CPSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式/单位后的字符结果；所有结果均须存放，数值同步存 `CPSTRESN`。 |
-|  34 | `CPSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准单位数值结果（**CP 中为 Perm**）；纯文字或带符号（如 `<0.01`）留空。 |
-|  35 | `CPSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `CPSTRESC`/`CPSTRESN` 的标准单位。 |
-|  36 | `CPSTNRLO` | Reference Range Lower Limit-Std Units | **Num** | — | Variable Qualifier | Perm | Derived / Vendor | 标准单位参考范围下限（纯数值，仅连续型）。 |
-|  37 | `CPSTNRHI` | Reference Range Upper Limit-Std Units | **Num** | — | Variable Qualifier | Perm | Derived / Vendor | 标准单位参考范围上限（纯数值，仅连续型）。 |
-|  38 | `CPNRIND` | Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | Derived / Vendor | 相对参考范围位置（`NORMAL`、`ABNORMAL`、`HIGH`、`LOW`）；**勿表示临床意义**。 |
-|  39 | `CPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 未完成状态：仅允许空或 `"NOT DONE"`（与 `CPORRES` 互斥）。 |
-|  40 | `CPREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未做原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`、`SPECIMEN LOST`），仅 `CPSTAT="NOT DONE"` 时填。 |
-|  41 | `CPNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / Vendor | 执行检测的实验室名称或标识（原文 CT 列为空）。 |
-|  42 | `CPLOINC` | LOINC Code | Char | `LOINC` | **Record Qualifier** | Perm | Assigned / Vendor | LOINC 编码；须在 Define-XML 外部 codelist 声明词典名称与版本。*（PDF p.203 原印 `Synonym Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。）* |
-|  43 | `CPSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型（如 `BLOOD`、`BONE MARROW`）。 |
-|  44 | `CPSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本物理状况/质量（如 `CLOTTED`、`HEMOLYZED`）。 |
-|  45 | `CPMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检测方法（如 `FLOW CYTOMETRY`、`CALCULATION`）。 |
-|  46 | `CPANMETH` | Analysis Method | Char | — | Record Qualifier | Perm | Vendor / Assigned | 二次处理或计算公式说明（如 `STIMULATED/UNSTIMULATED`）。 |
-|  47 | `CPLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | `RFXSTDTC` 之前最后一条非缺失观测标志；仅填 `"Y"` 或空。 |
-|  48 | `CPBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志；仅填 `"Y"` 或空。 |
-|  49 | `CPDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志；仅 `"Y"` 或空。**实验室按 SOP 计算报告的值视为 collected，本列留空**（Assumption 3）。 |
-|  50 | `CPCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF | 研究者收集的临床意义判断（v3.4 晋升标准 Findings 变量）。 |
-|  51 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | CRF / Derived | 临床访视数值编号，用于排序。 |
-|  52 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案定义的临床访视名称。 |
-|  53 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / TV | 基于 `DM.RFSTDTC` 的计划访视研究日（整数）。 |
-|  54 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived / TA | 该评估所在元素在臂内的计划顺序。 |
-|  55 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived / SE | 研究阶段（如 `SCREENING`、`TREATMENT`、`FOLLOW-UP`）。 |
-|  56 | `CPDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集日期/时间**（ISO 8601；CP 中为 **Exp**）。 |
-|  57 | `CPDY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 采集日相对 `DM.RFSTDTC` 的整数研究日（无第 0 天）。 |
-|  58 | `CPTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 计划时间点文本描述（如 `1 hour post`、`PREDOSE`）。 |
-|  59 | `CPTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Assigned / Protocol | `CPTPT` 数值排序版本（相对 `CPTPTREF` 升序）。 |
-|  60 | `CPELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `CPTPTREF` 的计划经过时间（如 `-PT15M`、`PT8H`）。 |
-|  61 | `CPTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | 固定参考点名称（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 |
-|  62 | `CPRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `CPTPTREF` 对应固定参考点的实际日期时间。 |
+|   1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|   2 | `DOMAIN` | Domain Abbreviation | Char | `CP` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"CP"`。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|   3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 [[DM_人口学]]。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|   4 | `CPSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号；可为任意有效数字。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|   5 | `CPGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 将同一受试者在 CP 内的一组相关记录串联（如比值与其分子/分母行）。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|   6 | `CPREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 内部或外部样本标识；建议与 BS/BE/RELSPEC 对齐。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|   7 | `CPSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方自定义编号（如 CRF 实验室页行号、LIMS 流水号）。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|   8 | `CPLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联记录标识（一对一或一对多），配合 [[RELREC_记录关系]] 使用。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|   9 | `CPLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联记录组标识（通常为多对一），配合 [[RELREC_记录关系]] 使用。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|  10 | `CPTESTCD` | Test or Examination Short Name | Char | `(CPTESTCD)` | **Topic** | **Req** | Assigned / Vendor | 短名（≤8 字符，**不得以数字开头**，仅限字母/数字/下划线，如 `MONO`、`MNS`）。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|  11 | `CPTEST` | Name of Measurement, Test or Examination | Char | `(CPTEST)` | Synonym Qualifier | **Req** | Assigned / Vendor | 长名（≤40 字符）。填科学界公认的细胞群名称（而非 `CD4` 等通俗名）。当使用 `CPSBMRKS`/`CPCELSTA`/`CPCSMRKS` 细分时必须加 **`"Sub"`** 后缀（如 `Monocytes Sub`）。 [IG 第 200 页](../../SDTMIG_v3.4.pdf#page=200) |
+|  12 | `CPSBMRKS` | Sublineage Marker String | Char | — | Variable Qualifier | Perm | Vendor / Assigned | 定义未命名**亚谱系**的补充标记串（如 `CCR2+CD16-`），配合 `CPTEST`（带 `Sub`）使用。 [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) |
+|  13 | `CPCELSTA` | Cell State | Char | `(CELSTATE)` | Variable Qualifier | Perm | Vendor / Assigned | 细胞功能/生物状态（如 `ACTIVATED`、`PROLIFERATING`、`APOPTOTIC`、`VIABLE`、`NON-VIABLE`）。多状态用分号分隔（如 `"VIABLE; APOPTOTIC"`）；**与 `CPCSMRKS` 严格成对出现**。 [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) |
+|  14 | `CPCSMRKS` | Cell State Marker String | Char | — | Variable Qualifier | Perm | Vendor / Assigned | 判定 `CPCELSTA` 所用标记串（如 `Ki67+`、`7AAD-ANXV+`）；**与 `CPCELSTA` 严格成对出现**。 [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) |
+|  15 | `CPTSTCND` | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | Vendor / CRF | 检测时施加的可变实验条件（如 `WITH STIMULATING AGENT`、`WITHOUT STIMULATING AGENT`、`SATURATED CONDITION WITH BINDING AGENT`）。 [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) |
+|  16 | `CPCNDAGT` | Test Condition Agent | Char | — | Record Qualifier | Perm | Vendor / CRF | 施加 `CPTSTCND` 所用具体试剂（如 `PMA`、`IONOMYCIN`、`MACROPHAGE INFLAMMATORY PROTEIN 1BETA`）。 [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) |
+|  17 | `CPBDAGNT` | Binding Agent | Char | — | **Variable Qualifier** | Perm | Vendor / CRF | 与 `CPTEST` 实体结合的物质（治疗性抗体、探针抗体、同型对照 `IGG1 ISOTYPE`、`CDxx BINDING MOLECULE`）。*注：PDF p.201 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。拼写无 `N`。* [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+|  18 | `CPABCLID` | Antibody Clone Identifier | Char | — | Record Qualifier | Perm | Vendor / CRF | 赋予 `CPBDAGNT` 特异性的抗体克隆号（如 `HA5`、`2D4`）。 [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) |
+|  19 | `CPMRKSTR` | Marker String | Char | — | Record Qualifier | **Exp** | Vendor / Assigned | **CP 唯一新增 `Exp` 变量！** 实验室操作定义检测的完整标志物组合（含亚谱系/状态/活率标志物）。遵循 Assumption 8。 [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) |
+|  20 | `CPGATE` | Gate | Char | — | Record Qualifier | Perm | Vendor / Assigned | 申办方/实验室定义的门名称（如 `LEUK`、`LYM`、`BLym Naive`、`MONOCYTES`）。 [IG 第 201 页](../../SDTMIG_v3.4.pdf#page=201) |
+|  21 | `CPGATDEF` | Gate Definition | Char | — | Record Qualifier | Perm | Vendor / Assigned | 按顺序排列的设门参数定义，各子门之间以竖线 **`\|`** 分隔（如 `FSC+SSC+\|CD45+\| CD19+`）。*注：拼写无中间 `E`。* [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  22 | `CPSPTSTD` | Sponsor Test Description | Char | — | Record Qualifier | Perm | Vendor / Assigned | 结构化的申办方/实验室字典级检测全称描述（非随意自由文本），常用于单标志物表达补足靶细胞群名。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  23 | `CPCAT` | Category | Char | `(CPCAT)` | Grouping Qualifier | Perm | Assigned | 检测大类：`IMMUNOPHENOTYPING`、`CELL FUNCTION`、`TARGET ENGAGEMENT`。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  24 | `CPSCAT` | Subcategory | Char | — | Grouping Qualifier | Perm | Assigned | `CPCAT` 进一步细分（如 `B CELL ACTIVATION`、`RECEPTOR OCCUPANCY`）。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  25 | `CPTSTPNL` | Test Panel | Char | — | Grouping Qualifier | Perm | Assigned / Vendor | 归组同一检测面板（panel）的多项检测，可与 `CPGRPID` 协同。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  26 | `CPORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始接收/收集的结果（字符型，不做单位换算）。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  27 | `CPORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（如 `10^6/L`、`%`、`MESF`、`MdFI`、`Events`）。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  28 | `CPRESSCL` | Result Scale | Char | `(RSLSCLRS)` | Record Qualifier | Perm | Assigned / Vendor | 结果测量尺度（`QUANTITATIVE`、`ORDINAL`、`NOMINAL`、`NARRATIVE` 等）。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  29 | `CPRESTYP` | Result Type | Char | `(RESTYPRS)` | Record Qualifier | Perm | Assigned / Vendor | 物理量类型（`NUMBER CONCENTRATION`、`NUMBER FRACTION`、`RATIO`、`FLUORESCENCE INTENSITY`、`NUMBER`）。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  30 | `CPCOLSRT` | Collected Summary Result Type | Char | `(COLSTYP)` | **Variable Qualifier** | Perm | Vendor / CRF | 供应商/CRF 直接报告的汇总结果类型（如 `MEAN`、`MEDIAN`）；申办方自算汇总应放 ADaM。*（PDF p.202 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。）* [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+|  31 | `CPORNRLO` | Reference Range Lower Limit in Orig Unit | Char | — | Variable Qualifier | Perm | Vendor | 原单位参考范围下限（仅连续型结果填写）。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  32 | `CPORNRHI` | Reference Range Upper Limit in Orig Unit | Char | — | Variable Qualifier | Perm | Vendor | 原单位参考范围上限（仅连续型结果填写）。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  33 | `CPSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式/单位后的字符结果；所有结果均须存放，数值同步存 `CPSTRESN`。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  34 | `CPSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准单位数值结果（**CP 中为 Perm**）；纯文字或带符号（如 `<0.01`）留空。 [IG 第 202 页](../../SDTMIG_v3.4.pdf#page=202) |
+|  35 | `CPSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `CPSTRESC`/`CPSTRESN` 的标准单位。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  36 | `CPSTNRLO` | Reference Range Lower Limit-Std Units | **Num** | — | Variable Qualifier | Perm | Derived / Vendor | 标准单位参考范围下限（纯数值，仅连续型）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  37 | `CPSTNRHI` | Reference Range Upper Limit-Std Units | **Num** | — | Variable Qualifier | Perm | Derived / Vendor | 标准单位参考范围上限（纯数值，仅连续型）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  38 | `CPNRIND` | Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | Perm | Derived / Vendor | 相对参考范围位置（`NORMAL`、`ABNORMAL`、`HIGH`、`LOW`）；**勿表示临床意义**。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  39 | `CPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 未完成状态：仅允许空或 `"NOT DONE"`（与 `CPORRES` 互斥）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  40 | `CPREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未做原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`、`SPECIMEN LOST`），仅 `CPSTAT="NOT DONE"` 时填。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  41 | `CPNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / Vendor | 执行检测的实验室名称或标识（原文 CT 列为空）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  42 | `CPLOINC` | LOINC Code | Char | `LOINC` | **Record Qualifier** | Perm | Assigned / Vendor | LOINC 编码；须在 Define-XML 外部 codelist 声明词典名称与版本。*（PDF p.203 原印 `Synonym Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。）* [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+|  43 | `CPSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型（如 `BLOOD`、`BONE MARROW`）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  44 | `CPSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本物理状况/质量（如 `CLOTTED`、`HEMOLYZED`）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  45 | `CPMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检测方法（如 `FLOW CYTOMETRY`、`CALCULATION`）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  46 | `CPANMETH` | Analysis Method | Char | — | Record Qualifier | Perm | Vendor / Assigned | 二次处理或计算公式说明（如 `STIMULATED/UNSTIMULATED`）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  47 | `CPLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | `RFXSTDTC` 之前最后一条非缺失观测标志；仅填 `"Y"` 或空。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  48 | `CPBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志；仅填 `"Y"` 或空。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  49 | `CPDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志；仅 `"Y"` 或空。**实验室按 SOP 计算报告的值视为 collected，本列留空**（Assumption 3）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  50 | `CPCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF | 研究者收集的临床意义判断（v3.4 晋升标准 Findings 变量）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  51 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | CRF / Derived | 临床访视数值编号，用于排序。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  52 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案定义的临床访视名称。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  53 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / TV | 基于 `DM.RFSTDTC` 的计划访视研究日（整数）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  54 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived / TA | 该评估所在元素在臂内的计划顺序。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  55 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived / SE | 研究阶段（如 `SCREENING`、`TREATMENT`、`FOLLOW-UP`）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  56 | `CPDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集日期/时间**（ISO 8601；CP 中为 **Exp**）。 [IG 第 203 页](../../SDTMIG_v3.4.pdf#page=203) |
+|  57 | `CPDY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 采集日相对 `DM.RFSTDTC` 的整数研究日（无第 0 天）。 [IG 第 204 页](../../SDTMIG_v3.4.pdf#page=204) |
+|  58 | `CPTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 计划时间点文本描述（如 `1 hour post`、`PREDOSE`）。 [IG 第 204 页](../../SDTMIG_v3.4.pdf#page=204) |
+|  59 | `CPTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Assigned / Protocol | `CPTPT` 数值排序版本（相对 `CPTPTREF` 升序）。 [IG 第 204 页](../../SDTMIG_v3.4.pdf#page=204) |
+|  60 | `CPELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `CPTPTREF` 的计划经过时间（如 `-PT15M`、`PT8H`）。 [IG 第 204 页](../../SDTMIG_v3.4.pdf#page=204) |
+|  61 | `CPTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | 固定参考点名称（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 [IG 第 204 页](../../SDTMIG_v3.4.pdf#page=204) |
+|  62 | `CPRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `CPTPTREF` 对应固定参考点的实际日期时间。 [IG 第 204 页](../../SDTMIG_v3.4.pdf#page=204) |
 
 > **IG 原文表注说明**：¹ 圆括号 `(CODELIST)` 表示直接绑定 CDISC/NCI 代码表；`LOINC` 为外部词典；`CP` 为固定字面量。
 

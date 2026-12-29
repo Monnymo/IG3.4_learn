@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # OI 非宿主生物标识（Non-host Organism Identifiers）
 
+> 域规范表 [IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 OI Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **`OI` 是 SDTMIG v3.4 主 IG 第 9 章唯一收录规范表的 Study Reference（研究参考）域**（Section 9.2，PDF pp. 441–443；`DI` 为外部引用 `SDTMIG-MD`，`PB` 已随 `SDTMIG-PGx` 移除）。
 > - 本质是**非宿主生物（病毒、细菌、真菌、寄生虫及正常菌群等）的分类学名册**：无 `USUBJID`，**IG §3.2.1 官方示例主键列为 `NHOID, OISEQ`**（PDF p. 20，未写出 `STUDYID`；但 `OI` 第 1 列仍包含 **`STUDYID`=`Req`**，真正不含的是 **`USUBJID`**）。
@@ -89,13 +92,13 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | 建议长度 | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 原文细则 |
 |---:|---|---|---|---:|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | 20 | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | 2 | `OI` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"OI"`。 |
-| 3 | `NHOID` | Non-host Organism Identifier | Char | 40 | — | Identifier | **Req** | Assigned | 申办方定义的非宿主生物直观名称（如实验室报告名）。必须对**该生物全部已知 `OIPARMCD`/`OIVAL` 组合**保持唯一。 |
-| 4 | `OISEQ` | Sequence Number | **Num** | 8 | — | Identifier | **Req** | Derived / Assigned | 原文：*Sequence number to given to ensure uniqueness within a parameter within an organism (NHOID) within dataset.*（按分类层级由粗到细递增）。 |
-| 5 | `OIPARMCD` | Non-host Organism ID Element Short Name | Char | 8 | `(OIPRMCD)` | **Topic** | **Req** | Assigned | 被描述分类层级的短名。官方示例：`"GROUP"`、`"GENTYP"`、`"SUBTYP"`（示例表另见 `"SPCIES"`、`"TYPE"`）。 |
-| 6 | `OIPARM` | Non-host Organism ID Element Name | Char | 40 | `(OIPRM)` | **Synonym Qualifier** | **Req** | Assigned | 被描述分类层级的全名。官方示例：`"Group"`、`"Genotype"`、`"Subtype"`（示例表另见 `"Species"`、`"Type"`）。 |
-| 7 | `OIVAL` | Non-host Organism ID Element Value | Char | 200 | `*` | **Result Qualifier** | **Req** | CRF / Assigned | `NHOID` 对应生物在 `OIPARMCD`/`OIPARM` 该分类层级上的取值（如 `"HIV"`、`"1"`、`"M"`、`"C"`）。 |
+| 1 | `STUDYID` | Study Identifier | Char | 20 | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须一致。 [IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | 2 | `OI` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"OI"`。 [IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) |
+| 3 | `NHOID` | Non-host Organism Identifier | Char | 40 | — | Identifier | **Req** | Assigned | 申办方定义的非宿主生物直观名称（如实验室报告名）。必须对**该生物全部已知 `OIPARMCD`/`OIVAL` 组合**保持唯一。 [IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) |
+| 4 | `OISEQ` | Sequence Number | **Num** | 8 | — | Identifier | **Req** | Derived / Assigned | 原文：*Sequence number to given to ensure uniqueness within a parameter within an organism (NHOID) within dataset.*（按分类层级由粗到细递增）。 [IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) |
+| 5 | `OIPARMCD` | Non-host Organism ID Element Short Name | Char | 8 | `(OIPRMCD)` | **Topic** | **Req** | Assigned | 被描述分类层级的短名。官方示例：`"GROUP"`、`"GENTYP"`、`"SUBTYP"`（示例表另见 `"SPCIES"`、`"TYPE"`）。 [IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) |
+| 6 | `OIPARM` | Non-host Organism ID Element Name | Char | 40 | `(OIPRM)` | **Synonym Qualifier** | **Req** | Assigned | 被描述分类层级的全名。官方示例：`"Group"`、`"Genotype"`、`"Subtype"`（示例表另见 `"Species"`、`"Type"`）。 [IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) |
+| 7 | `OIVAL` | Non-host Organism ID Element Value | Char | 200 | `*` | **Result Qualifier** | **Req** | CRF / Assigned | `NHOID` 对应生物在 `OIPARMCD`/`OIPARM` 该分类层级上的取值（如 `"HIV"`、`"1"`、`"M"`、`"C"`）。 [IG 第 441 页](../../SDTMIG_v3.4.pdf#page=441) |
 
 ¹ `*` 表示可能受受控术语约束；括号内为 CDISC codelist 名称。**核对提示**：SDTMIG v3.4 PDF（p. 441）规范表直接印出 `(OIPRMCD)` 与 `(OIPRM)`（PDF 正文未列 NCI C-code；外部 CT 发布中常以 NCI C-code 维护——例如旧笔记曾提及 `C179591`/`C179590`，提交 Define-XML 前请务必以项目锁定版本的 NCI EVS CDISC CT 文件逐字核对）。
 
@@ -118,7 +121,7 @@ updated: 2026-12-20
    - **按 least specific → most specific 顺序排列，且 `OISEQ` 递增**。
 6. **禁止扩展变量（Assumption 5）**：规范表未列出的 7 个变量以外的字段，不应出现在 `oi.xpt` 中。
 7. **全 `Req` 无空值**：只为“实际已知/实际鉴定到”的层级建行；未鉴定到的层级直接不建行，禁止造 `OIVAL = ""` 或 `"UNKNOWN"` 凑行数。
-8. **区分原例与目标术语版本**。IG 3.4 Example 1 保留 `SPCIES`（6 个字符）、`GENTYP` 和 `SUBTYP`。本例使用的 SDTM CT 2026-03-27 和 2026-09-25 中，`Species`、`Genotype`、`Subtype` 对应 `SPECIES`、`GENOTYPE`、`SUBTYPE`。提交前按目标版本核对短码和名称的配对。
+8. **区分原例与目标术语版本**。IG 3.4 Example 1 保留 `SPCIES`（6 个字符）、`GENTYP` 和 `SUBTYP`。本例使用的 SDTM CT 2026-03-27 和 2026-09-25 中，`Species`、`Genotype`、`Subtype` 对应 `SPECIES`、`GENOTYPE`、`SUBTYPE`。提交前按目标版本核对短码和名称的配对。 [SDTM CT 2026-09-25 第 1215 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1215)
 
 ---
 

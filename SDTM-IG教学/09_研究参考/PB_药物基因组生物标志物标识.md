@@ -26,6 +26,8 @@ updated: 2026-12-20
 
 # PB 药物基因组/遗传生物标志物标识（Pharmacogenomic/Genetic Biomarker Identifiers）
 
+> IG 对照　[IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221)、[IG 第 459 页](../../SDTMIG_v3.4.pdf#page=459) · [来源索引](../../SDTMIG_v3.4_来源索引.md)
+
 > [!summary] 定位：历史退役标准与向 v3.4 `GF` 迁移手册（已从 v3.4 主 IG 移除）
 > - **核心结论**：**`PB` 已随 `SDTMIG-PGx v1.0`（2015-05-26 发布）的退役路线，从 SDTMIG v3.4 主 IG 的 Section 9.3 中正式删除**（Appendix E，PDF p. 459）。**本知识库不虚构 v3.4 主 IG 的 `PB_Variables_IG34.csv`。**
 > - **新项目绝对不要再新建 `PB` 或 `PF`**！原 `SDTMIG-PGx` 内容并入/升级为 v3.4 的 **5 个新增结构**（其中 **`GF`**、**`CP`** 为新域，`GF` 取代 `PF`；**`BE`**、**`BS`**、**`RELSPEC`** 由 `SDTMIG-PGx` 移入，`RELSPEC` 属关系结构）。注意：原 `PB`（§9.3 已删除）**不存在统一的 `PB` → `OI`/新域映射**，须按数据实际概念逐项重新评估归入 `GF`/`CP`/`BS`/`BE`/`RELSPEC`（`OI`/`NHOID` 仅用于**非宿主生物**身份，不得用于人类受试者生物标志物）。

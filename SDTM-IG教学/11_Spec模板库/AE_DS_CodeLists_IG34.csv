@@ -58,8 +58,8 @@ C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),NON-COMPLIANCE WITH STUD
 C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PREGNANCY,Pregnancy,妊娠,C191656；受试者妊娠导致退出/停药（以锁定 CT 版本为准）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),PARTNER PREGNANCY,Partner Pregnancy,伴侣妊娠,C191340；受试者伴侣妊娠（以锁定 CT 版本为准）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),TECHNICAL PROBLEMS,Technical Problems,技术问题,历史常用项；新版 CT 请核对是否映射为 Logistical Problem 等。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),FAILURE TO MEET RANDOMIZATION CRITERIA,Failure to Meet Randomization Criteria,未达随机标准,2026-09-25 参考版本已收录。核对具体未随机原因。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
-C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),OTHER,Other,其他,C66727（NCOMPLT）中 OTHER 在 2024-09-27 参考 CT 命中、在 2026-09-25 参考 CT 未命中，使用前须核对项目锁定 CT 版本；通常建议直接填具体标准原因，原文放 DSTERM。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,未命中,版本差异待核
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),FAILURE TO MEET RANDOMIZATION CRITERIA,Failure to Meet Randomization Criteria,未达随机标准,2026-03-27 参考版本已收录。核对具体未随机原因。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),OTHER,Other,其他,C66727（NCOMPLT）中 OTHER 在 2024-09-27 参考 CT 命中、在 2026-03-27 参考 CT 未命中，使用前须核对项目锁定 CT 版本；通常建议直接填具体标准原因，原文放 DSTERM。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,未命中,版本差异待核
 C66727,NCOMPLT,Yes,DS.DSDECOD (DSCAT=DISPOSITION EVENT),UNKNOWN,Unknown,未知,非 C66727 官方预置项，使用属申办方扩展值（Define-XML 须标 ExtendedValue=Yes）；无法确定未完成原因。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,未命中,扩展示例
 C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),INFORMED CONSENT OBTAINED,Informed Consent Obtained,已签署知情同意书,多次知情可多条；DM.RFICDTC 取最早一条。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C114118,PROTMLST,Yes,DS.DSDECOD (DSCAT=PROTOCOL MILESTONE),RANDOMIZED,Randomized,已随机化,随机通常发生在治疗开始前，EPOCH 常为 SCREENING。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量

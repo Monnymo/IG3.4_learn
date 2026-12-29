@@ -23,6 +23,9 @@ updated: 2026-12-20
 
 # QS 问卷（Questionnaires）
 
+> 域规范表 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) 至 [IG 第 326 页](../../SDTMIG_v3.4.pdf#page=326) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 QS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - QS 装的是“**有名称（named）、独立成套（stand-alone）、结构/格式/内容标准化、通常计分且有书面施测分析方法**”的问卷/量表——**一道题（或一个子分数/总分）一行**。
 > - 它归属 **QRS（Section 6.3.9）** 家族。**SDTMIG v3.4 关键变更**：**新增 `QSMETHOD`（绑定 `(QRSMTHOD)` `C158113`）与 `QSEVINTX`**、**移除 `QSEVAL`**（通用 QRS Assump 8 禁 `--EVAL`/`--EVALID`）、更新 **Section 4.1.7.1 拆域示例（`QSCG`/`QSPI`/`QSSW`）**、澄清 **Section 4.1.8.2 混合 Origin（VLM）** 与 **Section 4.5.1.2 两条 QRS 监管例外**。
@@ -115,41 +118,41 @@ QRS 数据集在实务和审评中**常规按单个工具（单个 `QSCAT`）拆
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 要点 |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `QS` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `QS`（拆域也不变）。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报全局唯一的受试者编号；须与 [[DM_人口学]] 一致。 |
-| 4 | `QSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内确保记录唯一的序号（§4.1.7 Rule 3：拆域后在 `USUBJID` 内跨所有拆分文件合并后仍须唯一），可为任意有效数字。 |
-| 5 | `QSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 串联同受试者内一组相关记录（若 `QSCAT` 未含版本，可暂用于标识量表版本号）。 |
-| 6 | `QSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / eDT | 申办方参考编号，原文举例为问卷上的题号。 |
-| 7 | `QSTESTCD` | Question Short Name | Char | `*` | **Topic** | **Req** | CRF / eDT | 题目短名（≤8 字符，字母/数字/下划线，不能以数字开头）；按各问卷**独立发布的 codelist** 取值。举例：`ADCCMD01`、`BPR0103`。 |
-| 8 | `QSTEST` | Question Name | Char | `*` | **Synonym Qualifier** | **Req** | CRF / eDT | 题目全名（≤40 字符，超长截短并将全文写入 study metadata）；按各问卷专属 codelist。举例：`BPR01 - Emotional Withdrawal`。 |
-| 9 | `QSCAT` | Category of Question | Char | `(QSCAT)` | Grouping Qualifier | **Req** | CRF / Assigned | 题目所属问卷名称（如 `ADAS-COG`、`MDS-UPDRS`）。**Req，严禁为空**。 |
-| 10 | `QSSCAT` | Subcategory for Question | Char | `*` | Grouping Qualifier | Perm | CRF / Assigned | 问卷内进一步细分维度/子量表（非 CDISC CT 管控）。举例：`MENTAL HEALTH`、`DEPRESSION`、`WORD RECALL`。 |
-| 11 | `QSORRES` | Finding in Original Units | Char | — | Result Qualifier | **Exp** | CRF / eDT | 原始接收或收集的回答（如 `RARELY`、`SOMETIMES`）。**当 code 值具备统计意义标准分时，`QSORRES` 须存文字 decode**，标准分放 `QSSTRESC`/`QSSTRESN`。 |
-| 12 | `QSORRESU` | Original Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF / eDT | `QSORRES` 的原始采集单位（如分钟/秒或 VAS 单位 `mm`）。 |
-| 13 | `QSSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived / CRF | 标准格式或标准单位下的字符结果（如分数 `"0"`、`"1"`）；数值型同时填入 `QSSTRESN`。 |
-| 14 | `QSSTRESN` | Numeric Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | `QSSTRESC` 的数值版本，存放全部数值型结果或分数。 |
-| 15 | `QSSTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `QSSTRESC`/`QSSTRESN` 的标准单位。 |
-| 16 | `QSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Assigned | 标记题目未做/未答（`NOT DONE`）；只要 `QSORRES` 有值就必须为空。 |
-| 17 | `QSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF / Assigned | 对 `QSSTAT=NOT DONE` 的记录，填写明确收集的原因。QRS 有依据的逻辑跳题可按跳转规则说明。普通缺失不推断原因。 |
-| 18 | **`QSMETHOD`** | **Method of Test or Examination** | **Char** | **`(QRSMTHOD)`** | **Record Qualifier** | **Perm** | **CRF / eDT** | **⭐ v3.4 新增！** 测试或检查方法，绑定可扩展 **`(QRSMTHOD)`（`C158113`）**；官方 `qspi.xpt` 示例为 `VISUAL ANALOG SCALE (100 MM)`。 |
-| 19 | `QSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | 操作性派生标志：`RFXSTDTC` 之前最后一条非缺失记录标 `"Y"`，否则为空。 |
-| 20 | `QSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 申办方定义基线标志（`"Y"` 或空）；仅为向后兼容保留，权威基线在 ADaM。 |
-| 21 | `QSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空），如非来自 CRF 的平均值或申办方操作派生子分数/总分；为 `"Y"` 时 `QSORRES` 可空。 |
-| 22 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | Protocol / Assigned | 临床访视编号（数值版），用于排序。 |
-| 23 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Protocol / Assigned | 方案定义的临床访视名称。 |
-| 24 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日。 |
-| 25 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Protocol / Derived | 评估所属 Element 在 Arm 中的计划顺序。 |
-| 26 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估日期所属试验阶段。*(注：IG 3.4 原文 Note 误印为 `physical exam finding`，按本域含义理解即可。)* |
-| 27 | `QSDTC` | Date/Time of Finding | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / eDT | 问卷日期时间。 |
-| 28 | `QSDY` | Study Day of Finding | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的整数研究日（无第 0 天）。 |
-| 29 | `QSTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 问卷应施测的计划时间点文字描述（如相对末次给药）。 |
-| 30 | `QSTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | 计划时间点数值版，辅助排序。 |
-| 31 | `QSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol / Assigned | 相对 `QSTPTREF` 的计划经过时长（如 `-PT15M`、`PT8H`，非时刻）。 |
-| 32 | `QSTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol / Assigned | `QSELTM`/`QSTPTNUM`/`QSTPT` 参照的固定时间点（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 |
-| 33 | `QSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | 参照点 `QSTPTREF` 的实际日期时间。 |
-| 34 | `QSEVLINT` | Evaluation Interval | Char | `ISO 8601 duration or interval` | **Timing** | Perm | CRF / Assigned | 题目回顾评估区间（ISO 8601 格式），如 `-P2Y` 表示“过去 2 年”。 |
-| 35 | **`QSEVINTX`** | **Evaluation Interval Text** | **Char** | — | **Timing** | **Perm** | **CRF / Assigned** | **⭐ v3.4 新增！** 无法用 ISO 8601 表示的回顾区间文本，如 `LIFETIME`、`LAST NIGHT`、`RECENTLY`、`OVER THE LAST FEW WEEKS`。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；全库一致。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `QS` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `QS`（拆域也不变）。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报全局唯一的受试者编号；须与 [[DM_人口学]] 一致。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 4 | `QSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内确保记录唯一的序号（§4.1.7 Rule 3：拆域后在 `USUBJID` 内跨所有拆分文件合并后仍须唯一），可为任意有效数字。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 5 | `QSGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 串联同受试者内一组相关记录（若 `QSCAT` 未含版本，可暂用于标识量表版本号）。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 6 | `QSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / eDT | 申办方参考编号，原文举例为问卷上的题号。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 7 | `QSTESTCD` | Question Short Name | Char | `*` | **Topic** | **Req** | CRF / eDT | 题目短名（≤8 字符，字母/数字/下划线，不能以数字开头）；按各问卷**独立发布的 codelist** 取值。举例：`ADCCMD01`、`BPR0103`。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 8 | `QSTEST` | Question Name | Char | `*` | **Synonym Qualifier** | **Req** | CRF / eDT | 题目全名（≤40 字符，超长截短并将全文写入 study metadata）；按各问卷专属 codelist。举例：`BPR01 - Emotional Withdrawal`。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 9 | `QSCAT` | Category of Question | Char | `(QSCAT)` | Grouping Qualifier | **Req** | CRF / Assigned | 题目所属问卷名称（如 `ADAS-COG`、`MDS-UPDRS`）。**Req，严禁为空**。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 10 | `QSSCAT` | Subcategory for Question | Char | `*` | Grouping Qualifier | Perm | CRF / Assigned | 问卷内进一步细分维度/子量表（非 CDISC CT 管控）。举例：`MENTAL HEALTH`、`DEPRESSION`、`WORD RECALL`。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 11 | `QSORRES` | Finding in Original Units | Char | — | Result Qualifier | **Exp** | CRF / eDT | 原始接收或收集的回答（如 `RARELY`、`SOMETIMES`）。**当 code 值具备统计意义标准分时，`QSORRES` 须存文字 decode**，标准分放 `QSSTRESC`/`QSSTRESN`。 [IG 第 324 页](../../SDTMIG_v3.4.pdf#page=324) |
+| 12 | `QSORRESU` | Original Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF / eDT | `QSORRES` 的原始采集单位（如分钟/秒或 VAS 单位 `mm`）。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 13 | `QSSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived / CRF | 标准格式或标准单位下的字符结果（如分数 `"0"`、`"1"`）；数值型同时填入 `QSSTRESN`。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 14 | `QSSTRESN` | Numeric Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | `QSSTRESC` 的数值版本，存放全部数值型结果或分数。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 15 | `QSSTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `QSSTRESC`/`QSSTRESN` 的标准单位。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 16 | `QSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Assigned | 标记题目未做/未答（`NOT DONE`）；只要 `QSORRES` 有值就必须为空。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 17 | `QSREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF / Assigned | 对 `QSSTAT=NOT DONE` 的记录，填写明确收集的原因。QRS 有依据的逻辑跳题可按跳转规则说明。普通缺失不推断原因。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 18 | **`QSMETHOD`** | **Method of Test or Examination** | **Char** | **`(QRSMTHOD)`** | **Record Qualifier** | **Perm** | **CRF / eDT** | **⭐ v3.4 新增！** 测试或检查方法，绑定可扩展 **`(QRSMTHOD)`（`C158113`）**；官方 `qspi.xpt` 示例为 `VISUAL ANALOG SCALE (100 MM)`。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 19 | `QSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | 操作性派生标志：`RFXSTDTC` 之前最后一条非缺失记录标 `"Y"`，否则为空。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 20 | `QSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 申办方定义基线标志（`"Y"` 或空）；仅为向后兼容保留，权威基线在 ADaM。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 21 | `QSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空），如非来自 CRF 的平均值或申办方操作派生子分数/总分；为 `"Y"` 时 `QSORRES` 可空。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 22 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | Protocol / Assigned | 临床访视编号（数值版），用于排序。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 23 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Protocol / Assigned | 方案定义的临床访视名称。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 24 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 25 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Protocol / Derived | 评估所属 Element 在 Arm 中的计划顺序。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 26 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估日期所属试验阶段。*(注：IG 3.4 原文 Note 误印为 `physical exam finding`，按本域含义理解即可。)* [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 27 | `QSDTC` | Date/Time of Finding | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / eDT | 问卷日期时间。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 28 | `QSDY` | Study Day of Finding | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的整数研究日（无第 0 天）。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 29 | `QSTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 问卷应施测的计划时间点文字描述（如相对末次给药）。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 30 | `QSTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | 计划时间点数值版，辅助排序。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 31 | `QSELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol / Assigned | 相对 `QSTPTREF` 的计划经过时长（如 `-PT15M`、`PT8H`，非时刻）。 [IG 第 325 页](../../SDTMIG_v3.4.pdf#page=325) |
+| 32 | `QSTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol / Assigned | `QSELTM`/`QSTPTNUM`/`QSTPT` 参照的固定时间点（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 [IG 第 326 页](../../SDTMIG_v3.4.pdf#page=326) |
+| 33 | `QSRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | 参照点 `QSTPTREF` 的实际日期时间。 [IG 第 326 页](../../SDTMIG_v3.4.pdf#page=326) |
+| 34 | `QSEVLINT` | Evaluation Interval | Char | `ISO 8601 duration or interval` | **Timing** | Perm | CRF / Assigned | 题目回顾评估区间（ISO 8601 格式），如 `-P2Y` 表示“过去 2 年”。 [IG 第 326 页](../../SDTMIG_v3.4.pdf#page=326) |
+| 35 | **`QSEVINTX`** | **Evaluation Interval Text** | **Char** | — | **Timing** | **Perm** | **CRF / Assigned** | **⭐ v3.4 新增！** 无法用 ISO 8601 表示的回顾区间文本，如 `LIFETIME`、`LAST NIGHT`、`RECENTLY`、`OVER THE LAST FEW WEEKS`。 [IG 第 326 页](../../SDTMIG_v3.4.pdf#page=326) |
 
 > **说明**：① **v3.4 规范表已移除 `QSEVAL`**；② 虽然 35 列默认不含 `QSREPNUM`、`QSLOC`，但按 General Observation Class 规则在确实需要时可合法追加（例如 `qspi.xpt` 官方示范了 `QSLOC = BACK`，QRS Assump 5 说明了重复答题用 `--REPNUM`）。
 

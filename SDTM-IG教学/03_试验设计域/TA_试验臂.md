@@ -24,6 +24,9 @@ updated: 2026-12-20
 
 # TA 试验臂（Trial Arms）
 
+> 域规范表 [IG 第 384 页](../../SDTMIG_v3.4.pdf#page=384) 至 [IG 第 385 页](../../SDTMIG_v3.4.pdf#page=385) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TA Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TA 是试验设计模型（Trial Design Model）的核心骨架数据集，按 **“每条计划臂 × 路径上每次出现的元素”** 展开，定义方案原本打算怎么分组、每组依次经历哪些 `EPOCH` 与 `ELEMENT`。
 > - 本文档完整收录 **SDTMIG v3.4 Section 7.1–7.2.1（PDF 第 382–402 页）** 及 **Appendix E（PDF p.453, 458）** 的全部概念定义、**10 个标准变量逐字规范**、`(EPOCH)` 受控术语约束、**12 条 Assumptions**、**7.2.1.1 全部 4 大议题（Issues）**、**7 个官方 Trial Design Examples 精编**、跨表勾稽矩阵、Spec 要点及 P21/cSDRG 话术。
@@ -98,16 +101,16 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | CDISC Notes 完整细则与中文说明 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全研究唯一标识，必须与 DM、TE、TS、SE 等所有域完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `TA` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 固定填 `"TA"`。 |
-| 3 | `ARMCD` | Planned Arm Code | Char | `*` | **Topic** | **Req** | Assigned / Protocol | **限长 20 字符**，无特殊字符限制。较一般短代码更宽，以便容纳交叉试验拼接码（如 7 周期双字母+连字符恰好 20 字符 `AB-CD-EF-GH-IJ-KL-MN`）。TA 中为 **Topic**，与 `ARM` 严格 1:1。 |
-| 4 | `ARM` | Description of Planned Arm | Char | `*` | Synonym Qualifier | **Req** | Assigned / Protocol | `Name given to an arm or treatment group.` 计划臂名称，可读描述；必须与 `ARMCD` 1:1 对应并被 DM 逐字引用。 |
-| 5 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | **Req** | Assigned | `Number that gives the order of the element within the arm.` 整数，通常从 1 递增；允许跳号（见 Ex6），但同一臂内不可重复且大小必须反映顺序。 |
-| 6 | `ETCD` | Element Code | Char | `*` | **Record Qualifier** | **Req** | Assigned | **限长 8 字符**，无特殊字符限制。编程用短代码，不要求符合变量名规则。⚠️ **在 TA 中是 `Record Qualifier`，在 TE/SE 中才是 `Topic`**！必须来自 `TE.ETCD`。 |
-| 7 | `ELEMENT` | Description of Element | Char | `*` | Synonym Qualifier | Perm | Assigned | `The name of the element. The same element may occur more than once within an arm.` 同一元素可在臂内重复出现。虽为 Perm，但项目实践通常同步填充并与 `TE.ELEMENT` 逐字一致。 |
-| 8 | `TABRANCH` | Branch | Char | — | **Rule** | Exp | Protocol | **臂间分支规则**：元素结束处存在分叉点时，受试者进入本臂所满足的结果条件（如 `"Randomization to DRUG X"`）。**无 `if` 语句**；v3.4 Role 为 **`Rule`**。 |
-| 9 | `TATRANS` | Transition Rule | Char | — | **Rule** | Exp | Protocol | **臂内跳转规则**：若允许不按下一 `TAETORD` 顺序行进，写明跳转条件与目标元素/Epoch（如 `"Responders go to washout"`）；为空表示默认去下一元素。v3.4 Role 为 **`Rule`**。 |
-| 10 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | **Req** | Assigned / Protocol | `Name of the trial epoch with which this element of the arm is associated.` 绑定 **`(EPOCH)`（`C99079`）**；同一 `ARMCD + EPOCH` 构成一个 Study Cell。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全研究唯一标识，必须与 DM、TE、TS、SE 等所有域完全一致。 [IG 第 384 页](../../SDTMIG_v3.4.pdf#page=384) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `TA` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 固定填 `"TA"`。 [IG 第 384 页](../../SDTMIG_v3.4.pdf#page=384) |
+| 3 | `ARMCD` | Planned Arm Code | Char | `*` | **Topic** | **Req** | Assigned / Protocol | **限长 20 字符**，无特殊字符限制。较一般短代码更宽，以便容纳交叉试验拼接码（如 7 周期双字母+连字符恰好 20 字符 `AB-CD-EF-GH-IJ-KL-MN`）。TA 中为 **Topic**，与 `ARM` 严格 1:1。 [IG 第 384 页](../../SDTMIG_v3.4.pdf#page=384) |
+| 4 | `ARM` | Description of Planned Arm | Char | `*` | Synonym Qualifier | **Req** | Assigned / Protocol | `Name given to an arm or treatment group.` 计划臂名称，可读描述；必须与 `ARMCD` 1:1 对应并被 DM 逐字引用。 [IG 第 385 页](../../SDTMIG_v3.4.pdf#page=385) |
+| 5 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | **Req** | Assigned | `Number that gives the order of the element within the arm.` 整数，通常从 1 递增；允许跳号（见 Ex6），但同一臂内不可重复且大小必须反映顺序。 [IG 第 385 页](../../SDTMIG_v3.4.pdf#page=385) |
+| 6 | `ETCD` | Element Code | Char | `*` | **Record Qualifier** | **Req** | Assigned | **限长 8 字符**，无特殊字符限制。编程用短代码，不要求符合变量名规则。⚠️ **在 TA 中是 `Record Qualifier`，在 TE/SE 中才是 `Topic`**！必须来自 `TE.ETCD`。 [IG 第 385 页](../../SDTMIG_v3.4.pdf#page=385) |
+| 7 | `ELEMENT` | Description of Element | Char | `*` | Synonym Qualifier | Perm | Assigned | `The name of the element. The same element may occur more than once within an arm.` 同一元素可在臂内重复出现。虽为 Perm，但项目实践通常同步填充并与 `TE.ELEMENT` 逐字一致。 [IG 第 385 页](../../SDTMIG_v3.4.pdf#page=385) |
+| 8 | `TABRANCH` | Branch | Char | — | **Rule** | Exp | Protocol | **臂间分支规则**：元素结束处存在分叉点时，受试者进入本臂所满足的结果条件（如 `"Randomization to DRUG X"`）。**无 `if` 语句**；v3.4 Role 为 **`Rule`**。 [IG 第 385 页](../../SDTMIG_v3.4.pdf#page=385) |
+| 9 | `TATRANS` | Transition Rule | Char | — | **Rule** | Exp | Protocol | **臂内跳转规则**：若允许不按下一 `TAETORD` 顺序行进，写明跳转条件与目标元素/Epoch（如 `"Responders go to washout"`）；为空表示默认去下一元素。v3.4 Role 为 **`Rule`**。 [IG 第 385 页](../../SDTMIG_v3.4.pdf#page=385) |
+| 10 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | **Req** | Assigned / Protocol | `Name of the trial epoch with which this element of the arm is associated.` 绑定 **`(EPOCH)`（`C99079`）**；同一 `ARMCD + EPOCH` 构成一个 Study Cell。 [IG 第 385 页](../../SDTMIG_v3.4.pdf#page=385) |
 
 > **IG 原文表注¹**：`*` 表示可能受控术语约束（申办方定义值或跨域引用）；`(EPOCH)` 表示绑定 CDISC/NCI 官方代码表 `C99079`。
 
@@ -344,7 +347,7 @@ updated: 2026-12-20
 | `ETCD` 在 `TE` 中不存在 / `ELEMENT` 不一致 | TA 拼写与 TE 不符，或漏写非治疗元素 | **真错，必改**。以 `TE` 为唯一字典，程序 `join` 校验或直接回填 `ELEMENT`。 |
 | `DM` 中 `ARMCD`/`ARM` 在 `TA` 找不到 | 大小写/空格差异；或把筛败码写进 `TA` | 拼写错误/误填筛败：**真错，必改**。若为多阶段早退截短：**合法例外**，在 cSDRG 引用 *SDTMIG v3.4 §5.2 Assumption 4b & §7.2.1.1* 说明。 |
 | `ARMCD` 超 20 字符 / 与 `ARM` 非 1:1 | 长交叉臂命名失控，或拼写微差 | **真错，必改**。缩短缩写至 ≤20 字符并强制 1:1 映射校验。 |
-| `EPOCH` 不在 `(EPOCH)` CT 中 / 重复命名 | 自造词或 3 期交叉都写 `TREATMENT` | 重复命名：**真错，必改**。若使用了 `TREATMENT 1`/`WASHOUT 1` 等编号扩展词：**可解释 Info/Warning**，在 Define-XML 标记 `ExtendedValue="Yes"` 并在 cSDRG 说明遵循 *§7.2.1 Assumption 10a*。 |
+| `EPOCH` 不在 `(EPOCH)` CT 中 / 重复命名 | 自造词或 3 期交叉都写 `TREATMENT` | 重复命名：**真错，必改**。若使用了 `TREATMENT 1`/`WASHOUT 1` 等编号扩展词：**可解释 Info/Warning**，在 Define-XML 标记 `def:ExtendedValue="Yes"` 并在 cSDRG 说明遵循 *§7.2.1 Assumption 10a*。 |
 | `TABRANCH` 写 `if` / `TATRANS` 缺 `if` | 混淆臂间分支与臂内跳转 | **真错，必改**。`TABRANCH` 改陈述句（如 `"Randomized to A"`），`TATRANS` 写 `"If ..., go to ..."`。 |
 | 单臂研究漏交 `TA` | 误认为单臂无分组不需要 `TA` | **真错，必改**。单臂试验同样需要 1 条 `ARMCD` 列出全部阶段元素。 |
 | `TA` 含 `USUBJID` / `STUDYID` 之外自建列 | 混淆 `TA` 与 `SE` | **真错，必改**。剔除受试者级列；`TA` 不得挂接 `SUPPTA`，额外设计说明保留在方案或 cSDRG/元数据文档。 |

@@ -26,6 +26,9 @@ updated: 2026-12-20
 
 # TI 入排标准（Trial Inclusion/Exclusion Criteria）
 
+> 域规范表 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TI Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TI 把方案中的**全部**入选标准与排除标准逐条结构化（**一条标准一行**），回答的是“这项研究原本允许什么人进来”，**不是**“某位受试者卡在哪一条”。
 > - 本文档完整收录 **SDTMIG v3.4 Section 7.4.1（PDF pp. 416–417）** 及引用章节（Section 4.5.3.1、Section 6.3.4 `IE`、Appendix E）的全部元数据、**8 个标准变量逐字规范**、**`(IECAT)`（`C66797`）受控术语**、**5 条 Assumptions**、**`TIRL` 拟移除说明**、**官方双版本 Example 1**、**与 `IE` 域的精确勾稽**、**P21 核查清单**。
@@ -96,14 +99,14 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | 建议长度 | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---:|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | 20 | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域（`DM`/`IE`/`TS`/`TA` 等）取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | 2 | `TI` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"TI"`。 |
-| 3 | `IETESTCD` | Incl/Excl Criterion Short Name | Char | 8 | `*` | **Topic** | **Req** | Assigned | `IETEST` 的短代码。**严格限制**：≤8 字符、**仅允许字母/数字/下划线**、**不能以数字开头**（如 `"1TEST"` 无效）。竖转横时可用作列名。使用 `IE` 前缀确保与 `IE` 域一致。推荐：`INCL01`、`EXCL01`。 |
-| 4 | `IETEST` | Inclusion/Exclusion Criterion | Char | 200 | `*` | **Synonym Qualifier** | **Req** | Protocol | 入选或排除标准的完整文本。**是 40 字符 `--TEST` 通用规则的例外，上限为 200 字符**（IG §4.5.3.1）。超过 200 字符时，`IETEST` 放有意义的摘要文本，完整全文记录在研究元数据（Define-XML / cSDRG）。 |
-| 5 | `IECAT` | Inclusion/Exclusion Category | Char | 9 | `(IECAT)` (`C66797`) | **Grouping Qualifier** | **Req** | Assigned | 入选/排除大类。封闭代码表（Non-extensible），仅允许 **`INCLUSION`** 或 **`EXCLUSION`**。 |
-| 6 | `IESCAT` | Inclusion/Exclusion Subcategory | Char | 40 | `*` | **Grouping Qualifier** | Perm | Assigned | 例外/标准的进一步子分类。例如区分主研究与子研究，或标记主要/次要例外，官方示例：`"MAJOR"`、`"MINOR"`。 |
-| 7 | `TIRL` | Inclusion/Exclusion Criterion Rule | Char | 200 | — | **Rule** | Perm | Assigned | 将标准表达为计算机可执行规则（见 Assumption 4）。⚠️ **IG 3.4 已正式新增“拟移除 `TIRL`”说明**，多数项目留空。 |
-| 8 | `TIVERS` | Protocol Criteria Versions | Char | 20 | — | **Record Qualifier** | Perm | Protocol | 该套入排标准的版本号（直接采用方案版本号，如 `"1"`、`"2.2"`）。**若全研究仅 1 个版本可省略（留空）；多版本时必须填写**。 |
+| 1 | `STUDYID` | Study Identifier | Char | 20 | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域（`DM`/`IE`/`TS`/`TA` 等）取值必须完全一致。 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | 2 | `TI` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"TI"`。 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) |
+| 3 | `IETESTCD` | Incl/Excl Criterion Short Name | Char | 8 | `*` | **Topic** | **Req** | Assigned | `IETEST` 的短代码。**严格限制**：≤8 字符、**仅允许字母/数字/下划线**、**不能以数字开头**（如 `"1TEST"` 无效）。竖转横时可用作列名。使用 `IE` 前缀确保与 `IE` 域一致。推荐：`INCL01`、`EXCL01`。 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) |
+| 4 | `IETEST` | Inclusion/Exclusion Criterion | Char | 200 | `*` | **Synonym Qualifier** | **Req** | Protocol | 入选或排除标准的完整文本。**是 40 字符 `--TEST` 通用规则的例外，上限为 200 字符**（IG §4.5.3.1）。超过 200 字符时，`IETEST` 放有意义的摘要文本，完整全文记录在研究元数据（Define-XML / cSDRG）。 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) |
+| 5 | `IECAT` | Inclusion/Exclusion Category | Char | 9 | `(IECAT)` (`C66797`) | **Grouping Qualifier** | **Req** | Assigned | 入选/排除大类。封闭代码表（Non-extensible），仅允许 **`INCLUSION`** 或 **`EXCLUSION`**。 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) |
+| 6 | `IESCAT` | Inclusion/Exclusion Subcategory | Char | 40 | `*` | **Grouping Qualifier** | Perm | Assigned | 例外/标准的进一步子分类。例如区分主研究与子研究，或标记主要/次要例外，官方示例：`"MAJOR"`、`"MINOR"`。 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) |
+| 7 | `TIRL` | Inclusion/Exclusion Criterion Rule | Char | 200 | — | **Rule** | Perm | Assigned | 将标准表达为计算机可执行规则（见 Assumption 4）。⚠️ **IG 3.4 已正式新增“拟移除 `TIRL`”说明**，多数项目留空。 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) |
+| 8 | `TIVERS` | Protocol Criteria Versions | Char | 20 | — | **Record Qualifier** | Perm | Protocol | 该套入排标准的版本号（直接采用方案版本号，如 `"1"`、`"2.2"`）。**若全研究仅 1 个版本可省略（留空）；多版本时必须填写**。 [IG 第 416 页](../../SDTMIG_v3.4.pdf#page=416) |
 
 > ¹ 注：上表中 `*` 表示可能受受控术语或项目标准约束；圆括号 `(IECAT)` 表示绑定 CDISC/NCI 官方代码表 `C66797`（Non-extensible）。
 
@@ -220,7 +223,7 @@ updated: 2026-12-20
 | 3 | 修改了标准文字却沿用旧 `IETESTCD` | 同一 `IETESTCD` 对应多段不同 `IETEST` | 视为新标准，追加后缀（如 `INCL02A`） |
 | 4 | `IETESTCD` 在 `TI` 与 `IE` 对不上 | `IE.IETESTCD` value not found in `TI` | 统一编码字典，发布前做 `IE` 左连接 `TI` 零孤儿核对 |
 | 5 | `IECAT` 值不在 `(IECAT)` | `CT2001`（非可扩展码表 `C66797`，具体规则号与级别以目标 P21 规则库为准） | 只能填全大写 `INCLUSION` 或 `EXCLUSION` |
-| 6 | `IETEST` 超 200 字符被截断丢失语义 | 超过 SAS XPT 长度限制或含义残缺 | 写独立可理解摘要，完整全文放 Define-XML / cSDRG |
+| 6 | `IETEST` 超 200 字符被截断丢失语义 | 超过 SAS XPT 长度限制或含义残缺 | 写独立可理解摘要，完整全文放 Define-XML / cSDRG XPT V5 还须按编码校验每列 [200 字节](../../SDTMIG_v3.4_来源文件/SAS_KB0041592.html)的上限。[FDA TCG 第 21 页](../../SDTMIG_v3.4_来源文件/FDA_TCG.pdf#page=21) |
 | 7 | `TIRL` 抄写自然语言 | 滥用拟移除规则变量 | IG 3.4 已拟移除 `TIRL`，无真实可执行规则则留空/省略 |
 | 8 | 把 `IEORRES`/`IESTRESC`/`USUBJID` 放入 `TI` | 出现非法非标变量 | `TI` 是研究级参考表，结果与 `USUBJID` 均属 `IE` |
 | 9 | `TIVERS` 与方案版本号脱节或写 `V1.0` | 版本标识不规范 | 多版本必填方案原版本号（如 `1`、`2.2`）；单版本可留空 |

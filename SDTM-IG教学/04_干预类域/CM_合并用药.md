@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # CM 合并用药（Concomitant and Prior Medications）
 
+> 域规范表 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) 至 [IG 第 100 页](../../SDTMIG_v3.4.pdf#page=100) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 CM Spec 的单点参考手册（无需再翻 IG 3.4）
 > - CM 记录受试者在**入组前（既往）或研究期间（合并）使用的所有非方案试验治疗药物与疗法**——无论是为治疗伴随疾病、处理 AE，还是按需（PRN）服用。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.2（PDF 第 98–103 页）** 及关联章节（4.2.8.3 / 4.4.7 / 4.5.3.2 / 4.5.6 / 4.5.7 / Appendix E 6.1）的全部元数据、**41 个标准变量逐字规范**、**WHO Drug 编码细则（含 >200 字符按分号拆分）**、**5 条官方 Assumptions**、**5 个官方 Examples（含 v3.4 新增 Example 5 类风湿关节炎层级预指定）**、**Spec 要点与 P21/cSDRG 对照**。
@@ -105,47 +108,47 @@ CM（Concomitant/Prior Medications）是临床试验中除 AE/LB 外记录量最
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `CM` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"CM"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 |
-| 4 | `CMSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字；建议按时间排序。 |
-| 5 | `CMGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者的一组相关用药绑定（如联合方案）。**仅受试者内有效**。 |
-| 6 | `CMSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号或关联键 `RV1`）。 |
-| 7 | `CMTRT` | Reported Name of Drug, Med, or Therapy | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的药名/疗法原文（或预指定药组描述）。**不含剂量/剂型**。 |
-| 8 | `CMMODIFY` | Modified Reported Name | Char | — | Synonym Qualifier | Perm | Assigned | 若为便于编码修改了 `CMTRT`，存放修改后文本。 |
-| 9 | `CMDECOD` | Standardized Medication Name | Char | — | Synonym Qualifier | Perm | Assigned / Derived | 词典标准名（相当于 WHO Drug 通用名）。Define-XML 须用 `ExternalCodeList` 声明词典名与版本；无对应值留空；**超 200 字符按分号拆分（Assumption 2d）**。 |
-| 10 | `CMCAT` | Category for Medication | Char | — | Grouping Qualifier | Perm | Assigned / CRF | 用药大类。官方示例：`"PRIOR"`、`"CONCOMITANT"`、`"ANTI-CANCER MEDICATION"`、`"GENERAL CONMED"`。 |
-| 11 | `CMSCAT` | Subcategory for Medication | Char | — | Grouping Qualifier | Perm | Assigned / CRF | 进一步分类。官方示例：`"CHEMOTHERAPY"`、`"HORMONAL THERAPY"`、`"ALTERNATIVE THERAPY"`。 |
-| 12 | `CMPRESP` | CM Pre-specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned / CRF | 是否在 CRF 预指定清单中询问；仅允许 `"Y"` 或空值。 |
-| 13 | `CMOCCUR` | CM Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定药是否实际使用（`"Y"`/`"N"`）；**非预指定药必须为空**。 |
-| 14 | `CMSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 预指定用药问题未回答；仅允许 `"NOT DONE"` 或空值。 |
-| 15 | `CMREASND` | Reason Medication Not Collected | Char | — | Record Qualifier | Perm | CRF | 未回答原因，与 `CMSTAT = "NOT DONE"` 配套。 |
-| 16 | `CMINDC` | Indication | Char | — | Record Qualifier | Perm | CRF | 用药适应症/指征（为什么用该药）。官方示例：`"NAUSEA"`、`"HYPERTENSION"`。 |
-| 17 | `CMCLAS` | Medication Class | Char | — | **Variable Qualifier** | Perm | Assigned / Derived | 药物类别（来自编码）。单一类别直填；多类别按 §4.2.8.3 处理（`SUPPCM`）或省略 `CMCLAS`。 |
-| 18 | `CMCLASCD` | Medication Class Code | Char | — | **Variable Qualifier** | Perm | Assigned / Derived | `CMCLAS` 对应的类别代码；多类别处理规则同 `CMCLAS`。 |
-| 19 | `CMDOSE` | Dose per Administration | **Num** | — | Record Qualifier | Perm | CRF | 每次给药量。**`CMDOSTXT` 有值时不得填值（官方明文互斥）**。 |
-| 20 | `CMDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围剂量描述（如 `"200-400"`、`"15-20"`）。**`CMDOSE` 有值时不得填值（官方明文互斥）**。 |
-| 21 | `CMDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `CMDOSE`、`CMDOSTOT` 或 `CMDOSTXT` 的单位（如 `"ng"`、`"mg"`、`"mg/kg"`）。 |
-| 22 | `CMDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | Perm | CRF | 剂型（如 `"TABLET"`、`"LOTION"`）。 |
-| 23 | `CMDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 给药频次（如 `"BID"`、`"Q12H"`、`"PRN"`、`"ONCE"`）。**v3.4 Role 变更为 `Record Qualifier`**。 |
-| 24 | `CMDOSTOT` | Total Daily Dose | **Num** | — | Record Qualifier | Perm | CRF | 按每日总剂量收集时填入（单位同 `CMDOSU`）；非每日总剂量放 `SUPPCM`。 |
-| 25 | `CMDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | CRF | 计划给药方案文本（如 `"TWO WEEKS ON, TWO WEEKS OFF"`）。**v3.4 Role 变更为 `Record Qualifier`**。 |
-| 26 | `CMROUTE` | Route of Administration | Char | `(ROUTE)` | **Variable Qualifier** | Perm | CRF | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：SDTMIG v3.4 Final PDF 规范表（p.99）标为 Variable Qualifier。* |
-| 27 | `CMADJ` | Reason for Dose Adjustment | Char | — | Record Qualifier | Perm | CRF | 剂量调整原因。官方示例：`"ADVERSE EVENT"`、`"INSUFFICIENT RESPONSE"`、`"NON-MEDICAL REASON"`。 |
-| 28 | `CMRSDISC` | Reason the Intervention Was Discontinued | Char | — | Record Qualifier | Perm | CRF | 停药原因。同一治疗跨多条连续记录时，**仅填在时间上最后一条记录**。 |
-| 29 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 取用药开始时所在元素在试验臂内的计划序号。参加研究前已开始者留空。筛选期属于研究参与期，按 SE、TA 核对，不能仅凭早于 `RFSTDTC` 判空。 |
-| 30 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 取用药开始时的试验阶段。若开始于筛选期，可按实际阶段填 `SCREENING`。参加研究前已开始或无法确定阶段时留空。 |
-| 31 | `CMSTDTC` | Start Date/Time of Medication | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 用药开始日期时间（ISO 8601）。 |
-| 32 | `CMENDTC` | End Date/Time of Medication | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 用药结束日期时间（ISO 8601；未知或仍在用可空）。 |
-| 33 | `CMSTDY` | Study Day of Start of Medication | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的用药开始研究日（无第 0 天）。 |
-| 34 | `CMENDY` | Study Day of End of Medication | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的用药结束研究日（无第 0 天）。 |
-| 35 | `CMDUR` | Duration | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | 仅在 CRF 直接收集疗程时填入；**不得由起止时间计算**。 |
-| 36 | `CMSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 相对整个研究参考期。确认开始于参考期前可填 `BEFORE`。若只知早于筛选日，按实际参照点使用 `CMSTRTPT` 和 `CMSTTPT`。 |
-| 37 | `CMENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 确认在参考期前结束用 BEFORE。已知在参考期前及期间均未结束可用 AFTER。仅知某次评估仍持续，用 CMENRTPT=ONGOING 和 CMENTPT。 |
-| 38 | `CMSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对参照时点 `CMSTTPT` 的前后关系；见 §4.4.7。 |
-| 39 | `CMSTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CMSTRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-15"`、`"VISIT 1"`）。 |
-| 40 | `CMENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对参照时点 `CMENTPT` 的前后关系（如 `"BEFORE"`、`"ONGOING"`）；见 §4.4.7。 |
-| 41 | `CMENTPT` | End Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CMENRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-25"`、`"VISIT 2"`）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `CM` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"CM"`。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 4 | `CMSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字；建议按时间排序。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 5 | `CMGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者的一组相关用药绑定（如联合方案）。**仅受试者内有效**。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 6 | `CMSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号或关联键 `RV1`）。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 7 | `CMTRT` | Reported Name of Drug, Med, or Therapy | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的药名/疗法原文（或预指定药组描述）。**不含剂量/剂型**。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 8 | `CMMODIFY` | Modified Reported Name | Char | — | Synonym Qualifier | Perm | Assigned | 若为便于编码修改了 `CMTRT`，存放修改后文本。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 9 | `CMDECOD` | Standardized Medication Name | Char | — | Synonym Qualifier | Perm | Assigned / Derived | 词典标准名（相当于 WHO Drug 通用名）。Define-XML 须用 `ExternalCodeList` 声明词典名与版本；无对应值留空；**超 200 字符按分号拆分（Assumption 2d）**。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 10 | `CMCAT` | Category for Medication | Char | — | Grouping Qualifier | Perm | Assigned / CRF | 用药大类。官方示例：`"PRIOR"`、`"CONCOMITANT"`、`"ANTI-CANCER MEDICATION"`、`"GENERAL CONMED"`。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 11 | `CMSCAT` | Subcategory for Medication | Char | — | Grouping Qualifier | Perm | Assigned / CRF | 进一步分类。官方示例：`"CHEMOTHERAPY"`、`"HORMONAL THERAPY"`、`"ALTERNATIVE THERAPY"`。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 12 | `CMPRESP` | CM Pre-specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned / CRF | 是否在 CRF 预指定清单中询问；仅允许 `"Y"` 或空值。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 13 | `CMOCCUR` | CM Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定药是否实际使用（`"Y"`/`"N"`）；**非预指定药必须为空**。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 14 | `CMSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 预指定用药问题未回答；仅允许 `"NOT DONE"` 或空值。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 15 | `CMREASND` | Reason Medication Not Collected | Char | — | Record Qualifier | Perm | CRF | 未回答原因，与 `CMSTAT = "NOT DONE"` 配套。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 16 | `CMINDC` | Indication | Char | — | Record Qualifier | Perm | CRF | 用药适应症/指征（为什么用该药）。官方示例：`"NAUSEA"`、`"HYPERTENSION"`。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 17 | `CMCLAS` | Medication Class | Char | — | **Variable Qualifier** | Perm | Assigned / Derived | 药物类别（来自编码）。单一类别直填；多类别按 §4.2.8.3 处理（`SUPPCM`）或省略 `CMCLAS`。 [IG 第 98 页](../../SDTMIG_v3.4.pdf#page=98) |
+| 18 | `CMCLASCD` | Medication Class Code | Char | — | **Variable Qualifier** | Perm | Assigned / Derived | `CMCLAS` 对应的类别代码；多类别处理规则同 `CMCLAS`。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 19 | `CMDOSE` | Dose per Administration | **Num** | — | Record Qualifier | Perm | CRF | 每次给药量。**`CMDOSTXT` 有值时不得填值（官方明文互斥）**。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 20 | `CMDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围剂量描述（如 `"200-400"`、`"15-20"`）。**`CMDOSE` 有值时不得填值（官方明文互斥）**。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 21 | `CMDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `CMDOSE`、`CMDOSTOT` 或 `CMDOSTXT` 的单位（如 `"ng"`、`"mg"`、`"mg/kg"`）。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 22 | `CMDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | Perm | CRF | 剂型（如 `"TABLET"`、`"LOTION"`）。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 23 | `CMDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 给药频次（如 `"BID"`、`"Q12H"`、`"PRN"`、`"ONCE"`）。**v3.4 Role 变更为 `Record Qualifier`**。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 24 | `CMDOSTOT` | Total Daily Dose | **Num** | — | Record Qualifier | Perm | CRF | 按每日总剂量收集时填入（单位同 `CMDOSU`）；非每日总剂量放 `SUPPCM`。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 25 | `CMDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | CRF | 计划给药方案文本（如 `"TWO WEEKS ON, TWO WEEKS OFF"`）。**v3.4 Role 变更为 `Record Qualifier`**。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 26 | `CMROUTE` | Route of Administration | Char | `(ROUTE)` | **Variable Qualifier** | Perm | CRF | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：SDTMIG v3.4 Final PDF 规范表（p.99）标为 Variable Qualifier。* 官方 Role 更正未列 CMROUTE，保留原表分类。见 [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2)。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 27 | `CMADJ` | Reason for Dose Adjustment | Char | — | Record Qualifier | Perm | CRF | 剂量调整原因。官方示例：`"ADVERSE EVENT"`、`"INSUFFICIENT RESPONSE"`、`"NON-MEDICAL REASON"`。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 28 | `CMRSDISC` | Reason the Intervention Was Discontinued | Char | — | Record Qualifier | Perm | CRF | 停药原因。同一治疗跨多条连续记录时，**仅填在时间上最后一条记录**。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 29 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 取用药开始时所在元素在试验臂内的计划序号。参加研究前已开始者留空。筛选期属于研究参与期，按 SE、TA 核对，不能仅凭早于 `RFSTDTC` 判空。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 30 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 取用药开始时的试验阶段。若开始于筛选期，可按实际阶段填 `SCREENING`。参加研究前已开始或无法确定阶段时留空。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 31 | `CMSTDTC` | Start Date/Time of Medication | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 用药开始日期时间（ISO 8601）。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 32 | `CMENDTC` | End Date/Time of Medication | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 用药结束日期时间（ISO 8601；未知或仍在用可空）。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 33 | `CMSTDY` | Study Day of Start of Medication | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的用药开始研究日（无第 0 天）。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 34 | `CMENDY` | Study Day of End of Medication | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的用药结束研究日（无第 0 天）。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 35 | `CMDUR` | Duration | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | 仅在 CRF 直接收集疗程时填入；**不得由起止时间计算**。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 36 | `CMSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 相对整个研究参考期。确认开始于参考期前可填 `BEFORE`。若只知早于筛选日，按实际参照点使用 `CMSTRTPT` 和 `CMSTTPT`。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 37 | `CMENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 确认在参考期前结束用 BEFORE。已知在参考期前及期间均未结束可用 AFTER。仅知某次评估仍持续，用 CMENRTPT=ONGOING 和 CMENTPT。 [IG 第 99 页](../../SDTMIG_v3.4.pdf#page=99) |
+| 38 | `CMSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对参照时点 `CMSTTPT` 的前后关系；见 §4.4.7。 [IG 第 100 页](../../SDTMIG_v3.4.pdf#page=100) |
+| 39 | `CMSTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CMSTRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-15"`、`"VISIT 1"`）。 [IG 第 100 页](../../SDTMIG_v3.4.pdf#page=100) |
+| 40 | `CMENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对参照时点 `CMENTPT` 的前后关系（如 `"BEFORE"`、`"ONGOING"`）；见 §4.4.7。 [IG 第 100 页](../../SDTMIG_v3.4.pdf#page=100) |
+| 41 | `CMENTPT` | End Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `CMENRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-25"`、`"VISIT 2"`）。 [IG 第 100 页](../../SDTMIG_v3.4.pdf#page=100) |
 
 > **¹ 表注**：与 `AG` 规范表不同，IG 3.4 原文 `CM` 规范表中 `CMDECOD`/`CMCAT`/`CMSCAT`/`CMCLAS`/`CMCLASCD` 的 CT 列为空白（未标 `*`），但 `CMDECOD`/`CMCLAS`/`CMCLASCD` 在使用 WHO Drug 等词典时须在 Define-XML 声明 `ExternalCodeList`。
 

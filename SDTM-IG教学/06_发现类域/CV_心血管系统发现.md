@@ -28,6 +28,9 @@ updated: 2026-12-20
 
 # CV 心血管系统发现（Cardiovascular System Findings）
 
+> 域规范表 [IG 第 286 页](../../SDTMIG_v3.4.pdf#page=286) 至 [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 CV Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `CV` 是 **SDTMIG v3.4 Section 6.3.7.2（PDF p.286–289）** 定义的身体系统发现域，承载**心血管系统（心脏、血管与淋巴管）**的**生理学与形态学发现**。
 > - **v3.4 关键变化**：由于 `MO`（Morphology）域在 SDTMIG v3.4 正式退役（Section 6.3.6, p.285），**心血管形态学 + 生理学发现全部统一归入 `CV`**；且 v3.4 已取消各域独立的 `Domain Version` 编号（Appendix E, p.453）。
@@ -117,68 +120,68 @@ SDTMIG v3.4 新增了 Section 6.3.7.1（PDF p.285–286）通用形态学/生理
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `CV` | Identifier | **Req** | 固定填 `CV` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
-| 4 | `CVSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；允许小数且不必从 1 开始 |
-| 5 | `CVGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如 Ex1 将胸主动脉 3 条评估标为 `2`） |
-| 6 | `CVREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部标识，如影像报告号、超声检查单号 |
-| 7 | `CVSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号，如 CRF 预印行号 |
-| 8 | `CVLNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 链接键（常对接 `PR.PRLNKID`） |
-| 9 | `CVLNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一链接组（注意 Label 无 `ID` 后缀） |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 [IG 第 286 页](../../SDTMIG_v3.4.pdf#page=286) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `CV` | Identifier | **Req** | 固定填 `CV` [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 4 | `CVSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；允许小数且不必从 1 开始 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 5 | `CVGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如 Ex1 将胸主动脉 3 条评估标为 `2`） [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 6 | `CVREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部标识，如影像报告号、超声检查单号 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 7 | `CVSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号，如 CRF 预印行号 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 8 | `CVLNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 链接键（常对接 `PR.PRLNKID`） [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 9 | `CVLNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一链接组（注意 Label 无 `ID` 后缀） [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
 
 ### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，4 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 10 | `CVTESTCD` | Short Name of Cardiovascular Test | Char | `(CVTESTCD)` | Topic | **Req** | ≤8 字符，仅字母/数字/下划线，不能数字开头；如 `ANEURIND`、`DISECIND`、`STANFADC`、`MNDIAEVS` |
-| 11 | `CVTEST` | Name of Cardiovascular Test | Char | `(CVTEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `CVTESTCD` 一一对应 |
-| 12 | `CVCAT` | Category for Cardiovascular Test | Char | `*` | Grouping Qualifier | Perm | 大类；如 `VALVULAR STRUCTURE, COMMON` |
-| 13 | `CVSCAT` | Subcategory for Cardiovascular Test | Char | `*` | Grouping Qualifier | Perm | 对 `CVCAT` 的进一步细分 |
+| 10 | `CVTESTCD` | Short Name of Cardiovascular Test | Char | `(CVTESTCD)` | Topic | **Req** | ≤8 字符，仅字母/数字/下划线，不能数字开头；如 `ANEURIND`、`DISECIND`、`STANFADC`、`MNDIAEVS` [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 11 | `CVTEST` | Name of Cardiovascular Test | Char | `(CVTEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `CVTESTCD` 一一对应 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 12 | `CVCAT` | Category for Cardiovascular Test | Char | `*` | Grouping Qualifier | Perm | 大类；如 `VALVULAR STRUCTURE, COMMON` [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 13 | `CVSCAT` | Subcategory for Cardiovascular Test | Char | `*` | Grouping Qualifier | Perm | 对 `CVCAT` 的进一步细分 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
 
 ### 3.3 结果与限定类（Result / Record / Variable Qualifier，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 14 | `CVPOS` | Position of Subject During Observation | Char | `(POSITION)` | Record Qualifier | Perm | 检查体位，如 `SUPINE`、`STANDING`、`SITTING` |
-| 15 | `CVORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（字符型） |
-| 16 | `CVORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `CVORRES` 原始单位；定性结果留空 |
-| 17 | `CVSTRESC` | Character Result/Finding in Std Format | Char | `*` | Result Qualifier | **Exp** | 标准化字符结果（如 `NONE`/`NEG`/`NEGATIVE` 统一为 `NEGATIVE`）；规范表 CT 列标 `*` |
-| 18 | `CVSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 连续/数值结果的数值版；定性结果必须留空 |
-| 19 | `CVSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | `CVSTRESC`/`CVSTRESN` 标准单位；定性结果留空 |
-| 20 | `CVSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
-| 21 | `CVREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未完成原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`），与 `CVSTAT="NOT DONE"` 配套 |
-| 22 | `CVLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖位置（如 `HEART`、`LEFT VENTRICLE`、`THORACIC AORTA`、`AORTIC VALVE ANNULUS`）；虽为 Perm 但实践极关键 |
-| 23 | `CVLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 偏侧性（`RIGHT`、`LEFT`、`BILATERAL`、`UNILATERAL`） |
-| 24 | `CVDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向性（`ANTERIOR`、`LOWER`、`PROXIMAL`） |
-| 25 | `CVMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（如 `TRANSTHORACIC ECHOCARDIOGRAPHY`、`MRI`、`CT SCAN`） |
+| 14 | `CVPOS` | Position of Subject During Observation | Char | `(POSITION)` | Record Qualifier | Perm | 检查体位，如 `SUPINE`、`STANDING`、`SITTING` [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 15 | `CVORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（字符型） [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 16 | `CVORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `CVORRES` 原始单位；定性结果留空 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 17 | `CVSTRESC` | Character Result/Finding in Std Format | Char | `*` | Result Qualifier | **Exp** | 标准化字符结果（如 `NONE`/`NEG`/`NEGATIVE` 统一为 `NEGATIVE`）；规范表 CT 列标 `*` [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 18 | `CVSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 连续/数值结果的数值版；定性结果必须留空 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 19 | `CVSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | `CVSTRESC`/`CVSTRESN` 标准单位；定性结果留空 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 20 | `CVSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 21 | `CVREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未完成原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`），与 `CVSTAT="NOT DONE"` 配套 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 22 | `CVLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖位置（如 `HEART`、`LEFT VENTRICLE`、`THORACIC AORTA`、`AORTIC VALVE ANNULUS`）；虽为 Perm 但实践极关键 [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 23 | `CVLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 偏侧性（`RIGHT`、`LEFT`、`BILATERAL`、`UNILATERAL`） [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 24 | `CVDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向性（`ANTERIOR`、`LOWER`、`PROXIMAL`） [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
+| 25 | `CVMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（如 `TRANSTHORACIC ECHOCARDIOGRAPHY`、`MRI`、`CT SCAN`） [IG 第 287 页](../../SDTMIG_v3.4.pdf#page=287) |
 
 ### 3.4 标志与评估者类（Record / Variable Qualifier，5 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 26 | `CVLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空 |
-| 27 | `CVBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM |
-| 28 | `CVDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志（如均值记录），填 `Y` 或空 |
-| 29 | `CVEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读评价者角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） |
-| 30 | `CVEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 同角色多读片人区分（`RADIOLOGIST1`、`RADIOLOGIST2`）；填则必有 `CVEVAL` |
+| 26 | `CVLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空 [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 27 | `CVBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 28 | `CVDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志（如均值记录），填 `Y` 或空 [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 29 | `CVEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读评价者角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 30 | `CVEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 同角色多读片人区分（`RADIOLOGIST1`、`RADIOLOGIST2`）；填则必有 `CVEVAL` [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
 
 ### 3.5 时间类（Timing，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 31 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号（排序用） |
-| 32 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
-| 33 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（整数） |
-| 34 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属元素在臂内的计划顺序 |
-| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 |
-| 36 | `CVDTC` | Date/Time of Test | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/测量实际日期时间（★ Label 为 `of Test`） |
-| 37 | `CVDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 Perm） |
-| 38 | `CVTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称 |
-| 39 | `CVTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时点编号（排序用） |
-| 40 | `CVELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时长（如 `PT2H`，非时刻） |
-| 41 | `CVTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`） |
-| 42 | `CVRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际 ISO 8601 日期时间 |
+| 31 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号（排序用） [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 32 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 33 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（整数） [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 34 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属元素在臂内的计划顺序 [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 36 | `CVDTC` | Date/Time of Test | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/测量实际日期时间（★ Label 为 `of Test`） [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 37 | `CVDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 Perm） [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 38 | `CVTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称 [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 39 | `CVTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时点编号（排序用） [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 40 | `CVELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时长（如 `PT2H`，非时刻） [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 41 | `CVTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`） [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
+| 42 | `CVRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际 ISO 8601 日期时间 [IG 第 288 页](../../SDTMIG_v3.4.pdf#page=288) |
 
 > [!note] 允许追加的通用 Findings 变量与明确不建议使用的变量（Assumption 2）
 > IG 明确指出可按需增加其他 Identifiers、Timing 或 Findings 通用限定变量（如设备标识 `SPDEVID`、临床显著性 `CVCLSIG`），但**通常不使用**：`--MODIFY`、`--BODSYS`、`--FAST`、`--ORNRLO`、`--ORNRHI`、`--TNRLO`（**IG 原文对 `--STNRLO` 的拼写笔误**）、`--STNRHI`、`--LOINC`。

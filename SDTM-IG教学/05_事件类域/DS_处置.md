@@ -30,6 +30,9 @@ updated: 2026-12-20
 
 # DS 处置（Disposition）
 
+> 域规范表 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) 至 [IG 第 156 页](../../SDTMIG_v3.4.pdf#page=156) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 DS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DS 是受试者的“研究状态流水账”——知情同意、随机化、各阶段/各药物完成或退出、失访、死亡、揭盲，各占一行；它是 **[[DM_人口学]] 参考日期（`RFICDTC`/`RFPENDTC`/`DTHDTC`/`DTHFL`）的直接源头**。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.2.4（PDF 第 155–167 页）** 及 **Appendix E（p.455–456）** 的全部元数据、**16 个标准变量逐字规范**（突出 **v3.4 Core 修正：`DSDY` 改为 `Perm`、`DSSTDY` 改为 `Exp`**）、**`DS Codetable` 联动机制**、**6 条 Assumptions**（重点：**Assumption 5 多重退出原因是 Section 4.2.8.1 多值拆行的例外！**）、**11 个官方 Examples**、**Spec 要点与全链路勾稽矩阵**。
@@ -116,22 +119,22 @@ DS（Disposition，处置）通过 **`DSCAT`** 将受试者的时间点事件分
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | 中文释义与 CDISC Notes 精要 |
 |---:|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `DS` | Identifier | **Req** | 固定填 `"DS"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | 全局唯一受试者编号；须存在于 `DM.USUBJID`。 |
-| 4 | `DSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | 受试者内唯一记录序号，可为任意有效数字。 |
-| 5 | `DSGRPID` | Group ID | Char | — | Identifier | Perm | 串联同一受试者下相关的 DS 记录。 |
-| 6 | `DSREFID` | Reference ID | Char | — | Identifier | Perm | 内部/外部参考编号。 |
-| 7 | `DSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义标识，如 Disposition CRF 行号。 |
-| 8 | `DSTERM` | Reported Term for the Disposition Event | Char | — | **Topic** | **Req** | 处置/里程碑报告原文（Topic）；完成填 `COMPLETED`，未完成填原文（如 `Subject moved`）。 |
-| 9 | `DSDECOD` | Standardized Disposition Term | Char | `(NCOMPLT)` `(PROTMLST)` `(OTHEVENT)` | Synonym Qualifier | **Req** | 标准化术语；**用哪个代码表取决于 `DSCAT`**（v3.4 规范表显式列出全部 3 个代码表！）。 |
-| 10 | `DSCAT` | Category for Disposition Event | Char | `(DSCAT)` | Grouping Qualifier | **Exp** | 区分 `DISPOSITION EVENT`、`PROTOCOL MILESTONE`、`OTHER EVENT`（`C74558`）。 |
-| 11 | `DSSCAT` | Subcategory for Disposition Event | Char | `(DSSCAT)` | Grouping Qualifier | Perm | 进一步细分 `DSCAT`（如 `STUDY PARTICIPATION`、`STUDY TREATMENT` 或具体药名）。 |
-| 12 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 事件发生所属试验阶段（按 `DSSTDTC`，取值源自 `TA.EPOCH` 与 `C99079`）。 |
-| 13 | `DSDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | 处置观测信息的**收集日期时间**（可晚于 `DSSTDTC`，如死后获知）。 |
-| 14 | `DSSTDTC` | Start Date/Time of Disposition Event | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 处置事件/里程碑**发生日期时间**。DS 无结束日期。 |
-| 15 | **`DSDY`★** | Study Day of Collection | **Num** | — | Timing | **Perm** | **v3.4 由 Exp 改为 Perm**。收集日相对 `DM.RFSTDTC` 的研究日（无第 0 天）。 |
-| 16 | **`DSSTDY`★** | Study Day of Start of Disposition Event | **Num** | — | Timing | **Exp** | **v3.4 由 Perm 改为 Exp**。发生日相对 `DM.RFSTDTC` 的研究日（无第 0 天）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | 研究唯一编号；全库一致。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `DS` | Identifier | **Req** | 固定填 `"DS"`。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | 全局唯一受试者编号；须存在于 `DM.USUBJID`。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 4 | `DSSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | 受试者内唯一记录序号，可为任意有效数字。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 5 | `DSGRPID` | Group ID | Char | — | Identifier | Perm | 串联同一受试者下相关的 DS 记录。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 6 | `DSREFID` | Reference ID | Char | — | Identifier | Perm | 内部/外部参考编号。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 7 | `DSSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义标识，如 Disposition CRF 行号。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 8 | `DSTERM` | Reported Term for the Disposition Event | Char | — | **Topic** | **Req** | 处置/里程碑报告原文（Topic）；完成填 `COMPLETED`，未完成填原文（如 `Subject moved`）。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 9 | `DSDECOD` | Standardized Disposition Term | Char | `(NCOMPLT)` `(PROTMLST)` `(OTHEVENT)` | Synonym Qualifier | **Req** | 标准化术语；**用哪个代码表取决于 `DSCAT`**（v3.4 规范表显式列出全部 3 个代码表！）。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 10 | `DSCAT` | Category for Disposition Event | Char | `(DSCAT)` | Grouping Qualifier | **Exp** | 区分 `DISPOSITION EVENT`、`PROTOCOL MILESTONE`、`OTHER EVENT`（`C74558`）。 [IG 第 155 页](../../SDTMIG_v3.4.pdf#page=155) |
+| 11 | `DSSCAT` | Subcategory for Disposition Event | Char | `(DSSCAT)` | Grouping Qualifier | Perm | 进一步细分 `DSCAT`（如 `STUDY PARTICIPATION`、`STUDY TREATMENT` 或具体药名）。 [IG 第 156 页](../../SDTMIG_v3.4.pdf#page=156) |
+| 12 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 事件发生所属试验阶段（按 `DSSTDTC`，取值源自 `TA.EPOCH` 与 `C99079`）。 [IG 第 156 页](../../SDTMIG_v3.4.pdf#page=156) |
+| 13 | `DSDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | 处置观测信息的**收集日期时间**（可晚于 `DSSTDTC`，如死后获知）。 [IG 第 156 页](../../SDTMIG_v3.4.pdf#page=156) |
+| 14 | `DSSTDTC` | Start Date/Time of Disposition Event | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 处置事件/里程碑**发生日期时间**。DS 无结束日期。 [IG 第 156 页](../../SDTMIG_v3.4.pdf#page=156) |
+| 15 | **`DSDY`★** | Study Day of Collection | **Num** | — | Timing | **Perm** | **v3.4 由 Exp 改为 Perm**。收集日相对 `DM.RFSTDTC` 的研究日（无第 0 天）。 [IG 第 156 页](../../SDTMIG_v3.4.pdf#page=156) |
+| 16 | **`DSSTDY`★** | Study Day of Start of Disposition Event | **Num** | — | Timing | **Exp** | **v3.4 由 Perm 改为 Exp**。发生日相对 `DM.RFSTDTC` 的研究日（无第 0 天）。 [IG 第 156 页](../../SDTMIG_v3.4.pdf#page=156) |
 
 ---
 

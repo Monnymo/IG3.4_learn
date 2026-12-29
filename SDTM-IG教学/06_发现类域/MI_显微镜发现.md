@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # MI 显微镜发现（Microscopic Findings）
 
+> 域规范表 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) 至 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 MI Spec 的单点参考手册（无需再翻 IG 3.4）
 > - MI 装的是**组织样本在显微镜下的组织病理学、免疫组化（IHC）与染色评分发现**；它**不是**流式细胞表型（**IHC 归 MI，不归 [[CP_细胞表型发现]]**），**不是**血/尿等体液细胞计数（那是 [[LB_实验室检查]]），也**不是**微生物培养鉴定（那是 [[MB_微生物学样本]]）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.8（PDF p.263–267）** 的全部元数据、**37 个标准变量 + 1 个官方案例追加变量（`MIDRVFL`）**、**3 条 Assumptions** 与 **3 个官方案例（HER2 / ER Allred / NKX2-1 H-Score + `SUPPMI.MISCELOC`）**。
@@ -101,43 +104,43 @@ MI（Microscopic Findings）属于 **Findings（发现类）→ Specimen-based F
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 要点 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `MI` | Identifier | **Req** | Assigned | 固定填 `"MI"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 DM。 |
-| 4 | `MISEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号（可为任意合法数值）。 |
-| 5 | `MIGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 把同一受试者域内相关记录绑为一组（非治疗组号），如 Allred/H-Score 多行及 `SUPPMI.MISCELOC` 绑定键。 |
-| 6 | `MIREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 内部/外部样本编号（如病理条码号、切片 ID）；可关联 `BE`/`BS`/`RELSPEC`。 |
-| 7 | `MISPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方参考编号（如 CRF MI 页行号）。 |
-| 8 | `MITESTCD` | Microscopic Examination Short Name | Char | `(MITSCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，字母/数字/下划线，不以数字开头。例：`HER2`、`BRCA1`、`TTF1`、`ESTRCPT`、`NKX2_1`。 |
-| 9 | `MITEST` | Microscopic Examination Name | Char | `(MITS)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符。例：`Human Epidermal Growth Factor Receptor 2`、`Breast Cancer Susceptibility Gene 1`、`Thyroid Transcription Factor 1`。 |
-| 10 | `MITSTDTL` | Microscopic Examination Detail | Char | `(MIFTSDTL)` | **Record Qualifier** | Perm | Assigned / Vendor | 染色/评分具体属性（如 `STAINING INTENSITY`、`H SCORE TOTAL SCORE`、`PERCENT POSITIVE CELL`）。⚠️ **Role 为 Record Qualifier**（不同于 MB 的 Variable Qualifier）。 |
-| 11 | `MICAT` | Category for Microscopic Finding | Char | `*` | Grouping Qualifier | Perm | Assigned | 相关记录大类。 |
-| 12 | `MISCAT` | Subcategory for Microscopic Finding | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MICAT` 的再细分。 |
-| 13 | `MIORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始病理报告值。派生总分行（如 Allred/H-Score Total）**留空**（见 Ex2/Ex3）。 |
-| 14 | `MIORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MIORRES` 原始单位（如 `%`）。 |
-| 15 | `MISTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化字符结果（数值结果同时写入 `MISTRESN`）。例：`STRONG` → `3`、`2+` 保留字符。 |
-| 16 | `MISTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型标准结果（从 `MISTRESC` 复制）。如 `3`、`25`、`110`；`2+` 留空。 |
-| 17 | `MISTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MISTRESC`/`MISTRESN` 标准单位（如 `%`）。 |
-| 18 | `MIRESCAT` | Result Category | Char | `*` | Variable Qualifier | Perm | Assigned / Vendor | 结果分类。例：`MALIGNANT`、`BENIGN`、`POSITIVE`、`NEGATIVE`（Ex1 演示）。 |
-| 19 | `MISTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | 有结果须为空；`MIORRES` 为空且未完成时填 `"NOT DONE"`。 |
-| 20 | `MIREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MISTAT="NOT DONE"` 配套。例：`SAMPLE AUTOLYZED`、`SPECIMEN LOST`。 |
-| 21 | `MINAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 提供结果的实验室/病理科/供应商。 |
-| 22 | `MISPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | **Req** | CRF / Vendor | 观察对象/样本类型（如 `TISSUE`、`BLOOD`、`BONE MARROW`）。⚠️ **MI 中为 Req 必填**。 |
-| 23 | `MISPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | **Exp** | Vendor / CRF | 样本状态（如 `AUTOLYZED`）。⚠️ **MI 中为 Exp**。 |
-| 24 | `MILOC` | Specimen Collection Location | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 采集解剖部位（如 `LUNG`、`BREAST`、`KNEE JOINT`、`ARM`、`THIGH`）。 |
-| 25 | `MILAT` | Specimen Laterality within Subject | Char | `(LAT)` | Variable Qualifier | Perm | CRF / Vendor | 侧别（`LEFT`、`RIGHT`、`BILATERAL`）。 |
-| 26 | `MIDIR` | Specimen Directionality within Subject | Char | `(DIR)` | Variable Qualifier | Perm | CRF / Vendor | 方向（`DORSAL`、`PROXIMAL`）。 |
-| 27 | `MIMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检查技术或染色方法。例：`IHC`、`Crystal violet`、`Safranin`、`Trypan blue`、`Propidium iodide`。 |
-| 28 | `MILOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | `DM.RFXSTDTC` 之前最后一次非缺失观测（`"Y"` 或空）。⚠️ **IG 3.4 原表 Core 为 `Exp`**。 |
-| 29 | `MIBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志（`"Y"` 或空），为向后兼容保留；统计基线以 ADaM 为准。⚠️ **IG 3.4 原表 Core 为 `Perm`（非 Exp）**。 |
-| 30 | `MIEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 评估者角色（如 `PATHOLOGIST`、`PEER REVIEW`、`SPONSOR PATHOLOGIST`）。 |
-| 31 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 访视编号（数值型，排序用）。 |
-| 32 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案访视名。 |
-| 33 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | TV / Derived | 计划访视研究日。 |
-| 34 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在元素在臂内的计划顺序。 |
-| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 样本采集所属试验阶段。 |
-| 36 | `MIDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集**日期时间（非病理报告签发日）。 |
-| 37 | `MIDY` | Study Day of Specimen Collection | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的样本采集研究日（无第 0 天）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `MI` | Identifier | **Req** | Assigned | 固定填 `"MI"`。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 DM。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 4 | `MISEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号（可为任意合法数值）。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 5 | `MIGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 把同一受试者域内相关记录绑为一组（非治疗组号），如 Allred/H-Score 多行及 `SUPPMI.MISCELOC` 绑定键。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 6 | `MIREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 内部/外部样本编号（如病理条码号、切片 ID）；可关联 `BE`/`BS`/`RELSPEC`。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 7 | `MISPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方参考编号（如 CRF MI 页行号）。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 8 | `MITESTCD` | Microscopic Examination Short Name | Char | `(MITSCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，字母/数字/下划线，不以数字开头。例：`HER2`、`BRCA1`、`TTF1`、`ESTRCPT`、`NKX2_1`。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 9 | `MITEST` | Microscopic Examination Name | Char | `(MITS)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符。例：`Human Epidermal Growth Factor Receptor 2`、`Breast Cancer Susceptibility Gene 1`、`Thyroid Transcription Factor 1`。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 10 | `MITSTDTL` | Microscopic Examination Detail | Char | `(MIFTSDTL)` | **Record Qualifier** | Perm | Assigned / Vendor | 染色/评分具体属性（如 `STAINING INTENSITY`、`H SCORE TOTAL SCORE`、`PERCENT POSITIVE CELL`）。⚠️ **Role 为 Record Qualifier**（不同于 MB 的 Variable Qualifier）。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 11 | `MICAT` | Category for Microscopic Finding | Char | `*` | Grouping Qualifier | Perm | Assigned | 相关记录大类。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 12 | `MISCAT` | Subcategory for Microscopic Finding | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MICAT` 的再细分。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 13 | `MIORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始病理报告值。派生总分行（如 Allred/H-Score Total）**留空**（见 Ex2/Ex3）。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 14 | `MIORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MIORRES` 原始单位（如 `%`）。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 15 | `MISTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化字符结果（数值结果同时写入 `MISTRESN`）。例：`STRONG` → `3`、`2+` 保留字符。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 16 | `MISTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 数值型标准结果（从 `MISTRESC` 复制）。如 `3`、`25`、`110`；`2+` 留空。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 17 | `MISTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MISTRESC`/`MISTRESN` 标准单位（如 `%`）。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 18 | `MIRESCAT` | Result Category | Char | `*` | Variable Qualifier | Perm | Assigned / Vendor | 结果分类。例：`MALIGNANT`、`BENIGN`、`POSITIVE`、`NEGATIVE`（Ex1 演示）。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 19 | `MISTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | 有结果须为空；`MIORRES` 为空且未完成时填 `"NOT DONE"`。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 20 | `MIREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MISTAT="NOT DONE"` 配套。例：`SAMPLE AUTOLYZED`、`SPECIMEN LOST`。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 21 | `MINAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 提供结果的实验室/病理科/供应商。 [IG 第 264 页](../../SDTMIG_v3.4.pdf#page=264) |
+| 22 | `MISPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | **Req** | CRF / Vendor | 观察对象/样本类型（如 `TISSUE`、`BLOOD`、`BONE MARROW`）。⚠️ **MI 中为 Req 必填**。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 23 | `MISPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | **Exp** | Vendor / CRF | 样本状态（如 `AUTOLYZED`）。⚠️ **MI 中为 Exp**。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 24 | `MILOC` | Specimen Collection Location | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 采集解剖部位（如 `LUNG`、`BREAST`、`KNEE JOINT`、`ARM`、`THIGH`）。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 25 | `MILAT` | Specimen Laterality within Subject | Char | `(LAT)` | Variable Qualifier | Perm | CRF / Vendor | 侧别（`LEFT`、`RIGHT`、`BILATERAL`）。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 26 | `MIDIR` | Specimen Directionality within Subject | Char | `(DIR)` | Variable Qualifier | Perm | CRF / Vendor | 方向（`DORSAL`、`PROXIMAL`）。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 27 | `MIMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | Vendor / CRF | 检查技术或染色方法。例：`IHC`、`Crystal violet`、`Safranin`、`Trypan blue`、`Propidium iodide`。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 28 | `MILOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | `DM.RFXSTDTC` 之前最后一次非缺失观测（`"Y"` 或空）。⚠️ **IG 3.4 原表 Core 为 `Exp`**。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 29 | `MIBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志（`"Y"` 或空），为向后兼容保留；统计基线以 ADaM 为准。⚠️ **IG 3.4 原表 Core 为 `Perm`（非 Exp）**。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 30 | `MIEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 评估者角色（如 `PATHOLOGIST`、`PEER REVIEW`、`SPONSOR PATHOLOGIST`）。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 31 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 访视编号（数值型，排序用）。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 32 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案访视名。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 33 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | TV / Derived | 计划访视研究日。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 34 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在元素在臂内的计划顺序。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 样本采集所属试验阶段。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 36 | `MIDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集**日期时间（非病理报告签发日）。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
+| 37 | `MIDY` | Study Day of Specimen Collection | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的样本采集研究日（无第 0 天）。 [IG 第 265 页](../../SDTMIG_v3.4.pdf#page=265) |
 
 ### 3.3 官方案例 Ex2 & Ex3 实际使用的追加变量
 

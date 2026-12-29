@@ -25,9 +25,12 @@ updated: 2026-12-20
 
 # TD 试验疾病评估（Trial Disease Assessments）
 
+> 域规范表 [IG 第 410 页](../../SDTMIG_v3.4.pdf#page=410) 至 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TD Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TD 是肿瘤/周期性疗效评估的**“评估节律表”**：按 **“每个恒定评估周期/模式一行”** 展开，用 **`TDANCVAR`（ADSL 锚点变量名） + `TDSTOFF` + `TDTGTPAI` + `TDMINPAI`/`TDMAXPAI` + `TDNUMRPT`** 描述方案规定的评估间隔与允许窗口，用于评估时间偏倚（assessment time bias）分析（尤其是 PFS 终点）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 7.3.2（PDF 第 410–414 页）** 及 **Appendix E（PDF p.453, 458）** 的全部元数据、**9 个全 `Req` 变量逐字规范**、**5 条 Assumptions**（含 **v3.4 新增 Assumption 4**：明确 `TDSTOFF` 指向**首个评估间隔的起点**而非首次评估当天，彻底修正旧版 `P60W`/`P120W` 误区）、**官方 3 个 Examples（多段变间隔 / 双锚点 Rest / 随机+扩展期再基线）** 及原文勘误、跨标准 `ADSL` 勾稽与 P21/cSDRG 话术。
+> - 本文档完整收录 **SDTMIG v3.4 Section 7.3.2（PDF 第 410–414 页）** 及 **Appendix E（PDF p.453, 458）** 的全部元数据、**9 个全 `Req` 变量逐字规范**、**5 条 Assumptions**（含 **v3.4 新增 Assumption 4**：明确 `TDSTOFF` 指向**首个评估间隔的起点**而非首次评估当天，彻底修正旧版 `P60W`/`P120W` 误区）、**官方 3 个 Examples（多段变间隔 / 双锚点 Rest / 随机+扩展期再基线）** 及原文疑点核对、跨标准 `ADSL` 勾稽与 P21/cSDRG 话术。
 > - Excel 可直接复制粘贴的 Spec 模板：[TD_Variables_IG34.csv](../11_Spec模板库/TD_Variables_IG34.csv)（UTF-8 with BOM，9 个标准变量）。
 
 分类：试验设计域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 访视对照：[[TV_试验访视]] ｜ 实际评估域：[[RS_疾病反应与临床分类]]、[[TR_肿瘤结果]]、[[TU_肿瘤识别]]
@@ -83,15 +86,15 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 官方 CDISC Notes 完整细则与中文说明 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全库所有域取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `TD` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 每行固定填 `"TD"`。 |
-| 3 | `TDORDER` | Sequence of Planned Assessment Schedule | **Num** | — | **Timing** | **Req** | Assigned | `A number given to ensure ordinal sequencing of the planned assessment schedules within a trial.` 排序的是**评估模式**，不是第几次评估。 |
-| 4 | `TDANCVAR` | Anchor Variable Name | Char | — | **Timing** | **Req** | Assigned | **跨标准引用**：存放 **ADaM `ADSL`** 中的锚点日期变量**名**（如 `"ANCH1DT"`、`"ANCH2DT"`），**不是日期值**。默认首个模式用 `ANCH1DT`。 |
-| 5 | `TDSTOFF` | Offset from the Anchor | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 相对 `TDANCVAR` 锚点日期的固定偏移。**IG 3.4 统一为正值或零**（如 `P0D`、`P48W`、`P96W`）。**指向本模式首个间隔的起点**（见 Assumption 4）。 |
-| 6 | `TDTGTPAI` | Planned Assessment Interval | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | `The planned interval between disease assessments represented in ISO 8601 character format.` 相邻评估目标间隔（如 `P8W`、`P12W`、`P24W`）。 |
-| 7 | `TDMINPAI` | Planned Assessment Interval Minimum | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 允许间隔的**下限**（绝对时长，非负值）。如目标 `P8W`、提前 3 天 → `P53D`。 |
-| 8 | `TDMAXPAI` | Planned Assessment Interval Maximum | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 允许间隔的**上限**（绝对时长）。如目标 `P8W`、延后 1 周 → `P9W`。 |
-| 9 | `TDNUMRPT` | Maximum Number of Actual Assessments | **Num** | — | Record Qualifier | **Req** | Protocol / Derived | 该评估模式的最大评估次数。开放式模式（直到进展/死亡）填**分析时全研究任意受试者在该模式下实际发生的最大评估次数**。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全库所有域取值必须完全一致。 [IG 第 410 页](../../SDTMIG_v3.4.pdf#page=410) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `TD` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 每行固定填 `"TD"`。 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) |
+| 3 | `TDORDER` | Sequence of Planned Assessment Schedule | **Num** | — | **Timing** | **Req** | Assigned | `A number given to ensure ordinal sequencing of the planned assessment schedules within a trial.` 排序的是**评估模式**，不是第几次评估。 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) |
+| 4 | `TDANCVAR` | Anchor Variable Name | Char | — | **Timing** | **Req** | Assigned | **跨标准引用**：存放 **ADaM `ADSL`** 中的锚点日期变量**名**（如 `"ANCH1DT"`、`"ANCH2DT"`），**不是日期值**。默认首个模式用 `ANCH1DT`。 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) |
+| 5 | `TDSTOFF` | Offset from the Anchor | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 相对 `TDANCVAR` 锚点日期的固定偏移。**IG 3.4 统一为正值或零**（如 `P0D`、`P48W`、`P96W`）。**指向本模式首个间隔的起点**（见 Assumption 4）。 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) |
+| 6 | `TDTGTPAI` | Planned Assessment Interval | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | `The planned interval between disease assessments represented in ISO 8601 character format.` 相邻评估目标间隔（如 `P8W`、`P12W`、`P24W`）。 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) |
+| 7 | `TDMINPAI` | Planned Assessment Interval Minimum | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 允许间隔的**下限**（绝对时长，非负值）。如目标 `P8W`、提前 3 天 → `P53D`。 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) |
+| 8 | `TDMAXPAI` | Planned Assessment Interval Maximum | Char | `ISO 8601 duration` | **Timing** | **Req** | Protocol | 允许间隔的**上限**（绝对时长）。如目标 `P8W`、延后 1 周 → `P9W`。 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) |
+| 9 | `TDNUMRPT` | Maximum Number of Actual Assessments | **Num** | — | Record Qualifier | **Req** | Protocol / Derived | 该评估模式的最大评估次数。开放式模式（直到进展/死亡）填**分析时全研究任意受试者在该模式下实际发生的最大评估次数**。 [IG 第 411 页](../../SDTMIG_v3.4.pdf#page=411) |
 
 > **IG 原文表注说明**：¹ 纯文本 `ISO 8601 duration` 表示遵循 ISO 8601 持续时间格式（详见 [[06_日期时间与ISO8601]]）。
 

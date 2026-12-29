@@ -24,6 +24,9 @@ updated: 2026-12-20
 
 # PP 药代动力学参数（Pharmacokinetics Parameters）
 
+> 域规范表 [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) 至 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 PP Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `PP` 是 PK 数据的**“成品库”**：存放由 [[PC_药代动力学浓度]] 浓度-时间曲线计算得到的**药代动力学参数**（如 `AUCLST`、`AUCIFO`、`CMAX`、`TMAX`、`LAMZHL`、`CLFO`、`VZFO` 等）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.2（PDF 第 271–275 页）** 及 **Section 6.3.5.9.3（PC–PP `RELREC` 关联，PDF 第 275–284 页）** 的全部元数据、**26 个标准变量逐字规范（v3.4 相对 v3.3 新增 `PPANMETH`、`PPTPTREF`）**、另附 3 个按需/Key 追加 Timing 变量（`VISITNUM`/`VISIT`/`VISITDY`）、**5 套单位子码表规则**、官方 3 个 PP Examples + 4 种 `RELREC` 关联模式、Spec 要点、P21/cSDRG 与 IG 原书勘误。
@@ -93,32 +96,32 @@ IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISIT
 
 | # | Variable Name | Variable Label | Type | CT / Format | Role | Core | 要点说明 |
 |---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | Req | 研究唯一编号 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `PP` | Identifier | Req | 固定填 `PP` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Req | 全研究唯一，与 `DM` 一致 |
-| 4 | `PPSEQ` | Sequence Number | Num | — | Identifier | Req | 受试者内唯一数值序号 |
-| 5 | `PPGRPID` | Group ID | Char | — | Identifier | Perm | 编组同一曲线/计算集的参数，供 `RELREC` 关联 `PC` |
-| 6 | `PPTESTCD` | Parameter Short Name | Char | `(PKPARMCD)` | Topic | Req | ≤8 字符，绑 `C85839`，如 `AUCALL`、`AUCLST`、`CMAX`、`TMAX` |
-| 7 | `PPTEST` | Parameter Name | Char | `(PKPARM)` | Synonym Qualifier | Req | ≤40 字符，绑 `C85493`，与 `PPTESTCD` 严格一一对应 |
-| 8 | `PPCAT` | Parameter Category | Char | `*` | Grouping Qualifier | Exp | **对应 `PC.PCTEST`（分析物全名）**，如 `DRUG A PARENT` |
-| 9 | `PPSCAT` | Parameter Subcategory | Char | `*` | Grouping Qualifier | Perm | 模型类型，如 `NON-COMPARTMENTAL`、`COMPARTMENTAL` |
-| 10 | `PPORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | 原始结果（字符型） |
-| 11 | `PPORRESU` | Original Units | Char | `(PKUNIT)` `(PKUWG)` `(PKUWKG)` `(PKUDMG)` `(PKUDUG)` | Variable Qualifier | Exp | 按归一化类型选 5 套码表之一（见 4.2 / Assumption 3） |
-| 12 | `PPSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | 标准格式字符结果 |
-| 13 | `PPSTRESN` | Numeric Result/Finding in Standard Units | Num | — | Result Qualifier | Exp | 标准单位数值结果；算不出留空 |
-| 14 | `PPSTRESU` | Standard Units | Char | `(PKUNIT)` `(PKUWG)` `(PKUWKG)` `(PKUDMG)` `(PKUDUG)` | Variable Qualifier | Exp | 同 `PPORRESU` 规则；比值参数可空 |
-| 15 | `PPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未能计算填 `NOT DONE`；有结果必须为空 |
-| 16 | `PPREASND` | Reason Parameter Not Calculated | Char | — | Record Qualifier | Perm | 如 `INSUFFICIENT DATA` |
-| 17 | `PPSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Exp | **多样本共同计算时必须留空！**（如血浆+尿算清除率） |
-| 18 | `PPANMETH` 🆕 | Analysis Method | Char | `(PKANMET)` | Record Qualifier | Perm | **v3.4 新增**，绑 `C172330`；记录梯形积分公式或后协调比值分子/分母 |
-| 19 | `TAETORD` | Planned Order of Element within Arm | Num | — | Timing | Perm | 元素在臂内的计划顺序 |
-| 20 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 所属试验阶段 |
-| 21 | `PPDTC` | Date/Time of Parameter Calculations | Char | ISO 8601 datetime or interval | Timing | Perm | 参数计算的**名义日期时间**（不是采样/给药日） |
-| 22 | `PPDY` | Study Day of Parameter Calculations | Num | — | Timing | Perm | 计算日期相对 `RFSTDTC` 的研究日，无第 0 天 |
-| 23 | `PPTPTREF` 🆕 | Time Point Reference | Char | — | Timing | Perm | **v3.4 新增**，参照点名称（如 `DAY 1 DOSE`），与 `PC.PCTPTREF` 对齐 |
-| 24 | `PPRFTDTC` | Date/Time of Reference Point | Char | ISO 8601 datetime or interval | Timing | Exp | 必须等于对应 `PC.PCRFTDTC`；在 v3.4 Primary Keys 中 |
-| 25 | `PPSTINT` | Planned Start of Assessment Interval | Char | ISO 8601 duration | Timing | Perm | 分段区间起点（相对 `PPRFTDTC`），如 `PT0M`、`PT24H` |
-| 26 | `PPENINT` | Planned End of Assessment Interval | Char | ISO 8601 duration | Timing | Perm | 分段区间终点（相对 `PPRFTDTC`），如 `PT24H`、`PT48H` |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | Req | 研究唯一编号 [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `PP` | Identifier | Req | 固定填 `PP` [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Req | 全研究唯一，与 `DM` 一致 [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 4 | `PPSEQ` | Sequence Number | Num | — | Identifier | Req | 受试者内唯一数值序号 [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 5 | `PPGRPID` | Group ID | Char | — | Identifier | Perm | 编组同一曲线/计算集的参数，供 `RELREC` 关联 `PC` [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 6 | `PPTESTCD` | Parameter Short Name | Char | `(PKPARMCD)` | Topic | Req | ≤8 字符，绑 `C85839`，如 `AUCALL`、`AUCLST`、`CMAX`、`TMAX` [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 7 | `PPTEST` | Parameter Name | Char | `(PKPARM)` | Synonym Qualifier | Req | ≤40 字符，绑 `C85493`，与 `PPTESTCD` 严格一一对应 [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 8 | `PPCAT` | Parameter Category | Char | `*` | Grouping Qualifier | Exp | **对应 `PC.PCTEST`（分析物全名）**，如 `DRUG A PARENT` [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 9 | `PPSCAT` | Parameter Subcategory | Char | `*` | Grouping Qualifier | Perm | 模型类型，如 `NON-COMPARTMENTAL`、`COMPARTMENTAL` [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 10 | `PPORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | 原始结果（字符型） [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 11 | `PPORRESU` | Original Units | Char | `(PKUNIT)` `(PKUWG)` `(PKUWKG)` `(PKUDMG)` `(PKUDUG)` | Variable Qualifier | Exp | 按归一化类型选 5 套码表之一（见 4.2 / Assumption 3） [IG 第 271 页](../../SDTMIG_v3.4.pdf#page=271) |
+| 12 | `PPSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | 标准格式字符结果 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 13 | `PPSTRESN` | Numeric Result/Finding in Standard Units | Num | — | Result Qualifier | Exp | 标准单位数值结果；算不出留空 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 14 | `PPSTRESU` | Standard Units | Char | `(PKUNIT)` `(PKUWG)` `(PKUWKG)` `(PKUDMG)` `(PKUDUG)` | Variable Qualifier | Exp | 同 `PPORRESU` 规则；比值参数可空 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 15 | `PPSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未能计算填 `NOT DONE`；有结果必须为空 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 16 | `PPREASND` | Reason Parameter Not Calculated | Char | — | Record Qualifier | Perm | 如 `INSUFFICIENT DATA` [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 17 | `PPSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Exp | **多样本共同计算时必须留空！**（如血浆+尿算清除率） [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 18 | `PPANMETH` 🆕 | Analysis Method | Char | `(PKANMET)` | Record Qualifier | Perm | **v3.4 新增**，绑 `C172330`；记录梯形积分公式或后协调比值分子/分母 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 19 | `TAETORD` | Planned Order of Element within Arm | Num | — | Timing | Perm | 元素在臂内的计划顺序 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 20 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 所属试验阶段 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 21 | `PPDTC` | Date/Time of Parameter Calculations | Char | ISO 8601 datetime or interval | Timing | Perm | 参数计算的**名义日期时间**（不是采样/给药日） [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 22 | `PPDY` | Study Day of Parameter Calculations | Num | — | Timing | Perm | 计算日期相对 `RFSTDTC` 的研究日，无第 0 天 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 23 | `PPTPTREF` 🆕 | Time Point Reference | Char | — | Timing | Perm | **v3.4 新增**，参照点名称（如 `DAY 1 DOSE`），与 `PC.PCTPTREF` 对齐 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 24 | `PPRFTDTC` | Date/Time of Reference Point | Char | ISO 8601 datetime or interval | Timing | Exp | 必须等于对应 `PC.PCRFTDTC`；在 v3.4 Primary Keys 中 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 25 | `PPSTINT` | Planned Start of Assessment Interval | Char | ISO 8601 duration | Timing | Perm | 分段区间起点（相对 `PPRFTDTC`），如 `PT0M`、`PT24H` [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 26 | `PPENINT` | Planned End of Assessment Interval | Char | ISO 8601 duration | Timing | Perm | 分段区间终点（相对 `PPRFTDTC`），如 `PT24H`、`PT48H` [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
 
 ---
 
@@ -254,6 +257,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 
 > **区分 SD1245 与 SD1282**　IG 3.4 第 272 页区分给药参照名称、参照时间和计划评估区间。第 273–274 页示例没有逐一展示所有可选字段。假设 5 允许追加适用的时间变量。能否增加 PPTPT、PPTPTNUM 或 PPELTM，取决于方案是否给参数本身定义了独立时点。
 >
+> [!example] 项目演练 · 以下数值与处理条件仅用于本例
 > 教学示例 ABC-001 假定方案指定了评估窗口。两条 CMAX 都基于首次给药后 0–4 小时，PPSTINT 与 PPENINT 为 PT0H 和 PT4H。1、2、4 小时是 PC 的采样时点，不能把观察到峰值的 2 小时写成 CMAX 的计划时点。FDA 2508.1 在保留 PPTPTREF 时提示 SD1282，移除名称但保留 PPRFTDTC 时改报 SD1245。本例保留与 PC 一致的参照点，在 cSDRG 中说明。
 
 ### 10.1 高频错误快速自查表

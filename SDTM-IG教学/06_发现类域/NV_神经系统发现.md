@@ -29,6 +29,9 @@ updated: 2026-12-20
 
 # NV 神经系统发现（Nervous System Findings）
 
+> 域规范表 [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) 至 [IG 第 296 页](../../SDTMIG_v3.4.pdf#page=296) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 NV Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `NV` 是 **SDTMIG v3.4 Section 6.3.7.4（PDF p.294–298）** 定义的身体系统发现域，承载**神经系统（脑、脊髓、脑神经与脊神经、自主神经节及神经丛）**的**生理学与形态学发现**（如神经传导、EEG、EMG、VEP 诱发电位、脑部 PET/PET-CT 的 SUVR、脑部 MRI 形态学体积/厚度测量）。
 > - **v3.4 关键要点**：① `MO` 域正式退役（p.285），**脑/脊髓形态学测量 + 神经生理学发现全部统一归入 `NV`**；② **三大“专有细节”**——有 **`FOCID`** 而**无 `NVPOS`**；**`NVLOBXFL` 是 `Perm`**（`CV`/`MK` 为 `Exp`！）；**`NVLOC` 与 `NVTPTNUM` 纳入官方 Keys**！
@@ -101,72 +104,72 @@ updated: 2026-12-20
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `NV` | Identifier | **Req** | 固定填 `NV` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `NV` | Identifier | **Req** | 固定填 `NV` [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
 | *3.1* | *`SPDEVID`* | *Sponsor Device Identifier* | *Char* | | *Identifier* | *Perm* | *Additional（Ex1/Ex2 使用）：标识 PET/CT 扫描仪或 VEP 检查设备* |
-| 4 | `FOCID` | Focus of Study-Specific Interest | Char | | Identifier | Perm | ★ `NV` 专有（无 `NVPOS`）。研究关注点（如 `OD`、`OS`、`Injection site 1`），须具固有语义 |
-| 5 | `NVSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；任意有效数值 |
-| 6 | `NVGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如 Ex2 同侧眼 VEP 各成分 + `INTP`） |
-| 7 | `NVREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部检查流水号（如 Ex1 PET 扫描号） |
-| 8 | `NVSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号） |
-| 9 | `NVLNKID` | Link ID | Char | | Identifier | Perm | 标识跨域关联中的单条记录。第 297 页原例多条结果沿用 `NVLNKID`，新设计按第 1.5 节勘误核对 `NVLNKGRP`。 |
-| 10 | `NVLNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一链接组（Label 无 `ID` 后缀） |
+| 4 | `FOCID` | Focus of Study-Specific Interest | Char | | Identifier | Perm | ★ `NV` 专有（无 `NVPOS`）。研究关注点（如 `OD`、`OS`、`Injection site 1`），须具固有语义 [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 5 | `NVSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；任意有效数值 [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 6 | `NVGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如 Ex2 同侧眼 VEP 各成分 + `INTP`） [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 7 | `NVREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部检查流水号（如 Ex1 PET 扫描号） [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 8 | `NVSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号） [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 9 | `NVLNKID` | Link ID | Char | | Identifier | Perm | 标识跨域关联中的单条记录。第 297 页原例多条结果沿用 `NVLNKID`，新设计按第 1.5 节勘误核对 `NVLNKGRP`。 [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 10 | `NVLNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一链接组（Label 无 `ID` 后缀） [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
 
 ### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，4 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 11 | `NVTESTCD` | Short Name of Nervous System Test | Char | `(NVTESTCD)` | Topic | **Req** | ≤8 字符，字母/数字/下划线，不以数字开头；如 `SUVR`、`N75LAT`、`P100LAT`、`N145LAT`、`P100AMP`、`INTP` |
-| 12 | `NVTEST` | Name of Nervous System Test | Char | `(NVTEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `NVTESTCD` 一一对应 |
-| 13 | `NVCAT` | Category for Nervous System Test | Char | | Grouping Qualifier | Perm | 检查大类（如 `VISUAL EVOKED POTENTIAL`）；规范表 CT 列为空 |
-| 14 | `NVSCAT` | Subcategory for Nervous System Test | Char | | Grouping Qualifier | Perm | 细分大类；规范表 CT 列为空 |
+| 11 | `NVTESTCD` | Short Name of Nervous System Test | Char | `(NVTESTCD)` | Topic | **Req** | ≤8 字符，字母/数字/下划线，不以数字开头；如 `SUVR`、`N75LAT`、`P100LAT`、`N145LAT`、`P100AMP`、`INTP` [IG 第 294 页](../../SDTMIG_v3.4.pdf#page=294) |
+| 12 | `NVTEST` | Name of Nervous System Test | Char | `(NVTEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `NVTESTCD` 一一对应 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 13 | `NVCAT` | Category for Nervous System Test | Char | | Grouping Qualifier | Perm | 检查大类（如 `VISUAL EVOKED POTENTIAL`）；规范表 CT 列为空 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 14 | `NVSCAT` | Subcategory for Nervous System Test | Char | | Grouping Qualifier | Perm | 细分大类；规范表 CT 列为空 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
 
 ### 3.3 结果与限定类（Result / Record / Variable Qualifier，11 个标准 + 3 个 Ex2 借用）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 15 | `NVORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始结果（字符型） |
-| 16 | `NVORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位（如 `ms`、`uV`、`RATIO`） |
-| 17 | `NVSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；规范表 CT 列为空 |
-| 18 | `NVSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 标准化数值；定性结果（如 `INTP=ABNORMAL`）留空 |
-| 19 | `NVSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位 |
+| 15 | `NVORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始结果（字符型） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 16 | `NVORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位（如 `ms`、`uV`、`RATIO`） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 17 | `NVSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；规范表 CT 列为空 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 18 | `NVSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 标准化数值；定性结果（如 `INTP=ABNORMAL`）留空 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 19 | `NVSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
 | *19.1* | *`NVORNRLO`* | *Reference Range Lower Limit in Orig Unit* | *Char* | | *Variable Qualifier* | *Perm* | *Additional（Ex2 p.298 VEP 使用）：健康对照正常下限* |
 | *19.2* | *`NVORNRHI`* | *Reference Range Upper Limit in Orig Unit* | *Char* | | *Variable Qualifier* | *Perm* | *Additional（Ex2 p.298 VEP 使用）：健康对照正常上限* |
 | *19.3* | *`NVNRIND`* | *Reference Range Indicator* | *Char* | *`(NRIND)`* | *Variable Qualifier* | *Perm* | *Additional（Ex2 p.298 VEP 使用）：相对参考范围判读（`NORMAL`/`ABNORMAL`）* |
-| 20 | `NVSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必为空 |
-| 21 | `NVREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（`BROKEN EQUIPMENT`、`SUBJECT REFUSED`） |
-| 22 | `NVLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖位置（`BRAIN`、`EYE`、`PRECUNEUS`、`CINGULATE CORTEX`）；★ **纳入官方 Keys** |
-| 23 | `NVLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别（`RIGHT`、`LEFT`、`BILATERAL`） |
-| 24 | `NVDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向（`ANTERIOR`、`LOWER`、`PROXIMAL`、`POSTERIOR`） |
-| 25 | `NVMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 方法（`EEG`、`PET/CT SCAN`、`FDGPET`） |
+| 20 | `NVSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必为空 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 21 | `NVREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（`BROKEN EQUIPMENT`、`SUBJECT REFUSED`） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 22 | `NVLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖位置（`BRAIN`、`EYE`、`PRECUNEUS`、`CINGULATE CORTEX`）；★ **纳入官方 Keys** [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 23 | `NVLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别（`RIGHT`、`LEFT`、`BILATERAL`） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 24 | `NVDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向（`ANTERIOR`、`LOWER`、`PROXIMAL`、`POSTERIOR`） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 25 | `NVMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 方法（`EEG`、`PET/CT SCAN`、`FDGPET`） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
 
 ### 3.4 标志与评估者类（Record / Variable Qualifier，5 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 26 | `NVLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | ★ `NV` 为 **`Perm`**（`CV`/`MK` 为 `Exp`）；`RFXSTDTC` 前最后非缺失标 `Y` |
-| 27 | `NVBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM |
-| 28 | `NVDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志，`Y` 或空 |
-| 29 | `NVEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） |
-| 30 | `NVEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 多读片人区分（`RADIOLOGIST 1`、`RADIOLOGIST 2`）；填则必有 `NVEVAL` |
+| 26 | `NVLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | ★ `NV` 为 **`Perm`**（`CV`/`MK` 为 `Exp`）；`RFXSTDTC` 前最后非缺失标 `Y` [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 27 | `NVBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 28 | `NVDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志，`Y` 或空 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 29 | `NVEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 30 | `NVEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 多读片人区分（`RADIOLOGIST 1`、`RADIOLOGIST 2`）；填则必有 `NVEVAL` [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
 
 ### 3.5 时间类（Timing，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 31 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 |
-| 32 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 |
-| 33 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（整数） |
-| 34 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 元素在臂内计划顺序 |
-| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 试验阶段 |
-| 36 | `NVDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 操作/检查实际日期时间 |
-| 37 | `NVDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 Perm） |
-| 38 | `NVTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（`START`、`5 MIN POST`） |
-| 39 | `NVTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时点编号；★ **纳入官方 Keys** |
-| 40 | `NVELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点计划经过时长（`-PT15M`、`PT8H`） |
-| 41 | `NVTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（`PREVIOUS DOSE`、`PREVIOUS MEAL`） |
-| 42 | `NVRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 |
+| 31 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 32 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 33 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（整数） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 34 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 元素在臂内计划顺序 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 35 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 试验阶段 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 36 | `NVDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 操作/检查实际日期时间 [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 37 | `NVDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 Perm） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 38 | `NVTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（`START`、`5 MIN POST`） [IG 第 295 页](../../SDTMIG_v3.4.pdf#page=295) |
+| 39 | `NVTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时点编号；★ **纳入官方 Keys** [IG 第 296 页](../../SDTMIG_v3.4.pdf#page=296) |
+| 40 | `NVELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点计划经过时长（`-PT15M`、`PT8H`） [IG 第 296 页](../../SDTMIG_v3.4.pdf#page=296) |
+| 41 | `NVTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点描述（`PREVIOUS DOSE`、`PREVIOUS MEAL`） [IG 第 296 页](../../SDTMIG_v3.4.pdf#page=296) |
+| 42 | `NVRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 [IG 第 296 页](../../SDTMIG_v3.4.pdf#page=296) |
 
 ---
 
@@ -212,7 +215,7 @@ updated: 2026-12-20
 | 5 | AD01-103 | 44 | 1 | 1238 | 05 | SUVR | Standard Uptake Value Ratio | 1.52 | RATIO | 1.52 | 1.52 | RATIO | PRECUNEUS | | FDGPET |
 | 6 | AD01-103 | 44 | 2 | 1238 | 05 | SUVR | Standard Uptake Value Ratio | 1.63 | RATIO | 1.63 | 1.63 | RATIO | CINGULATE CORTEX | POSTERIOR | FDGPET |
 
-> [!warning] 原文勘误提示（PDF p.296–297）
+> [!warning] 原文疑点核对提示（PDF p.296–297）
 > 1. `nv.xpt` 第 2 行 `NVSTRESN` 在 PDF 原文中漏印为空，**实际生产必须填 `1.17`**。
 > 2. `RELREC` 说明文字提及使用 `--REFID` 关联 `NV` 与 `DU`，但 `relrec.xpt` 表格第 7–8 行实际写成 `NVLNKID` ↔ `DULNKID`；实务中请保持 `RELREC.IDVAR` 与物理数据集中的实际关联列完全一致！
 

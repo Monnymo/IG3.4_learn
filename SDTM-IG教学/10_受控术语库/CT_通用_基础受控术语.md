@@ -32,11 +32,14 @@ updated: 2026-12-20
 
 # CT_通用 基础受控术语库
 
+> 取值原则 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [SDTM CT 2026-03-27 第 1 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md)
+> 未单列版本的补充查表链接以 2026-03-27 为参照。项目示例、译名与换算须按实际来源核对。
+
 > [!summary] 使用说明
 > - 本文档是 [[07_受控术语与编码]] 的配套**跨领域高频共享受控术语库**，集中收录全库多个域反复引用的 11 个基础代码表（Codelist），避免在各个域主文档中重复堆砌码表。
 > - **权威版本提醒**：CDISC 受控术语（Controlled Terminology, CT）由 CDISC Controlled Terminology Team 协同 **NCI EVS（Enterprise Vocabulary Services）** 按季度维护与发布（参见 IG 3.4 Appendix C，PDF p.448）：
 >   - CDISC 官方页：`https://www.cdisc.org/standards/terminology/controlled-terminology`
->   - NCI EVS 检索页：`https://www.cancer.gov/research/resources/terminology/cdisc`
+>   - NCI EVS 检索页：`https://www.cdisc.org/standards/terminology/controlled-terminology`
 > - **工程底线**：具体项目的允许值集合、单个术语的 Term NCI C-Code、Submission Value 与 Extensible 属性**必须以项目锁定的 NCI EVS CDISC CT 发布包为准**；本文档仅收录核心高频参考条目，切勿替代官方 CT 包校验。
 
 返回：[[07_受控术语与编码]] ｜ 总索引：[[00_SDTM教程总索引]] ｜ 姊妹篇：[[CT_DM_国家与细分种族民族]]
@@ -47,17 +50,17 @@ updated: 2026-12-20
 
 | Codelist 名称 | 中文名称 | NCI C-Code | Extensible | 典型绑定变量 | 核心使用注意 |
 |---|---|---|:---:|---|---|
-| **`NY`** | 是否响应（No Yes Response） | `C66742` | **No** | `--PRESP`, `--OCCUR`, `AESER`, `--CLSIG`, `--LOBXFL` 等 | 封闭清单；变量长度固定为 `1`（仅 `NA` 场景为 `2`） |
-| **`ND`** | 未完成（Not Done） | `C66789` | **No** | `--STAT`（Findings 类、部分其他域） | 仅在**未完成/未执行**时填 `NOT DONE`；已完成则**留空** |
-| **`NRIND`** | 参考范围指示符 | `C78736` | Yes | `LBNRIND`, `VSNRIND`, `EGNRIND` 等 | 勿将 `H`/`L`/`CRITICAL` 等实验室原始简写直接入库 |
-| **`EVAL`** | 评估者（Evaluator） | `C78735` | Yes | `--EVAL`, `QEVAL`（`SUPP--`） | 区分研究者、独立评审、裁决委员会等评估角色 |
-| **`EPOCH`** | 试验阶段（Epoch） | `C99079` | Yes | `EPOCH`（**无域前缀**！）、`TA.EPOCH`, `SE` | 需与试验设计域 `TA`/`TE`/`SE` 的阶段命名严格一致 |
-| **`STENRF`** | 相对参考期/时点关系 | `C66728` | **No** | `--STRF`, `--ENRF`, `--STRTPT`, `--ENRTPT` | **v3.4 强调区间变量与时点变量允许值严格互斥**；用 `UNKNOWN` |
-| **`LAT`** | 侧别（Laterality） | `C99073` | Yes | `--LAT` | 常见解剖/病灶/标本侧别限定 |
-| **`DIR`** | 方向（Directionality） | `C99074` | Yes | `--DIR` | 常见解剖方位限定 |
-| **`PORTOT`** | 部分/整体（Portion/Totality） | `C99075` | Yes | `--PORTOT` | 描述解剖部位或标本是整体、单一还是局部节段 |
-| **`LOC`** | 解剖部位（Anatomical Location） | `C74456` | Yes | `--LOC` | 规模庞大，本篇按系统分组列出高频参考条目 |
-| **`UNIT`** | 计量单位（Unit） | `C71620` | Yes | `--ORRESU`, `--STRESU`, `--DOSU` 等（按变量实际绑定的码表取值） | **严格区分大小写**（`mg` ≠ `MG`、`mL` ≠ `ml`） |
+| **`NY`** | 是否响应（No Yes Response） | `C66742` | **No** | `--PRESP`, `--OCCUR`, `AESER`, `--CLSIG`, `--LOBXFL` 等 | 封闭清单；变量长度固定为 `1`（仅 `NA` 场景为 `2`） [SDTM CT 2026-03-27 第 1152 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1152) |
+| **`ND`** | 未完成（Not Done） | `C66789` | **No** | `--STAT`（Findings 类、部分其他域） | 仅在**未完成/未执行**时填 `NOT DONE`；已完成则**留空** [SDTM CT 2026-03-27 第 1123 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1123) |
+| **`NRIND`** | 参考范围指示符 | `C78736` | Yes | `LBNRIND`, `VSNRIND`, `EGNRIND` 等 | 勿将 `H`/`L`/`CRITICAL` 等实验室原始简写直接入库 [SDTM CT 2026-03-27 第 1138 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1138) |
+| **`EVAL`** | 评估者（Evaluator） | `C78735` | Yes | `--EVAL`, `QEVAL`（`SUPP--`） | 区分研究者、独立评审、裁决委员会等评估角色 [SDTM CT 2026-03-27 第 572 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=572) |
+| **`EPOCH`** | 试验阶段（Epoch） | `C99079` | Yes | `EPOCH`（**无域前缀**！）、`TA.EPOCH`, `SE` | 需与试验设计域 `TA`/`TE`/`SE` 的阶段命名严格一致 [SDTM CT 2026-03-27 第 558 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=558) |
+| **`STENRF`** | 相对参考期/时点关系 | `C66728` | **No** | `--STRF`, `--ENRF`, `--STRTPT`, `--ENRTPT` | **v3.4 强调区间变量与时点变量允许值严格互斥**；用 `UNKNOWN` [SDTM CT 2026-03-27 第 1568 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1568) |
+| **`LAT`** | 侧别（Laterality） | `C99073` | Yes | `--LAT` | 常见解剖/病灶/标本侧别限定 [SDTM CT 2026-03-27 第 880 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=880) |
+| **`DIR`** | 方向（Directionality） | `C99074` | Yes | `--DIR` | 常见解剖方位限定 [SDTM CT 2026-03-27 第 441 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=441) |
+| **`PORTOT`** | 部分/整体（Portion/Totality） | `C99075` | Yes | `--PORTOT` | 描述解剖部位或标本是整体、单一还是局部节段 [SDTM CT 2026-03-27 第 1307 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1307) |
+| **`LOC`** | 解剖部位（Anatomical Location） | `C74456` | Yes | `--LOC` | 规模庞大，本篇按系统分组列出高频参考条目 [SDTM CT 2026-03-27 第 967 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=967) |
+| **`UNIT`** | 计量单位（Unit） | `C71620` | Yes | `--ORRESU`, `--STRESU`, `--DOSU` 等（按变量实际绑定的码表取值） | **严格区分大小写**（`mg` ≠ `MG`、`mL` ≠ `ml`） [SDTM CT 2026-03-27 第 1647 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1647) |
 
 > [!note] 关于 Term 级 C-Code 与 Codelist 级 C-Code
 > 本库表格已核验并固定标注 **Codelist 级 NCI C-Code**（Define-XML 中写入 `<Alias Context="nci:ExtCodeID" Name="..."/>`）。单个术语的 Term NCI C-Code 及完整最新术语集合随季度 CT 包动态新增或修订，实际构建 Define-XML 时请直接从项目锁定的 NCI EVS 官方 Excel/ODM 包导入。
@@ -310,17 +313,17 @@ updated: 2026-12-20
 > `UNIT` 代码表是**绝对大小写敏感**的，且必须使用标准英文 ASCII 符号（**严禁使用全角字符、中文单位如“毫克”“次/分”或非标准希腊字母乱码**）：
 > - `mg` ✅ vs `MG` ❌（`MG` 可能代表其他含义或报错）
 > - `mL` ✅ vs `ml` / `ML` ❌
-> - 区分码表和量纲。2026-09-25 的 UNIT 中，`mg/mL` 的等价提交单位为 `g/L`，`ug/mL` 对应 `mg/L`。PKUNIT 则收录 `mg/mL`、`ug/mL`。先确认变量绑定与换算关系，再确定大小写和数值。
+> - 区分码表和量纲。2026-09-25 的 UNIT 中，`mg/mL` 的等价提交单位为 `g/L`，`ug/mL` 对应 `mg/L`。PKUNIT 则收录 `mg/mL`、`ug/mL`。先确认变量绑定与换算关系，再确定大小写和数值。 [SDTM CT 2026-09-25 第 1668 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1668)
 > - 实验室原始单位 `mIU/mL` 与 `IU/L` 等量，换成 `mIU/L` 需乘 1000。`cells/uL` 与 `10^6/L`、`10^3/uL` 与 `10^9/L` 分别等量，需确认所计对象相同。
 
 | 单位类别 | 常见 Submission Value | 中文含义 | 典型使用域 / 变量 |
 |---|---|---|---|
-| **质量 / 剂量** | `kg`, `g`, `mg`, `ug`, `ng`, `pg`, `IU`, `U`, `mmol` | 千克、克、毫克、微克、纳克、皮克、国际单位、单位、毫摩尔 | `VS`（体重）、`EX`/`CM`（剂量） |
+| **质量 / 剂量** | `kg`, `g`, `mg`, `ug`, `ng`, `pg`, `IU`, `U`, `mmol` | 千克、克、毫克、微克、纳克、皮克、国际单位、单位、毫摩尔 | `EX`/`CM`（剂量） |
 | **体积** | `L`, `dL`, `mL`, `uL` | 升、分升、毫升、微升 | `EX`/`CM`、`LB` |
 | **浓度 / 比例** | `g/L`, `g/dL`, `mg/L`, `mg/dL`, `mmol/L`, `umol/L`, `mIU/L`, `%` | 各类质量/摩尔/活性浓度及百分比 | `LB` |
 | **细胞计数** | `10^9/L`, `10^12/L`, `10^6/L` | 血液学/细胞计数常用单位（以 CT 实际符号写法为准） | `LB`（血常规） |
 | **酶活性** | `U/L`, `IU/L`, `U/mL` | 肝酶/血清酶活性单位 | `LB`（ALT/AST/ALP 等） |
-| **生命体征 / 测量** | `mmHg`, `beats/min`, `breaths/min`, `C`, `F`, `cm`, `m`, `kg/m2`, `ms`, `s` | 血压、心率、呼吸频率、摄氏/华氏度、身高、BMI、ECG 间期 | `VS`, `EG`, `PE` |
+| **心电间期** | `ms`、`s` | EG 的时间单位按 UNIT。VS 结果单位另查 VSRESU（C66770），例如 `mmHg`、`beats/min`、`C`、`F`，见 [SDTM CT 2026-03-27 第 1688 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1688)。 | `EG` |
 | **时间 / 频率** | `HOURS`, `min`, `s`, `ms` | 秒和毫秒用 `s`、`ms`。年龄单位参见下方 AGEU。 | `EX`, `CM`, `EG` |
 
 > [!note] 单位换算防错联动

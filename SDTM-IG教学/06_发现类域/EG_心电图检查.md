@@ -25,6 +25,9 @@ updated: 2026-12-20
 
 # EG 心电图检查（ECG Test Results）
 
+> 域规范表 [IG 第 185 页](../../SDTMIG_v3.4.pdf#page=185) 至 [IG 第 188 页](../../SDTMIG_v3.4.pdf#page=188) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 EG Spec 的单点参考手册（无需再翻 IG 3.4）
 > - EG 装的是心电图的**“测量值 + 异常发现 + 整体解释”**，覆盖常规 10 秒 12 导联、连续记录重复提取片段（`EGREPNUM`）及 Holter 逐搏（`EGBEATNO`）三种粒度。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.3（PDF 第 185–192 页）** 全部元数据、**44 个标准变量逐字规范**（含 v3.4 新增 `EGCLSIG`、`EGBEATNO` Role 升级为 `Identifier`、`EGSTRESC` 三套代码表与 3 个允许追加变量）、**11 条 Assumptions**、**官方案例 Examples 1–4**、**Spec 要点与 P21/cSDRG 核查对照**。
@@ -83,50 +86,50 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 核实细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `EG` | Identifier | **Req** | Assigned | 固定填 `"EG"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 |
-| 4 | `SPDEVID` | Sponsor Device Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方定义的设备标识。 |
-| 5 | `EGSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号。 |
-| 6 | `EGGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将相关记录分组（如 Ex2 双评阅者对比）。 |
-| 7 | `EGREFID` | ECG Reference ID | Char | — | Identifier | Perm | Vendor / Assigned | 唯一心电图追踪号（如 UUID、`334PT89`）；**聚合结果预期必填**以关联仓库波形。 |
-| 8 | `EGSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 行号。 |
-| 9 | `EGBEATNO` | ECG Beat Number | **Num** | — | **Identifier** | Perm | Vendor / Assigned | **v3.4 Role 升级**：由 Variable Qualifier 改为 **`Identifier`**（对齐 SDTM v2.0）；逐搏数据标识第几个心搏。 |
-| 10 | `EGTESTCD` | ECG Test or Examination Short Name | Char | `(EGTESTCD)(HETESTCD)` | **Topic** | **Req** | Vendor / CRF | ≤8 字符；两套表：常规 `C71153`、Holter `C120523`。 |
-| 11 | `EGTEST` | ECG Test or Examination Name | Char | `(EGTEST)(HETEST)` | Synonym Qualifier | **Req** | Vendor / CRF | ≤40 字符；两套表：常规 `C71152`、Holter `C120524`。 |
-| 12 | `EGCAT` | Category for ECG | Char | `*` | Grouping Qualifier | Perm | Assigned / Vendor | 常用：`MEASUREMENT`、`INTERVAL`、`FINDING`。 |
-| 13 | `EGSCAT` | Subcategory for ECG | Char | `*` | Grouping Qualifier | Perm | Assigned / Vendor | 对 `EGCAT` 的进一步细分。 |
-| 14 | `EGPOS` | ECG Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | CRF / Vendor | 体位（`C71148`）：`SUPINE`/`STANDING`/`SITTING`。 |
-| 15 | `EGORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | Vendor / CRF | 原始结果（如 `62`、`0.151`、`ATRIAL FIBRILLATION`）。申办方派生记录可空。 |
-| 16 | `EGORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（`C71620`），按 CT 应使用 `s`、`ms`、`beats/min`（原 PDF 部分历史示例曾印 `sec`/`msec`）。 |
-| 17 | `EGSTRESC` | Character Result/Finding in Std Format | Char | `(EGSTRESC)(HESTRESC)(NORMABNM)` | Result Qualifier | Exp | Derived / Vendor | 标准化字符结果。**三套表**：常规异常 `C71150`、Holter 异常 `C120522`、整体解释/通用 `C101834`。 |
-| 18 | `EGSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准单位数值结果（仅数值型填写）。 |
-| 19 | `EGSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived / Assigned | 标准单位（`C71620`），间期常用 `ms`（原 PDF 部分历史示例曾印 `msec`）。 |
-| 20 | `EGSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 仅填 `NOT DONE` 或空。`EGORRES` 有值时必空。 |
-| 21 | `EGREASND` | Reason ECG Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未做原因，与 `EGSTAT = NOT DONE` 配套。 |
-| 22 | `EGXFN` | ECG External File Path | Char | — | Record Qualifier | Perm | Vendor / Assigned | 外部心电波形文件的文件名与路径（如 XML 波形）。 |
-| 23 | `EGNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 中心实验室/供应商名称。 |
-| 24 | `EGMETHOD` | Method of Test or Examination | Char | `(EGMETHOD)` | Record Qualifier | Perm | Vendor / CRF | 检查方法（`C71151`）。官方提交值 **`12 LEAD STANDARD`**（空格无连字符）。 |
-| 25 | `EGLEAD` | Lead Location Used for Measurement | Char | `(EGLEAD)` | Record Qualifier | Perm | Vendor / CRF | 测量导联（`C90013`）。⚠️ 官方提交值为**罗马数字**（`LEAD I`、`LEAD II`、`LEAD aVR`、`LEAD V1`）。 |
-| 26 | `EGLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`，其余空。 |
-| 27 | `EGBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；统计权威基线在 ADaM。 |
-| 28 | `EGDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标 `Y`（如申办方计算的 QTcB/QTcF，此时 `EGORRES` 可空）；**厂商直接返回的值留空**。 |
-| 29 | `EGEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 主观判读角色（`C78735`）：`INVESTIGATOR`/`CARDIOLOGIST`/`VENDOR`；机器采集或派生数据留空。 |
-| 30 | `EGEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | CRF / Vendor | 区分同角色多位评估者（**`C96777`**），如 `RADIOLOGIST 1`/`2`。 |
-| 31 | `EGCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF / Vendor | **v3.4 新增标准变量**。采集到的临床意义判断（`Y`/`N`/空），详见 **Section 4.5.5** 与 Ex1。 |
-| 32 | `EGREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | Vendor / Assigned | 同一时间窗/时点内同一项目的重复序号（如三次重复 1/2/3）。 |
-| 33 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，用于排序。 |
-| 34 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的访视名称。 |
-| 35 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 计划访视研究日（整数）。 |
-| 36 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 评估所属元素在臂内的计划顺序。 |
-| 37 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）。 |
-| 38 | `EGDTC` | Date/Time of ECG | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF / Vendor | 检查日期时间（ISO 8601）；逐搏可精确至小数秒（如 `2014-02-11T14:32:12.3`）。 |
-| 39 | `EGDY` | Study Day of ECG | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 |
-| 40 | `EGTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时点名称，如 `Start`、`5 min post`、`1 HR`。 |
-| 41 | `EGTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned | `EGTPT` 数值排序版。 |
-| 42 | `EGELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned | 相对 `EGTPTREF` 的计划经过时长（如 `-PT15M`、`PT8H`）。 |
-| 43 | `EGTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned | 固定参考点名称，如 `PREVIOUS DOSE`。 |
-| 44 | `EGRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | 参考点实际日期时间（ISO 8601）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 185 页](../../SDTMIG_v3.4.pdf#page=185) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `EG` | Identifier | **Req** | Assigned | 固定填 `"EG"`。 [IG 第 185 页](../../SDTMIG_v3.4.pdf#page=185) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 [IG 第 185 页](../../SDTMIG_v3.4.pdf#page=185) |
+| 4 | `SPDEVID` | Sponsor Device Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方定义的设备标识。 [IG 第 185 页](../../SDTMIG_v3.4.pdf#page=185) |
+| 5 | `EGSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号。 [IG 第 185 页](../../SDTMIG_v3.4.pdf#page=185) |
+| 6 | `EGGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 将相关记录分组（如 Ex2 双评阅者对比）。 [IG 第 185 页](../../SDTMIG_v3.4.pdf#page=185) |
+| 7 | `EGREFID` | ECG Reference ID | Char | — | Identifier | Perm | Vendor / Assigned | 唯一心电图追踪号（如 UUID、`334PT89`）；**聚合结果预期必填**以关联仓库波形。 [IG 第 185 页](../../SDTMIG_v3.4.pdf#page=185) |
+| 8 | `EGSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 行号。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 9 | `EGBEATNO` | ECG Beat Number | **Num** | — | **Identifier** | Perm | Vendor / Assigned | **v3.4 Role 升级**：由 Variable Qualifier 改为 **`Identifier`**（对齐 SDTM v2.0）；逐搏数据标识第几个心搏。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 10 | `EGTESTCD` | ECG Test or Examination Short Name | Char | `(EGTESTCD)(HETESTCD)` | **Topic** | **Req** | Vendor / CRF | ≤8 字符；两套表：常规 `C71153`、Holter `C120523`。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 11 | `EGTEST` | ECG Test or Examination Name | Char | `(EGTEST)(HETEST)` | Synonym Qualifier | **Req** | Vendor / CRF | ≤40 字符；两套表：常规 `C71152`、Holter `C120524`。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 12 | `EGCAT` | Category for ECG | Char | `*` | Grouping Qualifier | Perm | Assigned / Vendor | 常用：`MEASUREMENT`、`INTERVAL`、`FINDING`。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 13 | `EGSCAT` | Subcategory for ECG | Char | `*` | Grouping Qualifier | Perm | Assigned / Vendor | 对 `EGCAT` 的进一步细分。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 14 | `EGPOS` | ECG Position of Subject | Char | `(POSITION)` | Record Qualifier | Perm | CRF / Vendor | 体位（`C71148`）：`SUPINE`/`STANDING`/`SITTING`。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 15 | `EGORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | Vendor / CRF | 原始结果（如 `62`、`0.151`、`ATRIAL FIBRILLATION`）。申办方派生记录可空。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 16 | `EGORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | 原始单位（`C71620`），按 CT 应使用 `s`、`ms`、`beats/min`（原 PDF 部分历史示例曾印 `sec`/`msec`）。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 17 | `EGSTRESC` | Character Result/Finding in Std Format | Char | `(EGSTRESC)(HESTRESC)(NORMABNM)` | Result Qualifier | Exp | Derived / Vendor | 标准化字符结果。**三套表**：常规异常 `C71150`、Holter 异常 `C120522`、整体解释/通用 `C101834`。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 18 | `EGSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准单位数值结果（仅数值型填写）。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 19 | `EGSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived / Assigned | 标准单位（`C71620`），间期常用 `ms`（原 PDF 部分历史示例曾印 `msec`）。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 20 | `EGSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Vendor | 仅填 `NOT DONE` 或空。`EGORRES` 有值时必空。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 21 | `EGREASND` | Reason ECG Not Done | Char | — | Record Qualifier | Perm | CRF / Vendor | 未做原因，与 `EGSTAT = NOT DONE` 配套。 [IG 第 186 页](../../SDTMIG_v3.4.pdf#page=186) |
+| 22 | `EGXFN` | ECG External File Path | Char | — | Record Qualifier | Perm | Vendor / Assigned | 外部心电波形文件的文件名与路径（如 XML 波形）。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 23 | `EGNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 中心实验室/供应商名称。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 24 | `EGMETHOD` | Method of Test or Examination | Char | `(EGMETHOD)` | Record Qualifier | Perm | Vendor / CRF | 检查方法（`C71151`）。官方提交值 **`12 LEAD STANDARD`**（空格无连字符）。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 25 | `EGLEAD` | Lead Location Used for Measurement | Char | `(EGLEAD)` | Record Qualifier | Perm | Vendor / CRF | 测量导联（`C90013`）。⚠️ 官方提交值为**罗马数字**（`LEAD I`、`LEAD II`、`LEAD aVR`、`LEAD V1`）。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 26 | `EGLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`，其余空。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 27 | `EGBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；统计权威基线在 ADaM。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 28 | `EGDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标 `Y`（如申办方计算的 QTcB/QTcF，此时 `EGORRES` 可空）；**厂商直接返回的值留空**。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 29 | `EGEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Vendor | 主观判读角色（`C78735`）：`INVESTIGATOR`/`CARDIOLOGIST`/`VENDOR`；机器采集或派生数据留空。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 30 | `EGEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | CRF / Vendor | 区分同角色多位评估者（**`C96777`**），如 `RADIOLOGIST 1`/`2`。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 31 | `EGCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF / Vendor | **v3.4 新增标准变量**。采集到的临床意义判断（`Y`/`N`/空），详见 **Section 4.5.5** 与 Ex1。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 32 | `EGREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | Vendor / Assigned | 同一时间窗/时点内同一项目的重复序号（如三次重复 1/2/3）。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 33 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，用于排序。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 34 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的访视名称。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 35 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 计划访视研究日（整数）。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 36 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 评估所属元素在臂内的计划顺序。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 37 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 38 | `EGDTC` | Date/Time of ECG | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF / Vendor | 检查日期时间（ISO 8601）；逐搏可精确至小数秒（如 `2014-02-11T14:32:12.3`）。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 39 | `EGDY` | Study Day of ECG | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 40 | `EGTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时点名称，如 `Start`、`5 min post`、`1 HR`。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 41 | `EGTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned | `EGTPT` 数值排序版。 [IG 第 187 页](../../SDTMIG_v3.4.pdf#page=187) |
+| 42 | `EGELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned | 相对 `EGTPTREF` 的计划经过时长（如 `-PT15M`、`PT8H`）。 [IG 第 188 页](../../SDTMIG_v3.4.pdf#page=188) |
+| 43 | `EGTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned | 固定参考点名称，如 `PREVIOUS DOSE`。 [IG 第 188 页](../../SDTMIG_v3.4.pdf#page=188) |
+| 44 | `EGRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | 参考点实际日期时间（ISO 8601）。 [IG 第 188 页](../../SDTMIG_v3.4.pdf#page=188) |
 
 ### 3.2 允许追加的 3 个参考范围变量（Assumption 8）
 
@@ -173,6 +176,8 @@ EG 属于 **Findings（发现类）** 域，定义：*包含心电图数据，�
 ---
 
 ## 6. IG 3.4 官方 4 个 Examples 精编（PDF p.189–192）
+
+> **示例单位**　[IG 第 190 页](../../SDTMIG_v3.4.pdf#page=190)–192 的 `sec`、`msec` 保留原表写法。新项目原始结果按实记录，标准化时按锁定的 UNIT 核对 `s`、`ms`，数值同步换算。见 [SDTM CT 2026-03-27 第 1658 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1658)、[SDTM CT 2026-03-27 第 1656 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1656)。
 
 ### Example 1：综合 12 导联（含 `EGCLSIG`、`EGDRVFL`、`TECHQUAL`、`INTP`）
 

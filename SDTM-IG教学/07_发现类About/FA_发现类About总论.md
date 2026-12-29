@@ -29,6 +29,9 @@ created: 2026-12-06
 
 # FA 发现类 About 总论（Findings About Events or Interventions）
 
+> 域规范表 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) 至 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 FA（及自定义 Findings About 域）Spec 的单点参考手册（无需再翻 IG 3.4）
 > - FA 是 Findings 通用观察类的特化结构——在标准 Findings 变量基础上**额外增加标志性变量 `--OBJ`**，用于存储无法放进事件/干预域主表或 `SUPP--` 的“关于某个事件或干预的附加发现”。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.4.1–6.4.4（PDF 第 361–375 页）** 及引用章节（4.1.7 拆分规则 / 4.2.7.4 `--OBJ` 决策树 / 8.6.3 域辨析 / Appendix E p.457–458）的全部规范：**30 个标准变量 + 10 个常用追加变量**、**v3.4 关键修正 `FADTC` Core = `Exp`**、**6.4.1 三大准入标准（删除旧第 3/4 条）与 Points to Consider**、**6.4.2 拆分命名规则**、**6.4.3 独有变量**、**6 个官方案例（含 Ex2 病变计数新建模、Ex3 迁 MH、旧 Ex4 骨折迁 CE）**、**Spec 要点与 P21/cSDRG 对照**。
@@ -119,36 +122,36 @@ created: 2026-12-06
 
 | # | Variable | Variable Label | Type | Controlled Terms / Format | Role | Core | CDISC Notes 与说明 |
 |---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | Unique identifier for a study. 全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `FA` | Identifier | Req | 固定 `"FA"`；**拆分数据集时仍写 `"FA"`**。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 跨研究全局唯一，必须存在于 [[DM_人口学]]。 |
-| 4 | `FASEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一；**拆分 FA 时须跨文件唯一**。 |
-| 5 | `FAGRPID` | Group ID | Char | | Identifier | Perm | 绑定同一受试者、同域内的一组相关记录。 |
-| 6 | `FASPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号/系统 ID）；常抄父域 `--SPID` 配合 RELREC。 |
-| 7 | `FATESTCD` | Findings About Test Short Name | Char | `(FATESTCD)` | Topic | Req | ≤8 字符（字母/数字/下划线，不以数字开头）；通用及多治疗领域 CT。若对应父域 Qualifier，沿用该变量名（`SEV`/`OCCUR`/`TOXGR`）。 |
-| 8 | `FATEST` | Findings About Test Name | Char | `(FATEST)` | Synonym Qualifier | Req | ≤40 字符；如 `Severity/Intensity`、`Occurrence`、`Occurrence Indicator`。 |
-| 9 | `FAOBJ` | Object of the Observation | Char | | Record Qualifier | Req | **FA 独有标志变量，每条必填**。描述被测事件/干预对象（如 `Acne`、`VOMIT`、`Injection Site Rash`）。 |
-| 10 | `FACAT` | Category for Findings About | Char | `*` | Grouping Qualifier | Perm | 相关记录分类，如 `GERD`、`PRE-SPECIFIED AE`、`MIGRAINE SYMPTOMS`。 |
-| 11 | `FASCAT` | Subcategory for Findings About | Char | `*` | Grouping Qualifier | Perm | `FACAT` 的进一步细分。 |
-| 12 | `FAORRES` | Result or Finding in Original Units | Char | | Result Qualifier | Exp | 原始采集结果（字符型）。 |
-| 13 | `FAORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位。**注意：FA 为 Perm，SR 为 Exp**。 |
-| 14 | `FASTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | Exp | 标准化字符结果（如 `NONE`/`NEG` 统一为 `NEGATIVE`）；数值结果亦须同步写入 `FASTRESN`。 |
-| 15 | `FASTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 标准化数值结果。**FA 为 Perm，SR 为 Exp**；区间值如 `>10` 留空。 |
-| 16 | `FASTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位。**FA 为 Perm，SR 为 Exp**。 |
-| 17 | `FASTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 仅填 `NOT DONE` 或空；`FAORRES` 非空时必须为空。 |
-| 18 | `FAREASND` | Reason Not Performed | Char | | Record Qualifier | Perm | 未执行原因（如 `Subject refused`），配合 `FASTAT = "NOT DONE"` 使用。 |
-| 19 | `FALOC` | Location of the Finding About | Char | `(LOC)` | Record Qualifier | Perm | 临床评估解剖部位，如 `ARM`。 |
-| 20 | `FALAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别：`RIGHT`、`LEFT`、`BILATERAL`。 |
-| 21 | `FALOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 之前最后一条非缺失观测标志；仅限 `"Y"` 或空。 |
-| 22 | `FABLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅向后兼容；权威分析基线标志在 ADaM；仅限 `"Y"` 或空。 |
-| 23 | `FAEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评估者角色（`INVESTIGATOR`、`ADJUDICATION COMMITTEE`、`VENDOR`）；客观/派生数据应为空。 |
-| 24 | `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号（排序用；已入官方 Keys）。 |
-| 25 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称。 |
-| 26 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视研究日（相对 `DM.RFSTDTC`）。 |
-| 27 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 臂内元素计划顺序。 |
-| 28 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 阶段：`SCREENING`、`TREATMENT`、`FOLLOW-UP`。 |
-| 29 | **`FADTC`** | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **`Exp` ★** | **v3.4 关键修正**：Core 由 `Perm` 升为 **`Exp`**（与 Findings 类其他域保持一致，Appendix E p.457）。 |
-| 30 | `FADY` | Study Day of Collection | Num | | Timing | Perm | 采集实际研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | Unique identifier for a study. 全库一致。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `FA` | Identifier | Req | 固定 `"FA"`；**拆分数据集时仍写 `"FA"`**。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 跨研究全局唯一，必须存在于 [[DM_人口学]]。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 4 | `FASEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一；**拆分 FA 时须跨文件唯一**。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 5 | `FAGRPID` | Group ID | Char | | Identifier | Perm | 绑定同一受试者、同域内的一组相关记录。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 6 | `FASPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号/系统 ID）；常抄父域 `--SPID` 配合 RELREC。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 7 | `FATESTCD` | Findings About Test Short Name | Char | `(FATESTCD)` | Topic | Req | ≤8 字符（字母/数字/下划线，不以数字开头）；通用及多治疗领域 CT。若对应父域 Qualifier，沿用该变量名（`SEV`/`OCCUR`/`TOXGR`）。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 8 | `FATEST` | Findings About Test Name | Char | `(FATEST)` | Synonym Qualifier | Req | ≤40 字符；如 `Severity/Intensity`、`Occurrence`、`Occurrence Indicator`。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 9 | `FAOBJ` | Object of the Observation | Char | | Record Qualifier | Req | **FA 独有标志变量，每条必填**。描述被测事件/干预对象（如 `Acne`、`VOMIT`、`Injection Site Rash`）。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 10 | `FACAT` | Category for Findings About | Char | `*` | Grouping Qualifier | Perm | 相关记录分类，如 `GERD`、`PRE-SPECIFIED AE`、`MIGRAINE SYMPTOMS`。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 11 | `FASCAT` | Subcategory for Findings About | Char | `*` | Grouping Qualifier | Perm | `FACAT` 的进一步细分。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 12 | `FAORRES` | Result or Finding in Original Units | Char | | Result Qualifier | Exp | 原始采集结果（字符型）。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 13 | `FAORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位。**注意：FA 为 Perm，SR 为 Exp**。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 14 | `FASTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | Exp | 标准化字符结果（如 `NONE`/`NEG` 统一为 `NEGATIVE`）；数值结果亦须同步写入 `FASTRESN`。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 15 | `FASTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 标准化数值结果。**FA 为 Perm，SR 为 Exp**；区间值如 `>10` 留空。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 16 | `FASTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位。**FA 为 Perm，SR 为 Exp**。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 17 | `FASTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 仅填 `NOT DONE` 或空；`FAORRES` 非空时必须为空。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 18 | `FAREASND` | Reason Not Performed | Char | | Record Qualifier | Perm | 未执行原因（如 `Subject refused`），配合 `FASTAT = "NOT DONE"` 使用。 [IG 第 365 页](../../SDTMIG_v3.4.pdf#page=365) |
+| 19 | `FALOC` | Location of the Finding About | Char | `(LOC)` | Record Qualifier | Perm | 临床评估解剖部位，如 `ARM`。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 20 | `FALAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别：`RIGHT`、`LEFT`、`BILATERAL`。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 21 | `FALOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 之前最后一条非缺失观测标志；仅限 `"Y"` 或空。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 22 | `FABLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅向后兼容；权威分析基线标志在 ADaM；仅限 `"Y"` 或空。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 23 | `FAEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评估者角色（`INVESTIGATOR`、`ADJUDICATION COMMITTEE`、`VENDOR`）；客观/派生数据应为空。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 24 | `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号（排序用；已入官方 Keys）。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 25 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 26 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视研究日（相对 `DM.RFSTDTC`）。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 27 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 臂内元素计划顺序。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 28 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 阶段：`SCREENING`、`TREATMENT`、`FOLLOW-UP`。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 29 | **`FADTC`** | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **`Exp` ★** | **v3.4 关键修正**：Core 由 `Perm` 升为 **`Exp`**（与 Findings 类其他域保持一致，Appendix E p.457）。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
+| 30 | `FADY` | Study Day of Collection | Num | | Timing | Perm | 采集实际研究日（相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 366 页](../../SDTMIG_v3.4.pdf#page=366) |
 
 ### 3.2 允许追加的常用通用变量（Assumption 6 & 官方案例示范）
 

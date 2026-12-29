@@ -12,6 +12,8 @@ updated: 2026-12-20
 
 # SDTMIG v3.4 中文教程 · 总索引（MOC）
 
+> IG 对照　[IG 第 7 页](../SDTMIG_v3.4.pdf#page=7)、[IG 第 17 页](../SDTMIG_v3.4.pdf#page=17)、[IG 第 22 页](../SDTMIG_v3.4.pdf#page=22) · [来源索引](../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [三版 CT 逐行对照](../SDTMIG_v3.4_来源文件/代码表逐行出处.md)
+
 > 面向**完全没接触过 SDTM** 的读者：从“SDTM 是什么”讲到每一个域怎么读、怎么写、怎么过 Pin21。
 > 基准版本：**SDTMIG v3.4（对应 SDTM v2.0）**；v3.3 的差异作为对照说明，集中在第 13 节与各域第 8 节。
 
@@ -245,10 +247,14 @@ CSV 使用 UTF-8 BOM 编码。在 Excel 导入时，代码、术语和标识符�
 
 **变量表**　依据 `Scope`、`Core` 和域假设选列，保留适用的 Req 和 Exp，逐项判断 Perm 及追加变量。按 `Order` 数值升序排好后，按实际列序给 Define-XML 的 `OrderNumber` 从 1 连续编号。小数仅表示模板插入位置。例如选用 `AELAT` 时，顺序为 `AELOC → AELAT → AESEV`。最后核对实交数据集与 Define 的列序一致（IG 第 22 页）。
 
+**来源与导入**　CSV 为教学底稿。`Origin` 斜线分隔备选项，CRF、eDT 表示采集渠道。按实际过程拆分 Define 2.1 的 Type、Source 和必要的值级元数据。按表头读取 12 或 14 列代码表，导入前展开多目标或通配变量。核对项目锁定 CT、键、长度、列序及实交数据。
+
 **代码表**　10 份表含预置词、扩展示例、跨域参考、自由文本和变量禁用反例。先按目标变量拆分并筛选，再核对项目锁定的术语版本和变量子集（IG 第 36–37 页）。表末三列辅助筛选。
 
 - `CT_2024_09_27` 和 `CT_2026_03_27` 按该行首个 NCI 代码表编号，在相应版本主表中精确比对 `Submission Value`。结果分为预置、未命中、本版未见表和无可比编号。第二个表、配对名称及译文须另核。旧版备注保留作背景。
 - `Teaching_Use` 标出变量禁用、仅供参考、按变量筛选、扩展示例等用途。`DM.DTHFL=N` 虽在 `NY` 中，仍属变量禁用。`O2FLOW` 属教学扩展示例。`CT SCAN` 在其他表出现不代表它是 `RSMETHOD` 的预置值。未命中时先查版本、目标码表与同义词，再判断是否允许扩展。
+
+第三版 2026-09-25 作为对照列，见 [代码表逐行出处](../SDTMIG_v3.4_来源文件/代码表逐行出处.md)。每个项目单独锁定版本，勿把不同日期的预置值合并为一套。
 
 | CSV 文件 | 关联域 | 内容范围 |
 |---|---|---|
@@ -259,7 +265,7 @@ CSV 使用 UTF-8 BOM 编码。在 Excel 导入时，代码、术语和标识符�
 | [SE_Variables_IG34.csv](11_Spec模板库/SE_Variables_IG34.csv) | [[SE_受试者元素]] | SE 13 标准变量（含 v3.4 `SESTDY`/`SEENDY`）+ 4 允许追加变量 |
 | [SM_Variables_IG34.csv](11_Spec模板库/SM_Variables_IG34.csv) | [[SM_受试者疾病里程碑]] | SM 10 标准变量 |
 | [SV_Variables_IG34.csv](11_Spec模板库/SV_Variables_IG34.csv) | [[SV_受试者访视]] | SV 16 标准变量（含 v3.4 5 个新变量）+ 9 允许/谨慎追加变量 |
-| [SV_CodeLists_IG34.csv](11_Spec模板库/SV_CodeLists_IG34.csv) | [[SV_受试者访视]] | SV `DOMAIN`/`NY`/`CNTMODE`（`C171445`，2026-09-25 版 9 个预置值）与 `SVREASOC` 约束 |
+| [SV_CodeLists_IG34.csv](11_Spec模板库/SV_CodeLists_IG34.csv) | [[SV_受试者访视]] | SV `DOMAIN`/`NY`/`CNTMODE`（`C171445`，2026-09-25 版 9 个预置值）与 `SVREASOC` 约束 [SDTM CT 2026-09-25 第 277 页](../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=277) |
 | [TA_Variables_IG34.csv](11_Spec模板库/TA_Variables_IG34.csv) | [[TA_试验臂]] | TA 10 标准变量（含 `Rule`/`Timing` 角色） |
 | [TE_Variables_IG34.csv](11_Spec模板库/TE_Variables_IG34.csv) | [[TE_试验元素]] | TE 7 标准变量（含 `TESTRL`/`TEENRL`/`TEDUR`） |
 | [TI_Variables_IG34.csv](11_Spec模板库/TI_Variables_IG34.csv) | [[TI_入排标准]] | TI 8 标准变量（`IETEST` 200 字符例外） |
@@ -304,7 +310,7 @@ CSV 使用 UTF-8 BOM 编码。在 Excel 导入时，代码、术语和标识符�
 | [TU_Variables_IG34.csv](11_Spec模板库/TU_Variables_IG34.csv) | [[TU_肿瘤识别]] | TU 31 标准变量 + `TUSTAT` |
 | [TR_Variables_IG34.csv](11_Spec模板库/TR_Variables_IG34.csv) | [[TR_肿瘤结果]] | TR 32 标准变量 |
 | [RS_Variables_IG34.csv](11_Spec模板库/RS_Variables_IG34.csv) | [[RS_疾病反应与临床分类]] | RS 46 标准变量（含 v3.4 `RSMETHOD`） |
-| [TU_TR_RS_CodeLists_IG34.csv](11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv) | [[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]] | **111 条**教学条目，涵盖肿瘤/疗效专用 CT 和跨表参考（如 `CT SCAN`） |
+| [TU_TR_RS_CodeLists_IG34.csv](11_Spec模板库/TU_TR_RS_CodeLists_IG34.csv) | [[TU_肿瘤识别]]、[[TR_肿瘤结果]]、[[RS_疾病反应与临床分类]] | **112 条**教学条目，涵盖肿瘤/疗效专用 CT 和跨表参考（如 `CT SCAN`） |
 | [FT_Variables_IG34.csv](11_Spec模板库/FT_Variables_IG34.csv) | [[FT_功能测试]] | FT 38 标准变量（移除 `FTEVAL`） |
 | [QS_Variables_IG34.csv](11_Spec模板库/QS_Variables_IG34.csv) | [[QS_问卷]] | QS 35 标准变量（新增 `QSMETHOD`/`QSEVINTX`，移除 `QSEVAL`） |
 | [DA_Variables_IG34.csv](11_Spec模板库/DA_Variables_IG34.csv) | [[DA_药物计数]] | DA 27 标准变量（v3.4 `Product Accountability` + `DALNKID`/`DALNKGRP`） |

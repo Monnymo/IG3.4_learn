@@ -28,7 +28,7 @@ C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,LENGTH,Trial Lengt
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TRT,Investigational Therapy or Treatment,研究治疗/试验药物,FDA Required；常配 FDA UNII,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,CURTRT,Current Therapy or Treatment,当前背景治疗,叠加治疗研究常用，常配 FDA UNII,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INTTYPE,Intervention Type,干预类型,绑定 C99078（如 DRUG）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
-C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,PCLAS,Pharmacologic Class,药理分类,FDA Required；常配 MED-RT（C98768）,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
+C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,PCLAS,Pharmacologic Class,药理分类,PCLAS 的概念码为 C98768。MED-RT 的概念码为 C163416。药物分类值的标识符另查适用词典。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,INDIC,Trial Disease/Condition Indication,试验适应证,FDA Required；常配 SNOMED；健康人 PK 可用 TSVALNF=NA,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,TDIGRP,Diagnosis Group,诊断组（入组人群疾病）,常配 SNOMED，区别于 INDIC,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C66738 / C67152,TSPARMCD / TSPARM,Yes,TS.TSPARMCD / TS.TSPARM,DOSE,Dose per Administration,单次给药剂量,多剂量用 TSGRPID 配对 DOSU/DOSFRQ/ROUTE,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量

@@ -25,6 +25,9 @@ updated: 2026-12-20
 
 # PE 体格检查（Physical Examination）
 
+> 域规范表 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) 至 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 PE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - PE 装的是**全身体格检查（general physical examination）**通过视、触、叩、听得到的宏观结论（按体系统逐项记录 `NORMAL` / 异常描述 / `NOT DONE`）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.8（PDF 第 315–318 页）** 全部元数据、**30 个标准变量逐字规范**、**顶部两大官方声明（`--MODIFY`/`--BODSYS` 趋势 & CDASH Best Practice）**、**3 条 Assumptions**、**官方案例 Example 1**、**Spec 要点与 P21/cSDRG 核查对照**。
@@ -81,36 +84,36 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 核实细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `PE` | Identifier | **Req** | Assigned | 固定填 `"PE"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 |
-| 4 | `PESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号。 |
-| 5 | `PEGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 关联同一组相关记录。 |
-| 6 | `PESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义号（如 CRF 行号，区分同体系统多条异常）。 |
-| 7 | `PETESTCD` | Body System Examined Short Name | Char | `*` | **Topic** | **Req** | CRF / Assigned | ≤8 字符（无固定官方 Codelist）；如 `HEAD`/`ENT`/`SKIN`；整份合并填 **`PHYSEXAM`**。 |
-| 8 | `PETEST` | Body System Examined | Char | `*` | Synonym Qualifier | **Req** | CRF / Assigned | ≤40 字符；如 `Head`/`Ear/Nose/Throat`；整份合并填 **`Physical Examination`**。 |
-| 9 | `PEMODIFY` | Modified Reported Term | Char | — | Synonym Qualifier | Perm | Assigned | 为编码目的改写的 `PEORRES`。⚠️ 未来拟弃用。 |
-| 10 | `PECAT` | Category for Examination | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 检查大类，如 `GENERAL`。 |
-| 11 | `PESCAT` | Subcategory for Examination | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 对 `PECAT` 的进一步细分。 |
-| 12 | `PEBODSYS` | Body System or Organ Class | Char | — | Record Qualifier | Perm | Derived / MedDRA | 编码后异常所属 **MedDRA SOC**。⚠️ 未来拟限非临床使用。 |
-| 13 | `PEORRES` | Verbatim Examination Finding | Char | — | Result Qualifier | Exp | CRF | 异常原始描述；**无异常固定填 `NORMAL`**；未查须空且 `PESTAT = NOT DONE`。 |
-| 14 | `PEORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | 原始单位（`C71620`）；定性体检多为空。 |
-| 15 | `PESTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / MedDRA | 有发现填词典 PT 或复制 `PEORRES`；正常填 `NORMAL`；**`PEORRES` 为空时 `PESTRESC` 必空**。 |
-| 16 | `PESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 未查填 `NOT DONE`；有结果时必空。 |
-| 17 | `PEREASND` | Reason Not Examined | Char | — | Record Qualifier | Perm | CRF | 未查原因，与 `PESTAT = NOT DONE` 配套。 |
-| 18 | `PELOC` | Location of Physical Exam Finding | Char | `(LOC)` | Record Qualifier | Perm | CRF | 解剖部位（`C74456`），如 `FACE`/`HANDS`/`ARM`。 |
-| 19 | `PELAT` | Laterality | Char | `(LAT)` | **Variable Qualifier** | Perm | CRF | 偏侧性（`C99073`）：`RIGHT`/`LEFT`/`BILATERAL`。⚠️ **PE 中 Role 为 `Variable Qualifier`（与 VS 不同）**。 |
-| 20 | `PEMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | CRF | 手法（`C85492`）：`PALPATION`/`PERCUSSION`/`AUSCULTATION` 等。 |
-| 21 | `PELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Perm** | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`。⚠️ **PE 中 Core 为 `Perm`（VS/EG 为 `Exp`）**。 |
-| 22 | `PEBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；权威基线在 ADaM。 |
-| 23 | `PEEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF | 主观评估者角色（`C78735`），如 `INVESTIGATOR`。 |
-| 24 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，须与 [[SV_受试者访视]]/[[TV_试验访视]] 对齐。 |
-| 25 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 访视名称。 |
-| 26 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 计划访视日（整数）。 |
-| 27 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 评估所属元素在臂内的计划顺序。 |
-| 28 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）。 |
-| 29 | `PEDTC` | Date/Time of Examination | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF | 体检日期时间（ISO 8601）；仅有日期时不补 `T00:00`。 |
-| 30 | `PEDY` | Study Day of Examination | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `PE` | Identifier | **Req** | Assigned | 固定填 `"PE"`。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号；须与 [[DM_人口学]] 一致。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 4 | `PESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 5 | `PEGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 关联同一组相关记录。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 6 | `PESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义号（如 CRF 行号，区分同体系统多条异常）。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 7 | `PETESTCD` | Body System Examined Short Name | Char | `*` | **Topic** | **Req** | CRF / Assigned | ≤8 字符（无固定官方 Codelist）；如 `HEAD`/`ENT`/`SKIN`；整份合并填 **`PHYSEXAM`**。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 8 | `PETEST` | Body System Examined | Char | `*` | Synonym Qualifier | **Req** | CRF / Assigned | ≤40 字符；如 `Head`/`Ear/Nose/Throat`；整份合并填 **`Physical Examination`**。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 9 | `PEMODIFY` | Modified Reported Term | Char | — | Synonym Qualifier | Perm | Assigned | 为编码目的改写的 `PEORRES`。⚠️ 未来拟弃用。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 10 | `PECAT` | Category for Examination | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 检查大类，如 `GENERAL`。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 11 | `PESCAT` | Subcategory for Examination | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 对 `PECAT` 的进一步细分。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 12 | `PEBODSYS` | Body System or Organ Class | Char | — | Record Qualifier | Perm | Derived / MedDRA | 编码后异常所属 **MedDRA SOC**。⚠️ 未来拟限非临床使用。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 13 | `PEORRES` | Verbatim Examination Finding | Char | — | Result Qualifier | Exp | CRF | 异常原始描述；**无异常固定填 `NORMAL`**；未查须空且 `PESTAT = NOT DONE`。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 14 | `PEORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | 原始单位（`C71620`）；定性体检多为空。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 15 | `PESTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / MedDRA | 有发现填词典 PT 或复制 `PEORRES`；正常填 `NORMAL`；**`PEORRES` 为空时 `PESTRESC` 必空**。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 16 | `PESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 未查填 `NOT DONE`；有结果时必空。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 17 | `PEREASND` | Reason Not Examined | Char | — | Record Qualifier | Perm | CRF | 未查原因，与 `PESTAT = NOT DONE` 配套。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 18 | `PELOC` | Location of Physical Exam Finding | Char | `(LOC)` | Record Qualifier | Perm | CRF | 解剖部位（`C74456`），如 `FACE`/`HANDS`/`ARM`。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 19 | `PELAT` | Laterality | Char | `(LAT)` | **Variable Qualifier** | Perm | CRF | 偏侧性（`C99073`）：`RIGHT`/`LEFT`/`BILATERAL`。⚠️ **PE 中 Role 为 `Variable Qualifier`（与 VS 不同）**。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 20 | `PEMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | CRF | 手法（`C85492`）：`PALPATION`/`PERCUSSION`/`AUSCULTATION` 等。 [IG 第 316 页](../../SDTMIG_v3.4.pdf#page=316) |
+| 21 | `PELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Perm** | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`。⚠️ **PE 中 Core 为 `Perm`（VS/EG 为 `Exp`）**。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 22 | `PEBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；权威基线在 ADaM。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 23 | `PEEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF | 主观评估者角色（`C78735`），如 `INVESTIGATOR`。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 24 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，须与 [[SV_受试者访视]]/[[TV_试验访视]] 对齐。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 25 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 访视名称。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 26 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 计划访视日（整数）。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 27 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 评估所属元素在臂内的计划顺序。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 28 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（`C99079`）。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 29 | `PEDTC` | Date/Time of Examination | Char | `ISO 8601 datetime or interval` | Timing | Exp | CRF | 体检日期时间（ISO 8601）；仅有日期时不补 `T00:00`。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 30 | `PEDY` | Study Day of Examination | **Num** | — | Timing | Perm | Derived | 研究日（整数，无第 0 天，基于 `DM.RFSTDTC`）。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
 
 ---
 

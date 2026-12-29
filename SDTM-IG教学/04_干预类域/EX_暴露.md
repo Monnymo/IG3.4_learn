@@ -29,6 +29,9 @@ updated: 2026-12-20
 
 # EX 暴露（Exposure）
 
+> 域规范表 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) 至 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 EX Spec 的单点参考手册（无需再翻 IG 3.4）
 > - EX 是**方案规定试验治疗（protocol-specified study treatment）**的“分析版暴露账本”：只记录**实际接受**的治疗、统一使用**方案规定单位**（如 `mg`、`mg/kg`、`mg/m2`）、按**恒定剂量区间**切分（一区间一行）。它是 `DM.RFXSTDTC`/`RFXENDTC` 的**唯一权威来源**。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.3.1（PDF 第 103–107 页）** 及 **§6.1.3.3 联动 Examples（第 111–120 页）**、**Appendix E（第 455 页）** 的全部元数据、**37 个标准变量逐字规范**、**Assumptions 1–6**、**Spec 要点与 P21/cSDRG 对照**。
@@ -117,43 +120,43 @@ EX（Exposure）属于 **Interventions（干预类）** 域，专门记录受试
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `EX` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"EX"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，须与 `DM.USUBJID` 一致。 |
-| 4 | `EXSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字；建议按时间递增。 |
-| 5 | `EXGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者的一组相关记录绑定（如联合方案）。 |
-| 6 | `EXREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 内部/外部标识，如药盒号（kit number）、瓶签、药瓶 ID。 |
-| 7 | `EXSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号或数据库记录号）。 |
-| 8 | `EXLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联中的单条 EX 记录标识。多条 EC 对应一条 EX 时，可用 `ECLNKGRP` 对 `EXLNKID`。 |
-| 9 | `EXLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 标识相关的一组 EX 记录。第 119 页原例在 ONE 端使用此列。新建关系按第 1.5 节勘误区分单条标识和组标识。 |
-| 10 | `EXTRT` | Name of Treatment | Char | `*` | **Topic** | **Req** | Derived / CRF | 方案规定试验治疗名称。**只写药名，不含剂量/剂型**（如 `"ASPIRIN"`）；安慰剂填 `"PLACEBO"`（`EXDOSE=0`）。 |
-| 11 | `EXCAT` | Category of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 治疗大类。官方示例：`"ACTIVE COMPARATOR"`。 |
-| 12 | `EXSCAT` | Subcategory of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `EXCAT` 下的进一步细分。 |
-| 13 | `EXDOSE` | Dose | **Num** | — | Record Qualifier | **Exp** | Derived / CRF | 数值型剂量（方案单位）。与 `EXDOSTXT` **严格互斥**；安慰剂填 `0`；漏服不进 EX。 |
-| 14 | `EXDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | Derived / CRF | 非数值/范围剂量文本（如 `"200-400"`）。与 `EXDOSE` **严格互斥**。 |
-| 15 | `EXDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | **Exp** | Protocol / Derived | **方案规定单位**（如 `"ng"`、`"mg"`、`"mg/kg"`、`"mg/m2"`）。注：原表 Notes 仍提 `EXDOSTOT`，但 EX 规范表无此列。 |
-| 16 | `EXDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | **Exp** | Protocol / CRF | 剂型（如 `"TABLET"`、`"LOTION"`）。 |
-| 17 | `EXDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | Protocol / CRF | 给药频次（如 `"Q2H"`、`"QD"`、`"BID"`）。**v3.4 角色由 Variable Qualifier 改为 Record Qualifier**。 |
-| 18 | `EXDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | Protocol / CRF | 计划方案文本（如 `"TWO WEEKS ON, TWO WEEKS OFF"`）。**v3.4 角色改为 Record Qualifier**。 |
-| 19 | `EXROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | Protocol / CRF | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：SDTMIG v3.4 原排印版 PDF p.104 印为 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
-| 20 | `EXLOT` | Lot Number | Char | — | Record Qualifier | Perm | CRF / Assigned | 产品批号。 |
-| 21 | `EXLOC` | Location of Dose Administration | Char | `(LOC)` | Record Qualifier | Perm | CRF | 给药部位（如 `"ARM"`、`"LIP"`、`"ABDOMEN"`）。 |
-| 22 | `EXLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 解剖部位侧别（如 `"LEFT"`、`"RIGHT"`）。 |
-| 23 | `EXDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF | 解剖部位方向（如 `"ANTERIOR"`、`"LOWER"`、`"PROXIMAL"`、`"UPPER"`）。 |
-| 24 | `EXFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF | 是否空腹给药（`"Y"`/`"N"`）。 |
-| 25 | `EXADJ` | Reason for Dose Adjustment | Char | `*` | Record Qualifier | Perm | CRF | 剂量调整原因（注意 `EXADJ` CT 列标 `*`，而 `ECADJ` 为空）。 |
-| 26 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 暴露开始所在 Element 在 Arm 中的计划顺序。 |
-| 27 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（如 `"RUN-IN"`、`"TREATMENT"`），须与 `TA`/`SE` 一致。 |
-| 28 | `EXSTDTC` | Start Date/Time of Treatment | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | Derived / CRF | 开始日期时间；`DM.RFXSTDTC = MIN(EXSTDTC)`。 |
-| 29 | `EXENDTC` | End Date/Time of Treatment | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | Derived / CRF | 结束日期时间。**时点给药**（口服片、预充注射器）仅收集一个时间时，**必须复制 `EXSTDTC`**。 |
-| 30 | `EXSTDY` | Study Day of Start of Treatment | **Num** | — | Timing | Perm | Derived | 开始研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
-| 31 | `EXENDY` | Study Day of End of Treatment | **Num** | — | Timing | Perm | Derived | 结束研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
-| 32 | `EXDUR` | Duration of Treatment | Char | `ISO 8601 duration` | Timing | Perm | CRF | 仅 CRF 直接收集持续时间时填入；**不得由起止日期推算**。 |
-| 33 | `EXTPT` | Planned Time Point Name | Char | — | Timing | Perm | Protocol / CRF | 计划给药时间点名称（如 `"AM"`、`"PM"`、`"30 MINUTES PRIOR"`）。 |
-| 34 | `EXTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / Protocol | `EXTPT` 数值版，用于排序。 |
-| 35 | `EXELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Protocol | 相对 `EXTPTREF` 的计划经过时间（非钟点时间，如 `"-PT30M"`）。 |
-| 36 | `EXTPTREF` | Time Point Reference | Char | — | Timing | Perm | Protocol | 参照时点名称（如 `"PREVIOUS DOSE"`、`"PREVIOUS MEAL"`、`"STD BREAKFAST"`）。 |
-| 37 | `EXRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `EXTPTREF` 对应的具体日期时间。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `EX` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"EX"`。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，须与 `DM.USUBJID` 一致。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 4 | `EXSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字；建议按时间递增。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 5 | `EXGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者的一组相关记录绑定（如联合方案）。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 6 | `EXREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 内部/外部标识，如药盒号（kit number）、瓶签、药瓶 ID。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 7 | `EXSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号或数据库记录号）。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 8 | `EXLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | 跨域关联中的单条 EX 记录标识。多条 EC 对应一条 EX 时，可用 `ECLNKGRP` 对 `EXLNKID`。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 9 | `EXLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | 标识相关的一组 EX 记录。第 119 页原例在 ONE 端使用此列。新建关系按第 1.5 节勘误区分单条标识和组标识。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 10 | `EXTRT` | Name of Treatment | Char | `*` | **Topic** | **Req** | Derived / CRF | 方案规定试验治疗名称。**只写药名，不含剂量/剂型**（如 `"ASPIRIN"`）；安慰剂填 `"PLACEBO"`（`EXDOSE=0`）。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 11 | `EXCAT` | Category of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 治疗大类。官方示例：`"ACTIVE COMPARATOR"`。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 12 | `EXSCAT` | Subcategory of Treatment | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `EXCAT` 下的进一步细分。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 13 | `EXDOSE` | Dose | **Num** | — | Record Qualifier | **Exp** | Derived / CRF | 数值型剂量（方案单位）。与 `EXDOSTXT` **严格互斥**；安慰剂填 `0`；漏服不进 EX。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 14 | `EXDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | Derived / CRF | 非数值/范围剂量文本（如 `"200-400"`）。与 `EXDOSE` **严格互斥**。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 15 | `EXDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | **Exp** | Protocol / Derived | **方案规定单位**（如 `"ng"`、`"mg"`、`"mg/kg"`、`"mg/m2"`）。注：原表 Notes 仍提 `EXDOSTOT`，但 EX 规范表无此列。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 16 | `EXDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | **Exp** | Protocol / CRF | 剂型（如 `"TABLET"`、`"LOTION"`）。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 17 | `EXDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | Protocol / CRF | 给药频次（如 `"Q2H"`、`"QD"`、`"BID"`）。**v3.4 角色由 Variable Qualifier 改为 Record Qualifier**。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 18 | `EXDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | Protocol / CRF | 计划方案文本（如 `"TWO WEEKS ON, TWO WEEKS OFF"`）。**v3.4 角色改为 Record Qualifier**。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 19 | `EXROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | Protocol / CRF | 给药途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：SDTMIG v3.4 原排印版 PDF p.104 印为 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 20 | `EXLOT` | Lot Number | Char | — | Record Qualifier | Perm | CRF / Assigned | 产品批号。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 21 | `EXLOC` | Location of Dose Administration | Char | `(LOC)` | Record Qualifier | Perm | CRF | 给药部位（如 `"ARM"`、`"LIP"`、`"ABDOMEN"`）。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 22 | `EXLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 解剖部位侧别（如 `"LEFT"`、`"RIGHT"`）。 [IG 第 104 页](../../SDTMIG_v3.4.pdf#page=104) |
+| 23 | `EXDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF | 解剖部位方向（如 `"ANTERIOR"`、`"LOWER"`、`"PROXIMAL"`、`"UPPER"`）。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 24 | `EXFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF | 是否空腹给药（`"Y"`/`"N"`）。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 25 | `EXADJ` | Reason for Dose Adjustment | Char | `*` | Record Qualifier | Perm | CRF | 剂量调整原因（注意 `EXADJ` CT 列标 `*`，而 `ECADJ` 为空）。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 26 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 暴露开始所在 Element 在 Arm 中的计划顺序。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 27 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 试验阶段（如 `"RUN-IN"`、`"TREATMENT"`），须与 `TA`/`SE` 一致。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 28 | `EXSTDTC` | Start Date/Time of Treatment | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | Derived / CRF | 开始日期时间；`DM.RFXSTDTC = MIN(EXSTDTC)`。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 29 | `EXENDTC` | End Date/Time of Treatment | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | Derived / CRF | 结束日期时间。**时点给药**（口服片、预充注射器）仅收集一个时间时，**必须复制 `EXSTDTC`**。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 30 | `EXSTDY` | Study Day of Start of Treatment | **Num** | — | Timing | Perm | Derived | 开始研究日（相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 31 | `EXENDY` | Study Day of End of Treatment | **Num** | — | Timing | Perm | Derived | 结束研究日（相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 32 | `EXDUR` | Duration of Treatment | Char | `ISO 8601 duration` | Timing | Perm | CRF | 仅 CRF 直接收集持续时间时填入；**不得由起止日期推算**。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 33 | `EXTPT` | Planned Time Point Name | Char | — | Timing | Perm | Protocol / CRF | 计划给药时间点名称（如 `"AM"`、`"PM"`、`"30 MINUTES PRIOR"`）。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 34 | `EXTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / Protocol | `EXTPT` 数值版，用于排序。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 35 | `EXELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Protocol | 相对 `EXTPTREF` 的计划经过时间（非钟点时间，如 `"-PT30M"`）。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 36 | `EXTPTREF` | Time Point Reference | Char | — | Timing | Perm | Protocol | 参照时点名称（如 `"PREVIOUS DOSE"`、`"PREVIOUS MEAL"`、`"STD BREAKFAST"`）。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
+| 37 | `EXRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `EXTPTREF` 对应的具体日期时间。 [IG 第 105 页](../../SDTMIG_v3.4.pdf#page=105) |
 
 > ¹ 列内 `*` 表示可能受控术语约束；括号 `(CODELIST)` 对应 CDISC/NCI 官方代码表，高频条目见 [[CT_干预类_给药途径频次剂型]] 与 [[CT_通用_基础受控术语]]。
 

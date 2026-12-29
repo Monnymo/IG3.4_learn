@@ -23,6 +23,8 @@ updated: 2026-12-20
 
 # 02 SDTMIG、SDTM Model、CT、Define-XML 的关系
 
+> IG 对照　[IG 第 7 页](../../SDTMIG_v3.4.pdf#page=7)、[IG 第 9 页](../../SDTMIG_v3.4.pdf#page=9)、[IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [来源索引](../../SDTMIG_v3.4_来源索引.md)
+
 > [!summary] 一句话看懂四层标准（对标 SDTMIG v3.4 Section 1.4.1, 2.1–2.2, 3.1, 3.2.1.2, 4.3.1）
 > - **SDTM Model 定概念，SDTMIG 定落地，CT 定取值，Define-XML 定机器可读元数据。**
 > - 本篇补齐了写 Spec 必查的 **IG 域规范表逐列读法**、**`Controlled Terms, Codelist or Format` 列七种教学情形**、**`CDISC Notes`/`Core` 灰色列属性（Section 3.1）** 以及 **Value-Level Metadata (VLM) 完整概念（Section 3.2.1.2）**。
@@ -77,7 +79,7 @@ SDTM Model（v3.4 对应 **SDTM v2.0**；旧版 v3.3 对应 **SDTM v1.7**）是�
 | `Variable Label` | 官方英文标签（**≤40 字符**）；域内可能已按上下文定制；若借用规范表外允许变量，申办方须按 **Title Case** 自拟合适 Label | ✅ 是（`ItemDef/Description`） |
 | `Type` | 只有 **`Char`** 或 **`Num`** 两种（直接取自 SDTM Model） | ✅ 是（`ItemDef/@DataType`） |
 | `Controlled Terms, Codelist or Format` | 受控术语、外部词典或 ISO 8601 格式（**七种教学情形见下节 3.1**） | ✅ 是（`CodeListRef` / 格式说明） |
-| `Role` | 直接取自 SDTM Model。*注：若某变量是 Variable Qualifier 或 Synonym Qualifier，SDTM Model 会列出它所修饰的变量，但 SDTMIG 域规范表不会单列* | ✅ 是（`def:Role`） |
+| `Role` | 直接取自 SDTM Model。*注：若某变量是 Variable Qualifier 或 Synonym Qualifier，SDTM Model 会列出它所修饰的变量，但 SDTMIG 域规范表不会单列* | 如需记录，使用 `ItemRef/@Role`（ODM 原生可选属性，不加 `def:` 前缀）。见 [ODM 架构第 531 行](../../SDTMIG_v3.4_来源文件/XSD/cdisc-odm-1.3.2/ODM1-3-2-foundation.xsd) |
 | **`CDISC Notes`** *(灰底列)* | 解释变量含义、跨变量关系、何时/如何赋值及示例（**示例不代表正式 CT**） | ⚠️ **不原样提交给 FDA**（Section 3.1），但它是写 Spec `Methods`/`Comments` 与业务校验的根本依据 |
 | **`Core`** *(灰底列)* | `Req` / `Exp` / `Perm`（详见 [[04_变量角色与Core属性]]） | ⚠️ **不原样提交**，但决定 `Mandatory="Yes/No"` 及缺列/全空注释 |
 
@@ -99,7 +101,7 @@ SDTM Model（v3.4 对应 **SDTM v2.0**；旧版 v3.3 对应 **SDTM v1.7**）是�
 | 7 | **格式纯文本**：如 **`ISO 8601 datetime or interval`** 或 **`ISO 8601 duration`** | 日期时间/区间或持续时间格式标准（v3.4 较 v3.3 细化了粒度） | 类型设为 `Char`（`partialDate`/`datetime`/`duration`），严禁存 SAS 数值日期 |
 
 > [!warning] `CDISC Notes` 里的例子 ≠ 受控术语！
-> IG Section 4.3 明确声明：*“Examples provided in the CDISC Notes column and domain examples are only examples and not intended to imply controlled terminology.”* 查正式允许值**必须查最新 NCI EVS CDISC CT**（`https://www.cancer.gov/research/resources/terminology/cdisc`）。
+> IG Section 4.3 明确声明：*“Examples provided in the CDISC Notes column and domain examples are only examples and not intended to imply controlled terminology.”* 查正式允许值**必须查项目锁定的 NCI EVS CDISC CT**（`https://www.cdisc.org/standards/terminology/controlled-terminology`）。
 
 ---
 

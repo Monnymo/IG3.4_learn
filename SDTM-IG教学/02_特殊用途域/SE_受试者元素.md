@@ -28,6 +28,9 @@ updated: 2026-12-20
 
 # SE 受试者元素（Subject Elements）
 
+> 域规范表 [IG 第 79 页](../../SDTMIG_v3.4.pdf#page=79) 至 [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) · [勘误阅读版第 1 页](../../SDTMIG_v3.4_官方勘误.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 SE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SE 是**受试者级时间骨架**：按实际时间顺序记录每个受试者走过了哪些 Element（元素）以及每个 Element 的精确起止日期时间，把 [[TA_试验臂]]/[[TE_试验元素]] 定义的“计划路径”落到每个个体身上，并**直接决定 [[DM_人口学]] 的 `ACTARMCD`/`ACTARM`**。
 > - 本文档完整收录 **SDTMIG v3.4 Section 5.3（PDF 第 79–84 页）** 及 Appendix E（p.455）的全部元数据、**13 个标准变量逐字规范**、**11 条 Assumptions**、**官方 2 个跨表联动 Examples（SE + DM，含原文 `BIRTHDTC` 笔误修正）**、**Spec 要点与 P21 核查对照**。
@@ -112,19 +115,19 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `SE` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"SE"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须与 `DM.USUBJID` 一致。 |
-| 4 | `SESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者记录唯一序号；**必须与实际时间顺序（`SESTDTC` 升序）严格一致**（比一般域要求更严）。 |
-| 5 | `ETCD` | Element Code | Char | `*` | **Topic** | **Req** | Derived / Assigned | ① 元素短代码（`ELEMENT` 的配套代码），**限制 ≤8 字符**，无特殊字符限制；一般不作为变量名使用。<br>② 若实际经过的元素偏离计划且需视为新元素，填 **`"UNPLAN"`**。 |
-| 6 | `ELEMENT` | Description of Element | Char | `*` | **Synonym Qualifier** | Perm | Derived / Assigned | 元素完整名称，应与 `TE.ELEMENT` 一致。**当 `ETCD = "UNPLAN"` 时必须为空。** |
-| 7 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived / Assigned | 该元素在受试者**被分配 Arm 的计划序列**中的顺序号（非实际顺序）。计划外或乱序元素留空（见 Assumption 6）。 |
-| 8 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived / Assigned | 该元素在受试者被分配 Arm 计划序列中所属的试验阶段（`C99079`）。偏离/计划外取值规则写入 Define-XML。 |
-| 9 | `SESTDTC` | Start Date/Time of Element | Char | `ISO 8601 datetime or interval` | **Timing** | **Req** | Derived | 元素开始日期时间。⚠️ **罕见的必填 `--STDTC`**！不可为空，但允许年/年月等部分日期（见 Assumption 9）。 |
-| 10 | `SEENDTC` | End Date/Time of Element | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | Derived | 元素结束日期时间。无缝隙规则下**等于下一行的 `SESTDTC`**。 |
-| 11 | `SESTDY` | Study Day of Start of Element | **Num** | — | **Timing** | Perm | Derived | **v3.4 新增**。相对申办方定义 `DM.RFSTDTC` 的元素开始研究日（当天为 1，无第 0 天）。 |
-| 12 | `SEENDY` | Study Day of End of Element | **Num** | — | **Timing** | Perm | Derived | **v3.4 新增**。相对申办方定义 `DM.RFSTDTC` 的元素结束研究日（当天为 1，无第 0 天）。 |
-| 13 | `SEUPDES` | Description of Unplanned Element | Char | — | **Synonym Qualifier** | Perm | Assigned / Derived | 描述计划外元素期间受试者发生了什么。**仅当 `ETCD = "UNPLAN"` 时填写。** |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 [IG 第 79 页](../../SDTMIG_v3.4.pdf#page=79) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SE` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"SE"`。 [IG 第 79 页](../../SDTMIG_v3.4.pdf#page=79) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须与 `DM.USUBJID` 一致。 [IG 第 79 页](../../SDTMIG_v3.4.pdf#page=79) |
+| 4 | `SESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者记录唯一序号；**必须与实际时间顺序（`SESTDTC` 升序）严格一致**（比一般域要求更严）。 [IG 第 79 页](../../SDTMIG_v3.4.pdf#page=79) |
+| 5 | `ETCD` | Element Code | Char | `*` | **Topic** | **Req** | Derived / Assigned | ① 元素短代码（`ELEMENT` 的配套代码），**限制 ≤8 字符**，无特殊字符限制；一般不作为变量名使用。<br>② 若实际经过的元素偏离计划且需视为新元素，填 **`"UNPLAN"`**。 [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
+| 6 | `ELEMENT` | Description of Element | Char | `*` | **Synonym Qualifier** | Perm | Derived / Assigned | 元素完整名称，应与 `TE.ELEMENT` 一致。**当 `ETCD = "UNPLAN"` 时必须为空。** [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
+| 7 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived / Assigned | 该元素在受试者**被分配 Arm 的计划序列**中的顺序号（非实际顺序）。计划外或乱序元素留空（见 Assumption 6）。 [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
+| 8 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived / Assigned | 该元素在受试者被分配 Arm 计划序列中所属的试验阶段（`C99079`）。偏离/计划外取值规则写入 Define-XML。 [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
+| 9 | `SESTDTC` | Start Date/Time of Element | Char | `ISO 8601 datetime or interval` | **Timing** | **Req** | Derived | 元素开始日期时间。⚠️ **罕见的必填 `--STDTC`**！不可为空，但允许年/年月等部分日期（见 Assumption 9）。 [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
+| 10 | `SEENDTC` | End Date/Time of Element | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | Derived | 元素结束日期时间。无缝隙规则下**等于下一行的 `SESTDTC`**。 [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
+| 11 | `SESTDY` | Study Day of Start of Element | **Num** | — | **Timing** | Perm | Derived | **v3.4 新增**。相对申办方定义 `DM.RFSTDTC` 的元素开始研究日（当天为 1，无第 0 天）。 [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
+| 12 | `SEENDY` | Study Day of End of Element | **Num** | — | **Timing** | Perm | Derived | **v3.4 新增**。相对申办方定义 `DM.RFSTDTC` 的元素结束研究日（当天为 1，无第 0 天）。 [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
+| 13 | `SEUPDES` | Description of Unplanned Element | Char | — | **Synonym Qualifier** | Perm | Assigned / Derived | 描述计划外元素期间受试者发生了什么。**仅当 `ETCD = "UNPLAN"` 时填写。** [IG 第 80 页](../../SDTMIG_v3.4.pdf#page=80) |
 
 > **IG 原文表注说明**：
 > - ¹ `*` 表示可能受控术语或试验设计字典（`TE`/`TA`）约束；圆括号 `(EPOCH)` 表示绑定 CDISC/NCI 官方代码表 `C99079`；`SE` 表示固定字面量。

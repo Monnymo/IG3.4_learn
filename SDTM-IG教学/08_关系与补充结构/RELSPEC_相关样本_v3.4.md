@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # RELSPEC 相关样本（Related Specimens，v3.4）
 
+> 域规范表 [IG 第 439 页](../../SDTMIG_v3.4.pdf#page=439) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 RELSPEC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RELSPEC` 是 **SDTMIG v3.4 新增**（自暂行版 **`SDTMIG-PGx` 2015-05-26** 并入）的“**样本谱系表**”——**每个样本一行**，`REFID` 标识样本自身，`PARENT` 指向父样本，`LEVEL`（`Num`）标出代数层级。
 > - 本文档完整收录 **SDTMIG v3.4 Section 8.8（PDF 第 439–440 页）**、**Section 3.2.1（p.20）** 及 **Appendix E（p.453, p.458–459）** 的全部元数据、**精确 6 个标准变量逐字规范**、**三套 `SPEC` CT**、**3 条 Assumptions**、**IG 官方案例 + `BE`/`BS`/`GF`/`LB`/`MB` 联动示范**、**Spec 要点与 P21/cSDRG 对照**。
@@ -92,16 +95,18 @@ updated: 2026-12-20
 
 ### 3.1 官方物理顺序 6 变量逐字规范表（IG 3.4 p.439）
 
+> **Define 2.1**　采集数据使用 `Type="Collected"`，按真实来源另填适用的 `Source` 并关联采集文档。CRF、eDT 为渠道提示。按实际过程选取来源，不能照搬候选组合。见 [Define CT 第 12 页](../../SDTMIG_v3.4_来源文件/DefineCT_2026-03-27.pdf#page=12)、[勘误阅读版第 3 页](../../SDTMIG_v3.4_官方勘误.pdf#page=3)。
+
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 原文细则 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；与 `DM` 及全库一致。 |
-| 2 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨研究唯一受试者 ID；须在 `DM` 中存在。 |
-| 3 | `REFID` | Specimen ID | Char | — | Identifier | **Req** | CRF / eDT / Assigned | **样本标识，同一 `USUBJID` 内唯一**。与各观测域 `--REFID` 同源。 |
-| 4 | `SPEC` | Specimen Type | Char | `(SPECTYPE)(GENSMP)` | Variable Qualifier | Perm | CRF / eDT | 定义检测样本类型（如 `"SERUM"`、`"PLASMA"`、`"URINE"`、`"SOFT TISSUE"`）。**另见 Assumption 3 三套 CT**。 |
-| 5 | `PARENT` | Specimen Parent | Char | — | Identifier | Exp | CRF / eDT / Derived | 父样本的 `REFID`，用于追溯样本谱系。**原始采集样本（`LEVEL=1`）留空**；子样本必填。 |
-| 6 | `LEVEL` | Specimen Level | **Num** | — | Variable Qualifier | **Req** | Derived / eDT | 样本代数编号（**数值型**），原始采集样本为 **`1`**，衍生/等分样本逐代加 1。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；与 `DM` 及全库一致。 [IG 第 439 页](../../SDTMIG_v3.4.pdf#page=439) |
+| 2 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨研究唯一受试者 ID；须在 `DM` 中存在。 [IG 第 439 页](../../SDTMIG_v3.4.pdf#page=439) |
+| 3 | `REFID` | Specimen ID | Char | — | Identifier | **Req** | Collected / Assigned | **样本标识，同一 `USUBJID` 内唯一**。与各观测域 `--REFID` 同源。 [IG 第 439 页](../../SDTMIG_v3.4.pdf#page=439) |
+| 4 | `SPEC` | Specimen Type | Char | `(SPECTYPE)(GENSMP)` | Variable Qualifier | Perm | Collected | 定义检测样本类型（如 `"SERUM"`、`"PLASMA"`、`"URINE"`、`"SOFT TISSUE"`）。**另见 Assumption 3 三套 CT**。 [IG 第 439 页](../../SDTMIG_v3.4.pdf#page=439) |
+| 5 | `PARENT` | Specimen Parent | Char | — | Identifier | Exp | Collected / Derived | 父样本的 `REFID`，用于追溯样本谱系。**原始采集样本（`LEVEL=1`）留空**；子样本必填。 [IG 第 439 页](../../SDTMIG_v3.4.pdf#page=439) |
+| 6 | `LEVEL` | Specimen Level | **Num** | — | Variable Qualifier | **Req** | Derived / Collected | 样本代数编号（**数值型**），原始采集样本为 **`1`**，衍生/等分样本逐代加 1。 [IG 第 439 页](../../SDTMIG_v3.4.pdf#page=439) |
 
-> **IG 原文勘误注意**：规范表 `SPEC` 的 CT 列仅印出 `(SPECTYPE)(GENSMP)`，而同一域的 **Assumption 3（p.440）** 明确列出**三套适用代码表**（见第 4 节）。
+> **IG 原文疑点核对注意**：规范表 `SPEC` 的 CT 列仅印出 `(SPECTYPE)(GENSMP)`，而同一域的 **Assumption 3（p.440）** 明确列出**三套适用代码表**（见第 4 节）。
 
 ### 3.2 高频避坑提醒
 

@@ -33,6 +33,8 @@ related:
 
 # MO 形态学（Morphology，v3.4 正式退役）
 
+> IG 对照　[IG 第 285 页](../../SDTMIG_v3.4.pdf#page=285)、[IG 第 452 页](../../SDTMIG_v3.4.pdf#page=452) · [来源索引](../../SDTMIG_v3.4_来源索引.md)
+
 > [!CAUTION] Decommissioned — SDTMIG v3.4 严禁提交 `mo.xpt`！
 > - `MO`（Morphology）已在 **SDTMIG v3.4 Section 6.3.6（PDF p.285）与 Appendix E（PDF p.452）** 中**正式退役（decommissioned）**，**不在 v3.4 合法数据集清单中**。
 > - **没有 `MO_Variables_IG34.csv`**：为防止误建退役域，本教程 Spec 模板库**故意不提供** `MO` 的 v3.4 变量 CSV。新项目必须直接采用对应的身体系统发现域（`CV` / `MK` / `NV` / `OE` / `RE` / `RP` / `UR`）或自定义身体系统域。

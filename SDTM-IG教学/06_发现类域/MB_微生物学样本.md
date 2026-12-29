@@ -29,6 +29,9 @@ updated: 2026-12-20
 
 # MB 微生物学样本（Microbiology Specimen）
 
+> 域规范表 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) 至 [IG 第 251 页](../../SDTMIG_v3.4.pdf#page=251) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 MB Spec 的单点参考手册（无需再翻 IG 3.4）
 > - MB 与 [[MS_微生物药敏]] 共同组成 **Microbiology 域对（Domain Pair）**：MB 回答“**受试者样本里有没有、是什么非宿主微生物、长什么样、量多少**”；它**不**记录药物敏感性（那是 [[MS_微生物药敏]]），也**不**记录组织切片病理（那是 [[MI_显微镜发现]]）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.7.1（PDF p.248–252）**、通用样本发现域说明（Section 6.3.5.1, PDF p.194–196）及 **4 个官方案例（PDF p.256–263，与 MS/BE/BS/RELSPEC/DI/RELREC 联动）**，逐字核对 **47 个标准变量 + 3 个官方案例追加变量**。
@@ -108,53 +111,53 @@ MB（Microbiology Specimen）属于 **Findings（发现类）→ Specimen-based 
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 要点 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `MB` | Identifier | **Req** | Assigned | 固定填 `"MB"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 DM。 |
-| 4 | `FOCID` | Focus of Study-Specific Interest | Char | — | Identifier | Perm | CRF / Assigned | 方案特别指定的受试者/样本关注点，值本身应有语义。 |
-| 5 | `MBSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号（可为任意合法数值）。 |
-| 6 | `MBGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 本域内关联记录分组（如鉴定记录 + 菌落特征记录，见 Assumption 1.c.iii）；**不用于跨域关联**。 |
-| 7 | `MBREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 内部/外部样本 ID（如培养母样本/分装管号）；关联 `BE.BEREFID`、`BS.BSREFID`、`MS.MSREFID`、`RELSPEC.REFID`。 |
-| 8 | `MBSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方参考编号（CRF 行号或数据库流水号）。 |
-| 9 | `MBLNKID` | Link ID | Char | — | Identifier | Perm | Assigned | 跨域关联 ID（1:1 或 1:many），如连接 `GF` 或 `MS`（Ex1 `RELREC`）。 |
-| 10 | `MBLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned | 跨域关联组 ID（多对一），如 Ex3 `RELREC` 连接 `BE.BELNKID`。 |
-| 11 | `MBTESTCD` | Microbiology Test or Finding Short Name | Char | `(MBTESTCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，仅字母/数字/下划线，不以数字开头。例：`MCORGIDN`、`GMNCOC`。 |
-| 12 | `MBTEST` | Microbiology Test or Finding Name | Char | `(MBTEST)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符，检查全名。例：`Microbial Organism Identification`、`Gram Negative Cocci`、`HIV-1 RNA`。 |
-| 13 | `MBTSTDTL` | Measurement, Test or Examination Detail | Char | `(MBFTSDTL)` | **Variable Qualifier** | Perm | Assigned / Vendor | 对 `MBTESTCD`/`MBTEST` 的进一步说明。例：`DETECTION`、`VIRAL LOAD`、`QUANTIFICATION`、`COLONY COUNT`。⚠️ **Role 为 Variable Qualifier**（MI 中为 Record Qualifier）。 |
-| 14 | `MBCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned | 相关记录大类。 |
-| 15 | `MBSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MBCAT` 的进一步细分。 |
-| 16 | `MBORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始结果。例：`+3 MODERATE`、`+2 FEW`、`<10`、`KLEBSIELLA PNEUMONIAE`、`STREPTOCOCCUS PNEUMONIAE`。非目标鉴定取 `Microorganism`（`C85491`）。 |
-| 17 | `MBORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MBORRES` 原始单位。例：`mcg/mL`、`CFU`、`CFU/mL`。 |
-| 18 | `MBSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式/单位字符结果。数值结果同步存 `MBSTRESN`。例：`+3 MODERATE`/`MOD` → `MODERATE`。 |
-| 19 | `MBSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 连续或数值型标准结果（从 `MBSTRESC` 复制为数值）。定性及含 `<`/`>` 的结果留空。 |
-| 20 | `MBSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MBSTRESC`/`MBSTRESN` 的标准单位。 |
-| 21 | `MBRESCAT` | Result Category | Char | — | Variable Qualifier | Perm | Assigned / Vendor | 对发现结果的标准分类。 |
-| 22 | `MBSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | 未做或无结果时填 `"NOT DONE"`；有结果必须为空。 |
-| 23 | `MBREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MBSTAT="NOT DONE"` 配套。例：`BROKEN EQUIPMENT`、`SUBJECT REFUSED`。 |
-| 24 | `MBNAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 出结果的实验室/供应商名称或编号。 |
-| 25 | `MBLOINC` | LOINC Code | Char | — | **Record Qualifier** | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Synonym Qualifier` 更正为 **`Record Qualifier`**。） |
-| 26 | `MBSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型。例：`SPUTUM`、`BLOOD`、`PUS`、`FLUID`。 |
-| 27 | `MBSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本状态（自由或标准文本）。例：`CONTAMINATED`、`CONCENTRATED`。 |
-| 28 | `MBLOC` | Specimen Collection Location | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 采样解剖部位。例：`LUNG`、`SKIN`、`STOMACH`。 |
-| 29 | `MBLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF / Vendor | 侧别：`RIGHT`、`LEFT`、`BILATERAL`。 |
-| 30 | `MBDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF / Vendor | 方向：`ANTERIOR`、`LOWER`、`PROXIMAL`。 |
-| 31 | `MBMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | **Exp** | Vendor / CRF | 检查方法。例：`GRAM STAIN`、`MICROBIAL CULTURE, LIQUID`、`QUANTITATIVE REVERSE TRANSCRIPTASE POLYMERASE CHAIN REACTION`。⚠️ **MB 中为 Exp**（MI/MS 中为 Perm）。 |
-| 32 | `MBLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | `DM.RFXSTDTC` 之前最后一次非缺失观测（`"Y"` 或空）。 |
-| 33 | `MBBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志（`"Y"` 或空）。仅为向后兼容保留，统计基线以 ADaM 为准。 |
-| 34 | `MBFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF / Vendor | `"Y"`/`"N"`/`"U"` 或空。⚠️ Assumption 4 指出 `--FAST` 在 MB 中**通常不使用**，有采集才填。 |
-| 35 | `MBDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空）。 |
-| 36 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 访视编号（数值型，排序用）。 |
-| 37 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案访视名。 |
-| 38 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | TV / Derived | 计划访视研究日（整数）。 |
-| 39 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 样本采集所在元素在臂内的计划顺序。 |
-| 40 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 样本采集日期时间所属试验阶段。 |
-| 41 | `MBDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集**日期时间（非培养起止时间；过夜采样时为采集开始时间）。 |
-| 42 | `MBDY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天）。 |
-| 43 | `MBTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 计划时间点名。例：`Start`、`5 min post`。 |
-| 44 | `MBTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | `MBTPT` 的数值排序版。 |
-| 45 | `MBELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `MBTPTREF` 的计划经过时间。例：`-PT15M`、`PT8H`。 |
-| 46 | `MBTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | 固定参考时间点名。例：`PREVIOUS DOSE`。 |
-| 47 | `MBRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `MBTPTREF` 对应的实际日期时间。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `MB` | Identifier | **Req** | Assigned | 固定填 `"MB"`。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，必须存在于 DM。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 4 | `FOCID` | Focus of Study-Specific Interest | Char | — | Identifier | Perm | CRF / Assigned | 方案特别指定的受试者/样本关注点，值本身应有语义。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 5 | `MBSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号（可为任意合法数值）。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 6 | `MBGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Vendor | 本域内关联记录分组（如鉴定记录 + 菌落特征记录，见 Assumption 1.c.iii）；**不用于跨域关联**。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 7 | `MBREFID` | Reference ID | Char | — | Identifier | Perm | Vendor / CRF | 内部/外部样本 ID（如培养母样本/分装管号）；关联 `BE.BEREFID`、`BS.BSREFID`、`MS.MSREFID`、`RELSPEC.REFID`。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 8 | `MBSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方参考编号（CRF 行号或数据库流水号）。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 9 | `MBLNKID` | Link ID | Char | — | Identifier | Perm | Assigned | 跨域关联 ID（1:1 或 1:many），如连接 `GF` 或 `MS`（Ex1 `RELREC`）。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 10 | `MBLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned | 跨域关联组 ID（多对一），如 Ex3 `RELREC` 连接 `BE.BELNKID`。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 11 | `MBTESTCD` | Microbiology Test or Finding Short Name | Char | `(MBTESTCD)` | **Topic** | **Req** | Assigned / Vendor | ≤8 字符，仅字母/数字/下划线，不以数字开头。例：`MCORGIDN`、`GMNCOC`。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 12 | `MBTEST` | Microbiology Test or Finding Name | Char | `(MBTEST)` | **Synonym Qualifier** | **Req** | Assigned / Vendor | ≤40 字符，检查全名。例：`Microbial Organism Identification`、`Gram Negative Cocci`、`HIV-1 RNA`。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 13 | `MBTSTDTL` | Measurement, Test or Examination Detail | Char | `(MBFTSDTL)` | **Variable Qualifier** | Perm | Assigned / Vendor | 对 `MBTESTCD`/`MBTEST` 的进一步说明。例：`DETECTION`、`VIRAL LOAD`、`QUANTIFICATION`、`COLONY COUNT`。⚠️ **Role 为 Variable Qualifier**（MI 中为 Record Qualifier）。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 14 | `MBCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned | 相关记录大类。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 15 | `MBSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned | 对 `MBCAT` 的进一步细分。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 16 | `MBORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | Vendor / CRF | 原始结果。例：`+3 MODERATE`、`+2 FEW`、`<10`、`KLEBSIELLA PNEUMONIAE`、`STREPTOCOCCUS PNEUMONIAE`。非目标鉴定取 `Microorganism`（`C85491`）。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 17 | `MBORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | Vendor / CRF | `MBORRES` 原始单位。例：`mcg/mL`、`CFU`、`CFU/mL`。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 18 | `MBSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived | 标准化格式/单位字符结果。数值结果同步存 `MBSTRESN`。例：`+3 MODERATE`/`MOD` → `MODERATE`。 [IG 第 249 页](../../SDTMIG_v3.4.pdf#page=249) |
+| 19 | `MBSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 连续或数值型标准结果（从 `MBSTRESC` 复制为数值）。定性及含 `<`/`>` 的结果留空。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 20 | `MBSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | Derived | `MBSTRESC`/`MBSTRESN` 的标准单位。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 21 | `MBRESCAT` | Result Category | Char | — | Variable Qualifier | Perm | Assigned / Vendor | 对发现结果的标准分类。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 22 | `MBSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | Vendor / CRF | 未做或无结果时填 `"NOT DONE"`；有结果必须为空。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 23 | `MBREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | Vendor / CRF | 与 `MBSTAT="NOT DONE"` 配套。例：`BROKEN EQUIPMENT`、`SUBJECT REFUSED`。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 24 | `MBNAM` | Laboratory/Vendor Name | Char | — | Record Qualifier | Perm | Vendor / Assigned | 出结果的实验室/供应商名称或编号。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 25 | `MBLOINC` | LOINC Code | Char | — | **Record Qualifier** | Perm | Assigned / Vendor | 主题变量的 LOINC 编码。（按 SDTMIG v3.4 官方勘误，Role 由原表 `Synonym Qualifier` 更正为 **`Record Qualifier`**。） [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 26 | `MBSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | CRF / Vendor | 样本类型。例：`SPUTUM`、`BLOOD`、`PUS`、`FLUID`。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 27 | `MBSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | Vendor / CRF | 样本状态（自由或标准文本）。例：`CONTAMINATED`、`CONCENTRATED`。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 28 | `MBLOC` | Specimen Collection Location | Char | `(LOC)` | Record Qualifier | Perm | CRF / Vendor | 采样解剖部位。例：`LUNG`、`SKIN`、`STOMACH`。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 29 | `MBLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF / Vendor | 侧别：`RIGHT`、`LEFT`、`BILATERAL`。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 30 | `MBDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF / Vendor | 方向：`ANTERIOR`、`LOWER`、`PROXIMAL`。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 31 | `MBMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | **Exp** | Vendor / CRF | 检查方法。例：`GRAM STAIN`、`MICROBIAL CULTURE, LIQUID`、`QUANTITATIVE REVERSE TRANSCRIPTASE POLYMERASE CHAIN REACTION`。⚠️ **MB 中为 Exp**（MI/MS 中为 Perm）。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 32 | `MBLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | `DM.RFXSTDTC` 之前最后一次非缺失观测（`"Y"` 或空）。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 33 | `MBBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 基线标志（`"Y"` 或空）。仅为向后兼容保留，统计基线以 ADaM 为准。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 34 | `MBFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | CRF / Vendor | `"Y"`/`"N"`/`"U"` 或空。⚠️ Assumption 4 指出 `--FAST` 在 MB 中**通常不使用**，有采集才填。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 35 | `MBDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空）。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 36 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Derived | 访视编号（数值型，排序用）。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 37 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案访视名。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 38 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | TV / Derived | 计划访视研究日（整数）。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 39 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 样本采集所在元素在臂内的计划顺序。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 40 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 样本采集日期时间所属试验阶段。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 41 | `MBDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / Vendor | **样本采集**日期时间（非培养起止时间；过夜采样时为采集开始时间）。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 42 | `MBDY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天）。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 43 | `MBTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 计划时间点名。例：`Start`、`5 min post`。 [IG 第 250 页](../../SDTMIG_v3.4.pdf#page=250) |
+| 44 | `MBTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | `MBTPT` 的数值排序版。 [IG 第 251 页](../../SDTMIG_v3.4.pdf#page=251) |
+| 45 | `MBELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol | 相对 `MBTPTREF` 的计划经过时间。例：`-PT15M`、`PT8H`。 [IG 第 251 页](../../SDTMIG_v3.4.pdf#page=251) |
+| 46 | `MBTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol | 固定参考时间点名。例：`PREVIOUS DOSE`。 [IG 第 251 页](../../SDTMIG_v3.4.pdf#page=251) |
+| 47 | `MBRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | `MBTPTREF` 对应的实际日期时间。 [IG 第 251 页](../../SDTMIG_v3.4.pdf#page=251) |
 
 ### 3.3 官方案例 Ex2–Ex4 实际使用、但未列入 47 变量规范表的追加变量
 

@@ -24,6 +24,9 @@ updated: 2026-12-20
 
 # DA 产品计数（Product Accountability）
 
+> 域规范表 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) 至 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 DA Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DA 是研究产品的**“收发账本”**——记录产品从药房/中心移交给受试者及从受试者退回的数量核对（receipt、dispensing、return、packaging）；它回答“**产品去哪了**”，而不是“受试者实际摄入/接受了多少”。
 > - **v3.4 重大修订**：域全名由 *Drug Accountability* **正式更名为 `Product Accountability`**，适用范围扩展至药物、营养品等研究产品（**明确排除医疗器械**，器械流转归 SDTMIG-MD 的 `DT` 域）；并**新增 `DALNKID`、`DALNKGRP`** 两个跨域链接变量，用于与 [[EX_暴露]] / [[EC_按收集方式记录的暴露]] 联动。
@@ -96,33 +99,33 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `DA` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"DA"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究与申报唯一的受试者编号；须存在于 [[DM_人口学]]。 |
-| 4 | `DASEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
-| 5 | `DAGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 把同一受试者在本域内的一组相关记录绑在一起（如同一瓶药的发放与回收，或同一餐的配制与剩余）。 |
-| 6 | `DAREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 可选内部或外部标识，如包装码（瓶标、包装标签、药盒标签）。 |
-| 7 | `DASPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 预印行号、操作数据库编号或包装/容器号。 |
-| 8 | `DALNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | **v3.4 新增**。跨域链接相关记录（**一对一或一对多**关系），如关联 `DA` 与 [[EX_暴露]]/[[EC_按收集方式记录的暴露]]。 |
-| 9 | `DALNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | **v3.4 新增**。跨域分组链接相关记录（**通常为多对一**关系）。 |
-| 10 | `DATESTCD` | Short Name of Accountability Assessment | Char | `(DATESTCD)` | **Topic** | **Req** | Assigned / CRF | 计数项目短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"DISPAMT"`、`"RETAMT"`。 |
-| 11 | `DATEST` | Name of Accountability Assessment | Char | `(DATEST)` | **Synonym Qualifier** | **Req** | Assigned / CRF | 计数项目逐字名称，≤40 字符，与 `DATESTCD` 一一对应。例：`"Dispensed Amount"`、`"Returned Amount"`。 |
-| 12 | `DACAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 定义主题变量所属大类（区分产品组）。例：`"STUDY MEDICATION"`、`"RESCUE MEDICATION"`。 |
-| 13 | `DASCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `DACAT` 下的进一步分类（如瓶号、产品子类别）。 |
-| 14 | `DAORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | CRF | 原始接收/收集的计数结果（字符型）。有效计数 `0` 须填 `"0"`。 |
-| 15 | `DAORRESU` | Original Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `DAORRES` 的原始单位（如 `TABLET`、`CONTAINER`、`mL`）。 |
-| 16 | `DASTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | Exp | Derived | 由 `DAORRES` 复制或换算的标准格式/标准单位字符结果；数值结果也必须同时写入 `DASTRESC`。 |
-| 17 | `DASTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 由 `DASTRESC` 转为数值的标准格式结果；仅用于连续或数值型结果。 |
-| 18 | `DASTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `DASTRESC` 与 `DASTRESN` 使用的标准单位。 |
-| 19 | `DASTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Derived | 标识计数评估未完成；仅允许空值或 `"NOT DONE"`。 |
-| 20 | `DAREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF | 未完成原因；仅在 `DASTAT = "NOT DONE"` 时填写。 |
-| 21 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Exp | Assigned / CRF | 临床访视编号（`VISIT` 的数值版，用于排序）。 |
-| 22 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | 方案定义的临床访视名称，可与 `VISITNUM`/`VISITDY` 并用。 |
-| 23 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 [[DM_人口学]] `RFSTDTC` 的计划访视研究日。 |
-| 24 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在 Element 在臂内的计划顺序（见 [[TA_试验臂]]）。 |
-| 25 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 观察开始日期时间（无则取收集日期时间）所属试验阶段。 |
-| 26 | `DADTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF | 产品计数评估日期时间（ISO 8601 字符格式）。 |
-| 27 | `DADY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 计数评估研究日（整数，相对 `DM.RFSTDTC`，无第 0 天）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `DA` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"DA"`。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究与申报唯一的受试者编号；须存在于 [[DM_人口学]]。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 4 | `DASEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 5 | `DAGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 把同一受试者在本域内的一组相关记录绑在一起（如同一瓶药的发放与回收，或同一餐的配制与剩余）。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 6 | `DAREFID` | Reference ID | Char | — | Identifier | Perm | CRF / Assigned | 可选内部或外部标识，如包装码（瓶标、包装标签、药盒标签）。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 7 | `DASPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义参考号，如 CRF 预印行号、操作数据库编号或包装/容器号。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 8 | `DALNKID` | Link ID | Char | — | Identifier | Perm | Assigned / Derived | **v3.4 新增**。跨域链接相关记录（**一对一或一对多**关系），如关联 `DA` 与 [[EX_暴露]]/[[EC_按收集方式记录的暴露]]。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 9 | `DALNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / Derived | **v3.4 新增**。跨域分组链接相关记录（**通常为多对一**关系）。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 10 | `DATESTCD` | Short Name of Accountability Assessment | Char | `(DATESTCD)` | **Topic** | **Req** | Assigned / CRF | 计数项目短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"DISPAMT"`、`"RETAMT"`。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 11 | `DATEST` | Name of Accountability Assessment | Char | `(DATEST)` | **Synonym Qualifier** | **Req** | Assigned / CRF | 计数项目逐字名称，≤40 字符，与 `DATESTCD` 一一对应。例：`"Dispensed Amount"`、`"Returned Amount"`。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 12 | `DACAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 定义主题变量所属大类（区分产品组）。例：`"STUDY MEDICATION"`、`"RESCUE MEDICATION"`。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 13 | `DASCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `DACAT` 下的进一步分类（如瓶号、产品子类别）。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 14 | `DAORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | CRF | 原始接收/收集的计数结果（字符型）。有效计数 `0` 须填 `"0"`。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 15 | `DAORRESU` | Original Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `DAORRES` 的原始单位（如 `TABLET`、`CONTAINER`、`mL`）。 [IG 第 180 页](../../SDTMIG_v3.4.pdf#page=180) |
+| 16 | `DASTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | Exp | Derived | 由 `DAORRES` 复制或换算的标准格式/标准单位字符结果；数值结果也必须同时写入 `DASTRESC`。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 17 | `DASTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 由 `DASTRESC` 转为数值的标准格式结果；仅用于连续或数值型结果。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 18 | `DASTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `DASTRESC` 与 `DASTRESN` 使用的标准单位。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 19 | `DASTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Derived | 标识计数评估未完成；仅允许空值或 `"NOT DONE"`。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 20 | `DAREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF | 未完成原因；仅在 `DASTAT = "NOT DONE"` 时填写。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 21 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Exp | Assigned / CRF | 临床访视编号（`VISIT` 的数值版，用于排序）。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 22 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | 方案定义的临床访视名称，可与 `VISITNUM`/`VISITDY` 并用。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 23 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 [[DM_人口学]] `RFSTDTC` 的计划访视研究日。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 24 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 评估所在 Element 在臂内的计划顺序（见 [[TA_试验臂]]）。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 25 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 观察开始日期时间（无则取收集日期时间）所属试验阶段。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 26 | `DADTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF | 产品计数评估日期时间（ISO 8601 字符格式）。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
+| 27 | `DADY` | Study Day of Visit/Collection/Exam | **Num** | — | **Timing** | Perm | Derived | 计数评估研究日（整数，相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 181 页](../../SDTMIG_v3.4.pdf#page=181) |
 
 > **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为 v3.4 细化后的日期格式标注。
 

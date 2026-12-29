@@ -25,6 +25,9 @@ updated: 2026-12-20
 
 # AG 操作剂（Procedure Agents）
 
+> 域规范表 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) 至 [IG 第 94 页](../../SDTMIG_v3.4.pdf#page=94) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 AG Spec 的单点参考手册（无需再翻 IG 3.4）
 > - AG 专门记录**为了完成某项操作/检查而给受试者施用的制剂**（如激发剂、造影剂、麻醉剂、短效支气管扩张剂、放射性示踪剂、糖耐量试验葡萄糖），区别于“治病用药（CM）”与“试验治疗（EX）”。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.1（PDF 第 92–97 页）** 及联动章节（`DM` Assumption 10c / Section 4.2.8.3 / 4.4.7 / 4.5.6 / Appendix E 6.1）的全部元数据、**41 个标准变量逐字规范**、**核心 CT 摘要**、**5 条官方 Assumptions**、**2 个官方完整跨表案例（BAC 递增过敏原 + 可逆性试验 5 域联表）**、**Spec 要点与 P21/cSDRG 对照**。
@@ -111,47 +114,47 @@ AG（Procedure Agents）填补了 CDISC 标准中一个长期“三不管”的�
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `AG` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"AG"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 |
-| 4 | `AGSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字。 |
-| 5 | `AGGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 AG 域内相关记录绑成一组。 |
-| 6 | `AGSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号或关联标识 `RV1`）。 |
-| 7 | `AGLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域一对一或一对多关联键。 |
-| 8 | `AGLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联组键，通常用于多对一关系。 |
-| 9 | `AGTRT` | Reported Agent Name | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的操作剂原始名；**只写制剂名，不含剂量/剂型**（如 `"ALBUTEROL"`，而非 `"ALBUTEROL 2 PUFF"`）。 |
-| 10 | `AGMODIFY` | Modified Reported Name | Char | — | Synonym Qualifier | Perm | Assigned | 若为便于编码改写了 `AGTRT`，存放改写后的文本。 |
-| 11 | `AGDECOD` | Standardized Agent Name | Char | `*` | Synonym Qualifier | Perm | Assigned / Derived | 词典标准名（相当于 WHO Drug 通用名）。须在 Define-XML ExternalCodeList 声明词典名与版本；词典无对应值则留空。 |
-| 12 | `AGCAT` | Category for Agent | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 制剂大类。官方示例：`"CHALLENGE AGENT"`、`"PET TRACER"`。 |
-| 13 | `AGSCAT` | Subcategory for Agent | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 制剂大类下的细分。 |
-| 14 | `AGPRESP` | AG Pre-Specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned / CRF | 指示该制剂是否在 CRF 上被预指定询问；仅允许 `"Y"` 或空值。 |
-| 15 | `AGOCCUR` | AG Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定制剂是否实际使用（`"Y"`/`"N"`）；**非预指定制剂必须为空**。 |
-| 16 | `AGSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 表示预指定制剂问题**未作答**；仅允许 `"NOT DONE"` 或空值。 |
-| 17 | `AGREASND` | Reason Procedure Agent Not Collected | Char | — | Record Qualifier | Perm | CRF | 未收集操作剂回答的原因，与 `AGSTAT = "NOT DONE"` 配套。 |
-| 18 | `AGCLAS` | Agent Class | Char | `*` | **Variable Qualifier** | Perm | Assigned / Derived | 制剂类别（常来自编码）。单一类别直填；多类别按 IG §4.2.8.3（`SUPPAG`）处理或省略 `AGCLAS`。 |
-| 19 | `AGCLASCD` | Agent Class Code | Char | `*` | **Variable Qualifier** | Perm | Assigned / Derived | `AGCLAS` 对应的类别代码；多类别处理规则同 `AGCLAS`。 |
-| 20 | `AGDOSE` | Dose per Administration | **Num** | — | Record Qualifier | Perm | CRF | 每次 `AGTRT` 给药量（数值型）。 |
-| 21 | `AGDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围形式给药量（如 `"200-400"`、`"15-20"`）；单位可存 `AGDOSU`。 |
-| 22 | `AGDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `AGDOSE` 与 `AGDOSTXT` 的单位（如 `"ng"`、`"mg"`、`"mg/kg"`）。 |
-| 23 | `AGDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | Perm | CRF | `AGTRT` 的剂型（如 `"TABLET"`、`"AEROSOL"`）。 |
-| 24 | `AGDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 给药频次（如 `"ONCE"`）。**v3.4 Role 由 Variable Qualifier 变更为 Record Qualifier**。 |
-| 25 | `AGROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 给药途径（如 `"ORAL"`）。*注：SDTMIG v3.4 原排印版 PDF p.93 印为 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
-| 26 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Assigned | 临床访视编号（用于排序）。**本域为 Exp**。 |
-| 27 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Assigned | 方案定义的访视名称；可与 `VISITNUM` 和/或 `VISITDY` 并用。 |
-| 28 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / Assigned | 基于 `DM.RFSTDTC` 的计划访视研究日。 |
-| 29 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 给药开始时所在试验元素在 Arm 中的计划顺序。 |
-| 30 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 与给药开始日期时间关联的试验阶段。 |
-| 31 | `AGSTDTC` | Start Date/Time of Agent | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 给药开始日期时间（ISO 8601）。激发试验派生 `DM.RFCSTDTC` 的直接来源。 |
-| 32 | `AGENDTC` | End Date/Time of Agent | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 给药结束日期时间（ISO 8601）。激发试验派生 `DM.RFCENDTC` 时优先取此值。 |
-| 33 | `AGSTDY` | Study Day of Start of Agent | **Num** | — | **Timing** | Perm | Derived | 相对申办方定义 `DM.RFSTDTC` 的开始研究日（无第 0 天）。 |
-| 34 | `AGENDY` | Study Day of End of Agent | **Num** | — | **Timing** | Perm | Derived | 相对申办方定义 `DM.RFSTDTC` 的结束研究日（无第 0 天）。 |
-| 35 | `AGDUR` | Duration of Agent | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | 仅在 CRF 直接收集持续时间时填入；**不得由起止时间计算**。 |
-| 36 | `AGSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对研究参考期（`DM.RFSTDTC`~`RFENDTC`）的前后关系；见 §4.4.7。 |
-| 37 | `AGENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对研究参考期的前后关系；见 §4.4.7。 |
-| 38 | `AGSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对参照时点 `AGSTTPT` 的前后关系；见 §4.4.7。 |
-| 39 | `AGSTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `AGSTRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-15"`、`"VISIT 1"`）。 |
-| 40 | `AGENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对参照时点 `AGENTPT` 的前后关系；见 §4.4.7。 |
-| 41 | `AGENTPT` | End Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `AGENRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-25"`、`"VISIT 2"`）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `AG` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"AG"`。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 4 | `AGSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一序号，可为任意有效数字。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 5 | `AGGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 AG 域内相关记录绑成一组。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 6 | `AGSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 行号或关联标识 `RV1`）。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 7 | `AGLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域一对一或一对多关联键。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 8 | `AGLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联组键，通常用于多对一关系。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 9 | `AGTRT` | Reported Agent Name | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的操作剂原始名；**只写制剂名，不含剂量/剂型**（如 `"ALBUTEROL"`，而非 `"ALBUTEROL 2 PUFF"`）。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 10 | `AGMODIFY` | Modified Reported Name | Char | — | Synonym Qualifier | Perm | Assigned | 若为便于编码改写了 `AGTRT`，存放改写后的文本。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 11 | `AGDECOD` | Standardized Agent Name | Char | `*` | Synonym Qualifier | Perm | Assigned / Derived | 词典标准名（相当于 WHO Drug 通用名）。须在 Define-XML ExternalCodeList 声明词典名与版本；词典无对应值则留空。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 12 | `AGCAT` | Category for Agent | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 制剂大类。官方示例：`"CHALLENGE AGENT"`、`"PET TRACER"`。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 13 | `AGSCAT` | Subcategory for Agent | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 制剂大类下的细分。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 14 | `AGPRESP` | AG Pre-Specified | Char | `(NY)` | **Variable Qualifier** | Perm | Assigned / CRF | 指示该制剂是否在 CRF 上被预指定询问；仅允许 `"Y"` 或空值。 [IG 第 92 页](../../SDTMIG_v3.4.pdf#page=92) |
+| 15 | `AGOCCUR` | AG Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定制剂是否实际使用（`"Y"`/`"N"`）；**非预指定制剂必须为空**。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 16 | `AGSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 表示预指定制剂问题**未作答**；仅允许 `"NOT DONE"` 或空值。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 17 | `AGREASND` | Reason Procedure Agent Not Collected | Char | — | Record Qualifier | Perm | CRF | 未收集操作剂回答的原因，与 `AGSTAT = "NOT DONE"` 配套。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 18 | `AGCLAS` | Agent Class | Char | `*` | **Variable Qualifier** | Perm | Assigned / Derived | 制剂类别（常来自编码）。单一类别直填；多类别按 IG §4.2.8.3（`SUPPAG`）处理或省略 `AGCLAS`。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 19 | `AGCLASCD` | Agent Class Code | Char | `*` | **Variable Qualifier** | Perm | Assigned / Derived | `AGCLAS` 对应的类别代码；多类别处理规则同 `AGCLAS`。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 20 | `AGDOSE` | Dose per Administration | **Num** | — | Record Qualifier | Perm | CRF | 每次 `AGTRT` 给药量（数值型）。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 21 | `AGDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围形式给药量（如 `"200-400"`、`"15-20"`）；单位可存 `AGDOSU`。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 22 | `AGDOSU` | Dose Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF | `AGDOSE` 与 `AGDOSTXT` 的单位（如 `"ng"`、`"mg"`、`"mg/kg"`）。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 23 | `AGDOSFRM` | Dose Form | Char | `(FRM)` | **Variable Qualifier** | Perm | CRF | `AGTRT` 的剂型（如 `"TABLET"`、`"AEROSOL"`）。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 24 | `AGDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 给药频次（如 `"ONCE"`）。**v3.4 Role 由 Variable Qualifier 变更为 Record Qualifier**。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 25 | `AGROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 给药途径（如 `"ORAL"`）。*注：SDTMIG v3.4 原排印版 PDF p.93 印为 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 26 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | CRF / Assigned | 临床访视编号（用于排序）。**本域为 Exp**。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 27 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Assigned | 方案定义的访视名称；可与 `VISITNUM` 和/或 `VISITDY` 并用。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 28 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / Assigned | 基于 `DM.RFSTDTC` 的计划访视研究日。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 29 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 给药开始时所在试验元素在 Arm 中的计划顺序。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 30 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 与给药开始日期时间关联的试验阶段。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 31 | `AGSTDTC` | Start Date/Time of Agent | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 给药开始日期时间（ISO 8601）。激发试验派生 `DM.RFCSTDTC` 的直接来源。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 32 | `AGENDTC` | End Date/Time of Agent | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF | 给药结束日期时间（ISO 8601）。激发试验派生 `DM.RFCENDTC` 时优先取此值。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 33 | `AGSTDY` | Study Day of Start of Agent | **Num** | — | **Timing** | Perm | Derived | 相对申办方定义 `DM.RFSTDTC` 的开始研究日（无第 0 天）。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 34 | `AGENDY` | Study Day of End of Agent | **Num** | — | **Timing** | Perm | Derived | 相对申办方定义 `DM.RFSTDTC` 的结束研究日（无第 0 天）。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 35 | `AGDUR` | Duration of Agent | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | 仅在 CRF 直接收集持续时间时填入；**不得由起止时间计算**。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 36 | `AGSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对研究参考期（`DM.RFSTDTC`~`RFENDTC`）的前后关系；见 §4.4.7。 [IG 第 93 页](../../SDTMIG_v3.4.pdf#page=93) |
+| 37 | `AGENRF` | End Relative to Reference Period | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对研究参考期的前后关系；见 §4.4.7。 [IG 第 94 页](../../SDTMIG_v3.4.pdf#page=94) |
+| 38 | `AGSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 开始相对参照时点 `AGSTTPT` 的前后关系；见 §4.4.7。 [IG 第 94 页](../../SDTMIG_v3.4.pdf#page=94) |
+| 39 | `AGSTTPT` | Start Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `AGSTRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-15"`、`"VISIT 1"`）。 [IG 第 94 页](../../SDTMIG_v3.4.pdf#page=94) |
+| 40 | `AGENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | **Timing** | Perm | CRF / Derived | 结束相对参照时点 `AGENTPT` 的前后关系；见 §4.4.7。 [IG 第 94 页](../../SDTMIG_v3.4.pdf#page=94) |
+| 41 | `AGENTPT` | End Reference Time Point | Char | — | **Timing** | Perm | CRF / Assigned | `AGENRTPT` 指向的参照时点或 ISO 8601 日期（如 `"2003-12-25"`、`"VISIT 2"`）。 [IG 第 94 页](../../SDTMIG_v3.4.pdf#page=94) |
 
 > **¹ 表注**：`*` 表示可能受控术语约束（如外部词典或申办方码表）；圆括号 `(CODELIST)` 表示绑定 CDISC/NCI 官方代码表。IG 原文 p.94 的 `AGENTPT`/`AGENRTPT` CDISC Notes 有一处重复句子排版小笔误，不影响含义。
 

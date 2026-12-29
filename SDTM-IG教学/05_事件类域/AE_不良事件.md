@@ -33,6 +33,9 @@ related:
 
 # AE 不良事件（Adverse Events）
 
+> 域规范表 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) 至 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 AE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - AE 记录“受试者接受药物/器械后发生的、不一定是治疗引起的任何不良医学事件”，是安全性分析地基，也是监管审阅者最先打开的域。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.2.1（PDF 第 133–142 页）** 及 **Appendix E（p.455）** 的全部元数据、**60 个标准变量逐字规范**（含完整 MedDRA 12 个层级成对变量 + **v3.4 新增 7 个器械/干预变量**）、**12 条 Assumptions**（删除旧 2e、新增 Assumption 6）、**6 个官方 Examples**（含新增 Ex5–6）、**Spec 要点与 P21 核查对照**。
@@ -48,7 +51,7 @@ related:
 AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 1. **发生了什么**：`AETERM`（报告原文）、`AEDECOD`（MedDRA PT）及完整 MedDRA 词典层级。
 2. **有多重**：`AESEV`（轻/中/重度）或 `AETOXGR`（如 CTCAE 毒性分级）。
-3. **是不是 SAE**：`AESER`（总闸门），以及 6 个 ICH E2A 标准 SAE 标志 + 2 个 Legacy 标志 + 2 个 FDA/器械标志（`AESINTV`、`AEUNANT`）。
+3. **是否为 SAE**　分开记录 AESER 和具体严重性判定依据。AEUNANT 表示非预期器械不良效应，不能当作 ICH E2A 六项严重性判定标志之一。见 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136)。
 4. **因果关系、处理措施与结局**：`AEREL` / `AERLDEV` / `AERLPRC` / `AERLPRT`、`AEACN` / `AEACNDEV` / `AEACNOTH`、`AEOUT`、`AESTDTC` / `AEENDTC`。
 
 | ✅ 放 AE | ❌ 不放 AE（应放哪里） |
@@ -68,7 +71,8 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 
 **关于 TEAE（Treatment-Emergent Adverse Event）与 `AETRTEM`**：
 - `TEAE`（治疗中出现的不良事件）是**分析阶段概念**，**不是 SDTM 标准变量**，严禁在 AE 主表中自造 `AETEAE` 或 `AETRTEM` 列。
-- 在 ADaM 中按分析计划派生 `ADAE.TRTEMFL`。FDA 2508.1 还会对缺少 SUPPAE 的提交提示 SD1321。本次模拟按预定窗口把首次给药至参与结束期间新发的事件标为 `AETRTEM=Y`，用 `IDVAR=AESEQ` 和对应序号关联 AE，`QORIG=Derived`。本例没有给药前事件恶化或部分日期。真实项目需另行规定这些情形，核对接收方要求，并在 Define 和 cSDRG 交代与分析标志的关系。
+> [!example] 项目演练 · 以下数值与处理条件仅用于本例
+> 在 ADaM 中按分析计划派生 `ADAE.TRTEMFL`。FDA 2508.1 还会对缺少 SUPPAE 的提交提示 SD1321。示例按预定窗口把首次给药至参与结束期间新发的事件标为 `AETRTEM=Y`，用 `IDVAR=AESEQ` 和对应序号关联 AE，`QORIG=Derived`。本例没有给药前事件恶化或部分日期。真实项目需另行规定这些情形，核对接收方要求，并在 Define 和 cSDRG 交代与分析标志的关系。
 
 ---
 
@@ -128,66 +132,66 @@ AE（Adverse Events，不良事件）回答四个核心临床安全问题：
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | 中文释义与 CDISC Notes 精要 |
 |---:|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `AE` | Identifier | **Req** | 固定填 `"AE"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | 全局唯一受试者编号；须存在于 `DM.USUBJID`。 |
-| 4 | **`SPDEVID`★** | Sponsor Device Identifier | Char | — | Identifier | Perm | **v3.4 新增**。申办方器械标识，关联 [[DI_器械标识]] 中定义的器械；非器械研究可空或省略。 |
-| 5 | `AESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | 受试者内唯一记录序号，可为任意有效数字。 |
-| 6 | `AEGRPID` | Group ID | Char | — | Identifier | Perm | 将同一受试者下相关联的多条 AE 记录串为一组（如拆分记录）。 |
-| 7 | `AEREFID` | Reference ID | Char | — | Identifier | Perm | 内部/外部参考号，如 SAE 报告表序列号。 |
-| 8 | `AESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义标识，如 AE CRF 行号。 |
-| 9 | `AETERM` | Reported Term for the Adverse Event | Char | — | **Topic** | **Req** | 报告术语原文（Verbatim），AE 域 Topic 变量，必填。 |
-| 10 | `AEMODIFY` | Modified Reported Term | Char | — | Synonym Qualifier | Perm | 如 SOP 允许为便于编码而修改原文，则在此存放修改后文本（非 PT）。 |
-| 11 | `AELLT` | Lowest Level Term | Char | `MedDRA` | Variable Qualifier | Exp | MedDRA 最低层级术语（LLT）文本；仅限 MedDRA 编码提交。 |
-| 12 | `AELLTCD` | Lowest Level Term Code | **Num** | `MedDRA` | Variable Qualifier | Exp | LLT 数字代码；仅限 MedDRA 编码提交。 |
-| 13 | `AEDECOD` | Dictionary-Derived Term | Char | `MedDRA` | Synonym Qualifier | **Req** | 词典编码后的首选术语（PT），必填；Define-XML external codelist 声明词典名称与版本。 |
-| 14 | `AEPTCD` | Preferred Term Code | **Num** | `MedDRA` | Variable Qualifier | Exp | PT 数字代码；仅限 MedDRA 编码提交。 |
-| 15 | `AEHLT` | High Level Term | Char | `MedDRA` | Variable Qualifier | Exp | **主 SOC** 下的高位术语（HLT）文本；仅限 MedDRA 编码提交。 |
-| 16 | `AEHLTCD` | High Level Term Code | **Num** | `MedDRA` | Variable Qualifier | Exp | 主 SOC 下的 HLT 数字代码。 |
-| 17 | `AEHLGT` | High Level Group Term | Char | `MedDRA` | Variable Qualifier | Exp | **主 SOC** 下的高位组术语（HLGT）文本。 |
-| 18 | `AEHLGTCD` | High Level Group Term Code | **Num** | `MedDRA` | Variable Qualifier | Exp | 主 SOC 下的 HLGT 数字代码。 |
-| 19 | `AECAT` | Category for Adverse Event | Char | `*` | Grouping Qualifier | Perm | 预先定义的分类（如 `BLEEDING`、`NEUROPSYCHIATRIC`），勿与词典层级重复。 |
-| 20 | `AESCAT` | Subcategory for Adverse Event | Char | `*` | Grouping Qualifier | Perm | `AECAT` 的进一步细分（如 `NEUROLOGIC`）。 |
-| 21 | `AEPRESP` | Pre-Specified Adverse Event | Char | `(NY)` | Variable Qualifier | Perm | 仅取 `"Y"` 或空；`"Y"` 表示 CRF 预先列出（征集性事件）。 |
-| 22 | `AEBODSYS` | Body System or Organ Class | Char | `*` | Record Qualifier | Exp | 申办方分析/汇总用 SOC（可不同于主 SOC）。注：IG 3.4 规范表 CT 列标 `*`。 |
-| 23 | `AEBDSYCD` | Body System or Organ Class Code | **Num** | `MedDRA` | Variable Qualifier | Exp | `AEBODSYS` 对应的 SOC 数字代码。 |
-| 24 | `AESOC` | Primary System Organ Class | Char | `MedDRA` | Variable Qualifier | Exp | MedDRA **主 SOC** 文本；若分析用主 SOC，则与 `AEBODSYS` 相同。 |
-| 25 | `AESOCCD` | Primary System Organ Class Code | **Num** | `MedDRA` | Variable Qualifier | Exp | MedDRA 主 SOC 数字代码；若分析用主 SOC，则与 `AEBDSYCD` 相同。 |
-| 26 | `AELOC` | Location of Event | Char | `(LOC)` | Record Qualifier | Perm | 解剖部位（如 `ARM`），关联 `(LOC)` `C74456`。 |
-| 27 | `AESEV` | Severity/Intensity | Char | `(AESEV)` | Record Qualifier | Perm | 严重程度/强度（`MILD`/`MODERATE`/`SEVERE`，`C66769`）。 |
-| 28 | `AESER` | Serious Event | Char | `(NY)` | Record Qualifier | Exp | 是否为 SAE，有效值 `Y`/`N`（**Core 为 Exp，非 Req**）。 |
-| 29 | `AEACN` | Action Taken with Study Treatment | Char | `(ACN)` | Record Qualifier | Exp | 仅记录对**试验治疗**的行动（`C66767`）。 |
-| 30 | `AEACNOTH` | Other Action Taken | Char | — | Record Qualifier | Perm | 与试验药剂量调整和器械**无关**的其他处理，通常自由文本。 |
-| 31 | **`AEACNDEV`★** | Action Taken with Device | Char | `(DEACNDEV)` | Record Qualifier | Perm | **v3.4 新增**。对器械（试验用或辅助）采取的行动，关联 `(DEACNDEV)` `C111110`。 |
-| 32 | `AEREL` | Causality | Char | `*` | Record Qualifier | Exp | 事件与试验治疗因果关系；ICH 无强制 CT，须在 Define-XML 声明词表。 |
-| 33 | **`AERLDEV`★** | Relationship of Event to Device | Char | `*` | Record Qualifier | Perm | **v3.4 新增**。事件与 `SPDEVID` 器械因果关系（EU 循 MEDDEV 2.7/3；US 无强制 CT）。 |
-| 34 | `AERELNST` | Relationship to Non-Study Treatment | Char | — | Record Qualifier | Perm | 是否更可能由非试验治疗导致（自由文本）。 |
-| 35 | `AEPATT` | Pattern of Adverse Event | Char | `*` | Record Qualifier | Perm | 时间模式，如 `INTERMITTENT`、`CONTINUOUS`、`SINGLE EVENT`。 |
-| 36 | `AEOUT` | Outcome of Adverse Event | Char | `(OUT)` | Record Qualifier | Perm | 事件结局（封闭 `C66768`）。 |
-| 37 | `AESCAN` | Involves Cancer | Char | `(NY)` | Record Qualifier | Perm | Legacy SAE 标准（非 ICH E2A/E2B）：是否涉及癌症，`Y`/`N`。 |
-| 38 | `AESCONG` | Congenital Anomaly or Birth Defect | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：先天畸形/出生缺陷，`Y`/`N`。 |
-| 39 | `AESDISAB` | Persist or Signif Disability/Incapacity | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：持续或显著残疾/功能丧失，`Y`/`N`。 |
-| 40 | `AESDTH` | Results in Death | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：导致死亡，`Y`/`N`。 |
-| 41 | `AESHOSP` | Requires or Prolongs Hospitalization | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：需住院或延长住院，`Y`/`N`。 |
-| 42 | `AESLIFE` | Is Life Threatening | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：危及生命，`Y`/`N`。 |
-| 43 | `AESOD` | Occurred with Overdose | Char | `(NY)` | Record Qualifier | Perm | Legacy SAE 标准（非 ICH E2A/E2B）：是否伴过量用药，`Y`/`N`。 |
-| 44 | `AESMIE` | Other Medically Important Serious Event | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：其他医学重要严重事件，`Y`/`N`；详情放 `SUPPAE.AESOSP`。 |
-| 45 | **`AESINTV`★** | Needs Intervention to Prevent Impairment | Char | `(NY)` | Record Qualifier | Perm | **v3.4 新增**。是否需医学/手术干预以防止永久损害（21 CFR 803.3(w)(3)），`Y`/`N`。 |
-| 46 | **`AEUNANT`★** | Unanticipated Adverse Device Effect | Char | `(NY)` | Record Qualifier | Perm | **v3.4 新增**。非预期严重器械不良反应 UADE（21 CFR 812.3(s)），**仅限 SAE 且存收集值**。 |
-| 47 | **`AERLPRT`★** | Rel of AE to Non-Dev-Rel Study Activity | Char | `*` | Record Qualifier | Perm | **v3.4 新增**。事件与**非器械相关**的方案规定研究活动/操作的关系。 |
-| 48 | **`AERLPRC`★** | Rel of AE to Device-Related Procedure | Char | `*` | Record Qualifier | Perm | **v3.4 新增**。事件与**器械相关操作**（如植入/调整/取出）的关系。 |
-| 49 | `AECONTRT` | Concomitant or Additional Trtmnt Given | Char | `(NY)` | Record Qualifier | Perm | 是否因该事件给予合并或其他治疗，`Y`/`N`。 |
-| 50 | `AETOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CTCAE 等毒性量表分级；数字量表只存数字（如 `"2"`，非 `"Grade 2"`）。 |
-| 51 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | 事件开始时所在元素在臂内的计划顺序（按 `AESTDTC`）。 |
-| 52 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 事件开始所属试验阶段（**按 `AESTDTC`**，关联 `C99079`）。 |
-| 53 | `AESTDTC` | Start Date/Time of Adverse Event | Char | `ISO 8601 datetime or interval` | Timing | Exp | 开始日期时间（允许部分日期，严禁补全）。 |
-| 54 | `AEENDTC` | End Date/Time of Adverse Event | Char | `ISO 8601 datetime or interval` | Timing | Exp | 结束日期时间。尚未结束时留空，按实际采集的参照期或参照点记录相对时间。 |
-| 55 | `AESTDY` | Study Day of Start of Adverse Event | **Num** | — | Timing | Perm | 开始研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
-| 56 | `AEENDY` | Study Day of End of Adverse Event | **Num** | — | Timing | Perm | 结束研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
-| 57 | `AEDUR` | Duration of Adverse Event | Char | `ISO 8601 duration` | Timing | Perm | 仅在 CRF 直接收集持续时间且非派生时使用（如 `"P1DT2H"`）。 |
-| 58 | `AEENRF` | End Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | 相对整个研究参考期。已知在参考期前和期间均未结束，才可用 `AFTER`。 |
-| 59 | `AEENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 结束相对 `AEENTPT` 位置（如 `ONGOING`）。 |
-| 60 | `AEENTPT` | End Reference Time Point | Char | — | Timing | Perm | `AEENRTPT` 所指参考时间点（如 `"2003-12-25"`、`"VISIT 2"`）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | 研究唯一编号；全库一致。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `AE` | Identifier | **Req** | 固定填 `"AE"`。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | 全局唯一受试者编号；须存在于 `DM.USUBJID`。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 4 | **`SPDEVID`★** | Sponsor Device Identifier | Char | — | Identifier | Perm | **v3.4 新增**。申办方器械标识，关联 [[DI_器械标识]] 中定义的器械；非器械研究可空或省略。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 5 | `AESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | 受试者内唯一记录序号，可为任意有效数字。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 6 | `AEGRPID` | Group ID | Char | — | Identifier | Perm | 将同一受试者下相关联的多条 AE 记录串为一组（如拆分记录）。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 7 | `AEREFID` | Reference ID | Char | — | Identifier | Perm | 内部/外部参考号，如 SAE 报告表序列号。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 8 | `AESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义标识，如 AE CRF 行号。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 9 | `AETERM` | Reported Term for the Adverse Event | Char | — | **Topic** | **Req** | 报告术语原文（Verbatim），AE 域 Topic 变量，必填。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 10 | `AEMODIFY` | Modified Reported Term | Char | — | Synonym Qualifier | Perm | 如 SOP 允许为便于编码而修改原文，则在此存放修改后文本（非 PT）。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 11 | `AELLT` | Lowest Level Term | Char | `MedDRA` | Variable Qualifier | Exp | MedDRA 最低层级术语（LLT）文本；仅限 MedDRA 编码提交。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 12 | `AELLTCD` | Lowest Level Term Code | **Num** | `MedDRA` | Variable Qualifier | Exp | LLT 数字代码；仅限 MedDRA 编码提交。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 13 | `AEDECOD` | Dictionary-Derived Term | Char | `MedDRA` | Synonym Qualifier | **Req** | 词典编码后的首选术语（PT），必填；Define-XML external codelist 声明词典名称与版本。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 14 | `AEPTCD` | Preferred Term Code | **Num** | `MedDRA` | Variable Qualifier | Exp | PT 数字代码；仅限 MedDRA 编码提交。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 15 | `AEHLT` | High Level Term | Char | `MedDRA` | Variable Qualifier | Exp | **主 SOC** 下的高位术语（HLT）文本；仅限 MedDRA 编码提交。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 16 | `AEHLTCD` | High Level Term Code | **Num** | `MedDRA` | Variable Qualifier | Exp | 主 SOC 下的 HLT 数字代码。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 17 | `AEHLGT` | High Level Group Term | Char | `MedDRA` | Variable Qualifier | Exp | **主 SOC** 下的高位组术语（HLGT）文本。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 18 | `AEHLGTCD` | High Level Group Term Code | **Num** | `MedDRA` | Variable Qualifier | Exp | 主 SOC 下的 HLGT 数字代码。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 19 | `AECAT` | Category for Adverse Event | Char | `*` | Grouping Qualifier | Perm | 预先定义的分类（如 `BLEEDING`、`NEUROPSYCHIATRIC`），勿与词典层级重复。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 20 | `AESCAT` | Subcategory for Adverse Event | Char | `*` | Grouping Qualifier | Perm | `AECAT` 的进一步细分（如 `NEUROLOGIC`）。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 21 | `AEPRESP` | Pre-Specified Adverse Event | Char | `(NY)` | Variable Qualifier | Perm | 仅取 `"Y"` 或空；`"Y"` 表示 CRF 预先列出（征集性事件）。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 22 | `AEBODSYS` | Body System or Organ Class | Char | `*` | Record Qualifier | Exp | 申办方分析/汇总用 SOC（可不同于主 SOC）。注：IG 3.4 规范表 CT 列标 `*`。 [IG 第 134 页](../../SDTMIG_v3.4.pdf#page=134) |
+| 23 | `AEBDSYCD` | Body System or Organ Class Code | **Num** | `MedDRA` | Variable Qualifier | Exp | `AEBODSYS` 对应的 SOC 数字代码。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 24 | `AESOC` | Primary System Organ Class | Char | `MedDRA` | Variable Qualifier | Exp | MedDRA **主 SOC** 文本；若分析用主 SOC，则与 `AEBODSYS` 相同。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 25 | `AESOCCD` | Primary System Organ Class Code | **Num** | `MedDRA` | Variable Qualifier | Exp | MedDRA 主 SOC 数字代码；若分析用主 SOC，则与 `AEBDSYCD` 相同。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 26 | `AELOC` | Location of Event | Char | `(LOC)` | Record Qualifier | Perm | 解剖部位（如 `ARM`），关联 `(LOC)` `C74456`。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 27 | `AESEV` | Severity/Intensity | Char | `(AESEV)` | Record Qualifier | Perm | 严重程度/强度（`MILD`/`MODERATE`/`SEVERE`，`C66769`）。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 28 | `AESER` | Serious Event | Char | `(NY)` | Record Qualifier | Exp | 是否为 SAE，有效值 `Y`/`N`（**Core 为 Exp，非 Req**）。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 29 | `AEACN` | Action Taken with Study Treatment | Char | `(ACN)` | Record Qualifier | Exp | 仅记录对**试验治疗**的行动（`C66767`）。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 30 | `AEACNOTH` | Other Action Taken | Char | — | Record Qualifier | Perm | 与试验药剂量调整和器械**无关**的其他处理，通常自由文本。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 31 | **`AEACNDEV`★** | Action Taken with Device | Char | `(DEACNDEV)` | Record Qualifier | Perm | **v3.4 新增**。对器械（试验用或辅助）采取的行动，关联 `(DEACNDEV)` `C111110`。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 32 | `AEREL` | Causality | Char | `*` | Record Qualifier | Exp | 事件与试验治疗因果关系；ICH 无强制 CT，须在 Define-XML 声明词表。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 33 | **`AERLDEV`★** | Relationship of Event to Device | Char | `*` | Record Qualifier | Perm | **v3.4 新增**。事件与 `SPDEVID` 器械因果关系（EU 循 MEDDEV 2.7/3；US 无强制 CT）。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 34 | `AERELNST` | Relationship to Non-Study Treatment | Char | — | Record Qualifier | Perm | 是否更可能由非试验治疗导致（自由文本）。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 35 | `AEPATT` | Pattern of Adverse Event | Char | `*` | Record Qualifier | Perm | 时间模式，如 `INTERMITTENT`、`CONTINUOUS`、`SINGLE EVENT`。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 36 | `AEOUT` | Outcome of Adverse Event | Char | `(OUT)` | Record Qualifier | Perm | 事件结局（封闭 `C66768`）。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 37 | `AESCAN` | Involves Cancer | Char | `(NY)` | Record Qualifier | Perm | Legacy SAE 标准（非 ICH E2A/E2B）：是否涉及癌症，`Y`/`N`。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 38 | `AESCONG` | Congenital Anomaly or Birth Defect | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：先天畸形/出生缺陷，`Y`/`N`。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 39 | `AESDISAB` | Persist or Signif Disability/Incapacity | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：持续或显著残疾/功能丧失，`Y`/`N`。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 40 | `AESDTH` | Results in Death | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：导致死亡，`Y`/`N`。 [IG 第 135 页](../../SDTMIG_v3.4.pdf#page=135) |
+| 41 | `AESHOSP` | Requires or Prolongs Hospitalization | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：需住院或延长住院，`Y`/`N`。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 42 | `AESLIFE` | Is Life Threatening | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：危及生命，`Y`/`N`。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 43 | `AESOD` | Occurred with Overdose | Char | `(NY)` | Record Qualifier | Perm | Legacy SAE 标准（非 ICH E2A/E2B）：是否伴过量用药，`Y`/`N`。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 44 | `AESMIE` | Other Medically Important Serious Event | Char | `(NY)` | Record Qualifier | Perm | ICH E2A：其他医学重要严重事件，`Y`/`N`；详情放 `SUPPAE.AESOSP`。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 45 | **`AESINTV`★** | Needs Intervention to Prevent Impairment | Char | `(NY)` | Record Qualifier | Perm | **v3.4 新增**。是否需医学/手术干预以防止永久损害（21 CFR 803.3(w)(3)），`Y`/`N`。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 46 | **`AEUNANT`★** | Unanticipated Adverse Device Effect | Char | `(NY)` | Record Qualifier | Perm | **v3.4 新增**。非预期严重器械不良反应 UADE（21 CFR 812.3(s)），**仅限 SAE 且存收集值**。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 47 | **`AERLPRT`★** | Rel of AE to Non-Dev-Rel Study Activity | Char | `*` | Record Qualifier | Perm | **v3.4 新增**。事件与**非器械相关**的方案规定研究活动/操作的关系。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 48 | **`AERLPRC`★** | Rel of AE to Device-Related Procedure | Char | `*` | Record Qualifier | Perm | **v3.4 新增**。事件与**器械相关操作**（如植入/调整/取出）的关系。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 49 | `AECONTRT` | Concomitant or Additional Trtmnt Given | Char | `(NY)` | Record Qualifier | Perm | 是否因该事件给予合并或其他治疗，`Y`/`N`。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 50 | `AETOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CTCAE 等毒性量表分级；数字量表只存数字（如 `"2"`，非 `"Grade 2"`）。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 51 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | 事件开始时所在元素在臂内的计划顺序（按 `AESTDTC`）。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 52 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 事件开始所属试验阶段（**按 `AESTDTC`**，关联 `C99079`）。 [IG 第 136 页](../../SDTMIG_v3.4.pdf#page=136) |
+| 53 | `AESTDTC` | Start Date/Time of Adverse Event | Char | `ISO 8601 datetime or interval` | Timing | Exp | 开始日期时间（允许部分日期，严禁补全）。 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) |
+| 54 | `AEENDTC` | End Date/Time of Adverse Event | Char | `ISO 8601 datetime or interval` | Timing | Exp | 结束日期时间。尚未结束时留空，按实际采集的参照期或参照点记录相对时间。 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) |
+| 55 | `AESTDY` | Study Day of Start of Adverse Event | **Num** | — | Timing | Perm | 开始研究日（相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) |
+| 56 | `AEENDY` | Study Day of End of Adverse Event | **Num** | — | Timing | Perm | 结束研究日（相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) |
+| 57 | `AEDUR` | Duration of Adverse Event | Char | `ISO 8601 duration` | Timing | Perm | 仅在 CRF 直接收集持续时间且非派生时使用（如 `"P1DT2H"`）。 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) |
+| 58 | `AEENRF` | End Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | 相对整个研究参考期。已知在参考期前和期间均未结束，才可用 `AFTER`。 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) |
+| 59 | `AEENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 结束相对 `AEENTPT` 位置（如 `ONGOING`）。 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) |
+| 60 | `AEENTPT` | End Reference Time Point | Char | — | Timing | Perm | `AEENRTPT` 所指参考时间点（如 `"2003-12-25"`、`"VISIT 2"`）。 [IG 第 137 页](../../SDTMIG_v3.4.pdf#page=137) |
 
 > ¹ 表中 `*` 表示受控术语/申办方词表；圆括号 `(CODELIST)` 表示直接绑定 CDISC/NCI 官方代码表；`MedDRA` 表示外部医学词典（须在 Define-XML `external codelist` 声明名称与版本）。
 

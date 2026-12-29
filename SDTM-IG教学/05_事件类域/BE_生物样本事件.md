@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # BE 生物样本事件（Biospecimen Events）
 
+> 域规范表 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) 至 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 BE Spec 的单点参考手册（v3.4 新并入正式域，无需再翻 IG 3.4）
 > - BE 记录**“生物样本自身经历了什么动作”**——采集、速冻、储存、解冻、提取、分装、测序、运输、销毁等生命周期事件；它**不记录受试者医学事件**，也**不记录测量结果值**。
 > - **v3.4 重大变更**：BE（连同 `BS`、`RELSPEC`）从 **SDTMIG-PGx（2015-05-26 临时版）** 复制并最小化更新后正式并入 SDTMIG v3.4 主 IG，用于准备废弃 SDTMIG-PGx。原文同步更新了 `BETERM`/`BEDECOD`，并将旧域简称 **`PF` 更新为 `GF`**（Genomics Findings）。
@@ -106,31 +109,31 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `BE` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"BE"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM.USUBJID`。 |
-| 4 | `SPDEVID` | Sponsor Device Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方器械/容器/设备编号（如采血管、冰箱、运输箱、纯化试剂盒）。**使用此变量时须配套提交 `DI` 数据集**（见 [[DI_器械标识]]）。 |
-| 5 | `BESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一记录序号。可为任意有效数字（含小数），不必从 1 开始。 |
-| 6 | `BEGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 可选分组标识，用于将同一受试者在本域内的一组相关记录串联在一起。 |
-| 7 | `BEREFID` | Reference ID | Char | — | Identifier | Exp | CRF / Vendor | 受事件影响或由事件创建的样本内部/外部唯一标识（如分装时填**子样本** ID 而非父样本 ID）。**仅限存放样本 ID**。 |
-| 8 | `BESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 可选的申办方自定义参考号（例如 CRF 行号、LIMS 流水号）。 |
-| 9 | `BETERM` | Reported Term for the Biospecimen Event | Char | — | **Topic** | **Req** | CRF / Vendor | 事件观察的 Topic 变量：原文或预设的事件名称。**v3.4 已相对 SDTMIG-PGx 更新**。 |
-| 10 | `BEMODIFY` | Modified Reported Term | Char | — | Synonym Qualifier | Perm | Derived / Assigned | 若出于编码目的修改了 `BETERM`，修改后的文本放于此处。 |
-| 11 | `BEDECOD` | Dictionary-Derived Term | Char | `(BEDECOD)` | Synonym Qualifier | Perm | Derived / Assigned | `BETERM` 或 `BEMODIFY` 的词典派生文本描述（若适用）。**v3.4 已相对 SDTMIG-PGx 更新**。 |
-| 12 | `BECAT` | Category for Biospecimen Event | Char | — | Grouping Qualifier | Perm | Assigned | 定义 Topic 值的大类。原文举例：`COLLECTION`, `PREPARATION`, `TRANSPORT`（官方 Ex2 亦用 `EXTRACTION`, `STORING`）。 |
-| 13 | `BESCAT` | Subcategory for Biospecimen Event | Char | — | Grouping Qualifier | Perm | Assigned | `BECAT` 取值的进一步细分。 |
-| 14 | `BELOC` | Anatomical Location of Event | Char | `(LOC)` | Record Qualifier | Perm | CRF | 与事件相关的受试者解剖部位（如 `BRAIN`, `LUNG`）。仅受试者直接参与并受影响时填（**Assumption 3**）。 |
-| 15 | `BEPARTY` | Accountable Party | Char | `*` | Record Qualifier | Perm | CRF / Vendor | 执行 `BETERM` 活动后对可转移对象（样本）负责的主体（如个人、机构如 `SPONSOR`/`ABC LAB`、或作为代理的地点如 `SITE`）。通常与 `BEPRTYID` 配套。 |
-| 16 | `BEPRTYID` | Identification of Accountable Party | Char | — | **Variable Qualifier** | Perm | CRF / Vendor | 执行 `BETERM` 后负责样本的具体主体标识（如中心号 `01`, `05`）。若 `BEPARTY` 已唯一标识责任方，可为空。*注：PDF p.143 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。* |
-| 17 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Exp | CRF / Derived | 临床访视数值编号（用于排序）。**Assumption 6c：所有记录均指向原始样本采集的访视**。 |
-| 18 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案定义的临床访视名称。**Assumption 6c：指向原始样本采集的访视**。 |
-| 19 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / Protocol | `VISIT` 的计划研究日（整数）。**Assumption 6c：指向原始样本采集的访视**。 |
-| 20 | `BEDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Vendor | **样本采集日期时间**（非数据收集日！）。提取/衍生样本**必须从父样本继承复制**（**Assumption 6b**）。 |
-| 21 | `BESTDTC` | Start Date/Time of Biospecimen Event | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Vendor | 生物样本事件开始日期时间。 |
-| 22 | `BEENDTC` | End Date/Time of Biospecimen Event | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Vendor | 生物样本事件结束日期时间。**Assumption 6a：若结束时间与开始时间相同，留空**。 |
-| 23 | `BESTDY` | Study Day of Start of Biospecimen Event | **Num** | — | **Timing** | Perm | Derived | 事件开始相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 |
-| 24 | `BEENDY` | Study Day of End of Biospecimen Event | **Num** | — | **Timing** | Perm | Derived | 事件结束相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 |
-| 25 | `BEDUR` | Duration of Biospecimen Event | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | 直接收集的持续时间与单位（如 `P1DT2H`）。仅当 CRF 直接收集且非由起止日期派生时使用。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `BE` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"BE"`。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须存在于 `DM.USUBJID`。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 4 | `SPDEVID` | Sponsor Device Identifier | Char | — | Identifier | Perm | CRF / Vendor | 申办方器械/容器/设备编号（如采血管、冰箱、运输箱、纯化试剂盒）。**使用此变量时须配套提交 `DI` 数据集**（见 [[DI_器械标识]]）。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 5 | `BESEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内唯一记录序号。可为任意有效数字（含小数），不必从 1 开始。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 6 | `BEGRPID` | Group ID | Char | — | Identifier | Perm | Derived / Assigned | 可选分组标识，用于将同一受试者在本域内的一组相关记录串联在一起。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 7 | `BEREFID` | Reference ID | Char | — | Identifier | Exp | CRF / Vendor | 受事件影响或由事件创建的样本内部/外部唯一标识（如分装时填**子样本** ID 而非父样本 ID）。**仅限存放样本 ID**。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 8 | `BESPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Vendor | 可选的申办方自定义参考号（例如 CRF 行号、LIMS 流水号）。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 9 | `BETERM` | Reported Term for the Biospecimen Event | Char | — | **Topic** | **Req** | CRF / Vendor | 事件观察的 Topic 变量：原文或预设的事件名称。**v3.4 已相对 SDTMIG-PGx 更新**。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 10 | `BEMODIFY` | Modified Reported Term | Char | — | Synonym Qualifier | Perm | Derived / Assigned | 若出于编码目的修改了 `BETERM`，修改后的文本放于此处。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 11 | `BEDECOD` | Dictionary-Derived Term | Char | `(BEDECOD)` | Synonym Qualifier | Perm | Derived / Assigned | `BETERM` 或 `BEMODIFY` 的词典派生文本描述（若适用）。**v3.4 已相对 SDTMIG-PGx 更新**。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 12 | `BECAT` | Category for Biospecimen Event | Char | — | Grouping Qualifier | Perm | Assigned | 定义 Topic 值的大类。原文举例：`COLLECTION`, `PREPARATION`, `TRANSPORT`（官方 Ex2 亦用 `EXTRACTION`, `STORING`）。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 13 | `BESCAT` | Subcategory for Biospecimen Event | Char | — | Grouping Qualifier | Perm | Assigned | `BECAT` 取值的进一步细分。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 14 | `BELOC` | Anatomical Location of Event | Char | `(LOC)` | Record Qualifier | Perm | CRF | 与事件相关的受试者解剖部位（如 `BRAIN`, `LUNG`）。仅受试者直接参与并受影响时填（**Assumption 3**）。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 15 | `BEPARTY` | Accountable Party | Char | `*` | Record Qualifier | Perm | CRF / Vendor | 执行 `BETERM` 活动后对可转移对象（样本）负责的主体（如个人、机构如 `SPONSOR`/`ABC LAB`、或作为代理的地点如 `SITE`）。通常与 `BEPRTYID` 配套。 [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) |
+| 16 | `BEPRTYID` | Identification of Accountable Party | Char | — | **Variable Qualifier** | Perm | CRF / Vendor | 执行 `BETERM` 后负责样本的具体主体标识（如中心号 `01`, `05`）。若 `BEPARTY` 已唯一标识责任方，可为空。*注：PDF p.143 原印 `Record Qualifier`，已按 CDISC 官方 Errata 更正为 `Variable Qualifier`。* [IG 第 143 页](../../SDTMIG_v3.4.pdf#page=143) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 17 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Exp | CRF / Derived | 临床访视数值编号（用于排序）。**Assumption 6c：所有记录均指向原始样本采集的访视**。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
+| 18 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | CRF / Derived | 方案定义的临床访视名称。**Assumption 6c：指向原始样本采集的访视**。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
+| 19 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Derived / Protocol | `VISIT` 的计划研究日（整数）。**Assumption 6c：指向原始样本采集的访视**。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
+| 20 | `BEDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Vendor | **样本采集日期时间**（非数据收集日！）。提取/衍生样本**必须从父样本继承复制**（**Assumption 6b**）。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
+| 21 | `BESTDTC` | Start Date/Time of Biospecimen Event | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Vendor | 生物样本事件开始日期时间。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
+| 22 | `BEENDTC` | End Date/Time of Biospecimen Event | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Vendor | 生物样本事件结束日期时间。**Assumption 6a：若结束时间与开始时间相同，留空**。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
+| 23 | `BESTDY` | Study Day of Start of Biospecimen Event | **Num** | — | **Timing** | Perm | Derived | 事件开始相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
+| 24 | `BEENDY` | Study Day of End of Biospecimen Event | **Num** | — | **Timing** | Perm | Derived | 事件结束相对 `DM.RFSTDTC` 的实际整数研究日（无第 0 天）。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
+| 25 | `BEDUR` | Duration of Biospecimen Event | Char | `ISO 8601 duration` | **Timing** | Perm | CRF | 直接收集的持续时间与单位（如 `P1DT2H`）。仅当 CRF 直接收集且非由起止日期派生时使用。 [IG 第 144 页](../../SDTMIG_v3.4.pdf#page=144) |
 
 > **IG 原文表注说明**：
 > - ¹ `*` 表示变量可能受控术语约束；`(CODELIST)` 表示直接绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 与 `ISO 8601 duration` 为 v3.4 细化后的时间格式标签。

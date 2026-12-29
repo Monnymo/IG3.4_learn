@@ -23,6 +23,9 @@ updated: 2026-12-20
 
 # TE 试验元素（Trial Elements）
 
+> 域规范表 [IG 第 403 页](../../SDTMIG_v3.4.pdf#page=403) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TE 是试验设计模型的**“元素字典”**（Element Dictionary）：`TA` 中出现过的所有**唯一元素**在 `TE` 中**各定义一次**，写清代码、名称、开始规则、结束规则及/或计划时长。
 > - 本文档完整收录 **SDTMIG v3.4 Section 7.2.2（PDF 第 402–407 页）** 及 **Appendix E（PDF p.453, 458）** 的全部规范、**7 个标准变量逐字定义**、**15 条 Assumptions**、**3 个官方 Examples**、**7.2.2.1 全部 3 大议题（粒度判断、三概念区分、3 步转换 + `special.xpt` 校验表）**、Spec 要点、P21/cSDRG 话术及自测题。
@@ -78,13 +81,13 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | CDISC Notes 完整细则与中文说明 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全研究唯一标识，与 TA、DM、TS、SE 完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `TE` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 固定填 `"TE"`。 |
-| 3 | `ETCD` | Element Code | Char | `*` | **Topic** | **Req** | Assigned | **限长 8 字符**，无特殊字符限制。编程用短代码，不要求符合变量名规则。⚠️ **`TE`（及 `SE`）中为 `Topic`**，`TA` 中才是 `Record Qualifier`。 |
-| 4 | `ELEMENT` | Description of Element | Char | `*` | Synonym Qualifier | **Req** | Assigned / Protocol | 描述元素目的，与 `TA.ELEMENT` 一致。跨臂复用时名称不得引用臂，跨阶段复用时名称不得引用阶段。 |
-| 5 | `TESTRL` | Rule for Start of Element | Char | — | **Rule** | **Req** | Protocol | `Describes condition for beginning element.` 描述标志进入本元素的可采集事件（用于派生 `SE.SESTDTC`）。v3.4 Role 为 **`Rule`**。 |
-| 6 | `TEENRL` | Rule for End of Element | Char | — | **Rule** | Perm² | Protocol | `Describes condition for ending element. Either TEENRL or TEDUR must be present for each element.` **只写何时应离开，不写下一步去哪**。v3.4 Role 为 **`Rule`**。 |
-| 7 | `TEDUR` | Planned Duration of Element | Char | `ISO 8601 duration` | **Timing** | Perm² | Protocol | `Planned duration of element in ISO 8601 format. Used when the rule for ending the element is applied after a fixed duration.` 如 `P7D`、`P14D`、`P12W`。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | `Unique identifier for a study.` 全研究唯一标识，与 TA、DM、TS、SE 完全一致。 [IG 第 403 页](../../SDTMIG_v3.4.pdf#page=403) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `TE` | Identifier | **Req** | Assigned | `Two-character abbreviation for the domain.` 固定填 `"TE"`。 [IG 第 403 页](../../SDTMIG_v3.4.pdf#page=403) |
+| 3 | `ETCD` | Element Code | Char | `*` | **Topic** | **Req** | Assigned | **限长 8 字符**，无特殊字符限制。编程用短代码，不要求符合变量名规则。⚠️ **`TE`（及 `SE`）中为 `Topic`**，`TA` 中才是 `Record Qualifier`。 [IG 第 403 页](../../SDTMIG_v3.4.pdf#page=403) |
+| 4 | `ELEMENT` | Description of Element | Char | `*` | Synonym Qualifier | **Req** | Assigned / Protocol | 描述元素目的，与 `TA.ELEMENT` 一致。跨臂复用时名称不得引用臂，跨阶段复用时名称不得引用阶段。 [IG 第 403 页](../../SDTMIG_v3.4.pdf#page=403) |
+| 5 | `TESTRL` | Rule for Start of Element | Char | — | **Rule** | **Req** | Protocol | `Describes condition for beginning element.` 描述标志进入本元素的可采集事件（用于派生 `SE.SESTDTC`）。v3.4 Role 为 **`Rule`**。 [IG 第 403 页](../../SDTMIG_v3.4.pdf#page=403) |
+| 6 | `TEENRL` | Rule for End of Element | Char | — | **Rule** | Perm² | Protocol | `Describes condition for ending element. Either TEENRL or TEDUR must be present for each element.` **只写何时应离开，不写下一步去哪**。v3.4 Role 为 **`Rule`**。 [IG 第 403 页](../../SDTMIG_v3.4.pdf#page=403) |
+| 7 | `TEDUR` | Planned Duration of Element | Char | `ISO 8601 duration` | **Timing** | Perm² | Protocol | `Planned duration of element in ISO 8601 format. Used when the rule for ending the element is applied after a fixed duration.` 如 `P7D`、`P14D`、`P12W`。 [IG 第 403 页](../../SDTMIG_v3.4.pdf#page=403) |
 
 > **表注**：
 > - ¹ `*` 表示可能受控术语约束；`ISO 8601 duration` 为 v3.4 细化后的标准格式声明（见 [[06_日期时间与ISO8601]]）。

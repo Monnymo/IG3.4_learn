@@ -71,7 +71,7 @@ C96782,ONCRTSCD,Yes,RS.RSTESTCD,NEWLIND,New Lesion Indicator,新病灶指示题,
 C96782,ONCRTSCD,Yes,RS.RSTESTCD,BESTRESP,Best Overall Response,最佳总体疗效,C94536；仅在研究者/BICR 直接给出时入 RS；申办方派生入 ADRS。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C96782,ONCRTSCD,Yes,RS.RSTESTCD,SYMPTDTR,Symptomatic Deterioration,症状性恶化,特例：RSORRES 存症状原文，RSSTRESC 存 PD。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C96782,ONCRTSCD,Yes,RS.RSTESTCD,DRCRIND,Disease Recurrence Indicator,疾病复发指示题,IG RS Assumption 9：判断是否存在疾病复发。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
-C96782,ONCRTSCD,Yes,RS.RSTESTCD,PDIND,Progressive Disease Indicator,疾病进展指示题,C225736；2026-09-25 参考 CT 配对为 Progressive Disease Indicator（2024-09-27 版未命中）；替代非官方旧词 PROGRES。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,预置,版本差异待核
+C96782,ONCRTSCD,Yes,RS.RSTESTCD,PDIND,Progressive Disease Indicator,疾病进展指示题,C225736。RSTEST 配对 Progressive Disease Indicator，2024-09-27 未命中，2026-03-27 预置。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,预置,版本差异待核
 C96781,ONCRTS,Yes,RS.RSTEST,Overall Response,Overall Response,总体疗效评估,配对 RSTESTCD=OVRLRESP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C96781,ONCRTS,Yes,RS.RSTEST,Target Response,Target Response,靶病灶疗效评估,配对 RSTESTCD=TRGRESP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C96781,ONCRTS,Yes,RS.RSTEST,Non-target Response,Non-target Response,非靶病灶疗效评估,配对 RSTESTCD=NTRGRESP。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
@@ -80,6 +80,7 @@ C96781,ONCRTS,Yes,RS.RSTEST,New Lesion Indicator,New Lesion Indicator,新病灶�
 C96781,ONCRTS,Yes,RS.RSTEST,Best Overall Response,Best Overall Response,最佳总体疗效,配对 RSTESTCD=BESTRESP（C94536）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C96781,ONCRTS,Yes,RS.RSTEST,Symptomatic Deterioration,Symptomatic Deterioration,症状性恶化,配对 RSTESTCD=SYMPTDTR。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C96781,ONCRTS,Yes,RS.RSTEST,Disease Recurrence Indicator,Disease Recurrence Indicator,疾病复发指示题,配对 RSTESTCD=DRCRIND。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
+C96781,ONCRTS,Yes,RS.RSTEST,Progressive Disease Indicator,Progressive Disease Indicator,疾病进展指示题,C225736。配对 RSTESTCD=PDIND。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,未命中,预置,版本差异待核
 C96785,ONCRSR,Yes,RS.RSSTRESC,CR,Complete Response,完全缓解,实/非实体瘤统一使用 Response（Remission 为同义词）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C96785,ONCRSR,Yes,RS.RSSTRESC,PR,Partial Response,部分缓解,SLD 较基线缩小 ≥30%（RECIST 1.1）。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量
 C96785,ONCRSR,Yes,RS.RSSTRESC,SD,Stable Disease,疾病稳定,既未达 PR 也未达 PD。,未锁定统一 CT 版本，正式提交须按项目锁定 NCI EVS CT 核对,预置,预置,预置词待核变量

@@ -26,6 +26,9 @@ updated: 2026-12-20
 
 # SM 受试者疾病里程碑（Subject Disease Milestones）
 
+> 域规范表 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 SM Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SM 是**受试者级“疾病大事记时间线”**（Special Purpose）：仅记录在 [[TM_试验疾病里程碑]] 中预先定义过的**疾病里程碑实例及其起止时间**，不重复存储病史/事件的全部详情。
 > - 本文档完整收录 **SDTMIG v3.4 Section 5.4（PDF 第 84–86 页）** 及联动章节（3.2.1 / 4.4 p.49–50 / 7.3.3 `TM` p.415 / Appendix E p.455）的全部元数据、**10 个标准变量逐字规范**、**受控与命名规则**、**3 条官方 Assumptions（含 2a/2b、3a–3d）**、**官方 Example 1（`SM + TM + MH + CE` 四表联动 + 原文排版勘误）**、**Spec 要点与 P21 核查对照**。
@@ -91,16 +94,16 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 官方 CDISC Notes 原文要点与中文细则 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | Unique identifier for a study. 研究唯一编号，全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `SM` | Identifier | **Req** | Assigned | Two-character abbreviation for the domain. 本域两字符缩写，固定填 `"SM"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 `DM.USUBJID`。 |
-| 4 | `SMSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | Sequence number to ensure uniqueness of subject records. Should be assigned to be consistent chronological order. 同一受试者内唯一正整数序号，建议按时间先后从 1 递增。 |
-| 5 | `MIDS` | Disease Milestone Instance Name | Char | `*` | **Topic** | **Req** | Derived / Assigned | Name of the specific disease milestone. For types of disease milestones that can occur multiple times, the name will end with a sequence number. Example: `"HYPO1"`. 受试者内唯一，与父域 `MIDS` 精确一致。 |
-| 6 | `MIDSTYPE` | Disease Milestone Type | Char | `*` | Record Qualifier | **Req** | Assigned / Derived | The type of disease milestone. Example: `"HYPOGLYCEMIC EVENT"`. 必须精确等于 `TM.MIDSTYPE`。 |
-| 7 | `SMSTDTC` | Start Date/Time of Milestone | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | Derived | Start date/time of milestone instance (if milestone is an intervention or event) or date of milestone (if Milestone is a finding). *注：Assumption 3a 明确要求为关键时间、必须填写。* |
-| 8 | `SMENDTC` | End Date/Time of Milestone | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | Derived | End date/time of disease milestone instance. Finding 无结束时间或事件尚未结束/未收集时留空。 |
-| 9 | `SMSTDY` | Study Day of Start of Milestone | **Num** | — | **Timing** | Exp | Derived | Study day of start of disease milestone instance, relative to the sponsor-defined `RFSTDTC`. 无第 0 天；部分日期不计算。 |
-| 10 | `SMENDY` | Study Day of End of Milestone | **Num** | — | **Timing** | Exp | Derived | Study day of end of disease milestone instance, relative to the sponsor-defined `RFSTDTC`. 无第 0 天；为空或部分日期不计算。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | Unique identifier for a study. 研究唯一编号，全库一致。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SM` | Identifier | **Req** | Assigned | Two-character abbreviation for the domain. 本域两字符缩写，固定填 `"SM"`。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | Identifier used to uniquely identify a subject across all studies for all applications or submissions involving the product. 必须存在于 `DM.USUBJID`。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 4 | `SMSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | Sequence number to ensure uniqueness of subject records. Should be assigned to be consistent chronological order. 同一受试者内唯一正整数序号，建议按时间先后从 1 递增。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 5 | `MIDS` | Disease Milestone Instance Name | Char | `*` | **Topic** | **Req** | Derived / Assigned | Name of the specific disease milestone. For types of disease milestones that can occur multiple times, the name will end with a sequence number. Example: `"HYPO1"`. 受试者内唯一，与父域 `MIDS` 精确一致。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 6 | `MIDSTYPE` | Disease Milestone Type | Char | `*` | Record Qualifier | **Req** | Assigned / Derived | The type of disease milestone. Example: `"HYPOGLYCEMIC EVENT"`. 必须精确等于 `TM.MIDSTYPE`。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 7 | `SMSTDTC` | Start Date/Time of Milestone | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | Derived | Start date/time of milestone instance (if milestone is an intervention or event) or date of milestone (if Milestone is a finding). *注：Assumption 3a 明确要求为关键时间、必须填写。* [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 8 | `SMENDTC` | End Date/Time of Milestone | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | Derived | End date/time of disease milestone instance. Finding 无结束时间或事件尚未结束/未收集时留空。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 9 | `SMSTDY` | Study Day of Start of Milestone | **Num** | — | **Timing** | Exp | Derived | Study day of start of disease milestone instance, relative to the sponsor-defined `RFSTDTC`. 无第 0 天；部分日期不计算。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
+| 10 | `SMENDY` | Study Day of End of Milestone | **Num** | — | **Timing** | Exp | Derived | Study day of end of disease milestone instance, relative to the sponsor-defined `RFSTDTC`. 无第 0 天；为空或部分日期不计算。 [IG 第 84 页](../../SDTMIG_v3.4.pdf#page=84) |
 
 > ¹ **`*` 号**表示取值受申办方/研究级定义约束（`MIDSTYPE` 绑定 `TM.MIDSTYPE`；`MIDS` 遵循 `TM.TMRPT` 命名规范）。
 

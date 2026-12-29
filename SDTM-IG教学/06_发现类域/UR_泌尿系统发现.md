@@ -37,6 +37,9 @@ related:
 
 # UR 泌尿系统发现（Urinary System Findings）
 
+> 域规范表 [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) 至 [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) · [勘误阅读版第 1 页](../../SDTMIG_v3.4_官方勘误.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 UR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `UR` 是 **SDTMIG v3.4 Section 6.3.7.8（PDF p.312–315）** 定义的身体系统发现域，承载**泌尿道（肾、输尿管、膀胱、尿道）**相关的**生理学与形态学发现**（如肾脏尺寸/体积、肾动脉/肾静脉数量、肾皮质血肿/手术损伤指示、PAH 清除率测肾血流、膀胱镜观察、尿流率/残余尿量等）。
 > - **v3.4 三大核对要点**：① `MO` 域正式退役（p.285），**泌尿系统非肿瘤形态学测量全部统一归入 `UR`**；② **标准 43 变量表中不含 `URSPEC`、`URSPCUFL`**（尿液标本常规检测应进 [[LB_实验室检查]]，追加变量见假设 1）；③ **官方 Keys 包含 `URLOC`、`URLAT`、`URDIR`**（不含时间点变量！），而 **`URDY` 在专表中为 `Perm`**（Generic 表为 `Exp`）。
@@ -116,69 +119,69 @@ related:
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `UR` | Identifier | **Req** | 固定填 `UR`（严禁填 `UI`） |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
-| 4 | `URSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；可为小数，不必从 1 开始 |
-| 5 | `URGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如把同一次肾脏 CT 的多项测量归组） |
-| 6 | `URREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部标识（如标本 ID、医学影像 UUID）；**非文件路径** |
-| 7 | `URSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如预印 CRF 行号） |
-| 8 | `URLNKID` | Link ID | Char | | Identifier | Perm | 跨域链接键（一对一或一对多，如关联 `PR.PRLNKID`） |
-| 9 | `URLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域多对一链接组（注意 Label 含 `ID`） |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `UR` | Identifier | **Req** | 固定填 `UR`（严禁填 `UI`） [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 4 | `URSEQ` | Sequence Number | Num | | Identifier | **Req** | 受试者内唯一；可为小数，不必从 1 开始 [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 5 | `URGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如把同一次肾脏 CT 的多项测量归组） [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 6 | `URREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部标识（如标本 ID、医学影像 UUID）；**非文件路径** [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 7 | `URSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如预印 CRF 行号） [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 8 | `URLNKID` | Link ID | Char | | Identifier | Perm | 跨域链接键（一对一或一对多，如关联 `PR.PRLNKID`） [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 9 | `URLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域多对一链接组（注意 Label 含 `ID`） [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
 
 ### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，5 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 10 | `URTESTCD` | Short Name of Urinary Test | Char | `(URNSTSCD)` | Topic | **Req** | ≤8 字符，字母/数字/下划线，不以数字开头。CDISC Notes 例：`COUNT`、`LENGTH`、`RBLDFLW`；Ex1/Ex2 实际用 `LENGTH`、`RNLANUM`、`RNLVNUM`、`HEMAIND`、`SGDMGIND`、`BLDFLRT` |
-| 11 | `URTEST` | Name of Urinary Test | Char | `(URNSTS)` | Synonym Qualifier | **Req** | ≤40 字符，与 `URTESTCD` 一一对应。如 `Length`、`Number of Renal Arteries`、`Blood Flow Rate` |
-| 12 | `URTSTDTL` | Urinary Test Detail | Char | `*` | Variable Qualifier | Perm | 对 `URTESTCD`/`URTEST` 的进一步细化说明 |
-| 13 | `URCAT` | Category for Urinary Test | Char | `*` | Grouping Qualifier | Perm | 大类分组（如 `IMAGING`、`URODYNAMICS`） |
-| 14 | `URSCAT` | Subcategory for Urinary Test | Char | `*` | Grouping Qualifier | Perm | `URCAT` 下的细分 |
+| 10 | `URTESTCD` | Short Name of Urinary Test | Char | `(URNSTSCD)` | Topic | **Req** | ≤8 字符，字母/数字/下划线，不以数字开头。CDISC Notes 例：`COUNT`、`LENGTH`、`RBLDFLW`；Ex1/Ex2 实际用 `LENGTH`、`RNLANUM`、`RNLVNUM`、`HEMAIND`、`SGDMGIND`、`BLDFLRT` [IG 第 312 页](../../SDTMIG_v3.4.pdf#page=312) |
+| 11 | `URTEST` | Name of Urinary Test | Char | `(URNSTS)` | Synonym Qualifier | **Req** | ≤40 字符，与 `URTESTCD` 一一对应。如 `Length`、`Number of Renal Arteries`、`Blood Flow Rate` [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 12 | `URTSTDTL` | Urinary Test Detail | Char | `*` | Variable Qualifier | Perm | 对 `URTESTCD`/`URTEST` 的进一步细化说明 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 13 | `URCAT` | Category for Urinary Test | Char | `*` | Grouping Qualifier | Perm | 大类分组（如 `IMAGING`、`URODYNAMICS`） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 14 | `URSCAT` | Subcategory for Urinary Test | Char | `*` | Grouping Qualifier | Perm | `URCAT` 下的细分 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
 
 ### 3.3 结果类（Result / Variable Qualifier，6 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 15 | `URORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（如 `12.6`、`2`、`Y`、`N`、`20`） |
-| 16 | `URORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `URORRES` 对应原始单位（如 `cm`、`mL/min`） |
-| 17 | `URSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；所有发现均应填入。注意 CT 列为空 |
-| 18 | `URSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 标准化数值结果（由 `URSTRESC` 复制）；定性结果留空 |
-| 19 | `URSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | `URSTRESC`/`URSTRESN` 对应标准单位（如 `mm`、`mL/min`） |
-| 20 | `URRESCAT` | Result Category | Char | | Variable Qualifier | Perm | 结果分类（`UR` 无 `URNRIND` 列，如需标记正常/异常分类可用此列） |
+| 15 | `URORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始采集结果（如 `12.6`、`2`、`Y`、`N`、`20`） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 16 | `URORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `URORRES` 对应原始单位（如 `cm`、`mL/min`） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 17 | `URSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；所有发现均应填入。注意 CT 列为空 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 18 | `URSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 标准化数值结果（由 `URSTRESC` 复制）；定性结果留空 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 19 | `URSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | `URSTRESC`/`URSTRESN` 对应标准单位（如 `mm`、`mL/min`） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 20 | `URRESCAT` | Result Category | Char | | Variable Qualifier | Perm | 结果分类（`UR` 无 `URNRIND` 列，如需标记正常/异常分类可用此列） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
 
 ### 3.4 状态、部位、方法、标志与评估者类（Record / Variable Qualifier，11 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 21 | `URSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未执行/未生成结果填 `NOT DONE`；有结果时必须为空 |
-| 22 | `URREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 与 `URSTAT="NOT DONE"` 配套的未做原因 |
-| 23 | `URLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖部位（如 `KIDNEY`、`KIDNEY, CORTEX`、`BLADDER`）。★ 纳入官方 Keys |
-| 24 | `URLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别（`RIGHT`、`LEFT`、`BILATERAL`）。★ 纳入官方 Keys |
-| 25 | `URDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方位（`ANTERIOR`、`LOWER`、`PROXIMAL`、`SUPERIOR`）。★ 纳入官方 Keys |
-| 26 | `URMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（如 `CT SCAN`、`ULTRASOUND`、`PARA-AMINO HIPPURIC ACID CLEARANCE`） |
-| 27 | `URLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | 暴露前（`< DM.RFXSTDTC`）最后一次非缺失观测；填 `Y` 或空 |
-| 28 | `URBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容保留；统计权威基线以 ADaM 为准 |
-| 29 | `URDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志（如多次测量平均值）；填 `Y` 或空 |
-| 30 | `UREVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评估者角色（如 `ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） |
-| 31 | `UREVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同一角色下不同评估者（如 `RADIOLOGIST1`、`RADIOLOGIST2`） |
+| 21 | `URSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未执行/未生成结果填 `NOT DONE`；有结果时必须为空 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 22 | `URREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 与 `URSTAT="NOT DONE"` 配套的未做原因 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 23 | `URLOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖部位（如 `KIDNEY`、`KIDNEY, CORTEX`、`BLADDER`）。★ 纳入官方 Keys [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 24 | `URLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别（`RIGHT`、`LEFT`、`BILATERAL`）。★ 纳入官方 Keys [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 25 | `URDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方位（`ANTERIOR`、`LOWER`、`PROXIMAL`、`SUPERIOR`）。★ 纳入官方 Keys [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 26 | `URMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（如 `CT SCAN`、`ULTRASOUND`、`PARA-AMINO HIPPURIC ACID CLEARANCE`） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 27 | `URLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | 暴露前（`< DM.RFXSTDTC`）最后一次非缺失观测；填 `Y` 或空 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 28 | `URBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容保留；统计权威基线以 ADaM 为准 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 29 | `URDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志（如多次测量平均值）；填 `Y` 或空 [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 30 | `UREVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评估者角色（如 `ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 31 | `UREVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同一角色下不同评估者（如 `RADIOLOGIST1`、`RADIOLOGIST2`） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
 
 ### 3.5 时间类（Timing，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---|---|---|---|---|---|---|---|
-| 32 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视数字编号，用于排序。★ 纳入官方 Keys |
-| 33 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义的访视名称（如 `VISIT 1`） |
-| 34 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划研究日（整数） |
-| 35 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 所属元素在 Arm 内的计划顺序 |
-| 36 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 试验阶段 |
-| 37 | `URDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/采集日期时间（ISO 8601） |
-| 38 | `URDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的实际研究日（无第 0 天）。★ 专表为 `Perm` |
-| 39 | `URTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点文本描述 |
-| 40 | `URTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值排序键 |
-| 41 | `URELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时间（ISO duration，如 `PT30M`） |
-| 42 | `URTPTREF` | Time Point Reference | Char | | Timing | Perm | 参考时间点名称（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`） |
-| 43 | `URRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | `URTPTREF` 对应的实际日期时间 |
+| 32 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视数字编号，用于排序。★ 纳入官方 Keys [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 33 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义的访视名称（如 `VISIT 1`） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 34 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划研究日（整数） [IG 第 313 页](../../SDTMIG_v3.4.pdf#page=313) |
+| 35 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 所属元素在 Arm 内的计划顺序 [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
+| 36 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 试验阶段 [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
+| 37 | `URDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/采集日期时间（ISO 8601） [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
+| 38 | `URDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的实际研究日（无第 0 天）。★ 专表为 `Perm` [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
+| 39 | `URTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点文本描述 [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
+| 40 | `URTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值排序键 [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
+| 41 | `URELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时间（ISO duration，如 `PT30M`） [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
+| 42 | `URTPTREF` | Time Point Reference | Char | | Timing | Perm | 参考时间点名称（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`） [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
+| 43 | `URRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | `URTPTREF` 对应的实际日期时间 [IG 第 314 页](../../SDTMIG_v3.4.pdf#page=314) |
 
 ### 3.6 易混变量速记对照
 

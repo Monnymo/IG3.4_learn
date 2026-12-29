@@ -24,6 +24,9 @@ updated: 2026-12-20
 
 # TU 肿瘤识别（Tumor/Lesion Identification）
 
+> 域规范表 [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) 至 [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 TU Spec 的单点参考手册（无需再翻 IG 3.4）
 > - TU 是肿瘤与病灶研究的“**病灶花名册 / 户口本**”：只回答“**这个受试者身上有哪些病灶或感兴趣部位、每个长在哪、用什么方法看到的、谁认定的、什么时候识别的**”。量出来多大在 [[TR_肿瘤结果]]，综合判成 CR/PR/SD/PD 在 [[RS_疾病反应与临床分类]]。
 > - 本文档完整覆盖 **SDTMIG v3.4 Section 6.3.12.1 & 6.3.12.3（PDF 第 344–349、353–358 页）** 的全部元数据、**31 个标准变量逐字规范**（外加 Assumption 9 示例出现的 `TUSTAT`）、**13 条 Assumptions**（含**指示题 `TIND`/`NTIND`/`METIND`、疾病复发相对位置 `DRCRLTLC`、感兴趣部位 `LOCATION OF INTEREST`**）、**3 个官方案例**、**Spec 要点与 P21/cSDRG 指南**。
@@ -70,7 +73,7 @@ TU 属于 **Findings（发现类）** 域，IG v3.4 Section 6.3.12.1 定义为�
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | 同一受试者可有多条病灶记录 |
 | IsReferenceData | `No` | 受试者级数据 |
-| Primary Keys | `STUDYID, USUBJID, TUEVALID, TULNKID` | IG §3.2.1（p.19）官方 Keys；项目实务 Natural Key 通常补充 `TUTESTCD`、`TUEVAL`、`VISITNUM` |
+| Primary Keys | `STUDYID, USUBJID, TUEVALID, TULNKID` | IG §3.2.1（p.19）官方 Keys；项目实务 Natural Key 通常补充 `TUTESTCD`、`TUEVAL`、`VISITNUM` 按实际评估者、记录粒度及唯一性确定 KeySequence，勿机械照抄概览键。见 [IG 第 21 页](../../SDTMIG_v3.4.pdf#page=21)。 |
 | 配套数据集 | `SUPPTU`（`supptu.xpt`）、`RELREC`（`relrec.xpt`） | `SUPPTU` 存放 `TUPREVIR`/`TUPREISP` 等 |
 | 标准变量总数 | **31 个**（另示例使用 `TUSTAT`） | **Req 6 / Exp 9 / Perm 16**；**Char 26 / Num 5**（`TUSEQ`, `VISITNUM`, `VISITDY`, `TAETORD`, `TUDY` 为 Num） |
 | 版本声明 | `SDTIGVER = 3.4`、`SDTMVER = 2.0` | Define-XML 头声明（v3.4 已取消域级版本号） |
@@ -85,25 +88,25 @@ TU 属于 **Findings（发现类）** 域，IG v3.4 Section 6.3.12.1 定义为�
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识符，全库一致 |
-| `DOMAIN` | Domain Abbreviation | Char | `TU` | Identifier | Req | 固定填 `TU` |
-| `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者编号，须在 [[DM_人口学]] 存在 |
-| `TUSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号，可为任意有效数字 |
-| `TUGRPID` | Group ID | Char | | Identifier | Perm | 组标识；常用于把分裂或合并病灶关联到父编号（如 `T04`） |
-| `TUREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部引用号（如医学影像 ID）；复发示例可对应 `PR.PRREFID` |
-| `TUSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号） |
-| `TULNKID` | Link ID | Char | | Identifier | Exp | **核心主键**：链接到 `TR.TRLNKID` 的唯一病灶编码；全程保持不变 |
-| `TULNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域组级链接标识（通常为多对一） |
+| `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识符，全库一致 [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `DOMAIN` | Domain Abbreviation | Char | `TU` | Identifier | Req | 固定填 `TU` [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者编号，须在 [[DM_人口学]] 存在 [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号，可为任意有效数字 [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUGRPID` | Group ID | Char | | Identifier | Perm | 组标识；常用于把分裂或合并病灶关联到父编号（如 `T04`） [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部引用号（如医学影像 ID）；复发示例可对应 `PR.PRREFID` [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号（如 CRF 行号） [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TULNKID` | Link ID | Char | | Identifier | Exp | **核心主键**：链接到 `TR.TRLNKID` 的唯一病灶编码；全程保持不变 [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TULNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨域组级链接标识（通常为多对一） [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
 
 ### 3.2 主题与结果类（Topic / Result Qualifier，5 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `TUTESTCD` | Tumor/Lesion ID Short Name | Char | `(TUTESTCD)` | Topic | Req | ≤8 字符（字母/数字/下划线，不以数字开头）；如 `TUMIDENT`、`TUSPLIT`、`TIND`、`NTIND`、`METIND`、`DRCRLTLC` |
-| `TUTEST` | Tumor/Lesion ID Test Name | Char | `(TUTEST)` | Synonym Qualifier | Req | ≤40 字符；如 `Tumor Identification`、`Tumor Split`、`Disease Recurrence Relative Location` |
-| `TUORRES` | Tumor/Lesion ID Result | Char | | Result Qualifier | Exp | 分类结果原文（非尺寸），如 `TARGET`、`NON-TARGET`、`NEW`、`BENIGN ABNORMALITY`、`LOCATION OF INTEREST` |
-| `TUSTRESC` | Tumor/Lesion ID Result Std. Format | Char | `(TUIDRS)` | Result Qualifier | Exp | 标准化分类结果，映射至 `(TUIDRS)`（`C123650`）；关联见 Oncology Codetable |
-| `TUNAM` | Laboratory/Vendor Name | Char | | Record Qualifier | Perm | 执行识别的影像供应商/中心名称；仅研究者数据时可空 |
+| `TUTESTCD` | Tumor/Lesion ID Short Name | Char | `(TUTESTCD)` | Topic | Req | ≤8 字符（字母/数字/下划线，不以数字开头）；如 `TUMIDENT`、`TUSPLIT`、`TIND`、`NTIND`、`METIND`、`DRCRLTLC` [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUTEST` | Tumor/Lesion ID Test Name | Char | `(TUTEST)` | Synonym Qualifier | Req | ≤40 字符；如 `Tumor Identification`、`Tumor Split`、`Disease Recurrence Relative Location` [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUORRES` | Tumor/Lesion ID Result | Char | | Result Qualifier | Exp | 分类结果原文（非尺寸），如 `TARGET`、`NON-TARGET`、`NEW`、`BENIGN ABNORMALITY`、`LOCATION OF INTEREST` [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUSTRESC` | Tumor/Lesion ID Result Std. Format | Char | `(TUIDRS)` | Result Qualifier | Exp | 标准化分类结果，映射至 `(TUIDRS)`（`C123650`）；关联见 Oncology Codetable [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUNAM` | Laboratory/Vendor Name | Char | | Record Qualifier | Perm | 执行识别的影像供应商/中心名称；仅研究者数据时可空 [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
 
 > [!note] 为什么 TU 没有 `TUSTRESN` / `TUSTRESU`？
 > 因为 TU 存储的是**分类结果**（靶/非靶/新病灶/感兴趣部位/复发相对位置）或指示题（`Y`/`N`），没有连续数值测量；尺寸和单位一律在 [[TR_肿瘤结果]] 的 `TRSTRESN` / `TRSTRESU`。
@@ -112,28 +115,28 @@ TU 属于 **Findings（发现类）** 域，IG v3.4 Section 6.3.12.1 定义为�
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `TULOC` | Location of the Tumor/Lesion | Char | `(LOC)` | Record Qualifier | Exp | 解剖部位（如 `LIVER`、`LUNG`、`LYMPH NODE`）；勿拼接左右上下 |
-| `TULAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 偏侧性（`LEFT`、`RIGHT`、`BILATERAL`） |
-| `TUDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向性（如 `UPPER`、`INTERIOR`） |
-| `TUPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | 分布/部分或整体（`ENTIRE`、`SINGLE`、`SEGMENT`、`MULTIPLE`） |
-| `TUMETHOD` | Method of Identification | Char | `(METHOD)` | Record Qualifier | Exp | 识别方法（`CT SCAN`、`MRI`、`PET SCAN`、`PHOTOGRAPHY`、`ANGIOGRAPHY`） |
-| `TULOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | `RFXSTDTC` 前最后一条非缺失记录填 `Y`，否则为空 |
-| `TUBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅为向后兼容保留；权威基线在 ADaM |
-| `TUEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Exp | 评估者角色。仅研究者数据时可空；**一旦纳入独立评审，整列不得有空值** |
-| `TUEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同角色多个阅片人（如 `RADIOLOGIST 1`、`RADIOLOGIST 2`）；填此列时 `TUEVAL` 必非空 |
-| `TUACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 多独立评审中标出被采纳记录；**必须由独立评审提供，严禁申办方派生** |
+| `TULOC` | Location of the Tumor/Lesion | Char | `(LOC)` | Record Qualifier | Exp | 解剖部位（如 `LIVER`、`LUNG`、`LYMPH NODE`）；勿拼接左右上下 [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TULAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 偏侧性（`LEFT`、`RIGHT`、`BILATERAL`） [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方向性（如 `UPPER`、`INTERIOR`） [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | 分布/部分或整体（`ENTIRE`、`SINGLE`、`SEGMENT`、`MULTIPLE`） [IG 第 345 页](../../SDTMIG_v3.4.pdf#page=345) |
+| `TUMETHOD` | Method of Identification | Char | `(METHOD)` | Record Qualifier | Exp | 识别方法（`CT SCAN`、`MRI`、`PET SCAN`、`PHOTOGRAPHY`、`ANGIOGRAPHY`） [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `TULOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Exp | `RFXSTDTC` 前最后一条非缺失记录填 `Y`，否则为空 [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `TUBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅为向后兼容保留；权威基线在 ADaM [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `TUEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Exp | 评估者角色。仅研究者数据时可空；**一旦纳入独立评审，整列不得有空值** [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `TUEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 区分同角色多个阅片人（如 `RADIOLOGIST 1`、`RADIOLOGIST 2`）；填此列时 `TUEVAL` 必非空 [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `TUACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 多独立评审中标出被采纳记录；**必须由独立评审提供，严禁申办方派生** [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
 
 ### 3.4 时间类（Timing，7 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号，与 [[SV_受试者访视]] 对齐 |
-| `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称（如 `SCREEN`、`WEEK 6`） |
-| `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（相对 `DM.RFSTDTC`） |
-| `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属 Element 在 Arm 内的计划顺序 |
-| `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估时点所属试验阶段 |
-| `TUDTC` | Date/Time of Tumor/Lesion Identification | Char | ISO 8601 datetime or interval | Timing | Exp | **扫描/影像/体检实际执行日期时间**（不是读片日，也不是访视日） |
-| `TUDY` | Study Day of Tumor/Lesion Identification | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的整数研究日，**无第 0 天** |
+| `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号，与 [[SV_受试者访视]] 对齐 [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称（如 `SCREEN`、`WEEK 6`） [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视日（相对 `DM.RFSTDTC`） [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属 Element 在 Arm 内的计划顺序 [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估时点所属试验阶段 [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `TUDTC` | Date/Time of Tumor/Lesion Identification | Char | ISO 8601 datetime or interval | Timing | Exp | **扫描/影像/体检实际执行日期时间**（不是读片日，也不是访视日） [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
+| `TUDY` | Study Day of Tumor/Lesion Identification | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的整数研究日，**无第 0 天** [IG 第 346 页](../../SDTMIG_v3.4.pdf#page=346) |
 
 > [!note] 允许按 Findings 通用规则追加的变量（如 `TUSTAT`）
 > IG v3.4 标准表虽未列出 `TUSTAT`，但 **Assumption 9 的转移瘤指示题示例（PDF p.349）** 直接使用了 `TUSTAT = NOT DONE`。若 CRF 收集了某部位未评估的指示题，可追加 `TUSTAT`（Perm，`(ND)`）并写入 Define-XML。

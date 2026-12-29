@@ -23,6 +23,9 @@ updated: 2026-12-20
 
 # DD 死亡详情（Death Details）
 
+> 域规范表 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 DD Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DD 是**死亡原因与相关评估细节**的统一存放域（主要死因、次要死因、死亡地点、是否目击等）；它**不替代** `DM` 的死亡日期/标志、`DS` 的死亡处置，也**不汇总** `AE` 的致死事件。
 > - **v3.4 重点变化**：**新增 Assumption 4**，正式引用 CDISC 官方 **`DD codetable`** 来约束 `DDTESTCD`/`DDTEST` 与对应响应代码表的映射关系；并同步细化 `DDDTC` 的 ISO 8601 格式标注。
@@ -83,18 +86,18 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `DD` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"DD"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨研究/申报唯一受试者编号；须存在于 `DM` 且对应 `DM.DTHFL="Y"`。 |
-| 4 | `DDSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
-| 5 | `DDTESTCD` | Death Detail Assessment Short Name | Char | `(DTHDXCD)` | **Topic** | **Req** | Assigned / CRF | 死亡详情评估短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"PRCDTH"`、`"SECDTH"`。 |
-| 6 | `DDTEST` | Death Detail Assessment Name | Char | `(DTHDX)` | **Synonym Qualifier** | **Req** | Assigned / CRF | `DDTESTCD` 对应的长名称，≤40 字符。例：`"Primary Cause of Death"`、`"Secondary Cause of Death"`。 |
-| 7 | `DDORRES` | Result or Finding as Collected | Char | — | Result Qualifier | Exp | CRF | 原始收集的评估结果（注意 Label 为 `as Collected`）。响应值 codelist 关联见 `DD codetable`。 |
-| 8 | `DDSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / CRF | 从 `DDORRES` 复制或标准化后的字符结果。例：`CHF` → `CONGESTIVE HEART FAILURE`。 |
-| 9 | `DDRESCAT` | Result Category | Char | `*` | **Variable Qualifier** | Perm | CRF / Assigned | 结果分类。例：`"TREATMENT RELATED"`、`"NONTREATMENT RELATED"`、`"UNDETERMINED"`、`"ACCIDENTAL"`。 |
-| 10 | `DDEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | 提供评估的人员/委员会角色（如 `"INVESTIGATOR"`、`"ADJUDICATION COMMITTEE"`）。 |
-| 11 | `DDDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF | 死亡诊断或死亡详情评估数据的**收集日期时间**（ISO 8601）。**不一定是死亡日期！** |
-| 12 | `DDDY` | Study Day of Collection | **Num** | — | **Timing** | Perm | Derived | 基于 `DDDTC` 与 `DM.RFSTDTC` 计算的收集研究日（整数，无第 0 天）。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域一致。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `DD` | Identifier | **Req** | Assigned | 两字符域缩写，固定填 `"DD"`。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨研究/申报唯一受试者编号；须存在于 `DM` 且对应 `DM.DTHFL="Y"`。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 4 | `DDSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 5 | `DDTESTCD` | Death Detail Assessment Short Name | Char | `(DTHDXCD)` | **Topic** | **Req** | Assigned / CRF | 死亡详情评估短名，≤8 字符、不能以数字开头、仅含字母/数字/下划线。例：`"PRCDTH"`、`"SECDTH"`。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 6 | `DDTEST` | Death Detail Assessment Name | Char | `(DTHDX)` | **Synonym Qualifier** | **Req** | Assigned / CRF | `DDTESTCD` 对应的长名称，≤40 字符。例：`"Primary Cause of Death"`、`"Secondary Cause of Death"`。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 7 | `DDORRES` | Result or Finding as Collected | Char | — | Result Qualifier | Exp | CRF | 原始收集的评估结果（注意 Label 为 `as Collected`）。响应值 codelist 关联见 `DD codetable`。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 8 | `DDSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | Derived / CRF | 从 `DDORRES` 复制或标准化后的字符结果。例：`CHF` → `CONGESTIVE HEART FAILURE`。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 9 | `DDRESCAT` | Result Category | Char | `*` | **Variable Qualifier** | Perm | CRF / Assigned | 结果分类。例：`"TREATMENT RELATED"`、`"NONTREATMENT RELATED"`、`"UNDETERMINED"`、`"ACCIDENTAL"`。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 10 | `DDEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF / Assigned | 提供评估的人员/委员会角色（如 `"INVESTIGATOR"`、`"ADJUDICATION COMMITTEE"`）。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 11 | `DDDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF | 死亡诊断或死亡详情评估数据的**收集日期时间**（ISO 8601）。**不一定是死亡日期！** [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
+| 12 | `DDDY` | Study Day of Collection | **Num** | — | **Timing** | Perm | Derived | 基于 `DDDTC` 与 `DM.RFSTDTC` 计算的收集研究日（整数，无第 0 天）。 [IG 第 183 页](../../SDTMIG_v3.4.pdf#page=183) |
 
 > **IG 原文表注说明**：¹ `*` 表示可能受控术语约束；`(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；`ISO 8601 datetime or interval` 为 v3.4 细化标注。
 

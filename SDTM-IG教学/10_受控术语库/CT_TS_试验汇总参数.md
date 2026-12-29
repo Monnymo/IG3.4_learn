@@ -25,6 +25,9 @@ updated: 2026-12-20
 
 # CT_TS 试验汇总参数受控术语库
 
+> 取值原则 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [SDTM CT 2026-03-27 第 1 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 未单列版本的补充查表链接以 2026-03-27 为参照。项目示例、译名与换算须按实际来源核对。
+
 > [!summary] 使用说明
 > - 本文档是 [[TS_试验汇总]] 的配套受控术语与监管提交参考库。因 **SDTMIG v3.4 已正式移除旧版 `Appendix C1: Trial Summary Codes`**，所有 `TSPARMCD` / `TSPARM` 及其值域关联均已迁移至外部 **CDISC Controlled Terminology (NCI EVS)** 与 **CDISC TS Codetable**。
 > - **适用范围**：
@@ -32,7 +35,7 @@ updated: 2026-12-20
 >   2. **FDA / 临床提交高频核心 `TSPARMCD` / `TSPARM` 清单**（46 个核心参数 + 常见 `TSVAL` / `TSVALCD` / `TSVCDREF` / 必填性提示 / FDA 检查点）。
 >   3. **ISO 21090 `NullFlavor Enumeration`**（`TSVALNF` 完整 15 项层级表与常见 C-Code 误区辟谣）。
 > - **Excel 可直接导入的模板**：[TS_CodeLists_IG34.csv](../11_Spec模板库/TS_CodeLists_IG34.csv)（UTF-8 with BOM）。
-> - **权威版本提醒**：具体申报项目**必须**以项目锁定的 **CDISC CT 发布版本**（NCI EVS: `https://www.cancer.gov/research/resources/terminology/cdisc`）以及目标监管机构最新 **Technical Conformance Guide (TCG)** 与 **FDA Data Standards Catalog** 为准。
+> - **权威版本提醒**：具体申报项目**必须**以项目锁定的 **CDISC CT 发布版本**（NCI EVS: `https://www.cdisc.org/standards/terminology/controlled-terminology`）以及目标监管机构最新 **Technical Conformance Guide (TCG)** 与 **FDA Data Standards Catalog** 为准。
 
 返回：[[TS_试验汇总]] ｜ 总索引：[[00_SDTM教程总索引]] ｜ 基础：[[07_受控术语与编码]]
 
@@ -42,19 +45,19 @@ updated: 2026-12-20
 
 | Codelist Name | NCI C-Code / OID | Extensible | 绑定变量 | 官方说明与使用注意 |
 |---|---|---:|:---:|---|
-| **`TSPARMCD`** | **`C66738`** | **Yes** | `TS.TSPARMCD` | Trial Summary Parameter Test Code（≤8 字符短代码） |
-| **`TSPARM`** | **`C67152`** | **Yes** | `TS.TSPARM` | Trial Summary Parameter Test Name（≤40 字符全名，与 `TSPARMCD` 1:1） |
-| **`DICTNAM`** | **`C66788`** | **Yes** | `TS.TSVCDREF` | Dictionary Name（参考术语系统名称，如 `CDISC CT`、`SNOMED`、`UNII`） |
-| **`TPHASE`** | **`C66737`** | **Yes** | `TSVAL` (`TPHASE`) | Trial Phase Response（期别代码表） |
-| **`TBLIND`** | **`C66735`** | **Yes** | `TSVAL` (`TBLIND`) | Trial Blinding Schema Response（盲态代码表） |
-| **`TCNTRL`** | **`C66785`** | **Yes** | `TSVAL` (`TCNTRL`) | Control Type Response（对照类型代码表） |
-| **`INTMODEL`** | **`C99076`** | **Yes** | `TSVAL` (`INTMODEL`) | Intervention Model Response（干预模型代码表） |
-| **`TINDTP`** | **`C66736`** | **Yes** | `TSVAL` (`TINDTP`) | Trial Indication Type Response（试验意图类型） |
-| **`TTYPE`** | **`C66739`** | **Yes** | `TSVAL` (`TTYPE`) | Trial Type Response（试验类型） |
-| **`STYPE`** | **`C99077`** | **No** | `TSVAL` (`STYPE`) | Study Type Response（研究类型） |
-| **`INTTYPE`** | **`C99078`** | **No** | `TSVAL` (`INTTYPE`) | Intervention Type Response（干预类型） |
-| **`SEXPOP`** | **`C66732`** | **No** | `TSVAL` (`SEXPOP`) | Sex of Participants Response（受试者性别范围：`BOTH`/`M`/`F`） |
-| **`NY`** | **`C66742`** | **No** | `TSVAL`（布尔参数） | No Yes Response（`Y`/`N`/`U`/`NA`）⚠️ **不是 NullFlavor！** |
+| **`TSPARMCD`** | **`C66738`** | **Yes** | `TS.TSPARMCD` | Trial Summary Parameter Test Code（≤8 字符短代码） [SDTM CT 2026-03-27 第 1629 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1629) |
+| **`TSPARM`** | **`C67152`** | **Yes** | `TS.TSPARM` | Trial Summary Parameter Test Name（≤40 字符全名，与 `TSPARMCD` 1:1） [SDTM CT 2026-03-27 第 1626 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1626) |
+| **`DICTNAM`** | **`C66788`** | **Yes** | `TS.TSVCDREF` | Dictionary Name（参考术语系统名称，如 `CDISC CT`、`SNOMED`、`UNII`） [SDTM CT 2026-03-27 第 438 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=438) |
+| **`TPHASE`** | **`C66737`** | **Yes** | `TSVAL` (`TPHASE`) | Trial Phase Response（期别代码表） [SDTM CT 2026-03-27 第 1612 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1612) |
+| **`TBLIND`** | **`C66735`** | **Yes** | `TSVAL` (`TBLIND`) | Trial Blinding Schema Response（盲态代码表） [SDTM CT 2026-03-27 第 1591 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1591) |
+| **`TCNTRL`** | **`C66785`** | **Yes** | `TSVAL` (`TCNTRL`) | Control Type Response（对照类型代码表） [SDTM CT 2026-03-27 第 1592 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1592) |
+| **`INTMODEL`** | **`C99076`** | **Yes** | `TSVAL` (`INTMODEL`) | Intervention Model Response（干预模型代码表） [SDTM CT 2026-03-27 第 814 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=814) |
+| **`TINDTP`** | **`C66736`** | **Yes** | `TSVAL` (`TINDTP`) | Trial Indication Type Response（试验意图类型） [SDTM CT 2026-03-27 第 1603 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1603) |
+| **`TTYPE`** | **`C66739`** | **Yes** | `TSVAL` (`TTYPE`) | Trial Type Response（试验类型） [SDTM CT 2026-03-27 第 1636 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1636) |
+| **`STYPE`** | **`C99077`** | **No** | `TSVAL` (`STYPE`) | Study Type Response（研究类型） [SDTM CT 2026-03-27 第 1569 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1569) |
+| **`INTTYPE`** | **`C99078`** | **No** | `TSVAL` (`INTTYPE`) | Intervention Type Response（干预类型） [SDTM CT 2026-03-27 第 815 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=815) |
+| **`SEXPOP`** | **`C66732`** | **No** | `TSVAL` (`SEXPOP`) | Sex of Participants Response（受试者性别范围：`BOTH`/`M`/`F`） [SDTM CT 2026-03-27 第 1469 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1469) |
+| **`NY`** | **`C66742`** | **No** | `TSVAL`（布尔参数） | No Yes Response（`Y`/`N`/`U`/`NA`）⚠️ **不是 NullFlavor！** [SDTM CT 2026-03-27 第 1152 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1152) |
 | **`ISO 21090 NullFlavor`** | `OID: 2.16.840.1.113883.5.1008` | **No** | `TS.TSVALNF` | HL7/ISO 外部标准空值原因枚举（详见第 4 节） |
 
 > [!danger] 两个极易混淆的 NCI C-Code 辟谣！
@@ -131,13 +134,13 @@ updated: 2026-12-20
 | **`TRT`** | Investigational Therapy or Treatment | `Gabapentin` / 试验药名 | 10 位 UNII / `UNII` | **FDA Required** | 尽量提供 FDA **UNII**（无正式 UNII 时留空 `TSVALCD` 并在 cSDRG 说明） |
 | **`CURTRT`** | Current Therapy or Treatment | `Phenytoin` | UNII / `UNII` | **Cond** | 叠加治疗研究常用 |
 | **`INTTYPE`** | Intervention Type | `DRUG` | `C1909` / `CDISC CT` | **推荐/常用** | 绑定 `(INTTYPE)` (`C99078`) |
-| **`PCLAS`** | Pharmacologic Class | `Anti-epileptic Agent` | NUI / `MED-RT` | **FDA Required** | 注意 FDA 已从旧 NDF-RT 迁移至 **`MED-RT`** |
+| **`PCLAS`** | Pharmacologic Class | `Anti-epileptic Agent` | NUI / `MED-RT` | **FDA Required** | C98768 属于 PCLAS，MED-RT 为 C163416，见 [SDTM CT 2026-03-27 第 1630 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1630)、[SDTM CT 2026-03-27 第 438 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=438)。分类值的编码另查药物词典。 |
 | **`INDIC`** | Trial Disease/Condition Indication | 疾病标准名 | SNOMED 码 / `SNOMED` | **FDA Required** | 健康受试者纯 PK 研究填 `TSVAL` 空 + `TSVALNF = "NA"` |
 | **`TDIGRP`** | Diagnosis Group | 入组患者基础疾病 | SNOMED 码 / `SNOMED` | **Cond** | 区分“受试者基础病”与“试验意图适应证”（见 IG Ex2） |
 | **`DOSE`** | Dose per Administration | `50` | 空 / 空 | **Cond** | 多剂量用 `TSGRPID` 与 `DOSFRQ`/`DOSU`/`ROUTE` 配对 |
-| **`DOSU`** | Dose Units | `mg` | `C28253` / `CDISC CT` | **Cond** | 绑定 `(UNIT)` (`C71620`)，严格区分大小写 |
+| **`DOSU`** | Dose Units | `mg` | `C28253` / `CDISC CT` | **Cond** | 绑定 `(UNIT)` (`C71620`)，严格区分大小写 [SDTM CT 2026-03-27 第 1647 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1647) |
 | **`DOSFRQ`** | Dosing Frequency | `BID` / `EVERY WEEK` | `C64496` / `C67069` / `CDISC CT` | **Cond** | 勿写成 `DOSFREQ` |
-| **`ROUTE`** | Route of Administration | `ORAL` | `C38288` / `CDISC CT` | **Cond** | 绑定 `(ROUTE)` (`C66729`) |
+| **`ROUTE`** | Route of Administration | `ORAL` | `C38288` / `CDISC CT` | **Cond** | 绑定 `(ROUTE)` (`C66729`) [SDTM CT 2026-03-27 第 1432 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1432) |
 
 ### 3.4 人群特征、样本量与目的/终点
 
@@ -145,7 +148,7 @@ updated: 2026-12-20
 |---|---|---|---|---|---|
 | **`AGEMIN`** | Planned Minimum Age of Subjects | `P18Y` | 空 / 本例留空 | **FDA Required** | 必须为 ISO 8601 时长，与 `TI` 一致；无下限 `TSVALNF = "NINF"` |
 | **`AGEMAX`** | Planned Maximum Age of Subjects | `P70Y` 或空 | 空 / 本例留空 | **FDA Required** | **无上限必须留空 `TSVAL` 并填 `TSVALNF = "PINF"`**（勿填 `NONE`） |
-| **`SEXPOP`** | Sex of Participants | `BOTH` / `M` / `F` | `C49636`（`BOTH`） / `CDISC CT` | **FDA Required** | 绑定 **`(SEXPOP)` (`C66732`)**，勿误混 `DM.SEX` (`C66731`) |
+| **`SEXPOP`** | Sex of Participants | `BOTH` / `M` / `F` | `C49636`（`BOTH`） / `CDISC CT` | **FDA Required** | 绑定 **`(SEXPOP)` (`C66732`)**，勿误混 `DM.SEX` (`C66731`) [SDTM CT 2026-03-27 第 1466 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1466) |
 | **`HLTSUBJI`** | Healthy Subject Indicator | `Y` / `N` | `C49488` / `C49487` / `CDISC CT` | **推荐/常用** | 绑定 `(NY)` (`C66742`) |
 | **`PLANSUB`** | Planned Number of Subjects | `300` | 空 / 空 | **推荐/常用** | 纯数字字符串，勿填 `TSVALCD` |
 | **`ACTSUB`** | Actual Number of Subjects | `304` | 空 / 空 | **推荐/常用** | 与 `DM` 实际受试者数口径对齐（cSDRG 说明） |

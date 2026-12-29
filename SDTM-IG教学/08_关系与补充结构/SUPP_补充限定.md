@@ -26,6 +26,9 @@ updated: 2026-12-20
 
 # SUPP 补充限定（Supplemental Qualifiers）
 
+> 域规范表 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) · [勘误阅读版第 1 页](../../SDTMIG_v3.4_官方勘误.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 SUPP-- Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SDTM 不允许给标准域随便加列，`SUPP--` 就是“**给已有父记录补一个标准变量装不下的限定值**”的官方出口——**一行只装一个变量值**，靠 `QNAM` 竖着放。
 > - 本文档完整收录 **SDTMIG v3.4 Section 8.4（PDF 第 431–434 页）**、**Section 4.5.3.2（p.55–56 超长文本）**、**Section 4.1.7 Rule 7（拆域命名）**、**Appendix C1（p.448）** 及 **Appendix E（p.452, p.459）** 的全部规范、**精确 10 个标准变量逐字规范**、**CT 摘要**、**何时不用 `SUPP--`（8.4.4）**、**官方案例与实战模板**。
@@ -98,18 +101,20 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 
 ### 3.2 官方物理顺序 10 变量逐字规范表（IG 3.4 p.432）
 
+> **Define 2.1**　采集数据使用 `Type="Collected"`，按真实来源另填适用的 `Source` 并关联采集文档。CRF、eDT 为渠道提示。按实际过程选取来源，不能照搬候选组合。见 [Define CT 第 12 页](../../SDTMIG_v3.4_来源文件/DefineCT_2026-03-27.pdf#page=12)、[勘误阅读版第 3 页](../../SDTMIG_v3.4_官方勘误.pdf#page=3)。
+
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 原文细则 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 父记录所属研究的唯一编号。 |
-| 2 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Identifier | **Req** | Assigned | 父记录所在域的两字符缩写（`C66734`）。拆分域如 `SUPPFACM` 仍填 `"FA"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 父记录所属受试者的唯一编号，必须与父域一致（不可为空）。 |
-| 4 | `IDVAR` | Identifying Variable | Char | `*` | Identifier | Exp | Assigned | 父域中定位父记录的变量名（如 `--SEQ`、`--GRPID`、`QSCAT`）。**`SUPPDM` 留空**。 |
-| 5 | `IDVARVAL` | Identifying Variable Value | Char | — | Identifier | Exp | Derived / Assigned | `IDVAR` 的取值（始终字符型）。**`SUPPDM` 留空**。 |
-| 6 | `QNAM` | Qualifier Variable Name | Char | `*` | **Topic** | **Req** | Assigned | 补充变量短名（转置列名）。**≤8 字符**、不得以数字开头、仅含字母/数字/下划线。**v3.4 非 `DM` 规范加 2 字符域前缀**。 |
-| 7 | `QLABEL` | Qualifier Variable Label | Char | — | Synonym Qualifier | **Req** | Assigned | `QNAM` 的长标签，**≤40 字符**。超长文本拆分规则见 3.4 节。 |
-| 8 | `QVAL` | Data Value | Char | — | Result Qualifier | **Req** | CRF / Derived / Assigned / eDT | `QNAM` 的实际值（字符型），**严禁为空**（删除 null 行）。 |
-| 9 | `QORIG` | Origin | Char | — | Record Qualifier | **Req** | Assigned | 数据来源。配合 Define-XML v2.1 时对齐 `Origin/@Type`（`Collected`、`Derived`、`Assigned`、`Protocol`）；旧例 `CRF`/`eDT` 采集内容应解释为 `Collected`。 |
-| 10 | `QEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Exp | Assigned | 评价者角色（`C78735`）。**仅用于主观值**；客观收集或推导值留空。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 父记录所属研究的唯一编号。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) |
+| 2 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Identifier | **Req** | Assigned | 父记录所在域的两字符缩写（`C66734`）。拆分域如 `SUPPFACM` 仍填 `"FA"`。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 父记录所属受试者的唯一编号，必须与父域一致（不可为空）。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) |
+| 4 | `IDVAR` | Identifying Variable | Char | `*` | Identifier | Exp | Assigned | 父域中定位父记录的变量名（如 `--SEQ`、`--GRPID`、`QSCAT`）。**`SUPPDM` 留空**。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) |
+| 5 | `IDVARVAL` | Identifying Variable Value | Char | — | Identifier | Exp | Derived / Assigned | `IDVAR` 的取值（始终字符型）。**`SUPPDM` 留空**。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) |
+| 6 | `QNAM` | Qualifier Variable Name | Char | `*` | **Topic** | **Req** | Assigned | 补充变量短名（转置列名）。**≤8 字符**、不得以数字开头、仅含字母/数字/下划线。**v3.4 非 `DM` 规范加 2 字符域前缀**。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) |
+| 7 | `QLABEL` | Qualifier Variable Label | Char | — | Synonym Qualifier | **Req** | Assigned | `QNAM` 的长标签，**≤40 字符**。超长文本拆分规则见 3.4 节。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) |
+| 8 | `QVAL` | Data Value | Char | — | Result Qualifier | **Req** | Collected / Derived / Assigned | `QNAM` 的实际值（字符型），**严禁为空**（删除 null 行）。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) |
+| 9 | `QORIG` | Origin | Char | — | Record Qualifier | **Req** | Assigned | 数据来源。配合 Define-XML v2.1 时对齐 `Origin/@Type`（`Collected`、`Derived`、`Assigned`、`Protocol`）；旧例 `CRF`/`eDT` 采集内容应解释为 `Collected`。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) [勘误阅读版第 3 页](../../SDTMIG_v3.4_官方勘误.pdf#page=3) |
+| 10 | `QEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Exp | Assigned | 评价者角色（`C78735`）。**仅用于主观值**；客观收集或推导值留空。 [IG 第 432 页](../../SDTMIG_v3.4.pdf#page=432) [勘误阅读版第 1 页](../../SDTMIG_v3.4_官方勘误.pdf#page=1) |
 
 > **IG 原文勘误提示**：IG 3.4 p.433 正文末尾曾笔误引用 `"guidelines provided in the CDISC Notes for QVAL"`，实际 `QNAM` 命名规则写在 `QNAM` 行的 CDISC Notes 中。
 
@@ -121,9 +126,11 @@ SDTMIG v3.4 Section 8.4 明确：`SUPP--` 用于向**三大通用观察类（Eve
 
 ### 3.4 `>200` 字符超长文本拆分 vs 多值分别存放（Section 4.5.3.2 p.55–56 核心考点！）
 
+> **中文与传输容量**　[IG 第 28 页](../../SDTMIG_v3.4.pdf#page=28)、[IG 第 55 页](../../SDTMIG_v3.4.pdf#page=55)–56 用字符数描述标签和文本。输出 XPT V5 时另按交付编码校验字节容量。标签字段 40 字节，字符值每列至多 [200 字节](../../SDTMIG_v3.4_来源文件/SAS_KB0041592.html)。UTF-8 中常用汉字通常占 3 字节，部分字符占 4 字节。按完整字符和语义边界拆分，核对每段字节数和回拼结果。见 [SAS XPT 布局 第 5 页](../../SDTMIG_v3.4_来源文件/SAS_XPT.pdf#page=5)–6、[FDA TCG 第 21 页](../../SDTMIG_v3.4_来源文件/FDA_TCG.pdf#page=21)。
+
 | 场景 | `QNAM` 规则 | `QLABEL` 规则 | 原因 |
 | --- | --- | --- | --- |
-| **超长文本 `>200` 字符拆分**（来自父域变量） | 首 200 字符放父域变量；后续每 200 字符放 `SUPP--`，在原变量名后追加 1 位数字（若原名已满 8 字符，如 `AEACNOTH`，替换末位为 `AEACNOT1`） | **保持原始标签，严禁加数字后缀！** | 它们在概念上是**同一个变量的同一个长值**，拆分仅因 SAS V5 200 字节限制 |
+| **超长文本 `>200` 字符拆分**（来自父域变量） | 首段放父域变量，后续分段（每段满足 200 字符及 XPT V5 的 200 字节上限）放 `SUPP--`，在原变量名后追加 1 位数字（若原名已满 8 字符，如 `AEACNOTH`，替换末位为 `AEACNOT1`） | **保持原始标签，严禁加数字后缀！** | 它们在概念上是**同一个变量的同一个长值**，拆分仅因 SAS V5 200 字节限制 |
 | **超长文本 `>200` 字符拆分**（本身是 `SUPP--` NSV） | 首段用**不带数字**的原名（如 `PRREAS`）；后续按词边界拆出 `PRREAS1`、`PRREAS2`…… | **保持原始标签，严禁加数字后缀！**（均填 `Reason`） | 同上 |
 | **非结果限定词的多个独立值**（如不同评价者判定） | 使用**不同且唯一**的 `QNAM`（如 `AETRTEMI` / `AETRTEMA`） | **`QLABEL` 也必须唯一区分！**（如 `TE Flag, Inv` / `TE Flag, Adj`） | 它们代表**不同概念/不同来源**的变量值 |
 

@@ -25,6 +25,8 @@ updated: 2026-12-20
 
 # POOLDEF 池定义（Pool Definition）
 
+> IG 对照　[IG 第 16 页](../../SDTMIG_v3.4.pdf#page=16)、[IG 第 438 页](../../SDTMIG_v3.4.pdf#page=438) · [来源索引](../../SDTMIG_v3.4_来源索引.md)
+
 > [!summary] 定位：SDTM v2.0 模型结构参考手册（不在 SDTMIG v3.4 域章节内）
 > - `POOLDEF`（Pool Definition，池定义）**所属标准为 SDTM v2.0 Model / SEND**，**不在 SDTMIG v3.4 的域清单中**；因此本结构**无 IG 式 Core 列、无 `DOMAIN`、无 `--SEQ`**，也不单独生成 IG 域变量 CSV 模板。
 > - 它只回答一件事：**“这个 `POOLID` 里面到底装了哪些受试者（或关联人员）？”**——精确 **4 列**（`STUDYID`、`POOLID`、`USUBJID`、`APID`）。

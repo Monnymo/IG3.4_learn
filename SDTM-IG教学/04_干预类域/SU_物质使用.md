@@ -26,6 +26,9 @@ updated: 2026-12-20
 
 # SU 物质使用（Substance Use）
 
+> 域规范表 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) 至 [IG 第 131 页](../../SDTMIG_v3.4.pdf#page=131) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 SU Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SU 记录受试者对**烟草、酒精、咖啡因**等非治疗目的物质的日常/慢性使用情况（种类、量、单位、频次、起止或相对时间），既可以是常规基线生活习惯信息，也可以是戒烟/戒酒等研究的核心疗效/安全性终点。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.6（PDF 第 129–133 页）** 及联动章节（Section 4.2.8.3 / 4.4.7 / 4.5.6 / Appendix E 6.1）的全部元数据、**37 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要**、**5 条官方 Assumptions**、**官方完整 Example 1（PDF p.133 原表）**、**Spec 要点与 P21/cSDRG 对照**。
@@ -112,43 +115,43 @@ SU（Substance Use）定义：*An interventions domain that contains substance u
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `SU` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"SU"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 |
-| 4 | `SUSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 |
-| 5 | `SUGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 绑定同一受试者相关记录；**不得替代 `SUCAT`/`SUSCAT`**。 |
-| 6 | `SUSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如烟酒 CRF 行号）。 |
-| 7 | `SUTRT` | Reported Name of Substance | Char | — | **Topic** | **Req** | CRF | 物质名（如 `"CIGARETTES"`、`"COFFEE"`）。 |
-| 8 | `SUMODIFY` | Modified Substance Name | Char | — | Synonym Qualifier | Perm | Assigned | 若为编码修改了 `SUTRT`，将改写文本放此。 |
-| 9 | `SUDECOD` | Standardized Substance Name | Char | `*` | Synonym Qualifier | Perm | Assigned / Derived | 若选择编码（如 WHO Drug），填词典标准名；须在 Define-XML `ExternalCodeList` 声明词典与版本。 |
-| 10 | `SUCAT` | Category for Substance Use | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 大类（如 `"TOBACCO"`、`"ALCOHOL"`、`"CAFFEINE"`）。 |
-| 11 | `SUSCAT` | Subcategory for Substance Use | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 细分（如 `"CIGARS"`、`"CIGARETTES"`、`"BEER"`、`"WINE"`）。 |
-| 12 | `SUPRESP` | SU Pre-Specified | Char | `(NY)` | Variable Qualifier | Perm | Assigned / CRF | 是否预指定询问特定物质。仅 `"Y"` 或空。 |
-| 13 | `SUOCCUR` | SU Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定物质是否使用（`"Y"`/`"N"`）；非预指定为空。 |
-| 14 | `SUSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 预指定时表示未回答；无清单时表示未评估（`"NOT DONE"` 或空）。 |
-| 15 | `SUREASND` | Reason Substance Use Not Collected | Char | — | Record Qualifier | Perm | CRF | 未收集原因，与 `SUSTAT="NOT DONE"` 配套。 |
-| 16 | `SUCLAS` | Substance Use Class | Char | `*` | Variable Qualifier | Perm | Assigned / Derived | 编码得到的物质类别；多类别遵循 IG §4.2.8.3 或省略。 |
-| 17 | `SUCLASCD` | Substance Use Class Code | Char | `*` | Variable Qualifier | Perm | Assigned / Derived | `SUCLAS` 对应代码（PDF p.129 原表标 `*`）。 |
-| 18 | `SUDOSE` | Substance Use Consumption | **Num** | — | Record Qualifier | Perm | CRF | 摄入量（数值型）。`SUDOSTXT` 有值时不填。 |
-| 19 | `SUDOSTXT` | Substance Use Consumption Text | Char | — | Record Qualifier | Perm | CRF | 文本/范围摄入量。`SUDOSE` 有值时不填。 |
-| 20 | `SUDOSU` | Consumption Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `SUDOSE`/`SUDOSTOT`/`SUDOSTXT` 的单位（`"oz"`、`"CIGARETTE"`、`"PACK"`、`"g"`）。 |
-| 21 | `SUDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 剂型/形态（PDF p.130 绑定 **`(FRM)`**，如 `"INJECTABLE"`、`"LIQUID"`、`"POWDER"`）。 |
-| 22 | `SUDOSFRQ` | Use Frequency Per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 频次（Example 1 用 `"QD"`）。*注：PDF p.130 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 与 Appendix E 6.1 更正为 `Record Qualifier`。* |
-| 23 | `SUDOSTOT` | Total Daily Consumption | **Num** | — | Record Qualifier | Perm | CRF | 每日总量（单位同 `SUDOSU`）；非日周期汇总值存 `SUPPSU`。 |
-| 24 | `SUROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：PDF p.130 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
-| 25 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 取物质使用开始时所在元素在试验臂内的计划序号。参加研究前已开始者留空。筛选期属于研究参与期，按 SE、TA 核对，不能仅凭早于 `RFSTDTC` 判空。 |
-| 26 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 取物质使用开始时的试验阶段。若开始于筛选期，可按实际阶段填 `SCREENING`。参加研究前已开始或无法确定阶段时留空。 |
-| 27 | `SUSTDTC` | Start Date/Time of Substance Use | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 开始日期时间（ISO 8601，允许部分日期不补全）。 |
-| 28 | `SUENDTC` | End Date/Time of Substance Use | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 结束日期时间（ISO 8601，如戒烟年份 `"2003"`）。 |
-| 29 | `SUSTDY` | Study Day of Start of Substance Use | **Num** | — | Timing | Perm | Derived | 相对 `DM.RFSTDTC` 的开始研究日（无第 0 天）。 |
-| 30 | `SUENDY` | Study Day of End of Substance Use | **Num** | — | Timing | Perm | Derived | 相对 `DM.RFSTDTC` 的结束研究日（无第 0 天）。 |
-| 31 | `SUDUR` | Duration of Substance Use | Char | `ISO 8601 duration` | Timing | Perm | CRF | CRF 直接收集的持续时间；不得由起止推算。 |
-| 32 | `SUSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对研究参考期（`RFSTDTC`~`RFENDTC`）的关系；见 §4.4.7。 |
-| 33 | `SUENRF` | End Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 确认在参考期前结束用 BEFORE。已知在参考期前及期间均未结束可用 AFTER。仅知某次评估仍持续，用 SUENRTPT=ONGOING 和 SUENTPT。 |
-| 34 | `SUSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对参照时点（`SUSTTPT`）的关系；见 §4.4.7。 |
-| 35 | `SUSTTPT` | Start Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `SUSTRTPT` 指向的参照时点或 ISO 日期。 |
-| 36 | `SUENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 结束相对参照时点（`SUENTPT`）的关系；见 §4.4.7。 |
-| 37 | `SUENTPT` | End Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `SUENRTPT` 指向的参照时点或 ISO 日期。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SU` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"SU"`。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 4 | `SUSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 域内受试者级唯一序号，可为任意有效数字。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 5 | `SUGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 绑定同一受试者相关记录；**不得替代 `SUCAT`/`SUSCAT`**。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 6 | `SUSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如烟酒 CRF 行号）。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 7 | `SUTRT` | Reported Name of Substance | Char | — | **Topic** | **Req** | CRF | 物质名（如 `"CIGARETTES"`、`"COFFEE"`）。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 8 | `SUMODIFY` | Modified Substance Name | Char | — | Synonym Qualifier | Perm | Assigned | 若为编码修改了 `SUTRT`，将改写文本放此。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 9 | `SUDECOD` | Standardized Substance Name | Char | `*` | Synonym Qualifier | Perm | Assigned / Derived | 若选择编码（如 WHO Drug），填词典标准名；须在 Define-XML `ExternalCodeList` 声明词典与版本。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 10 | `SUCAT` | Category for Substance Use | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 大类（如 `"TOBACCO"`、`"ALCOHOL"`、`"CAFFEINE"`）。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 11 | `SUSCAT` | Subcategory for Substance Use | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 细分（如 `"CIGARS"`、`"CIGARETTES"`、`"BEER"`、`"WINE"`）。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 12 | `SUPRESP` | SU Pre-Specified | Char | `(NY)` | Variable Qualifier | Perm | Assigned / CRF | 是否预指定询问特定物质。仅 `"Y"` 或空。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 13 | `SUOCCUR` | SU Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定物质是否使用（`"Y"`/`"N"`）；非预指定为空。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 14 | `SUSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 预指定时表示未回答；无清单时表示未评估（`"NOT DONE"` 或空）。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 15 | `SUREASND` | Reason Substance Use Not Collected | Char | — | Record Qualifier | Perm | CRF | 未收集原因，与 `SUSTAT="NOT DONE"` 配套。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 16 | `SUCLAS` | Substance Use Class | Char | `*` | Variable Qualifier | Perm | Assigned / Derived | 编码得到的物质类别；多类别遵循 IG §4.2.8.3 或省略。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 17 | `SUCLASCD` | Substance Use Class Code | Char | `*` | Variable Qualifier | Perm | Assigned / Derived | `SUCLAS` 对应代码（PDF p.129 原表标 `*`）。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 18 | `SUDOSE` | Substance Use Consumption | **Num** | — | Record Qualifier | Perm | CRF | 摄入量（数值型）。`SUDOSTXT` 有值时不填。 [IG 第 129 页](../../SDTMIG_v3.4.pdf#page=129) |
+| 19 | `SUDOSTXT` | Substance Use Consumption Text | Char | — | Record Qualifier | Perm | CRF | 文本/范围摄入量。`SUDOSE` 有值时不填。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 20 | `SUDOSU` | Consumption Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `SUDOSE`/`SUDOSTOT`/`SUDOSTXT` 的单位（`"oz"`、`"CIGARETTE"`、`"PACK"`、`"g"`）。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 21 | `SUDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 剂型/形态（PDF p.130 绑定 **`(FRM)`**，如 `"INJECTABLE"`、`"LIQUID"`、`"POWDER"`）。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 22 | `SUDOSFRQ` | Use Frequency Per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | 频次（Example 1 用 `"QD"`）。*注：PDF p.130 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 与 Appendix E 6.1 更正为 `Record Qualifier`。* [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 23 | `SUDOSTOT` | Total Daily Consumption | **Num** | — | Record Qualifier | Perm | CRF | 每日总量（单位同 `SUDOSU`）；非日周期汇总值存 `SUPPSU`。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 24 | `SUROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 途径（如 `"ORAL"`、`"INTRAVENOUS"`）。*注：PDF p.130 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 25 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 取物质使用开始时所在元素在试验臂内的计划序号。参加研究前已开始者留空。筛选期属于研究参与期，按 SE、TA 核对，不能仅凭早于 `RFSTDTC` 判空。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 26 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 取物质使用开始时的试验阶段。若开始于筛选期，可按实际阶段填 `SCREENING`。参加研究前已开始或无法确定阶段时留空。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 27 | `SUSTDTC` | Start Date/Time of Substance Use | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 开始日期时间（ISO 8601，允许部分日期不补全）。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 28 | `SUENDTC` | End Date/Time of Substance Use | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 结束日期时间（ISO 8601，如戒烟年份 `"2003"`）。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 29 | `SUSTDY` | Study Day of Start of Substance Use | **Num** | — | Timing | Perm | Derived | 相对 `DM.RFSTDTC` 的开始研究日（无第 0 天）。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 30 | `SUENDY` | Study Day of End of Substance Use | **Num** | — | Timing | Perm | Derived | 相对 `DM.RFSTDTC` 的结束研究日（无第 0 天）。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 31 | `SUDUR` | Duration of Substance Use | Char | `ISO 8601 duration` | Timing | Perm | CRF | CRF 直接收集的持续时间；不得由起止推算。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 32 | `SUSTRF` | Start Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对研究参考期（`RFSTDTC`~`RFENDTC`）的关系；见 §4.4.7。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 33 | `SUENRF` | End Relative to Reference Period | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 确认在参考期前结束用 BEFORE。已知在参考期前及期间均未结束可用 AFTER。仅知某次评估仍持续，用 SUENRTPT=ONGOING 和 SUENTPT。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 34 | `SUSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对参照时点（`SUSTTPT`）的关系；见 §4.4.7。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 35 | `SUSTTPT` | Start Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `SUSTRTPT` 指向的参照时点或 ISO 日期。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 36 | `SUENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 结束相对参照时点（`SUENTPT`）的关系；见 §4.4.7。 [IG 第 130 页](../../SDTMIG_v3.4.pdf#page=130) |
+| 37 | `SUENTPT` | End Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `SUENRTPT` 指向的参照时点或 ISO 日期。 [IG 第 131 页](../../SDTMIG_v3.4.pdf#page=131) |
 
 > **原印与实施**　PDF p.130 将 `SUDOSFRQ`、`SUROUTE` 印为 `Variable Qualifier`。CDISC 勘误将两者均更正为 `Record Qualifier`，`SUDOSFRQ` 还可对照 Appendix E 6.1（p.455）。
 

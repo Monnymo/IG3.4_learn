@@ -24,6 +24,9 @@ updated: 2026-12-20
 
 # FT 功能测试（Functional Tests）
 
+> 域规范表 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) 至 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 FT Spec 的单点参考手册（无需再翻 IG 3.4）
 > - FT 装的是“**让受试者当场执行一套有名称、独立、基于任务的标准化测试，并客观测量其表现**”——覆盖**活动能力（mobility）、精细操作/灵活性（dexterity）或认知能力（cognitive ability）**（如 6 分钟步行试验、Timed 25-Foot Walk、9-Hole Peg Test、TUG、Hauser Ambulation Index、SDMT/MoCA 等任务型测评）。
 > - 它归属 **QRS（Questionnaires, Ratings, and Scales，Section 6.3.9）** 家族，与 [[QS_问卷]]（主观/问卷）和 [[RS_疾病反应与临床分类]]（疾病反应/临床分类）共同遵守 **10 条通用 QRS Assumptions**（尤其 **v3.4 移除 `FTEVAL`、禁用 `--EVAL`/`--EVALID`**）以及 **Section 4.5.1.2 两条 QRS 监管例外**（可能要求保留全部条目，逻辑跳题可按规则说明原因）。
@@ -68,7 +71,7 @@ updated: 2026-12-20
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | 同一受试者有多条记录 |
 | IsReferenceData | `No` | 受试者级数据 |
-| Primary Keys（IG 3.2.1） | `STUDYID`, `USUBJID`, `FTTESTCD`, `VISITNUM`, `FTTPTREF`, `FTTPTNUM` | ⚠️ **原文勘误**：IG 3.4 Section 3.2.1（p.18）漏印前缀写作 `TESTCD`，实际为 **`FTTESTCD`**；实务中存在多测试/重复试验时须叠加 **`FTCAT`** 与 **`FTREPNUM`** |
+| Primary Keys（IG 3.2.1） | `STUDYID`, `USUBJID`, `FTTESTCD`, `VISITNUM`, `FTTPTREF`, `FTTPTNUM` | ⚠️ **原文疑点核对**：IG 3.4 Section 3.2.1（p.18）漏印前缀写作 `TESTCD`，实际为 **`FTTESTCD`**；实务中存在多测试/重复试验时须叠加 **`FTCAT`** 与 **`FTREPNUM`** |
 | 配套数据集 | `SUPPFT`（`suppft.xpt`） | 辅助器具、测试条件、影响因素等放这里（无则不交） |
 | 标准变量总数 | **38 个**（v3.3 为 39 个，**移除 `FTEVAL`**） | **Req 7 / Exp 5 / Perm 26**；**Char 30 / Num 8**（`FTSEQ`, `FTSTRESN`, `FTREPNUM`, `VISITNUM`, `VISITDY`, `TAETORD`, `FTDY`, `FTTPTNUM` 为 Num） |
 | 版本声明 | `SDTIGVER = 3.4`、`SDTMVER = 2.0` | Define-XML 头声明（v3.4 已取消域级版本号） |
@@ -95,44 +98,44 @@ updated: 2026-12-20
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 要点 |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；全库所有域一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `FT` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `FT`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报全局唯一的受试者编号；须与 [[DM_人口学]] 一致。 |
-| 4 | `FTSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内确保记录唯一的序号，可为任意有效数字。 |
-| 5 | `FTGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 可选组标识，串联同受试者内一组相关记录（如 6MWT 的全部 6 分钟记录，用于关联 `SUPPFT`）。 |
-| 6 | `FTREFID` | Reference ID | Char | — | Identifier | Perm | CRF / eDT | 可选内部或外部引用号（如设备流水号、测试表编号）。 |
-| 7 | `FTSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / eDT | 申办方自定义标识符，如 CRF 测试页预印行号。 |
-| 8 | `FTTESTCD` | Short Name of Test | Char | `*` | **Topic** | **Req** | CRF / eDT | 测试条目短名（≤8 字符，只能含字母/数字/下划线，不能以数字开头）；CT 按各测试独立发布。原文举例：`W250101`、`W25F0102`。 |
-| 9 | `FTTEST` | Name of Test | Char | `*` | **Synonym Qualifier** | **Req** | CRF / eDT | 测试条目全名（≤40 字符，超长截短并将全文写入 study metadata）；CT 按各测试独立发布。原文举例：`W2501-25 Foot Walk Time`、`W25F-More Than Two Attempts`。 |
-| 10 | `FTCAT` | Category | Char | `(FTCAT)` | Grouping Qualifier | **Req** | CRF / Assigned | 指定本条目所属的功能测试名称（`C115304`）；如 `25 FOOT WALK`、`SIX MINUTE WALK`。**Req，严禁为空**。 |
-| 11 | `FTSCAT` | Subcategory | Char | — | Grouping Qualifier | Perm | CRF / Assigned | 对 `FTCAT` 的进一步细分（不由 CDISC CT 体系管控，按 QRS supplement 约定）。 |
-| 12 | `FTPOS` | Position of Subject During Observation | Char | `(POSITION)` | Record Qualifier | Perm | CRF / eDT | 测试时受试者体位（如 `SUPINE`/`STANDING`/`SITTING`）。⚠️ 通用 QRS Assump 10 列出 `--POS` 一般不使用，仅在专属 supplement 明确要求时启用。 |
-| 13 | `FTORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | CRF / eDT | 原始接收或收集的测试结果。 |
-| 14 | `FTORRESU` | Original Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF / eDT | 原始采集单位（`FTORRES` 的单位）；定性结果可空，故为 Perm。 |
-| 15 | `FTSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived / CRF | 标准格式或标准单位下的字符型结果（来自 `FTORRES`）；若为数值型结果，须同步填入 `FTSTRESN`。 |
-| 16 | `FTSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准格式下的数值型结果，从 `FTSTRESC` 转为数值；定性条目留空。 |
-| 17 | `FTSTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `FTSTRESC` 与 `FTSTRESN` 使用的标准单位。 |
-| 18 | `FTSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Assigned | 测试未做或**尝试了但未产生结果**；仅允许为空或 `"NOT DONE"`。 |
-| 19 | `FTREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF / Assigned | 对 `FTSTAT=NOT DONE` 的记录，填写明确收集的原因。QRS 有依据的逻辑跳题可按跳转规则说明。普通缺失不推断原因。 |
-| 20 | `FTXFN` | External File Path | Char | — | Record Qualifier | Perm | Assigned / eDT | 外部文件路径（如原始记录/视频）。⚠️ 通用 QRS Assump 10 列出 `--XFN` 一般不使用，启用前核对 supplement。 |
-| 21 | `FTNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / eDT | 提供测试结果的供应商或实验室名称/标识。 |
-| 22 | `FTMETHOD` | Method of Test or Examination | Char | **`(QRSMTHOD)`** | Record Qualifier | Perm | CRF / eDT | 测试或检查方法，绑定可扩展代码表 `(QRSMTHOD)`（`C158113`）。 |
-| 23 | `FTLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | 操作性派生标志：标记 `RFXSTDTC` 之前最后一个非缺失结果（`"Y"` 或空）。 |
-| 24 | `FTBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 申办方定义基线标志（`"Y"` 或空）；仅为向后兼容保留，权威基线在 ADaM。 |
-| 25 | `FTDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空），用于申办方操作性派生的记录（如均值、操作派生小计/总分）。 |
-| 26 | `FTREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | CRF / Derived | 同一测试在给定访视或时点内的重复编号。第 322 页假设 5 指明第一次填 1，第二次填 2，依此类推。按实际尝试核对编号，另查键唯一性。 |
-| 27 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | Protocol / Assigned | 临床访视编号（数值版），用于排序。 |
-| 28 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Protocol / Assigned | 方案定义的临床访视名称。 |
-| 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日（整数）。 |
-| 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Protocol / Derived | 评估所属 Element 在 Arm 中的计划顺序。 |
-| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估日期时间所属的试验阶段。 |
-| 32 | `FTDTC` | Date/Time of Test | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / eDT | 功能测试的采集日期与时间。 |
-| 33 | `FTDY` | Study Day of Test | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的实际测试研究日（整数，无第 0 天）。 |
-| 34 | `FTTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 方案定义的计划时间点文字描述（如相对末次给药）。 |
-| 35 | `FTTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | 计划时间点数值版，用于排序。 |
-| 36 | `FTELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol / Assigned | 相对 `FTTPTREF` 的计划经过时长（ISO 8601 duration，如 `PT2H`，非时刻）。 |
-| 37 | `FTTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol / Assigned | `FTELTM`/`FTTPTNUM`/`FTTPT` 参照的固定时间点（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 |
-| 38 | `FTRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | 固定参照点 `FTTPTREF` 的实际日期时间。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一标识符；全库所有域一致。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `FT` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `FT`。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报全局唯一的受试者编号；须与 [[DM_人口学]] 一致。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 4 | `FTSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | 受试者内确保记录唯一的序号，可为任意有效数字。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 5 | `FTGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / Derived | 可选组标识，串联同受试者内一组相关记录（如 6MWT 的全部 6 分钟记录，用于关联 `SUPPFT`）。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 6 | `FTREFID` | Reference ID | Char | — | Identifier | Perm | CRF / eDT | 可选内部或外部引用号（如设备流水号、测试表编号）。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 7 | `FTSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / eDT | 申办方自定义标识符，如 CRF 测试页预印行号。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 8 | `FTTESTCD` | Short Name of Test | Char | `*` | **Topic** | **Req** | CRF / eDT | 测试条目短名（≤8 字符，只能含字母/数字/下划线，不能以数字开头）；CT 按各测试独立发布。原文举例：`W250101`、`W25F0102`。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 9 | `FTTEST` | Name of Test | Char | `*` | **Synonym Qualifier** | **Req** | CRF / eDT | 测试条目全名（≤40 字符，超长截短并将全文写入 study metadata）；CT 按各测试独立发布。原文举例：`W2501-25 Foot Walk Time`、`W25F-More Than Two Attempts`。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 10 | `FTCAT` | Category | Char | `(FTCAT)` | Grouping Qualifier | **Req** | CRF / Assigned | 指定本条目所属的功能测试名称（`C115304`）；如 `25 FOOT WALK`、`SIX MINUTE WALK`。**Req，严禁为空**。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 11 | `FTSCAT` | Subcategory | Char | — | Grouping Qualifier | Perm | CRF / Assigned | 对 `FTCAT` 的进一步细分（不由 CDISC CT 体系管控，按 QRS supplement 约定）。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 12 | `FTPOS` | Position of Subject During Observation | Char | `(POSITION)` | Record Qualifier | Perm | CRF / eDT | 测试时受试者体位（如 `SUPINE`/`STANDING`/`SITTING`）。⚠️ 通用 QRS Assump 10 列出 `--POS` 一般不使用，仅在专属 supplement 明确要求时启用。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 13 | `FTORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | **Exp** | CRF / eDT | 原始接收或收集的测试结果。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 14 | `FTORRESU` | Original Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | CRF / eDT | 原始采集单位（`FTORRES` 的单位）；定性结果可空，故为 Perm。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 15 | `FTSTRESC` | Result or Finding in Standard Format | Char | — | Result Qualifier | **Exp** | Derived / CRF | 标准格式或标准单位下的字符型结果（来自 `FTORRES`）；若为数值型结果，须同步填入 `FTSTRESN`。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 16 | `FTSTRESN` | Numeric Result/Finding in Standard Units | **Num** | — | Result Qualifier | Perm | Derived | 标准格式下的数值型结果，从 `FTSTRESC` 转为数值；定性条目留空。 [IG 第 319 页](../../SDTMIG_v3.4.pdf#page=319) |
+| 17 | `FTSTRESU` | Standard Units | Char | `(UNIT)` | **Variable Qualifier** | Perm | Derived / Assigned | `FTSTRESC` 与 `FTSTRESN` 使用的标准单位。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 18 | `FTSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF / Assigned | 测试未做或**尝试了但未产生结果**；仅允许为空或 `"NOT DONE"`。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 19 | `FTREASND` | Reason Not Done | Char | — | Record Qualifier | Perm | CRF / Assigned | 对 `FTSTAT=NOT DONE` 的记录，填写明确收集的原因。QRS 有依据的逻辑跳题可按跳转规则说明。普通缺失不推断原因。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 20 | `FTXFN` | External File Path | Char | — | Record Qualifier | Perm | Assigned / eDT | 外部文件路径（如原始记录/视频）。⚠️ 通用 QRS Assump 10 列出 `--XFN` 一般不使用，启用前核对 supplement。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 21 | `FTNAM` | Vendor Name | Char | — | Record Qualifier | Perm | Assigned / eDT | 提供测试结果的供应商或实验室名称/标识。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 22 | `FTMETHOD` | Method of Test or Examination | Char | **`(QRSMTHOD)`** | Record Qualifier | Perm | CRF / eDT | 测试或检查方法，绑定可扩展代码表 `(QRSMTHOD)`（`C158113`）。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 23 | `FTLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | Derived | 操作性派生标志：标记 `RFXSTDTC` 之前最后一个非缺失结果（`"Y"` 或空）。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 24 | `FTBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 申办方定义基线标志（`"Y"` 或空）；仅为向后兼容保留，权威基线在 ADaM。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 25 | `FTDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 派生记录标志（`"Y"` 或空），用于申办方操作性派生的记录（如均值、操作派生小计/总分）。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 26 | `FTREPNUM` | Repetition Number | **Num** | — | Record Qualifier | Perm | CRF / Derived | 同一测试在给定访视或时点内的重复编号。第 322 页假设 5 指明第一次填 1，第二次填 2，依此类推。按实际尝试核对编号，另查键唯一性。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 27 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | **Exp** | Protocol / Assigned | 临床访视编号（数值版），用于排序。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 28 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Protocol / Assigned | 方案定义的临床访视名称。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Protocol / Derived | 基于 `DM.RFSTDTC` 的计划访视研究日（整数）。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Protocol / Derived | 评估所属 Element 在 Arm 中的计划顺序。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估日期时间所属的试验阶段。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 32 | `FTDTC` | Date/Time of Test | Char | `ISO 8601 datetime or interval` | **Timing** | **Exp** | CRF / eDT | 功能测试的采集日期与时间。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 33 | `FTDY` | Study Day of Test | **Num** | — | **Timing** | Perm | Derived | 相对 `DM.RFSTDTC` 的实际测试研究日（整数，无第 0 天）。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 34 | `FTTPT` | Planned Time Point Name | Char | — | **Timing** | Perm | Protocol / CRF | 方案定义的计划时间点文字描述（如相对末次给药）。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 35 | `FTTPTNUM` | Planned Time Point Number | **Num** | — | **Timing** | Perm | Protocol / Assigned | 计划时间点数值版，用于排序。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 36 | `FTELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | **Timing** | Perm | Protocol / Assigned | 相对 `FTTPTREF` 的计划经过时长（ISO 8601 duration，如 `PT2H`，非时刻）。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 37 | `FTTPTREF` | Time Point Reference | Char | — | **Timing** | Perm | Protocol / Assigned | `FTELTM`/`FTTPTNUM`/`FTTPT` 参照的固定时间点（如 `PREVIOUS DOSE`、`PREVIOUS MEAL`）。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
+| 38 | `FTRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | **Timing** | Perm | CRF / Derived | 固定参照点 `FTTPTREF` 的实际日期时间。 [IG 第 320 页](../../SDTMIG_v3.4.pdf#page=320) |
 
 > **IG 原文表注说明**：¹ `*` 号表示变量可能受受控术语约束（按各功能测试独立维护 codelist）；圆括号 `(CODELIST)` 表示绑定 CDISC/NCI 官方代码表；**v3.4 规范表中已无 `FTEVAL` 与 `FTEVALID`**。
 

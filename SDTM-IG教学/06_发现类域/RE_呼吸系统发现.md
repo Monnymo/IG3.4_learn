@@ -30,6 +30,9 @@ updated: 2026-12-20
 
 # RE 呼吸系统发现（Respiratory System Findings）
 
+> 域规范表 [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) 至 [IG 第 310 页](../../SDTMIG_v3.4.pdf#page=310) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 RE Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RE` 是 **SDTMIG v3.4 Section 6.3.7.7（PDF p.308–312）** 定义的身体系统发现域，承载**呼吸系统（鼻、咽、喉、气管、支气管和肺）**的**生理学与形态学发现**（肺功能 FEV1/FVC/PEF/DLCO、预计值百分比 `FEV1PP`/`FVCPP`、支气管激发/舒张可逆性试验等）。
 > - **v3.4 关键变化**：① `MO`（Morphology）域正式退役（Section 6.3.6, p.285），**呼吸系统形态学 + 生理学发现全部统一归入 `RE`**；② **`RE` 显式内置 `SPDEVID`**（关联 `DI`/`DU`）与**预计值三件套 `REORREF`/`RESTREFC`/`RESTREFN`**（无 `--ORNRLO`/`--ORNRHI`）；③ 支气管舒张可逆性试验与 **`AG` / `CM` / `DI` / `RELREC` 联动**（参见 IG §6.1.1 AG Ex2, p.96–97）。
@@ -108,73 +111,73 @@ updated: 2026-12-20
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `RE` | Identifier | **Req** | 固定填 `RE` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] |
-| 4 | `SPDEVID` | Sponsor Device Identifier | Char | | Identifier | Perm | ★ 显式收录：标识肺量计/峰流速仪，指向 `DI`/`DU`（Assumption 2） |
-| 5 | `RESEQ` | Sequence Number | **Num** | | Identifier | **Req** | 受试者内唯一数值（可含小数、不必从 1 开始） |
-| 6 | `REGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如 `AG` Ex2 中用 `RV1` 绑定 `RELREC`） |
-| 7 | `REREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部检查流水号 |
-| 8 | `RESPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | CRF 预印行号或数据库行标识 |
-| 9 | `RELNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 关联键（常对接 `PR.PRLNKID`） |
-| 10 | `RELNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一关联键（注意 Label 无 `ID` 后缀） |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | **Req** | 研究唯一编号，全库一致 [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `RE` | Identifier | **Req** | 固定填 `RE` [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | **Req** | 全局唯一受试者号，须存在于 [[DM_人口学]] [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 4 | `SPDEVID` | Sponsor Device Identifier | Char | | Identifier | Perm | ★ 显式收录：标识肺量计/峰流速仪，指向 `DI`/`DU`（Assumption 2） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 5 | `RESEQ` | Sequence Number | **Num** | | Identifier | **Req** | 受试者内唯一数值（可含小数、不必从 1 开始） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 6 | `REGRPID` | Group ID | Char | | Identifier | Perm | 域内编组（如 `AG` Ex2 中用 `RV1` 绑定 `RELREC`） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 7 | `REREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部检查流水号 [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 8 | `RESPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | CRF 预印行号或数据库行标识 [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 9 | `RELNKID` | Link ID | Char | | Identifier | Perm | 跨域 1:1 或 1:N 关联键（常对接 `PR.PRLNKID`） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 10 | `RELNKGRP` | Link Group | Char | | Identifier | Perm | 跨域多对一关联键（注意 Label 无 `ID` 后缀） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
 
 ### 3.2 主题与分组类（Topic / Synonym / Grouping Qualifier，4 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 11 | `RETESTCD` | Short Name of Respiratory Test | Char | `(RETESTCD)` | Topic | **Req** | ≤8 字符，仅字母/数字/下划线，不以数字开头（如 `FEV1`、`FVC`、`FEV1PP`、`FVCPP`、`PEF`、`PTCREV`） |
-| 12 | `RETEST` | Name of Respiratory Test | Char | `(RETEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `RETESTCD` 一一对应 |
-| 13 | `RECAT` | Category for Respiratory Test | Char | | Grouping Qualifier | Perm | 检查大类（规范表 CT 列为空；如 `SPIROMETRY`、`LUNG VOLUMES`、`DIFFUSION`） |
-| 14 | `RESCAT` | Subcategory for Respiratory Test | Char | | Grouping Qualifier | Perm | 细分小类 |
+| 11 | `RETESTCD` | Short Name of Respiratory Test | Char | `(RETESTCD)` | Topic | **Req** | ≤8 字符，仅字母/数字/下划线，不以数字开头（如 `FEV1`、`FVC`、`FEV1PP`、`FVCPP`、`PEF`、`PTCREV`） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 12 | `RETEST` | Name of Respiratory Test | Char | `(RETEST)` | Synonym Qualifier | **Req** | ≤40 字符，与 `RETESTCD` 一一对应 [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 13 | `RECAT` | Category for Respiratory Test | Char | | Grouping Qualifier | Perm | 检查大类（规范表 CT 列为空；如 `SPIROMETRY`、`LUNG VOLUMES`、`DIFFUSION`） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 14 | `RESCAT` | Subcategory for Respiratory Test | Char | | Grouping Qualifier | Perm | 细分小类 [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
 
 ### 3.3 结果、体位与参考（预计）值类（Record / Result / Variable Qualifier，9 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 15 | `REPOS` | Position of Subject During Observation | Char | `(POSITION)` | Record Qualifier | Perm | 检查体位（`SUPINE`、`STANDING`、`SITTING`） |
-| 16 | `REORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始实测结果（字符型） |
-| 17 | `REORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `REORRES` 和 `REORREF` 的原始单位（如 `L`、`L/s`、`%`） |
-| 18 | `REORREF` | Reference Result in Original Units | Char | | Variable Qualifier | Perm | ★ 连续测量参考值/预计值（仅连续数值填；`FEV1PP` 等百分比项目留空） |
-| 19 | `RESTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；数值结果同步写 `RESTRESN` |
-| 20 | `RESTRESN` | Numeric Result/Finding in Standard Units | **Num** | | Result Qualifier | Perm | 标准化数值结果 |
-| 21 | `RESTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | `RESTRESC`、`RESTRESN`、`RESTREFN` 的标准单位 |
-| 22 | `RESTREFC` | Character Reference Result | Char | | Variable Qualifier | Perm | 由 `REORREF` 转换的字符型参考值（注：IG Notes 原文仍用泛型 `--ORREF`） |
-| 23 | `RESTREFN` | Numeric Reference Result in Std Units | **Num** | | Variable Qualifier | Perm | 标准单位下的数值参考值/预计值（仅连续测量填） |
+| 15 | `REPOS` | Position of Subject During Observation | Char | `(POSITION)` | Record Qualifier | Perm | 检查体位（`SUPINE`、`STANDING`、`SITTING`） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 16 | `REORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始实测结果（字符型） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 17 | `REORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `REORRES` 和 `REORREF` 的原始单位（如 `L`、`L/s`、`%`） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 18 | `REORREF` | Reference Result in Original Units | Char | | Variable Qualifier | Perm | ★ 连续测量参考值/预计值（仅连续数值填；`FEV1PP` 等百分比项目留空） [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 19 | `RESTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；数值结果同步写 `RESTRESN` [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 20 | `RESTRESN` | Numeric Result/Finding in Standard Units | **Num** | | Result Qualifier | Perm | 标准化数值结果 [IG 第 308 页](../../SDTMIG_v3.4.pdf#page=308) |
+| 21 | `RESTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | `RESTRESC`、`RESTRESN`、`RESTREFN` 的标准单位 [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 22 | `RESTREFC` | Character Reference Result | Char | | Variable Qualifier | Perm | 由 `REORREF` 转换的字符型参考值（注：IG Notes 原文仍用泛型 `--ORREF`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 23 | `RESTREFN` | Numeric Reference Result in Std Units | **Num** | | Variable Qualifier | Perm | 标准单位下的数值参考值/预计值（仅连续测量填） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
 
 ### 3.4 记录限定、部位、方法与评估者类（Record / Variable Qualifier，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 24 | `RESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；`REORRES` 非空时必须为空 |
-| 25 | `REREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`），与 `RESTAT="NOT DONE"` 配套 |
-| 26 | `RELOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖位置（如 `LUNG`、`BRONCHUS`） |
-| 27 | `RELAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别（`RIGHT`、`LEFT`） |
-| 28 | `REDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方位（`ANTERIOR`、`LOWER`、`PROXIMAL`） |
-| 29 | `REMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（如 `SPIROMETRY`、`PLETHYSMOGRAPHY`） |
-| 30 | `RELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空 |
-| 31 | `REBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM |
-| 32 | `REDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志；为 `Y` 时 `REORRES` 可空 |
-| 33 | `REEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读评价者角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） |
-| 34 | `REEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 同角色多评估者区分（`RADIOLOGIST1`、`RADIOLOGIST2`） |
-| 35 | `REREPNUM` | Repetition Number | **Num** | | Record Qualifier | Perm | 同一时间窗内重复用力序号（如 Ex2 的 1–4）；已入官方 Keys |
+| 24 | `RESTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；`REORRES` 非空时必须为空 [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 25 | `REREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未做原因（如 `BROKEN EQUIPMENT`、`SUBJECT REFUSED`），与 `RESTAT="NOT DONE"` 配套 [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 26 | `RELOC` | Location Used for the Measurement | Char | `(LOC)` | Record Qualifier | Perm | 解剖位置（如 `LUNG`、`BRONCHUS`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 27 | `RELAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别（`RIGHT`、`LEFT`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 28 | `REDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | 方位（`ANTERIOR`、`LOWER`、`PROXIMAL`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 29 | `REMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检查方法（如 `SPIROMETRY`、`PLETHYSMOGRAPHY`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 30 | `RELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Exp** | `DM.RFXSTDTC` 前最后一次非缺失观测填 `Y`，否则空 [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 31 | `REBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 向后兼容基线标志；权威分析基线在 ADaM [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 32 | `REDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 派生记录标志；为 `Y` 时 `REORRES` 可空 [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 33 | `REEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观判读评价者角色（`ADJUDICATION COMMITTEE`、`INDEPENDENT ASSESSOR`、`RADIOLOGIST`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 34 | `REEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 同角色多评估者区分（`RADIOLOGIST1`、`RADIOLOGIST2`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 35 | `REREPNUM` | Repetition Number | **Num** | | Record Qualifier | Perm | 同一时间窗内重复用力序号（如 Ex2 的 1–4）；已入官方 Keys [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
 
 ### 3.5 时间类（Timing，12 个）
 
 | # | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明与 Spec 要点 |
 |---:|---|---|---|---|---|---|---|
-| 36 | `VISITNUM` | Visit Number | **Num** | | Timing | **Exp** | 访视编号（排序用） |
-| 37 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
-| 38 | `VISITDY` | Planned Study Day of Visit | **Num** | | Timing | Perm | 计划访视日（相对 `DM.RFSTDTC`） |
-| 39 | `TAETORD` | Planned Order of Element within Arm | **Num** | | Timing | Perm | 评估所属元素在臂内的计划顺序 |
-| 40 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 |
-| 41 | `REDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/测试实际日期时间（ISO 8601） |
-| 42 | `REDY` | Study Day of Visit/Collection/Exam | **Num** | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 `Perm`） |
-| 43 | `RETPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（如 `START`、`5 MINUTES POST`、`PRE-BRONCHODILATOR ADMINISTRATION`） |
-| 44 | `RETPTNUM` | Planned Time Point Number | **Num** | | Timing | Perm | 计划时点编号（排序用）；已入官方 Keys |
-| 45 | `REELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `RETPTREF` 的计划经过时长（如 `-PT15M`、`PT8H`、`-PT5M`、`PT20M`） |
-| 46 | `RETPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点名称（如 `PREVIOUS DOSE`、`BRONCHODILATOR ADMINISTRATION`） |
-| 47 | `RERFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际日期时间（舒张试验中精确对齐 `AG.AGSTDTC`） |
+| 36 | `VISITNUM` | Visit Number | **Num** | | Timing | **Exp** | 访视编号（排序用） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 37 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 38 | `VISITDY` | Planned Study Day of Visit | **Num** | | Timing | Perm | 计划访视日（相对 `DM.RFSTDTC`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 39 | `TAETORD` | Planned Order of Element within Arm | **Num** | | Timing | Perm | 评估所属元素在臂内的计划顺序 [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 40 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 41 | `REDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 检查/测试实际日期时间（ISO 8601） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 42 | `REDY` | Study Day of Visit/Collection/Exam | **Num** | | Timing | Perm | 相对 `DM.RFSTDTC` 整数研究日，无 0（★ 专表为 `Perm`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 43 | `RETPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（如 `START`、`5 MINUTES POST`、`PRE-BRONCHODILATOR ADMINISTRATION`） [IG 第 309 页](../../SDTMIG_v3.4.pdf#page=309) |
+| 44 | `RETPTNUM` | Planned Time Point Number | **Num** | | Timing | Perm | 计划时点编号（排序用）；已入官方 Keys [IG 第 310 页](../../SDTMIG_v3.4.pdf#page=310) |
+| 45 | `REELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `RETPTREF` 的计划经过时长（如 `-PT15M`、`PT8H`、`-PT5M`、`PT20M`） [IG 第 310 页](../../SDTMIG_v3.4.pdf#page=310) |
+| 46 | `RETPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点名称（如 `PREVIOUS DOSE`、`BRONCHODILATOR ADMINISTRATION`） [IG 第 310 页](../../SDTMIG_v3.4.pdf#page=310) |
+| 47 | `RERFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点的实际日期时间（舒张试验中精确对齐 `AG.AGSTDTC`） [IG 第 310 页](../../SDTMIG_v3.4.pdf#page=310) |
 
 > [!note] 明确通常不使用的 Findings 通用限定变量（Assumption 3, p.310）
 > `--MODIFY`、`--BODSYS`、`--FAST`（注：可按需追加 `RECLSIG` 等其他合法 Findings 通用限定变量）。
@@ -250,7 +253,7 @@ updated: 2026-12-20
 
 ### Example 2：4 次用力尝试 `REREPNUM` + 最佳/不达标 `SUPPRE`（PDF p.311–312）
 
-> **IG 原文勘误提示**：正文（p.311）说明中写的是无前缀 `BRESFL`/`IRESFL`/`IRREA1`/`IREEA2`（且有拼写错 `IREEA2`），但 **`suppre.xpt` 表中已按 v3.4 规范统一加上 `RE` 前缀**（`REBRESFL`/`REIRESFL`/`REIRREA1`/`REIRREA2`）；另正文提到 "Rows 2-4" 有不达标标志，但表格仅列出了 `RESEQ=4`（Row 4）。写 Spec 以表格前缀规范为准！
+> **IG 原文疑点核对提示**：正文（p.311）说明中写的是无前缀 `BRESFL`/`IRESFL`/`IRREA1`/`IREEA2`（且有拼写错 `IREEA2`），但 **`suppre.xpt` 表中已按 v3.4 规范统一加上 `RE` 前缀**（`REBRESFL`/`REIRESFL`/`REIRREA1`/`REIRREA2`）；另正文提到 "Rows 2-4" 有不达标标志，但表格仅列出了 `RESEQ=4`（Row 4）。写 Spec 以表格前缀规范为准！
 
 **`re.xpt`**
 

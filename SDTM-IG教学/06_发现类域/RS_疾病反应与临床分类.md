@@ -25,6 +25,9 @@ updated: 2026-12-20
 
 # RS 疾病反应与临床分类（Disease Response and Clin Classification）
 
+> 域规范表 [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) 至 [IG 第 332 页](../../SDTMIG_v3.4.pdf#page=332) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 RS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - RS 装的是“**判断 / 分类**”而不是“**原始测量**”：它归属 QRS（Section 6.3.9），在 SDTMIG v3.4 中**共享一套 46 变量规范表，但拆分为两个独立用例与假设子章节**：
 >   1. **6.3.9.3.1 Disease Response Use Case（疾病反应）**：如 RECIST 1.1、iRECIST、Lugano、RANO 等肿瘤疗效评价（输出 `CR`/`PR`/`SD`/`PD`/`NE`）。
@@ -77,7 +80,7 @@ updated: 2026-12-20
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | 同一受试者有多条记录 |
 | IsReferenceData | `No` | 受试者级数据 |
-| Primary Keys | `STUDYID, USUBJID, RSTESTCD, VISITNUM, RSTPTREF, RSTPTNUM, RSEVAL, RSEVALID` | IG §3.2.1（p.19）官方 Keys；实务含多套评价标准/工具时建议追加 `RSCAT` |
+| Primary Keys | `STUDYID, USUBJID, RSTESTCD, VISITNUM, RSTPTREF, RSTPTNUM, RSEVAL, RSEVALID` | IG §3.2.1（p.19）官方 Keys；实务含多套评价标准/工具时建议追加 `RSCAT` 按实际评估者、记录粒度及唯一性确定 KeySequence，勿机械照抄概览键。见 [IG 第 21 页](../../SDTMIG_v3.4.pdf#page=21)。临床分类等 QRS 数据不使用 RSEVAL、RSEVALID。见 [IG 第 338 页](../../SDTMIG_v3.4.pdf#page=338)。 |
 | 配套数据集 | `SUPPRS`（`supprs.xpt`）、`RELREC`（`relrec.xpt`） | `RELREC` 声明 RS–TR、RS–LB、RS–CM、RS–PR |
 | 标准变量总数 | **46 个**（v3.3 为 45 个，**新增 `RSMETHOD`**） | **Req 6 / Exp 5 / Perm 35**；**Char 39 / Num 7**（`RSSEQ`, `RSSTRESN`, `VISITNUM`, `VISITDY`, `TAETORD`, `RSDY`, `RSTPTNUM` 为 Num） |
 | 版本声明 | `SDTIGVER = 3.4`、`SDTMVER = 2.0` | Define-XML 头声明（v3.4 已取消域级版本号） |
@@ -92,75 +95,75 @@ updated: 2026-12-20
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识符 |
-| `DOMAIN` | Domain Abbreviation | Char | `RS` | Identifier | Req | 固定填 `RS` |
-| `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者编号 |
-| `RSSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号 |
-| `RSGRPID` | Group ID | Char | | Identifier | Perm | 组标识（临床分类无版本CT时可暂存版本号） |
-| `RSREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部引用号 |
-| `RSSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号 |
-| `RSLNKID` | Link ID | Char | | Identifier | Perm | 点对点链接到另一域单条测量记录（`USUBJID` 内成组） |
-| `RSLNKGRP` | Link Group ID | Char | | Identifier | Perm | 点对面链接到一组支撑记录（`TR.TRLNKGRP`/`CM.CMLNKGRP`/`PR.PRLNKGRP`） |
+| `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识符 [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `DOMAIN` | Domain Abbreviation | Char | `RS` | Identifier | Req | 固定填 `RS` [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者编号 [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `RSSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号 [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `RSGRPID` | Group ID | Char | | Identifier | Perm | 组标识（临床分类无版本CT时可暂存版本号） [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `RSREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部引用号 [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `RSSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义编号 [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `RSLNKID` | Link ID | Char | | Identifier | Perm | 点对点链接到另一域单条测量记录（`USUBJID` 内成组） [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `RSLNKGRP` | Link Group ID | Char | | Identifier | Perm | 点对面链接到一组支撑记录（`TR.TRLNKGRP`/`CM.CMLNKGRP`/`PR.PRLNKGRP`） [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
 
 ### 3.2 主题与分类（Topic / Grouping Qualifier，4 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `RSTESTCD` | Assessment Short Name | Char | `(ONCRTSCD)` | Topic | Req | ≤8 字符；肿瘤用 `(ONCRTSCD)`，临床分类用该工具专属 codelist |
-| `RSTEST` | Assessment Name | Char | `(ONCRTS)` | Synonym Qualifier | Req | ≤40 字符；肿瘤用 `(ONCRTS)`，临床分类用该工具专属 codelist |
-| `RSCAT` | Category for Assessment | Char | `(ONCRSCAT)(CCCAT)` | Grouping Qualifier | Exp | 肿瘤用 `(ONCRSCAT)`；临床分类**必须填** `(CCCAT)`；未知填 `UNSPECIFIED` |
-| `RSSCAT` | Subcategory | Char | | Grouping Qualifier | Perm | `RSCAT` 的进一步细分（非 CDISC CT 管控） |
+| `RSTESTCD` | Assessment Short Name | Char | `(ONCRTSCD)` | Topic | Req | ≤8 字符；肿瘤用 `(ONCRTSCD)`，临床分类用该工具专属 codelist [IG 第 329 页](../../SDTMIG_v3.4.pdf#page=329) |
+| `RSTEST` | Assessment Name | Char | `(ONCRTS)` | Synonym Qualifier | Req | ≤40 字符；肿瘤用 `(ONCRTS)`，临床分类用该工具专属 codelist [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSCAT` | Category for Assessment | Char | `(ONCRSCAT)(CCCAT)` | Grouping Qualifier | Exp | 肿瘤用 `(ONCRSCAT)`；临床分类**必须填** `(CCCAT)`；未知填 `UNSPECIFIED` [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSSCAT` | Subcategory | Char | | Grouping Qualifier | Perm | `RSCAT` 的进一步细分（非 CDISC CT 管控） [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
 
 ### 3.3 结果类（Result / Variable Qualifier，7 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `RSORRES` | Result or Finding in Original Units | Char | | Result Qualifier | Exp | 原始采集结果；**症状性恶化特例**放症状描述文本 |
-| `RSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位（临床分类引用检查范围时使用；肿瘤应答空） |
-| `RSSTRESC` | Character Result/Finding in Std Format | Char | `(ONCRSR)` | Result Qualifier | Exp | 肿瘤用 `(ONCRSR)`；临床分类存序数等级或分值字符 |
-| `RSSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 肿瘤应答通常为空；临床分类数值分值填此列 |
-| `RSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位 |
-| `RSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 评估未执行填 `NOT DONE`（与 `RSORRES` 互斥） |
-| `RSREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未执行原因（如 `All target tumors not evaluated`） |
+| `RSORRES` | Result or Finding in Original Units | Char | | Result Qualifier | Exp | 原始采集结果；**症状性恶化特例**放症状描述文本 [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | 原始单位（临床分类引用检查范围时使用；肿瘤应答空） [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSSTRESC` | Character Result/Finding in Std Format | Char | `(ONCRSR)` | Result Qualifier | Exp | 肿瘤用 `(ONCRSR)`；临床分类存序数等级或分值字符 [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 肿瘤应答通常为空；临床分类数值分值填此列 [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 标准单位 [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 评估未执行填 `NOT DONE`（与 `RSORRES` 互斥） [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未执行原因（如 `All target tumors not evaluated`） [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
 
 ### 3.4 方法、评价者与标志（Record / Variable Qualifier，8 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `RSNAM` | Vendor Name | Char | | Record Qualifier | Perm | 执行评估的供应商/中心影像机构名称（如 `ACE IMAGING`） |
-| **`RSMETHOD`** | **Method of Test or Examination** | **Char** | **`(QRSMTHOD)`** | **Record Qualifier** | **Perm** | **⭐ v3.4 新增！** 绑定可扩展 `(QRSMTHOD)`（`C158113`），与 `RSCAT`（标准名）互补 |
-| `RSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 前最后非缺失记录标 `Y`（临床分类多时点时应包含） |
-| `RSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅为向后兼容保留；权威基线在 ADaM |
-| `RSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 申办方操作性派生的记录标 `Y`（肿瘤应答禁交申办方派生结果） |
-| `RSEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | **肿瘤应答期望必填**（含 IRC 整列禁空）；**临床分类禁止使用！** |
-| `RSEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 肿瘤应答区分多读片人（`RADIOLOGIST 1/2`、`ADJUDICATOR`）；**临床分类禁止使用！** |
-| `RSACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 多独立评审中标出被采纳记录；**严禁申办方自行派生** |
+| `RSNAM` | Vendor Name | Char | | Record Qualifier | Perm | 执行评估的供应商/中心影像机构名称（如 `ACE IMAGING`） [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| **`RSMETHOD`** | **Method of Test or Examination** | **Char** | **`(QRSMTHOD)`** | **Record Qualifier** | **Perm** | **⭐ v3.4 新增！** 绑定可扩展 `(QRSMTHOD)`（`C158113`），与 `RSCAT`（标准名）互补 [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 前最后非缺失记录标 `Y`（临床分类多时点时应包含） [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅为向后兼容保留；权威基线在 ADaM [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 申办方操作性派生的记录标 `Y`（肿瘤应答禁交申办方派生结果） [IG 第 330 页](../../SDTMIG_v3.4.pdf#page=330) |
+| `RSEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | **肿瘤应答期望必填**（含 IRC 整列禁空）；**临床分类禁止使用！** [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSEVALID` | Evaluator Identifier | Char | `(MEDEVAL)` | Variable Qualifier | Perm | 肿瘤应答区分多读片人（`RADIOLOGIST 1/2`、`ADJUDICATOR`）；**临床分类禁止使用！** [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSACPTFL` | Accepted Record Flag | Char | `(NY)` | Record Qualifier | Perm | 多独立评审中标出被采纳记录；**严禁申办方自行派生** [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
 
 ### 3.5 访视与相对时间（Timing，18 个）
 
 | Variable Name | Variable Label | Type | Controlled Terms / Format | Role | Core | 说明 / 关键约束 |
 |---|---|---|---|---|---|---|
-| `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号 |
-| `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 |
-| `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视研究日 |
-| `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属 Element 在 Arm 中的计划顺序 |
-| `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 |
-| `RSDTC` | Date/Time of Assessment | Char | ISO 8601 datetime or interval | Timing | Exp | 评估日期时间；基于多日检查的应答可按规则派生（Assump 10） |
-| `RSDY` | Study Day of Assessment | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的整数研究日，无第 0 天 |
-| `RSTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点文本描述 |
-| `RSTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值版 |
-| `RSELTM` | Planned Elapsed Time from Time Point Ref | Char | ISO 8601 duration | Timing | Perm | 相对 `RSTPTREF` 的计划经过时间（duration） |
-| `RSTPTREF` | Time Point Reference | Char | | Timing | Perm | 计划时间点参照点 |
-| `RSRFTDTC` | Date/Time of Reference Time Point | Char | ISO 8601 datetime or interval | Timing | Perm | 参照点实际日期时间 |
-| `RSEVLINT` | Evaluation Interval | Char | ISO 8601 duration or interval | Timing | Perm | 回顾评估区间（如 `-P2M`） |
-| `RSEVINTX` | Evaluation Interval Text | Char | | Timing | Perm | 无法用 ISO 表达的评估区间文本（如 `LIFETIME`） |
-| `RSSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 起点相对 `RSSTTPT` 关系（如 `AFTER`） |
-| `RSSTTPT` | Start Reference Time Point | Char | | Timing | Perm | 起点参照点（如 `STUDY TREATMENT DISCONTINUATION`） |
-| `RSENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 终点相对 `RSENTPT` 关系（如 `BEFORE`） |
-| `RSENTPT` | End Reference Time Point | Char | | Timing | Perm | 终点参照点（如 `SCREEN`） |
+| `VISITNUM` | Visit Number | Num | | Timing | Exp | 临床访视编号 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视研究日 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 评估所属 Element 在 Arm 中的计划顺序 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 评估所属试验阶段 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSDTC` | Date/Time of Assessment | Char | ISO 8601 datetime or interval | Timing | Exp | 评估日期时间；基于多日检查的应答可按规则派生（Assump 10） [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSDY` | Study Day of Assessment | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 的整数研究日，无第 0 天 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点文本描述 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值版 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSELTM` | Planned Elapsed Time from Time Point Ref | Char | ISO 8601 duration | Timing | Perm | 相对 `RSTPTREF` 的计划经过时间（duration） [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSTPTREF` | Time Point Reference | Char | | Timing | Perm | 计划时间点参照点 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSRFTDTC` | Date/Time of Reference Time Point | Char | ISO 8601 datetime or interval | Timing | Perm | 参照点实际日期时间 [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSEVLINT` | Evaluation Interval | Char | ISO 8601 duration or interval | Timing | Perm | 回顾评估区间（如 `-P2M`） [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSEVINTX` | Evaluation Interval Text | Char | | Timing | Perm | 无法用 ISO 表达的评估区间文本（如 `LIFETIME`） [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 起点相对 `RSSTTPT` 关系（如 `AFTER`） [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSSTTPT` | Start Reference Time Point | Char | | Timing | Perm | 起点参照点（如 `STUDY TREATMENT DISCONTINUATION`） [IG 第 331 页](../../SDTMIG_v3.4.pdf#page=331) |
+| `RSENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | 终点相对 `RSENTPT` 关系（如 `BEFORE`） [IG 第 332 页](../../SDTMIG_v3.4.pdf#page=332) |
+| `RSENTPT` | End Reference Time Point | Char | | Timing | Perm | 终点参照点（如 `SCREEN`） [IG 第 332 页](../../SDTMIG_v3.4.pdf#page=332) |
 
 > [!tip] `RSCAT` vs `RSMETHOD` 区分口诀
-> **`RSCAT`** 回答“**依据哪套标准/工具判定的？**”（`RECIST 1.1`、`iRECIST`、`LUGANO`、`ECOG`、`CHILD-PUGH CLASSIFICATION`）；**`RSMETHOD`**（v3.4 新增，`C158113`/`QRSMTHOD`）回答“**用什么检查/评估方法得到本次结果的？**”（如可扩展填入 `CT SCAN`、`MRI` 或量表技术 `VISUAL ANALOG SCALE (100 MM)`）。切忌把 `RECIST 1.1` 写进 `RSMETHOD`！ `CT SCAN`、`MRI` 在 METHOD 中有预置值，在 2026-09-25 的 QRSMTHOD 中未预置。若用于绑定后者的 `RSMETHOD`，按锁定版本核查并在 Define-XML 标明扩展项（`ExtendedValue="Yes"`）。
+> **`RSCAT`** 回答“**依据哪套标准/工具判定的？**”（`RECIST 1.1`、`iRECIST`、`LUGANO`、`ECOG`、`CHILD-PUGH CLASSIFICATION`）；**`RSMETHOD`**（v3.4 新增，`C158113`/`QRSMTHOD`）回答“**用什么检查/评估方法得到本次结果的？**”（如可扩展填入 `CT SCAN`、`MRI` 或量表技术 `VISUAL ANALOG SCALE (100 MM)`）。切忌把 `RECIST 1.1` 写进 `RSMETHOD`！ `CT SCAN`、`MRI` 在 METHOD 中有预置值，在 2026-09-25 的 QRSMTHOD 中未预置。若用于绑定后者的 `RSMETHOD`，按锁定版本核查并在 Define-XML 标明扩展项（`def:ExtendedValue="Yes"`）。 [SDTM CT 2026-09-25 第 1410 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1410)
 
 ---
 

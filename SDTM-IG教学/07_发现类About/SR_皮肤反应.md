@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # SR 皮肤反应（Skin Response）
 
+> 域规范表 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) 至 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 SR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - SR 是 **Findings About 类的独立命名专域**（`DOMAIN = "SR"`，非 `"FA"`），专门用于提交**皮肤对抗原/激发物质的免疫反应读数**（如过敏原皮肤点刺/划痕/皮内试验、结核菌素 PPD 试验）。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.4.5（PDF 第 375–381 页）** 及 Appendix E（p.458）的全部元数据：**39 个标准变量 + 4 个常用追加变量（含 v3.4 Example 1 新用 `FOCID` 与可追加 `SRCLSIG`/`SRLNKID`/`SRLNKGRP`）**、**Assumptions 1–4 与 16 个排除变量清单**、**3 个官方案例（含 `EX`/`AG` + `RELREC` 联动）**、**Spec 要点与 P21/cSDRG 对照**。
@@ -90,45 +93,45 @@ SR 本质上是“穿了专属马甲的 FA”——当某一类 Findings About �
 
 | # | Variable | Variable Label | Type | Controlled Terms / Format | Role | Core | CDISC Notes 与说明 |
 |---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | 全研究唯一标识，全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `SR` | Identifier | Req | 固定填 `"SR"`（勿填 `"FA"`）。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者 ID，须存在于 [[DM_人口学]]。 |
-| 4 | `SRSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号。 |
-| 5 | `SRGRPID` | Group ID | Char | | Identifier | Perm | 绑定同一受试者同组结果（如 Ex3 将 PPD 的直径、水疱、判读绑成一组并关联 `AGSEQ`）。 |
-| 6 | `SRREFID` | Reference ID | Char | | Identifier | Perm | 内部或外部样本标识（Specimen ID）。 |
-| 7 | `SRSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义标识（如 Ex2 用 `SRSPID` ↔ `EXSPID` 做 `RELREC`）。 |
-| 8 | `SRTESTCD` | Skin Response Test or Exam Short Name | Char | `(SRTESTCD)` | Topic | Req | ≤8 字符（字母/数字/下划线，不以数字开头）；v3.4 示例：`FLRMDIAM`、`REACTGR`、`IDRLDIAM`、`BLISTIND`、`INTP`。 |
-| 9 | `SRTEST` | Skin Response Test or Examination Name | Char | `(SRTEST)` | Synonym Qualifier | Req | ≤40 字符；如 `Wheal Diameter`、`Flare Mean Diameter`、`Reaction Grade`、`Induration Longest Diameter`、`Blistering Indicator`、`Interpretation`。 |
-| 10 | `SROBJ` | Object of the Observation | Char | | Record Qualifier | Req | **Findings About 标志变量，每条必填**。填免疫激发物/过敏原名称及浓度剂量（如 `"Johnson Grass IgE 0.15 BAU mL"`、`"Tuberculin PPD-S"`）。 |
-| 11 | `SRCAT` | Category for Test | Char | | Grouping Qualifier | Perm | 跨受试者检测分类（本表 CT 列为空）。 |
-| 12 | `SRSCAT` | Subcategory for Test | Char | | Grouping Qualifier | Perm | `SRCAT` 的进一步细分。 |
-| 13 | `SRORRES` | Results or Findings in Original Units | Char | | Result Qualifier | Exp | 原始测量或描述结果（字符型）。 |
-| 14 | `SRORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **`Exp` ★** | 原始单位（如 `mm`）。**SR 中为 Exp**（FA 中为 Perm）。 |
-| 15 | `SRSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | Exp | 标准化字符结果（如反应描述映射分级 `"1+"`/`"2+"`/`"3+"`）；数值亦须同步存 `SRSTRESN`。 |
-| 16 | `SRSTRESN` | Numeric Results/Findings in Std. Units | Num | | Result Qualifier | **`Exp` ★** | 标准化数值结果。**SR 中为 Exp**（FA 中为 Perm）。 |
-| 17 | `SRSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **`Exp` ★** | 标准单位（如 `mm`）。**SR 中为 Exp**（FA 中为 Perm）。 |
-| 18 | `SRSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 仅填 `NOT DONE` 或空；`SRORRES` 有值时必须为空。 |
-| 19 | `SRREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未执行原因，配合 `SRSTAT = "NOT DONE"` 使用。 |
-| 20 | `SRNAM` | Vendor Name | Char | | Record Qualifier | Perm | 提供测试结果的实验室或供应商名称/编号。 |
-| 21 | `SRSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | 标本类型，如 `"SKIN"`。 |
-| 22 | `SRLOC` | Location Used for Measurement | Char | `(LOC)` | Record Qualifier | Perm | 测量解剖部位，如 `"BACK"`、`"FOREARM"`。 |
-| 23 | `SRLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别：`"RIGHT"`、`"LEFT"`、`"BILATERAL"`。 |
-| 24 | `SRMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检测/测量方法，如 `"RULER"`（Ex3）、`"ELISA"`、`"EIA"`、`"MICRONEUTRALIZATION ASSAY"`、`"PLAQUE REDUCTION NEUTRALIZATION ASSAY"`。 |
-| 25 | `SRLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 前最后一个非缺失观测标志；仅 `"Y"` 或空。 |
-| 26 | `SRBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅向后兼容；分析用权威基线标志在 ADaM；仅 `"Y"` 或空。 |
-| 27 | `SREVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评估者角色（`INVESTIGATOR`、`ADJUDICATION COMMITTEE`、`VENDOR`）；客观/派生值应为空。 |
-| 28 | `VISITNUM` | Visit Number | Num | | Timing | Exp | 访视编号（排序键；已入官方 Keys）。 |
-| 29 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称。 |
-| 30 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视研究日（相对 `DM.RFSTDTC`）。 |
-| 31 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 臂内元素计划顺序。 |
-| 32 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | `"SCREENING"`、`"TREATMENT"`、`"FOLLOW-UP"`。 |
-| 33 | `SRDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | Exp | 实际采集/读数日期时间。 |
-| 34 | `SRDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 实际研究日（相对 `DM.RFSTDTC`，无第 0 天）。 |
-| 35 | `SRTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（如 `"START"`、`"5 MIN POST"`、`"48 H"`）。 |
-| 36 | `SRTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | `SRTPT` 数值排序键（已入官方 Keys）。 |
-| 37 | `SRELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `SRTPTREF` 的计划经过时间（如 `"-PT15M"`、`"PT8H"`、`"PT48H"`）。*（注：原文 p.377 笔误将 `SRTPTREF` 印为 `EGTPTREF`）* |
-| 38 | `SRTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考时点名称（如 `"INTRADERMAL INJECTION"`、`"MANTOUX ADMINISTRATION"`；已入官方 Keys）。 |
-| 39 | `SRRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考时点的实际日期时间（如实际注射时间），与 `SRDTC` 对比计算实际延迟。 |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | 全研究唯一标识，全库一致。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SR` | Identifier | Req | 固定填 `"SR"`（勿填 `"FA"`）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者 ID，须存在于 [[DM_人口学]]。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 4 | `SRSEQ` | Sequence Number | Num | | Identifier | Req | 受试者内唯一序号。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 5 | `SRGRPID` | Group ID | Char | | Identifier | Perm | 绑定同一受试者同组结果（如 Ex3 将 PPD 的直径、水疱、判读绑成一组并关联 `AGSEQ`）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 6 | `SRREFID` | Reference ID | Char | | Identifier | Perm | 内部或外部样本标识（Specimen ID）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 7 | `SRSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义标识（如 Ex2 用 `SRSPID` ↔ `EXSPID` 做 `RELREC`）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 8 | `SRTESTCD` | Skin Response Test or Exam Short Name | Char | `(SRTESTCD)` | Topic | Req | ≤8 字符（字母/数字/下划线，不以数字开头）；v3.4 示例：`FLRMDIAM`、`REACTGR`、`IDRLDIAM`、`BLISTIND`、`INTP`。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 9 | `SRTEST` | Skin Response Test or Examination Name | Char | `(SRTEST)` | Synonym Qualifier | Req | ≤40 字符；如 `Wheal Diameter`、`Flare Mean Diameter`、`Reaction Grade`、`Induration Longest Diameter`、`Blistering Indicator`、`Interpretation`。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 10 | `SROBJ` | Object of the Observation | Char | | Record Qualifier | Req | **Findings About 标志变量，每条必填**。填免疫激发物/过敏原名称及浓度剂量（如 `"Johnson Grass IgE 0.15 BAU mL"`、`"Tuberculin PPD-S"`）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 11 | `SRCAT` | Category for Test | Char | | Grouping Qualifier | Perm | 跨受试者检测分类（本表 CT 列为空）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 12 | `SRSCAT` | Subcategory for Test | Char | | Grouping Qualifier | Perm | `SRCAT` 的进一步细分。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 13 | `SRORRES` | Results or Findings in Original Units | Char | | Result Qualifier | Exp | 原始测量或描述结果（字符型）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 14 | `SRORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **`Exp` ★** | 原始单位（如 `mm`）。**SR 中为 Exp**（FA 中为 Perm）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 15 | `SRSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | Exp | 标准化字符结果（如反应描述映射分级 `"1+"`/`"2+"`/`"3+"`）；数值亦须同步存 `SRSTRESN`。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 16 | `SRSTRESN` | Numeric Results/Findings in Std. Units | Num | | Result Qualifier | **`Exp` ★** | 标准化数值结果。**SR 中为 Exp**（FA 中为 Perm）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 17 | `SRSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **`Exp` ★** | 标准单位（如 `mm`）。**SR 中为 Exp**（FA 中为 Perm）。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 18 | `SRSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 仅填 `NOT DONE` 或空；`SRORRES` 有值时必须为空。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 19 | `SRREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 未执行原因，配合 `SRSTAT = "NOT DONE"` 使用。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 20 | `SRNAM` | Vendor Name | Char | | Record Qualifier | Perm | 提供测试结果的实验室或供应商名称/编号。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 21 | `SRSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | 标本类型，如 `"SKIN"`。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 22 | `SRLOC` | Location Used for Measurement | Char | `(LOC)` | Record Qualifier | Perm | 测量解剖部位，如 `"BACK"`、`"FOREARM"`。 [IG 第 376 页](../../SDTMIG_v3.4.pdf#page=376) |
+| 23 | `SRLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | 侧别：`"RIGHT"`、`"LEFT"`、`"BILATERAL"`。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 24 | `SRMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 检测/测量方法，如 `"RULER"`（Ex3）、`"ELISA"`、`"EIA"`、`"MICRONEUTRALIZATION ASSAY"`、`"PLAQUE REDUCTION NEUTRALIZATION ASSAY"`。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 25 | `SRLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 前最后一个非缺失观测标志；仅 `"Y"` 或空。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 26 | `SRBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | 仅向后兼容；分析用权威基线标志在 ADaM；仅 `"Y"` 或空。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 27 | `SREVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | 主观评估者角色（`INVESTIGATOR`、`ADJUDICATION COMMITTEE`、`VENDOR`）；客观/派生值应为空。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 28 | `VISITNUM` | Visit Number | Num | | Timing | Exp | 访视编号（排序键；已入官方 Keys）。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 29 | `VISIT` | Visit Name | Char | | Timing | Perm | 方案定义访视名称。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 30 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划访视研究日（相对 `DM.RFSTDTC`）。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 31 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 臂内元素计划顺序。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 32 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | `"SCREENING"`、`"TREATMENT"`、`"FOLLOW-UP"`。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 33 | `SRDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | Exp | 实际采集/读数日期时间。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 34 | `SRDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 实际研究日（相对 `DM.RFSTDTC`，无第 0 天）。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 35 | `SRTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时点名称（如 `"START"`、`"5 MIN POST"`、`"48 H"`）。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 36 | `SRTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | `SRTPT` 数值排序键（已入官方 Keys）。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 37 | `SRELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `SRTPTREF` 的计划经过时间（如 `"-PT15M"`、`"PT8H"`、`"PT48H"`）。*（注：原文 p.377 笔误将 `SRTPTREF` 印为 `EGTPTREF`）* [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 38 | `SRTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考时点名称（如 `"INTRADERMAL INJECTION"`、`"MANTOUX ADMINISTRATION"`；已入官方 Keys）。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
+| 39 | `SRRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考时点的实际日期时间（如实际注射时间），与 `SRDTC` 对比计算实际延迟。 [IG 第 377 页](../../SDTMIG_v3.4.pdf#page=377) |
 
 ### 3.2 允许追加的常用通用变量（Assumption 4 / Ex1 / SDTM v2.0）
 

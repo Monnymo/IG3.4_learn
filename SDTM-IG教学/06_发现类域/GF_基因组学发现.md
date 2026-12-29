@@ -36,9 +36,12 @@ related:
 
 # GF 基因组学发现（Genomics Findings）
 
+> 域规范表 [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) 至 [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 GF Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **GF（Genomics Findings）** 是 **SDTMIG v3.4（SDTM v2.0）全新引入** 的 Findings 域，**正式替代** 已废弃的 provisional `SDTMIG-PGx` 中的 **`PF`（Pharmacogenomics Findings）** 域。它用于存放宿主（受试者）与非宿主生物（病原体、病毒、寄生虫等）**核酸层面**的结构、功能、进化、定位与编辑相关发现，以及基于核酸推断或预测的蛋白/氨基酸变化。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.4（PDF 第 220–228 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**57 个标准变量逐字规范**、**7 组核心 CT 代码表摘要**、**9 条 Assumptions 精讲与原文勘误**、**5 个官方 Examples 全收录（含肿瘤 SNV+CNV、`DI` 测序面板、ABCG2 胚系基因型、转录组与 `GENESIG`、MSI、以及 `MB+GF+MS+RELREC` 四表联动流感耐药示例）**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.4（PDF 第 220–228 页）** 及 **Appendix E（PDF 第 453、456 页）** 的全部元数据、**57 个标准变量逐字规范**、**7 组核心 CT 代码表摘要**、**9 条 Assumptions 精讲与原文疑点核对**、**5 个官方 Examples 全收录（含肿瘤 SNV+CNV、`DI` 测序面板、ABCG2 胚系基因型、转录组与 `GENESIG`、MSI、以及 `MB+GF+MS+RELREC` 四表联动流感耐药示例）**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
 > - Excel 可直接复制粘贴的 Spec 模板：[GF_Variables_IG34.csv](../11_Spec模板库/GF_Variables_IG34.csv)（UTF-8 with BOM，57 个官方标准变量）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 相关：[[DM_人口学]]、[[LB_实验室检查]]、[[BS_生物样本发现]]、[[BE_生物样本事件]]、[[RELSPEC_相关样本_v3.4]]、[[CP_细胞表型发现]]、[[MB_微生物学样本]]、[[MS_微生物药敏]]、[[DI_器械标识]]、[[OI_非宿主生物标识]]、[[PB_药物基因组生物标志物标识]]、[[SUPP_补充限定]]、[[RELREC_记录关系]]
@@ -116,63 +119,63 @@ related:
 
 | 序号 | 变量名 | Variable Label（官方逐字） | Type | CT / Codelist / Format | Role | Core | 关键规则与说明 |
 |---:|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `GF` | Identifier | Req | 固定填 `GF` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者标识，须存在于 `DM` |
-| 4 | `SPDEVID` | Sponsor Device Identifier | Char | | Identifier | Perm | 测序 panel/检测平台标识，对接 `DI.SPDEVID` |
-| 5 | `NHOID` | Non-Host Organism Identifier | Char | | Identifier | Perm | 仅非宿主生物为检测对象时填；填实验室报告直观名称（如 `INFLUENZA A H3N2`、`A/California/7/2009 (H1N1)`），不可用作结果限定符 |
-| 6 | `GFSEQ` | Sequence Number | Num | | Identifier | Req | `USUBJID` 内唯一序号，可为任意有效数值（含小数） |
-| 7 | `GFGRPID` | Group ID | Char | | Identifier | Perm | 串联同一变异的多行指标（Ex 1）或同一基因的多个转录组指标（Ex 3） |
-| 8 | `GFREFID` | Reference ID | Char | | Identifier | **Exp** | **被测核酸样本唯一标识**，对接 `BS`/`BE`/`RELSPEC` |
-| 9 | `GFSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义标识（如报告行号/内部编号） |
-| 10 | `GFLNKID` | Link ID | Char | | Identifier | Perm | 跨数据集一对一/一对多链接键（Ex 5 连 `MS.MSLNKID`） |
-| 11 | `GFLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨数据集多对一链接组键，配合 `RELREC` |
-| 12 | `GFTESTCD` | Short Name of Genomic Measurement | Char | `(GFTESTCD)` | Topic | Req | ≤8 字符，受 **C181178** 控制；**禁填基因名/符号** |
-| 13 | `GFTEST` | Name of Genomic Measurement | Char | `(GFTEST)` | Synonym Qualifier | Req | ≤40 字符，受 **C181179** 控制；**禁含基因名/符号** |
-| 14 | `GFTSTDTL` | Measurement, Test, or Examination Detail | Char | `(GFTSDTL)` | Variable Qualifier | Perm | 官方简称 **`GFTSDTL`**（**C181180**），限定可报告细节（如 `GENOTYPE`、`READ DEPTH`） |
-| 15 | `GFCAT` | Category for Genomic Finding | Char | | Grouping Qualifier | Perm | 申办方自定义，无 CDISC CT（Assumption 4） |
-| 16 | `GFSCAT` | Subcategory for Genomic Finding | Char | | Grouping Qualifier | Perm | 申办方自定义，无 CDISC CT（Assumption 4） |
-| 17 | `GFORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始接收结果（字符型） |
-| 18 | `GFORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `GFORRES` 原单位（C71620） |
-| 19 | `GFORREF` | Reference Result in Original Units | Char | | Variable Qualifier | Perm | 原单位下的**参考结果**（如 Ex 2 参考基因型 `G/G`），**不是参考范围** |
-| 20 | `GFSTRESC` | Result or Finding in Standard Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；数值结果须同步写入 `GFSTRESN` |
-| 21 | `GFSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 仅纯数值结果填写；在 GF 中为 **Perm** |
-| 22 | `GFSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 用于 `GFSTRESC`/`GFSTRESN`/`GFSTREFC`/`GFSTREFN`（C71620） |
-| 23 | `GFSTREFC` | Reference Result in Standard Format | Char | | Variable Qualifier | Perm | 由 `GFORREF` 复制或标准化的字符参考结果 |
-| 24 | `GFSTREFN` | Numeric Reference Result in Std Units | Num | | Variable Qualifier | Perm | 数值型标准参考结果 |
-| 25 | `GFRESCAT` | Result Category | Char | | Variable Qualifier | Perm | 结果分类 |
-| 26 | `GFINHERT` | Inheritability | Char | `(INHERTGF)` | Variable Qualifier | Perm | **C181177**：`SOMATIC VARIATION` / `GERMLINE VARIATION` 等 |
-| 27 | `GFGENREF` | Genome Reference | Char | | Variable Qualifier | Perm | 参考基因组版本，须含 build/patch/release（如 `GRCh38.p13`、`GRCh37.75`、`hs37d5`） |
-| 28 | `GFCHROM` | Chromosome Identifier | Char | | Variable Qualifier | Perm | 染色体或 contig 名称/编号（如 `11`、`9`、`4`、`X`） |
-| 29 | `GFSYM` | Genomic Symbol | Char | `*` | Variable Qualifier | Perm | 人类基因**必须用 HGNC 官方符号**（Assumption 5b） |
-| 30 | `GFSYMTYP` | Genomic Symbol Type | Char | `(SYMTYPGF)` | Variable Qualifier | Perm | **C181176**：如 `GENE WITH PROTEIN PRODUCT` |
-| 31 | `GFGENLOC` | Genetic Location | Char | | Variable Qualifier | Perm | 序列内位置（如 `108175462`、`4:88131171`、`292`） |
-| 32 | `GFGENSR` | Genetic Sub-Region | Char | | Variable Qualifier | Perm | 基因亚区（如 `Exon 15`、`Kinase domain`、MSI 位点 `BAT-25`） |
-| 33 | `GFSEQID` | Sequence Identifier | Char | | Variable Qualifier | Perm | 参考序列 ID（建议带版本，如 `ENST00000278616.4`、`NM_001101.5`、`U43427`） |
-| 34 | `GFPVRID` | Published Variant Identifier | Char | | Variable Qualifier | Perm | 公共数据库变异编号（如 `rs2231142`、`COSM41596`） |
-| 35 | `GFCOPYID` | Copy Identifier | Char | | Variable Qualifier | Perm | 区分同源染色体多拷贝靶标的自定义标识 |
-| 36 | `GFSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 |
-| 37 | `GFREASND` | Reason Test Not Done | Char | | Record Qualifier | Perm | 与 `GFSTAT="NOT DONE"` 配对 |
-| 38 | `GFXFN` | External File Path | Char | | Record Qualifier | Perm | 外部原始/辅助文件路径（如 `.xml`/`.fastq.gz`/`.csv`） |
-| 39 | `GFNAM` | Laboratory/Vendor Name | Char | | Record Qualifier | Perm | 主供应商名；多供应商时其余放 `SUPPGF` |
-| 40 | `GFSPEC` | Specimen Material Type | Char | `(GENSMP)` | Record Qualifier | Perm | 核酸材料类型（**C111114**：`DNA`、`RNA` 等），**非组织来源** |
-| 41 | `GFMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | **Exp** | **湿实验技术**（C85492，不含前处理/试剂，Assumption 8） |
-| 42 | `GFRUNID` | Run ID | Char | | Record Qualifier | Perm | 湿实验检测批次/run 唯一标识（Ex 4） |
-| 43 | `GFANMETH` | Analysis Method | Char | `(GFANMET)` | Record Qualifier | Perm | **干实验二次处理/计算公式**（**C181181**） |
-| 44 | `GFBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空 |
-| 45 | `GFDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空 |
-| 46 | `GFLLOQ` | Lower Limit of Quantitation | Num | | Variable Qualifier | Perm | 定量下限，单位同 `GFSTRESU` |
-| 47 | `GFREPNUM` | Repetition Number | Num | | Record Qualifier | Perm | 同一时间段湿实验重复检测实例号 |
-| 48 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 |
-| 49 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 |
-| 50 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划研究日（整数） |
-| 51 | `GFDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | **样本采集**时间（非测序/分析/报告日期） |
-| 52 | `GFDY` | Study Day of Specimen Collection | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 实际研究日（无第 0 天） |
-| 53 | `GFTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点名称 |
-| 54 | `GFTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值（用于排序） |
-| 55 | `GFELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时间（如 `-PT15M`、`PT8H`） |
-| 56 | `GFTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点名称 |
-| 57 | `GFRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识，全库一致 [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `GF` | Identifier | Req | 固定填 `GF` [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者标识，须存在于 `DM` [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 4 | `SPDEVID` | Sponsor Device Identifier | Char | | Identifier | Perm | 测序 panel/检测平台标识，对接 `DI.SPDEVID` [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 5 | `NHOID` | Non-Host Organism Identifier | Char | | Identifier | Perm | 仅非宿主生物为检测对象时填；填实验室报告直观名称（如 `INFLUENZA A H3N2`、`A/California/7/2009 (H1N1)`），不可用作结果限定符 [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 6 | `GFSEQ` | Sequence Number | Num | | Identifier | Req | `USUBJID` 内唯一序号，可为任意有效数值（含小数） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 7 | `GFGRPID` | Group ID | Char | | Identifier | Perm | 串联同一变异的多行指标（Ex 1）或同一基因的多个转录组指标（Ex 3） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 8 | `GFREFID` | Reference ID | Char | | Identifier | **Exp** | **被测核酸样本唯一标识**，对接 `BS`/`BE`/`RELSPEC` [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 9 | `GFSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义标识（如报告行号/内部编号） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 10 | `GFLNKID` | Link ID | Char | | Identifier | Perm | 跨数据集一对一/一对多链接键（Ex 5 连 `MS.MSLNKID`） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 11 | `GFLNKGRP` | Link Group ID | Char | | Identifier | Perm | 跨数据集多对一链接组键，配合 `RELREC` [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 12 | `GFTESTCD` | Short Name of Genomic Measurement | Char | `(GFTESTCD)` | Topic | Req | ≤8 字符，受 **C181178** 控制；**禁填基因名/符号** [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 13 | `GFTEST` | Name of Genomic Measurement | Char | `(GFTEST)` | Synonym Qualifier | Req | ≤40 字符，受 **C181179** 控制；**禁含基因名/符号** [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 14 | `GFTSTDTL` | Measurement, Test, or Examination Detail | Char | `(GFTSDTL)` | Variable Qualifier | Perm | 官方简称 **`GFTSDTL`**（**C181180**），限定可报告细节（如 `GENOTYPE`、`READ DEPTH`） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 15 | `GFCAT` | Category for Genomic Finding | Char | | Grouping Qualifier | Perm | 申办方自定义，无 CDISC CT（Assumption 4） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 16 | `GFSCAT` | Subcategory for Genomic Finding | Char | | Grouping Qualifier | Perm | 申办方自定义，无 CDISC CT（Assumption 4） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 17 | `GFORRES` | Result or Finding in Original Units | Char | | Result Qualifier | **Exp** | 原始接收结果（字符型） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 18 | `GFORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | Perm | `GFORRES` 原单位（C71620） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 19 | `GFORREF` | Reference Result in Original Units | Char | | Variable Qualifier | Perm | 原单位下的**参考结果**（如 Ex 2 参考基因型 `G/G`），**不是参考范围** [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 20 | `GFSTRESC` | Result or Finding in Standard Format | Char | | Result Qualifier | **Exp** | 标准化字符结果；数值结果须同步写入 `GFSTRESN` [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 21 | `GFSTRESN` | Numeric Result/Finding in Standard Units | Num | | Result Qualifier | Perm | 仅纯数值结果填写；在 GF 中为 **Perm** [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 22 | `GFSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | Perm | 用于 `GFSTRESC`/`GFSTRESN`/`GFSTREFC`/`GFSTREFN`（C71620） [IG 第 221 页](../../SDTMIG_v3.4.pdf#page=221) |
+| 23 | `GFSTREFC` | Reference Result in Standard Format | Char | | Variable Qualifier | Perm | 由 `GFORREF` 复制或标准化的字符参考结果 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 24 | `GFSTREFN` | Numeric Reference Result in Std Units | Num | | Variable Qualifier | Perm | 数值型标准参考结果 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 25 | `GFRESCAT` | Result Category | Char | | Variable Qualifier | Perm | 结果分类 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 26 | `GFINHERT` | Inheritability | Char | `(INHERTGF)` | Variable Qualifier | Perm | **C181177**：`SOMATIC VARIATION` / `GERMLINE VARIATION` 等 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 27 | `GFGENREF` | Genome Reference | Char | | Variable Qualifier | Perm | 参考基因组版本，须含 build/patch/release（如 `GRCh38.p13`、`GRCh37.75`、`hs37d5`） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 28 | `GFCHROM` | Chromosome Identifier | Char | | Variable Qualifier | Perm | 染色体或 contig 名称/编号（如 `11`、`9`、`4`、`X`） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 29 | `GFSYM` | Genomic Symbol | Char | `*` | Variable Qualifier | Perm | 人类基因**必须用 HGNC 官方符号**（Assumption 5b） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 30 | `GFSYMTYP` | Genomic Symbol Type | Char | `(SYMTYPGF)` | Variable Qualifier | Perm | **C181176**：如 `GENE WITH PROTEIN PRODUCT` [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 31 | `GFGENLOC` | Genetic Location | Char | | Variable Qualifier | Perm | 序列内位置（如 `108175462`、`4:88131171`、`292`） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 32 | `GFGENSR` | Genetic Sub-Region | Char | | Variable Qualifier | Perm | 基因亚区（如 `Exon 15`、`Kinase domain`、MSI 位点 `BAT-25`） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 33 | `GFSEQID` | Sequence Identifier | Char | | Variable Qualifier | Perm | 参考序列 ID（建议带版本，如 `ENST00000278616.4`、`NM_001101.5`、`U43427`） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 34 | `GFPVRID` | Published Variant Identifier | Char | | Variable Qualifier | Perm | 公共数据库变异编号（如 `rs2231142`、`COSM41596`） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 35 | `GFCOPYID` | Copy Identifier | Char | | Variable Qualifier | Perm | 区分同源染色体多拷贝靶标的自定义标识 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 36 | `GFSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；有结果时必须为空 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 37 | `GFREASND` | Reason Test Not Done | Char | | Record Qualifier | Perm | 与 `GFSTAT="NOT DONE"` 配对 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 38 | `GFXFN` | External File Path | Char | | Record Qualifier | Perm | 外部原始/辅助文件路径（如 `.xml`/`.fastq.gz`/`.csv`） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 39 | `GFNAM` | Laboratory/Vendor Name | Char | | Record Qualifier | Perm | 主供应商名；多供应商时其余放 `SUPPGF` [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 40 | `GFSPEC` | Specimen Material Type | Char | `(GENSMP)` | Record Qualifier | Perm | 核酸材料类型（**C111114**：`DNA`、`RNA` 等），**非组织来源** [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 41 | `GFMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | **Exp** | **湿实验技术**（C85492，不含前处理/试剂，Assumption 8） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 42 | `GFRUNID` | Run ID | Char | | Record Qualifier | Perm | 湿实验检测批次/run 唯一标识（Ex 4） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 43 | `GFANMETH` | Analysis Method | Char | `(GFANMET)` | Record Qualifier | Perm | **干实验二次处理/计算公式**（**C181181**） [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 44 | `GFBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 45 | `GFDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空 [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 46 | `GFLLOQ` | Lower Limit of Quantitation | Num | | Variable Qualifier | Perm | 定量下限，单位同 `GFSTRESU` [IG 第 222 页](../../SDTMIG_v3.4.pdf#page=222) |
+| 47 | `GFREPNUM` | Repetition Number | Num | | Record Qualifier | Perm | 同一时间段湿实验重复检测实例号 [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 48 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 49 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 50 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划研究日（整数） [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 51 | `GFDTC` | Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | **样本采集**时间（非测序/分析/报告日期） [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 52 | `GFDY` | Study Day of Specimen Collection | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 实际研究日（无第 0 天） [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 53 | `GFTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点名称 [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 54 | `GFTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值（用于排序） [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 55 | `GFELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对参考点的计划经过时间（如 `-PT15M`、`PT8H`） [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 56 | `GFTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点名称 [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
+| 57 | `GFRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 [IG 第 223 页](../../SDTMIG_v3.4.pdf#page=223) |
 
 ### 3.3 易混变量辨析
 
@@ -208,7 +211,7 @@ related:
 
 ---
 
-## 5. 官方 Assumptions 精讲与原文勘误（PDF p.223–224）
+## 5. 官方 Assumptions 精讲与原文疑点核对（PDF p.223–224）
 
 ### 5.1 9 条核心 Assumptions 要点
 

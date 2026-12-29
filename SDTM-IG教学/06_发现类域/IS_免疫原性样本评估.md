@@ -38,6 +38,9 @@ related:
 
 # IS 免疫原性样本评估（Immunogenicity Specimen Assessments）
 
+> 域规范表 [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) 至 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 IS Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **IS（Immunogenicity Specimen Assessments）** 是 **SDTMIG v3.4 大幅修订扩展** 的 Findings 域：从“仅评估治疗诱导免疫反应”扩展到“**任何抗原（药物、疫苗、病原体、过敏原、自身抗原）诱导的体液或细胞免疫反应**”；**Appendix E（p.456）** 明确列出 **v3.4 新增 6 个核心变量：`NHOID`、`ISTSTCND`、`ISCNDAGT`、`ISBDAGNT`、`ISTSTOPO`、`ISMSCBCE`**，并补入一批原未列出的 Permissible 变量（全集达 **54 个变量**），重写全部 Assumptions 1–10，**重写 Examples 1–2 并新增 Examples 3–11**！
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.5（PDF 第 228–241 页）** 全部元数据、**54 个标准变量逐字规范**、**CT 代码表摘要**、**ADA 三层检测模型（`SCREEN`→`CONFIRM`→`QUANTIFY`）与疫苗/ELISpot/OPK 专题**、**11 个官方 Examples 全导览与核心实录**、**跨表勾稽**、**P21/cSDRG 模板**、**v3.4 vs v3.3 对照** 及 **8 道折叠自测题**。
@@ -109,60 +112,60 @@ related:
 
 | 序号 | 变量名 | Variable Label（官方逐字） | Type | CT / Codelist / Format | Role | Core | 关键规则与说明 |
 |---:|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识，全库一致 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `IS` | Identifier | Req | 固定填 `IS` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者标识，须存在于 `DM` |
-| 4 | ★`NHOID` | Non-host Organism ID | Char | | Identifier | Perm | **v3.4 新增**。仅非宿主生物为检测对象时填（Ex 8–9 微量中和/OPK），填直观菌/毒株名，配合 `OI` |
-| 5 | `ISSEQ` | Sequence Number | Num | | Identifier | Req | `USUBJID` 内唯一序号，可为任意有效数值（含小数） |
-| 6 | `ISGRPID` | Group ID | Char | | Identifier | Perm | 串联相关记录（如 Ex 1 三层 ADA、Ex 10 的 `1a`/`1b` 核型关联） |
-| 7 | `ISREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部样本标识（如 `"458975-01"`） |
-| 8 | `ISSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义标识 |
-| 9 | `ISTESTCD` | Immunogenicity Test/Exam Short Name | Char | `(ISTESTCD)` | Topic | Req | ≤8 字符，受 **C120525** 控制 |
-| 10 | `ISTEST` | Immunogenicity Test or Examination Name | Char | `(ISTEST)` | Synonym Qualifier | Req | ≤40 字符，受 **C120526** 控制 |
-| 11 | ★`ISTSTCND` | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | **v3.4 新增**。计划检测条件（**C181175**），如 `WITH STIMULATING AGENT` |
-| 12 | ★`ISCNDAGT` | Test Condition Agent | Char | | Record Qualifier | Perm | **v3.4 新增**。施加条件的试剂描述（如 `RSV-EPITOPE B`、`ESAT-6`） |
-| 13 | ★`ISBDAGNT` | Binding Agent | Char | `(MICROORG)(ISBDAGT)` | Variable Qualifier | Perm | **v3.4 新增**。与 `ISTEST` 实体结合的靶分子/抗原（Assumption 7，**C85491 / C181169**） |
-| 14 | ★`ISTSTOPO` | Test Operational Objective | Char | `(TSTOPOBJ)` | Variable Qualifier | Perm | **v3.4 新增**。IG 3.4 原列三值：`SCREEN`、`CONFIRM`、`QUANTIFY`（`C181170` 2024-09-27 与 2026-03-27 参考快照另含 `OVERALL SUBJECT STATUS`，22 字符；若启用须长度 ≥22 且按锁定 CT 确认，勿推断所有检测均可使用第 4 项） |
-| 15 | ★`ISMSCBCE` | Molecule Secreted by Cells | Char | | Variable Qualifier | Perm | **v3.4 新增**。`ISTEST` 为分泌细胞时填被分泌分子（Ex 6–7） |
-| 16 | `ISTSTDTL` | Test Detail | Char | | Variable Qualifier | Perm | 进一步说明检测细节（如 `NEUTRALIZING TITER 50%`、`OPSONIZATION INDEX`、`STAINING PATTERN`、`RAST SCORE`） |
-| 17 | `ISCAT` | Category for Immunogenicity Test | Char | `*` | Grouping Qualifier | Perm | 疫苗推荐：`STUDY VACCINE-RELATED IMMUNOGENICITY` vs `NON-STUDY-RELATED IMMUNOGENICITY`（Assumption 9） |
-| 18 | `ISSCAT` | Subcategory for Immunogenicity Test | Char | `*` | Grouping Qualifier | Perm | 推荐：`HUMORAL IMMUNITY` vs `CELLULAR IMMUNITY`（Assumption 9） |
-| 19 | `ISORRES` | Results or Findings in Original Units | Char | | Result Qualifier | **Exp** | 原始检测结果（字符型） |
-| 20 | `ISORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 原单位（C71620），如 `titer`、`U/mL`、`SFC/10^6 PBMC` |
-| 21 | `ISORNRLO` | Reference Range Lower Limit in Orig Unit | Char | | Variable Qualifier | **Exp** | 连续结果原单位参考范围下限 |
-| 22 | `ISORNRHI` | Reference Range Upper Limit in Orig Unit | Char | | Variable Qualifier | **Exp** | 连续结果原单位参考范围上限 |
-| 23 | `ISSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果（如 `"1:25"` → `"25"`） |
-| 24 | `ISSTRESN` | Numeric Results/Findings in Std. Units | Num | | Result Qualifier | **Exp** | 标准数值结果（定性结果留空） |
-| 25 | `ISSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 标准单位（C71620） |
-| 26 | `ISSTNRLO` | Reference Range Lower Limit-Std Units | Num | | Variable Qualifier | **Exp** | 连续结果标准单位参考范围下限 |
-| 27 | `ISSTNRHI` | Reference Range Upper Limit-Std Units | Num | | Variable Qualifier | **Exp** | 连续结果标准单位参考范围上限 |
-| 28 | `ISSTNRC` | Reference Range for Char Rslt-Std Units | Char | | Variable Qualifier | Perm | 字符/等级参考范围（如 `"-1 to +1"`、`"NEGATIVE TO TRACE"`） |
-| 29 | `ISNRIND` | Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | **Exp** | C78736；Define-XML 须声明参照原值还是标准范围，**不表临床意义** |
-| 30 | `ISSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；`ISORRES` 有值时必须为空 |
-| 31 | `ISREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 与 `ISSTAT="NOT DONE"` 配对 |
-| 32 | `ISNAM` | Vendor Name | Char | | Record Qualifier | Perm | 实验室/供应商名称 |
-| 33 | `ISSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | C78734，如 `SERUM`、`PERIPHERAL BLOOD MONONUCLEAR CELL` |
-| 34 | `ISSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | C78733，如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC` |
-| 35 | `ISSPCUFL` | Specimen Usability for the Test | Char | `(NY)` | Record Qualifier | Perm | **不可用填 `"N"`，可用留空（严禁填 `"Y"`！）** |
-| 36 | `ISMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | C85492，如 `ELECTROCHEMILUMINESCENCE IMMUNOASSAY`、`ELISPOT`、`ELISA` |
-| 37 | `ISLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 前最后非缺失观测标 `Y`，其余空 |
-| 38 | `ISBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空（向后兼容；正式基线在 ADaM） |
-| 39 | `ISDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空；若为 `Y`，`ISORRES` 可空，值存 `ISSTRESC`/`ISSTRESN` |
-| 40 | `ISLLOQ` | Lower Limit of Quantitation | Num | | Variable Qualifier | **Exp** | 定量下限，单位同 `ISSTRESU` |
-| 41 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 |
-| 42 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 |
-| 43 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划研究日 |
-| 44 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 臂内元素计划顺序（对齐 `TA`） |
-| 45 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 研究阶段（对齐 `SE`） |
-| 46 | `ISDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 样本采集日期时间 |
-| 47 | `ISENDTC` | End Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | 采集/观测结束日期时间 |
-| 48 | `ISDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 研究日（无第 0 天） |
-| 49 | `ISENDY` | Study Day of End of Specimen Collection | Num | | Timing | Perm | 结束研究日（无第 0 天） |
-| 50 | `ISTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点名称 |
-| 51 | `ISTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值（用于排序） |
-| 52 | `ISELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `ISTPTREF` 的计划经过时间（如 `-PT15M`、`PT8H`） |
-| 53 | `ISTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点名称 |
-| 54 | `ISRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 |
+| 1 | `STUDYID` | Study Identifier | Char | | Identifier | Req | 研究唯一标识，全库一致 [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `IS` | Identifier | Req | 固定填 `IS` [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | | Identifier | Req | 全局唯一受试者标识，须存在于 `DM` [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 4 | ★`NHOID` | Non-host Organism ID | Char | | Identifier | Perm | **v3.4 新增**。仅非宿主生物为检测对象时填（Ex 8–9 微量中和/OPK），填直观菌/毒株名，配合 `OI` [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 5 | `ISSEQ` | Sequence Number | Num | | Identifier | Req | `USUBJID` 内唯一序号，可为任意有效数值（含小数） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 6 | `ISGRPID` | Group ID | Char | | Identifier | Perm | 串联相关记录（如 Ex 1 三层 ADA、Ex 10 的 `1a`/`1b` 核型关联） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 7 | `ISREFID` | Reference ID | Char | | Identifier | Perm | 内部/外部样本标识（如 `"458975-01"`） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 8 | `ISSPID` | Sponsor-Defined Identifier | Char | | Identifier | Perm | 申办方自定义标识 [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 9 | `ISTESTCD` | Immunogenicity Test/Exam Short Name | Char | `(ISTESTCD)` | Topic | Req | ≤8 字符，受 **C120525** 控制 [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 10 | `ISTEST` | Immunogenicity Test or Examination Name | Char | `(ISTEST)` | Synonym Qualifier | Req | ≤40 字符，受 **C120526** 控制 [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 11 | ★`ISTSTCND` | Test Condition | Char | `(TESTCOND)` | Variable Qualifier | Perm | **v3.4 新增**。计划检测条件（**C181175**），如 `WITH STIMULATING AGENT` [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 12 | ★`ISCNDAGT` | Test Condition Agent | Char | | Record Qualifier | Perm | **v3.4 新增**。施加条件的试剂描述（如 `RSV-EPITOPE B`、`ESAT-6`） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 13 | ★`ISBDAGNT` | Binding Agent | Char | `(MICROORG)(ISBDAGT)` | Variable Qualifier | Perm | **v3.4 新增**。与 `ISTEST` 实体结合的靶分子/抗原（Assumption 7，**C85491 / C181169**） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 14 | ★`ISTSTOPO` | Test Operational Objective | Char | `(TSTOPOBJ)` | Variable Qualifier | Perm | **v3.4 新增**。IG 3.4 原列三值：`SCREEN`、`CONFIRM`、`QUANTIFY`（`C181170` 2024-09-27 与 2026-03-27 参考快照另含 `OVERALL SUBJECT STATUS`，22 字符；若启用须长度 ≥22 且按锁定 CT 确认，勿推断所有检测均可使用第 4 项） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 15 | ★`ISMSCBCE` | Molecule Secreted by Cells | Char | | Variable Qualifier | Perm | **v3.4 新增**。`ISTEST` 为分泌细胞时填被分泌分子（Ex 6–7） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 16 | `ISTSTDTL` | Test Detail | Char | | Variable Qualifier | Perm | 进一步说明检测细节（如 `NEUTRALIZING TITER 50%`、`OPSONIZATION INDEX`、`STAINING PATTERN`、`RAST SCORE`） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 17 | `ISCAT` | Category for Immunogenicity Test | Char | `*` | Grouping Qualifier | Perm | 疫苗推荐：`STUDY VACCINE-RELATED IMMUNOGENICITY` vs `NON-STUDY-RELATED IMMUNOGENICITY`（Assumption 9） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 18 | `ISSCAT` | Subcategory for Immunogenicity Test | Char | `*` | Grouping Qualifier | Perm | 推荐：`HUMORAL IMMUNITY` vs `CELLULAR IMMUNITY`（Assumption 9） [IG 第 229 页](../../SDTMIG_v3.4.pdf#page=229) |
+| 19 | `ISORRES` | Results or Findings in Original Units | Char | | Result Qualifier | **Exp** | 原始检测结果（字符型） [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 20 | `ISORRESU` | Original Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 原单位（C71620），如 `titer`、`U/mL`、`SFC/10^6 PBMC` [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 21 | `ISORNRLO` | Reference Range Lower Limit in Orig Unit | Char | | Variable Qualifier | **Exp** | 连续结果原单位参考范围下限 [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 22 | `ISORNRHI` | Reference Range Upper Limit in Orig Unit | Char | | Variable Qualifier | **Exp** | 连续结果原单位参考范围上限 [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 23 | `ISSTRESC` | Character Result/Finding in Std Format | Char | | Result Qualifier | **Exp** | 标准化字符结果（如 `"1:25"` → `"25"`） [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 24 | `ISSTRESN` | Numeric Results/Findings in Std. Units | Num | | Result Qualifier | **Exp** | 标准数值结果（定性结果留空） [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 25 | `ISSTRESU` | Standard Units | Char | `(UNIT)` | Variable Qualifier | **Exp** | 标准单位（C71620） [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 26 | `ISSTNRLO` | Reference Range Lower Limit-Std Units | Num | | Variable Qualifier | **Exp** | 连续结果标准单位参考范围下限 [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 27 | `ISSTNRHI` | Reference Range Upper Limit-Std Units | Num | | Variable Qualifier | **Exp** | 连续结果标准单位参考范围上限 [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 28 | `ISSTNRC` | Reference Range for Char Rslt-Std Units | Char | | Variable Qualifier | Perm | 字符/等级参考范围（如 `"-1 to +1"`、`"NEGATIVE TO TRACE"`） [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 29 | `ISNRIND` | Reference Range Indicator | Char | `(NRIND)` | Variable Qualifier | **Exp** | C78736；Define-XML 须声明参照原值还是标准范围，**不表临床意义** [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 30 | `ISSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | `NOT DONE` 或空；`ISORRES` 有值时必须为空 [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 31 | `ISREASND` | Reason Not Done | Char | | Record Qualifier | Perm | 与 `ISSTAT="NOT DONE"` 配对 [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 32 | `ISNAM` | Vendor Name | Char | | Record Qualifier | Perm | 实验室/供应商名称 [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 33 | `ISSPEC` | Specimen Type | Char | `(SPECTYPE)` | Record Qualifier | Perm | C78734，如 `SERUM`、`PERIPHERAL BLOOD MONONUCLEAR CELL` [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 34 | `ISSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | C78733，如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC` [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 35 | `ISSPCUFL` | Specimen Usability for the Test | Char | `(NY)` | Record Qualifier | Perm | **不可用填 `"N"`，可用留空（严禁填 `"Y"`！）** [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 36 | `ISMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | C85492，如 `ELECTROCHEMILUMINESCENCE IMMUNOASSAY`、`ELISPOT`、`ELISA` [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 37 | `ISLOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | Perm | `RFXSTDTC` 前最后非缺失观测标 `Y`，其余空 [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 38 | `ISBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空（向后兼容；正式基线在 ADaM） [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 39 | `ISDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | `Y` 或空；若为 `Y`，`ISORRES` 可空，值存 `ISSTRESC`/`ISSTRESN` [IG 第 230 页](../../SDTMIG_v3.4.pdf#page=230) |
+| 40 | `ISLLOQ` | Lower Limit of Quantitation | Num | | Variable Qualifier | **Exp** | 定量下限，单位同 `ISSTRESU` [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 41 | `VISITNUM` | Visit Number | Num | | Timing | **Exp** | 访视编号 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 42 | `VISIT` | Visit Name | Char | | Timing | Perm | 访视名称 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 43 | `VISITDY` | Planned Study Day of Visit | Num | | Timing | Perm | 计划研究日 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 44 | `TAETORD` | Planned Order of Element within Arm | Num | | Timing | Perm | 臂内元素计划顺序（对齐 `TA`） [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 45 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 研究阶段（对齐 `SE`） [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 46 | `ISDTC` | Date/Time of Collection | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | 样本采集日期时间 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 47 | `ISENDTC` | End Date/Time of Specimen Collection | Char | `ISO 8601 datetime or interval` | Timing | Perm | 采集/观测结束日期时间 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 48 | `ISDY` | Study Day of Visit/Collection/Exam | Num | | Timing | Perm | 相对 `DM.RFSTDTC` 研究日（无第 0 天） [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 49 | `ISENDY` | Study Day of End of Specimen Collection | Num | | Timing | Perm | 结束研究日（无第 0 天） [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 50 | `ISTPT` | Planned Time Point Name | Char | | Timing | Perm | 计划时间点名称 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 51 | `ISTPTNUM` | Planned Time Point Number | Num | | Timing | Perm | 计划时间点数值（用于排序） [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 52 | `ISELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | 相对 `ISTPTREF` 的计划经过时间（如 `-PT15M`、`PT8H`） [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 53 | `ISTPTREF` | Time Point Reference | Char | | Timing | Perm | 固定参考点名称 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
+| 54 | `ISRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | 参考点实际日期时间 [IG 第 231 页](../../SDTMIG_v3.4.pdf#page=231) |
 
 ### 3.3 易混变量剖析（尤其注意 v3.4 新增 6 变量！）
 
@@ -226,7 +229,7 @@ related:
 | **体液免疫** | `ISSCAT = "HUMORAL IMMUNITY"` | 抗体滴度、中和抗体、OPK、B 细胞 ELISpot 抗体分泌细胞 |
 | **细胞免疫** | `ISSCAT = "CELLULAR IMMUNITY"` | T 细胞 ELISpot 细胞因子分泌细胞（非流式技术） |
 
-### 5.3 IG 3.4 原文勘误提醒（照抄示例会触发 P21 报错！）
+### 5.3 IG 3.4 原文疑点核对提醒（照抄示例会触发 P21 报错！）
 
 | 原文位置 | 原文笔误 | 实际提交修正 |
 |---|---|---|

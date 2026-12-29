@@ -106,8 +106,8 @@ C71620,UNIT,Yes,EX/EC/CM.--DOSU,TABLET,Tablet,片（收集计数单位）,EC 常
 C71620,UNIT,Yes,EX/EC/CM.--DOSU,CAPSULE,Capsule,粒/胶囊（收集计数单位）,EC 常见（IG Ex6）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C71620,UNIT,Yes,EX/EC/CM.--DOSU,DROP,Drop,滴,滴眼液/滴耳液。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
 C71620,UNIT,Yes,EX/EC/CM.--DOSU,PUFF,Puff,喷/吸,吸入气雾剂。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,g/L,Gram per Liter,克/升（等价 mg/mL 浓度单位）,C42576；C71620 中 mg/mL 仅作 g/L 同义词，标准提交须用 g/L（EC.ECPSTRGU 常见）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,预置,预置,预置词待核变量
-C71620,UNIT,Yes,EX/EC/CM.--DOSU,mg/TABLET,Milligram per Tablet,毫克/片（制剂强度单位）,EC.ECPSTRGU 常见（IG Notes）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,未命中,预置,版本差异待核
+C71620,UNIT,Yes,EC.ECPSTRGU,g/L,Gram per Liter,克/升（等价 mg/mL 浓度单位）,制剂强度单位示例，勿直接映射为给药剂量单位。g/L 对应同义词 mg/mL。,本例表示制剂强度单位。按项目锁定版本核对 UNIT 及具体给药语义。,预置,预置,预置词待核变量
+C71620,UNIT,Yes,EC.ECPSTRGU,mg/TABLET,Milligram per Tablet,毫克/片（制剂强度单位）,制剂强度单位示例，勿直接映射为给药剂量单位。,本例表示制剂强度单位。按项目锁定版本核对 UNIT 及具体给药语义。,未命中,预置,版本差异待核
 ,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,ADVERSE EVENT,Adverse Event,不良事件（常见示例）,EXADJ 列标 *，ECADJ 无绑定 CT；项目应统一词表并在 Define 声明。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
 ,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,DOSE LIMITING TOXICITY,Dose-Limiting Toxicity,剂量限制性毒性（示例）,IG EX/EC Example 7 原文示例（EC.ECADJ）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考
 ,FREE TEXT / *,N/A,EX.EXADJ / EC.ECADJ,INJECTION SITE REACTION,Injection Site Reaction,注射部位反应（示例）,IG EX/EC Example 7 原文示例（EX.EXADJ）。,未锁定统一 CT 版本；Target Variable 含通配符或多值拼接，导入工具前须拆为原子变量名,无可比编号,无可比编号,仅供参考

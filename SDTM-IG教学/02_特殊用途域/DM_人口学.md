@@ -29,6 +29,9 @@ updated: 2026-12-20
 
 # DM 人口学（Demographics）
 
+> 域规范表 [IG 第 62 页](../../SDTMIG_v3.4.pdf#page=62) 至 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 DM Spec 的单点参考手册（无需再翻 IG 3.4）
 > - DM 是每个受试者的**“户口本”**与全库**父域（Parent Domain）**：**一人一行**，其他所有域中出现的 `USUBJID` **都必须能在 DM 中找到**。
 > - 本文档完整收录 **SDTMIG v3.4 Section 5.2（PDF 第 62–79 页）** 及引用章节（4.1.4 / 4.2.7.1 / 4.2.8.3 / 5.3 Ex1–2 / Appendix E）的全部元数据、**32 个标准变量逐字规范**、**7 个代码表的 DM 常用值和示例**、**10 条 Assumptions**、**7 个官方案例 + 2 个 SE 联动案例**、**Spec 要点与 P21 核查对照**。
@@ -132,38 +135,38 @@ updated: 2026-12-20
 
 |   # | Variable Name | 官方 Variable Label                        | Type    | CT / Codelist / Format¹         | Role                   | Core    | Spec 常用 Origin     | 中文释义与 CDISC Notes 完整细则                                                                                                           |
 | --: | ------------- | ---------------------------------------- | ------- | ------------------------------- | ---------------------- | ------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-|   1 | `STUDYID`     | Study Identifier                         | Char    | —                               | Identifier             | **Req** | Protocol           | 研究唯一编号；全库所有域取值必须完全一致。                                                                                                            |
-|   2 | `DOMAIN`      | Domain Abbreviation                      | Char    | `DM`                            | Identifier             | **Req** | Assigned           | 域两字符缩写，固定填 `"DM"`。                                                                                                               |
-|   3 | `USUBJID`     | Unique Subject Identifier                | Char    | —                               | Identifier             | **Req** | Derived            | 同一产品相关试验中不同人不得共用编号；**已知同一受试者参加多项试验必须沿用同一 `USUBJID`**（§4.2.3 例：从 `ACME01` 进入 `ACME14` 仍用 `ACME01-05-001`，不得仅因 `SUBJID` 相同就推定同人）。常用 `STUDYID-SITEID-SUBJID` 仅作首次分配法；全库所有域必须用同一值。 |
-|   4 | `SUBJID`      | Subject Identifier for the Study         | Char    | —                               | **Topic**              | **Req** | CRF                | 研究内唯一受试者编号（通常即 CRF 编号）。**必须存字符型**以保留前导零。                                                                                         |
-|   5 | `RFSTDTC`     | Subject Reference Start Date/Time        | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 受试者参考起始日期时间，用于计算全库 `--DY`。通常为首次研究治疗暴露时间；何时可空或替代定义见 **Assumption 9 & 10a**。                                                       |
-|   6 | `RFENDTC`     | Subject Reference End Date/Time          | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 受试者参考结束日期时间。通常为判定结束试验的时间（常等于末次暴露时间）。**所有随机化受试者必填**；筛败或未分组者为空。                                                                    |
-|   7 | `RFXSTDTC`    | Date/Time of First Study Treatment       | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 首次接受任何方案规定治疗/疗法的日期时间，**固定等于最早的 `EXSTDTC`**（不可自定义）。见 **Assumption 10b**。                                                          |
-|   8 | `RFXENDTC`    | Date/Time of Last Study Treatment        | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 末次接受任何方案规定治疗/疗法的日期时间，**固定等于最晚的 `EXENDTC`**（若 `EXENDTC` 未收集或缺失，则回退取最晚的 `EXSTDTC`）。                                                |
-|   9 | `RFCSTDTC`    | Date/Time of First Challenge Agent Admin | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Perm    | Derived            | **v3.4 新增**。仅当方案规定使用激发剂（Challenge Agent）诱发病情时使用；固定等于激发剂记录中最早的 `AGSTDTC`。见 **Assumption 10c**。                                    |
-|  10 | `RFCENDTC`    | Date/Time of Last Challenge Agent Admin  | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Perm    | Derived            | **v3.4 新增**。仅当方案规定使用激发剂时使用；固定等于激发剂记录中最晚的 `AGENDTC`（若缺失则取最晚的 `AGSTDTC`）。                                                          |
-|  11 | `RFICDTC`     | Date/Time of Informed Consent            | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | CRF / Derived      | 知情同意日期时间。若 `DS` 记录了知情同意里程碑，必须与其一致；多次签署取**首次**。仅在未收集知情日期的研究中才为空。见 **Assumption 10d**。                                             |
-|  12 | `RFPENDTC`    | Date/Time of End of Participation        | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 按方案结束试验参与或随访的日期时间，应对应**最后已知接触日期**（完成、退出、末次随访、失访记录日、死亡日等）；期中提交取锁库时该受试者任意记录的最晚日期。见 **Assumption 10d**。                             |
-|  13 | `DTHDTC`      | Date/Time of Death                       | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | CRF / Derived      | 死亡受试者的死亡日期时间（临床试验数据库捕获值）；未死亡者为空。                                                                                                 |
-|  14 | `DTHFL`       | Subject Death Flag                       | Char    | `(NY)`                          | Record Qualifier       | Exp     | Derived / CRF      | 死亡标志。**仅允许 `"Y"` 或空值（严禁填 `"N"`）**。**即使死亡日期未知，只要确认死亡也必须填 `"Y"`**。                                                                 |
-|  15 | `SITEID`      | Study Site Identifier                    | Char    | `*`                             | Record Qualifier       | **Req** | CRF                | 研究内中心唯一编号。单中心研究也必须赋值；见 **Assumption 1**。                                                                                         |
-|  16 | `INVID`       | Investigator Identifier                  | Char    | —                               | Record Qualifier       | Perm    | CRF                | 研究者编号。可与 `SITEID` 并用；若 `SITEID` 与 `INVID` 等价则无需使用。                                                                               |
-|  17 | `INVNAM`      | Investigator Name                        | Char    | —                               | **Synonym Qualifier**  | Perm    | CRF                | 该中心的主要研究者姓名。                                                                                                                     |
-|  18 | `BRTHDTC`     | Date/Time of Birth                       | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Perm    | CRF                | 受试者出生日期时间。涉及隐私合规，按当地法规决定是否收集/提交；见 **Assumption 3**。                                                                              |
-|  19 | `AGE`         | Age                                      | **Num** | —                               | Record Qualifier       | Exp     | CRF / Derived      | 以 `AGEU` 表示的年龄（数值型）。可由 `RFSTDTC` 与 `BRTHDTC` 推算，也可取 CRF 直接收集值；因隐私限制 `BRTHDTC` 未必存在。                                              |
-|  20 | `AGEU`        | Age Units                                | Char    | `(AGEU)`                        | **Variable Qualifier** | Exp     | CRF / Derived      | 与 `AGE` 配对的年龄单位（`YEARS`/`MONTHS`/`WEEKS`/`DAYS`/`HOURS`）。`AGE` 有值时必有值；`AGE` 为空时必须为空。                                             |
-|  21 | `SEX`         | Sex                                      | Char    | `(SEX)`                         | Record Qualifier       | **Req** | CRF                | 受试者性别。2024-09-27 和 2026-03-27 版 `SEX`（C66731）均收录 `F`、`M`、`U` 和 `INTERSEX`。历史用语 `UNDIFFERENTIATED` 仅供对照。按项目锁定版本选值。 |
-|  22 | `RACE`        | Race                                     | Char    | `(RACE)`                        | Record Qualifier       | Exp     | CRF                | 受试者种族。参考 FDA 2016 指南²；多选/其他/未知及细分种族详见 **Assumption 6 / 6a** 与第 6.3 节。                                                            |
-|  23 | `ETHNIC`      | Ethnicity                                | Char    | `(ETHNIC)`                      | Record Qualifier       | Perm    | CRF                | 受试者族裔，与 `RACE` 独立。2024-09-27 版 `ETHNIC`（C66790）可扩展，项目取值范围应单独核对。 |
-|  24 | `ARMCD`       | Planned Arm Code                         | Char    | `*`                             | Record Qualifier       | Exp     | Derived / Assigned | 计划试验臂代码，**最长 20 字符**（不受 `TESTCD` 字符规则限制，便于交叉试验多阶段拼码如 `A-B-C-D-E-F-G`）。未分组时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARMCD` 中的值**。      |
-|  25 | `ARM`         | Description of Planned Arm               | Char    | `*`                             | **Synonym Qualifier**  | Exp     | Derived / Assigned | 计划试验臂描述，与 `ARMCD` 保持严格一一对应。未分组时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARM` 中的值**。                                                   |
-|  26 | `ACTARMCD`    | Actual Arm Code                          | Char    | `*`                             | Record Qualifier       | Exp     | Derived            | 实际试验臂代码，**最长 20 字符**（不受 `TESTCD` 字符规则限制）。未分组或实际治疗不属于任何计划臂时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARMCD` 中的值**。                      |
-|  27 | `ACTARM`      | Description of Actual Arm                | Char    | `*`                             | **Synonym Qualifier**  | Exp     | Derived            | 实际试验臂描述，与 `ACTARMCD` 一一对应。未分组或计划外治疗时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARM` 中的值**。                                              |
-|  28 | `ARMNRS`      | Reason Arm and/or Actual Arm is Null     | Char    | `(ARMNULRS)`                    | Record Qualifier       | Exp     | Derived / Assigned | 解释 `ARM`/`ARMCD` 和/或 `ACTARM`/`ACTARMCD` 为空的编码原因。若两者均空，同一原因同时解释两者；两者均非空时**必须为空**。见 **Assumption 4a**。                            |
-|  29 | `ACTARMUD`    | Description of Unplanned Actual Arm      | Char    | —                               | Record Qualifier       | Exp     | Derived / Assigned | 当受试者实际接受的治疗不属于任何计划试验臂（即 `ARMNRS = "UNPLANNED TREATMENT"`）时，填写实际治疗的自由文本描述。                                                        |
-|  30 | `COUNTRY`     | Country                                  | Char    | —                               | Record Qualifier       | **Req** | CRF / Assigned     | **研究中心**所在国家/地区（非受试者国籍）。**v3.4 规范表此列已清空**，CDISC Notes 规定：通常用 ISO 3166-1 Alpha-3；若监管机构另有要求（如 FDA），遵循监管要求。码表见 [[CT_DM_国家与细分种族民族]]。 |
-|  31 | `DMDTC`       | Date/Time of Collection                  | Char    | `ISO 8601 datetime or interval` | **Timing**             | Perm    | CRF                | 人口学资料收集日期时间（DM 中唯二的 Timing 变量之一）。                                                                                                |
-|  32 | `DMDY`        | Study Day of Collection                  | **Num** | —                               | **Timing**             | Perm    | Derived            | 收集日对应的整数研究日（基于 `DMDTC` 与 `RFSTDTC` 计算，无第 0 天）。                                                                                   |
+|   1 | `STUDYID`     | Study Identifier                         | Char    | —                               | Identifier             | **Req** | Protocol           | 研究唯一编号；全库所有域取值必须完全一致。 [IG 第 62 页](../../SDTMIG_v3.4.pdf#page=62) |
+|   2 | `DOMAIN`      | Domain Abbreviation                      | Char    | `DM`                            | Identifier             | **Req** | Assigned           | 域两字符缩写，固定填 `"DM"`。 [IG 第 62 页](../../SDTMIG_v3.4.pdf#page=62) |
+|   3 | `USUBJID`     | Unique Subject Identifier                | Char    | —                               | Identifier             | **Req** | Derived            | 同一产品相关试验中不同人不得共用编号；**已知同一受试者参加多项试验必须沿用同一 `USUBJID`**（§4.2.3 例：从 `ACME01` 进入 `ACME14` 仍用 `ACME01-05-001`，不得仅因 `SUBJID` 相同就推定同人）。常用 `STUDYID-SITEID-SUBJID` 仅作首次分配法；全库所有域必须用同一值。 [IG 第 62 页](../../SDTMIG_v3.4.pdf#page=62) |
+|   4 | `SUBJID`      | Subject Identifier for the Study         | Char    | —                               | **Topic**              | **Req** | CRF                | 研究内唯一受试者编号（通常即 CRF 编号）。**必须存字符型**以保留前导零。 [IG 第 62 页](../../SDTMIG_v3.4.pdf#page=62) |
+|   5 | `RFSTDTC`     | Subject Reference Start Date/Time        | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 受试者参考起始日期时间，用于计算全库 `--DY`。通常为首次研究治疗暴露时间；何时可空或替代定义见 **Assumption 9 & 10a**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|   6 | `RFENDTC`     | Subject Reference End Date/Time          | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 受试者参考结束日期时间。通常为判定结束试验的时间（常等于末次暴露时间）。**所有随机化受试者必填**；筛败或未分组者为空。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|   7 | `RFXSTDTC`    | Date/Time of First Study Treatment       | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 首次接受任何方案规定治疗/疗法的日期时间，**固定等于最早的 `EXSTDTC`**（不可自定义）。见 **Assumption 10b**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|   8 | `RFXENDTC`    | Date/Time of Last Study Treatment        | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 末次接受任何方案规定治疗/疗法的日期时间，**固定等于最晚的 `EXENDTC`**（若 `EXENDTC` 未收集或缺失，则回退取最晚的 `EXSTDTC`）。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|   9 | `RFCSTDTC`    | Date/Time of First Challenge Agent Admin | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Perm    | Derived            | **v3.4 新增**。仅当方案规定使用激发剂（Challenge Agent）诱发病情时使用；固定等于激发剂记录中最早的 `AGSTDTC`。见 **Assumption 10c**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  10 | `RFCENDTC`    | Date/Time of Last Challenge Agent Admin  | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Perm    | Derived            | **v3.4 新增**。仅当方案规定使用激发剂时使用；固定等于激发剂记录中最晚的 `AGENDTC`（若缺失则取最晚的 `AGSTDTC`）。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  11 | `RFICDTC`     | Date/Time of Informed Consent            | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | CRF / Derived      | 知情同意日期时间。若 `DS` 记录了知情同意里程碑，必须与其一致；多次签署取**首次**。仅在未收集知情日期的研究中才为空。见 **Assumption 10d**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  12 | `RFPENDTC`    | Date/Time of End of Participation        | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | Derived            | 按方案结束试验参与或随访的日期时间，应对应**最后已知接触日期**（完成、退出、末次随访、失访记录日、死亡日等）；期中提交取锁库时该受试者任意记录的最晚日期。见 **Assumption 10d**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  13 | `DTHDTC`      | Date/Time of Death                       | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Exp     | CRF / Derived      | 死亡受试者的死亡日期时间（临床试验数据库捕获值）；未死亡者为空。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  14 | `DTHFL`       | Subject Death Flag                       | Char    | `(NY)`                          | Record Qualifier       | Exp     | Derived / CRF      | 死亡标志。**仅允许 `"Y"` 或空值（严禁填 `"N"`）**。**即使死亡日期未知，只要确认死亡也必须填 `"Y"`**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  15 | `SITEID`      | Study Site Identifier                    | Char    | `*`                             | Record Qualifier       | **Req** | CRF                | 研究内中心唯一编号。单中心研究也必须赋值；见 **Assumption 1**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  16 | `INVID`       | Investigator Identifier                  | Char    | —                               | Record Qualifier       | Perm    | CRF                | 研究者编号。可与 `SITEID` 并用；若 `SITEID` 与 `INVID` 等价则无需使用。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  17 | `INVNAM`      | Investigator Name                        | Char    | —                               | **Synonym Qualifier**  | Perm    | CRF                | 该中心的主要研究者姓名。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  18 | `BRTHDTC`     | Date/Time of Birth                       | Char    | `ISO 8601 datetime or interval` | Record Qualifier       | Perm    | CRF                | 受试者出生日期时间。涉及隐私合规，按当地法规决定是否收集/提交；见 **Assumption 3**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  19 | `AGE`         | Age                                      | **Num** | —                               | Record Qualifier       | Exp     | CRF / Derived      | 以 `AGEU` 表示的年龄（数值型）。可由 `RFSTDTC` 与 `BRTHDTC` 推算，也可取 CRF 直接收集值；因隐私限制 `BRTHDTC` 未必存在。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  20 | `AGEU`        | Age Units                                | Char    | `(AGEU)`                        | **Variable Qualifier** | Exp     | CRF / Derived      | 与 `AGE` 配对的年龄单位（`YEARS`/`MONTHS`/`WEEKS`/`DAYS`/`HOURS`）。`AGE` 有值时必有值；`AGE` 为空时必须为空。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  21 | `SEX`         | Sex                                      | Char    | `(SEX)`                         | Record Qualifier       | **Req** | CRF                | 受试者性别。2024-09-27 和 2026-03-27 版 `SEX`（C66731）均收录 `F`、`M`、`U` 和 `INTERSEX`。历史用语 `UNDIFFERENTIATED` 仅供对照。按项目锁定版本选值。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  22 | `RACE`        | Race                                     | Char    | `(RACE)`                        | Record Qualifier       | Exp     | CRF                | 受试者种族。参考 FDA 2016 指南²；多选/其他/未知及细分种族详见 **Assumption 6 / 6a** 与第 6.3 节。 历史采集依据见 [FDA 2016 第 13 页](../../SDTMIG_v3.4_来源文件/FDA_Race2016.pdf#page=13)–14。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  23 | `ETHNIC`      | Ethnicity                                | Char    | `(ETHNIC)`                      | Record Qualifier       | Perm    | CRF                | 受试者族裔，与 `RACE` 独立。2024-09-27 版 `ETHNIC`（C66790）不可扩展，项目取值范围应单独核对。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  24 | `ARMCD`       | Planned Arm Code                         | Char    | `*`                             | Record Qualifier       | Exp     | Derived / Assigned | 计划试验臂代码，**最长 20 字符**（不受 `TESTCD` 字符规则限制，便于交叉试验多阶段拼码如 `A-B-C-D-E-F-G`）。未分组时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARMCD` 中的值**。 [IG 第 63 页](../../SDTMIG_v3.4.pdf#page=63) |
+|  25 | `ARM`         | Description of Planned Arm               | Char    | `*`                             | **Synonym Qualifier**  | Exp     | Derived / Assigned | 计划试验臂描述，与 `ARMCD` 保持严格一一对应。未分组时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARM` 中的值**。 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) |
+|  26 | `ACTARMCD`    | Actual Arm Code                          | Char    | `*`                             | Record Qualifier       | Exp     | Derived            | 实际试验臂代码，**最长 20 字符**（不受 `TESTCD` 字符规则限制）。未分组或实际治疗不属于任何计划臂时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARMCD` 中的值**。 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) |
+|  27 | `ACTARM`      | Description of Actual Arm                | Char    | `*`                             | **Synonym Qualifier**  | Exp     | Derived            | 实际试验臂描述，与 `ACTARMCD` 一一对应。未分组或计划外治疗时为空且 `ARMNRS` 必填。除多阶段截短例外外，**必须是 `TA.ARM` 中的值**。 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) |
+|  28 | `ARMNRS`      | Reason Arm and/or Actual Arm is Null     | Char    | `(ARMNULRS)`                    | Record Qualifier       | Exp     | Derived / Assigned | 解释 `ARM`/`ARMCD` 和/或 `ACTARM`/`ACTARMCD` 为空的编码原因。若两者均空，同一原因同时解释两者；两者均非空时**必须为空**。见 **Assumption 4a**。 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) |
+|  29 | `ACTARMUD`    | Description of Unplanned Actual Arm      | Char    | —                               | Record Qualifier       | Exp     | Derived / Assigned | 当受试者实际接受的治疗不属于任何计划试验臂（即 `ARMNRS = "UNPLANNED TREATMENT"`）时，填写实际治疗的自由文本描述。 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) |
+|  30 | `COUNTRY`     | Country                                  | Char    | —                               | Record Qualifier       | **Req** | CRF / Assigned     | **研究中心**所在国家/地区（非受试者国籍）。**v3.4 规范表此列已清空**，CDISC Notes 规定：通常用 ISO 3166-1 Alpha-3；若监管机构另有要求（如 FDA），遵循监管要求。码表见 [[CT_DM_国家与细分种族民族]]。 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) |
+|  31 | `DMDTC`       | Date/Time of Collection                  | Char    | `ISO 8601 datetime or interval` | **Timing**             | Perm    | CRF                | 人口学资料收集日期时间（DM 中唯二的 Timing 变量之一）。 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) |
+|  32 | `DMDY`        | Study Day of Collection                  | **Num** | —                               | **Timing**             | Perm    | Derived            | 收集日对应的整数研究日（基于 `DMDTC` 与 `RFSTDTC` 计算，无第 0 天）。 [IG 第 64 页](../../SDTMIG_v3.4.pdf#page=64) |
 
 > **IG 原文表注说明**：
 > - ¹ **`*` 号**表示该变量可能受控术语约束（如申办方自定义、`TA` 派生值或尚未建表的术语）；**圆括号 `(CODELIST)`** 表示该变量直接绑定 CDISC/NCI 官方代码表；纯文本 `ISO 8601 datetime or interval` 表示日期时间格式标准；`DM` 表示固定字面量。
@@ -196,7 +199,7 @@ updated: 2026-12-20
 | | | | | | `M` | Male | 男性 | 勿写成 `Male`、`男` |
 | | | | | | `U` | Unknown | 未知 | 仅在确实不知性别时使用 |
 | | | | | | `UNDIFFERENTIATED` | Undifferentiated | 未分化/双性 | 仅供历史对照。2024-09-27 和 2026-03-27 版中 C45908 的提交值均为 `INTERSEX`。 |
-| 5 | `RACE` | `C74457` | **Yes**（2024-09-27） | `RACE` | `AMERICAN INDIAN OR ALASKA NATIVE` | American Indian or Alaska Native | 美洲印第安人或阿拉斯加原住民 | FDA 五大标准类别之一 |
+| 5 | `RACE` | `C74457` | **No**（2024-09-27） | `RACE` | `AMERICAN INDIAN OR ALASKA NATIVE` | American Indian or Alaska Native | 美洲印第安人或阿拉斯加原住民 | FDA 五大标准类别之一 |
 | | | | | | `ASIAN` | Asian | 亚洲人 | 中国受试者通常归此类 |
 | | | | | | `BLACK OR AFRICAN AMERICAN` | Black or African American | 黑人或非裔美国人 | |
 | | | | | | `NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER` | Native Hawaiian or Other Pacific Islander | 夏威夷原住民或其他太平洋岛民 | ⚠️ 末尾**没有 `S`**（IG 原文 Ex1 有笔误） |
@@ -205,7 +208,7 @@ updated: 2026-12-20
 | | | | | | `UNKNOWN` | Unknown | 未知 | 如难民、收养、无从得知（IG 3.4 新增说明） |
 | | | | | | *(IG 占位词)* `MULTIPLE` | — | 多种族（多选） | 多选且未指定主要种族时按 IG 第 66 页填写。2024-09-27 版未列为预置词。 |
 | | | | | | `OTHER` | Other | 其他种族 | 2024-09-27 版预置词（C17649）。选择其他且未映射到具体类别时使用，本例附文存 `SUPPDM.RACEOTH`。 |
-| 6 | `ETHNIC` | `C66790` | **Yes**（2024-09-27） | `ETHNIC` | `HISPANIC OR LATINO` | Hispanic or Latino | 西班牙裔或拉丁裔 | 与 `RACE` 独立，勿混填 |
+| 6 | `ETHNIC` | `C66790` | **No**（2024-09-27） | `ETHNIC` | `HISPANIC OR LATINO` | Hispanic or Latino | 西班牙裔或拉丁裔 | 与 `RACE` 独立，勿混填 |
 | | | | | | `NOT HISPANIC OR LATINO` | Not Hispanic or Latino | 非西班牙裔或拉丁裔 | |
 | | | | | | `NOT REPORTED` | Not Reported | 未报告/拒答 | |
 | | | | | | `UNKNOWN` | Unknown | 未知 | |
@@ -215,8 +218,8 @@ updated: 2026-12-20
 | | | | | | `UNPLANNED TREATMENT` | Unplanned Treatment | 接受计划外治疗 | 实际治疗不匹配任何 `TA` 臂；**`ACTARMUD` 必填** |
 
 > [!tip] 区分码表可扩展性、预置词和研究取值范围
-> - SDTM CT 2024-03-29、2024-09-27、2025-03-28、2025-09-26 四版的 `RACE`（C74457）和 `ETHNIC`（C66790）均可扩展。四版 `RACE` 均收录 `OTHER`，均未列出 `MULTIPLE`。2026-03-27 版 SDTM ODM 中未见这两张表，不能据此推断该版的属性。
-> - 第 66 页假设 6 规定，多选且指定主要种族时，`DM.RACE` 填主要种族，其他种族放入 `SUPPDM`。多选且没有指定主要种族时填 `MULTIPLE`，分项放入 `SUPPDM`。编写 Spec 时说明实际所用术语版本、项目子集和扩展依据。
+> - NCI 原版 [SDTM CT 2024-09-27 第 1308 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=1308)、[SDTM CT 2024-09-27 第 493 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=493) 将 RACE 和 ETHNIC 均标为不可扩展。RACE 收录 OTHER，未列 MULTIPLE。本机 P21 同日期副本的可扩展标志不同，用 NCI 发布件核定。2026-03-27 与 2026-09-25 的 SDTM ODM 均未找到这两个表号，不据此推断可任意扩展。
+> - 第 66 页假设 6 规定，多选且指定主要种族时，`DM.RACE` 填主要种族，其他种族放入 `SUPPDM`。多选且没有指定主要种族时填 `MULTIPLE`，分项放入 `SUPPDM`。编写 Spec 时说明实际所用术语版本、IG 特殊情形及校验差异。不能据此自行增加其他种族值。
 
 ### 4.2 `COUNTRY` 常用高频速查（全量 65+ 国家/地区见外链文档）
 
@@ -311,7 +314,7 @@ updated: 2026-12-20
 | 正常随机且已用药 | 有值 | 有值 | 有值 |
 | 筛选失败（`SCREEN FAILURE`） | **空** | **空** | **有值** |
 | 入组未分组（`NOT ASSIGNED`） | **空**（除非自定义为入组日） | **空** | **有值** |
-| 已分组未用药（`ASSIGNED, NOT TREATED`） | 若定义为首次给药 → **空**；若定义为随机日 → 有值 | **空** | **有值** |
+| 已随机未给药（`ASSIGNED, NOT TREATED`） | `RFSTDTC` 随参考起点定义，首次给药口径可空。`RFENDTC` 对随机者仍要求填写 | 两项空 | 按实际同意和参与结束时间填写 |
 
 **研究日 `--DY` 计算公式（`DMDY` 同理，没有第 0 天）**：
 - 若日期 ≥ `RFSTDTC` 的日期部分：`DY = (目标日期 - RFSTDTC日期) + 1`
@@ -544,7 +547,7 @@ CRF 勾选了几个种族大类？
 | **`Datasets`** | Dataset=`DM`、Label=`Demographics`、Class=`SPECIAL PURPOSE`、Structure=`One record per subject`、Keys=`STUDYID, USUBJID`、Repeating=`No`。 |
 | **`Variables`** | 32 列物理顺序严丝合缝（`COUNTRY` 在第 30 位）；`AGE`/`DMDY` 为 `Num` 其余全 `Char`；Core（Req 7 / Exp 17 / Perm 8）与 Role（尤其 `SUBJID`=Topic、`AGEU`=Variable Qualifier、`INVNAM`/`ARM`/`ACTARM`=Synonym Qualifier、10 个日期=Record Qualifier）逐列对齐。 |
 | **`Methods`** | 写明 **`USUBJID` 首次分配及跨试验同人沿用规则**、**`RFSTDTC`/`RFENDTC` 申办方定义**、**`RFXSTDTC`/`RFXENDTC` 推导与回退规则**、**`RFPENDTC` 纳入/排除域清单**、**`AGE` 来源与周岁公式**、**`ARM*`/`ACTARM*`/`ARMNRS` 判定逻辑**、**`DMDY` 算法**。 |
-| **`CodeLists`** | 绑定 `NY`、`AGEU`、`SEX`、`RACE`、`ETHNIC`、`ARMNULRS` 以及 `COUNTRY` 的国家码。以 2024-09-27 为例，`AGEU`、`SEX`、`NY` 不可扩展，`RACE`、`ETHNIC` 可扩展。另注明 `DTHFL` 仅填 Y 或空。 |
+| **`CodeLists`** | 绑定 `NY`、`AGEU`、`SEX`、`RACE`、`ETHNIC`、`ARMNULRS` 以及 `COUNTRY` 的国家码。以 2024-09-27 为例，`AGEU`、`SEX`、`NY` 不可扩展，`RACE`、`ETHNIC` 也不可扩展。另注明 `DTHFL` 仅填 Y 或空。 |
 | **`ValueLevel`（`SUPPDM`）** | 若生成 `SUPPDM`，逐一定义每个 `QNAM`（如 `RACEOTH`、`RACE1..n`、`CRACE1..n`、`ETHNIC1..n`）的 `QLABEL`、`QORIG`、长度及对应的 `CodeList`（细分民族项目按实际采集的概念选表，见 `ETHNIC1` 的取值定义）。 |
 
 ### 8.2 核心变量标准派生逻辑、边界条件与 Spec Methods 参考写法
@@ -552,7 +555,7 @@ CRF 勾选了几个种族大类？
 | 变量 | 标准派生逻辑 / Spec Methods 写法 | 易踩工程坑 |
 |---|---|---|
 | `SUBJID` / `USUBJID` | `SUBJID` 按字符读入并去除首尾空白；首次分配 `USUBJID` 时常用连字符依次连接 `STUDYID`、`SITEID`、`SUBJID`（或按申办方 SOP 确定）。**已知同一人参加多项试验时，应沿用既有 `USUBJID`**（§4.2.3 例：`ACME01` 受试者进入 `ACME14` 仍保留 `ACME01-05-001`）。 | `SUBJID` 若被 Excel/SAS 读成数值，`001` 变 `1`，导致失配；不同试验 `SUBJID` 相同不足以认定为同一人。 |
-| `RFSTDTC` / `RFENDTC` | 在 Spec 中**明确声明口径**（例如：首次/末次研究用药，或随机化日/出组日）。若选首次用药，注意随机未用药者为空。 | 未写清“随机未给药者 `RFSTDTC` 取随机日还是留空”，导致后续 `--DY` 核查口径混乱。 |
+| `RFSTDTC` / `RFENDTC` | 分别规定参考起点及终点。若参考起点为首次给药，未用药时起点可空。所有随机化受试者均要求 RFENDTC，包括随机未给药者。用实际参考结束时间，筛败或未分组者为空。 | 若 ARMNRS 非空，[P21 FDA 2508.1](../../SDTMIG_v3.4_来源文件/P21_SDTMIG34_FDA_2508.1.xml) 的 SD1366 可能与此情形冲突。核查随机、治疗和退出事实，记录差异及 cSDRG 解释，不为消除提示而删改或虚构日期。 |
 | `RFXSTDTC` / `RFXENDTC` | 根据 EX 的实际暴露确定首次给药开始时间和末次给药结束时间。 | 单次时点给药可按实际给药时刻记录起止。日期不完整时先核查顺序和精度。 |
 | `RFCSTDTC` / `RFCENDTC` | 仅激发试验添加。从 `AG` 筛选激发剂记录：分别确定首次激发开始时间和末次激发结束时间。 | 普通药物临床试验**不要加**这两列（Perm）。 |
 | `RFICDTC` | 优先取 `DS` 中 `DSDECOD = 'INFORMED CONSENT OBTAINED'`（或对应方案里程碑）的**最早** `DSSTDTC`；若多份知情（重签），取**首次签署日**。 | 误取重签知情日期覆盖了首次知情日，导致筛选期检查早于 `RFICDTC`。 |

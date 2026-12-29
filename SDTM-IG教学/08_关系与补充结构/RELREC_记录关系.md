@@ -27,6 +27,9 @@ updated: 2026-12-20
 
 # RELREC 记录关系（Related Records）
 
+> 域规范表 [IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429) · [勘误阅读版第 1 页](../../SDTMIG_v3.4_官方勘误.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 RELREC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `RELREC` 是一张“**关系登记表**”——**每一行只登记关系的一个端点**（单条记录、记录组或数据集），同一 `RELID` 的多行合起来才是一条完整的关系。
 > - 本文档完整收录 **SDTMIG v3.4 Section 8.2–8.3（PDF 第 429–431 页）** 及引用章节（3.2.1 / 4.1.3 / 4.1.7 Rule 8 / Appendix E）的全部元数据、**精确 7 个标准变量逐字规范**、**CT 摘要**、**记录级 vs 数据集级规则**、**IG 官方案例（含拆域 `FACM` 示范）**、**Spec 要点与 P21/cSDRG 对照**。
@@ -109,13 +112,13 @@ SDTMIG v3.4 第 8.2 节与第 8.3 节定义了它的两种用法（共用同一�
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 原文细则 |
 | --: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；必须与关联的父域记录一致。 |
-| 2 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Identifier | **Req** | Assigned | 所指向父记录所在域的缩写（`C66734`）。**例外**：数据集级关系指向拆分 `FA` 域时可填 4 字符数据集名（如 `FACM`）。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Exp | Derived | 跨研究唯一受试者 ID。记录级/组级必填；**数据集级关系必须留空**。 |
-| 4 | `IDVAR` | Identifying Variable | Char | `*` | Identifier | **Req** | Assigned | 在 `RDOMAIN` 数据集中用于定位相关记录的变量名（如 `--SEQ`、`--GRPID`）。**数据集级严禁用 `--SEQ`**。 |
-| 5 | `IDVARVAL` | Identifying Variable Value | Char | — | Identifier | Exp | Derived / Assigned | `IDVAR` 的取值。**始终存字符型**（例如 `AESEQ=5` 存 `"5"`）。**数据集级关系必须留空**。 |
-| 6 | `RELTYPE` | Relationship Type | Char | `(RELTYPE)` | Record Qualifier | Exp | Assigned | 标识关系中的层级类型，仅允许 `"ONE"` 或 `"MANY"`。**仅用于数据集级关系**（Section 8.3）；记录级必须留空。 |
-| 7 | `RELID` | Relationship Identifier | Char | — | Record Qualifier | **Req** | Assigned | 同一 `USUBJID` 内唯一的关系 ID。同一 `USUBJID` 下 `RELID` 相同的行视为互相关联；申办方自定义，推荐统一命名规范。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；必须与关联的父域记录一致。 [IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429) |
+| 2 | `RDOMAIN` | Related Domain Abbreviation | Char | `(DOMAIN)` | Identifier | **Req** | Assigned | 所指向父记录所在域的缩写（`C66734`）。**例外**：数据集级关系指向拆分 `FA` 域时可填 4 字符数据集名（如 `FACM`）。 [IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Exp | Derived | 跨研究唯一受试者 ID。记录级/组级必填；**数据集级关系必须留空**。 [IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429) |
+| 4 | `IDVAR` | Identifying Variable | Char | `*` | Identifier | **Req** | Assigned | 在 `RDOMAIN` 数据集中用于定位相关记录的变量名（如 `--SEQ`、`--GRPID`）。**数据集级严禁用 `--SEQ`**。 [IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429) |
+| 5 | `IDVARVAL` | Identifying Variable Value | Char | — | Identifier | Exp | Derived / Assigned | `IDVAR` 的取值。**始终存字符型**（例如 `AESEQ=5` 存 `"5"`）。**数据集级关系必须留空**。 [IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429) |
+| 6 | `RELTYPE` | Relationship Type | Char | `(RELTYPE)` | Record Qualifier | Exp | Assigned | 标识关系中的层级类型，仅允许 `"ONE"` 或 `"MANY"`。**仅用于数据集级关系**（Section 8.3）；记录级必须留空。 [IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429) |
+| 7 | `RELID` | Relationship Identifier | Char | — | Record Qualifier | **Req** | Assigned | 同一 `USUBJID` 内唯一的关系 ID。同一 `USUBJID` 下 `RELID` 相同的行视为互相关联；申办方自定义，推荐统一命名规范。 [IG 第 429 页](../../SDTMIG_v3.4.pdf#page=429) |
 
 > **IG 原文表注**：¹ `*` 表示可能受控术语约束；圆括号 `(CODELIST)` 表示直接绑定 CDISC/NCI 代码表。
 

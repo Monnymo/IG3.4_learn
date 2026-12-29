@@ -26,6 +26,9 @@ updated: 2026-12-20
 
 # PC 药代动力学浓度（Pharmacokinetics Concentrations）
 
+> 域规范表 [IG 第 267 页](../../SDTMIG_v3.4.pdf#page=267) 至 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 PC Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `PC` 是 PK 数据的**“原料库”**：记录受试者在各采样时间点、从血液/尿液/组织等样本中测得的**药物/代谢物浓度**以及**尿液等样本特征**（体积、pH、比重）。由浓度算出的 AUC、Cmax、t1/2 等参数归 [[PP_药代动力学参数]]。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.1（PDF 第 267–271 页）** 及 **Section 6.3.5.9.3（PC–PP 关联，PDF 第 275–284 页）**、**Section 6.3.5.1 通用样本发现类（PDF 第 194–196 页）** 的全部元数据、**41 个标准变量逐字规范**（另附 3 个按需借用变量 `PCSPCUFL`/`PCLLOD`/`PCLOBXFL`）、受控术语摘要、Assumptions、官方案例、Spec 要点、跨表勾稽、P21/cSDRG 与 IG 原书勘误。
@@ -101,47 +104,47 @@ updated: 2026-12-20
 
 | # | Variable Name | Variable Label | Type | CT / Format | Role | Core | 要点说明 |
 |---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | Req | 研究唯一编号 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `PC` | Identifier | Req | 固定填 `PC` |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Req | 全研究/全申报唯一，与 `DM` 一致 |
-| 4 | `PCSEQ` | Sequence Number | Num | — | Identifier | Req | 受试者内唯一数值序号 |
-| 5 | `PCGRPID` | Group ID | Char | — | Identifier | Perm | 编组相关记录，支持域内及与 `PP` 的 `RELREC` 关联 |
-| 6 | `PCREFID` | Reference ID | Char | — | Identifier | Perm | 内部/外部样本 ID（如采血管条码） |
-| 7 | `PCSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义参考号 |
-| 8 | `PCTESTCD` | Pharmacokinetic Test Short Name | Char | — | Topic | Req | ≤8 字符，非数字开头，仅字母/数字/下划线；无官方 CT，项目自建 |
-| 9 | `PCTEST` | Pharmacokinetic Test Name | Char | — | Synonym Qualifier | Req | ≤40 字符；常规临床检验应入 `LB` |
-| 10 | `PCCAT` | Test Category | Char | `*` | Grouping Qualifier | Perm | 常用 `ANALYTE`、`SPECIMEN PROPERTY` |
-| 11 | `PCSCAT` | Test Subcategory | Char | `*` | Grouping Qualifier | Perm | 对 `PCCAT` 的进一步细分 |
-| 12 | `PCORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | 实验室原始报告结果，如 `5.4`、`<0.1`、`<LLOQ` |
-| 13 | `PCORRESU` | Original Units | Char | `(PKUNIT)` | Variable Qualifier | Exp | 原始单位，如 `ng/mL`、`ug/mL`、`mL` |
-| 14 | `PCSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | 标准字符结果。原报告为 `<0.1` 或 `>20` 时保留比较符，换单位时同步换算界限（见 6.1）。 |
-| 15 | `PCSTRESN` | Numeric Result/Finding in Standard Units | Num | — | Result Qualifier | **Exp** | 可用数值表达的结果按标准单位填写。带比较符的结果或仅有定性文字时留空。 |
-| 16 | `PCSTRESU` | Standard Units | Char | `(PKUNIT)` | Variable Qualifier | Exp | 标准单位，须与 `PCLLOQ`/`PCULOQ` 一致 |
-| 17 | `PCSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未获结果填 `NOT DONE`；有结果必须为空 |
-| 18 | `PCREASND` | Reason Test Not Done | Char | — | Record Qualifier | Perm | 未完成原因，如 `SPECIMEN LOST` |
-| 19 | `PCNAM` | Vendor Name | Char | — | Record Qualifier | **Exp** | 实验室/供应商名称，Core 为 Exp |
-| 20 | `PCSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Exp | 样本类型，如 `PLASMA`、`SERUM`、`URINE` |
-| 21 | `PCSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | 如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC` |
-| 22 | `PCMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 如 `LC/MS/MS`、`HPLC/MS`、`ELISA`，粒度须能区分方法 |
-| 23 | `PCFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | 空腹状态 |
-| 24 | `PCDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 仅 `Y` 或空；为 `Y` 时 `PCORRES` 可空 |
-| 25 | `PCLLOQ` | Lower Limit of Quantitation | Num | — | Variable Qualifier | **Exp** | 定量下限（数值），单位同 `PCSTRESU` |
-| 26 | `PCULOQ` | Upper Limit of Quantitation | Num | — | Variable Qualifier | Perm | 定量上限（数值），单位同 `PCSTRESU` |
-| 27 | `VISITNUM` | Visit Number | Num | — | Timing | Exp | 访视编号（排序用；在 Primary Keys 中） |
-| 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | 访视名称 |
-| 29 | `VISITDY` | Planned Study Day of Visit | Num | — | Timing | Perm | 计划研究日 |
-| 30 | `TAETORD` | Planned Order of Element within Arm | Num | — | Timing | Perm | 元素在臂内的计划顺序 |
-| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 所属试验阶段 |
-| 32 | `PCDTC` | Date/Time of Specimen Collection | Char | ISO 8601 datetime or interval | Timing | Exp | 实际采样时间；区间采样时为起点 |
-| 33 | `PCENDTC` | End Date/Time of Specimen Collection | Char | ISO 8601 datetime or interval | Timing | Perm | 区间采样终点；点采样口径须全库一致（见 6.3） |
-| 34 | `PCDY` | Actual Study Day of Specimen Collection | Num | — | Timing | Perm | 相对 `RFSTDTC` 整数研究日，无第 0 天 |
-| 35 | `PCENDY` | Study Day of End of Observation | Num | — | Timing | Perm | 结束时间研究日，无第 0 天 |
-| 36 | `PCTPT` | Planned Time Point Name | Char | — | Timing | Perm | 计划时间点名，如 `PREDOSE`、`1H30MIN`、`6H` |
-| 37 | `PCTPTNUM` | Planned Time Point Number | Num | — | Timing | Perm | 数值时间点（排序用；在 Primary Keys 中） |
-| 38 | `PCELTM` | Planned Elapsed Time from Time Point Ref | Char | ISO 8601 duration | Timing | Perm | 相对参考点的计划时长，如 `-PT15M`、`PT6H` |
-| 39 | `PCTPTREF` | Time Point Reference | Char | — | Timing | Perm | “零点”名称，如 `Day 1 Dose`、`MOST RECENT DOSE` |
-| 40 | `PCRFTDTC` | Date/Time of Reference Point | Char | ISO 8601 datetime or interval | Timing | Perm | 参考零点的实际日期时间 |
-| 41 | `PCEVLINT` | Evaluation Interval | Char | ISO 8601 duration or interval | Timing | Perm | 计划评估/采集区间，如 `-PT6H` |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | Req | 研究唯一编号 [IG 第 267 页](../../SDTMIG_v3.4.pdf#page=267) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `PC` | Identifier | Req | 固定填 `PC` [IG 第 267 页](../../SDTMIG_v3.4.pdf#page=267) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | Req | 全研究/全申报唯一，与 `DM` 一致 [IG 第 267 页](../../SDTMIG_v3.4.pdf#page=267) |
+| 4 | `PCSEQ` | Sequence Number | Num | — | Identifier | Req | 受试者内唯一数值序号 [IG 第 267 页](../../SDTMIG_v3.4.pdf#page=267) |
+| 5 | `PCGRPID` | Group ID | Char | — | Identifier | Perm | 编组相关记录，支持域内及与 `PP` 的 `RELREC` 关联 [IG 第 267 页](../../SDTMIG_v3.4.pdf#page=267) |
+| 6 | `PCREFID` | Reference ID | Char | — | Identifier | Perm | 内部/外部样本 ID（如采血管条码） [IG 第 267 页](../../SDTMIG_v3.4.pdf#page=267) |
+| 7 | `PCSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | 申办方自定义参考号 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 8 | `PCTESTCD` | Pharmacokinetic Test Short Name | Char | — | Topic | Req | ≤8 字符，非数字开头，仅字母/数字/下划线；无官方 CT，项目自建 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 9 | `PCTEST` | Pharmacokinetic Test Name | Char | — | Synonym Qualifier | Req | ≤40 字符；常规临床检验应入 `LB` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 10 | `PCCAT` | Test Category | Char | `*` | Grouping Qualifier | Perm | 常用 `ANALYTE`、`SPECIMEN PROPERTY` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 11 | `PCSCAT` | Test Subcategory | Char | `*` | Grouping Qualifier | Perm | 对 `PCCAT` 的进一步细分 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 12 | `PCORRES` | Result or Finding in Original Units | Char | — | Result Qualifier | Exp | 实验室原始报告结果，如 `5.4`、`<0.1`、`<LLOQ` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 13 | `PCORRESU` | Original Units | Char | `(PKUNIT)` | Variable Qualifier | Exp | 原始单位，如 `ng/mL`、`ug/mL`、`mL` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 14 | `PCSTRESC` | Character Result/Finding in Std Format | Char | — | Result Qualifier | Exp | 标准字符结果。原报告为 `<0.1` 或 `>20` 时保留比较符，换单位时同步换算界限（见 6.1）。 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 15 | `PCSTRESN` | Numeric Result/Finding in Standard Units | Num | — | Result Qualifier | **Exp** | 可用数值表达的结果按标准单位填写。带比较符的结果或仅有定性文字时留空。 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 16 | `PCSTRESU` | Standard Units | Char | `(PKUNIT)` | Variable Qualifier | Exp | 标准单位，须与 `PCLLOQ`/`PCULOQ` 一致 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 17 | `PCSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | 未获结果填 `NOT DONE`；有结果必须为空 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 18 | `PCREASND` | Reason Test Not Done | Char | — | Record Qualifier | Perm | 未完成原因，如 `SPECIMEN LOST` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 19 | `PCNAM` | Vendor Name | Char | — | Record Qualifier | **Exp** | 实验室/供应商名称，Core 为 Exp [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 20 | `PCSPEC` | Specimen Material Type | Char | `(SPECTYPE)` | Record Qualifier | Exp | 样本类型，如 `PLASMA`、`SERUM`、`URINE` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 21 | `PCSPCCND` | Specimen Condition | Char | `(SPECCOND)` | Record Qualifier | Perm | 如 `HEMOLYZED`、`ICTERIC`、`LIPEMIC` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 22 | `PCMETHOD` | Method of Test or Examination | Char | `(METHOD)` | Record Qualifier | Perm | 如 `LC/MS/MS`、`HPLC/MS`、`ELISA`，粒度须能区分方法 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 23 | `PCFAST` | Fasting Status | Char | `(NY)` | Record Qualifier | Perm | 空腹状态 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 24 | `PCDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 仅 `Y` 或空；为 `Y` 时 `PCORRES` 可空 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 25 | `PCLLOQ` | Lower Limit of Quantitation | Num | — | Variable Qualifier | **Exp** | 定量下限（数值），单位同 `PCSTRESU` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
+| 26 | `PCULOQ` | Upper Limit of Quantitation | Num | — | Variable Qualifier | Perm | 定量上限（数值），单位同 `PCSTRESU` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 27 | `VISITNUM` | Visit Number | Num | — | Timing | Exp | 访视编号（排序用；在 Primary Keys 中） [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | 访视名称 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 29 | `VISITDY` | Planned Study Day of Visit | Num | — | Timing | Perm | 计划研究日 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 30 | `TAETORD` | Planned Order of Element within Arm | Num | — | Timing | Perm | 元素在臂内的计划顺序 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | 所属试验阶段 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 32 | `PCDTC` | Date/Time of Specimen Collection | Char | ISO 8601 datetime or interval | Timing | Exp | 实际采样时间；区间采样时为起点 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 33 | `PCENDTC` | End Date/Time of Specimen Collection | Char | ISO 8601 datetime or interval | Timing | Perm | 区间采样终点；点采样口径须全库一致（见 6.3） [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 34 | `PCDY` | Actual Study Day of Specimen Collection | Num | — | Timing | Perm | 相对 `RFSTDTC` 整数研究日，无第 0 天 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 35 | `PCENDY` | Study Day of End of Observation | Num | — | Timing | Perm | 结束时间研究日，无第 0 天 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 36 | `PCTPT` | Planned Time Point Name | Char | — | Timing | Perm | 计划时间点名，如 `PREDOSE`、`1H30MIN`、`6H` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 37 | `PCTPTNUM` | Planned Time Point Number | Num | — | Timing | Perm | 数值时间点（排序用；在 Primary Keys 中） [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 38 | `PCELTM` | Planned Elapsed Time from Time Point Ref | Char | ISO 8601 duration | Timing | Perm | 相对参考点的计划时长，如 `-PT15M`、`PT6H` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 39 | `PCTPTREF` | Time Point Reference | Char | — | Timing | Perm | “零点”名称，如 `Day 1 Dose`、`MOST RECENT DOSE` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 40 | `PCRFTDTC` | Date/Time of Reference Point | Char | ISO 8601 datetime or interval | Timing | Perm | 参考零点的实际日期时间 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 41 | `PCEVLINT` | Evaluation Interval | Char | ISO 8601 duration or interval | Timing | Perm | 计划评估/采集区间，如 `-PT6H` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 
 > [!important] 别被 Findings 通用模板带偏：`PC` 有 3 个容易写错的 Core 属性
 > - `PCSTRESN`：**Exp**（其他不少 Findings 域如 MB/MS/BS 为 Perm）；
@@ -273,7 +276,8 @@ updated: 2026-12-20
 
 ## 10. 常见错误清单 + Pinnacle 21 核查对照与 cSDRG 模板
 
-**个体与混合样本共同提交**　按主体或 POOLID、分析物、给药参照点、时点区分记录。混合样本的成员由 POOLDEF 指向 DM。个体 PP 的 CMAX 只从该人的定量浓度计算，排除池记录和带比较符的结果。ABC-001 的两人峰值为 5 和 3，池的同一时点结果为 4。用 RELREC 分别把每人的 PPSEQ 与其 PCSEQ 关联。
+> [!example] 项目演练 · 以下数值与处理条件仅用于本例
+> **个体与混合样本共同提交**　按主体或 POOLID、分析物、给药参照点、时点区分记录。混合样本的成员由 POOLDEF 指向 DM。个体 PP 的 CMAX 只从该人的定量浓度计算，排除池记录和带比较符的结果。ABC-001 的两人峰值为 5 和 3，池的同一时点结果为 4。用 RELREC 分别把每人的 PPSEQ 与其 PCSEQ 关联。
 
 > **池记录**　IG 3.4 第 267 页 PC 表将 USUBJID 列为 Req。第 16 页 §2.7 允许适用时使用 POOLID 并要求提交 POOLDEF，第 269 页 PC 假设 3 允许追加标识符。第 438 页关于 USUBJID 与 POOLID 的互斥说明属于 RELSUB，不能当作 PC 的明文豁免。PC.POOLID 有值且 USUBJID 为空时，FDA 2508.1 可同时报告 SD0002 和 SD1076。核对池定义、成员所在 DM 及模型适用性。在 Define 中说明 POOLID 及聚合粒度，不要把任一成员的 USUBJID 复制到池结果。
 
@@ -287,7 +291,7 @@ updated: 2026-12-20
 | 4 | `PCTESTCD` 超 8 字符或含空格/连字符（如 `DRUG-A`） | 仅限大写字母、数字、下划线，≤8 字符且非数字开头 |
 | 5 | 多周期曲线共用同一个 `PCTPTREF` | Day 1 与 Day 11 用不同 `PCTPTREF`（如 `Day 1 Dose` vs `Day 11 Dose`） |
 | 6 | `PCELTM` 填了实际经过时间或钟点时间 | `PCELTM` 是**计划** ISO 8601 duration（如 `-PT15M`、`PT6H`） |
-| 7 | `PCSTAT="NOT DONE"` 但保留了 `PCORRES` 或 `PCULOQ` | 状态与结果互斥，未做时结果与定量限置空 |
+| 7 | `PCSTAT="NOT DONE"` 仍有检测结果 | `PCORRES`、`PCSTRESC`、`PCSTRESN` 应为空。定量限是方法属性，按方法资料、适用性和单位判断，不据状态一律清空。[IG 第 270 页](../../SDTMIG_v3.4.pdf#page=270) 第 11 行保留 `PCULOQ=20`。 |
 | 8 | `PCNAM` 为空 | 在 PC 中 `PCNAM` 的 Core 为 **Exp**，外部实验室检测必填 |
 | 9 | 尿液 `VOLUME`/`PH` 未标注 `PCCAT="SPECIMEN PROPERTY"` | 明确与 `ANALYTE` 区分，防止下游 PK 脚本误当药物浓度 |
 

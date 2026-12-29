@@ -29,9 +29,12 @@ updated: 2026-12-20
 
 # SV 受试者访视（Subject Visits）
 
+> 域规范表 [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) 至 [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) · [勘误阅读版第 1 页](../../SDTMIG_v3.4_官方勘误.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 SV Spec 的单点参考手册（无需再翻 IG 3.4）
 > - **v3.4 重大扩展**：SV 在 SDTMIG v3.4 中**同时承载每个受试者的实际访视与计划访视（含未发生的计划访视）**，以及**方案中未正式命名为“访视”但收集了数据的受试者接触**（如电话/视频随访、临时安全性评估等）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 5.5（PDF 第 86–91 页）** 及 Appendix E（p.455）的全部元数据、**16 个标准变量逐字规范**、**3 个官方 CT 绑定与 `CNTMODE`（`C171445`）2026-09-25 版的 9 个预置值**、**16 条 Assumptions**、**官方 Example 1 全量三表（`TV` 8 行 + `DS` 6 行 + `SV` 15 行）**、**Spec 要点与 P21 核查对照**。
+> - 本文档完整收录 **SDTMIG v3.4 Section 5.5（PDF 第 86–91 页）** 及 Appendix E（p.455）的全部元数据、**16 个标准变量逐字规范**、**3 个官方 CT 绑定与 `CNTMODE`（`C171445`）2026-09-25 版的 9 个预置值**、**16 条 Assumptions**、**官方 Example 1 全量三表（`TV` 8 行 + `DS` 6 行 + `SV` 15 行）**、**Spec 要点与 P21 核查对照**。 [SDTM CT 2026-09-25 第 277 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=277)
 > - **v3.4 新增 5 变量**：`SVPRESP`、`SVOCCUR`、`SVREASOC`、`SVCNTMOD`、`SVEPCHGI`；同时 `SVUPDES` Role 变为 **`Record Qualifier`**。
 > - Excel 可直接复制粘贴的 Spec 模板：[SV_Variables_IG34.csv](../11_Spec模板库/SV_Variables_IG34.csv)（16 标准变量 + 9 允许/谨慎追加变量）｜ [SV_CodeLists_IG34.csv](../11_Spec模板库/SV_CodeLists_IG34.csv)（`DOMAIN`、`NY`、`CNTMODE` 的 9 个预置值（2026-09-25 版）与 `SVREASOC` 示例约束）。
 
@@ -113,24 +116,26 @@ updated: 2026-12-20
 
 > 写 Excel Spec 想整列复制粘贴？直接打开：[SV_Variables_IG34.csv](../11_Spec模板库/SV_Variables_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
 
+> [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86)–89 的 SV 规格没有 `SVSTAT` 或 `SVREASND`。根据计划性和发生情况核对 SVPRESP、SVOCCUR 和 SVREASOC，勿套用 Findings 的未做字段。见 [勘误阅读版第 1 页](../../SDTMIG_v3.4_官方勘误.pdf#page=1)。
+
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `SV` | Identifier | **Req** | Assigned | 域两字符缩写（与该观察最相关域的缩写，也用作变量前缀以确保合并时唯一），固定填 `"SV"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须与 `DM.USUBJID` 一致。 |
-| 4 | `VISITNUM` | Visit Number | **Num** | — | **Topic** | **Req** | Assigned / Derived | 临床接触编号（`VISIT` 的数值版，用于排序和关联）。同一受试者每个 `VISITNUM` 唯一；计划外访视常用小数编号（如 `4.1`，不强制小数）。 |
-| 5 | `VISIT` | Visit Name | Char | — | **Synonym Qualifier** | Perm | Assigned / Derived | 方案定义的临床接触名称。计划访视与 `TV.VISIT` 一致；计划外访视可留空。 |
-| 6 | `SVPRESP` | Pre-specified | Char | `(NY)` | **Variable Qualifier** | Exp | Assigned | **v3.4 新增**。标识是否为方案计划访视（即 `TV` 中定义）：计划访视填 **`"Y"`**，计划外访视**留空**。⚠️ Role 是 **`Variable Qualifier`**！ |
-| 7 | `SVOCCUR` | Occurrence | Char | `(NY)` | Record Qualifier | Exp | CRF / Derived | **v3.4 新增**。记录计划访视是否实际发生（`"Y"`/`"N"`）。**计划外访视留空**。 |
-| 8 | `SVREASOC` | Reason for Occur Value | Char | — | Record Qualifier | Perm | CRF | **v3.4 新增**。`SVOCCUR` 取值原因；当 `SVOCCUR = "N"` 时为计划访视未发生的原因（自由文本）。 |
-| 9 | `SVCNTMOD` | Contact Mode | Char | `(CNTMODE)` | Record Qualifier | Perm | CRF | **v3.4 新增**。访视开展方式（`C171445`，可扩展），如 `"IN PERSON"`、`"TELEPHONE CALL"`、`"IVRS"`。 |
-| 10 | `SVEPCHGI` | Epi/Pandemic Related Change Indicator | Char | `(NY)` | Record Qualifier | Perm | CRF / Assigned | **v3.4 新增**。指示该访视是否因流行病/大流行（如 COVID-19）而变更。 |
-| 11 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | 计划访视研究日（整数）。**计划外访视不得填写。** |
-| 12 | `SVSTDTC` | Start Date/Time of Observation | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Derived | 访视实际开始日期时间（ISO 8601）；未发生计划访视（`SVOCCUR = "N"`）留空。 |
-| 13 | `SVENDTC` | End Date/Time of Observation | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Derived | 访视实际结束日期时间（ISO 8601）；单日访视等于 `SVSTDTC`；未发生计划访视留空。 |
-| 14 | `SVSTDY` | Study Day of Start of Observation | **Num** | — | **Timing** | Perm | Derived | 实际开始研究日（相对 `DM.RFSTDTC`，整数，无第 0 天）；部分日期或 `RFSTDTC` 为空时留空。 |
-| 15 | `SVENDY` | Study Day of End of Observation | **Num** | — | **Timing** | Perm | Derived | 实际结束研究日（相对 `DM.RFSTDTC`，整数，无第 0 天）；部分日期或 `RFSTDTC` 为空时留空。 |
-| 16 | `SVUPDES` | Description of Unplanned Visit | Char | — | Record Qualifier | Perm | CRF | 计划外访视中发生的情况/原因描述；**仅限计划外访视填写**。**v3.4 Role 为 `Record Qualifier`**。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库所有域取值必须完全一致。 [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `SV` | Identifier | **Req** | Assigned | 域两字符缩写（与该观察最相关域的缩写，也用作变量前缀以确保合并时唯一），固定填 `"SV"`。 [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 跨该产品所有研究及申报的全局唯一受试者编号；须与 `DM.USUBJID` 一致。 [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) |
+| 4 | `VISITNUM` | Visit Number | **Num** | — | **Topic** | **Req** | Assigned / Derived | 临床接触编号（`VISIT` 的数值版，用于排序和关联）。同一受试者每个 `VISITNUM` 唯一；计划外访视常用小数编号（如 `4.1`，不强制小数）。 [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) |
+| 5 | `VISIT` | Visit Name | Char | — | **Synonym Qualifier** | Perm | Assigned / Derived | 方案定义的临床接触名称。计划访视与 `TV.VISIT` 一致；计划外访视可留空。 [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) |
+| 6 | `SVPRESP` | Pre-specified | Char | `(NY)` | **Variable Qualifier** | Exp | Assigned | **v3.4 新增**。标识是否为方案计划访视（即 `TV` 中定义）：计划访视填 **`"Y"`**，计划外访视**留空**。⚠️ Role 是 **`Variable Qualifier`**！ [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) |
+| 7 | `SVOCCUR` | Occurrence | Char | `(NY)` | Record Qualifier | Exp | CRF / Derived | **v3.4 新增**。记录计划访视是否实际发生（`"Y"`/`"N"`）。**计划外访视留空**。 [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) |
+| 8 | `SVREASOC` | Reason for Occur Value | Char | — | Record Qualifier | Perm | CRF | **v3.4 新增**。`SVOCCUR` 取值原因；当 `SVOCCUR = "N"` 时为计划访视未发生的原因（自由文本）。 [IG 第 86 页](../../SDTMIG_v3.4.pdf#page=86) |
+| 9 | `SVCNTMOD` | Contact Mode | Char | `(CNTMODE)` | Record Qualifier | Perm | CRF | **v3.4 新增**。访视开展方式（`C171445`，可扩展），如 `"IN PERSON"`、`"TELEPHONE CALL"`、`"IVRS"`。 [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) |
+| 10 | `SVEPCHGI` | Epi/Pandemic Related Change Indicator | Char | `(NY)` | Record Qualifier | Perm | CRF / Assigned | **v3.4 新增**。指示该访视是否因流行病/大流行（如 COVID-19）而变更。 [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) |
+| 11 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | 计划访视研究日（整数）。**计划外访视不得填写。** [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) |
+| 12 | `SVSTDTC` | Start Date/Time of Observation | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Derived | 访视实际开始日期时间（ISO 8601）；未发生计划访视（`SVOCCUR = "N"`）留空。 [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) |
+| 13 | `SVENDTC` | End Date/Time of Observation | Char | `ISO 8601 datetime or interval` | **Timing** | Exp | CRF / Derived | 访视实际结束日期时间（ISO 8601）；单日访视等于 `SVSTDTC`；未发生计划访视留空。 [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) |
+| 14 | `SVSTDY` | Study Day of Start of Observation | **Num** | — | **Timing** | Perm | Derived | 实际开始研究日（相对 `DM.RFSTDTC`，整数，无第 0 天）；部分日期或 `RFSTDTC` 为空时留空。 [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) |
+| 15 | `SVENDY` | Study Day of End of Observation | **Num** | — | **Timing** | Perm | Derived | 实际结束研究日（相对 `DM.RFSTDTC`，整数，无第 0 天）；部分日期或 `RFSTDTC` 为空时留空。 [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) |
+| 16 | `SVUPDES` | Description of Unplanned Visit | Char | — | Record Qualifier | Perm | CRF | 计划外访视中发生的情况/原因描述；**仅限计划外访视填写**。**v3.4 Role 为 `Record Qualifier`**。 [IG 第 87 页](../../SDTMIG_v3.4.pdf#page=87) |
 
 > **易混细节提醒**：
 > - `SVPRESP` 是 **`Variable Qualifier`**（因为它在修饰 `SVOCCUR` 是否预设），而不是 `Record Qualifier`！
@@ -140,7 +145,7 @@ updated: 2026-12-20
 
 ## 4. 固定受控术语（CT）与代码表全量速查（CodeLists Spec 直接抄）
 
-> 写 Excel Spec 想整列复制粘贴？直接打开：[SV_CodeLists_IG34.csv](../11_Spec模板库/SV_CodeLists_IG34.csv)（UTF-8 with BOM，含 `DOMAIN`、`NY`、`CNTMODE` 的 9 个预置值（2026-09-25 版）与 `SVREASOC` 约束备注）。
+> 写 Excel Spec 想整列复制粘贴？直接打开：[SV_CodeLists_IG34.csv](../11_Spec模板库/SV_CodeLists_IG34.csv)（UTF-8 with BOM，含 `DOMAIN`、`NY`、`CNTMODE` 的 9 个预置值（2026-09-25 版）与 `SVREASOC` 约束备注）。 [SDTM CT 2026-09-25 第 277 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=277)
 > `CNTMODE` 可扩展。建库时请核对项目锁定的 NCI EVS CT 版本，确认预置值和项目扩展值。
 
 | # | Codelist Name | NCI Code | Extensible | 对应 SV 变量 | 全量 Submission Value | Decode | 中文含义 | 变量级硬约束与避坑 |
@@ -328,7 +333,7 @@ updated: 2026-12-20
 
 | P21 检查（FDA 2508.1）与项目核查 | 常见触发原因 | 是真错吗？ / 标准处理与 cSDRG 话术 |
 |---|---|---|
-| `CT2002`（`SVCNTMOD` 不在 `C171445` 中） | ① 略写为 `TELEPHONE`；② 申办方扩展新方式 | ① 略写：**真错，改为 `TELEPHONE CALL`**。<br>② 扩展：确认 `CNTMODE` 为 `Extensible = Yes` 后在 Define-XML 标 `ExtendedValue="Yes"` 并在 cSDRG 说明。 |
+| `CT2002`（`SVCNTMOD` 不在 `C171445` 中） | ① 略写为 `TELEPHONE`；② 申办方扩展新方式 | ① 略写：**真错，改为 `TELEPHONE CALL`**。<br>② 扩展：确认 `CNTMODE` 为 `Extensible = Yes` 后在 Define-XML 标 `def:ExtendedValue="Yes"` 并在 cSDRG 说明。 |
 | 访视编号唯一性与 `TV` 对齐检查点（`VISITNUM` 重复或计划访视不在 `TV`；具体规则号以目标 P21 规则库为准） | 计划外复用了计划编号，或未建 `SV` 计划外行 | **真错，必改**。计划外访视须使用受试者内唯一且不与 `TV` 冲突的编号（如小数 `4.1`、`4.2`，不可无条件共用 `99`）。 |
 | 项目核查（结束早于开始） | 日期时间格式混用或源数据录反 | 按实际精度比较起止日期时间，部分日期不足以判定时回查来源。 |
 | 项目核查（`SVSTDTC` 为空） | 可能漏记日期，也可能是未发生的计划访视 | 按假设 4 和 16 核查 `SVPRESP`、`SVOCCUR` 和源记录。未发生的访视不补日期，已发生但缺日期时回查。 |

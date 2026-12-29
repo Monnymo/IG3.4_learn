@@ -26,10 +26,13 @@ updated: 2026-12-20
 
 # CT_LB 实验室检项与单位受控术语库
 
+> 取值原则 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [SDTM CT 2026-03-27 第 1 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md)
+> 未单列版本的补充查表链接以 2026-03-27 为参照。项目示例、译名与换算须按实际来源核对。
+
 > [!summary] 使用说明：写 LB Spec 的权威受控术语速查字典
-> - 本文档是 [[LB_实验室检查]] 的配套受控术语库，收录临床试验最常用的 **115 项唯一 `LB` 实验室检验项目**（`LBTESTCD` `C65047` / `LBTEST` `C67154`；按单纯抗体检测计，另列 6 项 `IS`、4 项 `MB` 参考，联合检测按检测对象判定。另有 6 项血/尿双样本重列展示，合计 131 行）、常用 SI 与传统单位换算系数（`UNIT` `C71620`）、`LBCAT`/`LBSCAT` 常用分类、`LBSPEC`（`C78734`）23 种样本类型、`LBSPCCND`（`C78733`）、`LBNRIND`（`C78736`）、`LBSTRESC` 常见定性结果（无单一独立强制 CT）、`LBMETHOD`（`C85492`），以及 **SDTMIG v3.4 新增变量的全部配套 CT 代码表**（`RSLSCLRS`/`RESTYPRS`/`COLSTYP`/`TESTCOND`/`TSTOPOBJ`/`TSTMTHSN`/`LBANMET`）。
+> - 本文档是 [[LB_实验室检查]] 的配套受控术语库，收录临床试验最常用的 **115 项唯一 `LB` 实验室检验项目**（`LBTESTCD` `C65047` / `LBTEST` `C67154`；按单纯抗体检测计，另列 6 项 `IS`、4 项 `MB` 参考，联合检测按检测对象判定。另有 6 项血/尿双样本重列展示，CKMB 质量和活性分列，合计 132 行）、常用 SI 与传统单位换算系数（`UNIT` `C71620`）、`LBCAT`/`LBSCAT` 常用分类、`LBSPEC`（`C78734`）23 种样本类型、`LBSPCCND`（`C78733`）、`LBNRIND`（`C78736`）、`LBSTRESC` 常见定性结果（无单一独立强制 CT）、`LBMETHOD`（`C85492`），以及 **SDTMIG v3.4 新增变量的全部配套 CT 代码表**（`RSLSCLRS`/`RESTYPRS`/`COLSTYP`/`TESTCOND`/`TSTOPOBJ`/`TSTMTHSN`/`LBANMET`）。
 > - Excel 可直接复制粘贴的配套码表：[LB_CodeLists_IG34.csv](../11_Spec模板库/LB_CodeLists_IG34.csv)（UTF-8 with BOM，Windows Excel 双击不乱码）。
-> - **权威版本提醒**：CDISC 受控术语每季度由 NCI EVS 更新（`https://www.cancer.gov/research/resources/terminology/cdisc`）。具体申报项目**必须**以项目锁定的 **SDTM CT Excel** 以及 **LOINC to LB Mapping Codetable** 为最终准绳，本文标 `⚠️` 的条目尤其需要对照当期 CT 确认精确拼写与域归属（`LB` vs `MB`/`IS`）。
+> - **权威版本提醒**：CDISC 受控术语每季度由 NCI EVS 更新（`https://www.cdisc.org/standards/terminology/controlled-terminology`）。具体申报项目**必须**以项目锁定的 **SDTM CT Excel** 以及 **LOINC to LB Mapping Codetable** 为最终准绳，本文标 `⚠️` 的条目尤其需要对照当期 CT 确认精确拼写与域归属（`LB` vs `MB`/`IS`）。
 
 返回：[[LB_实验室检查]] ｜ 总索引：[[00_SDTM教程总索引]] ｜ 通用 CT：[[07_受控术语与编码]]、[[CT_通用_基础受控术语]]
 
@@ -39,34 +42,34 @@ updated: 2026-12-20
 
 | 变量名 | Codelist Name | NCI Code | Extensible | 核心用途 / 避坑提醒 |
 |---|---|---|---|---|
-| `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定值 `LB`（即使按 `LBCAT` 拆分为 `lbch.xpt` 也不变；双字符域拆表名最长 4 字符） |
-| `LBTESTCD` | `LBTESTCD` | `C65047` | Yes | 检验项目短名，≤8 字符，全大写 |
-| `LBTEST` | `LBTEST` | `C67154` | Yes | 检验项目长名，≤40 字符，与 `LBTESTCD` 一一对应 |
-| `LBORRESU` / `LBSTRESU` | `UNIT` | `C71620` | Yes | 区分大小写；等价单位须用官方 Submission Value（如 `g/L` 而非 `mg/mL`） |
+| `DOMAIN` | `DOMAIN` | `C66734` | Yes | 固定值 `LB`（即使按 `LBCAT` 拆分为 `lbch.xpt` 也不变；双字符域拆表名最长 4 字符） [SDTM CT 2026-03-27 第 449 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=449) |
+| `LBTESTCD` | `LBTESTCD` | `C65047` | Yes | 检验项目短名，≤8 字符，全大写 [SDTM CT 2026-03-27 第 922 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=922) |
+| `LBTEST` | `LBTEST` | `C67154` | Yes | 检验项目长名，≤40 字符，与 `LBTESTCD` 一一对应 [SDTM CT 2026-03-27 第 883 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=883) |
+| `LBORRESU` / `LBSTRESU` | `UNIT` | `C71620` | Yes | 区分大小写；等价单位须用官方 Submission Value（如 `g/L` 而非 `mg/mL`） [SDTM CT 2026-03-27 第 1647 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1647) |
 | `LBSTRESC` | *(无单一独立强制 CT)* | N/A | — | 定性/分类标准结果常见值（如 `NEGATIVE`、`MODERATE`；注：`C102580` 非现行独立官方 Codelist） |
-| `LBNRIND` | `NRIND` | `C78736` | Yes | 参考范围指示（`NORMAL`/`HIGH`/`LOW`/`ABNORMAL`），**非临床意义** |
-| `LBSPEC` | `SPECTYPE` | `C78734` | Yes | 样本类型（`SERUM`/`PLASMA`/`BLOOD`/`URINE` 等） |
-| `LBSPCCND` | `SPECCOND` | `C78733` | Yes | 样本状态（`HEMOLYZED`/`ICTERIC`/`LIPEMIC` 等） |
-| `LBMETHOD` | `METHOD` | `C85492` | Yes | 检测实验方法（`DIPSTICK MEASUREMENT METHOD`/`AUTOMATED COUNT` 等） |
-| `LBSTAT` | `ND` | `C66789` | **No** | 仅允许 `NOT DONE` 或空 |
-| `LBLOBXFL` / `LBBLFL` / `LBDRVFL` / `LBFAST` / `LBCLSIG` / `LBPTFL` / `LBSPCUFL` | `NY` | `C66742` | **No** | 注意变量级硬约束：多数 Flag 仅 `Y`/空；**`LBSPCUFL` 仅 `N`/空** |
-| `EPOCH` | `EPOCH` | `C99079` | Yes | 研究时期（`SCREENING`/`TREATMENT`/`FOLLOW-UP` 等） |
+| `LBNRIND` | `NRIND` | `C78736` | Yes | 参考范围指示（`NORMAL`/`HIGH`/`LOW`/`ABNORMAL`），**非临床意义** [SDTM CT 2026-03-27 第 1138 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1138) |
+| `LBSPEC` | `SPECTYPE` | `C78734` | Yes | 样本类型（`SERUM`/`PLASMA`/`BLOOD`/`URINE` 等） [SDTM CT 2026-03-27 第 1551 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1551) |
+| `LBSPCCND` | `SPECCOND` | `C78733` | Yes | 样本状态（`HEMOLYZED`/`ICTERIC`/`LIPEMIC` 等） [SDTM CT 2026-03-27 第 1549 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1549) |
+| `LBMETHOD` | `METHOD` | `C85492` | Yes | 检测实验方法（`DIPSTICK MEASUREMENT METHOD`/`AUTOMATED COUNT` 等） [SDTM CT 2026-03-27 第 1026 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1026) |
+| `LBSTAT` | `ND` | `C66789` | **No** | 仅允许 `NOT DONE` 或空 [SDTM CT 2026-03-27 第 1123 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1123) |
+| `LBLOBXFL` / `LBBLFL` / `LBDRVFL` / `LBFAST` / `LBCLSIG` / `LBPTFL` / `LBSPCUFL` | `NY` | `C66742` | **No** | 注意变量级硬约束：多数 Flag 仅 `Y`/空；**`LBSPCUFL` 仅 `N`/空** [SDTM CT 2026-03-27 第 1152 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1152) |
+| `EPOCH` | `EPOCH` | `C99079` | Yes | 研究时期（`SCREENING`/`TREATMENT`/`FOLLOW-UP` 等） [SDTM CT 2026-03-27 第 558 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=558) |
 | `LBLOINC` | `LOINC`（外部词典） | — | 外部 | 在 Define-XML 声明外部词典名与版本 |
-| **`LBTSTCND`** *(v3.4)* | `TESTCOND` | `C181175` | Yes | 检测计划条件（如 `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`（IG 示例，2026-09-25 需按扩展处理）） |
-| **`LBTSTOPO`** *(v3.4)* | `TSTOPOBJ` | `C181170` | **No** | 操作目的（`SCREEN`/`CONFIRM`/`QUANTIFY`） |
-| **`LBRESSCL`** *(v3.4)* | `RSLSCLRS` | `C177910` | Yes | 结果量表（`QUANTITATIVE`/`ORDINAL`/`NOMINAL`/`NARRATIVE`） |
-| **`LBRESTYP`** *(v3.4)* | `RESTYPRS` | `C179588` | Yes | 结果属性类型（`MASS CONCENTRATION` 等） |
-| **`LBCOLSRT`** *(v3.4)* | `COLSTYP` | `C177908` | Yes | 收集汇总结果类型（`MEAN, ARITHMETIC` 等） |
-| **`LBTMTHSN`** *(v3.4)* | `TSTMTHSN` | `C179589` | Yes | 方法灵敏度（如 `HIGH SENSITIVITY`） |
-| **`LBANMETH`** *(v3.4)* | `LBANMET` | `C160922` | Yes | 二次分析/计算公式（如估算 eGFR 的 `CKD-EPI CREATININE FORMULA`/`MDRD 4 VARIABLE FORMULA`） |
+| **`LBTSTCND`** *(v3.4)* | `TESTCOND` | `C181175` | Yes | 检测计划条件（如 `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`（IG 示例，2026-09-25 需按扩展处理）） [SDTM CT 2026-09-25 第 1619 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1619) |
+| **`LBTSTOPO`** *(v3.4)* | `TSTOPOBJ` | `C181170` | **No** | 操作目的（`SCREEN`/`CONFIRM`/`QUANTIFY`） [SDTM CT 2026-03-27 第 1635 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1635) |
+| **`LBRESSCL`** *(v3.4)* | `RSLSCLRS` | `C177910` | Yes | 结果量表（`QUANTITATIVE`/`ORDINAL`/`NOMINAL`/`NARRATIVE`） [SDTM CT 2026-03-27 第 1441 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1441) |
+| **`LBRESTYP`** *(v3.4)* | `RESTYPRS` | `C179588` | Yes | 结果属性类型（`MASS CONCENTRATION` 等） [SDTM CT 2026-03-27 第 1420 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1420) |
+| **`LBCOLSRT`** *(v3.4)* | `COLSTYP` | `C177908` | Yes | 收集汇总结果类型（`MEAN, ARITHMETIC` 等） [SDTM CT 2026-03-27 第 275 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=275) |
+| **`LBTMTHSN`** *(v3.4)* | `TSTMTHSN` | `C179589` | Yes | 方法灵敏度（如 `HIGH SENSITIVITY`） [SDTM CT 2026-03-27 第 1634 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1634) |
+| **`LBANMETH`** *(v3.4)* | `LBANMET` | `C160922` | Yes | 二次分析/计算公式（如估算 eGFR 的 `CKD-EPI CREATININE FORMULA`/`MDRD 4 VARIABLE FORMULA`） [SDTM CT 2026-03-27 第 881 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=881) |
 
 ---
 
-## 2. 临床高频 131 行检验项目与归属参考对照表（`LBTESTCD` / `LBTEST` + 单位换算）
+## 2. 临床高频 132 行检验项目与归属参考对照表（`LBTESTCD` / `LBTEST` + 单位换算）
 
 > [!tip] 单位换算黄金法则
 > - 本表给出的“换算系数参考”均为 **常见传统单位 → SI 标准单位** 的乘法系数（例如 `mg/dL → umol/L` 的肌酐系数为 `×88.4`）。
-> - **切记**：不同申办方对标准单位体系的偏好不同（FDA 美国项目常见传统单位 `g/dL`、`mg/dL`，国际多中心与 NMPA/EMA 项目常用 **SI 单位** `g/L`、`mmol/L`、`umol/L`）。**同一研究内同一个 `LBTESTCD` 的 `LBSTRESU` 必须全局统一！**
+> - **标准化范围**　以可比的测量对象、量纲、标本和方法为单位确定目标单位。保留原结果和原单位，记录换算依据、精度及参考范围处理。仅凭同一 `LBTESTCD` 不足以决定换算。
 
 ### 2.1 血常规（Hematology，25 项）
 
@@ -131,7 +134,7 @@ updated: 2026-12-20
 | `UREA` | `Urea` | `RENAL FUNCTION` | `SERUM` | `mmol/L` | `mg/dL` | `Urea mg/dL → mmol/L`: ×0.1665 | 尿素（⚠️ 与 `UREAN`/`BUN` 分子不同） |
 | `UREAN` | `Urea Nitrogen` | `RENAL FUNCTION` | `SERUM` | `mmol/L` | `mg/dL` | `BUN mg/dL → mmol/L`: ×0.357 | 血尿素氮（勿写 `BUN`） |
 | `URATE` | `Urate` | `RENAL FUNCTION` | `SERUM` | `umol/L` | `mg/dL` | ×59.48 | 尿酸（勿自造 `UA`） |
-| `GFRE` | `Glomerular Filtration Rate, Estimated` | `RENAL FUNCTION` | `SERUM` | `mL/min/1.73 m2` | `mL/min/1.73 m2` | ×1 | 估算肾小球滤过率（勿误写为肿瘤靶标 `EGFR`；按 BSA 校正见 `GFRBSA`）；公式写 `LBANMETH` |
+| `GFRE` | `Glomerular Filtration Rate, Estimated` | `RENAL FUNCTION` | `SERUM` | `mL/min/1.73 m2` | `mL/min/1.73 m2` | ×1 | 估算肾小球滤过率（勿误写为肿瘤靶标 `EGFR`；按 BSA 校正见 `GFRBSA`）；公式写 `LBANMETH` UNIT 的 C67412 提交值含空格，无空格形式仅为同义词。见 [SDTM CT 2026-03-27 第 1656 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1656)。 |
 | `CREATCLR` | `Creatinine Clearance` | `RENAL FUNCTION` | `SERUM` / `URINE` | `mL/min` | `mL/min` | ×1 | 肌酐清除率；公式写 `LBANMETH` |
 | `CYSTATC` | `Cystatin C` | `RENAL FUNCTION` | `SERUM` | `mg/L` | `mg/L` | ×1 | 胱抑素 C |
 
@@ -158,7 +161,8 @@ updated: 2026-12-20
 | `FRUCT` | `Fructosamine` | `METABOLIC` | `SERUM` | `umol/L` | `umol/L` | ×1 | 果糖胺 |
 | `LDH` | `Lactate Dehydrogenase` | `ENZYMES` | `SERUM` | `U/L` | `IU/L` | ×1 | 乳酸脱氢酶 |
 | `CK` | `Creatine Kinase` | `ENZYMES` | `SERUM` | `U/L` | `IU/L` | ×1 | 肌酸激酶（勿写 `CPK`） |
-| `CKMB` | `Creatine Kinase MB` | `CARDIAC` | `SERUM` | `ug/L`（质量） / `U/L`（活性） | `ng/mL` | `ng/mL → ug/L` ×1 | 肌酸激酶同工酶 MB |
+| `CKMB` | `Creatine Kinase MB` | `CARDIAC` | `SERUM` | `ug/L` | `ng/mL` | ×1 | 质量浓度示例 |
+| `CKMB` | `Creatine Kinase MB` | `CARDIAC` | `SERUM` | `U/L` | `U/L` | ×1 | 催化活性浓度示例。不得用质量换算系数互转，按实际方法区分。 |
 | `AMYLASE` | `Amylase` | `PANCREATIC` | `SERUM` | `U/L` | `IU/L` | ×1 | 淀粉酶 |
 | `LIPASET` | `Lipase` | `PANCREATIC` | `SERUM` | `U/L` | `IU/L` | ×1 | 脂肪酶（注意官方全称） |
 | `TROPONI` | `Troponin I` | `CARDIAC` | `SERUM` / `PLASMA` | `ng/L` | `ng/mL` | ×1000（或保持 `ug/L`） | 肌钙蛋白 I |
@@ -228,13 +232,13 @@ updated: 2026-12-20
 | **免疫** | `IGA` | `Immunoglobulin A` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 免疫球蛋白 A |
 | **免疫** | `IGM` | `Immunoglobulin M` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 免疫球蛋白 M |
 | **免疫** | `IGE` | `Immunoglobulin E` | `SERUM` | `IU/mL` | `IU/mL` | ×1 | 总 IgE（过敏原特异性 IgE 放 [[IS_免疫原性样本评估]]） |
-| **免疫** | `RHFAC` | `Rheumatoid Factor` | `SERUM` | `IU/mL` | `IU/mL` | ×1 | 类风湿因子（⚠️ 参考 `IS` `C120525 / C120526`） |
+| **免疫** | `RFATAB` | `Autoantibody, Rheumatoid Factor` | `SERUM` | `IU/mL` | `IU/mL` | ×1 | 自身抗体按 IS 测试核对，C201306。[SDTM CT 2026-03-27 第 845 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=845)、[SDTM CT 2026-03-27 第 842 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=842)。标本、单位和测定条件按实际资料确认。 |
 | **免疫** | `C3` | `Complement C3` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 补体 C3 |
 | **免疫** | `C4` | `Complement C4` | `SERUM` | `g/L` | `mg/dL` | ×0.01 | 补体 C4 |
-| **血清学** | `HBSAG` | `Hepatitis B Virus Surface Antigen` | `SERUM` | 定性 / `IU/mL` | 定性 | — | 乙肝表面抗原 ⚠️ 2026-09-25 快照的 MBTESTCD / MBTEST（C120527 / C120528）有对应项，抗原检测按 [[MB_微生物学样本]] |
+| **血清学** | `HBSAG` | `Hepatitis B Virus Surface Antigen` | `SERUM` | 定性 / `IU/mL` | 定性 | — | 乙肝表面抗原 ⚠️ 2026-09-25 快照的 MBTESTCD / MBTEST（C120527 / C120528）有对应项，抗原检测按 [[MB_微生物学样本]] [SDTM CT 2026-09-25 第 1030 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1030) |
 | **血清学** | `HBSAB` | `Hepatitis B Virus Surface Antibody` | `SERUM` | 定性 / `IU/L` | `mIU/mL` | ×1 | 乙肝表面抗体 ⚠️ 宿主抗体反应按 §6.3.5.5 归 [[IS_免疫原性样本评估]] |
 | **血清学** | `HBCAB` | `Hepatitis B Virus Core Antibody` | `SERUM` | 定性 | 定性 | — | 乙肝核心抗体 ⚠️ 宿主抗体反应按 §6.3.5.5 归 [[IS_免疫原性样本评估]] |
-| **血清学** | `HBEAG` | `Hepatitis B Virus e Antigen` | `SERUM` | 定性 | 定性 | — | 乙肝 e 抗原 ⚠️ 2026-09-25 快照的 MBTESTCD / MBTEST（C120527 / C120528）有对应项，抗原检测按 [[MB_微生物学样本]] |
+| **血清学** | `HBEAG` | `Hepatitis B Virus e Antigen` | `SERUM` | 定性 | 定性 | — | 乙肝 e 抗原 ⚠️ 2026-09-25 快照的 MBTESTCD / MBTEST（C120527 / C120528）有对应项，抗原检测按 [[MB_微生物学样本]] [SDTM CT 2026-09-25 第 1030 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1030) |
 | **血清学** | `HBEAB` | `Hepatitis B Virus e Antibody` | `SERUM` | 定性 | 定性 | — | 乙肝 e 抗体 ⚠️ 宿主抗体反应按 §6.3.5.5 归 [[IS_免疫原性样本评估]] |
 | **血清学** | `HCVAB` | `Hepatitis C Virus Antibody` | `SERUM` | 定性 | 定性 | — | 丙肝抗体 ⚠️ 宿主抗体反应按 §6.3.5.5 归 [[IS_免疫原性样本评估]] |
 | **血清学** | `HIVAB` | `HIV Antibody` | `SERUM` | 定性 | 定性 | — | HIV 抗体 ⚠️ 单纯抗体归 `IS`；第四代 Ag/Ab 联检按 §6.3.5.5 Assumption 5 归 `MB` |
@@ -299,8 +303,8 @@ Extensible = **Yes**。注意 `LBSPEC` 是 LB 域 **Primary Key** 之一！
 | `PERSPIRATION` | Perspiration | 汗液 | 氯化物汗液试验 |
 | `AMNIOTIC FLUID` | Amniotic Fluid | 羊水 | 产前检查 |
 | `BONE MARROW` | Bone Marrow | 骨髓 | 血液肿瘤 |
-| `THROAT SWAB` | Throat Swab | 咽拭子 | 感染筛查。2026-09-25 为扩展示例 |
-| `NASOPHARYNGEAL SWAB` | Nasopharyngeal Swab | 鼻咽拭子 | 呼吸道病原筛查。2026-09-25 为扩展示例 |
+| `THROAT SWAB` | Throat Swab | 咽拭子 | 感染筛查。2026-09-25 为扩展示例 [SDTM CT 2026-09-25 第 1573 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1573) |
+| `NASOPHARYNGEAL SWAB` | Nasopharyngeal Swab | 鼻咽拭子 | 呼吸道病原筛查。2026-09-25 为扩展示例 [SDTM CT 2026-09-25 第 1573 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1573) |
 | `HAIR` | Hair | 毛发 | 毒理/微量元素 |
 | `NAIL` | Nail | 指甲 | 特殊毒理 |
 
@@ -366,7 +370,7 @@ Extensible = **Yes**。注意 `LBSPEC` 是 LB 域 **Primary Key** 之一！
 | `LBRESTYP` | `RESTYPRS` (`C179588`) | `MASS CONCENTRATION`、`SUBSTANCE CONCENTRATION`、`CATALYTIC CONCENTRATION`、`NUMBER CONCENTRATION`、`NUMBER FRACTION`、`RATIO`、`PRESENCE OR THRESHOLD`、`LOG SUBSTANCE CONCENTRATION` | 结果属性类型（配合 LOINC 映射） |
 | `LBCOLSRT` | `COLSTYP` (`C177908`) | `MEAN, ARITHMETIC`、`MEAN, GEOMETRIC`、`MEDIAN`、`MINIMUM`、`MAXIMUM`、`SUM` | 仅供应商上报的汇总值填此列 |
 | `LBTSTOPO` | `TSTOPOBJ` (`C181170`) | `SCREEN`、`CONFIRM`、`QUANTIFY` | IG Example 4 筛查→确认→定量 |
-| `LBTSTCND` | `TESTCOND` (`C181175`) | `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`（IG 示例，2026-09-25 需按扩展处理） | IG Example 1 Rows 7 & 10 |
+| `LBTSTCND` | `TESTCOND` (`C181175`) | `1 DAY COLD INCUBATION`、`COLLAGEN INDUCED`（IG 示例，2026-09-25 需按扩展处理） | IG Example 1 Rows 7 & 10 [SDTM CT 2026-09-25 第 1619 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1619) |
 | `LBTMTHSN` | `TSTMTHSN` (`C179589`) | `HIGH SENSITIVITY` | IG Example 1 Row 6（hs-CRP） |
 | `LBANMETH` | `LBANMET` (`C160922`) | `CKD-EPI CREATININE FORMULA`、`MDRD 4 VARIABLE FORMULA`、`COCKCROFT-GAULT FORMULA`（以锁定 CT 为准） | 计算公式/二次分析方法 |
 

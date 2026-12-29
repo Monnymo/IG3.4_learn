@@ -23,9 +23,12 @@ updated: 2026-12-20
 
 # CT_事件类：AE 与 DS 受控术语库
 
+> 取值原则 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [SDTM CT 2026-03-27 第 1 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [三版 CT 逐行对照](../../SDTMIG_v3.4_来源文件/代码表逐行出处.md)
+> 未单列版本的补充查表链接以 2026-03-27 为参照。项目示例、译名与换算须按实际来源核对。
+
 > [!summary] 使用说明
 > - 本文档是 [[AE_不良事件]] 与 [[DS_处置]] 的配套受控术语（CDISC/NCI EVS Controlled Terminology）参考手册，集中维护两域绑定的全部核心代码表、Submission Value、NCI 概念代码与变量级约束。
-> - **权威版本提醒**：具体项目**必须**以项目锁定的 **CDISC SDTM Controlled Terminology 发布版本**（NCI EVS: `https://www.cancer.gov/research/resources/terminology/cdisc`）及目标监管机构最新 **Technical Conformance Guide (TCG)**（FDA / NMPA / PMDA / EMA）为准。
+> - **权威版本提醒**：具体项目**必须**以项目锁定的 **CDISC SDTM Controlled Terminology 发布版本**（NCI EVS: `https://www.cdisc.org/standards/terminology/controlled-terminology`）及目标监管机构最新 **Technical Conformance Guide (TCG)**（FDA / NMPA / PMDA / EMA）为准。
 > - Excel 可直接复制粘贴的配套模板：[AE_DS_CodeLists_IG34.csv](../11_Spec模板库/AE_DS_CodeLists_IG34.csv)（UTF-8 with BOM）。
 
 返回：[[AE_不良事件]] ｜ [[DS_处置]] ｜ 总索引：[[00_SDTM教程总索引]] ｜ 基础：[[07_受控术语与编码]]
@@ -36,19 +39,19 @@ updated: 2026-12-20
 
 | # | Codelist Name | NCI Code | Extensible | 绑定域与变量 | 说明 |
 |---:|---|---|---|---|---|
-| 1 | `DOMAIN` | `C66734` | **Yes** | `AE.DOMAIN`、`DS.DOMAIN` | 分别固定取 `AE` / `DS` |
-| 2 | `AESEV` | `C66769` | **No**（封闭） | `AE.AESEV` | 不良事件严重程度/强度（3 项） |
-| 3 | `OUT` | `C66768` | **No**（封闭） | `AE.AEOUT` | 事件结局（6 项） |
-| 4 | `ACN` | `C66767` | **No**（封闭） | `AE.AEACN` | 对试验治疗采取的行动（8 项） |
-| 5 | `DEACNDEV` | `C111110` | **Yes**（可扩展） | `AE.AEACNDEV` | **v3.4 新增变量**，对器械采取的行动 |
-| 6 | `NY` | `C66742` | **No**（封闭） | `AE` 共 13 个 `(NY)` 变量 | 见第 2.5 节子集硬约束表 |
-| 7 | `LOC` | `C74456` | **Yes**（可扩展） | `AE.AELOC` | 解剖部位（常用高频子集） |
-| 8 | `EPOCH` | `C99079` | **Yes**（可扩展） | `AE.EPOCH`、`DS.EPOCH` | 须同时存在于 `TA.EPOCH` |
-| 9 | `STENRF` | `C66728` | **No**（封闭） | `AE.AEENRF`、`AE.AEENRTPT` | 相对参考期/参考点位置（注意变量级子集限制） |
-| 10 | `DSCAT` | `C74558` | **No**（封闭） | `DS.DSCAT` | 处置记录三大类别 |
-| 11 | `NCOMPLT` | `C66727` | **Yes**（可扩展） | `DS.DSDECOD`（`DISPOSITION EVENT`） | 完成状态/未完成原因 |
-| 12 | `PROTMLST` | `C114118` | **Yes**（可扩展） | `DS.DSDECOD`（`PROTOCOL MILESTONE`） | 方案里程碑术语 |
-| 13 | `OTHEVENT` | `C150811` | **Yes**（可扩展） | `DS.DSDECOD`（`OTHER EVENT`） | 其他重要事件（如 `TREATMENT UNBLINDED`） |
+| 1 | `DOMAIN` | `C66734` | **Yes** | `AE.DOMAIN`、`DS.DOMAIN` | 分别固定取 `AE` / `DS` [SDTM CT 2026-03-27 第 449 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=449) |
+| 2 | `AESEV` | `C66769` | **No**（封闭） | `AE.AESEV` | 不良事件严重程度/强度（3 项） [SDTM CT 2026-03-27 第 81 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=81) |
+| 3 | `OUT` | `C66768` | **No**（封闭） | `AE.AEOUT` | 事件结局（6 项） [SDTM CT 2026-03-27 第 1203 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1203) |
+| 4 | `ACN` | `C66767` | **No**（封闭） | `AE.AEACN` | 对试验治疗采取的行动（8 项） [SDTM CT 2026-03-27 第 36 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=36) |
+| 5 | `DEACNDEV` | `C111110` | **Yes**（可扩展） | `AE.AEACNDEV` | **v3.4 新增变量**，对器械采取的行动 [SDTM CT 2026-03-27 第 433 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=433) |
+| 6 | `NY` | `C66742` | **No**（封闭） | `AE` 共 13 个 `(NY)` 变量 | 见第 2.5 节子集硬约束表 [SDTM CT 2026-03-27 第 1152 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1152) |
+| 7 | `LOC` | `C74456` | **Yes**（可扩展） | `AE.AELOC` | 解剖部位（常用高频子集） [SDTM CT 2026-03-27 第 967 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=967) |
+| 8 | `EPOCH` | `C99079` | **Yes**（可扩展） | `AE.EPOCH`、`DS.EPOCH` | 须同时存在于 `TA.EPOCH` [SDTM CT 2026-03-27 第 558 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=558) |
+| 9 | `STENRF` | `C66728` | **No**（封闭） | `AE.AEENRF`、`AE.AEENRTPT` | 相对参考期/参考点位置（注意变量级子集限制） [SDTM CT 2026-03-27 第 1568 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1568) |
+| 10 | `DSCAT` | `C74558` | **No**（封闭） | `DS.DSCAT` | 处置记录三大类别 [SDTM CT 2026-03-27 第 467 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=467) |
+| 11 | `NCOMPLT` | `C66727` | **Yes**（可扩展） | `DS.DSDECOD`（`DISPOSITION EVENT`） | 完成状态/未完成原因 [SDTM CT 2026-03-27 第 1122 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1122) |
+| 12 | `PROTMLST` | `C114118` | **Yes**（可扩展） | `DS.DSDECOD`（`PROTOCOL MILESTONE`） | 方案里程碑术语 [SDTM CT 2026-03-27 第 1353 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1353) |
+| 13 | `OTHEVENT` | `C150811` | **Yes**（可扩展） | `DS.DSDECOD`（`OTHER EVENT`） | 其他重要事件（如 `TREATMENT UNBLINDED`） [SDTM CT 2026-03-27 第 1202 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1202) |
 | 14 | `DSSCAT` | —（参考官方表） | **Yes** | `DS.DSSCAT` | `STUDY PARTICIPATION` / `STUDY TREATMENT` / 药名 |
 
 ---
@@ -106,7 +109,7 @@ SDTMIG v3.4 新增 `AEACNDEV` 绑定此代码表（来自 SDTMIG-MD 体系，**�
 | `REPROGRAMMING` | `C111306` | Reprogramming | 重新编程 |
 
 > [!note] 与 IG 3.4 Example 5 & 6 演示值的区别
-> `DEACNDEV` 是 **Extensible = Yes**（可扩展）代码表。IG 3.4 Example 5（p.142）演示了 `NONE`、`REMOVED`，Example 6（p.142）演示了 `SENSOR REPOSITIONED`、`SENSOR REPLACED AND REPOSITIONED`。实际项目中应优先匹配项目锁定 CDISC CT Excel 中的官方 Submission Value（如 `REMOVAL`），确无对应项时方可扩展并在 **Define-XML** 中标注 `ExtendedValue="Yes"`。
+> `DEACNDEV` 是 **Extensible = Yes**（可扩展）代码表。IG 3.4 Example 5（p.142）演示了 `NONE`、`REMOVED`，Example 6（p.142）演示了 `SENSOR REPOSITIONED`、`SENSOR REPLACED AND REPOSITIONED`。实际项目中应优先匹配项目锁定 CDISC CT Excel 中的官方 Submission Value（如 `REMOVAL`），确无对应项时方可扩展并在 **Define-XML** 中标注 `def:ExtendedValue="Yes"`。
 
 ### 2.5 `(NY)` 子集约束（`C66742`，Extensible = **No**）
 
@@ -173,8 +176,8 @@ SDTMIG v3.4 新增 `AEACNDEV` 绑定此代码表（来自 SDTMIG-MD 体系，**�
 | `PREGNANCY` | `C191656` | Pregnancy | 妊娠 | 受试者本人妊娠（核对锁定 CT 版本） |
 | `PARTNER PREGNANCY` | `C191340` | Partner Pregnancy | 伴侣妊娠 | 受试者伴侣妊娠（核对锁定 CT 版本） |
 | `TECHNICAL PROBLEMS` | —（历史常用项） | Technical Problems | 技术问题 | 新版 CT 请核对是否改为 `LOGISTICAL PROBLEM`（`C176343`）等 |
-| `OTHER` | 版本相关 | Other | 其他 | 2024-09-27 有此项，2026-09-25 未列。按锁定版本核对，优先记录具体原因。 |
-| `UNKNOWN` | 扩展示例 | Unknown | 未知 | 2026-09-25 未列入 C66727。采用时核实依据并在 Define-XML 标注扩展。 |
+| `OTHER` | 版本相关 | Other | 其他 | 2024-09-27 有此项，2026-09-25 未列。按锁定版本核对，优先记录具体原因。 [SDTM CT 2026-09-25 第 1144 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1144) [SDTM CT 2024-09-27 第 1030 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=1030) |
+| `UNKNOWN` | 扩展示例 | Unknown | 未知 | 2026-09-25 未列入 C66727。采用时核实依据并在 Define-XML 标注扩展。 [SDTM CT 2026-09-25 第 1144 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1144) |
 
 ### 3.3 `(PROTMLST)` — 方案里程碑（`C114118`，Extensible = **Yes**）
 
@@ -182,9 +185,9 @@ SDTMIG v3.4 新增 `AEACNDEV` 绑定此代码表（来自 SDTMIG-MD 体系，**�
 |---|---|---|---|
 | `INFORMED CONSENT OBTAINED` | Informed Consent Obtained | 已获得知情同意 | 多次签署（重签/子研究）可多条；`DM.RFICDTC` 取**最早一条** |
 | `RANDOMIZED` | Randomized | 已随机化 | 通常发生在首次治疗前，`EPOCH` 多为 `SCREENING` |
-| `ENROLLED` | Enrolled | 已入组 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `ExtendedValue="Yes"`。 |
-| `SCREENED` | Screened | 已筛选 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `ExtendedValue="Yes"`。 |
-| `ASSIGNED` | Assigned | 已分配 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `ExtendedValue="Yes"`。 |
+| `ENROLLED` | Enrolled | 已入组 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `def:ExtendedValue="Yes"`。 [SDTM CT 2026-09-25 第 1375 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1375) |
+| `SCREENED` | Screened | 已筛选 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `def:ExtendedValue="Yes"`。 [SDTM CT 2026-09-25 第 1375 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1375) |
+| `ASSIGNED` | Assigned | 已分配 | 2026-09-25 的 PROTMLST 未预置。先核实事件是否符合已有里程碑定义，确需扩展时标注 `def:ExtendedValue="Yes"`。 [SDTM CT 2026-09-25 第 1375 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-09-25.pdf#page=1375) |
 
 ### 3.4 `(OTHEVENT)` — 其他处置事件（`C150811`，Extensible = **Yes**）
 

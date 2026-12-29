@@ -28,6 +28,9 @@ updated: 2026-12-20
 
 # PR 操作与程序（Procedures）
 
+> 域规范表 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) 至 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [变量与数据集出处](../../SDTMIG_v3.4_来源文件/变量逐行出处.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> 页码对应 IG 原表。中文释义、来源候选项、长度和项目示例包含教学补充。
+
 > [!summary] 定位：写 PR Spec 的单点参考手册（无需再翻 IG 3.4）
 > - PR 记录**对受试者实施的、具有诊断/预防/治疗/姑息目的的医疗操作或程序**（手术、内镜、活检、放疗、影像、Holter 监测等）——回答“医生对受试者**做了什么**”，而不是“查出什么结果”。
 > - 本文档完整收录 **SDTMIG v3.4 Section 6.1.5（PDF 第 125–128 页）** 及联动章节（Section 4.2.4 / 4.5.3.2 Ex3 / Appendix E 6.1.5）的全部元数据、**45 个标准变量逐字规范**、**5 个常用可借用变量**、**核心 CT 摘要与 `SUPPPR.PRREAS` 说明**、**4 条官方 Assumptions**、**3 个官方案例（含 `PR + EG + RELREC` 联表）**、**Spec 要点与 P21/cSDRG 对照**。
@@ -121,51 +124,51 @@ IG 给出的五大典型程序类别（Assumption 1a–e）：
 
 | # | Variable Name | 官方 Variable Label | Type | CT / Codelist / Format¹ | Role | Core | Spec 常用 Origin | 中文释义与 CDISC Notes 完整细则 |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 |
-| 2 | `DOMAIN` | Domain Abbreviation | Char | `PR` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"PR"`。 |
-| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 |
-| 4 | `PRSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | **v3.4 Notes 更新**：确保域内受试者记录唯一，可为任意有效数字。 |
-| 5 | `PRGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 PR 域内相关记录绑成一组。 |
-| 6 | `PRSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 预印行号）。 |
-| 7 | `PRLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域单条记录链接标识。例如一次 PR 操作关联多条 EG 结果时，按第 1.5 节勘误用 `PRLNKID` 对 `EGLNKGRP`。 |
-| 8 | `PRLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联组键（多对一）。 |
-| 9 | `PRTRT` | Reported Name of Procedure | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的操作名称；**长文本可保留混合大小写**（IG §4.2.4）。 |
-| 10 | `PRDECOD` | Standardized Procedure Name | Char | **`(PROCEDUR)`** | **Synonym Qualifier** | Perm | Assigned / Derived | **v3.4 新增绑定 `(PROCEDUR)`**！若不使用 `PROCEDUR` 而用外部词典，须在 Define-XML `ExternalCodeList` 声明词典名与版本；无对应值留空。 |
-| 11 | `PRCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 操作大类（如 `"SURGERY"`、`"RADIOTHERAPY"`）。 |
-| 12 | `PRSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `PRCAT` 下的进一步细分。 |
-| 13 | `PRPRESP` | Pre-specified | Char | `(NY)` | Variable Qualifier | Perm | Assigned / CRF | 是否在 CRF 上预指定。仅取 `"Y"` 或空。 |
-| 14 | `PROCCUR` | Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定操作是否实际发生（`"Y"`/`"N"`）。 |
-| 15 | `PRINDC` | Indication | Char | — | Record Qualifier | Perm | CRF | 操作的**医学指征**（非医学原因放 `SUPPPR.PRREAS`）。 |
-| 16 | `PRDOSE` | Dose | **Num** | — | Record Qualifier | Perm | CRF | 操作给予剂量（如放疗 Gy）。与 `PRDOSTXT` 互斥。 |
-| 17 | `PRDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围形式剂量（如 `"<1"`、`"200-400"`）。与 `PRDOSE` 互斥。 |
-| 18 | `PRDOSU` | Dose Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `PRDOSE`、`PRDOSTOT`（若借用）或 `PRDOSTXT` 的单位（如 `Gy`、`cGy`）。 |
-| 19 | `PRDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 剂型。 |
-| 20 | `PRDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | **v3.4 变更为 `Record Qualifier`**（原 `Variable Qualifier`）。 |
-| 21 | `PRDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | CRF | **v3.4 变更为 `Record Qualifier`**（原 `Variable Qualifier`）。 |
-| 22 | `PRROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 给药途径。*注：PDF p.125 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* |
-| 23 | `PRLOC` | Location of Procedure | Char | `(LOC)` | Record Qualifier | Perm | CRF | 操作的解剖部位（如 `BREAST`、`PROSTATE`、`BONE`）。 |
-| 24 | `PRLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 偏侧性（如 `LEFT`、`RIGHT`）。 |
-| 25 | `PRDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF | 方向性（如 `ANTERIOR`、`LOWER`）。 |
-| 26 | `PRPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | CRF | 分布/范围（如 `ENTIRE`、`SEGMENT`）。 |
-| 27 | `VISITNUM` | Visit Number | **Num** | — | Timing | Perm | CRF / Assigned | 临床访视编号（用于排序）。 |
-| 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | CRF / Assigned | 方案定义的访视名称。 |
-| 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Derived / Assigned | 计划访视研究日（整数）。 |
-| 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 操作所在试验元素在 Arm 中的计划顺序号。 |
-| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 操作开始日期时间所属试验阶段。 |
-| 32 | `PRSTDTC` | Start Date/Time of Procedure | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | CRF | 操作开始日期时间（ISO 8601）。**本域唯一 `Exp` 变量**。 |
-| 33 | `PRENDTC` | End Date/Time of Procedure | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 操作结束日期时间（ISO 8601）。 |
-| 34 | `PRSTDY` | Study Day of Start of Procedure | **Num** | — | Timing | Perm | Derived | `PRSTDTC` 相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天）。 |
-| 35 | `PRENDY` | Study Day of End of Procedure | **Num** | — | Timing | Perm | Derived | `PRENDTC` 相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天）。 |
-| 36 | `PRDUR` | Duration of Procedure | Char | `ISO 8601 duration` | Timing | Perm | CRF | CRF 直接收集的持续时间；不得由起止日期推算。 |
-| 37 | `PRTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时间点描述。 |
-| 38 | `PRTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / CRF | `PRTPT` 数值版本，用于排序。 |
-| 39 | `PRELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned / CRF | 相对参照点（`PRTPTREF`）的计划经过时间。 |
-| 40 | `PRTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned / CRF | 参照点描述。 |
-| 41 | `PRRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `PRTPTREF` 的具体日期时间（*注：PDF p.126 原文误印 `PRTRTREF`*）。 |
-| 42 | `PRSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对 `PRSTTPT` 的前后关系；见 §4.4.7。 |
-| 43 | `PRSTTPT` | Start Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `PRSTRTPT` 指向的参照时点或 ISO 日期。 |
-| 44 | `PRENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 结束相对 `PRENTPT` 的前后关系；见 §4.4.7。 |
-| 45 | `PRENTPT` | End Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `PRENRTPT` 指向的参照时点或 ISO 日期。 |
+| 1 | `STUDYID` | Study Identifier | Char | — | Identifier | **Req** | Protocol | 研究唯一编号；全库一致。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 2 | `DOMAIN` | Domain Abbreviation | Char | `PR` | Identifier | **Req** | Assigned | 域两字符缩写，固定填 `"PR"`。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 3 | `USUBJID` | Unique Subject Identifier | Char | — | Identifier | **Req** | Derived | 全局唯一受试者编号，与 `DM.USUBJID` 一致。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 4 | `PRSEQ` | Sequence Number | **Num** | — | Identifier | **Req** | Derived | **v3.4 Notes 更新**：确保域内受试者记录唯一，可为任意有效数字。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 5 | `PRGRPID` | Group ID | Char | — | Identifier | Perm | Assigned / CRF | 将同一受试者 PR 域内相关记录绑成一组。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 6 | `PRSPID` | Sponsor-Defined Identifier | Char | — | Identifier | Perm | CRF / Assigned | 申办方自定义引用号（如 CRF 预印行号）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 7 | `PRLNKID` | Link ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域单条记录链接标识。例如一次 PR 操作关联多条 EG 结果时，按第 1.5 节勘误用 `PRLNKID` 对 `EGLNKGRP`。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 8 | `PRLNKGRP` | Link Group ID | Char | — | Identifier | Perm | Assigned / CRF | 跨域关联组键（多对一）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 9 | `PRTRT` | Reported Name of Procedure | Char | — | **Topic** | **Req** | CRF | CRF 预印或收集的操作名称；**长文本可保留混合大小写**（IG §4.2.4）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 10 | `PRDECOD` | Standardized Procedure Name | Char | **`(PROCEDUR)`** | **Synonym Qualifier** | Perm | Assigned / Derived | **v3.4 新增绑定 `(PROCEDUR)`**！若不使用 `PROCEDUR` 而用外部词典，须在 Define-XML `ExternalCodeList` 声明词典名与版本；无对应值留空。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 11 | `PRCAT` | Category | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | 操作大类（如 `"SURGERY"`、`"RADIOTHERAPY"`）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 12 | `PRSCAT` | Subcategory | Char | `*` | Grouping Qualifier | Perm | Assigned / CRF | `PRCAT` 下的进一步细分。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 13 | `PRPRESP` | Pre-specified | Char | `(NY)` | Variable Qualifier | Perm | Assigned / CRF | 是否在 CRF 上预指定。仅取 `"Y"` 或空。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 14 | `PROCCUR` | Occurrence | Char | `(NY)` | Record Qualifier | Perm | CRF | 预指定操作是否实际发生（`"Y"`/`"N"`）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 15 | `PRINDC` | Indication | Char | — | Record Qualifier | Perm | CRF | 操作的**医学指征**（非医学原因放 `SUPPPR.PRREAS`）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 16 | `PRDOSE` | Dose | **Num** | — | Record Qualifier | Perm | CRF | 操作给予剂量（如放疗 Gy）。与 `PRDOSTXT` 互斥。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 17 | `PRDOSTXT` | Dose Description | Char | — | Record Qualifier | Perm | CRF | 文本/范围形式剂量（如 `"<1"`、`"200-400"`）。与 `PRDOSE` 互斥。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 18 | `PRDOSU` | Dose Units | Char | `(UNIT)` | Variable Qualifier | Perm | CRF | `PRDOSE`、`PRDOSTOT`（若借用）或 `PRDOSTXT` 的单位（如 `Gy`、`cGy`）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 19 | `PRDOSFRM` | Dose Form | Char | `(FRM)` | Variable Qualifier | Perm | CRF | 剂型。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 20 | `PRDOSFRQ` | Dosing Frequency per Interval | Char | `(FREQ)` | **Record Qualifier** | Perm | CRF | **v3.4 变更为 `Record Qualifier`**（原 `Variable Qualifier`）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 21 | `PRDOSRGM` | Intended Dose Regimen | Char | — | **Record Qualifier** | Perm | CRF | **v3.4 变更为 `Record Qualifier`**（原 `Variable Qualifier`）。 [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) |
+| 22 | `PRROUTE` | Route of Administration | Char | `(ROUTE)` | **Record Qualifier** | Perm | CRF | 给药途径。*注：PDF p.125 原印 `Variable Qualifier`，已按 CDISC 官方 Errata 更正为 `Record Qualifier`。* [IG 第 125 页](../../SDTMIG_v3.4.pdf#page=125) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
+| 23 | `PRLOC` | Location of Procedure | Char | `(LOC)` | Record Qualifier | Perm | CRF | 操作的解剖部位（如 `BREAST`、`PROSTATE`、`BONE`）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 24 | `PRLAT` | Laterality | Char | `(LAT)` | Variable Qualifier | Perm | CRF | 偏侧性（如 `LEFT`、`RIGHT`）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 25 | `PRDIR` | Directionality | Char | `(DIR)` | Variable Qualifier | Perm | CRF | 方向性（如 `ANTERIOR`、`LOWER`）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 26 | `PRPORTOT` | Portion or Totality | Char | `(PORTOT)` | Variable Qualifier | Perm | CRF | 分布/范围（如 `ENTIRE`、`SEGMENT`）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 27 | `VISITNUM` | Visit Number | **Num** | — | Timing | Perm | CRF / Assigned | 临床访视编号（用于排序）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | CRF / Assigned | 方案定义的访视名称。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Derived / Assigned | 计划访视研究日（整数）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 操作所在试验元素在 Arm 中的计划顺序号。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 31 | `EPOCH` | Epoch | Char | `(EPOCH)` | Timing | Perm | Derived | 操作开始日期时间所属试验阶段。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 32 | `PRSTDTC` | Start Date/Time of Procedure | Char | `ISO 8601 datetime or interval` | Timing | **Exp** | CRF | 操作开始日期时间（ISO 8601）。**本域唯一 `Exp` 变量**。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 33 | `PRENDTC` | End Date/Time of Procedure | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF | 操作结束日期时间（ISO 8601）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 34 | `PRSTDY` | Study Day of Start of Procedure | **Num** | — | Timing | Perm | Derived | `PRSTDTC` 相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 35 | `PRENDY` | Study Day of End of Procedure | **Num** | — | Timing | Perm | Derived | `PRENDTC` 相对 `DM.RFSTDTC` 的研究日（整数，无第 0 天）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 36 | `PRDUR` | Duration of Procedure | Char | `ISO 8601 duration` | Timing | Perm | CRF | CRF 直接收集的持续时间；不得由起止日期推算。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 37 | `PRTPT` | Planned Time Point Name | Char | — | Timing | Perm | Assigned / CRF | 计划时间点描述。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 38 | `PRTPTNUM` | Planned Time Point Number | **Num** | — | Timing | Perm | Assigned / CRF | `PRTPT` 数值版本，用于排序。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 39 | `PRELTM` | Planned Elapsed Time from Time Point Ref | Char | `ISO 8601 duration` | Timing | Perm | Assigned / CRF | 相对参照点（`PRTPTREF`）的计划经过时间。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 40 | `PRTPTREF` | Time Point Reference | Char | — | Timing | Perm | Assigned / CRF | 参照点描述。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 41 | `PRRFTDTC` | Date/Time of Reference Time Point | Char | `ISO 8601 datetime or interval` | Timing | Perm | CRF / Derived | `PRTPTREF` 的具体日期时间（*注：PDF p.126 原文误印 `PRTRTREF`*）。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 42 | `PRSTRTPT` | Start Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 开始相对 `PRSTTPT` 的前后关系；见 §4.4.7。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 43 | `PRSTTPT` | Start Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `PRSTRTPT` 指向的参照时点或 ISO 日期。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 44 | `PRENRTPT` | End Relative to Reference Time Point | Char | `(STENRF)` | Timing | Perm | CRF / Derived | 结束相对 `PRENTPT` 的前后关系；见 §4.4.7。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
+| 45 | `PRENTPT` | End Reference Time Point | Char | — | Timing | Perm | CRF / Assigned | `PRENRTPT` 指向的参照时点或 ISO 日期。 [IG 第 126 页](../../SDTMIG_v3.4.pdf#page=126) |
 
 > **IG 原文表注说明**：¹ `(PROCEDUR)` 为 v3.4 新增绑定的操作标准代码表；`*` 表示可能受控术语约束。
 
