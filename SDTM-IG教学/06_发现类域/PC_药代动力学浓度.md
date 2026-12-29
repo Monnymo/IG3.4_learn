@@ -71,7 +71,7 @@ updated: 2026-12-20
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | 同一受试者多时间点/多分析物/多周期重复 |
 | IsReferenceData | `No` | 受试者级数据 |
-| Primary Keys | `STUDYID`, `USUBJID`, `PCTESTCD`, `VISITNUM`, `PCTPTREF`, `PCTPTNUM` | 源自 IG 3.4 Section 3.2.1.1（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)）；若同时间点含血浆+尿液，业务唯一键须再加 `PCSPEC` |
+| Primary Keys | `STUDYID`, `USUBJID`, `PCTESTCD`, `VISITNUM`, `PCTPTREF`, `PCTPTNUM` | 示例键见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) §3.2.1（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)）。实际键按 [IG 3.4 第 20 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=20) §3.2.1.1 核实。同一时点有多种标本时，检查是否需加 PCSPEC 等区分字段。 |
 | 是否有 `--SEQ` | **有**，`PCSEQ`（Req，Num） | 受试者内唯一 |
 | 配套数据集 | `SUPPPC`（`supppc.xpt`）、`RELREC`（`relrec.xpt`） | `SUPPPC` 存放适用的非标准限定词。`RELREC` 可关联 `PC` 和 `PP`。 |
 | 标准变量总数 | **41 个** | **Req 6 / Exp 10 / Perm 25**；**Char 31 / Num 10**（含 1 个 Topic、3 个 `Result/Var` 核心数值列等） |
@@ -130,7 +130,7 @@ updated: 2026-12-20
 | 24 | `PCDRVFL` | Derived Flag | Char | `(NY)` | Record Qualifier | Perm | 仅 `Y` 或空；为 `Y` 时 `PCORRES` 可空 [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
 | 25 | `PCLLOQ` | Lower Limit of Quantitation | Num | — | Variable Qualifier | **Exp** | 定量下限（数值），单位同 `PCSTRESU` [IG 第 268 页](../../SDTMIG_v3.4.pdf#page=268) |
 | 26 | `PCULOQ` | Upper Limit of Quantitation | Num | — | Variable Qualifier | Perm | 定量上限（数值），单位同 `PCSTRESU` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
-| 27 | `VISITNUM` | Visit Number | Num | — | Timing | Exp | 访视编号（排序用；在 Primary Keys 中） [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 27 | `VISITNUM` | Visit Number | Num | — | Timing | Exp | 访视编号（排序用；见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) 的示例键） [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 | 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | 访视名称 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 | 29 | `VISITDY` | Planned Study Day of Visit | Num | — | Timing | Perm | 计划研究日 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 | 30 | `TAETORD` | Planned Order of Element within Arm | Num | — | Timing | Perm | 元素在臂内的计划顺序 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
@@ -140,7 +140,7 @@ updated: 2026-12-20
 | 34 | `PCDY` | Actual Study Day of Specimen Collection | Num | — | Timing | Perm | 相对 `RFSTDTC` 整数研究日，无第 0 天 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 | 35 | `PCENDY` | Study Day of End of Observation | Num | — | Timing | Perm | 结束时间研究日，无第 0 天 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 | 36 | `PCTPT` | Planned Time Point Name | Char | — | Timing | Perm | 计划时间点名，如 `PREDOSE`、`1H30MIN`、`6H` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
-| 37 | `PCTPTNUM` | Planned Time Point Number | Num | — | Timing | Perm | 数值时间点（排序用；在 Primary Keys 中） [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
+| 37 | `PCTPTNUM` | Planned Time Point Number | Num | — | Timing | Perm | 数值时间点（排序用；见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) 的示例键） [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 | 38 | `PCELTM` | Planned Elapsed Time from Time Point Ref | Char | ISO 8601 duration | Timing | Perm | 相对参考点的计划时长，如 `-PT15M`、`PT6H` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 | 39 | `PCTPTREF` | Time Point Reference | Char | — | Timing | Perm | “零点”名称，如 `Day 1 Dose`、`MOST RECENT DOSE` [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
 | 40 | `PCRFTDTC` | Date/Time of Reference Point | Char | ISO 8601 datetime or interval | Timing | Perm | 参考零点的实际日期时间 [IG 第 269 页](../../SDTMIG_v3.4.pdf#page=269) |
@@ -266,7 +266,7 @@ updated: 2026-12-20
 | [[DM_人口学]] | `STUDYID`, `USUBJID` | PC 中所有 `USUBJID` 必须在 `DM` 中存在；`PCDY`/`PCENDY` 基于 `DM.RFSTDTC` |
 | [[EX_暴露]] | `USUBJID`, `PCRFTDTC` ↔ `EXSTDTC` | 多剂量/单剂量 curves 的 `PCRFTDTC` 通常精确等于对应给药的 `EX.EXSTDTC`（若用输注结束时间 `EXENDTC` 作为零点须在 Define/cSDRG 写明） |
 | [[PP_药代动力学参数]] | 受试者或样本池、分析物（`PCTEST` 对应 `PPCAT`）、给药参照点、相关标本及周期（可涉及多种标本） | 按项目映射确认分析物与曲线。必要时用 `RELREC` 关联 `PCGRPID`/`PCSEQ` 与 `PPGRPID`/`PPSEQ`，明确实际纳入的浓度记录。 |
-| [[SV_受试者访视]] / [[TV_试验访视]] | `USUBJID`, `VISITNUM`, `VISIT` | 计划访视编号/名称须与 `TV`/`SV` 对齐 |
+| [[SV_受试者访视]] / [[TV_试验访视]] | `USUBJID`, `VISITNUM`, `VISIT` | 计划访视按 TV 定义。非计划访视按研究约定与 SV 核对，VISIT 可空或用通用名、单独命名，VISITDY 留空。见 [IG 3.4 第 42 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=42)。 |
 | [[SE_受试者元素]] | `USUBJID`, `PCDTC` 落入 `[SESTDTC, SEENDTC]` | `EPOCH` 与 `TAETORD` 须与受试者实际所处 Element 一致 |
 | [[BE_生物样本事件]] / [[BS_生物样本发现]] / [[RELSPEC_相关样本_v3.4]] | `USUBJID`, `PCREFID` | 若研究使用生物样本追踪域，采血条码/分装母子样本 ID 须与 `PCREFID` 联动 |
 | [[SUPP_补充限定]]（`SUPPPC`） | `IDVAR="PCSEQ"`, `IDVARVAL` | 仅提交适用的非标准限定词，按受试者核对 `IDVARVAL` 与 `PCSEQ`。分析用插补值只进入 ADaM。 |
@@ -301,7 +301,7 @@ updated: 2026-12-20
 |---|---|---|
 | 标准单位 `PCSTRESU` 缺失 | `PCSTRESN` 有值但 `PCSTRESU` 为空 | 先核对检项是否有单位及换算规则。原始单位 `PCORRESU` 单独检查。 |
 | `PCNAM` / `PCLLOQ` 为空 | `Exp` 变量整列或部分为空 | 生物分析记录必填；`VOLUME`/`PH` 无定量限可在 cSDRG 注明“样本属性无 `PCLLOQ`” |
-| 主键唯一性检查点（默认键重复；具体规则号以目标 P21 规则库为准） | 同一受试者同访视同 `PCTPTNUM` 存在血浆与尿液两条记录 | Primary Keys 未含 `PCSPEC` 属 IG 定义限制，确认业务键 `...+PCSPEC` 唯一并在 cSDRG 说明 |
+| 按概览示例键查重发现重复 | 同一受试者同访视同 `PCTPTNUM` 存在血浆与尿液两条记录 | 判断 PCSPEC 等列是否需纳入实际键，按记录粒度验证唯一性并在 Define 描述。见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) 至第 21 页。 |
 | `CT2002`（非 CT 值） | `PCORRESU`/`PCSTRESU`/`PCSPEC` 大小写或拼写不在锁定的 NCI CT 中 | 核对 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv) 精确大小写（如 `ng/mL` 而非 `NG/ML`） |
 | `PCELTM` 格式 | 未使用 ISO 8601 duration | 修正为 `-PT15M`、`PT1H30M`、`PT6H` |
 
@@ -347,7 +347,7 @@ updated: 2026-12-20
 > **答案**：`PCELTM` 是相对 `PCTPTREF` 的**计划经过时长**，规范要求使用 **ISO 8601 duration** 格式，负号表示发生在参考零点之前；钟点时间不属于 duration。
 
 > [!question]- 4. 某受试者 Day 1 和 Day 11 都有 `0H`、`1H`、`6H`、`24H` 采样，如果不区分 `PCTPTREF` 会出现什么问题？
-> **答案**：同一 `STUDYID + USUBJID + PCTESTCD + PCSPEC` 下 `PCTPTNUM` 会冲突，且如果同一访视合并采集会直接触发主键重复（数据检查点，具体规则号以目标 P21 规则库为准）；下游 `PP` 也无法区分这两条独立的药时曲线。
+> **答案**　两次采样可有相同的 PCTPTNUM。若 VISITNUM 或其他实际键列能区分两次采样，编号相同本身不构成重复。若各键列都相同，应核对是否需按 PCTPTREF 等区分参考时间点，并确认每条记录归属的曲线。见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) 至第 21 页、[IG 3.4 第 269 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=269) 至第 270 页。
 
 > [!question]- 5. 尿液收集的 0–6 h 区间样本（实际 `08:00` 到 `14:03`），`PCTPT` 标为 `6H`，请问 `PCELTM` 和 `PCEVLINT` 分别填什么？
 > **答案**：`PCELTM="PT6H"`（零点至收集区间**终点**的计划经过时间）；`PCEVLINT="-PT6H"`（相对 `PCTPT` 回溯的计划采集区间）。实际区间 6 h 3 min 由 `PCENDTC - PCDTC` 计算。

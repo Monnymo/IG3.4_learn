@@ -24,9 +24,9 @@
 23,EX,EXDIR,Directionality,Char,40,(DIR),Variable Qualifier,Perm,CRF,Standard,"解剖部位方向限定（如 ""ANTERIOR""、""LOWER""、""PROXIMAL""、""UPPER""）。"
 24,EX,EXFAST,Fasting Status,Char,1,(NY),Record Qualifier,Perm,CRF,Standard,"空腹给药指示（""Y""/""N""）。"
 25,EX,EXADJ,Reason for Dose Adjustment,Char,200,*,Record Qualifier,Perm,CRF,Standard,"剂量调整原因（注意 EX 原表 CT 列为 *，而 ECADJ 列为空）。如 ""Reduced due to toxicity""、""Injection site reaction""。"
-25.1,EX,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Assigned,Additional (Assumption 4a),仅当整个恒定剂量区间完全落在一次临床访视内（如院内注射）时允许追加；在家服药严禁使用。插入于 EXADJ 后、EPOCH 前。
-25.2,EX,VISIT,Visit Name,Char,40,*,Timing,Perm,CRF / Assigned,Additional (Assumption 4a),临床访视名称；使用条件同 VISITNUM。
-25.3,EX,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Additional (Assumption 4a),计划访视研究日；使用条件同 VISITNUM。
+25.1,EX,VISITNUM,Visit Number,Num,8,,Timing,Perm,CRF / Assigned,Additional (Assumption 4a),仅当恒定剂量区间内的实际暴露完全限于一次临床接触时，才考虑使用 VISITNUM、VISIT、VISITDY。不按给药地点判断。连续居家服药不能用发药访视代表整个区间。插在 EXADJ 后、EPOCH 前。见 IG 3.4 第 106 页假设 4a、第 88 页。适用时，计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
+25.2,EX,VISIT,Visit Name,Char,40,*,Timing,Perm,CRF / Assigned,Additional (Assumption 4a),仅适用于暴露限于一次临床接触的情形，见 IG 3.4 第 106 页。计划访视名称与 TV 一致。非计划访视可留空、用通用名或单独命名，按研究约定与 SV 核对。见 IG 3.4 第 42 页 §4.4.5。
+25.3,EX,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Additional (Assumption 4a),仅适用于暴露限于一次临床接触的情形，见 IG 3.4 第 106 页。计划访视填 TV 定义的计划研究日，非计划访视留空。实际日用适用的研究日字段。见 IG 3.4 第 42 页 §4.4.5。
 26,EX,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,暴露开始所在 Element 在 Arm 中的计划顺序（整数）。
 27,EX,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,"暴露记录所属试验阶段（如 ""RUN-IN""、""TREATMENT""），须与 TA/SE 一致。"
 28,EX,EXSTDTC,Start Date/Time of Treatment,Char,40,ISO 8601 datetime or interval,Timing,Exp,Derived / CRF,Standard,EXTRT 与 EXDOSE 给药开始日期时间；DM.RFXSTDTC 固定取 MIN(EXSTDTC)。

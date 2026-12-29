@@ -27,7 +27,7 @@
 26,RS,RSEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / eDT,Standard,评估者角色。关键区分：肿瘤应答（6.3.9.3.1）期望填写（含 IRC 时整列不可有空，研究者行填 INVESTIGATOR）；临床分类（6.3.9.3.2 通用 QRS Assumption 8）禁止使用！
 27,RS,RSEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,eDT / Assigned,Standard,区分同一评估角色下的多个具体读片人（如 RADIOLOGIST 1、RADIOLOGIST 2）。仅用于肿瘤应答用例且受 (MEDEVAL)（C96777）约束；临床分类禁用。
 28,RS,RSACPTFL,Accepted Record Flag,Char,1,(NY),Record Qualifier,Perm,eDT,Standard,"多独立评审时标记被采纳的应答记录（""Y"" 或空）。必须由独立评审方提供，严禁申办方自行派生。"
-29,RS,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,临床访视编号，用于排序，须与 SV/TV 对齐。
+29,RS,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,数值型访视编号，用于排序。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 30,RS,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的临床访视名称。
 31,RS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 32,RS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,执行评估所属 Element 在 Arm 中的计划顺序号。

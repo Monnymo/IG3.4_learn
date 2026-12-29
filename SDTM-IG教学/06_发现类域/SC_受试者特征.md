@@ -124,7 +124,7 @@ updated: 2026-12-20
 | 16 | `SCSTAT` | Completion Status | Char | `(ND)` | Record Qualifier | Perm | CRF | 指示该测量/评估未执行（`"NOT DONE"`）；`SCORRES` 有值时必须为空。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
 | 17 | `SCREASND` | Reason Not Performed | Char | — | Record Qualifier | Perm | CRF | 未获得结果的原因（如 `"Subject refused"`），与 `SCSTAT="NOT DONE"` 配套。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
 | 18 | `VISITNUM` | Visit Number | **Num** | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：访视编号（数值型，用于排序；计划外可用小数如 `13.1`）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
-| 19 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：方案定义的访视名称，须与 [[TV_试验访视]]/[[SV_受试者访视]] 一致。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
+| 19 | `VISIT` | Visit Name | Char | — | **Timing** | Perm | Assigned / CRF | **v3.4 新增**：计划访视名称与 [[TV_试验访视]] 一致。非计划访视可留空、用通用名或单独命名，按研究约定核对 [[SV_受试者访视]]。见 [IG 3.4 第 42 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=42)。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
 | 20 | `VISITDY` | Planned Study Day of Visit | **Num** | — | **Timing** | Perm | Assigned / Derived | **v3.4 新增**：基于 `DM.RFSTDTC` 的计划访视研究日（计划外访视留空）。 [IG 第 340 页](../../SDTMIG_v3.4.pdf#page=340) |
 | 21 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | **Timing** | Perm | Derived | 所属 Element 在受试者试验臂内的计划顺序号。 [IG 第 341 页](../../SDTMIG_v3.4.pdf#page=341) |
 | 22 | `EPOCH` | Epoch | Char | `(EPOCH)` | **Timing** | Perm | Derived | 评估/收集开始日期所属的试验阶段（须与 `TA`/`SE` 匹配）。 [IG 第 341 页](../../SDTMIG_v3.4.pdf#page=341) |

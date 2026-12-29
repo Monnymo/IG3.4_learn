@@ -24,7 +24,7 @@
 23,TR,TREVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Exp,CRF / eDT,Standard,给出主观评估或测量的人员角色（如 INVESTIGATOR、INDEPENDENT ASSESSOR、ADJUDICATION COMMITTEE）。
 24,TR,TREVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,eDT / Assigned,Standard,区分同一角色下的多个具体评价人（如 RADIOLOGIST 1、RADIOLOGIST 2）。填此列时 TREVAL 必须有值。见 Assumption 6。
 25,TR,TRACPTFL,Accepted Record Flag,Char,1,(NY),Record Qualifier,Perm,eDT,Standard,"多独立评审时标记被采纳记录（""Y"" 或空）。必须由独立评审方给出，严禁申办方自行派生。见 Assumption 5。"
-26,TR,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,临床访视编号，用于排序，须与 SV/TV 对齐。
+26,TR,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,数值型访视编号，用于排序。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 27,TR,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的临床访视名称（如 SCREEN、WEEK 6）。
 28,TR,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 29,TR,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,执行评估所属 Element 在 Arm 中的计划顺序号。（注：IG v3.4 PDF p.351 将本行与 EPOCH 行的 Notes 印反，按变量本义实现。）

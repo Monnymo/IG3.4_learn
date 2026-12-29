@@ -79,7 +79,7 @@ SDTM Model（v3.4 对应 **SDTM v2.0**；旧版 v3.3 对应 **SDTM v1.7**）是�
 | `Variable Label` | 官方英文标签（**≤40 字符**）；域内可能已按上下文定制；若借用规范表外允许变量，申办方须按 **Title Case** 自拟合适 Label | ✅ 是（`ItemDef/Description`） |
 | `Type` | 只有 **`Char`** 或 **`Num`** 两种（直接取自 SDTM Model） | ✅ 是（`ItemDef/@DataType`） |
 | `Controlled Terms, Codelist or Format` | 受控术语、外部词典或 ISO 8601 格式（**七种教学情形见下节 3.1**） | ✅ 是（`CodeListRef` / 格式说明） |
-| `Role` | 直接取自 SDTM Model。*注：若某变量是 Variable Qualifier 或 Synonym Qualifier，SDTM Model 会列出它所修饰的变量，但 SDTMIG 域规范表不会单列* | 如需记录，使用 `ItemRef/@Role`（ODM 原生可选属性，不加 `def:` 前缀）。见 [ODM 架构第 531 行](../../SDTMIG_v3.4_来源文件/XSD/cdisc-odm-1.3.2/ODM1-3-2-foundation.xsd) |
+| `Role` | 标准域内已在 IG 定义的变量采用该域的角色，并核对官方勘误。IG 未列的标准变量查 SDTM 模型。见 [Define 2.1 第 73 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=73)。*注：若某变量是 Variable Qualifier 或 Synonym Qualifier，SDTM Model 会列出它所修饰的变量，但 SDTMIG 域规范表不会单列* | 如需记录，使用 `ItemRef/@Role`（ODM 原生可选属性，不加 `def:` 前缀）。见 [ODM 架构第 531 行](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/schema/cdisc-odm-1.3.2/ODM1-3-2-foundation.xsd) |
 | **`CDISC Notes`** *(灰底列)* | 解释变量含义、跨变量关系、何时/如何赋值及示例（**示例不代表正式 CT**） | ⚠️ **不原样提交给 FDA**（Section 3.1），但它是写 Spec `Methods`/`Comments` 与业务校验的根本依据 |
 | **`Core`** *(灰底列)* | `Req` / `Exp` / `Perm`（详见 [[04_变量角色与Core属性]]） | ⚠️ **不原样提交**，但决定 `Mandatory="Yes/No"` 及缺列/全空注释 |
 

@@ -29,7 +29,7 @@
 28,CV,CVDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"Indicates a derived record (e.g., average of other records). ""Y"" or null."
 29,CV,CVEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Vendor,Standard,"Role of the person who provided the evaluation (subjective results only; e.g., ADJUDICATION COMMITTEE, INDEPENDENT ASSESSOR, RADIOLOGIST)."
 30,CV,CVEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,Vendor / Assigned,Standard,"Distinguishes multiple evaluators with the same role in CVEVAL (e.g., RADIOLOGIST1, RADIOLOGIST2). 填此列须同时填 CVEVAL。"
-31,CV,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,"Clinical encounter number. Numeric version of VISIT, used for sorting. 应与 TV/SV 对齐。"
+31,CV,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Derived,Standard,数值型访视编号，用于排序。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 32,CV,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Derived,Standard,Protocol-defined description of clinical encounter.
 33,CV,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / TV,Standard,Planned study day of VISIT. Should be an integer.
 34,CV,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived / TA,Standard,Planned order of the element within the arm in which the assessment was made.

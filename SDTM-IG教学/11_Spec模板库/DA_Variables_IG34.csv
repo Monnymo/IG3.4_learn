@@ -19,7 +19,7 @@
 18,DA,DASTRESU,Standard Units,Char,20,(UNIT),Variable Qualifier,Perm,Derived / Assigned,Standard,DASTRESC/DASTRESN 的标准单位，绑定 C71620（大小写敏感）。
 19,DA,DASTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF / Derived,Standard,"指示计数评估未完成。仅允许 ""NOT DONE"" 或空值（C66789，Extensible=No）。有结果时必须为空。"
 20,DA,DAREASND,Reason Not Done,Char,200,,Record Qualifier,Perm,CRF,Standard,"未完成原因，仅与 DASTAT=""NOT DONE"" 配套填写。"
-21,DA,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床访视数值编号，用于排序；须与 SV/TV 一致。
+21,DA,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,数值型访视编号，用于排序。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 22,DA,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的临床访视名称，可与 VISITNUM 和/或 VISITDY 并用。
 23,DA,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 24,DA,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所在 Element 在试验臂内的计划顺序（整数，见 IG §7.2.1 TA）。

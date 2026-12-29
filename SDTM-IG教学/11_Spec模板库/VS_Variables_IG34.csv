@@ -29,7 +29,7 @@
 24,VS,VSTOX,Toxicity,Char,100,*,Variable Qualifier,Perm,CRF / Assigned,Standard,由 VSTOXGR 量化的毒性描述。须在 Define-XML external codelist 声明量表名称与版本。
 25,VS,VSTOXGR,Standard Toxicity Grade,Char,20,*,Record Qualifier,Perm,CRF / Derived,Standard,"标准毒性分级（如 NCI CTCAE）；数值量表只填数字（如 ""2"" 而非 ""Grade 2""）。须在 Define-XML 声明量表与版本。"
 26,VS,VSCLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF,Standard,采集到的临床意义判断（Y/N/空），见 Section 4.5.5；区分于正常范围异常与毒性分级。
-27,VS,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床访视数值编号，用于排序，须与 SV/TV 对齐。
+27,VS,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,数值型访视编号，用于排序。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 28,VS,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的临床访视名称。
 29,VS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 30,VS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所属元素在臂内的计划顺序（对应 TA.TAETORD）。

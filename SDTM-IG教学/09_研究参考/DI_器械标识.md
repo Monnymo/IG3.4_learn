@@ -64,7 +64,7 @@ created: 2026-12-06
 ## 2. `DI` 核心概念与 v3.4 官方引用示意
 
 > [!important] 严格声明：以下仅为 `SDTMIG-MD` 核心概念及 v3.4 正文引用示例
-> 完整的 `DI` 变量列表、Type、Length、Role、Core、CT（如 `DIPARMCD`/`DIPARM` 受控术语表）以及假设条件，**必须查阅项目所用的 `SDTMIG-MD` 版本**，切勿直接将下列示意当作完整 Spec 抄写。
+> 完整的 `DI` 变量列表、Type、Length、Role、Core、CT（如 `DIPARMCD`/`DIPARM` 受控术语表）以及假设条件，**必须查阅项目所用的 `SDTMIG-MD` 版本**，切勿直接将下列示意当作完整 Spec 抄写。 本节采用 [器械 IG 1.1 第 13 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG-MD_v1.1.pdf#page=13) 至第 14 页的 DI 规格和假设。
 
 ### 2.1 `DI` 核心字段概念（纵表参数结构）
 
@@ -73,7 +73,7 @@ created: 2026-12-06
 | `STUDYID` | 研究唯一标识 | 全研究各域保持一致 |
 | `DOMAIN` | 域缩写 | 固定填 `"DI"` |
 | `SPDEVID` | 申办方定义的器械引用键 | **跨数据集外键**；必须在所有使用 `SPDEVID` 的域（如 `AE`/`GF`/`RE`）间唯一、稳定、逐字符一致（不含 `USUBJID`） |
-| `DISEQ` | 同一器械内的记录序号 | 示意片段中出现（`1, 2, ...`）；精确 Core/规则以 `SDTMIG-MD` 为准 |
+| `DISEQ` | 同一器械、同一参数内的序号 | Num、Identifier、Exp。按 `SPDEVID` 和 `DIPARMCD` 的组合保证唯一性。见 [器械 IG 1.1 第 13 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG-MD_v1.1.pdf#page=13)、[器械 IG 1.1 第 14 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG-MD_v1.1.pdf#page=14) 假设 8。 |
 | `DIPARMCD` | 器械标识参数短名 | 如示意片段中的 `DEVTYPE`、`TRADENAM`；完整受控术语见 `SDTMIG-MD` / CT |
 | `DIPARM` | 器械标识参数全名 | 如示意片段中的 `Device Type`、`Trade Name` |
 | `DIVAL` | 该器械在该参数下的取值 | 如 `SPIROMETER`、`NUCLEIC ACID AMPLIFICATION TEST`、`HAIN GENOTYPE MTBDRplus` |
@@ -91,6 +91,8 @@ created: 2026-12-06
 |---:|---|---|---|---:|---|---|---|
 | 1 | ABC | DI | ABC765 | 1 | DEVTYPE | Device Type | NUCLEIC ACID AMPLIFICATION TEST |
 | 2 | ABC | DI | ABC765 | 2 | TRADENAM | Trade Name | HAIN GENOTYPE MTBDRplus |
+
+> 上表保留 [IG 3.4 第 263 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=263) 的跨参数序号 1、2。[器械 IG 1.1 第 16 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG-MD_v1.1.pdf#page=16) 也有跨参数递增的示例。实施时按 [器械 IG 1.1 第 13 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG-MD_v1.1.pdf#page=13)、[器械 IG 1.1 第 14 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG-MD_v1.1.pdf#page=14) 判断。若每台器械的每项参数均只有一个值，则各行 DISEQ 均取 1。同一参数有多个值时，用序号区分。示例不能推出同一器械内必须连续编号。
 
 **② 来自 `RE` 肺功能检查示例（PDF p. 312，关联肺量计 `ABC001`）**：
 
@@ -155,7 +157,7 @@ exactly across DI and all referencing subject-level domains.
 ### 5.2 `Define-XML` 核对要点
 
 1. **双标准声明**：除 `SDTMIG v3.4` 外，需在 `cSDRG`（及相应 Metadata 注释）中明确 **`SDTMIG-MD` 的具体版本号**。
-2. **数据集属性**：`DI` 标记为 `Study Reference`、`IsReferenceData="Yes"`，无 `USUBJID`；主键与全部变量属性对照 `SDTMIG-MD` 原文填写。
+2. **数据集属性**　`DI` 为 `Study Reference`，标记 `IsReferenceData="Yes"`，无 `USUBJID`。按 `STUDYID + SPDEVID + DIPARMCD + DISEQ` 组合查重。仅凭跨参数的 DISEQ 重复不能判错。见 [器械 IG 1.1 第 13 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG-MD_v1.1.pdf#page=13) 至第 14 页。
 3. **跨表一致性**：用自动化程序核验所有域（`AE`/`BE`/`BS`/`EG`/`GF`/`RE` 等）中出现的非空 `SPDEVID` **100% 存在于 `DI.SPDEVID` 中**（无孤儿引用、无大小写/空格差异）。
 
 ---

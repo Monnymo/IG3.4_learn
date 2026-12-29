@@ -10,7 +10,7 @@
 9,IE,IESCAT,Inclusion/Exclusion Subcategory,Char,40,*,Grouping Qualifier,Perm,Assigned / CRF,Standard,"进一步分类（如区分主/次要例外 ""MAJOR""/""MINOR"" 或子研究标准）。须与 TI.IESCAT 一致。"
 10,IE,IEORRES,I/E Criterion Original Result,Char,1,(NY),Result Qualifier,Req,CRF,Standard,"对入排标准问题的原始回答（C66742，Extensible=No）。注意方向：入选未满足填 ""N""，排除被触发填 ""Y""。"
 11,IE,IESTRESC,I/E Criterion Result in Std Format,Char,1,(NY),Result Qualifier,Req,Derived / CRF,Standard,"标准格式回答（C66742，Extensible=No），通常与 IEORRES 一致（""Y"" 或 ""N""）。"
-12,IE,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / CRF,Standard,判定发生时的临床访视编号，用于排序；须与 SV/TV 一致。
+12,IE,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / CRF,Standard,数值型访视编号，用于排序。用于标识判定发生时的访视。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 13,IE,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,"方案定义的临床访视名称，如 ""WEEK -8""、""SCREENING""。"
 14,IE,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 15,IE,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所在 Element 在试验臂内的计划顺序（整数）。

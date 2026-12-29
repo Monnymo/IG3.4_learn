@@ -24,7 +24,7 @@
 22,TU,TUEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Exp,CRF / eDT,Standard,评估者角色（如 INVESTIGATOR、INDEPENDENT ASSESSOR、ADJUDICATION COMMITTEE）。仅研究者数据时可空；一旦含独立评审，整列不得有空值。
 23,TU,TUEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,eDT / Assigned,Standard,区分同一评估角色下的多个具体读片人（如 RADIOLOGIST 1、RADIOLOGIST 2）。填此列时 TUEVAL 必须同时有值。见 Assumption 8。
 24,TU,TUACPTFL,Accepted Record Flag,Char,1,(NY),Record Qualifier,Perm,eDT,Standard,"多独立评审时标记被采纳记录（""Y"" 或空）。必须由独立评审方给出，严禁申办方自行派生。见 Assumption 7。"
-25,TU,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,临床访视编号，用于排序，须与 SV/TV 对齐。
+25,TU,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,数值型访视编号，用于排序。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 26,TU,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的临床访视名称（如 SCREEN、WEEK 6）。
 27,TU,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 28,TU,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,执行该评估所属 Element 在对应 Arm 中的计划顺序号。

@@ -24,7 +24,7 @@ updated: 2026-12-20
 
 # 09 Define-XML 与 Pinnacle 21 校验
 
-> IG 对照　[IG 第 17 页](../../SDTMIG_v3.4.pdf#page=17)、[IG 第 22 页](../../SDTMIG_v3.4.pdf#page=22)、[IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [Define 2.1 XSD](../../SDTMIG_v3.4_来源文件/XSD/cdisc-define-2.1/define2-1-0.xsd) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
+> IG 对照　[IG 第 17 页](../../SDTMIG_v3.4.pdf#page=17)、[IG 第 22 页](../../SDTMIG_v3.4.pdf#page=22)、[IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36) · [Define 2.1 XSD](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/schema/cdisc-define-2.1/define2-1-0.xsd) · [来源索引](../../SDTMIG_v3.4_来源索引.md) · [规则及行号](../../SDTMIG_v3.4_来源文件/校验规则出处.md)
 
 > [!summary] 一句话与手册定位（Define-XML 2.1 × SDTMIG v3.4 × SDTM v2.0）
 > - **数据集是事实，Define-XML 是事实的机器可读说明书，Pinnacle 21（P21）核验“事实、标准、说明书”三方一致性，cSDRG 解释无法清零的合理差异。**
@@ -63,7 +63,7 @@ flowchart LR
 | `*.xpt` | 遵循 SAS Transport v5（XPT）的 SDTM 数据集 | IG 3.4 / Model 2.0 / 锁定 CT | 编程 / 独立 QC |
 | `define.xml` | 机器可读元数据说明书（Define-XML 2.1） | `*.xpt` 物理结构、aCRF、CT、TS | 编程 / 标准团队 |
 | `define.pdf`（推荐） | `define.xml` 的可读 PDF 样式渲染版 | 与 `define.xml` 完全同源导出 | 工具自动生成 |
-| `acrf.pdf` | 注释版 CRF（标注每个采集字段去向及域/变量） | `Origin/@Type="Collected"` 的页码引用 | 数据管理 / 编程 |
+| `acrf.pdf` | 注释版 CRF（标注每个采集字段去向及域/变量） | 研究者或受试者采集时的 `def:DocumentRef`，见 [Define 2.1 第 83 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=83) | 数据管理 / 编程 |
 | `csdrg.pdf` | 临床研究数据审阅者指南（Clinical Study Data Reviewer's Guide） | P21 遗留差异、CT/词典版本、特殊约定 | 统计 / 编程 |
 | `ts.xpt` | 试验摘要数据集（按接收方要求核对 `SDTIGVER`、`SDTMVER`、`INDIC` 等参数） | 与 `define.xml` `<def:Standards>` 及 cSDRG 一致 | 统计 / 编程 |
 
@@ -90,7 +90,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 | `def:Origin/@Type` | `def:Origin/@Source` 要求（§4.3.2.1） | 典型 SDTM 场景 | 是否挂 aCRF `DocumentRef`？ |
 |---|---|---|---|
-| **`Collected`** | **必填**：`Subject` / `Investigator` / `Vendor` | `AETERM`（`Investigator`）、ePRO `QSORRES`（`Subject`）、中心实验室 `LBORRES`（`Vendor`） | 仅源自 CRF/ePRO 表单页时必挂 `def:DocumentRef` + `def:PDFPageRef`；`Vendor` 电子传输**不一律要求** aCRF 页码 |
+| **`Collected`** | **必填**：`Subject` / `Investigator` / `Vendor` | `AETERM`（`Investigator`）、ePRO `QSORRES`（`Subject`）、中心实验室 `LBORRES`（`Vendor`） | 当 Type 为 Collected，且 Source 为 Investigator 或 Subject 时，必须通过 `def:DocumentRef` 指向 aCRF 对应的 `def:leaf`。用 `def:PDFPageRef` 定位表单页。Vendor 电子传输不一律要求 aCRF 页码。见 [Define 2.1 第 32 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=32)、[Define 2.1 第 83 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=83)。 |
 | **`Derived`** | **必填**：`Sponsor` 或 `Vendor` | `AESTDY`、`AGE`、`LBSTRESN`、`DM.RFXSTDTC`、`--LOBXFL` | 否（改在 `ItemRef/@MethodOID` 挂 `MethodDef`） |
 | **`Assigned`** | **必填**：`Sponsor` 或 `Vendor` | `DOMAIN`、`LBTESTCD`、`SUPP--.QNAM`、受控映射常量 | 否（必要时挂 `MethodDef` 或 `CommentDef`） |
 | **`Protocol`** | **必填**：`Sponsor` | `TA.ARM`、`TI.IETEST`、`TS` 方案参数 | 否 |
@@ -101,7 +101,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 > - 在 XML Schema（XSD）语法层，`@Source` 属性本身为 optional；切勿把“违反 §4.3.2.1 组合规则”等同于“缺 `@Source` 必然报 XML 语法错（`DD0001`）”。
 
 > [!warning] `def:Origin` 必须对齐全列语义
-> 如果某列同时包含采集值与派生值（例如 `QS.QSSTRESN` 中单题为 `Collected`、总分为 `Derived`），**严禁**只在数据集级笼统写一个 `Derived`，必须在 **`def:ValueListDef`** 中按 `WhereClauseDef` 拆分声明各自 `def:Origin`。
+> 如果某列同时包含采集值与派生值（例如 `QS.QSSTRESN` 中单题为 `Collected`、总分为 `Derived`），**严禁**只在数据集级笼统写一个 `Derived`，必须在 **`def:ValueListDef`** 中按 `WhereClauseDef` 拆分声明各自 `def:Origin`。 依据 [IG 3.4 第 26 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=26) §4.1.8.2、[Define 2.1 第 44 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=44) 至第 45 页。
 
 ### 2.2 关于 `<Alias Context="nci:ExtCodeID">` 与 `nciodm:CodeListOID`
 
@@ -223,14 +223,14 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 > 此处仅示范 AE 的部分列和引用。`AESTDY` 的来源包括 `AE.AESTDTC` 与 `DM.RFSTDTC`。实交时按 AE 规范表保留全部 Req、Exp 列及适用的 Perm 列，按物理列序重新编号。`def:Class` 描述数据集类别，`def:ArchiveLocationID` 引用本例的 `LF.AE`。
 
-> **结构核对**　先排 `Description`、`ItemRef` 和适用的 `Alias`，再排 `def:Class`、`def:leaf`。`Role` 是 `ItemRef` 的可选原生属性，本例显式展示，勿加 `def:`。见 [ODM 第 531、1590–1593 行](../../SDTMIG_v3.4_来源文件/XSD/cdisc-odm-1.3.2/ODM1-3-2-foundation.xsd)、[Define 扩展第 77–81 行](../../SDTMIG_v3.4_来源文件/XSD/cdisc-define-2.1/define-extension.xsd)。XSD 通过后仍须核查本章列出的 13 个省略引用目标。
+> **结构核对**　先排 `Description`、`ItemRef` 和适用的 `Alias`，再排 `def:Class`、`def:leaf`。`Role` 是 `ItemRef` 的可选原生属性，本例显式展示，勿加 `def:`。见 [ODM 第 531、1590–1593 行](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/schema/cdisc-odm-1.3.2/ODM1-3-2-foundation.xsd)、[Define 扩展第 77–81 行](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/schema/cdisc-define-2.1/define-extension.xsd)。XSD 通过后仍须核查本章列出的 13 个省略引用目标。
 
 ### 3.3 `ItemDef`（涵盖 Collected、Derived 与挂 VLM 三类典型变量）
 
-本例 AESEV 使用 MILD、MODERATE、SEVERE，最长 8 个 ASCII 字符，见 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36)、[SDTM CT 2026-03-27 第 81 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=81)。AESTDY 示例的 `Length="8"` 不能仅凭 XPT 数值存储宽度推算，需核对项目采用的 Define 规范、适用的数值长度约定及生成工具。
+本例 AESEV 使用 MILD、MODERATE、SEVERE，最长 8 个 ASCII 字符，见 [IG 第 36 页](../../SDTMIG_v3.4.pdf#page=36)、[SDTM CT 2026-03-27 第 81 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=81)。本例假设 AESTDY 的允许整数宽度上限为 8，所以写 `Length="8"`。负数的负号占一位。若项目允许范围为 −365 到 999，最大宽度是 4。XPT 存储字节数不能直接填入数值型 Length。见 [Define 2.1 第 29 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=29)、[Define 2.1 第 81 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=81)。
 
 ```xml
-<!-- 类型 1：原始采集变量（Define 2.1 必须拆分 Type 与 Source，并挂 aCRF 页码） -->
+<!-- 本例 AESEV 由研究者通过 CRF 采集，关联相应 aCRF 页。 -->
 <ItemDef OID="IT.AE.AESEV"
          Name="AESEV"
          SASFieldName="AESEV"
@@ -259,7 +259,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   <def:Origin Type="Derived" Source="Sponsor"/>
 </ItemDef>
 
-<!-- 类型 3：需要值级元数据（VLM）的竖表结果变量 -->
+<!-- 本例所有 LBORRES 均由同一供应商采集，来源统一记录在父变量。 -->
 <ItemDef OID="IT.LB.LBORRES"
          Name="LBORRES"
          SASFieldName="LBORRES"
@@ -275,7 +275,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 
 ### 3.4 `def:ValueListDef` 与 `def:WhereClauseDef`（双场景示例：Findings 与 SUPP--）
 
-本例假设尿液葡萄糖只采集定性结果。`LBTESTCD=GLUC` 与 `LBSPEC=URINE` 两个条件应同时成立才使用 `CL.QUALRES`。血清、血浆的定量葡萄糖不进入此分支。若尿液也有定量检测，还须按研究实际记录的检测方法或类别进一步区分，并为其他分支另建值级定义。
+本例假设尿液葡萄糖只采集定性结果。`LBTESTCD=GLUC` 与 `LBSPEC=URINE` 两个条件应同时成立才使用 `CL.QUALRES`。血清、血浆的定量葡萄糖不进入此分支。若尿液也有定量检测，还须按研究实际记录的检测方法或类别进一步区分，并为其他分支另建值级定义。 本例的 HGB 和尿糖均来自同一供应商，故仅在父变量 `IT.LB.LBORRES` 声明 `Collected / Vendor`。若来源不同且能按检项区分，应在值级分别说明。若无法用值列表明确区分，可在变量层给出多个 Origin。所有值级均已声明来源时，父级不再重复声明。见 [Define 2.1 第 83 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=83)。
 
 ```xml
 <!-- 场景 A：用 LBTESTCD 识别检项，定性尿糖分支还须满足 LBSPEC=URINE。 -->
@@ -322,7 +322,6 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
   <Description>
     <TranslatedText xml:lang="en">Hemoglobin</TranslatedText>
   </Description>
-  <def:Origin Type="Collected" Source="Vendor"/>
 </ItemDef>
 
 <ItemDef OID="IT.LB.LBORRES.GLUC.URINE" Name="GLUC_URINE" DataType="text" Length="20">
@@ -330,7 +329,6 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
     <TranslatedText xml:lang="en">Qualitative Urine Glucose</TranslatedText>
   </Description>
   <CodeListRef CodeListOID="CL.QUALRES"/>
-  <def:Origin Type="Collected" Source="Vendor"/>
 </ItemDef>
 
 <ItemDef OID="IT.SUPPDM.QVAL.RACEOTH" Name="RACEOTH" DataType="text" Length="100">
@@ -447,7 +445,7 @@ SDTMIG v3.4（对应 SDTM v2.0）项目推荐且默认配套 **Define-XML 2.1**�
 | 2 | 变量名 | XPT Variable Name | `ItemDef/@Name` | 变量未定义 / 多余 |
 | 3 | Variable Label | XPT V5 Label（≤40 字节） | `ItemDef/Description/TranslatedText` | `SD1324`（Define 与 XPT 标签不同），另与 IG 人工比对 |
 | 4 | 数据类型 | Char / Num | `DataType`（`text`/`integer`/`float`） | **`SD0059`** |
-| 5 | 长度 | 核对字符字段的实际编码与容量 | `ItemDef/@Length` | 字符型按适用长度规则核对。数值型分开检查存储宽度和元数据定义，不能按相同数字直接推断。 |
+| 5 | 长度 | 核对字符字段的实际编码与容量 | `ItemDef/@Length` | 字符型按预期最大长度及交付编码复核。integer 取最大允许整数宽度，含负号。float 按最大整数部分宽度加最大小数位数确定 Length，并用 SignificantDigits 记录小数位数。见 [Define 2.1 第 29 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=29)、[Define 2.1 第 81 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=81)。 |
 | 6 | 列物理顺序 | 数据集列序 | `ItemRef/@OrderNumber` | `SD1079` 查域内变量顺序。另逐列核对 Define 与 XPT |
 | 7 | 主键 / 排序键 | 物理排序键 | `ItemRef/@KeySequence` | Key 重复 / 未按 Key 排序 |
 | 8 | 受控术语 | 实际取值（Submission Value） | `CodeListRef` + `CodeList` | **`CT2001` / `CT2002` / `DD0024`** |
@@ -623,8 +621,8 @@ def:HasNoData="Yes" in define.xml with an explanatory CommentDef.
 ### B. `define.xml`（2.1）与 `define.pdf` 层
 - [ ] 通过 Define-XML 2.1 官方 XSD Schema 校验（**`DD0001` = 0**）。
 - [ ] `def:Standards` 中声明所用 IG 和 CT，数据集及代码表按适用性引用 `def:StandardOID`。SDTM 2.0 基础模型另在描述中交代。
-- [ ] 所有变量 `def:Origin` 按 Define-XML 2.1 §4.3.2.1 正确拆分 `@Type` 与 `@Source`（除 `Predecessor` 外 `@Source` 必填）；源自 CRF/ePRO 表单页的 `Collected` 标注 aCRF 页码（`Vendor` 电子传输不一律要求 aCRF 页码）。
-- [ ] Findings 结果列、`SUPP--.QVAL`、`TS.TSVAL` 及混合 Origin 变量均已建立完整 `def:ValueListDef` + `def:WhereClauseDef`。
+- [ ] 按 [Define 2.1 第 31 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=31)、[Define 2.1 第 83 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=83) 复核 SDTM 的来源类型和来源方。Predecessor 不填 Source，其他适用类型按要求填。Collected 且来源为 Investigator 或 Subject 时，用 DocumentRef 关联 aCRF，复核 leafID 和相应页码。
+- [ ] 逐列检查 Findings 结果、`SUPP--.QVAL`、`TS.TSVAL` 等是否需要按条件区分类型、单位、术语、来源或方法。必要时用 `def:ValueListDef` 与 `def:WhereClauseDef` 描述。采集与派生值混在同一列时，按条件在值级说明来源。见 [Define 2.1 第 44 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=44) 至第 45 页、[IG 3.4 第 26 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=26)。
 - [ ] `CodeList` 准确挂 `<Alias Context="nci:ExtCodeID"/>`；仅在可扩展码表的自定义词条上标 `def:ExtendedValue="Yes"`；标志类变量（如 `DTHFL`/`--BLFL`）使用仅含 `Y` 的子集码表（无 `DD0024`）。
 - [ ] 核对 XPT 的变量名、标签、类型、容量和物理顺序。按实际自然键检查 `KeySequence`，核对 `OrderNumber` 与最终列序。
 - [ ] `define.pdf` 由最终版 `define.xml` 导出，可正常打开且样式链接无断链。

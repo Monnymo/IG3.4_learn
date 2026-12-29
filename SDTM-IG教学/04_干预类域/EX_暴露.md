@@ -94,7 +94,7 @@ EX（Exposure）属于 **Interventions（干预类）** 域，专门记录受试
 
 | 类别 | 变量 | 精确规则与摆放位置 |
 |---|---|---|
-| **允许追加（条件限制）** | `VISITNUM`、`VISIT`、`VISITDY` | **仅当整个恒定剂量区间完全落在一次临床访视内**（如门诊/院内注射）时才可加入（插入 `EXADJ` 后、`EPOCH` 前）。**在家服药跨访视时严禁使用 `VISITNUM`**（EX 记录的是暴露时间，不是发药访视，SDTM 无“起/止访视”概念）。 |
+| **允许追加（条件限制）** | `VISITNUM`、`VISIT`、`VISITDY` | 仅当恒定剂量区间内的实际暴露完全限于一次临床接触时，才考虑使用 VISITNUM、VISIT、VISITDY。列序在 EXADJ 后、EPOCH 前。发药访视不能代替实际暴露区间。见 [IG 3.4 第 106 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=106)。 |
 | **一般不使用（Assumption 6a/6d）** | `--MOOD`、`--PRESP`、`--OCCUR`、`--STAT`、`--REASND` | 因 EX **仅含实际接受的方案治疗**，一般不使用 `EXMOOD` 与上述 4 个限定词（漏服/未给药应放 EC 的 `ECOCCUR="N"` + `ECREASOC`）。 |
 | **与 EC 并用时禁用（Assumption 6c）** | `EXVAMT`、`EXVAMTU` | 若同时实现 EC，溶媒/收集量应放 EC 的 `ECDOSE`/`ECDOSU`（或按需 `ECVAMT`/`ECVAMTU`），EX 中不再使用 `EXVAMT`/`EXVAMTU`。 |
 | **拟弃用（Assumption 6b）** | `EXDOSTOT` | EX 标准规范表已未收录（但原表 `EXDOSU` Notes 残留提及）。建议改用 `EXDOSE` + `EXDOSFRQ` + 时间变量。 |
@@ -173,7 +173,7 @@ EX（Exposure）属于 **Interventions（干预类）** 域，专门记录受试
 | **2a** | `EXTRT` **只写治疗名**，不含剂量/剂型。如 `"ASPIRIN 100MG TABLET"` 错误，应拆成 `EXTRT="ASPIRIN"`, `EXDOSE=100`, `EXDOSU="mg"`, `EXDOSFRM="TABLET"`。 | ETL 中对 `EXTRT` 做静态校验。 |
 | **2b** | 安慰剂固定表达：`EXTRT = "PLACEBO"`、`EXDOSE = 0`（表示 0 mg 活性成分）。 | 漏服**不是** `EXDOSE=0`。 |
 | **3a** | 可用 `EXCAT`/`EXSCAT` 对治疗分类（如 `"ACTIVE COMPARATOR"`）。 | Perm，按需使用。 |
-| **4a** | 仅当整个区间完全落在单次临床访视内时才可加 `VISITNUM`/`VISIT`/`VISITDY`；**在家服药严禁使用**。 | 跨访视服药务必删除 `VISIT*` 列。 |
+| **4a** | 仅当恒定剂量区间内的实际暴露完全限于一次临床接触时，才考虑使用 VISITNUM、VISIT、VISITDY。远程接触也可能构成访视，见 [IG 3.4 第 88 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=88)、[IG 3.4 第 106 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=106)。 | 先核实整个暴露区间与一次临床接触的关系。不能仅凭给药地点或一次远程联系填值。 |
 | **4b** | 时点给药只收集到一个日期时间时，**将 `EXSTDTC` 复制到 `EXENDTC`**。 | 避免 `EXENDTC` 留空。 |
 | **5** | 原始收集点放 [[EC_按收集方式记录的暴露]]；EC↔EX 可描述时用 `RELREC` 声明，EX 派生必须写进 Define-XML。 | 注：p.107 原文印刷小标题误与 Assumption 5 末尾粘连。 |
 | **6a–d** | 仅含实际接受治疗，一般不用 `--MOOD`/`--PRESP`/`--OCCUR`/`--STAT`/`--REASND`；`EXDOSTOT` 拟弃用；与 EC 并用时不用 `EXVAMT`/`EXVAMTU`。 | 保持 EX 精简纯粹。 |
@@ -226,7 +226,7 @@ CRF 直接按方案单位 `mg` 收集，若建 EC 则完全重复，故**只交 
 | Spec 工作表 | 必检项 |
 |---|---|
 | **`Datasets`** | `EX` / `Exposure` / `INTERVENTIONS` / `One record per protocol-specified study treatment, constant-dosing interval, per subject` / Keys: `STUDYID, USUBJID, EXTRT, EXSTDTC`。 |
-| **`Variables`** | 37 列物理顺序对齐 PDF p.104–105；`EXDOSFRQ`/`EXDOSRGM` Role=`Record Qualifier`，**`EXROUTE` Role=`Record Qualifier`**；Core = Req 5 / Exp 5 / Perm 27；在家用药删 `VISIT*`。 |
+| **`Variables`** | 37 列物理顺序对齐 PDF p.104–105；`EXDOSFRQ`/`EXDOSRGM` Role=`Record Qualifier`，**`EXROUTE` Role=`Record Qualifier`**；Core = Req 5 / Exp 5 / Perm 27；访视变量按暴露区间判断，见 [IG 3.4 第 106 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=106) 假设 4a。 |
 | **`Methods`** | 详细写明 **EC→EX 换算公式**（规格、浓度、体重/BSA 来源与取数窗口）、**漏服过滤规则**、**区间合并/切分键**、**盲态揭盲合并逻辑**、`EXENDTC` 复制规则、`EXSTDY`/`EXENDY` 算法。 |
 | **`CodeLists`** | 绑定 `(UNIT)`、` (FRM)`、`(FREQ)`（⚠️ 注意 `EVERY WEEK`、`EVERY 2/3/4 WEEKS`！`QW`/`QS` 非官方 Submission Value）、`(ROUTE)`、`(EPOCH)`、`(LOC)`/`(LAT)`/`(DIR)`/`(NY)`；声明 `EXADJ` 词表（如项目受控）。 |
 | **`RELREC` / `SUPPEX`** | 如 EC→EX 可追溯，在 `RELREC` 写明 `ONE-ONE` 或 `MANY-ONE` 关系（如 Ex1/Ex2/Ex7）。 |
@@ -259,7 +259,7 @@ CRF 直接按方案单位 `mg` 收集，若建 EC 则完全重复，故**只交 
 | `CT2002`（可扩展码表术语检查：`EXDOSFRQ`/`EXROUTE`/`EXDOSFRM`/`EXDOSU` 非 CT；具体规则号与级别以目标 P21 规则库为准） | **高频踩雷**：`EXDOSFRQ` 填了 `QW`/`Q2W`/`Q3W`/`Q4W` 或同义词 `QS`（应为 `EVERY WEEK`/`EVERY 2/3/4 WEEKS`）；`EXROUTE` 填了 `IV`/`INHALATION`；`EXDOSU` 写了 `MG`/`ml`/`mcg` | **真错，必改**。对照 [[CT_干预类_给药途径频次剂型]] 与锁定 CT 包修正。 |
 | `EXENDTC < EXSTDTC` 或时点 `EXENDTC` 为空 | 录入错误；口服/单次注射未复制 `EXSTDTC` 至 `EXENDTC` | **真错，必改**。核实源数据并严格执行 Assumption 4b。 |
 | 语义错误：`EXDOSE = 0` 表示漏服 | 把 `EC` 的 0 片漏服直接搬进 `EX` | **真错，必改**。漏服不生成 EX 行；`EXDOSE = 0` 专留安慰剂。 |
-| 语义错误：在家用药加了 `VISITNUM` | 把发药访视当成暴露访视 | **真错，必改**。删除 `VISITNUM`/`VISIT`/`VISITDY`。 |
+| 连续用药跨访视，却填了发药时的 `VISITNUM` | 把领药时间当成暴露区间 | 不用发药访视号标识这段暴露，检查相关 VISIT、VISITDY 是否误填。见 [IG 3.4 第 106 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=106)。 |
 | 语义错误：盲态泄露或未提交 EX 缺说明 | 盲态期间 `EXTRT` 写出了真实药名，或期中盲态未提交 EX 却未在 cSDRG 解释 | 盲态下不填真实药名；若期中盲态无法生成 EX，cSDRG 注明 *"Per SDTMIG v3.4 Section 6.1.3.1 Assumption 1c(v), EX was not populated as the study remains blinded."* |
 | 语义错误：`EXTRT` 含剂量/剂型 / `EXDOSU` 用了 `TABLET` | `EXTRT="DRUG A 20MG TABLET"` 或将收集单位直接搬进 EX | **真错，必改**。拆分至 `EXDOSE`/`EXDOSU`/`EXDOSFRM` 并换算为方案单位。 |
 
@@ -304,7 +304,7 @@ CRF 直接按方案单位 `mg` 收集，若建 EC 则完全重复，故**只交 
 > **`VISITNUM` 可以加**（因每次给药区间完全落在单次临床访视内，符合 Assumption 4a）；但 **`EXDOSFRQ` 填 `"Q3W"` 会踩 CT 雷！** 在 CDISC `(FREQ)`（`C71113`）中每 3 周一次的标准 Submission Value 是 **`"EVERY 3 WEEKS"`**（`C64535`）。
 
 > [!question]- 题 5：受试者在家每日口服片剂，Visit 2 发药 30 片、Visit 3 回收核查。可以在 EX 中加入 `VISITNUM = 2` 表示“从第 2 次访视开始用药”吗？
-> **严禁！** Assumption 4a 明确规定：若恒定剂量区间未局限于单次临床访视内，不得使用 `VISITNUM`。EX 记录的是**暴露时间**而非发药时间，SDTM 没有“开始访视/结束访视”概念。
+> **严禁！** Assumption 4a 明确规定：若恒定剂量区间未局限于单次临床访视内，不得使用 `VISITNUM`。EX 记录的是**暴露时间**而非发药时间，SDTM 没有“开始访视/结束访视”概念。 见 [IG 3.4 第 106 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=106)。
 
 > [!question]- 题 6：某双盲研究尚未揭盲，且目前无法用方案单位（`mg`）表达剂量，EX 和 EC 怎么处理？
 > **EX 暂不填充**（Assumption 1c(v)，须在 cSDRG 说明原因）；原始收集给药记录（如 `BOTTLE A`、`2 TABLET`）先保留在 **EC**，待揭盲后结合盲底转换并补齐 EX。

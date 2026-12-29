@@ -6,7 +6,7 @@
 3.2,SV,SVGRPID,Group Identifier,Char,40,,Identifier,Perm,Assigned / Derived,Additional (Assumption 14),允许追加的 Identifier 变量。插入位置：Identifier 区末尾、VISITNUM 之前。
 3.3,SV,SVREFID,Reference Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 14),允许追加的 Identifier 变量。插入位置：Identifier 区末尾、VISITNUM 之前。
 3.4,SV,SVSPID,Sponsor-Defined Identifier,Char,40,,Identifier,Perm,Assigned / CRF,Additional (Assumption 14),允许追加的 Identifier 变量。插入位置：Identifier 区末尾、VISITNUM 之前。
-4,SV,VISITNUM,Visit Number,Num,8,,Topic,Req,Assigned / Derived,Standard,临床接触编号（VISIT 的数值版，用于排序和跨域关联）。同一受试者每个 VISITNUM 必须唯一（Assumption 2）；计划外访视用小数编号插入（如 4.1）。
+4,SV,VISITNUM,Visit Number,Num,8,,Topic,Req,Assigned / Derived,Standard,临床接触编号。同一受试者每个 VISITNUM 只允许一条 SV 记录。计划外访视可用小数编号（例 4.1），小数并非必需。见 IG 3.4 第 42、87 页假设 2。
 5,SV,VISIT,Visit Name,Char,40,,Synonym Qualifier,Perm,Assigned / Derived,Standard,方案定义的临床接触名称（如 SCREEN、DAY 1、WEEK 4）。计划访视须与 TV.VISIT 一致；计划外访视可留空。
 6,SV,SVPRESP,Pre-specified,Char,1,(NY),Variable Qualifier,Exp,Assigned,Standard,"v3.4 新增。指示访视是否为方案预先计划（即 TV 中定义的访视）。计划访视填 ""Y""；计划外访视留空（Assumption 4a/4c）。注意 Role 为 Variable Qualifier！"
 7,SV,SVOCCUR,Occurrence,Char,1,(NY),Record Qualifier,Exp,CRF / Derived,Standard,"v3.4 新增。记录计划访视是否实际发生（""Y"" 或 ""N""）。计划外访视留空（Assumption 4b/4c）。SVOCCUR = ""N"" 仅用于受试者退出/死亡/筛败前预期发生的计划访视（Assumption 3 & 16）。"

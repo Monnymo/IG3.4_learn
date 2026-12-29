@@ -28,9 +28,9 @@
 24,PC,PCDRVFL,Derived Flag,Char,1,(NY),Record Qualifier,Perm,Derived,Standard,"派生记录标志，仅允许 ""Y"" 或空（如多管测定均值）。若为 ""Y""，PCORRES 可空，值放 PCSTRESC/PCSTRESN。"
 25,PC,PCLLOQ,Lower Limit of Quantitation,Num,8,,Variable Qualifier,Exp,eDT / Lab Spec,Standard,检测定量下限（数值型）。Core 为 Exp！单位必须与 PCSTRESU 一致（若原始单位已换算，LLOQ 须同步换算）。
 26,PC,PCULOQ,Upper Limit of Quantitation,Num,8,,Variable Qualifier,Perm,eDT / Lab Spec,Standard,检测定量上限（数值型）。单位必须与 PCSTRESU 一致。
-27,PC,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,访视编号（数值型，用于排序）。在 PC Primary Keys 中。
-28,PC,VISIT,Visit Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,方案定义的访视名称，与 TV.VISIT 保持一致。
-29,PC,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / TV,Standard,计划访视研究日（相对 DM.RFSTDTC）。
+27,PC,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,访视编号用于排序。IG 3.4 第 19 页 §3.2.1 的 PC 示例键含本列。按第 20 页 §3.2.1.1 核实实际唯一性。适用时，计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
+28,PC,VISIT,Visit Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,计划访视名称与 TV 一致。非计划访视可留空、用通用名或单独命名，按研究约定与 SV 核对。见 IG 3.4 第 42 页 §4.4.5。
+29,PC,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Protocol / TV,Standard,计划访视填 TV 定义的计划研究日，非计划访视留空。实际日用适用的研究日字段。见 IG 3.4 第 42 页 §4.4.5。
 30,PC,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,采样所属 Element 在试验臂内的计划顺序（对应 TA.TAETORD）。
 31,PC,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,观察/采样时间对应的试验阶段，绑 (EPOCH)（C99079），与 SE.EPOCH 对齐。
 32,PC,PCDTC,Date/Time of Specimen Collection,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF / eDT,Standard,实际采样日期时间（ISO 8601）。无结束时间时为点采样时间；区间采样（如尿样）时为收集开始时间。
@@ -38,8 +38,8 @@
 34,PC,PCDY,Actual Study Day of Specimen Collection,Num,8,,Timing,Perm,Derived,Standard,采样实际研究日（相对 DM.RFSTDTC，无第 0 天）。
 35,PC,PCENDY,Study Day of End of Observation,Num,8,,Timing,Perm,Derived,Standard,区间采样结束日对应的研究日（相对 DM.RFSTDTC，无第 0 天）。
 36,PC,PCTPT,Planned Time Point Name,Char,40,,Timing,Perm,Protocol / CRF,Standard,"计划采样时间点名称，如 ""PREDOSE""、""1H30MIN""、""6H""、""24H""。"
-37,PC,PCTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned,Standard,PCTPT 的数值版本，用于排序（如 0、1.5、6、24）；在 PC Primary Keys 中。
+37,PC,PCTPTNUM,Planned Time Point Number,Num,8,,Timing,Perm,Assigned,Standard,PCTPT 的数值版本，用于排序。该列出现在 IG 3.4 第 19 页示例键中。项目键见第 20–21 页。
 38,PC,PCELTM,Planned Elapsed Time from Time Point Ref,Char,20,ISO 8601 duration,Timing,Perm,Assigned / Derived,Standard,"相对 PCTPTREF 的计划经过时长（ISO 8601 duration，负值代表参考点前，如 ""-PT15M""、""PT1H30M""、""PT6H""）；尿液区间采样指参考点至收集区间终点。"
 39,PC,PCTPTREF,Time Point Reference,Char,40,,Timing,Perm,Assigned / Protocol,Standard,"固定参考“零点”名称，如 ""DAY 1 DOSE""、""PREVIOUS DOSE""、""DAY 11 DOSE""。多周期曲线须取不同名称防 PCTPTNUM 撞车。"
-40,PC,PCRFTDTC,Date/Time of Reference Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,Derived / EX,Standard,PCTPTREF 对应的实际日期时间（通常等于 EX.EXSTDTC）；须与 PP.PPRFTDTC 严格一致。
+40,PC,PCRFTDTC,Date/Time of Reference Point,Char,40,ISO 8601 datetime or interval,Timing,Perm,Derived / EX,Standard,参考时间点的实际日期时间。核对据此计算参数的 PP.PPRFTDTC，见 IG 3.4 第 269–270、272 页。
 41,PC,PCEVLINT,Evaluation Interval,Char,20,ISO 8601 duration or interval,Timing,Perm,Assigned / Protocol,Standard,"相对 PCTPT 的计划评估/采集区间（ISO 8601 duration），如尿样 0-6H 采集终点 PCTPT=6H 时 PCEVLINT=""-PT6H""。实际区间由 PCENDTC-PCDTC 计算。"

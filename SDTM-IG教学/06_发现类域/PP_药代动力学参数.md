@@ -29,7 +29,7 @@ updated: 2026-12-20
 
 > [!summary] 定位：写 PP Spec 的单点参考手册（无需再翻 IG 3.4）
 > - `PP` 是 PK 数据的**“成品库”**：存放由 [[PC_药代动力学浓度]] 浓度-时间曲线计算得到的**药代动力学参数**（如 `AUCLST`、`AUCIFO`、`CMAX`、`TMAX`、`LAMZHL`、`CLFO`、`VZFO` 等）。
-> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.2（PDF 第 271–275 页）** 及 **Section 6.3.5.9.3（PC–PP `RELREC` 关联，PDF 第 275–284 页）** 的全部元数据、**26 个标准变量逐字规范（v3.4 相对 v3.3 新增 `PPANMETH`、`PPTPTREF`）**、另附 3 个按需/Key 追加 Timing 变量（`VISITNUM`/`VISIT`/`VISITDY`）、**5 套单位子码表规则**、官方 3 个 PP Examples + 4 种 `RELREC` 关联模式、Spec 要点、P21/cSDRG 与 IG 原书勘误。
+> - 本文档完整收录 **SDTMIG v3.4 Section 6.3.5.9.2（PDF 第 271–275 页）** 及 **Section 6.3.5.9.3（PC–PP `RELREC` 关联，PDF 第 275–284 页）** 的全部元数据、**26 个标准变量逐字规范（v3.4 相对 v3.3 新增 `PPANMETH`、`PPTPTREF`）**、另附 3 个按需追加 Timing 变量（`VISITNUM`/`VISIT`/`VISITDY`）、**5 套单位子码表规则**、官方 3 个 PP Examples + 4 种 `RELREC` 关联模式、Spec 要点、P21/cSDRG 与 IG 原书勘误。
 > - Excel 可直接复制粘贴的 Spec 模板：[PP_Variables_IG34.csv](../11_Spec模板库/PP_Variables_IG34.csv)（26 标准变量 + 3 追加 Timing 变量）｜ [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv)（含 **35 个高频 `PKPARMCD`/`PKPARM`** + 5 套 PK 单位码表 + `PKANMET` 等共 84 条数据）。
 
 分类：发现类域 ｜ 总索引：[[00_SDTM教程总索引]] ｜ 药代配对：[[PC_药代动力学浓度]] ｜ 相关：[[EX_暴露]]、[[DM_人口学]]、[[RELREC_记录关系]]、[[SUPP_补充限定]]
@@ -69,7 +69,7 @@ updated: 2026-12-20
 | Purpose | `Tabulation` | 制表数据集 |
 | Repeating | `Yes` | 同一受试者多参数/多分析物/多周期重复 |
 | IsReferenceData | `No` | 受试者级数据 |
-| Primary Keys | `STUDYID`, `USUBJID`, `PPTESTCD`, `PPCAT`, `VISITNUM`, `PPRFTDTC` | **源自 IG 3.4 Section 3.2.1.1（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)）**；含分段 `AUCINT` 时业务唯一键还需加 `PPSTINT`、`PPENINT`、`PPSPEC`、`PPSCAT` |
+| Primary Keys | `STUDYID`, `USUBJID`, `PPTESTCD`, `PPCAT`, `VISITNUM`, `PPRFTDTC` | 示例键见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) §3.2.1（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)）。实际键按 [IG 3.4 第 20 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=20) §3.2.1.1 核实。分段 AUC 需结合实际数据判断 PPSTINT、PPENINT、PPSPEC 和 PPSCAT 是否参与区分记录。 |
 | 是否有 `--SEQ` | **有**，`PPSEQ`（Req，Num） | 受试者内唯一 |
 | 配套数据集 | `SUPPPP`（`supppp.xpt`）、`RELREC`（`relrec.xpt`） | `SUPPPP` 存共用模型条件；`RELREC` 回溯到 `PC` |
 | 标准变量总数 | **26 个**（v3.3 为 24 个，**新增 2 个**） | **Req 6 / Exp 8 / Perm 12**；**Char 22 / Num 4** |
@@ -77,7 +77,7 @@ updated: 2026-12-20
 
 ### 2.2 `VISITNUM` / `VISIT` / `VISITDY` 追加说明（必看）
 
-IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISITNUM`、`VISIT`、`VISITDY`；但 **Section 3.2.1.1 的 PP Primary Keys 包含 `VISITNUM`**，且 IG 官方案例 **Example 1 和 Example 3 均实际使用了 `VISITNUM` 与 `VISIT`**。因此实操中**建议追加这 3 个 Timing 变量**（并在 Define-XML 明确声明），避免触发主键变量缺失检查。
+PP 的 26 个域表变量未列 VISITNUM、VISIT、VISITDY，见 [IG 3.4 第 271 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=271) 至第 272 页。示例键见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) §3.2.1（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)）。实际键按 [IG 3.4 第 20 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=20) §3.2.1.1 核实。示例 1 和 3 使用 VISITNUM、VISIT，见 [IG 3.4 第 273 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=273) 至第 275 页。按采集方式和记录粒度决定是否增加访视字段。计划访视按 TV 定义填值，非计划访视留空 VISITDY，见 [IG 3.4 第 42 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=42)。
 
 ---
 
@@ -119,7 +119,7 @@ IG 3.4 的 `PP` 26 变量标准规范表（p.271–272）中**未列出** `VISIT
 | 21 | `PPDTC` | Date/Time of Parameter Calculations | Char | ISO 8601 datetime or interval | Timing | Perm | 参数计算的**名义日期时间**（不是采样/给药日） [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
 | 22 | `PPDY` | Study Day of Parameter Calculations | Num | — | Timing | Perm | 计算日期相对 `RFSTDTC` 的研究日，无第 0 天 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) [勘误阅读版第 2 页](../../SDTMIG_v3.4_官方勘误.pdf#page=2) |
 | 23 | `PPTPTREF` 🆕 | Time Point Reference | Char | — | Timing | Perm | **v3.4 新增**，参照点名称（如 `DAY 1 DOSE`），与 `PC.PCTPTREF` 对齐 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
-| 24 | `PPRFTDTC` | Date/Time of Reference Point | Char | ISO 8601 datetime or interval | Timing | Exp | 必须等于对应 `PC.PCRFTDTC`；在 v3.4 Primary Keys 中 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
+| 24 | `PPRFTDTC` | Date/Time of Reference Point | Char | ISO 8601 datetime or interval | Timing | Exp | 应与计算该参数所用关联记录的 `PC.PCRFTDTC` 相同。见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) 的示例键。 [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
 | 25 | `PPSTINT` | Planned Start of Assessment Interval | Char | ISO 8601 duration | Timing | Perm | 分段区间起点（相对 `PPRFTDTC`），如 `PT0M`、`PT24H` [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
 | 26 | `PPENINT` | Planned End of Assessment Interval | Char | ISO 8601 duration | Timing | Perm | 分段区间终点（相对 `PPRFTDTC`），如 `PT24H`、`PT48H` [IG 第 272 页](../../SDTMIG_v3.4.pdf#page=272) |
 
@@ -231,7 +231,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 
 ### 8.1 编写 PP Spec 的 5 项必检清单
 
-1. **确认是否纳入 `VISITNUM`/`VISIT`**：推荐纳入并在 Define-XML 声明，以对齐 v3.4 Primary Keys。
+1. **核对访视字段与实际键**　根据 PK 参数与访视的实际关联选择适用变量。用实交记录验证键唯一性，在 Define 说明纳入的列和键顺序。见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) 至第 21 页。
 2. **映射 `PPTESTCD`/`PPTEST` 到 `C85839`/`C85493`**：核实 Phoenix WinNonlin / PKNCA 原始参数名到 CDISC 标准代码的映射表。
 3. **核对 5 套单位子码表**：为每个参数逐一标记属于 `PKUNIT`/`PKUDMG`/`PKUDUG`/`PKUWG`/`PKUWKG` 哪一套（及无量纲比值置空）。
 4. **明确 `PPSPEC` 留空条件与 `PPTPTREF`/`PPRFTDTC` 对齐**：明确哪些清除率是多样本综合参数。
@@ -277,10 +277,10 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 
 | 检查点（编号与级别以目标 P21 规则库为准） | 触发原因 | cSDRG / 修复处理 |
 |---|---|---|
-| 主键唯一性检查点（默认键重复；具体规则号以目标 P21 规则库为准） | 同一曲线下多条 `AUCINT`（不同 `PPSTINT`/`PPENINT`）或不同 `PPSCAT` | Primary Keys 未含区间变量属 IG 定义限制，在 cSDRG 说明完整自然键含 `PPSTINT`/`PPENINT`/`PPSCAT` |
+| 按概览示例键查重发现重复 | 同一曲线下多条 `AUCINT`（不同 `PPSTINT`/`PPENINT`）或不同 `PPSCAT` | 判断 PPSTINT、PPENINT、PPSCAT 等列是否需纳入实际键，按记录粒度验证唯一性并在 Define 描述。见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) 至第 21 页。 |
 | `PPSPEC` 为空 | 多样本联合计算参数（如 `CLO`/`CLR`） | IG 明确要求留空，在 cSDRG 列示受影响的 `PPTESTCD` 即可 |
 | `CT2002`（`PKPARMCD`/`PKUNIT`/`PKANMET` 不匹配） | 使用旧版 `MRTLAST`、大写 `H` 或缺 `METHOD` 后缀 | 对照 [PC_PP_CodeLists_IG34.csv](../11_Spec模板库/PC_PP_CodeLists_IG34.csv) 逐项修正 |
-| `VISITNUM` 不在 PP 规范表 | 追加了 `VISITNUM`/`VISIT` | 在 Define-XML 说明系按 Section 3.2.1.1 PP Primary Keys 及 IG Ex1/Ex3 追加 |
+| `VISITNUM` 不在 PP 规范表 | 项目有访视信息但不确定是否追加 | 对照 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) §3.2.1 的示例键及 [IG 3.4 第 273 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=273) 至第 275 页的例 1、3，按实际粒度和可用访视信息判断。 |
 
 > [!note] cSDRG 关于 `PC`–`PP` 关联与 `PPANMETH` 的标准说明模板
 > *"Pharmacokinetic parameters in `PP` were derived via non-compartmental analysis (NCA) from plasma/urine concentration data in `PC`. Linear-up log-down trapezoidal rule is documented in `PPANMETH` (`C172330`). Records in `PP` are linked to the contributing concentration records in `PC` via `RELREC` using `[dataset-level PCGRPID-to-PPGRPID / record-level Method A/D]`. Parameters involving multiple specimen matrices (e.g., `CLO`) intentionally leave `PPSPEC` null per IG 3.4."*
@@ -295,7 +295,7 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 | **新增变量 1** | — | **`PPANMETH`**（`Analysis Method`, Record Qualifier, Perm, **`(PKANMET)` / `C172330`**） | 记录 AUC 梯形算法及后协调比值分子/分母 |
 | **新增变量 2** | — | **`PPTPTREF`**（`Time Point Reference`, Timing, Perm） | 与 `PPRFTDTC` 配对，对齐 `PC.PCTPTREF` |
 | 标准变量总数 | 24 | **26（+2）** | 升级 Spec 必须补齐两列并声明 `C172330` |
-| Primary Keys | 不含 `PPRFTDTC`（旧版差异） | **`STUDYID, USUBJID, PPTESTCD, PPCAT, VISITNUM, PPRFTDTC`**（[ALL_Datasets_IG34.csv](../11_Spec模板库/ALL_Datasets_IG34.csv)） | 注意是 `PPRFTDTC` 而非 `PPTPTREF`！且需核查是否追加 `VISITNUM` |
+| 示例键 | 末项为 PPTPTREF，见 [IG 3.3 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.3_FINAL.pdf#page=19) | `STUDYID, USUBJID, PPTESTCD, PPCAT, VISITNUM, PPRFTDTC`，见 [IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) | 3.4 示例末项为日期时间 PPRFTDTC。项目键按实际唯一性确定。 |
 | Core / 单位码表 | Result 全 Exp；5 套单位码表 | 保持不变（`PKUNIT`/`PKUWG`/`PKUWKG`/`PKUDMG`/`PKUDUG`） | ISO 列描述细化为 `datetime or interval` / `duration` |
 
 ---
@@ -334,8 +334,8 @@ ABC-123  | PP      |         | PPGRPID |          | MANY    | A
 > [!question]- 6. 在 `RELREC` 中关联 `PC` 和 `PP` 时，什么情况下才允许只写 2 行数据集级关联？如果某受试者仅在半衰期计算中剔除了第 8、9 两个时间点，应该用什么方案？
 > **答案**：只有当**所有受试者的全部参数均使用了全部 PC 浓度记录**时，才可用 2 行数据集级关联（`PC.PCGRPID` ↔ `PP.PPGRPID`，`RELTYPE="MANY"`）。若仅部分参数剔除个别时间点（IG Example 3），必须改用**记录级 `RELREC`**（Method A/B/C/D）。
 
-> [!question]- 7. `PP` 26 个标准变量表中没有 `VISITNUM`，为什么实际建模中强烈建议追加？PP 的 Primary Keys 第 6 个变量是 `PPTPTREF` 还是 `PPRFTDTC`？
-> **答案**：因为 IG 3.4 Section 3.2.1.1（`ALL_Datasets`）定义的 `PP` Primary Keys 明确包含 `VISITNUM`，且 IG 官方案例 Ex1/Ex3 均使用了 `VISITNUM`/`VISIT`。另外，第 6 个 Primary Key 是 **`PPRFTDTC`**（不是 `PPTPTREF`）。
+> [!question]- 7. PP 域规范表未列 VISITNUM，示例为什么使用它？概览示例键的末项是什么？
+> **答案**　[IG 3.4 第 19 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=19) §3.2.1 展示的是示例键，末项是 PPRFTDTC。示例 1、3 用 VISITNUM 和 VISIT 表示相关访视。项目按数据粒度选择适用列，按 [IG 3.4 第 20 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=20) §3.2.1.1 核对键。
 
 ---
 

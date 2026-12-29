@@ -111,7 +111,7 @@ VS 属于 **Findings（发现类）** 域，定义：*包含血压、体温、�
 | 24 | `VSTOX` | Toxicity | Char | `*` | **Variable Qualifier** | Perm | CRF / Assigned | 由 `VSTOXGR` 量化的毒性描述。须在 Define-XML 用 external codelist 声明量表名称与版本。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
 | 25 | `VSTOXGR` | Standard Toxicity Grade | Char | `*` | Record Qualifier | Perm | CRF / Derived | 标准毒性分级（如 NCI CTCAE）。**数值量表只填数字（如 `"2"`，勿填 `"Grade 2"`）**；须在 Define-XML 声明量表与版本。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
 | 26 | `VSCLSIG` | Clinically Significant, Collected | Char | `(NY)` | Record Qualifier | Perm | CRF | 采集到的临床意义判断（`Y`/`N`/空），详见 **Section 4.5.5**；区分于正常范围异常与毒性分级。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
-| 27 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，用于排序，须与 [[SV_受试者访视]]/[[TV_试验访视]] 对齐。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
+| 27 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，用于排序，计划访视与 [[TV_试验访视]] 对齐，非计划访视按研究约定编号并与 [[SV_受试者访视]] 核对。见 [IG 3.4 第 42 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=42)、[IG 3.4 第 87 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=87)。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
 | 28 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 方案定义的访视名称。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
 | 29 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 基于 `DM.RFSTDTC` 的计划访视日（整数）。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |
 | 30 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 测量所属元素在臂内的计划顺序。 [IG 第 359 页](../../SDTMIG_v3.4.pdf#page=359) |

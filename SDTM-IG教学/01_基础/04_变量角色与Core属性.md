@@ -183,22 +183,22 @@ SDTM 把变量按“在一条观测里的作用”分为 5 类：
 
 ## 6. `Origin` 元数据规范（Section 4.1.8，PDF p.26）
 
-在 `Define-XML 2.1` 及 Spec `Variables` 页中，每个变量必须明确数据来源（`Origin`）：
+在 Spec 中逐列核对来源，并按适用层级写入 Define-XML。来源统一时在变量层说明，已由完整值列表逐项描述时不再重复填父级。见 [Define 2.1 第 83 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=83)。
 
 | Origin Type（Define 2.1） | 中文含义 | SDTM `@Source` 要求（§4.3.2.1） | 典型示例与说明 |
 |---|---|---|---|
-| **`Collected`** | 原始采集（CRF / ePRO / 供应商） | **必填**：`Subject` / `Investigator` / `Vendor` | `AETERM`（`Investigator`）、ePRO `QSORRES`（`Subject`）、中心实验室 `LBORRES`（`Vendor`）；仅源自表单页时须挂 aCRF 页码 |
+| **`Collected`** | 原始采集（CRF / ePRO / 供应商） | **必填**：`Subject` / `Investigator` / `Vendor` | `AETERM`（`Investigator`）、ePRO `QSORRES`（`Subject`）、中心实验室 `LBORRES`（`Vendor`）；Investigator 或 Subject 采集时须用 DocumentRef 关联 aCRF 的 leaf。见 [Define 2.1 第 83 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=83) |
 | **`Derived`** | 程序计算/派生 | **必填**：`Sponsor` 或 `Vendor` | `AESTDY`、`--STRESN`、`DM.RFXSTDTC`、`--LOBXFL`；**必须**在 `Methods` 表写清精确算法 |
 | **`Assigned`** | 直接赋常量或申办方/外部指定 | **必填**：`Sponsor` 或 `Vendor` | `DOMAIN`、编码映射规则、裁定委员会赋值 |
 | **`Protocol`** | 源自研究方案（试验设计域常用） | **必填**：`Sponsor` | `TA.ARM`、`TI.IETEST`、`TS` 方案参数 |
 | **`Predecessor`** | 前序标准数据集直接复制 | **不填 `@Source`**（唯一例外） | ADaM 中从 SDTM 复制的列（SDTM 极少用） |
 
 > [!note] Define-XML 2.1 中不适用于 SDTM 的 `Not Available`
-> 按 Define-XML v2.1 §4.3.2.1 组合规则，`Not Available` **不适用于标准 SDTM 数据集**（全空 `Exp` 或已收集但无数据的 `Perm` 变量应保留空列，在 `ItemRef` 上标记 `def:HasNoData="Yes"` 并在 `ItemDef` 挂接 `def:CommentOID` 说明原因）。另外在 XSD 语法层 `@Source` 属性本身为 optional，但 SDTM 提交规则要求除 `Predecessor` 外均填合法 `@Source`。
+> 按 Define-XML v2.1 §4.3.2.1 组合规则，`Not Available` **不适用于标准 SDTM 数据集**（全空 `Exp` 或已收集但无数据的 `Perm` 变量应保留空列，在 `ItemRef` 上标记 `def:HasNoData="Yes"` 并在 `ItemDef` 挂接 `def:CommentOID` 说明原因）。另外在 XSD 语法层 `@Source` 属性本身为 optional，但 SDTM 提交规则要求除 `Predecessor` 外均填合法 `@Source`。 见 [Define 2.1 第 31 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=31)、[Define 2.1 第 73 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=73)、[Define 2.1 第 83 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=83)。
 
 > [!warning] 混合 Origin 必须使用 VLM！（Section 4.1.8.2）
 > - **`Origin = Derived`** 的含义是该列**所有行**均为派生；**`Origin = Collected`** 的含义是**所有行**均为采集。
-> - 如果**同一列同时包含采集值与派生值**（最经典：`QS` 问卷的 `QSSTRESN` 中，单题是 `Collected`，总分是 `Derived`；或 `DM.AGE` 部分取 CRF、部分由出生日期算出），**必须在 Define-XML 的 `ValueLevel (VLM)` 中拆分声明各自的 Origin**！
+> - 如果**同一列同时包含采集值与派生值**（最经典：`QS` 问卷的 `QSSTRESN` 中，单题是 `Collected`，总分是 `Derived`；或 `DM.AGE` 部分取 CRF、部分由出生日期算出），**必须在 Define-XML 的 `ValueLevel (VLM)` 中拆分声明各自的 Origin**！ 见 [IG 3.4 第 26 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=26)、[Define 2.1 第 83 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=83)。
 
 ---
 

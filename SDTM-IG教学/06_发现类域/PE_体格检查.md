@@ -107,7 +107,7 @@ updated: 2026-12-20
 | 21 | `PELOBXFL` | Last Observation Before Exposure Flag | Char | `(NY)` | Record Qualifier | **Perm** | Derived | `RFXSTDTC` 前最后一条非缺失结果标 `Y`。⚠️ **PE 中 Core 为 `Perm`（VS/EG 为 `Exp`）**。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
 | 22 | `PEBLFL` | Baseline Flag | Char | `(NY)` | Record Qualifier | Perm | Derived | 向后兼容保留（`Y`/空）；权威基线在 ADaM。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
 | 23 | `PEEVAL` | Evaluator | Char | `(EVAL)` | Record Qualifier | Perm | CRF | 主观评估者角色（`C78735`），如 `INVESTIGATOR`。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
-| 24 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，须与 [[SV_受试者访视]]/[[TV_试验访视]] 对齐。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
+| 24 | `VISITNUM` | Visit Number | **Num** | — | Timing | Exp | Assigned / CRF | 访视数值编号，计划访视与 [[TV_试验访视]] 对齐，非计划访视按研究约定编号并与 [[SV_受试者访视]] 核对。见 [IG 3.4 第 42 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=42)、[IG 3.4 第 87 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=87)。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
 | 25 | `VISIT` | Visit Name | Char | — | Timing | Perm | Assigned / CRF | 访视名称。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
 | 26 | `VISITDY` | Planned Study Day of Visit | **Num** | — | Timing | Perm | Assigned | 计划访视日（整数）。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |
 | 27 | `TAETORD` | Planned Order of Element within Arm | **Num** | — | Timing | Perm | Derived | 评估所属元素在臂内的计划顺序。 [IG 第 317 页](../../SDTMIG_v3.4.pdf#page=317) |

@@ -18,7 +18,7 @@
 17,SC,SCREASND,Reason Not Performed,Char,200,,Record Qualifier,Perm,CRF,Standard,"未获得结果的原因（如 ""Subject refused""），与 SCSTAT = ""NOT DONE"" 配套。"
 17.1,SC,SCMETHOD,Method of Test or Examination,Char,40,(METHOD),Record Qualifier,Perm,CRF / Assigned,Additional (Assumption 3 / Example 2),IG 3.4 Example 2 借用的 Findings 通用变量（Assumption 3 未禁用 --METHOD）；用于记录如 MENSTRUAL HISTORY / ULTRASOUND / BALLARD。插入位置：SCREASND 之后、VISITNUM 之前。
 18,SC,VISITNUM,Visit Number,Num,8,,Timing,Perm,Assigned / CRF,Standard,v3.4 新增。访视编号（数值型，用于排序；计划外访视可用小数如 13.1）。
-19,SC,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,v3.4 新增。方案定义的访视名称，须与 TV/SV 一致。
+19,SC,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,v3.4 新增。计划访视名称与 TV 一致。非计划访视可留空、用通用名或单独命名，按研究约定与 SV 核对。见 IG 3.4 第 42、87–88 页。
 20,SC,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,v3.4 新增。基于 DM.RFSTDTC 的计划访视研究日（计划外访视留空）。
 21,SC,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,所属 Element 在受试者试验臂内的计划顺序号。
 22,SC,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估/收集开始日期所属的试验阶段（C99079；须与 TA/SE 匹配）。

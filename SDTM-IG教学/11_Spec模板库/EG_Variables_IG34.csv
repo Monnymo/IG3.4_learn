@@ -34,7 +34,7 @@
 30,EG,EGEVALID,Evaluator Identifier,Char,40,(MEDEVAL),Variable Qualifier,Perm,CRF / Vendor,Standard,"区分同一 EGEVAL 角色下的多位评估者（C96777），如 ""RADIOLOGIST 1""、""RADIOLOGIST 2""。"
 31,EG,EGCLSIG,"Clinically Significant, Collected",Char,1,(NY),Record Qualifier,Perm,CRF / Vendor,Standard,v3.4 新增标准变量。采集到的临床意义判断（Y/N/空），见 Section 4.5.5 与 Ex1；替代 SUPPEG 旧用法。
 32,EG,EGREPNUM,Repetition Number,Num,8,,Record Qualifier,Perm,Vendor / Assigned,Standard,同一时间窗/时点内同一项目的重复编号（如 Ex3 中 3 个 10 秒重复片段 1/2/3）。
-33,EG,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床访视数值编号，用于排序，须与 SV/TV 对齐。
+33,EG,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,数值型访视编号，用于排序。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 34,EG,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的临床访视名称。
 35,EG,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日（整数）。
 36,EG,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,评估所属元素在臂内的计划顺序。

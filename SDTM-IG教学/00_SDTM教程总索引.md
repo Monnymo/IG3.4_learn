@@ -247,7 +247,7 @@ CSV 使用 UTF-8 BOM 编码。在 Excel 导入时，代码、术语和标识符�
 
 **变量表**　依据 `Scope`、`Core` 和域假设选列，保留适用的 Req 和 Exp，逐项判断 Perm 及追加变量。按 `Order` 数值升序排好后，按实际列序给 Define-XML 的 `OrderNumber` 从 1 连续编号。小数仅表示模板插入位置。例如选用 `AELAT` 时，顺序为 `AELOC → AELAT → AESEV`。最后核对实交数据集与 Define 的列序一致（IG 第 22 页）。
 
-**来源与导入**　CSV 为教学底稿。`Origin` 斜线分隔备选项，CRF、eDT 表示采集渠道。按实际过程拆分 Define 2.1 的 Type、Source 和必要的值级元数据。按表头读取 12 或 14 列代码表，导入前展开多目标或通配变量。核对项目锁定 CT、键、长度、列序及实交数据。
+**来源与导入**　CSV 为教学底稿。`Origin` 斜线分隔备选项，CRF、eDT 表示采集渠道。按实际过程拆分 Define 2.1 的 Type、Source 和必要的值级元数据。按表头读取 12 或 14 列代码表，导入前展开多目标或通配变量。核对项目锁定 CT、键、长度、列序及实交数据。 数值列的 `Length_Suggest=8` 是存储建议。生成 Define 时按允许范围计算整数或浮点数的最大宽度，负号也占位，浮点数另填 SignificantDigits。见 [Define 2.1 第 29 页](../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=29)、[Define 2.1 第 81 页](../SDTMIG_v3.4_来源文件/CDISC_登录下载/Define-XML_v2.1.pdf#page=81)。
 
 **代码表**　10 份表含预置词、扩展示例、跨域参考、自由文本和变量禁用反例。先按目标变量拆分并筛选，再核对项目锁定的术语版本和变量子集（IG 第 36–37 页）。表末三列辅助筛选。
 

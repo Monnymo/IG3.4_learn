@@ -218,7 +218,7 @@ updated: 2026-12-20
 | | | | | | `UNPLANNED TREATMENT` | Unplanned Treatment | 接受计划外治疗 | 实际治疗不匹配任何 `TA` 臂；**`ACTARMUD` 必填** |
 
 > [!tip] 区分码表可扩展性、预置词和研究取值范围
-> - NCI 原版 [SDTM CT 2024-09-27 第 1308 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=1308)、[SDTM CT 2024-09-27 第 493 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=493) 将 RACE 和 ETHNIC 均标为不可扩展。RACE 收录 OTHER，未列 MULTIPLE。本机 P21 同日期副本的可扩展标志不同，用 NCI 发布件核定。2026-03-27 与 2026-09-25 的 SDTM ODM 均未找到这两个表号，不据此推断可任意扩展。
+> - NCI 原版 [SDTM CT 2024-09-27 第 1308 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=1308)、[SDTM CT 2024-09-27 第 493 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=493) 将 RACE 和 ETHNIC 均标为不可扩展。RACE 收录 OTHER，未列 MULTIPLE。本机 P21 同日期副本的可扩展标志不同，用 NCI 发布件核定。2026-03-27 与 2026-09-25 的 SDTM ODM 均未找到这两个表号，不据此推断可任意扩展。 [CDISC 映射工作簿](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Racec-Ethnicc_Codetable_Mapping_2026-03-27.xlsx) 的 `Notice of Deprecation!A1` 说明，自 2026-03-27 第 61 包起，RACE 和 ETHNIC 码表已弃用，映射表也停止维护。IG 3.4 的变量规格仍见 [IG 3.4 第 63 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=63)。
 > - 第 66 页假设 6 规定，多选且指定主要种族时，`DM.RACE` 填主要种族，其他种族放入 `SUPPDM`。多选且没有指定主要种族时填 `MULTIPLE`，分项放入 `SUPPDM`。编写 Spec 时说明实际所用术语版本、IG 特殊情形及校验差异。不能据此自行增加其他种族值。
 
 ### 4.2 `COUNTRY` 常用高频速查（全量 65+ 国家/地区见外链文档）
@@ -269,7 +269,7 @@ updated: 2026-12-20
 | **4c** | 分组联动 `SE` 示例索引 | `SE` 记录受试者实际经历的元素序列，**`SE` 决定 `ACTARMCD` 的取值**。对应官方案例：筛败见 Ex1；未分组见 Ex2；错药与混合计划外治疗见 Section 5.3 Ex1–2（本文 **Example 8**）。 |
 | **5** | 禁止人群标志 | **SDTM 中严禁包含分析人群标志**，包括旧版曾有的 `COMPLT`、`FULLSET`、`ITT`、`PPROT`、`SAFETY` 补充限定词。人群标志一律放入 **ADaM `ADSL`**。 |
 | **6** | 种族多选、`Other` 与 `Unknown` | ① **多选**：`DM.RACE = "MULTIPLE"`，逐项存入 `SUPPDM`（遵循 Section 4.2.8.3）；`DM` 和 `SUPPDM` 应使用同一套 `(RACE)` 受控术语以保证按列或按行汇总口径一致。<br>② **多选但指定了主种族**：`DM.RACE` 填主种族，其余次要种族放 `SUPPDM`。<br>③ **`Other, Specify`**：遵循 Section 4.2.7.1；若申办方按 FDA 指南不进行重新归类映射，则 `DM.RACE = "OTHER"`，原文存 `SUPPDM.RACEOTH`。<br>④ **拒答/不知道**：如难民、被收养或信息不可得，`DM.RACE = "UNKNOWN"`（原因可存 `SUPPDM.RACEREAS`）。见 **Examples 4–7**。 |
-| **6a** | `Racec-Ethnicc Codetable` | CDISC 官方发布 `Racec-Ethnicc Codetable`，用于规范细分收集种族/族裔与高阶标准 `(RACE)`/`(ETHNIC)` 之间的映射关系。详见 [[CT_DM_国家与细分种族民族]]。 |
+| **6a** | `Racec-Ethnicc Codetable` | 历史映射参考。[CDISC 映射工作簿](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Racec-Ethnicc_Codetable_Mapping_2026-03-27.xlsx) 的 `Notice of Deprecation!A1` 说明，自 2026-03-27 第 61 包起，RACE 和 ETHNIC 码表已弃用，映射表也停止维护。IG 3.4 的变量规格仍见 [IG 3.4 第 63 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=63)。见 [逐行核对](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/种族族裔映射核对.md)。 |
 | **7** | 10 个日期的角色定义 | `RFSTDTC`、`RFENDTC`、`RFXSTDTC`、`RFXENDTC`、`RFCSTDTC`、`RFCENDTC`、`RFICDTC`、`RFPENDTC`、`DTHDTC`、`BRTHDTC` 虽然都是日期时间，但在 DM 中角色是 **`Record Qualifier`（不是 `Timing`）**，因为它们不用于三大通用观察类。DM 中真正的 Timing 变量只有 `DMDTC`、`DMDY`（及借用的 `VISIT*`）。 |
 | **8a/8b** | 仅允许追加的 4 个变量 | Timing 变量仅允许加 `VISITNUM`、`VISIT`、`VISITDY`；Qualifier 变量仅允许加 `DMXFN`（外部文件名，如患者叙述）。位置必须遵守 **Section 4.1.4** 排序规则。 |
 | **9** | `RFSTDTC` 缺失与替代定义 | `RFSTDTC` 用于算 `--DY`。干预性试验通常取首次用药时间；此时筛败、未分组、随机未用药者 `RFSTDTC` 为空。若研究中有**大量预期不接受治疗的受试者**（如非干预/观察性研究、设无治疗臂、随机到给药间隔较长），可选用其他方案里程碑（如入组/随机日）作为 `RFSTDTC`。 |

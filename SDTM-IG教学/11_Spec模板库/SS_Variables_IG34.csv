@@ -14,9 +14,9 @@
 13,SS,SSSTAT,Completion Status,Char,8,(ND),Record Qualifier,Perm,CRF,Standard,"指示状态评估未完成（C66789，仅允许 ""NOT DONE""）；SSORRES 有值时必须为空。"
 14,SS,SSREASND,Reason Assessment Not Performed,Char,200,,Record Qualifier,Perm,CRF,Standard,"未评估原因（如 ""Subject refused""、""LOST TO FOLLOW-UP""），与 SSSTAT = ""NOT DONE"" 配套。"
 15,SS,SSEVAL,Evaluator,Char,40,(EVAL),Record Qualifier,Perm,CRF / Assigned,Standard,"提供主观评价的人员/机构角色（C78735，如 ""CAREGIVER""、""ADJUDICATION COMMITTEE""、""FRIEND""）；常规采集/派生记录应为空。"
-16,SS,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,临床接触/访视编号（含电话随访编号），数值型用于排序；须与 TV/SV 对齐。
-17,SS,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,方案定义的访视名称（如 MONTH 1）。
-18,SS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,基于 DM.RFSTDTC 的计划访视研究日。
+16,SS,VISITNUM,Visit Number,Num,8,,Timing,Exp,Assigned / CRF,Standard,数值型访视编号，用于排序。包括被认定为访视的电话随访。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
+17,SS,VISIT,Visit Name,Char,40,,Timing,Perm,Assigned / CRF,Standard,计划访视名称与 TV 一致。非计划访视可留空、用通用名或单独命名，按研究约定与 SV 核对。见 IG 3.4 第 42、87–88 页。
+18,SS,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Assigned / Derived,Standard,计划访视的计划研究日，非计划访视留空。见 IG 3.4 第 42 页。
 19,SS,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,所属 Element 在试验臂内的计划顺序号。
 20,SS,EPOCH,Epoch,Char,40,(EPOCH),Timing,Perm,Derived,Standard,评估开始日期所属试验阶段（C99079；常见 FOLLOW-UP）。
 21,SS,SSDTC,Date/Time of Assessment,Char,40,ISO 8601 datetime or interval,Timing,Exp,CRF,Standard,状态评估日期时间（ISO 8601，v3.4 细化标注）；如电话随访日（注意：≠ DM.DTHDTC 实际死亡日期）。

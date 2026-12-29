@@ -27,7 +27,7 @@
 25,AG,AGROUTE,Route of Administration,Char,60,(ROUTE),Record Qualifier,Perm,CRF,Standard,"给药途径（如 ""ORAL""、""RESPIRATORY (INHALATION)""）。注：SDTMIG v3.4 原排印版 PDF p.93 误印为 Variable Qualifier，已按 CDISC 官方 Errata 更正为 Record Qualifier。"
 25.1,AG,AGLOC,Location of Dose Administration,Char,60,(LOC),Record Qualifier,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：给药/点刺部位（如皮肤过敏原点刺试验）。
 25.2,AG,AGLAT,Laterality,Char,40,(LAT),Variable Qualifier,Perm,CRF,Additional (Assumption 5),借自 Interventions 通用观察类：侧别（如 LEFT/RIGHT，配合 AGLOC 使用）。
-26,AG,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,临床访视编号（用于排序）。本域为 Exp（Interventions 中少见，须与 SV/TV 一致）。
+26,AG,VISITNUM,Visit Number,Num,8,,Timing,Exp,CRF / Assigned,Standard,数值型访视编号，用于排序。本域为 Exp。计划访视编号与 TV 一致。非计划访视按研究约定编号并跨域核对 SV，不要求在 TV 中增列。见 IG 3.4 第 42、87–88 页。
 27,AG,VISIT,Visit Name,Char,40,,Timing,Perm,CRF / Assigned,Standard,方案定义的访视名称；可与 VISITNUM 和/或 VISITDY 并用。
 28,AG,VISITDY,Planned Study Day of Visit,Num,8,,Timing,Perm,Derived / Assigned,Standard,基于 DM.RFSTDTC 的计划访视研究日。
 29,AG,TAETORD,Planned Order of Element within Arm,Num,8,,Timing,Perm,Derived,Standard,给药开始时所在试验元素在 Arm 中的计划顺序号（对照 TA）。

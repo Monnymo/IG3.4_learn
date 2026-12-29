@@ -174,7 +174,7 @@ updated: 2026-12-20
 | 3 | 阶段终止与全研究终止处置 | [[DS_处置]] | **全研究终止（Overall study conclusion）发生在所有联系停止时！** 若分“治疗期 + 长期随访期”两个 Epoch，受试者死亡时在 DS 可有 **3 条处置记录**：①治疗期 Epoch 终止；②随访期 Epoch 终止；③全研究 Overall Study Conclusion 终止 |
 | 4 | 确认死亡（`SURVSTAT = DEAD`） | [[DM_人口学]] | `DTHFL="Y"`。`DTHDTC` 按实际采集精度填写，日期完全未知时留空（DM 变量表，第 63 页）。 |
 | 5 | 长期随访阶段与计划访视定义 | [[TA_试验臂]]、[[TE_试验元素]]、[[TV_试验访视]] | 在试验设计域中把 LTFU 表示为独立的 Element/Epoch 及计划电话随访 |
-| 6 | 实际电话接触与阶段轨迹 | [[SV_受试者访视]]、[[SE_受试者元素]] | 与 TV/TE 定义保持一致（v3.4 中 `SV` 还新增 `SVCNTMOD` 标明电话等接触方式） |
+| 6 | 实际电话接触与阶段轨迹 | [[SV_受试者访视]]、[[SE_受试者元素]] | 按实际接触与阶段核对。计划访视对照 TV，计划外访视核对 SV。电话方式可记录为 SVCNTMOD = TELEPHONE。见 [IG 3.4 第 87 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=87) 至第 88 页。 |
 
 ---
 
@@ -207,7 +207,7 @@ updated: 2026-12-20
 > **关键观察**：
 > - `XYZ-428-021` 在 `MONTH 2`（`VISITNUM=20`）评估为 `DEAD` 后，**不再有** `MONTH 3` 记录；
 > - `SS` 只留评估日期 `2010-09-06` 和状态 `DEAD`——实际死亡日期去 `DM.DTHDTC`，终止原因去 `DS`，死因细节去 `DD`；
-> - 电话随访的 `VISITNUM`（`10`/`20`/`30`）应在 `TV`/`SV` 中统一对齐定义（并在 `SV` 可通过 v3.4 新变量 `SVCNTMOD` 标明电话方式）。
+> - 本例电话随访按计划访视处理，编号 10、20、30 与 TV、SV 核对。计划外电话接触先判断是否构成访视。若是，则在 SV 中记录并赋 VISITNUM，不为此补建 TV 计划访视，VISITDY 留空。见 [IG 3.4 第 42 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=42)、[IG 3.4 第 87 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=87) 至第 88 页。
 
 ---
 
@@ -219,7 +219,7 @@ updated: 2026-12-20
 | [[DS_处置]] | `DEAD` 应对应 `DS` 中 `DSDECOD="DEATH"` 处置记录；分阶段长期随访需按 §4.5.8 记录各 Epoch 与 Overall Study Conclusion | 治疗期终止误标为全研究终止 |
 | [[DD_死亡详情]] | 死因/死亡地点等细节存 `DD`；SS 不得出现死因文本 | 把死因写进 `SSORRES` |
 | [[AE_不良事件]] | 存在 `AESDTH="Y"` 时，应与 SS `DEAD` 及 `DM.DTHDTC` 时间线相容 | 致死 AE 晚于 `DEAD` 评估或无对应 DM 死亡记录 |
-| [[SV_受试者访视]] / [[TV_试验访视]] | `VISITNUM`/`VISIT` 与访视定义对齐；电话随访在 SV/TV 中体现 | 电话随访号在 TV/SV 缺失且 cSDRG 未说明 |
+| [[SV_受试者访视]] / [[TV_试验访视]] | 计划访视与 TV 一致，计划外访视核对 SV。见 [IG 3.4 第 42 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=42)、[IG 3.4 第 87 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=87)。 | 电话随访已认定为访视，SV 中却无相应记录 |
 | [[TA_试验臂]] / [[TE_试验元素]] / [[SE_受试者元素]] | 长期随访期应建独立 Epoch/Element（§4.5.8） | `EPOCH="FOLLOW-UP"` 却不在 TA/SE 中 |
 | [[RELREC_记录关系]] | 可关联触发的 DS/DD/AE 记录（Assumption 2） | — |
 
@@ -236,7 +236,7 @@ updated: 2026-12-20
 | 5 | `SSSTAT="NOT DONE"` 且 `SSORRES` 非空 | 逻辑冲突 | 置空结果变量 |
 | 6 | 忽略 `SSSTRESC`、`VISITNUM` 或 `SSDTC`（均为 `Exp`） | 缺失预期变量 | 核实并在 Spec 与 ETL 补齐 |
 | 7 | `SSTESTCD`/`SSSTRESC` 不在 CT 或硬编码未经核实的缩写 | CT 校验报错 | 查对锁定版 CT 与 `SS Codetable` |
-| 8 | 电话随访 `VISITNUM` 在 `TV`/`SV` 无记录且未解释 | 访视一致性 | 补齐 SV/TV 并在 cSDRG 说明 |
+| 8 | 已认定为访视的电话随访在 SV 中无对应记录 | 访视一致性 | 核对原始记录和访视划分，补正 SV。仅对计划访视核查 TV。见 [IG 3.4 第 87 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=87) 至第 88 页。 |
 | 9 | 死亡后仍出现后续访视的 `ALIVE` 记录 | 时间线矛盾 | 核查 DM/EDC 数据质疑（Query） |
 
 **cSDRG 解释模板**：

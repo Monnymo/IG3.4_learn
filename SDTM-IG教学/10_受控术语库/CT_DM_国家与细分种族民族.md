@@ -165,7 +165,7 @@ updated: 2026-12-20
 | Codelist Name | `RACEC`（Collected Race / 细分收集种族） |
 | NCI Codelist Code | `C128689` [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
 | Extensible | **Yes**（可扩展） |
-| 关联映射表 | **Racec-Ethnicc Codetable**（CDISC 官方发布：`https://www.cdisc.org/standards/terminology/controlled-terminology`） |
+| 关联映射表 | [CDISC 映射工作簿](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Racec-Ethnicc_Codetable_Mapping_2026-03-27.xlsx) 的 `Notice of Deprecation!A1` 说明，自 2026-03-27 第 61 包起，RACE 和 ETHNIC 码表已弃用，映射表也停止维护。IG 3.4 的变量规格仍见 [IG 3.4 第 63 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=63)。 |
 | 典型存放位置 | `SUPPDM`：`QNAM = CRACEn`（如 `CRACE3`、`CRACE8`），`QLABEL = Collected Race n`，`QORIG = Collected` |
 | 与 `DM.RACE` 的关系 | `DM.RACE` 存放 FDA 五大标准高阶分类（单选）或 `MULTIPLE` / `OTHER` / `UNKNOWN` / `NOT REPORTED`；细分种族逐条存入 `SUPPDM` 的 `CRACEn`（见 SDTMIG v3.4 Assumptions 6 / 6a 及 Examples 4 & 6） |
 
@@ -176,55 +176,55 @@ updated: 2026-12-20
 
 ### 2.2 按 FDA 五大标准 `RACE` 分组的常见细分种族 `(RACEC)`
 
-> 下表完整收录了 **SDTMIG v3.4 Examples 4 & 6（第 70–78 页，例 4 从第 70 页开始，例 6 从第 74 页开始）** 明确列出的全部细分值（标 ★），并补充国际多中心试验中常见的 `(RACEC)` 归类示例。**全量最新条目请以项目锁定的 CDISC `Racec-Ethnicc Codetable` Excel 为准。**
+> ★ 标记供对读 [IG 3.4 第 70 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=70) 至第 78 页示例 4、6。其他行是教学补充。[CDISC 映射工作簿](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Racec-Ethnicc_Codetable_Mapping_2026-03-27.xlsx) 的 `Notice of Deprecation!A1` 说明，自 2026-03-27 第 61 包起，RACE 和 ETHNIC 码表已弃用，映射表也停止维护。IG 3.4 的变量规格仍见 [IG 3.4 第 63 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=63)。
 
-> 对应高阶种族列为教学归类。下表页码只核对细分词在 RACEC 中的收录情况。项目归类另用批准的映射表确认。
+> 下表的页码用于核对 RACEC 细分值。行号指 [CDISC 映射工作簿](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Racec-Ethnicc_Codetable_Mapping_2026-03-27.xlsx) 的 `RACEC_Mapping_2026-03-27` 工作表，按 B 列精确匹配，D、E 列为上级代码和名称。教学归类仍须按项目批准的映射确认。见 [逐行核对](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/种族族裔映射核对.md)。
 
 | 对应高阶 `DM.RACE` | 细分 `SUPPDM.QVAL`（`CRACEn`） | 中文释义 | IG 示例及 RACEC 预置状态 |
 |---|---|---|---|
-| **`AMERICAN INDIAN OR ALASKA NATIVE`** | `ALASKA NATIVE` ★ | 阿拉斯加原住民 | Ex4 (p.72) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `AMERICAN INDIAN` ★ | 美洲印第安人 | Ex4 (p.72) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `CARIBBEAN INDIAN` ★ | 加勒比印第安人 | Ex4 (p.72) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `CENTRAL AMERICAN INDIAN` ★ | 中美洲印第安人 | Ex4 (p.72) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `SOUTH AMERICAN INDIAN` | 南美洲印第安人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| **`ASIAN`** | `ASIAN AMERICAN` ★ | 亚裔美国人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `ASIAN INDIAN` ★ | 印度裔（亚洲印度） | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `BANGLADESHI` ★ | 孟加拉裔 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `CHINESE` ★ | 华裔 / 中国人 | Ex4/6 (p.73, 74, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `JAPANESE` ★ | 日本裔 | Ex4/6 (p.73, 77, 78) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `KOREAN` ★ | 朝鲜/韩国裔 | Ex4/6 (p.73, 74, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `FILIPINO` | 菲律宾裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `VIETNAMESE` | 越南裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| | `THAI` | 泰国裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| | `MALAYSIAN` | 马来西亚裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `INDONESIAN` | 印度尼西亚裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `PAKISTANI` | 巴基斯坦裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| | `SRI LANKAN` | 斯里兰卡裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| | `OTHER ASIAN` | 其他亚裔 | 2026-03-27 RACEC 未命中。需确认能否采用扩展。 |
-| **`BLACK OR AFRICAN AMERICAN`** | `AFRICAN` ★ | 非洲人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `AFRICAN AMERICAN` ★ | 非裔美国人 | Ex4/6 (p.73, 77, 78) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `AFRICAN CARIBBEAN` ★ | 非裔加勒比人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `BAHAMIAN` ★ | 巴哈马人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `BARBADIAN` ★ | 巴巴多斯人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `BLACK` ★ | 黑人 | Ex4/6 (p.73, 77, 78) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `BLACK CENTRAL AMERICAN` ★ | 中美洲黑人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `JAMAICAN` | 牙买加人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `HAITIAN` | 海地人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `NIGERIAN` | 尼日利亚人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `SOUTH AFRICAN` | 南非黑人 | 2026-03-27 RACEC 未命中。需确认能否采用扩展。 |
-| **`NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER`** | `NATIVE HAWAIIAN` | 夏威夷原住民 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `GUAMANIAN OR CHAMORRO` | 关岛人或查莫罗人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `SAMOAN` | 萨摩亚人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| | `FIJIAN` | 斐济人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `TONGAN` | 汤加人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| | `OTHER PACIFIC ISLANDER` | 其他太平洋岛民 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| **`WHITE`** | `ARAB` ★ | 阿拉伯人 | Ex4 (p.73) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `EUROPEAN` ★ | 欧洲人 | Ex4 (p.73) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `MIDDLE EASTERN` ★ | 中东人 | Ex4 (p.73) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `RUSSIAN` ★ | 俄罗斯人 | Ex4 (p.73, 74) [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| | `NORTH AFRICAN` | 北非人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) |
-| | `CAUCASIAN` | 高加索人（按采集和批准映射处理） | 常见收集词 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) |
-| | `HISPANIC WHITE` | 西班牙裔白人（注意与 `ETHNIC` 区分） | 常见收集词 |
+| **`AMERICAN INDIAN OR ALASKA NATIVE`** | `ALASKA NATIVE` ★ | 阿拉斯加原住民 | Ex4 (p.72) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 2 行。 |
+| | `AMERICAN INDIAN` ★ | 美洲印第安人 | Ex4 (p.72) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 3 行。 |
+| | `CARIBBEAN INDIAN` ★ | 加勒比印第安人 | Ex4 (p.72) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 10 行。 |
+| | `CENTRAL AMERICAN INDIAN` ★ | 中美洲印第安人 | Ex4 (p.72) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 11 行。 |
+| | `SOUTH AMERICAN INDIAN` | 南美洲印第安人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 17 行。 |
+| **`ASIAN`** | `ASIAN AMERICAN` ★ | 亚裔美国人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 21 行。 |
+| | `ASIAN INDIAN` ★ | 印度裔（亚洲印度） | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 22 行。 |
+| | `BANGLADESHI` ★ | 孟加拉裔 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 23 行。 |
+| | `CHINESE` ★ | 华裔 / 中国人 | Ex4/6 (p.73, 74, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 30 行。 |
+| | `JAPANESE` ★ | 日本裔 | Ex4/6 (p.73, 77, 78) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 37 行。 |
+| | `KOREAN` ★ | 朝鲜/韩国裔 | Ex4/6 (p.73, 74, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 38 行。 |
+| | `FILIPINO` | 菲律宾裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 32 行。 |
+| | `VIETNAMESE` | 越南裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 54 行。 |
+| | `THAI` | 泰国裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 53 行。 |
+| | `MALAYSIAN` | 马来西亚裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 41 行。 |
+| | `INDONESIAN` | 印度尼西亚裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 35 行。 |
+| | `PAKISTANI` | 巴基斯坦裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 46 行。 |
+| | `SRI LANKAN` | 斯里兰卡裔 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 50 行。 |
+| | `OTHER ASIAN` | 其他亚裔 | 2026-03-27 RACEC 未命中。需确认能否采用扩展。 映射表 B 列无精确匹配，归类待项目确认。 |
+| **`BLACK OR AFRICAN AMERICAN`** | `AFRICAN` ★ | 非洲人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 56 行。 |
+| | `AFRICAN AMERICAN` ★ | 非裔美国人 | Ex4/6 (p.73, 77, 78) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 57 行。 |
+| | `AFRICAN CARIBBEAN` ★ | 非裔加勒比人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 58 行。 |
+| | `BAHAMIAN` ★ | 巴哈马人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 59 行。 |
+| | `BARBADIAN` ★ | 巴巴多斯人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 60 行。 |
+| | `BLACK` ★ | 黑人 | Ex4/6 (p.73, 77, 78) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 63 行。 |
+| | `BLACK CENTRAL AMERICAN` ★ | 中美洲黑人 | Ex4/6 (p.73, 77) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 64 行。 |
+| | `JAMAICAN` | 牙买加人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 80 行。 |
+| | `HAITIAN` | 海地人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 79 行。 |
+| | `NIGERIAN` | 尼日利亚人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 85 行。 |
+| | `SOUTH AFRICAN` | 南非黑人 | 2026-03-27 RACEC 未命中。需确认能否采用扩展。 映射表 B 列无精确匹配，归类待项目确认。 |
+| **`NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER`** | `NATIVE HAWAIIAN` | 夏威夷原住民 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 106 行。 本组 6 行的上级代码均为 C41219，映射表 E 列为 `NATIVE HAWAIIAN OR PACIFIC ISLANDER`。左列沿用 [SDTM CT 2024-09-27 第 1308 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=1308) 含 OTHER 的 RACE 提交值。 |
+| | `GUAMANIAN OR CHAMORRO` | 关岛人或查莫罗人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 101 行。 |
+| | `SAMOAN` | 萨摩亚人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 111 行。 |
+| | `FIJIAN` | 斐济人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 99 行。 |
+| | `TONGAN` | 汤加人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 113 行。 |
+| | `OTHER PACIFIC ISLANDER` | 其他太平洋岛民 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 108 行。 |
+| **`WHITE`** | `ARAB` ★ | 阿拉伯人 | Ex4 (p.73) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 118 行。 |
+| | `EUROPEAN` ★ | 欧洲人 | Ex4 (p.73) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 129 行。 |
+| | `MIDDLE EASTERN` ★ | 中东人 | Ex4 (p.73) [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 142 行。 |
+| | `RUSSIAN` ★ | 俄罗斯人 | Ex4 (p.73, 74) [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表第 148 行。 |
+| | `NORTH AFRICAN` | 北非人 | 2026-03-27 预置 [SDTM CT 2026-03-27 第 1407 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1407) 映射表第 144 行。 |
+| | `CAUCASIAN` | 高加索人（按采集和批准映射处理） | 常见收集词 [SDTM CT 2026-03-27 第 1408 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2026-03-27.pdf#page=1408) 映射表 B 列无精确匹配，归类待项目确认。 |
+| | `HISPANIC WHITE` | 西班牙裔白人（注意与 `ETHNIC` 区分） | 常见收集词 映射表 B 列无精确匹配，归类待项目确认。 |
 
 > [!warning] 常见概念误区：RACE ≠ ETHNIC ≠ 国籍
 > - `HISPANIC OR LATINO` 属于 **族裔（`ETHNIC`）**，**不属于** `RACE`！如果受试者自称“西班牙裔白人”，应填 `RACE = WHITE`、`ETHNIC = HISPANIC OR LATINO`。
@@ -246,7 +246,7 @@ updated: 2026-12-20
 | 中国民族细分（第 2 项，如有） | `SUPPDM` | `QNAM = ETHNIC2`、`QLABEL = Collected Ethnicity 2`、`QORIG = Collected` | `ZHUANG` |
 
 > [!important] 申办方元数据声明义务
-> - [SDTM CT 2024-09-27 第 493 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=493) 的 ETHNIC 不可扩展。第 74 页示例的 HAN CHINESE、MIAO、ZHUANG 为补充限定词值，不可直接塞进 DM.ETHNIC。见 [IG 第 74 页](../../SDTMIG_v3.4.pdf#page=74)。
+> - [SDTM CT 2024-09-27 第 493 页](../../SDTMIG_v3.4_来源文件/SDTM_CT_2024-09-27.pdf#page=493) 的 ETHNIC 不可扩展。第 74 页示例的 HAN CHINESE、MIAO、ZHUANG 为补充限定词值，不可直接塞进 DM.ETHNIC。见 [IG 第 74 页](../../SDTMIG_v3.4.pdf#page=74)。 [CDISC 映射工作簿](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Racec-Ethnicc_Codetable_Mapping_2026-03-27.xlsx) 的 `Notice of Deprecation!A1` 说明，自 2026-03-27 第 61 包起，RACE 和 ETHNIC 码表已弃用，映射表也停止维护。IG 3.4 的变量规格仍见 [IG 3.4 第 63 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=63)。
 > - 在编写 Spec 与 **Define-XML** 时，必须：
 >   1. 将 `SUPPDM.QVAL`（限定于 `QNAM = ETHNIC1 / ETHNIC2`）配置 **Value-Level Metadata (VLM)**；
 >   2. 依据采集内容和项目定义选择相应的民族码表并说明来源，避免将细分民族直接按 `DM.ETHNIC` 的分类编码。
@@ -254,66 +254,66 @@ updated: 2026-12-20
 
 ### 3.2 中国常用民族英文标准拼写参考表
 
-> 本表为项目字典示例。★ 仅提示可对读 [IG 第 74 页](../../SDTMIG_v3.4.pdf#page=74) 的示例，不代表整表为 CDISC 提交值。按批准字典确定唯一拼写，别名只作检索，勿将本表当成 GB/T 标准原表。两位代码按文本导入，保留 `01` 至 `09` 的前导零。
+> 本表为项目字典示例。★ 仅提示可对读 [IG 第 74 页](../../SDTMIG_v3.4.pdf#page=74) 的示例，不代表整表为 CDISC 提交值。按批准字典确定唯一拼写，别名只作检索，勿将本表当成 GB/T 标准原表。两位代码按文本导入，保留 `01` 至 `09` 的前导零。 下表行号指 [CDISC 映射工作簿](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/Racec-Ethnicc_Codetable_Mapping_2026-03-27.xlsx) 的 `ETHNICC_Mapping_2026-03-27` 工作表，按 B 列精确核对。见 [逐行核对](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/种族族裔映射核对.md)。
 
 | 中文民族 | `SUPPDM.QVAL` 示例（单值） | 两位代码示例 | 备注 |
 |---|---|---|---|
-| **汉族** | `HAN CHINESE` ★ | `01` | IG 3.4 Example 5 示范为 `HAN CHINESE` 别名参考 `HAN` |
-| **蒙古族** | `MONGOL` | `02` |  别名参考 `MONGOLIAN` |
-| **回族** | `HUI` | `03` | |
-| **藏族** | `ZANG` | `04` |  别名参考 `TIBETAN` |
-| **维吾尔族** | `UYGUR` | `05` |  别名参考 `UYGHUR` |
-| **苗族** | `MIAO` ★ | `06` | IG 3.4 Example 5 原文 |
-| **彝族** | `YI` | `07` | |
-| **壮族** | `ZHUANG` ★ | `08` | IG 3.4 Example 5 原文 |
-| **布依族** | `BUYEI` | `09` | |
-| **朝鲜族** | `CHOSEN` | `10` |  别名参考 `KOREAN` |
-| **满族** | `MAN` | `11` |  别名参考 `MANCHU` |
-| **侗族** | `DONG` | `12` | |
-| **瑶族** | `YAO` | `13` | |
-| **白族** | `BAI` | `14` | |
-| **土家族** | `TUJIA` | `15` | |
-| **哈尼族** | `HANI` | `16` | |
-| **哈萨克族** | `KAZAK` | `17` | |
-| **傣族** | `DAI` | `18` | |
-| **黎族** | `LI` | `19` | |
-| **傈僳族** | `LISU` | `20` | |
-| **佤族** | `VA` | `21` | |
-| **畲族** | `SHE` | `22` | |
-| **高山族** | `GAOSHAN` | `23` | |
-| **拉祜族** | `LAHU` | `24` | |
-| **水族** | `SUI` | `25` | |
-| **东乡族** | `DONGXIANG` | `26` | |
-| **纳西族** | `NAXI` | `27` | |
-| **景颇族** | `JINGPO` | `28` | |
-| **柯尔克孜族** | `KIRGIZ` | `29` | |
-| **土族** | `TU` | `30` | |
-| **达斡尔族** | `DAUR` | `31` | |
-| **仫佬族** | `MULAO` | `32` | |
-| **羌族** | `QIANG` | `33` | |
-| **布朗族** | `BLANG` | `34` | |
-| **撒拉族** | `SALAR` | `35` | |
-| **毛南族** | `MAONAN` | `36` | |
-| **仡佬族** | `GELAO` | `37` | |
-| **锡伯族** | `XIBE` | `38` | |
-| **阿昌族** | `ACHANG` | `39` | |
-| **普米族** | `PUMI` | `40` | |
-| **塔吉克族** | `TAJIK` | `41` | |
-| **怒族** | `NU` | `42` | |
-| **乌孜别克族** | `UZBEK` | `43` | |
-| **俄罗斯族** | `RUSS` | `44` | 注意避免与欧美种族混淆 别名参考 `RUSSIAN` |
-| **鄂温克族** | `EWENKI` | `45` | |
-| **德昂族** | `DEANG` | `46` | |
-| **保安族** | `BONAN` | `47` | |
-| **裕固族** | `YUGUR` | `48` | |
-| **京族** | `GIN` | `49` | |
-| **塔塔尔族** | `TATAR` | `50` | |
-| **独龙族** | `DERUNG` | `51` | |
-| **鄂伦春族** | `OROQEN` | `52` | |
-| **赫哲族** | `HEZHEN` | `53` | |
-| **门巴族** | `MONBA` | `54` | |
-| **珞巴族** | `LHOBA` | `55` | |
-| **基诺族** | `JINO` | `56` | |
+| **汉族** | `HAN CHINESE` ★ | `01` | [IG 3.4 第 74 页](../../SDTMIG_v3.4_来源文件/CDISC_登录下载/SDTMIG_v3.4-FINAL_2022-07-21.pdf#page=74) 示例 5 用 `HAN CHINESE`。映射表第 33 行 B 列为 `HAN`，G 列为 `Han Chinese`。按项目字典选用，不自动替换原例。 |
+| **蒙古族** | `MONGOL` | `02` | 别名参考 `MONGOLIAN` 映射表第 50 行。 |
+| **回族** | `HUI` | `03` |  映射表第 36 行。 |
+| **藏族** | `ZANG` | `04` | 别名参考 `TIBETAN` 映射表第 74 行。 |
+| **维吾尔族** | `UYGUR` | `05` | 别名参考 `UYGHUR` 映射表第 67 行。 |
+| **苗族** | `MIAO` ★ | `06` | IG 3.4 Example 5 原文 映射表第 48 行。 |
+| **彝族** | `YI` | `07` |  映射表第 72 行。 |
+| **壮族** | `ZHUANG` ★ | `08` | IG 3.4 Example 5 原文 映射表第 75 行。 |
+| **布依族** | `BUYEI` | `09` |  映射表第 21 行。 |
+| **朝鲜族** | `CHOSEN` | `10` | 别名参考 `KOREAN` 映射表第 22 行。 |
+| **满族** | `MAN` | `11` | 别名参考 `MANCHU` 映射表第 46 行。 |
+| **侗族** | `DONG` | `12` |  映射表第 27 行。 |
+| **瑶族** | `YAO` | `13` |  映射表第 71 行。 |
+| **白族** | `BAI` | `14` |  映射表第 18 行。 |
+| **土家族** | `TUJIA` | `15` |  映射表第 66 行。 |
+| **哈尼族** | `HANI` | `16` |  映射表第 34 行。 |
+| **哈萨克族** | `KAZAK` | `17` |  映射表第 39 行。 |
+| **傣族** | `DAI` | `18` |  映射表第 23 行。 |
+| **黎族** | `LI` | `19` |  映射表第 44 行。 |
+| **傈僳族** | `LISU` | `20` |  映射表第 45 行。 |
+| **佤族** | `VA` | `21` |  映射表第 69 行。 |
+| **畲族** | `SHE` | `22` |  映射表第 61 行。 |
+| **高山族** | `GAOSHAN` | `23` |  映射表第 30 行。 |
+| **拉祜族** | `LAHU` | `24` |  映射表第 42 行。 |
+| **水族** | `SUI` | `25` |  映射表第 62 行。 |
+| **东乡族** | `DONGXIANG` | `26` |  映射表第 28 行。 |
+| **纳西族** | `NAXI` | `27` |  映射表第 52 行。 |
+| **景颇族** | `JINGPO` | `28` |  映射表第 37 行。 |
+| **柯尔克孜族** | `KIRGIZ` | `29` |  映射表第 40 行。 |
+| **土族** | `TU` | `30` |  映射表第 65 行。 |
+| **达斡尔族** | `DAUR` | `31` |  映射表第 24 行。 |
+| **仫佬族** | `MULAO` | `32` |  映射表第 51 行。 |
+| **羌族** | `QIANG` | `33` |  映射表第 57 行。 |
+| **布朗族** | `BLANG` | `34` |  映射表第 19 行。 |
+| **撒拉族** | `SALAR` | `35` |  映射表第 59 行。 |
+| **毛南族** | `MAONAN` | `36` |  映射表第 47 行。 |
+| **仡佬族** | `GELAO` | `37` |  映射表第 31 行。 |
+| **锡伯族** | `XIBE` | `38` |  映射表第 70 行。 |
+| **阿昌族** | `ACHANG` | `39` |  映射表第 16 行。 |
+| **普米族** | `PUMI` | `40` |  映射表第 56 行。 |
+| **塔吉克族** | `TAJIK` | `41` |  映射表第 63 行。 |
+| **怒族** | `NU` | `42` |  映射表第 54 行。 |
+| **乌孜别克族** | `UZBEK` | `43` |  映射表第 68 行。 |
+| **俄罗斯族** | `RUSS` | `44` | 注意避免与欧美种族混淆 别名参考 `RUSSIAN` 映射表第 58 行。 |
+| **鄂温克族** | `EWENKI` | `45` |  映射表第 29 行。 |
+| **德昂族** | `DEANG` | `46` |  映射表第 25 行。 |
+| **保安族** | `BONAN` | `47` |  映射表第 20 行。 |
+| **裕固族** | `YUGUR` | `48` |  映射表第 73 行。 |
+| **京族** | `GIN` | `49` |  映射表第 32 行。 |
+| **塔塔尔族** | `TATAR` | `50` |  映射表第 64 行。 |
+| **独龙族** | `DERUNG` | `51` |  映射表第 26 行。 |
+| **鄂伦春族** | `OROQEN` | `52` |  映射表第 55 行。 |
+| **赫哲族** | `HEZHEN` | `53` |  映射表第 35 行。 |
+| **门巴族** | `MONBA` | `54` |  映射表第 49 行。 |
+| **珞巴族** | `LHOBA` | `55` |  映射表第 43 行。 |
+| **基诺族** | `JINO` | `56` |  映射表第 38 行。 |
 
 > [!note] 特殊情况处理提醒
 > - 如果受试者在“民族”栏填写了**无法归入上述 56 个民族的自由文本**（如“穿青人”“未定民族”“其他”），可在 `SUPPDM` 原样保留（`QORIG = Collected`）或在 Spec 中说明归类规则。
